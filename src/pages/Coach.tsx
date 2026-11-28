@@ -43,6 +43,11 @@ export function CoachPage() {
             </Link>
           ))}
         </nav>
+        <p className="home__soon coach-backup-entry">
+          <Link className="btn btn--ghost" to="/coach/backup" data-backup-entry="instructor">
+            Download backup / Restore from backup
+          </Link>
+        </p>
 
         <EditionLadder page="instructor" />
         <div className="home__hints">

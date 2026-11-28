@@ -1,6 +1,6 @@
 # Advantage export packets
 
-One packet system for every kind of Advantage data. A person exports one file and imports that same file. Student Edition is the first kind that reads and writes the file. Instructor, academy, and media use the same envelope and are designed here so they can be filled in without a second format.
+One packet system for every kind of Advantage data. A person exports one file and imports that same file. Student Edition is the first kind that reads and writes the file. Advantage Pro (academy) and Instructor Edition use the same envelope. Media is still designed here.
 
 ## One system, not a format per screen
 
@@ -79,21 +79,40 @@ Each bundle holds:
 
 Drive copy, when a folder is connected, uploads the one packet the student just downloaded.
 
-## Instructor packet (designed)
+## Backup key registry (owner rule)
 
-Not written from live data in this build. The stub is a valid packet with `sections.status: "designed"`. Import shows the plan and does not restore it.
+Every new piece of saved data goes into the matching edition's backup. `src/lib/backup/registry.ts` is the one list: each `matboard.*` / `advantage.*` localStorage key is either backed up by an edition (`academy` = Advantage Pro, `instructor` = Instructor Edition, `student` = Student Edition packet) or `excluded` with a reason (secret, session, connection, cache, ui, ephemeral, media, legacy, dev). IndexedDB databases are listed in the same file.
 
-Planned sections: instructor character sheet (name, photo, belt, teaching start, stat sheet), technique tree (`matboard.coach.techniqueTree.v1`), training notes (`matboard.coach.trainingNotes.v1`), competition curriculum, and lesson templates kept on the device.
+`src/lib/backup/registryGuard.test.ts` scans `src` and fails when a key string has no line in the registry. A new feature adds one line and its edition's backup picks it up: academy and instructor keys are copied as-is, and a student key with `via: 'extras'` rides in each profile bundle's extras.
 
-Left out: seat sessions, OAuth tokens, Stripe ids, license codes.
+## Advantage Pro and Instructor Edition packets (implemented)
 
-## Academy packet (designed, next)
+**Download backup / Restore from backup** on Advantage Pro (`/pro/backup`) and on Instructor Edition (`/coach/backup`, also linked from the Pro instructor hub).
 
-Academy info has no export today. Clearing the cache means typing the gym in again. This is the next kind to implement, on the same `buildPacket` path.
+Sections:
 
-Planned sections: academy profile (name, founded date, founders, lineage and whether lineage is shown), branding (gym logo), roster, class schedule, gym event log, and settings such as gallery approval.
+| Section | What it is |
+| --- | --- |
+| schema | `{ edition: "academy" \| "instructor", schemaVersion: 1 }`. Edition tag and schema version. |
+| academy | Pro only. `{ keys }`: every registry key with `edition: 'academy'` (profile, lineage, name, logo, roster, cards, private coach notes, competitors, brackets, rankings, schedule, event log, instructor seats and permissions, gallery approval, skins and scoreboard/timer settings). |
+| instructor | Instructor file, or the Pro owner's own teaching data when included: character sheet, D12, journal and goals, technique tree, lesson plans, competition curriculum, received self-assessments. |
+| assets | Pro only. Class schedule logo and QR picture (gym art). |
+| student | Optional. A Student Edition packet for every profile on the device, with pictures and video left out. Restore merges it, so photos on the phone stay. |
+| omitted | Count of pictures left out. |
 
-Left out: Stripe, seat invite tokens, license codes, Drive tokens, Plus Cloud credentials. Roster notes stay in the academy packet. They are not copied into a student packet.
+Each value is stored as `{ json }` (or `{ text }` when it is not JSON) so the secret check sees every field.
+
+Never in the file: unlock flags, entitlement and license tokens, activation and invite codes, sessions, OAuth tokens, Drive/OneDrive/Photos bindings, Stripe or Cloud credentials. Instructor seats keep id, email, status, preset and permissions; the invite token is dropped, so a seat that is not already on the device is listed as "reissue from Instructors". Student and kid photos and video are never embedded: picture data inside a value is dropped and ids and references stay. The gym logo, academy profile art and the instructor's own photo are kept.
+
+Restore:
+
+1. Parse the packet, check checksums, the edition tag (a Pro file on the Instructor page is refused with where to go) and the schema version (newer is refused; older migrates forward).
+2. Refuse any forbidden field.
+3. Show what each part replaces, adds or already matches, seats that need reissuing, and the Student journal inside.
+4. Before writing, save a snapshot of every key the restore can touch (`matboard.backup.rollback.v1`). If the browser is out of room, the snapshot downloads as a file. **Undo restore** puts every value back.
+5. Write. Pictures already on the device are kept when the file left them out. Seat permissions update seats already on the device and never change their invite link.
+
+The older roster backup (`advantage-roster-backup.json`) still imports on the Pro page as a merge that never overwrites.
 
 ## Media packet (designed)
 

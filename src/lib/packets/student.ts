@@ -55,6 +55,7 @@ import {
   type PacketPreview,
 } from './core.ts';
 import { describeDesignedPacket } from './stubs.ts';
+import { STUDENT_REGISTRY_EXTRA_KEYS } from '../backup/registry.ts';
 import { stripPacketSecrets } from './secrets.ts';
 
 /** Unsaved A/B/C text. Defined on the standing-games page. Kept here so the packet does not import that page. */
@@ -79,7 +80,16 @@ export const STUDENT_PACKET_EXTRA_KEYS = [
   STUDENT_OUTBOX_KEY,
 ] as const;
 
-const EXTRA_KEYS = new Set<string>(STUDENT_PACKET_EXTRA_KEYS);
+/**
+ * Every extras key the packet writes and reads: the list above plus student keys
+ * registered in src/lib/backup/registry.ts. A new student key is added there.
+ */
+export const STUDENT_ALL_EXTRA_KEYS: readonly string[] = [
+  ...new Set<string>([...STUDENT_PACKET_EXTRA_KEYS, ...STUDENT_REGISTRY_EXTRA_KEYS]),
+];
+
+const EXTRA_KEYS = new Set<string>(STUDENT_ALL_EXTRA_KEYS);
+const ORIGINAL_EXTRA_KEYS = new Set<string>(STUDENT_PACKET_EXTRA_KEYS);
 
 export type StudentPacketScope = 'active' | 'all';
 
@@ -178,7 +188,7 @@ function cleanExtra(raw: string): string | null {
 
 function readExtras(storage: MemoryStore): Record<string, string> | undefined {
   const extras: Record<string, string> = {};
-  for (const key of STUDENT_PACKET_EXTRA_KEYS) {
+  for (const key of STUDENT_ALL_EXTRA_KEYS) {
     const raw = storage.getItem(key);
     if (raw == null || raw === '') continue;
     const cleaned = cleanExtra(raw);
@@ -417,6 +427,15 @@ export async function readRestoreChoice(
     };
   }
   if (parsed.packet.kind !== 'student') {
+    if (parsed.packet.sections.status !== 'designed' && (parsed.packet.kind === 'academy' || parsed.packet.kind === 'instructor')) {
+      return {
+        ok: false,
+        error:
+          parsed.packet.kind === 'academy'
+            ? 'That is an Advantage Pro backup. Restore it from Advantage Pro › Backup and restore.'
+            : 'That is an Instructor Edition backup. Restore it from Instructor Edition › Backup and restore.',
+      };
+    }
     return {
       ok: true,
       choice: {
@@ -452,13 +471,15 @@ function mergeIndexCards(local: IndexCardFile, incoming: IndexCardFile): IndexCa
 }
 
 function applyExtras(storage: MemoryStore, extras: Record<string, string>, mode: BackupApplyMode): void {
-  for (const key of STUDENT_PACKET_EXTRA_KEYS) {
+  for (const key of STUDENT_ALL_EXTRA_KEYS) {
     const value = extras[key];
     if (typeof value === 'string') {
       if (mode === 'replace' || storage.getItem(key) == null) storage.setItem(key, value);
       continue;
     }
-    if (mode === 'replace') storage.removeItem?.(key);
+    // Keys added through the registry are only removed when the file is newer than them:
+    // an older packet that never carried a key must not wipe it on Replace.
+    if (mode === 'replace' && ORIGINAL_EXTRA_KEYS.has(key)) storage.removeItem?.(key);
   }
 }
 
