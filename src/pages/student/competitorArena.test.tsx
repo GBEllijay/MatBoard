@@ -37,7 +37,7 @@ import { addTournament, addWeighIn, setCompetitionGame } from '../../lib/student
 import { blankStudentReport, loadStudentReport, saveStudentReport } from '../../lib/studentEdition.ts';
 import { SCOUTING_STORAGE_KEY, addScoutingCard, loadScouting, saveScouting } from '../../lib/studentScouting.ts';
 import { CompetitorPage } from './CompetitorPage.tsx';
-import { GAME_DRAFT_STORAGE_KEY, reconcileGameDrafts } from './StandingGames.tsx';
+import { GAME_DRAFT_STORAGE_KEY, gameSaveState, reconcileGameDrafts } from './StandingGames.tsx';
 import { ResultsPage } from './ResultsPage.tsx';
 import { ScoutingPage } from './ScoutingPage.tsx';
 import { WeightPage } from './WeightPage.tsx';
@@ -165,7 +165,9 @@ test('competitor keeps every control, with rank then journal then a self-assessm
   for (const name of ['Considering', 'Entered', 'Pounds', 'Kilograms', 'Add tournament', 'Save game A', 'Save game B', 'Save game C']) {
     control(host, 'button', name);
   }
-  for (const name of ['A game saved', 'B game saved', 'C game saved']) labeled(host, name);
+  // Nothing typed and nothing saved: no "Saved" badge.
+  for (const name of ['A game not saved yet', 'B game not saved yet', 'C game not saved yet']) labeled(host, name);
+  assert.equal(host.querySelector('[aria-label="A game saved"]'), null);
   assert.match(host.textContent ?? '', /Each game saves on its own/);
   assert.equal(control(assess, 'a', 'Open: self-assessment').getAttribute('href'), '/student/self-assessment?from=competitor');
   assert.equal(host.querySelector('[aria-label="Self-assessment date"]'), null);
@@ -682,7 +684,7 @@ test('saving one game keeps the other drafts, then each save and a tournament de
   act(() => {
     control(hostEl, 'button', 'Save game A').click();
   });
-  labeled(hostEl, 'A game saved');
+  labeled(hostEl, 'A game not saved yet');
   assert.equal(valueOf(hostEl, 'B game techniques'), 'Knee slice pass');
   assert.equal(valueOf(hostEl, 'C game plan'), 'Invert');
   stored = loadStudentReport(localStorage);
@@ -731,5 +733,37 @@ test('adding an opponent focuses that card ratings', () => {
   assert.equal(document.activeElement, ratings);
   assert.equal(loadScouting(localStorage)[0].name, 'Sam');
   assert.equal(loadScouting(localStorage)[0].ratings.sweeps, undefined);
+  unmount(mounted);
+});
+
+test('Saved badge shows only for a game with real saved text', () => {
+  const empty = { techniques: '', notes: '' };
+  const text = { techniques: 'Armbar from mount', notes: '' };
+  assert.equal(gameSaveState(empty, empty), 'empty');
+  assert.equal(gameSaveState({ techniques: '  ', notes: '' }, { techniques: '  ', notes: '' }), 'empty');
+  assert.equal(gameSaveState(text, empty), 'unsaved');
+  assert.equal(gameSaveState(text, text), 'saved');
+  assert.equal(gameSaveState({ techniques: '', notes: 'near hip' }, { techniques: '', notes: 'near hip' }), 'saved');
+  assert.equal(gameSaveState(empty, text), 'unsaved');
+
+  localStorage.clear();
+  sessionStorage.clear();
+  const mounted = mount(<CompetitorPage />, '/student/competitor');
+  const host = mounted.host;
+  labeled(host, 'A game not saved yet');
+  assert.equal(labeled(host, 'A game not saved yet').textContent, 'Not saved yet');
+  setControl(labeled(host, 'A game techniques') as HTMLTextAreaElement, 'Armbar from mount');
+  assert.equal(labeled(host, 'A game unsaved').textContent, 'Unsaved');
+  act(() => {
+    control(host, 'button', 'Save game A').click();
+  });
+  assert.equal(labeled(host, 'A game saved').textContent, 'Saved');
+  labeled(host, 'B game not saved yet');
+  setControl(labeled(host, 'A game techniques') as HTMLTextAreaElement, '');
+  act(() => {
+    control(host, 'button', 'Save game A').click();
+  });
+  labeled(host, 'A game not saved yet');
+  assert.equal(host.querySelector('[aria-label="A game saved"]'), null);
   unmount(mounted);
 });

@@ -22,7 +22,7 @@ export function SiteFooter({
       </p>
       <nav className="site-footer__legal" aria-label="Help and legal">
         {hideAccount ? null : <Link to="/account">Account</Link>}
-        {alphaTesters ? <Link to={PRODUCTS_PATH}>Alpha testers</Link> : null}
+        {alphaTesters ? <Link to={PRODUCTS_PATH}>Open the app (alpha)</Link> : null}
         <Link to="/faq">FAQ</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/terms">Terms of Service</Link>

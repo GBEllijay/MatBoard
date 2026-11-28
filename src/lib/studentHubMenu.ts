@@ -15,6 +15,7 @@ import {
 import type { StudentProgressReport } from './progress/types.ts';
 import { ASSESSMENT_FORM_AREAS } from './studentAssessment.ts';
 import { studentDemoRequested } from './studentDemo.ts';
+import { PRODUCTS_PATH } from './productNames.ts';
 
 export const TRAINING_GROUP_LABEL = 'Training & Journal';
 export const RANK_GROUP_LABEL = 'Rank & Progress';
@@ -223,8 +224,26 @@ export function legacyCompetitorAssessmentPath(search: string, hash: string): st
   return `/student/self-assessment?${params.toString()}#${encodeURIComponent(id)}`;
 }
 
+/**
+ * Pages that open My profile. A bare /student/profile keeps Rank & Progress,
+ * which is the menu that lists it. The first-run setup redirect and the home
+ * character sheet say where they came from, so Back returns there.
+ */
+const PROFILE_FROM: Record<string, string> = {
+  progress: '/student/progress',
+  hub: '/student',
+};
+
+/** `?from=picker` on a profile page: the edition chooser opened Student Edition, which sent a new student straight to setup. */
+export const PROFILE_FROM_PICKER = 'picker';
+
 export function studentPageBack(path: string, preview: string, from: string | null): string {
   if (path === '/student/backup/clear') return `/student/backup${preview}`;
+  if (path === '/student/profile' && from) {
+    if (from === PROFILE_FROM_PICKER) return preview ? `${PRODUCTS_PATH}${preview}` : PRODUCTS_PATH;
+    const returned = PROFILE_FROM[from];
+    if (returned) return `${returned}${preview}`;
+  }
   if (path === '/student/self-assessment') {
     const returned = from ? SELF_ASSESSMENT_FROM[from] : undefined;
     if (returned) return `${returned}${preview}`;

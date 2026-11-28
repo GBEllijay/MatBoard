@@ -43,6 +43,11 @@ export const STOREFRONT_NAV = [
   { href: '/white#brackets', label: 'Brackets' },
 ] as const;
 
+/** Tester entry to the edition chooser (/products). Sits under the hero, not inside it. */
+export const STOREFRONT_OPEN_APP_LEAD = 'Already testing? Pick White, Instructor, Pro or Student.';
+export const STOREFRONT_OPEN_APP_LABEL = 'Open the app';
+export const STOREFRONT_OPEN_APP_FOOTER_LABEL = 'Open the app (alpha)';
+
 export const STOREFRONT_POINTS = [
   {
     id: 'points',

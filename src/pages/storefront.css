@@ -1343,3 +1343,51 @@
     margin-top: 22px;
   }
 }
+
+/* Tester entry to the edition chooser, under the hero. Kept out of storefrontHero.css. */
+.home.home--store .sf-edition-entry {
+  padding: 18px 0 6px;
+}
+
+.home.home--store .sf-edition-entry__row {
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: rgba(14, 23, 38, 0.82);
+  border: 1px solid var(--sf-line);
+}
+
+.home.home--store .sf-edition-entry__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  text-align: center;
+}
+
+.home.home--store .sf-edition-entry p {
+  color: var(--sf-text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.home.home--store .sf-edition-entry__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1.5px solid rgba(238, 242, 248, 0.55);
+  border-radius: 999px;
+  color: var(--sf-text);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.home.home--store .sf-edition-entry__link:hover,
+.home.home--store .sf-edition-entry__link:focus-visible {
+  border-color: var(--sf-text);
+  background: rgba(238, 242, 248, 0.08);
+}

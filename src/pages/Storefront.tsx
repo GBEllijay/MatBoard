@@ -12,6 +12,9 @@ import { PRODUCTS_PATH } from '../lib/productNames';
 import {
   STOREFRONT_BRACKETS,
   STOREFRONT_NAV,
+  STOREFRONT_OPEN_APP_FOOTER_LABEL,
+  STOREFRONT_OPEN_APP_LABEL,
+  STOREFRONT_OPEN_APP_LEAD,
   STOREFRONT_POINTS,
   STOREFRONT_TIMER,
   STOREFRONT_WIN_BUY_KICKER,
@@ -43,6 +46,17 @@ export function StorefrontPage() {
       </header>
 
       <StorefrontHero />
+
+      <section className="sf-edition-entry" aria-labelledby="sf-edition-entry-title">
+        <div className="sf-wrap">
+          <div className="sf-edition-entry__row">
+            <p id="sf-edition-entry-title">{STOREFRONT_OPEN_APP_LEAD}</p>
+            <Link className="sf-edition-entry__link" to={PRODUCTS_PATH}>
+              {STOREFRONT_OPEN_APP_LABEL}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="sf-band" id="scoreboard" aria-label="Scoreboard">
         <div className="sf-tex" aria-hidden="true" />
@@ -121,7 +135,7 @@ export function StorefrontPage() {
               <FooterFeedback />
             </p>
             <nav className="sf-footer-links" aria-label="Footer">
-              <Link to={PRODUCTS_PATH}>Alpha testers</Link>
+              <Link to={PRODUCTS_PATH}>{STOREFRONT_OPEN_APP_FOOTER_LABEL}</Link>
               <Link to="/privacy">Privacy Policy</Link>
               <Link to="/terms">Terms of Service</Link>
             </nav>

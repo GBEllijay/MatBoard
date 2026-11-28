@@ -275,9 +275,10 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
               onChange={(event) => setName(event.target.value)}
             />
           </label>
-          <label>
-            Optional portrait
+          <label className="s-profiles__photo">
+            {portrait ? 'Change photo' : 'Add photo (optional)'}
             <input
+              className="sr-only"
               aria-label="Optional profile portrait"
               type="file"
               accept="image/*"
@@ -437,9 +438,18 @@ function ProfileRow({
           <button type="button" onClick={onRename}>
             Rename
           </button>
-          <label>
-            Portrait
-            <input aria-label={`Portrait for ${profile.name}`} type="file" accept="image/*" onChange={(event) => onPortrait(event.target.files?.[0])} />
+          <label className="s-profiles__photo">
+            {profile.portrait ? 'Change photo' : 'Add photo'}
+            <input
+              className="sr-only"
+              aria-label={`Portrait for ${profile.name}`}
+              type="file"
+              accept="image/*"
+              onChange={(event) => {
+                onPortrait(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
           </label>
         </div>
       ) : null}

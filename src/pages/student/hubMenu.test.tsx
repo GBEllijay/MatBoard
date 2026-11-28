@@ -82,7 +82,7 @@ test('the hub is five groups and has no Menu card', () => {
   const labels = [...hub.host.querySelectorAll('a')].map((node) => node.getAttribute('aria-label') ?? '');
   assert.equal(labels.includes('Training & Journal'), true);
   assert.equal(labels.includes('My profile'), true);
-  assert.match(hub.host.querySelector('a[aria-label="My profile"]')?.getAttribute('href') ?? '', /\/student\/profile\?student=1$/);
+  assert.match(hub.host.querySelector('a[aria-label="My profile"]')?.getAttribute('href') ?? '', /\/student\/profile\?from=hub&student=1$/);
   assert.equal(text.includes('Pan Pacific'), false);
   assert.equal(text.includes('(mock)'), false);
   assert.equal(labels.includes('Rank & Progress'), true);
@@ -783,6 +783,27 @@ test('adding a second profile offers the $5.99 checkout unless the fixture is on
   assert.match(page.host.textContent ?? '', /Continue to checkout — \$5\.99/);
   assert.equal(page.host.querySelector('input[aria-label="Profile name"]'), null);
   assert.equal(readStudentProfiles(localStorage).profiles.length, 1);
+  unmount(page);
+  localStorage.clear();
+});
+
+test('profile page shows Rename and an Add photo button, with the file input visually hidden but labeled', () => {
+  localStorage.clear();
+  const page = mount(<StudentProfileSwitcher detail />, '/student/profile');
+  const photo = page.host.querySelector('label.s-profiles__photo');
+  assert.ok(photo);
+  assert.equal(photo?.textContent?.trim(), 'Add photo');
+  const input = photo?.querySelector('input[type="file"]');
+  assert.ok(input);
+  assert.equal(input?.className.includes('sr-only'), true);
+  assert.equal(input?.getAttribute('aria-label'), 'Portrait for My profile');
+  // No leftover "Portrait" text label above a raw file input.
+  assert.equal(page.host.textContent?.includes('Portrait'), false);
+  const rename = [...page.host.querySelectorAll('button')].find((node) => node.textContent?.trim() === 'Rename');
+  assert.ok(rename);
+  // The add bar keeps its function and price text.
+  const add = page.host.querySelector('[data-testid="student-profile-add"]');
+  assert.equal(add?.textContent, 'Add a profile — $5.99');
   unmount(page);
   localStorage.clear();
 });

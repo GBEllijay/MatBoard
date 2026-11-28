@@ -370,7 +370,7 @@ export function StudentCardLayout({ portrait, to, home = false, bodyScan, shapeE
       <div className="cs-sheet student-card-layout student-card-layout--home" data-testid="student-card-layout" role="group" aria-label="Character sheet">
         <section className="sheet-zone sheet-zone--identity" data-testid="sheet-zone" data-zone="identity" aria-label="Identity">
           <h3 className="sheet-cap">Identity</h3>
-          <ProfileCardFace report={report} portrait={portrait} to={to} editHref={to('/student/profile')} />
+          <ProfileCardFace report={report} portrait={portrait} to={to} editHref={to('/student/profile?from=hub')} />
         </section>
         <section className="sheet-zone sheet-zone--stats" data-testid="sheet-zone" data-zone="stats" aria-label="Stats">
           <SheetStats report={report} to={to} onAdd={() => setAdding(true)} />
