@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
+import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
-import { PRODUCTS_PATH } from '../lib/productNames';
 import {
   SITE_ALPHA_LINE,
   SITE_FEEDBACK_EMAIL,
@@ -22,7 +22,7 @@ export function SiteFooter({
       </p>
       <nav className="site-footer__legal" aria-label="Help and legal">
         {hideAccount ? null : <Link to="/account">Account</Link>}
-        {alphaTesters ? <Link to={PRODUCTS_PATH}>Open the app (alpha)</Link> : null}
+        {alphaTesters ? <AlphaTesterLink /> : null}
         <Link to="/faq">FAQ</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/terms">Terms of Service</Link>

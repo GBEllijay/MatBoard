@@ -104,3 +104,13 @@
 .home .buy .buy__features strong {
   font-weight: 750;
 }
+
+.alpha-tester-invite {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.alpha-tester-invite p {
+  margin: 0;
+  font-weight: 650;
+}

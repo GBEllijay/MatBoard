@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlphaAccessNote } from '../components/AlphaAccessNote';
 import { AlphaCodeEntry } from '../components/AlphaCodeEntry';
+import { AlphaTesterInvite } from '../components/AlphaTesterInvite';
 import { CloudAddonChoice, CloudAddonLine, InstructorCloudCopy } from '../components/CloudAddon';
 import { HalfOffCheckoutNote } from '../components/HalfOffCheckoutNote';
 import { HomeMark } from '../components/HomeMark';
@@ -110,7 +111,11 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
                 {studentError}
               </p>
             ) : null}
-            <AlphaCodeEntry tier={tier === 'instructor' ? 'instructor' : tier} />
+            <AlphaCodeEntry
+              tier={tier === 'instructor' ? 'instructor' : tier}
+              showRequestButton={tier !== 'pro'}
+            />
+            {tier === 'pro' ? <AlphaTesterInvite /> : null}
             {studentOpen || sellTier ? (
               <form onSubmit={(event) => void onStudentSubmit(event)}>
                 <HalfOffCheckoutNote active={halfOff} />

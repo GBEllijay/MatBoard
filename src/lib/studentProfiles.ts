@@ -16,6 +16,8 @@ export const DEFAULT_STUDENT_PROFILE_ID = 'default';
 export const DEFAULT_STUDENT_PROFILE_NAME = 'My profile';
 export const STUDENT_PROFILE_NAME_MAX = 40;
 export const ADD_PROFILE_LABEL = 'Add a profile';
+export const ADD_PROFILE_NOTE =
+  'Training with your kid or another family member? Add a separate profile for them on this device.';
 
 /** Device registry. Not namespaced, so switching profiles cannot hide it. */
 export const STUDENT_PROFILES_KEY = 'matboard.studentEdition.profiles.v1';

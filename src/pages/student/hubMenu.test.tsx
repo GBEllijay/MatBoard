@@ -23,6 +23,7 @@ import {
   menuDestination,
 } from '../../lib/studentHubMenu.ts';
 import { DRIVE_BINDING_KEY } from '../../lib/googleDrive.ts';
+import { ProfilePage } from './ProfilePage.tsx';
 import { BackupMenu, ClearStudentMenu } from './BackupMenu.tsx';
 import { CoachMenu, CompeteMenu, ProgressMenu, StudentHub, TrainingMenu } from './StudentMenus.tsx';
 import {
@@ -30,7 +31,7 @@ import {
   EXISTING_PROFILES_HEADING,
   StudentProfileSwitcher,
 } from './StudentProfileSwitcher.tsx';
-import { ADD_PROFILE_LABEL, EXTRA_PROFILE_FIXTURE_KEY, readActiveStudentProfile, readStudentProfiles } from '../../lib/studentProfiles.ts';
+import { ADD_PROFILE_LABEL, ADD_PROFILE_NOTE, EXTRA_PROFILE_FIXTURE_KEY, readActiveStudentProfile, readStudentProfiles } from '../../lib/studentProfiles.ts';
 import { WhitePage } from '../White.tsx';
 
 const dom = new Window({ url: 'http://localhost/student?student=1' });
@@ -804,6 +805,31 @@ test('profile page shows Rename and an Add photo button, with the file input vis
   // The add bar keeps its function and price text.
   const add = page.host.querySelector('[data-testid="student-profile-add"]');
   assert.equal(add?.textContent, 'Add a profile — $5.99');
+  unmount(page);
+  localStorage.clear();
+});
+
+test('a set-up profile page keeps Rename in the box and moves Add a profile to the bottom', () => {
+  localStorage.clear();
+  const report = blankStudentReport(20);
+  report.profile.displayName = 'Sim Athlete';
+  saveStudentReport(localStorage, report);
+  const page = mount(<ProfilePage />, '/student/profile');
+  const box = page.host.querySelector('[data-testid="student-profile-switcher"]');
+  const foot = page.host.querySelector('[data-testid="student-profile-add-foot"]');
+  assert.ok(box);
+  assert.ok(foot);
+  assert.equal(box?.querySelector('[data-testid="student-profile-add"]'), null);
+  const add = foot?.querySelector('[data-testid="student-profile-add"]');
+  assert.equal(add?.textContent, 'Add a profile — $5.99');
+  assert.equal(foot?.querySelector('.s-profiles-afterthought__note')?.textContent, ADD_PROFILE_NOTE);
+  const rename = [...(box?.querySelectorAll('button') ?? [])].find((node) => node.textContent?.trim() === 'Rename');
+  assert.ok(rename);
+  act(() => {
+    (add as HTMLElement).click();
+  });
+  assert.match(page.host.textContent ?? '', /Continue to checkout — \$5\.99/);
+  assert.equal(foot?.querySelector('.s-profiles-afterthought__note'), null);
   unmount(page);
   localStorage.clear();
 });

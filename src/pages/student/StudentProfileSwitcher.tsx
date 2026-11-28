@@ -6,6 +6,7 @@ import { forgetProfilePortraitMirror, portraitFromFile } from '../../lib/profile
 import { clearFilmBlobs } from '../../lib/studentFilm';
 import {
   ADD_PROFILE_LABEL,
+  ADD_PROFILE_NOTE,
   DEFAULT_STUDENT_PROFILE_ID,
   addStudentProfile,
   deleteStudentProfile,
@@ -65,7 +66,14 @@ export const ADD_ADDITIONAL_PROFILES_LABEL = 'Add additional profiles';
 export const EXISTING_PROFILES_HEADING = 'Existing profiles';
 
 /** Switch, add, rename, and delete family profiles on this phone. */
-export function StudentProfileSwitcher({ detail = false }: { detail?: boolean }) {
+export function StudentProfileSwitcher({
+  detail = false,
+  addAtBottom = false,
+}: {
+  detail?: boolean;
+  /** After the first profile is set up, the add control sits at the bottom of the profile page. */
+  addAtBottom?: boolean;
+}) {
   const [registry, setRegistry] = useState<StudentProfileRegistry>(() => readStudentProfiles(localStorage));
   const [panel, setPanel] = useState<'closed' | 'add' | 'pay' | 'rename' | 'delete'>('closed');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -239,7 +247,7 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
     </ul>
   );
 
-  const addOrForms = (
+  const addButtonAndForms = (
     <>
       {panel === 'closed' ? (
         <button type="button" className="s-profiles__add" data-testid="student-profile-add" onClick={openAdd}>
@@ -297,6 +305,11 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
           {error ? <p className="s-profiles__error" role="alert">{error}</p> : null}
         </div>
       ) : null}
+    </>
+  );
+
+  const renameDeleteForms = (
+    <>
       {panel === 'rename' ? (
         <form
           className="s-profiles__panel"
@@ -342,13 +355,30 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
     </>
   );
 
+  const addOrForms = (
+    <>
+      {addButtonAndForms}
+      {renameDeleteForms}
+    </>
+  );
+
+  const addFoot = (
+    <section className="s-profiles-afterthought" data-testid="student-profile-add-foot">
+      {addButtonAndForms}
+      {panel === 'closed' ? <p className="s-profiles-afterthought__note">{ADD_PROFILE_NOTE}</p> : null}
+    </section>
+  );
+
   if (detail) {
     return (
-      <section className="s-profiles" aria-label="Profiles" data-testid="student-profile-switcher">
-        <h2>Profiles</h2>
-        {profileList}
-        {addOrForms}
-      </section>
+      <>
+        <section className="s-profiles" aria-label="Profiles" data-testid="student-profile-switcher">
+          <h2>Profiles</h2>
+          {profileList}
+          {addAtBottom ? renameDeleteForms : addOrForms}
+        </section>
+        {addAtBottom ? addFoot : null}
+      </>
     );
   }
 

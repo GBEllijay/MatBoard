@@ -25,12 +25,12 @@ test('edition homes put the ladder before Instructions, FAQ, and the legal foote
   before('../pages/MediaEditionHub.tsx', 'home__hints', '<SiteFooter');
 });
 
-test('the White page has no edition ladder and an Open the app (alpha) footer link to /products', () => {
+test('the White page has no edition ladder and an Advantage Pro Alpha Tester footer link', () => {
   const page = source('../pages/White.tsx');
   const footer = source('../components/SiteFooter.tsx');
   assert.equal(page.includes('EditionLadder'), false);
   assert.match(page, /<SiteFooter hideAccount alphaTesters/);
-  assert.match(footer, /alphaTesters \? <Link to=\{PRODUCTS_PATH\}>Open the app \(alpha\)</);
+  assert.match(footer, /alphaTesters \? <AlphaTesterLink \/>/);
   assert.match(page, /whiteBuyCtaLabel\(whitePricing\.activePriceCents\)/);
   assert.match(page, /All products/);
   assert.match(page, /Lock Advantage BJJ Scoreboard/);
