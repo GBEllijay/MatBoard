@@ -278,7 +278,7 @@ function TreeView({
         const frame = renderFrame(root.id);
         return frame ? (
           <li key={root.id}>
-            <TreeBranch frame={frame} focus={focus} onFocus={onFocus} />
+            <TreeBranch frame={frame} depth={0} focus={focus} onFocus={onFocus} />
           </li>
         ) : null;
       })}
@@ -286,11 +286,12 @@ function TreeView({
   );
 }
 
-function TreeBranch({ frame, focus, onFocus }: { frame: TreeFrame; focus: string; onFocus: (id: string) => void }) {
+function TreeBranch({ frame, depth, focus, onFocus }: { frame: TreeFrame; depth: number; focus: string; onFocus: (id: string) => void }) {
   return (
     <>
       <article className={frame.node.id === focus ? 'work__node is-on' : 'work__node'}>
         <button type="button" className="work__btn" onClick={() => onFocus(frame.node.id)}>
+          {depth >= 5 ? <small className="work__depth">Step {depth + 1}</small> : null}
           {frame.node.title}
         </button>
         <span className="work__meta">
@@ -300,7 +301,7 @@ function TreeBranch({ frame, focus, onFocus }: { frame: TreeFrame; focus: string
         </span>
       </article>
       {frame.cycle || frame.steps.length === 0 ? null : (
-        <ul>
+        <ul className={depth + 1 >= 5 ? 'work__tree-list--tight' : undefined} data-depth={depth + 1}>
           {frame.steps.map((step) => (
             <li key={step.edge.id}>
               <span className="work__meta">
@@ -323,7 +324,7 @@ function TreeBranch({ frame, focus, onFocus }: { frame: TreeFrame; focus: string
                   {`Open ${step.next.node.title}`}
                 </button>
               ) : (
-                <TreeBranch frame={step.next} focus={focus} onFocus={onFocus} />
+                <TreeBranch frame={step.next} depth={depth + 1} focus={focus} onFocus={onFocus} />
               )}
             </li>
           ))}

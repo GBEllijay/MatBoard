@@ -59,10 +59,10 @@ export const DEFAULT_TREE_NAME = 'Technique Tree';
 export const TREE_NAME_MAX = 80;
 export const TITLE_MAX = 120;
 export const NOTES_MAX = 400;
-/** Root plus every step under it. */
+/** Root plus every step under it. A full-depth chain is 13 nodes, so this still fits. */
 export const MAX_TREE_NODES = 40;
-/** Root is depth 0. A node at this depth cannot grow children. */
-export const MAX_TREE_DEPTH = 8;
+/** Root is depth 0. A node at this depth cannot grow children. Longest trail is 13 steps. */
+export const MAX_TREE_DEPTH = 12;
 /** Adding another tree stops here. Stored trees above the cap are kept. */
 export const MAX_TREES = 20;
 
