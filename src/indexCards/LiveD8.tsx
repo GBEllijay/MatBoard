@@ -4,13 +4,9 @@
  * Zoom, pause, reset, and the face menu stay the stage's own controls.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import type { D8Branch } from '../preview/crystallineSweeps/branches.ts';
 import { branchState } from '../lib/d8TreeLinks.ts';
-import { coachDoorOpen } from '../lib/productNames.ts';
-import { useCoachUnlocked } from '../hooks/useCoachUnlocked';
-import { useProUnlocked } from '../hooks/useProUnlocked';
-import { useCurrentSeat } from '../components/SeatSessionBar';
 import { useTreeEdges } from './treeLinks.ts';
 import { activateTopoFace, TopoStage } from '../preview/crystallineSweeps/TopoStage.tsx';
 import { LIVE_ZOOM_MAX } from '../preview/crystallineSweeps/labels.ts';
@@ -32,6 +28,7 @@ import { additionsCsv, additionsForReview } from '../lib/glossaryAdditions.ts';
 import { IndexTermLink } from './IndexTermLink.tsx';
 import {
   catalogLines,
+  closeIndexCard,
   commitIndexCards,
   getIndexCardFile,
   getOpenState,
@@ -142,6 +139,20 @@ export function SheetD8Thumb({ onExpand, baseline }: { onExpand: () => void; bas
   );
 }
 
+/** Always-on door to the Technique Tree, so the link does not vanish once branches exist. */
+function TreeDoor() {
+  const { pathname, search } = useLocation();
+  const from = pathname === '/student' ? 'home' : pathname === '/student/self-assessment' ? 'assessment' : 'profile';
+  const preview = new URLSearchParams(search).get('student') === '1' ? '&student=1' : '';
+  return (
+    <p className="d8-live-tree-door">
+      <Link to={`/student/tree?from=${from}${preview}#trees`} data-testid="d8-open-tree" onClick={() => closeIndexCard()}>
+        Technique tree · Build a pathway ›
+      </Link>
+    </p>
+  );
+}
+
 export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const cards = useShownCards(baseline);
@@ -169,7 +180,6 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
   const picked = chains[chainPick] ?? chains[0] ?? null;
   const chain = playing && xrayMode && picked ? picked : null;
   const branches = showBranches && state.kind === 'ready' ? state.branches : NO_BRANCHES;
-  const coachOpen = coachDoorOpen(useProUnlocked(), useCoachUnlocked(), useCurrentSeat() !== null);
 
   useEffect(() => {
     if (chainPick >= chains.length && chainPick !== 0) setChainPick(0);
@@ -329,21 +339,11 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
           </select>
         </label>
       ) : null}
+      <TreeDoor />
       {showBranches && state.kind !== 'ready' ? (
         <div className="d8-live-branch-hint" data-testid="d8-branches-empty" role="status">
           <p>{state.hint}</p>
-          <p className="gl-note">
-            {coachOpen ? (
-              <>
-                <Link to="/technique-tree" data-testid="d8-open-tree">
-                  Open Technique Tree
-                </Link>
-                {' or open a card and tap Add a connection.'}
-              </>
-            ) : (
-              'Open any card on your D8 and tap Add a connection.'
-            )}
-          </p>
+          <p className="gl-note">Build a chain in the Technique tree, or open a card and tap Add a connection.</p>
         </div>
       ) : null}
       {showBranches && state.kind === 'ready' ? (

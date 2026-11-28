@@ -63,6 +63,11 @@ export const PROFILE_LINK: MenuLink = {
 const RANK_LINK: MenuLink = { label: 'My rank', note: 'Belt and stripes', to: '/student/rank' };
 const BELT_LINK: MenuLink = { label: 'Belt progress', note: 'Practical benchmarks and personal goals', to: '/student/rubric' };
 const FUNDAMENTALS_LINK: MenuLink = { label: 'Fundamentals', note: 'Levels', to: '/student/fundamentals' };
+const TREE_LINK: MenuLink = {
+  label: 'Technique tree',
+  note: 'Build pathways step by step',
+  to: '/student/tree?from=progress',
+};
 const ASSESSMENT_LINK: MenuLink = {
   label: 'Self-assessment',
   note: 'How you are doing',
@@ -71,7 +76,7 @@ const ASSESSMENT_LINK: MenuLink = {
 
 /** The rank menu is this order on every belt, so the stripe row reads 1 through 4. */
 export function progressLinks(_belt = 'white'): MenuLink[] {
-  return [FUNDAMENTALS_LINK, BELT_LINK, RANK_LINK, ASSESSMENT_LINK];
+  return [FUNDAMENTALS_LINK, BELT_LINK, RANK_LINK, ASSESSMENT_LINK, TREE_LINK];
 }
 
 export const COMPETE_LINKS: readonly MenuLink[] = [
@@ -159,6 +164,7 @@ const PAGE_PARENT: Record<string, string> = {
   '/student/calendar': '/student/training',
   '/student/videos': '/student/training',
   '/student/working': '/student/training',
+  '/student/tree': '/student/profile',
   '/student/profile': '/student/progress',
   '/student/rank': '/student/progress',
   '/student/rubric': '/student/progress',
@@ -223,7 +229,25 @@ export function legacyCompetitorAssessmentPath(search: string, hash: string): st
   return `/student/self-assessment?${params.toString()}#${encodeURIComponent(id)}`;
 }
 
+/** Pages that open the Technique Tree. Back is the one page that opened it; no `from` means the profile card. */
+const TREE_FROM: Record<string, string> = {
+  profile: '/student/profile',
+  home: '/student',
+  progress: '/student/progress',
+  working: '/student/working',
+  assessment: '/student/self-assessment',
+};
+
+/** Technique Tree link from the profile card, the character sheet, or Rank & Progress. */
+export function studentTreePath(from: 'profile' | 'home' | 'progress', hash = ''): string {
+  return `/student/tree?from=${from}${hash}`;
+}
+
 export function studentPageBack(path: string, preview: string, from: string | null): string {
+  if (path === '/student/tree') {
+    const returned = from ? TREE_FROM[from] : undefined;
+    return `${returned ?? '/student/profile'}${preview}`;
+  }
   if (path === '/student/backup/clear') return `/student/backup${preview}`;
   if (path === '/student/self-assessment') {
     const returned = from ? SELF_ASSESSMENT_FROM[from] : undefined;
@@ -261,6 +285,7 @@ export type StudentScreen =
   | 'results'
   | 'videos'
   | 'working'
+  | 'tree'
   | 'connections'
   | 'academy'
   | 'print-progress'
@@ -294,6 +319,7 @@ export function studentScreen(rest: string): StudentScreen {
     case 'results':
     case 'videos':
     case 'working':
+    case 'tree':
     case 'connections':
     case 'academy':
     case 'scouting':
