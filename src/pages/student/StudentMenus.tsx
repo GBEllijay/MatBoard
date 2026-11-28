@@ -239,6 +239,9 @@ export function ProgressMenu() {
           />
         ))}
       </MenuList>
+      <MenuList label="Cross-training">
+        <MenuRow skin="ghost" label="Cross-training" note="Strength, cardio, mobility. Not mat hours" to="/student/cross-training?from=progress" />
+      </MenuList>
     </GroupFrame>
   );
 }

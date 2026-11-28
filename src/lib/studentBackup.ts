@@ -41,6 +41,7 @@ import {
 } from './studentFilm.ts';
 import { withBeltTemplate } from './beltBook.ts';
 import { emptyRank, normalizeStoredRank } from './studentRank.ts';
+import { CROSS_TRAINING_KEY } from './crossTraining.ts';
 import { loadScouting, saveScouting, SCOUTING_STORAGE_KEY, type ScoutingCard } from './studentScouting.ts';
 import { BRACKET_PHOTO_KEY } from './bracketPhoto.ts';
 import { progressReportLines, selfAssessmentLines, studentReportPdfName } from './studentReport.ts';
@@ -719,6 +720,9 @@ export function clearStudentMemory(storage: MemoryStore): void {
   if (typeof storage.removeItem === 'function') {
     forgetStudentBackupStamp({ removeItem: storage.removeItem.bind(storage) });
   }
+  // The cross-training log is its own key, so a full clear removes it too.
+  if (storage.removeItem) storage.removeItem(CROSS_TRAINING_KEY);
+  else storage.setItem(CROSS_TRAINING_KEY, JSON.stringify({ version: 1, sessions: [] }));
   noteStudentStoresCleared();
   saveStudentReport(storage, blank);
 }
