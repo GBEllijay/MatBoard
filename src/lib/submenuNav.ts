@@ -98,6 +98,11 @@ export function submenuBackTarget(input: SubmenuNavInput): string | null {
     if (path.startsWith('/student/calendar/') && path.length > '/student/calendar/'.length) {
       return `/student/calendar${preview}`;
     }
+    if (path === '/student/cross-training' && from === 'calendar-day') {
+      const day = params.get('date') ?? '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day)) return `/student/calendar/${day}${preview}`;
+      return `/student/calendar${preview}`;
+    }
     if (path === '/student/share' && (from === 'rubric' || from === 'belt')) {
       return `/student/rubric${preview}`;
     }
