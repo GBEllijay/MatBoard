@@ -19,6 +19,7 @@ import { PodiumPhotoRow } from './PodiumPhotos';
 import type { StudentProgressReport } from '../../lib/progress/types';
 import { WIN_METHOD_LONG, winsBreakdownLine, winsSummary } from '../../lib/winsSummary';
 import { MatQuickAddSheet } from './MatQuickAdd';
+import { studentTreePath } from '../../lib/studentHubMenu';
 import { useStudentFile } from './chrome';
 import { ProfileCardFace } from './ProfileCardFace';
 import './studentCardLayout.css';
@@ -184,6 +185,27 @@ export function CardRadar({ to }: { to: (path: string) => string }) {
         {latest ? `Self-assessment · ${latest.date} ›` : 'Open self-assessment ›'}
       </Link>
     </section>
+  );
+}
+
+/** One tap from the card to the Technique Tree, where chains and branches are built. */
+export function TreeEntry({ to, from }: { to: (path: string) => string; from: 'profile' | 'home' }) {
+  return (
+    <Link className="card-tree-link" to={to(studentTreePath(from, '#trees'))} data-testid="card-tree-link">
+      <span className="card-tree-link__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="5" cy="12" r="2.2" />
+          <circle cx="19" cy="6" r="2.2" />
+          <circle cx="19" cy="18" r="2.2" />
+          <path d="M7.2 12h4.3M11.5 12c2.5 0 2.5-6 5.3-6M11.5 12c2.5 0 2.5 6 5.3 6" />
+        </svg>
+      </span>
+      <span className="card-tree-link__text">
+        <strong>Technique tree</strong>
+        <small>Build a pathway, step by step</small>
+      </span>
+      <span aria-hidden="true">›</span>
+    </Link>
   );
 }
 
@@ -378,6 +400,7 @@ export function StudentCardLayout({ portrait, to, home = false, bodyScan, shapeE
         <section className="sheet-zone sheet-zone--radar" data-testid="sheet-zone" data-zone="radar" aria-label="Shape">
           <h3 className="sheet-cap">Shape</h3>
           <CardRadar to={to} />
+          <TreeEntry to={to} from="home" />
           {shapeExtra}
         </section>
         <section className="sheet-zone sheet-zone--wins" data-testid="sheet-zone" data-zone="wins" aria-label="Wins">
@@ -409,6 +432,7 @@ export function StudentCardLayout({ portrait, to, home = false, bodyScan, shapeE
       />
       {adding ? <MatQuickAddSheet report={report} commit={commit} onClose={() => setAdding(false)} /> : null}
       <CardRadar to={to} />
+      <TreeEntry to={to} from="profile" />
       {shapeExtra}
       <CardMedals report={report} to={to} />
       <section className="profile-face__stats" aria-label="Card stats" data-testid="profile-face-stats">

@@ -197,3 +197,19 @@
 .assess-shape .sheet-diamond__expand { justify-self: start; }
 .assess-shape > .assess-visual { margin: 0; padding: 0; background: none; border-radius: 0; }
 .assess-shape > .assess-visual > h3:first-child { display: none; }
+
+/* One-tap door from the card to the Technique Tree. */
+.student .card-tree-link, .student .card-tree-link strong, .student .card-tree-link small, .student .card-tree-link span,
+.card-tree-link {
+  color: #fff;
+}
+.card-tree-link {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px;
+  border-radius: 12px; text-decoration: none; color: #fff;
+  background: var(--logo-blue, #004eba); border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.card-tree-link__icon { display: inline-flex; flex: 0 0 auto; }
+.card-tree-link__text { display: grid; flex: 1 1 auto; min-width: 0; }
+.card-tree-link__text strong { font-size: 15px; }
+.card-tree-link__text small { font-size: 12px; opacity: 0.9; }
+.card-tree-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

@@ -1,0 +1,41 @@
+/* Opponent D8 template preview. Navy D8 surfaces, 390px first. */
+.od8 { padding-bottom: 32px; }
+.od8-framing { margin: 0; color: #d6deeb; font-size: 14px; line-height: 1.4; }
+.od8-panel { display: grid; gap: 14px; max-width: 560px; margin: 0 auto; padding: 14px; border: 1px solid #2a3a60; border-radius: 12px; background: #0f1b33; }
+.od8-panel h2, .od8 h2, .od8 h3 { margin: 0; }
+.od8-field { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.od8-field input { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #3a4d78; background: #0a1427; color: #f2f6fc; font-size: 16px; }
+.od8-choices { display: grid; gap: 10px; }
+.od8-choice { display: grid; gap: 6px; text-align: left; min-height: 44px; padding: 12px; border-radius: 10px; border: 2px solid #3a4d78; background: #14203a; color: #f2f6fc; font: inherit; cursor: pointer; }
+.od8-choice span { font-size: 13px; line-height: 1.4; color: #c5cee0; }
+.od8-choice[aria-checked='true'] { border-color: #76eaff; background: #12304a; }
+.od8-primary { min-height: 48px; border-radius: 10px; border: 0; background: #ffffff; color: #004eba; font-weight: 700; font-size: 16px; cursor: pointer; }
+.od8-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 auto 8px; max-width: 980px; }
+.od8-name { display: grid; margin: 0; font-size: 15px; }
+.od8-name span { color: #b9c3d4; font-size: 12px; }
+.od8-link { min-height: 44px; padding: 0 4px; background: none; border: 0; color: #9fd8ff; font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; text-align: left; }
+.od8-count { margin: 6px 0; font-size: 13px; color: #d6deeb; }
+.od8-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.od8-row { display: grid; gap: 6px; padding: 10px; border-radius: 10px; border: 1px dashed #3a4d78; background: #0f1b33; }
+.od8-row--1 { margin-left: 16px; }
+.od8-row.is-adjusted { border: 2px solid #ffb05a; background: #2a1d10; }
+.od8-row__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.od8-row__label { font-weight: 600; font-size: 14px; }
+.od8-derived, .od8-nums { margin: 0; font-size: 13px; color: #c5cee0; }
+.od8-scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.od8-scores button { min-height: 44px; border-radius: 8px; border: 1px solid #3a4d78; background: #14203a; color: #f2f6fc; font-size: 16px; font-weight: 700; cursor: pointer; }
+.od8-scores button[aria-pressed='true'] { background: #ffffff; color: #004eba; border-color: #ffffff; }
+.od8-tag, .od8-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.od8-tag--default { border: 1px dashed #7d8db0; color: #c5cee0; }
+.od8-tag--adjusted { background: #ffb05a; color: #1c1206; }
+.od8-chip--ahead { background: #bff3d4; color: #07361a; }
+.od8-chip--behind { background: #ffd0c9; color: #4a0f06; }
+.od8-chip--even { background: #dbe4f5; color: #12213f; }
+.od8-chip--unknown { border: 1px dashed #7d8db0; color: #c5cee0; }
+.od8-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+.od8-table th, .od8-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid #22325a; }
+.od8-list--compare .od8-row { grid-template-columns: 1fr auto auto; align-items: center; border-style: solid; border-color: #22325a; }
+.od8-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 0; }
+.od8-chains { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.od8-chains ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.od8-chains li > ol > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
