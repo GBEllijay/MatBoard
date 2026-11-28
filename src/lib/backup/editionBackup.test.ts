@@ -19,7 +19,7 @@ import {
   stripEmbeddedMedia,
   keepLocalMedia,
 } from './editionBackup.ts';
-import { editionKeys } from './registry.ts';
+import { editionKeys, entryHasEdition } from './registry.ts';
 
 const WHEN = new Date('2026-11-28T20:00:00.000Z');
 const PHOTO = 'data:image/jpeg;base64,c3R1ZGVudC1waG90bw==';
@@ -175,7 +175,7 @@ test('Instructor backup round-trips personal instructor data only', async () => 
   assert.equal(built.text.includes(LICENSE), false);
   assert.match(built.text, /Taught triangle setups/);
   assert.match(built.text, /Coach Fictional/);
-  for (const entry of editionKeys('instructor')) assert.equal(entry.edition, 'instructor');
+  for (const entry of editionKeys('instructor')) assert.equal(entryHasEdition(entry, 'instructor'), true);
 
   wipe(store);
   const parsed = await parseEditionRestore(built.text, 'instructor', store);

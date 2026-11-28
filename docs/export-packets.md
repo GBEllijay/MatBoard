@@ -73,7 +73,9 @@ Each bundle holds:
 | indexCards | Index cards |
 | portrait, gymLogo | Profile photo and the student's gym logo, when they are on the phone |
 | csv | Spreadsheet rows, including self-assessment, scouting, and filmed-video rows |
-| extras | Other student-local values: podium photos, profile-mark switches, competitor switch, streak target, unsaved game drafts, photo flag, stable student id, weight-share choice, coach overlay, coach update ledger, coach file snapshot, coach outbox |
+| extras | Other student-local values: podium photos, profile-mark switches, competitor switch, streak target, unsaved game drafts, photo flag, stable student id, weight-share choice, coach overlay, coach update ledger, coach file snapshot, coach outbox, glossary additions, D8 branches and stage height, scouting-share choice, check-ins sent, coach updates waiting |
+
+The packet also has a `device` section, once per file, not per profile. It carries the technique tree and glossary card links (`matboard.coach.techniqueTree.v1` and `matboard.coach.techniqueTree.glossaryBase.v1`). Student Edition and Instructor Edition share those keys on the phone. An older packet without the `device` section does not wipe a tree already on the phone.
 
 **Download spreadsheet (.csv)** remains a secondary button for Excel or Sheets. It cannot restore the phone. The progress PDF and the self-assessment PDF stay as printable copies. Their data is already in the packet.
 
@@ -81,9 +83,9 @@ Drive copy, when a folder is connected, uploads the one packet the student just 
 
 ## Backup key registry (owner rule)
 
-Every new piece of saved data goes into the matching edition's backup. `src/lib/backup/registry.ts` is the one list: each `matboard.*` / `advantage.*` localStorage key is either backed up by an edition (`academy` = Advantage Pro, `instructor` = Instructor Edition, `student` = Student Edition packet) or `excluded` with a reason (secret, session, connection, cache, ui, ephemeral, media, legacy, dev). IndexedDB databases are listed in the same file.
+Every new piece of saved data goes into the matching edition's backup. `src/lib/backup/registry.ts` is the one list: each `matboard.*` / `advantage.*` localStorage key is either backed up by an edition (`academy` = Advantage Pro, `instructor` = Instructor Edition, `student` = Student Edition packet; a key may list more than one edition when they share the store) or `excluded` with a reason (secret, session, connection, cache, ui, ephemeral, media, legacy, dev). IndexedDB databases are listed in the same file.
 
-`src/lib/backup/registryGuard.test.ts` scans `src` and fails when a key string has no line in the registry. A new feature adds one line and its edition's backup picks it up: academy and instructor keys are copied as-is, and a student key with `via: 'extras'` rides in each profile bundle's extras.
+`src/lib/backup/registryGuard.test.ts` scans `src` and fails when a key string has no line in the registry. A new feature adds one line and its edition's backup picks it up: academy and instructor keys are copied as-is, a student key with `via: 'extras'` rides in each profile bundle's extras, and a `via: 'device'` key (the technique tree) rides in the student packet's `device` section.
 
 ## Advantage Pro and Instructor Edition packets (implemented)
 

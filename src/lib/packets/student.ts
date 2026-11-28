@@ -55,7 +55,7 @@ import {
   type PacketPreview,
 } from './core.ts';
 import { describeDesignedPacket } from './stubs.ts';
-import { STUDENT_REGISTRY_EXTRA_KEYS } from '../backup/registry.ts';
+import { STUDENT_DEVICE_KEYS, STUDENT_REGISTRY_EXTRA_KEYS } from '../backup/registry.ts';
 import { stripPacketSecrets } from './secrets.ts';
 
 /** Unsaved A/B/C text. Defined on the standing-games page. Kept here so the packet does not import that page. */
@@ -315,6 +315,8 @@ export async function buildStudentPacket(input: {
     activeProfileId: active.id,
   };
   for (const bundle of bundles) sections[bundleSectionKey(bundle.profile.id)] = bundle;
+  const device = readDeviceKeys(input.storage);
+  if (device) sections.device = { keys: device };
   const built = await buildPacket({
     kind: 'student',
     createdAt: when.toISOString(),
@@ -395,6 +397,8 @@ export function describeStudentPacket(packet: AdvantagePacket, bundles: readonly
       `${bundle.profile.name}: ${bundle.file.report.journal.length} journal cards, ${bundle.file.assessment.entries.length} self-assessment check-ins, ${rankSummary(bundle.file.report)}, ${bundle.indexCards.cards.length} index cards, ${bundle.file.crossTraining.sessions.length} cross-training sessions, spreadsheet included${videos}.`,
     );
   }
+  const deviceLine = describeDeviceKeys(packet.sections.device);
+  if (deviceLine) lines.push(deviceLine);
   lines.push('Checksums verified. Nothing is written until you choose merge or replace.');
   return { title: 'Student packet', lines, restorable: true };
 }
@@ -483,6 +487,69 @@ function applyExtras(storage: MemoryStore, extras: Record<string, string>, mode:
   }
 }
 
+const DEVICE_KEY_SET = new Set<string>(STUDENT_DEVICE_KEYS);
+
+function deviceMapFromUnknown(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const row = value as Record<string, unknown>;
+  return row.keys && typeof row.keys === 'object' && !Array.isArray(row.keys) ? row.keys : row;
+}
+
+function readDeviceKeys(storage: MemoryStore): Record<string, string> | undefined {
+  const keys: Record<string, string> = {};
+  for (const key of STUDENT_DEVICE_KEYS) {
+    const raw = storage.getItem(key);
+    if (raw == null || raw === '') continue;
+    const cleaned = cleanExtra(raw);
+    if (cleaned != null) keys[key] = cleaned;
+  }
+  return Object.keys(keys).length ? keys : undefined;
+}
+
+function keptDeviceKeys(value: unknown): Record<string, string> {
+  const src = deviceMapFromUnknown(value);
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return {};
+  const keys: Record<string, string> = {};
+  for (const [key, raw] of Object.entries(src as Record<string, unknown>)) {
+    if (!DEVICE_KEY_SET.has(key) || typeof raw !== 'string' || raw.length > 1_500_000) continue;
+    const cleaned = cleanExtra(raw);
+    if (cleaned != null) keys[key] = cleaned;
+  }
+  return keys;
+}
+
+function applyDeviceKeys(storage: MemoryStore, keys: Record<string, string>, mode: BackupApplyMode): void {
+  for (const key of STUDENT_DEVICE_KEYS) {
+    const value = keys[key];
+    if (typeof value === 'string') {
+      // Replace writes the file's value. Merge only fills a key that is missing on this phone.
+      // A file that never carried the key (older packets) must not wipe what is already here.
+      if (mode === 'replace' || storage.getItem(key) == null) storage.setItem(key, value);
+    }
+  }
+}
+
+function describeDeviceKeys(value: unknown): string | null {
+  const keys = keptDeviceKeys(value);
+  if (!Object.keys(keys).length) return null;
+  const treeRaw = keys['matboard.coach.techniqueTree.v1'];
+  let trees = 0;
+  if (treeRaw) {
+    try {
+      const parsed = JSON.parse(treeRaw) as { trees?: unknown };
+      if (Array.isArray(parsed.trees)) trees = parsed.trees.length;
+    } catch {
+      trees = 1;
+    }
+  }
+  const glossary = keys['matboard.coach.techniqueTree.glossaryBase.v1'] ? ' and glossary card links' : '';
+  if (trees > 0) {
+    return `Technique tree on this phone: ${trees} tree${trees === 1 ? '' : 's'}${glossary} (shared, not per profile).`;
+  }
+  if (glossary) return 'Glossary card links for the technique tree on this phone (shared, not per profile).';
+  return 'Shared technique-tree data on this phone.';
+}
+
 export function applyStudentRestore(
   storage: MemoryStore,
   choice: StudentRestoreChoice,
@@ -516,6 +583,7 @@ export function applyStudentRestore(
     notes.push(applied.note);
     films.push({ profileId: bundle.profile.id, blobs: filmBlobsFromBackup(bundle.file) });
   }
+  applyDeviceKeys(storage, keptDeviceKeys(choice.packet.sections.device), mode);
   if (mode === 'replace' && choice.packet.sections.scope === 'all') {
     const activeId = choice.packet.sections.activeProfileId;
     if (typeof activeId === 'string') switchStudentProfile(storage, activeId);

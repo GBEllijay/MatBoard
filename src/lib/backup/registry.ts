@@ -6,11 +6,14 @@
  *   - `edition: 'academy'`    Advantage Pro (gym owner) backup, /pro/backup
  *   - `edition: 'instructor'` Instructor Edition backup, /coach/backup
  *   - `edition: 'student'`    Student Edition packet, /student/backup
+ *   - `edition: ['instructor', 'student']`  the same key is stored by more than one edition
  *   - `excluded`              never backed up, with the reason (secrets, sessions, caches, UI state)
  *
  * Academy and instructor keys are copied as-is by src/lib/backup/editionBackup.ts.
  * Student keys with `via: 'extras'` ride in each profile bundle's extras
  * (src/lib/packets/student.ts). `via: 'bundle'` keys already have their own bundle field.
+ * `via: 'device'` keys (the technique tree) are stored once on the phone, not per
+ * profile, and ride in the student packet's `device` section.
  *
  * src/lib/backup/registryGuard.test.ts fails when a `matboard.*` or `advantage.*`
  * key string appears in src without a line here.
@@ -49,11 +52,12 @@ export type BackupSection =
 
 export type IncludedKey = {
   key: string;
-  edition: BackupEdition;
+  /** One edition, or every edition that stores this same key. */
+  edition: BackupEdition | readonly BackupEdition[];
   section: BackupSection;
   label: string;
-  /** Student packet: `bundle` = its own field, `extras` = generic extras list. */
-  via?: 'bundle' | 'extras';
+  /** Student packet: `bundle` = its own field, `extras` = per-profile extras, `device` = once on the phone, not per profile. */
+  via?: 'bundle' | 'extras' | 'device';
   /** Matches every key that starts with `key`. */
   prefix?: boolean;
   /** Pictures in this value are adult or gym art (logo, owner or instructor photo) and stay in the file. */
@@ -127,8 +131,9 @@ export const BACKUP_REGISTRY: readonly RegistryEntry[] = [
   { key: 'matboard.instructor.d12.v1', edition: 'instructor', section: 'character', label: 'Instructor D12' },
   { key: 'matboard.instructor.d12.cards.v1', edition: 'instructor', section: 'character', label: 'Instructor D12 cards' },
   { key: 'matboard.instructor.d12.links.v1', edition: 'instructor', section: 'character', label: 'Instructor D12 mastery links' },
-  { key: 'matboard.coach.techniqueTree.v1', edition: 'instructor', section: 'techniqueTree', label: 'Technique tree' },
-  { key: 'matboard.coach.techniqueTree.glossaryBase.v1', edition: 'instructor', section: 'techniqueTree', label: 'Glossary card links' },
+  // Shared with Student Edition: /student/tree writes the same unsuffixed keys.
+  { key: 'matboard.coach.techniqueTree.v1', edition: ['instructor', 'student'], section: 'techniqueTree', label: 'Technique tree', via: 'device' },
+  { key: 'matboard.coach.techniqueTree.glossaryBase.v1', edition: ['instructor', 'student'], section: 'techniqueTree', label: 'Glossary card links', via: 'device' },
   { key: 'matboard.coach.trainingNotes.v1', edition: 'instructor', section: 'lessonPlans', label: 'Daily lesson plans' },
   { key: 'matboard.coach.lessonSource.v1', edition: 'instructor', section: 'lessonPlans', label: 'Lesson plan source choices' },
   { key: 'matboard.techniquePlanDates.v1', edition: 'instructor', section: 'lessonPlans', label: 'Technique plan dates' },
@@ -304,14 +309,27 @@ export function isRegisteredKey(key: string): boolean {
   return registryEntry(key) !== null;
 }
 
+export function entryEditions(entry: IncludedKey): BackupEdition[] {
+  return (Array.isArray(entry.edition) ? entry.edition : [entry.edition]).slice();
+}
+
+export function entryHasEdition(entry: RegistryEntry, edition: BackupEdition): entry is IncludedKey {
+  return isIncluded(entry) && entryEditions(entry).includes(edition);
+}
+
 /** Exact keys copied by an academy or instructor backup. */
 export function editionKeys(edition: 'academy' | 'instructor'): IncludedKey[] {
-  return BACKUP_REGISTRY.filter((entry): entry is IncludedKey => isIncluded(entry) && entry.edition === edition && !entry.prefix);
+  return BACKUP_REGISTRY.filter((entry): entry is IncludedKey => entryHasEdition(entry, edition) && !entry.prefix);
 }
 
 /** Student keys that ride in each profile bundle's extras. */
 export const STUDENT_REGISTRY_EXTRA_KEYS: readonly string[] = BACKUP_REGISTRY.filter(
-  (entry): entry is IncludedKey => isIncluded(entry) && entry.edition === 'student' && entry.via === 'extras' && !entry.prefix,
+  (entry): entry is IncludedKey => entryHasEdition(entry, 'student') && entry.via === 'extras' && !entry.prefix,
+).map((entry) => entry.key);
+
+/** Student keys stored once on the phone (not per profile) and carried in the packet `device` section. */
+export const STUDENT_DEVICE_KEYS: readonly string[] = BACKUP_REGISTRY.filter(
+  (entry): entry is IncludedKey => entryHasEdition(entry, 'student') && entry.via === 'device' && !entry.prefix,
 ).map((entry) => entry.key);
 
 export const EXCLUDE_REASON_LABEL: Record<ExcludeReason, string> = {

@@ -55,6 +55,7 @@ import { STUDENT_EDITION_STORAGE_KEY } from '../studentEdition.ts';
 import {
   BACKUP_REGISTRY,
   editionKeys,
+  entryHasEdition,
   isIncluded,
   registryEntry,
   type IncludedKey,
@@ -567,7 +568,7 @@ export async function parseEditionRestore(
   for (const part of parts) {
     for (const [key, stored] of Object.entries(sectionKeys(sections[part]))) {
       const entry = registryEntry(key);
-      if (!entry || !isIncluded(entry) || entry.edition !== part || entry.prefix) {
+      if (!entry || !isIncluded(entry) || !entryHasEdition(entry, part) || entry.prefix) {
         skipped += 1;
         continue;
       }
@@ -641,7 +642,7 @@ export type RestoreSnapshot = {
   art?: { scheduleLogo: string | null; scheduleQr: string | null };
 };
 
-const STUDENT_PREFIXES = BACKUP_REGISTRY.filter((entry) => isIncluded(entry) && entry.edition === 'student' && entry.prefix).map((entry) => entry.key);
+const STUDENT_PREFIXES = BACKUP_REGISTRY.filter((entry) => isIncluded(entry) && entryHasEdition(entry, 'student') && entry.prefix).map((entry) => entry.key);
 
 function storageKeys(storage: KeyStore): string[] {
   const out: string[] = [];

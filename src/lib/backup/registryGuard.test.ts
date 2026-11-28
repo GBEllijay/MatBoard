@@ -10,7 +10,7 @@ import { join, relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { STUDENT_PACKET_EXTRA_KEYS } from '../packets/student.ts';
-import { BACKUP_REGISTRY, INDEXED_DB_REGISTRY, editionKeys, isIncluded, STUDENT_REGISTRY_EXTRA_KEYS } from './registry.ts';
+import { BACKUP_REGISTRY, INDEXED_DB_REGISTRY, editionKeys, entryHasEdition, isIncluded, STUDENT_DEVICE_KEYS, STUDENT_REGISTRY_EXTRA_KEYS } from './registry.ts';
 
 const SRC = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -84,8 +84,24 @@ test('the registry has one line per key, and backed-up keys are never also exclu
   for (const key of STUDENT_REGISTRY_EXTRA_KEYS) {
     assert.match(key, /^matboard\.(studentEdition\.|student\.|studentPortrait|studentGymLogo|studentCompetitor|studentProfileMarks)/, `${key} must be profile-scoped`);
   }
+  assert.deepEqual(
+    [...STUDENT_DEVICE_KEYS].sort(),
+    ['matboard.coach.techniqueTree.glossaryBase.v1', 'matboard.coach.techniqueTree.v1'].sort(),
+  );
+  assert.equal(
+    STUDENT_DEVICE_KEYS.some((key) => STUDENT_REGISTRY_EXTRA_KEYS.includes(key)),
+    false,
+    'device-scoped keys must not ride in per-profile extras',
+  );
+  const tree = BACKUP_REGISTRY.find((entry) => entry.key === 'matboard.coach.techniqueTree.v1');
+  assert.equal(tree != null && isIncluded(tree) && entryHasEdition(tree, 'instructor') && entryHasEdition(tree, 'student'), true);
+  assert.equal(
+    editionKeys('instructor').some((entry) => entry.key === 'matboard.coach.techniqueTree.v1'),
+    true,
+    'the Instructor/Pro backup still carries the tree',
+  );
   for (const entry of BACKUP_REGISTRY) {
-    if (!isIncluded(entry) || entry.edition === 'student') continue;
+    if (!isIncluded(entry) || entryHasEdition(entry, 'student')) continue;
     assert.doesNotMatch(entry.key, /token|session|unlock|license|password|secret/i, `${entry.key} looks like a secret`);
   }
   assert.ok(editionKeys('academy').length > 20);
