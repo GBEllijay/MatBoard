@@ -21892,3 +21892,129 @@ body:has(main.home--buy) .header-account {
 .media-folder__add { display: flex; flex-wrap: wrap; gap: 8px; }
 .media-grid { margin-top: 4px; }
 @media (min-width: 900px) { .media-tiles .cloud-folders { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Advantage-win Easter egg: a master pops out in the clock band with a thumbs-up and a short confetti burst.
+   The figure is placed by the same band measuring the DQ reaction uses, so it stays off the score cards.
+   Nothing here takes a tap; a tap anywhere dismisses it and still reaches the board. */
+.adv-egg {
+  position: absolute;
+  inset: 0;
+  z-index: 17;
+  pointer-events: none;
+  overflow: hidden;
+  --adv-egg-x: 78%;
+  --adv-egg-y: 50%;
+}
+
+.adv-egg__confetti {
+  position: absolute;
+  left: var(--adv-egg-x);
+  top: var(--adv-egg-y);
+  width: 0;
+  height: 0;
+}
+
+.adv-egg__confetti span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 2px;
+  opacity: 0;
+  animation: adv-egg-burst 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes adv-egg-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.4)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy)) rotate(var(--spin)) scale(0.9);
+  }
+}
+
+.adv-egg__figure {
+  position: absolute;
+  right: 0;
+  /* Feet near the clock band before layout measures the empty right end. */
+  bottom: calc(50% - 5rem);
+  width: min(16vw, 200px);
+  aspect-ratio: 845 / 1200;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .adv-egg__figure {
+    width: 106px;
+  }
+}
+
+.adv-egg__pop {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: adv-egg-pop var(--adv-egg-ms, 2800ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.adv-egg__pop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+@keyframes adv-egg-pop {
+  0% {
+    transform: scale(0) rotate(-6deg);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.12) rotate(3deg);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.97) rotate(-2deg);
+  }
+  28%,
+  84% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+.adv-egg__badge {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1f7a3a;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-egg__confetti,
+  .adv-egg__pop {
+    display: none;
+  }
+
+  .adv-egg__badge {
+    display: grid;
+  }
+}

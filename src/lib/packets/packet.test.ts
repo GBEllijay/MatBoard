@@ -11,6 +11,7 @@ import { blankStudentReport, loadStudentReport, saveStudentReport, setStudentPro
 import { PARENT_GATE_KEY } from '../parentGate.ts';
 import { INBOX_PASS_KEY } from '../studentInboxClient.ts';
 import { loadIndexCards, writeIndexCards } from '../indexCards.ts';
+import { addCrossSession, emptyCrossTraining, loadCrossTraining, writeCrossTraining } from '../crossTraining.ts';
 import { emptyRankPhotoStore } from '../rankPhotos.ts';
 import { setRankBelt, setRankTapeCount } from '../studentRank.ts';
 import {
@@ -310,3 +311,50 @@ test('academy is the next designed packet, and designed packets do not restore',
   assert.throws(() => applyStudentRestore(store, choice.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} }), /does not restore/);
   assert.equal(store.getItem('matboard.studentEdition.v1'), before);
 });
+
+test('the student packet round-trips the cross-training log, and an older JSON backup without it still restores', async () => {
+  const store = memory();
+  saveStudentReport(store, journal('packet journal', 'blue', 1, 60, 20));
+  writeCrossTraining(store, addCrossSession(emptyCrossTraining(), { category: 'strength', date: '2026-11-25', minutes: 50, effort: 4, note: 'Squats' }, 1));
+  const first = await buildStudentPacket({ storage: store, includeVideos: false, now: WHEN });
+  assert.match(first.text, /Squats/);
+  assert.match(first.text, /crossTraining/);
+
+  const choice = await readRestoreChoice(first.text);
+  assert.equal(choice.ok, true);
+  if (!choice.ok || !choice.choice.restorable) return;
+  assert.match(choice.choice.preview.lines.join('\n'), /1 cross-training sessions/);
+
+  wipe(store);
+  applyStudentRestore(store, choice.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  const restored = loadCrossTraining(store);
+  assert.equal(restored.sessions.length, 1);
+  assert.deepEqual([restored.sessions[0].category, restored.sessions[0].minutes, restored.sessions[0].note], ['strength', 50, 'Squats']);
+
+  const second = await buildStudentPacket({ storage: store, includeVideos: false, now: WHEN });
+  assert.equal((second.packet.sections['bundle:default'] as { crossTraining: unknown }).crossTraining != null, true);
+
+  // Older JSON journal backup with the field omitted.
+  const legacy = await buildStudentBackup({
+    report: journal('old backup', 'white', 0, 30, 5),
+    assessment: { entries: [] },
+    scouting: [],
+    rankPhotos: emptyRankPhotoStore(),
+    bracketPhotos: {},
+    shelf: { plan: null, feedback: null },
+    films: [],
+    includeVideos: false,
+    now: WHEN,
+  });
+  const raw = JSON.parse(legacy.json) as { crossTraining?: unknown };
+  delete raw.crossTraining;
+  writeCrossTraining(store, addCrossSession(emptyCrossTraining(), { category: 'running', date: '2026-11-20', minutes: 20, note: 'already here' }, 2));
+  const older = await readRestoreChoice(JSON.stringify(raw));
+  assert.equal(older.ok, true);
+  if (!older.ok || !older.choice.restorable) return;
+  applyStudentRestore(store, older.choice, 'merge', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(store).sessions.some((row) => row.note === 'already here'), true);
+  applyStudentRestore(store, older.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(store).sessions.length, 0);
+});
+

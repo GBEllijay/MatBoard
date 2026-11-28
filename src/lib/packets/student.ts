@@ -44,6 +44,7 @@ import {
   type StudentProfileRecord,
 } from '../studentProfiles.ts';
 import { loadScouting, type ScoutingCard } from '../studentScouting.ts';
+import { emptyCrossTraining, loadCrossTraining, type CrossTrainingLog } from '../crossTraining.ts';
 import { STUDENT_COMPETITOR_KEY } from '../studentCompetitorFlag.ts';
 import { loadCoachShelf, type CoachShelf } from '../studentTools.ts';
 import { STREAK_TARGET_KEY } from '../trainingStreak.ts';
@@ -92,6 +93,7 @@ export type StudentBundle = {
   coachPlan: CoachShelf['plan'];
   coachFeedback: CoachShelf['feedback'];
   films: StudentFilm[];
+  crossTraining: CrossTrainingLog;
   filmFiles?: { id: string; base64: string }[];
   filmFilesOmitted?: { id: string; reason: string }[];
   indexCards: IndexCardFile;
@@ -234,6 +236,7 @@ async function collectBundle(
     shelf: loadCoachShelf(scoped),
     films,
     blobs,
+    crossTraining: loadCrossTraining(scoped),
     includeVideos: input.includeVideos,
     now: input.now,
     recordStamp: false,
@@ -256,6 +259,7 @@ async function collectBundle(
     coachPlan: built.file.coachPlan,
     coachFeedback: built.file.coachFeedback,
     films: built.file.films,
+    crossTraining: built.file.crossTraining ?? emptyCrossTraining(),
     indexCards: loadIndexCards(scoped),
     csv: built.csv,
   };
@@ -342,6 +346,7 @@ export function prepareStudentBundles(packet: AdvantagePacket): { ok: true; bund
         coachPlan: row.coachPlan,
         coachFeedback: row.coachFeedback,
         films: row.films,
+        crossTraining: row.crossTraining,
         filmFiles: row.filmFiles,
         filmFilesOmitted: row.filmFilesOmitted,
         portrait: row.portrait,
@@ -377,7 +382,7 @@ export function describeStudentPacket(packet: AdvantagePacket, bundles: readonly
   for (const bundle of bundles) {
     const videos = bundle.file.filmFiles?.length ? `, ${bundle.file.filmFiles.length} video files` : '';
     lines.push(
-      `${bundle.profile.name}: ${bundle.file.report.journal.length} journal cards, ${bundle.file.assessment.entries.length} self-assessment check-ins, ${rankSummary(bundle.file.report)}, ${bundle.indexCards.cards.length} index cards, spreadsheet included${videos}.`,
+      `${bundle.profile.name}: ${bundle.file.report.journal.length} journal cards, ${bundle.file.assessment.entries.length} self-assessment check-ins, ${rankSummary(bundle.file.report)}, ${bundle.indexCards.cards.length} index cards, ${bundle.file.crossTraining.sessions.length} cross-training sessions, spreadsheet included${videos}.`,
     );
   }
   lines.push('Checksums verified. Nothing is written until you choose merge or replace.');
@@ -390,8 +395,8 @@ function describeLegacy(file: StudentBackupFile): PacketPreview {
     title: 'Older journal backup',
     lines: [
       `Older journal backup (.json) for ${name}.`,
-      `${file.report.journal.length} journal cards, ${file.assessment.entries.length} self-assessment check-ins, ${rankSummary(file.report)}.`,
-      'Index cards from a student packet are not in this older file.',
+      `${file.report.journal.length} journal cards, ${file.assessment.entries.length} self-assessment check-ins, ${rankSummary(file.report)}, ${file.crossTraining.sessions.length} cross-training sessions.`,
+      'Index cards from a student packet are not in this older file. A backup made before the cross-training log existed still restores, with an empty log.',
       'Nothing is written until you choose merge or replace.',
     ],
     restorable: true,

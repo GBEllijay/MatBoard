@@ -21,6 +21,7 @@ import { WIN_METHOD_LONG, winsBreakdownLine, winsSummary } from '../../lib/winsS
 import { MatQuickAddSheet } from './MatQuickAdd';
 import { studentTreePath } from '../../lib/studentHubMenu';
 import { useStudentFile } from './chrome';
+import { CrossTrainingSheet } from './CrossTraining';
 import { ProfileCardFace } from './ProfileCardFace';
 import './studentCardLayout.css';
 
@@ -407,6 +408,10 @@ export function StudentCardLayout({ portrait, to, home = false, bodyScan, shapeE
           <h3 className="sheet-cap">Wins</h3>
           <WinsZone report={report} to={to} />
         </section>
+        <section className="sheet-zone sheet-zone--cross" data-testid="sheet-zone" data-zone="cross" aria-label="Cross-training">
+          <h3 className="sheet-cap">Cross-training</h3>
+          <CrossTrainingSheet from="home" />
+        </section>
         {bodyScan ? (
           <section className="sheet-zone sheet-zone--body" data-testid="sheet-zone" data-zone="body" aria-label="Body scan zone">
             <h3 className="sheet-cap">Body scan</h3>
@@ -437,6 +442,10 @@ export function StudentCardLayout({ portrait, to, home = false, bodyScan, shapeE
       <CardMedals report={report} to={to} />
       <section className="profile-face__stats" aria-label="Card stats" data-testid="profile-face-stats">
         <MatHoursDetails report={report} to={to} />
+        <section className="card-cross card-medals" aria-label="Cross-training" data-testid="profile-cross">
+          <h3 className="card-medals__k">Cross-training (not mat hours)</h3>
+          <CrossTrainingSheet from="profile" />
+        </section>
       </section>
     </div>
   );

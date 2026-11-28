@@ -17,6 +17,10 @@ import { ASSESSMENT_FORM_AREAS } from './studentAssessment.ts';
 import { studentDemoRequested } from './studentDemo.ts';
 import { PRODUCTS_PATH } from './productNames.ts';
 
+/** Cross-training and conditioning log. `from` says which page opened it, so Back returns there. */
+export const CROSS_TRAINING_PATH = '/student/cross-training';
+const CROSS_TRAINING_PATH_TRAINING = `${CROSS_TRAINING_PATH}?from=training`;
+
 export const TRAINING_GROUP_LABEL = 'Training & Journal';
 export const RANK_GROUP_LABEL = 'Rank & Progress';
 export const COMPETE_GROUP_LABEL = 'Competitor';
@@ -51,6 +55,7 @@ export const TRAINING_LINKS: readonly MenuLink[] = [
   { label: 'Calendar', note: 'Classes, open mats, and tournaments', to: '/student/calendar' },
   { label: 'Video Library', note: 'Technique and drill links', to: '/student/videos' },
   { label: "Techniques I'm working on", note: 'Same techniques as the tree', to: '/student/working' },
+  { label: 'Cross-training', note: 'Strength, cardio, mobility. Not mat hours', to: CROSS_TRAINING_PATH_TRAINING },
 ];
 
 /** Kept empty. Film a move stays on Video Library. Roll results stay on Results. */
@@ -165,6 +170,7 @@ const PAGE_PARENT: Record<string, string> = {
   '/student/calendar': '/student/training',
   '/student/videos': '/student/training',
   '/student/working': '/student/training',
+  '/student/cross-training': '/student/training',
   '/student/tree': '/student/profile',
   '/student/profile': '/student/progress',
   '/student/rank': '/student/progress',
@@ -201,6 +207,7 @@ const SELF_ASSESSMENT_FROM: Record<string, string> = {
   rank: '/student/rank',
   profile: '/student/profile',
   hub: '/student',
+  'cross-training': '/student/cross-training',
 };
 
 export function isSelfAssessmentHash(id: string): boolean {
@@ -257,7 +264,23 @@ export function studentTreePath(from: 'profile' | 'home' | 'progress', hash = ''
   return `/student/tree?from=${from}${hash}`;
 }
 
+/** Pages that open Cross-training. Back is the one page that opened it; no `from` means Training & Journal. */
+const CROSS_TRAINING_FROM: Record<string, string> = {
+  home: '/student',
+  profile: '/student/profile',
+  progress: '/student/progress',
+  training: '/student/training',
+  weight: '/student/weight',
+  assessment: '/student/self-assessment',
+  calendar: '/student/calendar',
+};
+
 export function studentPageBack(path: string, preview: string, from: string | null): string {
+  if (path === CROSS_TRAINING_PATH) {
+    const returned = from ? CROSS_TRAINING_FROM[from] : undefined;
+    return `${returned ?? '/student/training'}${preview}`;
+  }
+  if (path === '/student/weight' && from === 'cross-training') return `${CROSS_TRAINING_PATH}${preview}`;
   if (path === '/student/tree') {
     const returned = from ? TREE_FROM[from] : undefined;
     return `${returned ?? '/student/profile'}${preview}`;
@@ -305,6 +328,7 @@ export type StudentScreen =
   | 'videos'
   | 'working'
   | 'tree'
+  | 'cross-training'
   | 'connections'
   | 'academy'
   | 'print-progress'
@@ -339,6 +363,7 @@ export function studentScreen(rest: string): StudentScreen {
     case 'videos':
     case 'working':
     case 'tree':
+    case 'cross-training':
     case 'connections':
     case 'academy':
     case 'scouting':
