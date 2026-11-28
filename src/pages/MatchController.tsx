@@ -23,6 +23,7 @@ import { unlockAudio } from '../lib/audio';
 import { EndCueControls } from '../components/EndCueControls';
 import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
 import { StartCueControls } from '../components/StartCueControls';
+import { easterEggHelperText } from '../lib/easterEggs';
 import { declareMatchOutcome, isLeftoverLinkedBout, scoreboardPath, visibleOutcomeBanner } from '../lib/bracketBout';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { openDisplayWindow, openOrCastDisplay } from '../lib/cast';
@@ -291,22 +292,20 @@ export function MatchControllerPage() {
         {board.showGrandmaster ? (
           <div className="reaction-settings">
             <GrandmasterControls prefs={match.grandmaster} />
-            <fieldset className="grandmaster-controls">
-              <legend>DQ reaction</legend>
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  checked={match.dqDisappointed.enabled}
-                  onChange={(e) =>
-                    dispatchMatch({ type: 'setDqDisappointed', value: { enabled: e.target.checked } })
-                  }
-                />
-                Show on the scoreboard
-              </label>
-              <p className="cast-note">Plays once on the scoreboard when a competitor is disqualified.</p>
-            </fieldset>
           </div>
         ) : null}
+        <fieldset className="grandmaster-controls">
+          <legend>Easter egg</legend>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={match.easterEggs}
+              onChange={(e) => dispatchMatch({ type: 'setEasterEggs', value: e.target.checked })}
+            />
+            Easter egg
+          </label>
+          <p className="cast-note">{easterEggHelperText(board.showGrandmaster)}</p>
+        </fieldset>
         {castNote ? <p className="cast-note">{castNote}</p> : null}
       </section>
 
