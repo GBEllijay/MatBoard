@@ -43,6 +43,7 @@ import { ScoutingPage } from './student/ScoutingPage';
 import { JournalCardVideos } from './student/JournalCardVideos';
 import { VideoLibraryPage } from './student/VideoLibraryPage';
 import { WeightPage } from './student/WeightPage';
+import { CrossTrainingPage } from './student/CrossTraining';
 import { CoachUpdateInbox } from '../components/CoachUpdateInbox';
 import { StudentToast } from '../components/StudentToast';
 import { GymLogoPrompt } from '../components/GymLogoPrompt';
@@ -234,6 +235,8 @@ function studentScreenNode(rest: string) {
       return <CompetitorPage />;
     case 'weight':
       return <WeightPage />;
+    case 'cross-training':
+      return <CrossTrainingPage />;
     case 'results':
       return <ResultsPage />;
     case 'videos':

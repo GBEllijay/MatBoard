@@ -2,6 +2,10 @@
  * Student Edition backup, plus CSV and PDF copies of the main templates.
  * The JSON file is the one Merge and Replace can restore. Video bytes are optional.
  * Advantage does not host the file.
+ *
+ * When a new Student Edition store is added, include it here and in the student
+ * packet so the comprehensive backup (export and restore) stays complete. Older
+ * backups that omit the new field must still import.
  */
 
 import { noteLocalStudentChange } from './syncTrigger.ts';
@@ -41,6 +45,17 @@ import {
 } from './studentFilm.ts';
 import { withBeltTemplate } from './beltBook.ts';
 import { emptyRank, normalizeStoredRank } from './studentRank.ts';
+import {
+  CROSS_TRAINING_KEY,
+  backupCrossTraining,
+  crossCategoryLabel,
+  emptyCrossTraining,
+  loadCrossTraining,
+  mergeCrossTraining,
+  parseCrossTraining,
+  writeCrossTraining,
+  type CrossTrainingLog,
+} from './crossTraining.ts';
 import { loadScouting, saveScouting, SCOUTING_STORAGE_KEY, type ScoutingCard } from './studentScouting.ts';
 import { BRACKET_PHOTO_KEY } from './bracketPhoto.ts';
 import { progressReportLines, selfAssessmentLines, studentReportPdfName } from './studentReport.ts';
@@ -73,6 +88,7 @@ export const CLEAR_STUDENT_DATA_ITEMS = [
   'Tournaments',
   'Opponent card archive',
   'Videos',
+  'Cross-training',
   'Profile photo',
   'Gym logo on My profile',
   'Coach plans and coach feedback saved on this device',
@@ -99,6 +115,8 @@ export type StudentBackupFile = {
   coachPlan: CoachShelf['plan'];
   coachFeedback: CoachShelf['feedback'];
   films: StudentFilm[];
+  /** Cross-training log. Older backups omit this; parse fills an empty log. */
+  crossTraining: CrossTrainingLog;
   filmFiles?: { id: string; base64: string }[];
   filmFilesOmitted?: { id: string; reason: string }[];
   /** Profile photo. Present only when that switch was on at export. */
@@ -237,7 +255,7 @@ export function studentExportDetail(kind: StudentExportKind, date: string): stri
   const names = studentBackupNames(date);
   switch (kind) {
     case 'packet':
-      return `Downloads ${names.packet}. One file with the journal, self-assessment, ranks, index cards, and a spreadsheet. This is the file you restore with Merge or Replace.`;
+      return `Downloads ${names.packet}. One file with the journal, self-assessment, ranks, index cards, cross-training, and a spreadsheet. This is the file you restore with Merge or Replace.`;
     case 'json':
       return `Downloads ${names.json}. An older backup file. A student packet is the file you restore with Merge or Replace.`;
     case 'csv':
@@ -286,6 +304,7 @@ export function studentTemplatesCsv(input: {
   assessment: AssessmentState;
   scouting: readonly ScoutingCard[];
   films: readonly StudentFilm[];
+  crossTraining?: CrossTrainingLog;
 }): string {
   const base = exportProgressCsv(input.report).replace(/^\uFEFF/, '').replace(/\s*$/, '');
   const extra: string[] = [];
@@ -304,6 +323,9 @@ export function studentTemplatesCsv(input: {
   for (const film of input.films) {
     extra.push(csvRow(['Filmed video', film.id, film.date, '', '', film.where, film.technique, '', '', film.note, film.fileName]));
   }
+  for (const row of input.crossTraining?.sessions ?? []) {
+    extra.push(csvRow(['Cross-training', row.id, row.date, '', '', row.category, crossCategoryLabel(row.category), '', '', row.note, row.effort ? String(row.effort) : '', String(row.minutes)]));
+  }
   return `\uFEFF${base}${extra.length ? `\r\n${extra.join('\r\n')}` : ''}\r\n`;
 }
 
@@ -315,6 +337,7 @@ export async function buildStudentBackup(input: {
   bracketPhotos: Record<string, string>;
   shelf: CoachShelf;
   films: readonly StudentFilm[];
+  crossTraining?: CrossTrainingLog;
   blobs?: readonly BackupBlob[];
   includeVideos: boolean;
   now?: Date;
@@ -342,6 +365,7 @@ export async function buildStudentBackup(input: {
     coachPlan: input.shelf.plan,
     coachFeedback: input.shelf.feedback,
     films,
+    crossTraining: backupCrossTraining(input.crossTraining ?? emptyCrossTraining()),
   };
   const marks = input.marks;
   const profile = input.profile ?? readActiveStudentProfile(input.stampStorage);
@@ -437,6 +461,7 @@ export function parseStudentBackup(text: string): { ok: true; file: StudentBacku
       coachPlan: record.coachPlan ?? null,
       coachFeedback: record.coachFeedback ?? null,
       films,
+      crossTraining: parseCrossTraining(record.crossTraining != null ? JSON.stringify(record.crossTraining) : null),
       filmFiles: Array.isArray(record.filmFiles) ? record.filmFiles : undefined,
       filmFilesOmitted: Array.isArray(record.filmFilesOmitted) ? record.filmFilesOmitted : undefined,
       portrait: keptStill(record.portrait, portraitFits),
@@ -669,6 +694,8 @@ export function applyBackupToMemory(
   const shelf = backupShelf(file);
   saveCoachShelf(scoped, mode === 'replace' ? shelf : mergedShelf(loadCoachShelf(scoped), shelf));
   const films = mode === 'replace' ? writeFilms(scoped, file.films) : writeFilms(scoped, mergeById(loadFilms(scoped), file.films, later));
+  const incomingCross = file.crossTraining ?? emptyCrossTraining();
+  writeCrossTraining(scoped, mode === 'replace' ? incomingCross : mergeCrossTraining(loadCrossTraining(scoped), incomingCross));
   // A photo already on this phone stays on merge. Replace uses the backup photo.
   // A backup with no photo leaves whatever is already here.
   if (file.portrait && (mode === 'replace' || !readProfilePortrait(scoped))) {
@@ -719,6 +746,9 @@ export function clearStudentMemory(storage: MemoryStore): void {
   if (typeof storage.removeItem === 'function') {
     forgetStudentBackupStamp({ removeItem: storage.removeItem.bind(storage) });
   }
+  // The cross-training log is its own key, so a full clear removes it too.
+  if (storage.removeItem) storage.removeItem(CROSS_TRAINING_KEY);
+  else storage.setItem(CROSS_TRAINING_KEY, JSON.stringify({ version: 1, sessions: [] }));
   noteStudentStoresCleared();
   saveStudentReport(storage, blank);
 }
