@@ -464,3 +464,10 @@ body:has(.d8-live),
   border-color: var(--d8-blue);
   color: #fff;
 }
+
+/* Always-on door to the Technique Tree. Stays after branches exist. */
+.d8-live-tree-door { margin: 6px 0; }
+.d8-live-tree-door a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  background: var(--logo-blue, #004eba); color: #fff; font-weight: 700; text-decoration: none;
+}
