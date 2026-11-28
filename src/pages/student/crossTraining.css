@@ -5,11 +5,12 @@
 .student.student--cross .xt-form,
 .student.student--cross .ink { min-width: 0; }
 
-.student.student--cross .xt-cats,
-.student.student--cross .xt-presets,
-.student.student--cross .xt-effort { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.student.student--cross .xt-effort .student-choice { min-width: 48px; }
+.student.student--cross .xt-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Minutes presets and the 1 to 5 effort scale each stay on one row at 390px. */
+.student.student--cross .student-games.xt-presets,
+.student.student--cross .student-games.xt-effort { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.student.student--cross .xt-presets .student-choice,
+.student.student--cross .xt-effort .student-choice { flex: none; min-width: 0; padding: 0; }
 
 .xt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .xt-actions .ink-btn { flex: 1 1 140px; }
@@ -48,7 +49,7 @@
 @media (min-width: 1024px) { .sheet-zone--cross { grid-column: 1 / -1; } }
 
 /* Calendar: a green diamond, apart from the white dots, red ring, and blue square. */
-.student.student--calendar .cal-dot--cross {
+.student.student--calendar .cal-marks .cal-dot.cal-dot--cross {
   width: 7px;
   height: 7px;
   border-radius: 1px;
