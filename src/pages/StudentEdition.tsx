@@ -54,6 +54,7 @@ import { SharePage } from './student/SharePage';
 import { AcademyConnectPage, ConnectionsPage } from './student/ConnectionsPage';
 import { FundamentalsPage } from './student/FundamentalsPage';
 import { WorkingTechniquesPage } from './student/WorkingTechniques';
+import { StudentTreePage } from './student/StudentTree';
 import { PrintReportPage } from './student/PrintReportPage';
 import { ProfilePage } from './student/ProfilePage';
 import {
@@ -211,6 +212,8 @@ function studentScreenNode(rest: string) {
       return <FundamentalsPage />;
     case 'working':
       return <WorkingTechniquesPage />;
+    case 'tree':
+      return <StudentTreePage />;
     case 'calendar':
       return <CalendarPage />;
     case 'calendar-day':

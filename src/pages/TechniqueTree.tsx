@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PlayExitMark } from '../components/PlayExitMark';
+import { StudentMarks } from './student/chrome';
+import { CHAIN_AUTO, CHAIN_NEW_TREE, TreeChainBox, TreeOutline } from './TechniqueTreeChain';
+import { addChain, parseChain, sampleTreeArchive } from '../lib/treeChain';
 import { useCoachPageSwipe } from '../hooks/useCoachSwipe';
 import { useRosterState } from '../hooks/useStores';
 import { useToolboxParent } from '../hooks/useToolboxParent';
 import { useSubmenuBack } from '../hooks/useSubmenuBack';
 import { gamePlanMentionIndex, mentionText, mentionsForNode, type GamePlanMention } from '../lib/gamePlan';
-import { TECHNIQUE_TREE_CAP_NOTE, TECHNIQUE_TREE_LABEL, TECHNIQUE_TREE_LEAD } from '../lib/coachCopy';
+import { TECHNIQUE_TREE_CAP_NOTE, TECHNIQUE_TREE_LABEL, TECHNIQUE_TREE_LEAD, TECHNIQUE_TREE_STUDENT_LEAD } from '../lib/coachCopy';
 import { DEVICE_STORAGE_FULL_NOTE } from '../lib/storageQuota';
 import type { ShareChoice, SharePreview } from '../lib/techniqueShare';
 import {
@@ -31,9 +34,11 @@ import {
   descendantCount,
   findNode,
   loadTechniqueArchive,
+  nameTreeAfterBase,
   removeNode,
   revealNode,
   renameTree,
+  sanitizeArchive,
   saveTechniqueArchive,
   selectTree,
   setNodeGlossaryCard,
@@ -77,7 +82,14 @@ import { stepIdentity, stepIdentityName } from '../lib/moveIdentity';
 import { TREE_CLOUD_EVENT } from '../lib/techniqueTreeCloud';
 import { useIndexCardFile, useLiveCards } from '../indexCards/store';
 
-export function TechniqueTreePage() {
+/**
+ * The Technique Tree. `mode="student"` is the same page and the same trees on this device
+ * (matboard.coach.techniqueTree.v1), opened from Student Edition: student wording, trees first,
+ * and Back goes to the page that opened it. `sample` shows the fictional example and saves nothing.
+ */
+export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: 'coach' | 'student'; sample?: boolean } = {}) {
+  const student = mode === 'student';
+  const { hash } = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const parent = useToolboxParent();
@@ -94,9 +106,11 @@ export function TechniqueTreePage() {
     () => gamePlanMentionIndex(roster.students, roster.gamePlans),
     [roster],
   );
-  const [archive, setArchive] = useState<TechniqueTreeArchive>(() => loadTechniqueArchive());
+  const [archive, setArchive] = useState<TechniqueTreeArchive>(() => (sample ? sampleTreeArchive() : loadTechniqueArchive()));
+  const [undo, setUndo] = useState<{ label: string; archive: TechniqueTreeArchive } | null>(null);
+  const [chainNote, setChainNote] = useState('');
   const [glossaryCatalog, setGlossaryCatalog] = useState<GlossaryBaseCatalog>(
-    () => ensureGlossaryBaseCards(loadTechniqueArchive()).catalog,
+    () => ensureGlossaryBaseCards(sample ? null : loadTechniqueArchive()).catalog,
   );
   const [glossaryView, setGlossaryView] = useState<GlossaryPanelView>(emptyGlossaryPanelView);
   const doc = activeTree(archive);
@@ -121,6 +135,7 @@ export function TechniqueTreePage() {
 
   // A signed-in sync wrote a newer cloud copy of the trees onto this device.
   useEffect(() => {
+    if (sample) return;
     const reload = () => setArchive(loadTechniqueArchive());
     const onStorage = (event: StorageEvent) => {
       if (event.key === TECHNIQUE_TREE_STORAGE_KEY || event.key === GLOSSARY_BASE_STORAGE_KEY) reload();
@@ -196,6 +211,11 @@ export function TechniqueTreePage() {
   }, [requestedGlossary, setSearchParams]);
 
   const commitArchive = (next: TechniqueTreeArchive) => {
+    if (sample) {
+      const clean = sanitizeArchive(next).archive;
+      setArchive(clean);
+      return clean;
+    }
     const saved = saveTechniqueArchive(next);
     setArchive(saved.archive);
     setNote(saved.saved ? '' : saved.quota ? DEVICE_STORAGE_FULL_NOTE : 'Could not save these trees on this device.');
@@ -203,6 +223,30 @@ export function TechniqueTreePage() {
   };
 
   const commit = (next: TechniqueTreeDoc) => activeTree(commitArchive(updateActive(archive, next)));
+
+  /** Link changes on glossary cards. The sample example keeps them in memory only. */
+  const changeCatalog = (next: GlossaryBaseCatalog) => {
+    if (sample) {
+      setGlossaryCatalog(next);
+      return;
+    }
+    const saved = saveGlossaryBaseCatalog(next);
+    setGlossaryCatalog(saved.catalog);
+  };
+
+  /** Keep the tree as it was so a delete can be taken back for a few seconds. */
+  const rememberForUndo = (label: string) => setUndo({ label, archive });
+
+  useEffect(() => {
+    if (!undo) return;
+    const timer = window.setTimeout(() => setUndo(null), 10000);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  useEffect(() => {
+    if (hash !== '#trees') return;
+    window.requestAnimationFrame(() => document.getElementById('trees')?.scrollIntoView({ block: 'start' }));
+  }, [hash]);
 
   useEffect(() => {
     if (!requestedNodeId) return;
@@ -223,7 +267,7 @@ export function TechniqueTreePage() {
   const setBase = () => {
     const title = draftTitle.trim();
     if (!title) return;
-    const saved = commit(setRoot(doc, title, draftNotes));
+    const saved = commit(nameTreeAfterBase(setRoot(doc, title, draftNotes), archive.trees));
     setDraftTitle('');
     setDraftNotes('');
     if (saved.root) setFocusId(saved.root.id);
@@ -244,6 +288,7 @@ export function TechniqueTreePage() {
       setConfirmId(node.id);
       return;
     }
+    rememberForUndo(`Deleted ${node.title.trim() || 'a step'}.`);
     commit(removeNode(doc, node.id));
     setConfirmId(null);
   };
@@ -277,9 +322,47 @@ export function TechniqueTreePage() {
   };
 
   const onDeleteTree = () => {
+    rememberForUndo(`Deleted ${doc.name}.`);
     resetEditor();
     const saved = commitArchive(deleteTree(archive, doc.id));
     setName(activeTree(saved).name);
+  };
+
+  /** Add chain: where = auto, a new tree, or the id of the step to hang it under. */
+  const onAddChain = (text: string, where: string): boolean => {
+    let target = archive;
+    let work = doc;
+    let attach: string | null = null;
+    const first = parseChain(text)[0]?.title.toLowerCase() ?? '';
+    const fitsBase = Boolean(doc.root && first && doc.root.title.trim().toLowerCase() === first);
+    const wantsNew = where === CHAIN_NEW_TREE || (where === CHAIN_AUTO && Boolean(doc.root) && !fitsBase);
+    if (wantsNew && doc.root) {
+      const made = addTree(archive);
+      if (made.status === 'full') {
+        setChainNote(TECHNIQUE_TREE_CAP_NOTE);
+        return false;
+      }
+      target = made.archive;
+      work = activeTree(made.archive);
+    } else if (where !== CHAIN_AUTO && where !== CHAIN_NEW_TREE) {
+      attach = where;
+    }
+    const built = addChain(work, text, attach);
+    if (!built.ok) {
+      setChainNote(built.error);
+      return false;
+    }
+    if (built.added === 0) {
+      setChainNote('Those steps are already on this tree.');
+      return false;
+    }
+    resetEditor();
+    const named = nameTreeAfterBase(built.doc, target.trees);
+    const saved = commitArchive(updateActive(target, named));
+    setName(activeTree(saved).name);
+    setFocusId(null);
+    setChainNote(`Added ${built.added} ${built.added === 1 ? 'step' : 'steps'}: ${built.steps.map((step) => step.title).join(' › ')}.`);
+    return true;
   };
 
   const steps = countNodes(doc.root);
@@ -287,123 +370,8 @@ export function TechniqueTreePage() {
   const showLibrary = archive.trees.length > 1 || archive.trees.some((tree) => tree.root);
   const atCap = archive.trees.length >= MAX_TREES;
 
-  return (
-    <main className="tree">
-      <PlayExitMark
-        to={exitPath}
-        onExit={() => {
-          navigate(exitPath);
-        }}
-      />
-      <header className="tree__bar">
-        <div className="tree__brand">
-          <p className="tree__eyebrow">{parent.eyebrow}</p>
-          <h1>{TECHNIQUE_TREE_LABEL}</h1>
-          <p className="tree__subtitle">Technique Tree Training Tool</p>
-        </div>
-      </header>
-      <p className="tree__lead">{TECHNIQUE_TREE_LEAD}</p>
-      <div className="tree__library-actions">
-        <button
-          type="button"
-          className="btn"
-          disabled={!doc.root}
-          onClick={() => downloadTechniqueShare(shareFromCoachTree(doc))}
-        >
-          Export this tree
-        </button>
-        <label className="btn">
-          Import share file
-          <input
-            className="tree__file"
-            type="file"
-            accept="application/json,.json"
-            aria-label="Import technique share file"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              if (!file) return;
-              void file.text().then((text) => {
-                const read = readTechniqueShare(text);
-                if (!read.ok) {
-                  setNote(read.error);
-                  setIncoming(null);
-                  return;
-                }
-                setChoices({});
-                setIncoming(previewCoachImport(doc, read.file));
-                setNote('');
-              });
-            }}
-          />
-        </label>
-      </div>
-      {incoming ? (
-        <section className="tree__confirm" aria-label="Review technique share">
-          <p>
-            Review {incoming.file.name}. Nothing changes until you accept. Notes on this device stay. Imported steps are not marked learned.
-          </p>
-          <p>
-            {incoming.add.length} new, {incoming.unchanged.length} already here, {incoming.conflicts.length} need a choice.
-          </p>
-          <ul>
-            {incoming.add.map((node) => (
-              <li key={node.shareId}>Add {node.title}</li>
-            ))}
-            {incoming.conflicts.map((conflict) => {
-              const chosen = choices[conflict.shareId] ?? (conflict.kind === 'title' ? 'keep' : 'skip');
-              return (
-                <li key={conflict.shareId}>
-                  {conflict.kind === 'title'
-                    ? `You call this ${conflict.localTitle}. The file calls it ${conflict.title}.`
-                    : `${conflict.title} matches a technique already on this tree, with a different id.`}
-                  {conflict.kind === 'title' ? (
-                    <>
-                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'keep'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'keep' }))}>
-                        Keep my title
-                      </button>
-                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'take'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'take' }))}>
-                        Use the file title
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'skip'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'skip' }))}>
-                        Leave them separate
-                      </button>
-                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'use-local'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'use-local' }))}>
-                        Use the one already on this tree
-                      </button>
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <div className="tree__library-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                commit(applyCoachImport(doc, incoming.file, new Map(Object.entries(choices))));
-                setIncoming(null);
-                setNote(`Imported ${incoming.file.name}.`);
-              }}
-            >
-              Accept import
-            </button>
-            <button type="button" className="btn btn--ghost" onClick={() => setIncoming(null)}>
-              Cancel
-            </button>
-          </div>
-        </section>
-      ) : null}
-      {note ? (
-        <p className="tree__status" role="status">
-          {note}
-        </p>
-      ) : null}
-
+  const glossaryZone = (
+    <>
       <TechniqueTreeDiamond
         catalog={glossaryCatalog}
         activeFaceId={glossaryView.faceId}
@@ -432,16 +400,27 @@ export function TechniqueTreePage() {
             document.getElementById('tree-d8')?.scrollIntoView({ block: 'start' });
           });
         }}
-        onCatalogChange={(next) => {
-          const saved = saveGlossaryBaseCatalog(next);
-          setGlossaryCatalog(saved.catalog);
-        }}
+        onCatalogChange={changeCatalog}
         archive={archive}
         edges={allEdges}
-        onOpenStep={(treeId, nodeId) => navigate(`/technique-tree?tree=${encodeURIComponent(treeId)}&node=${encodeURIComponent(nodeId)}`)}
+        onOpenStep={(treeId, nodeId) => {
+          const next = new URLSearchParams({ tree: treeId, node: nodeId });
+          if (student) {
+            for (const key of ['from', 'student', 'sample']) {
+              const value = searchParams.get(key);
+              if (value) next.set(key, value);
+            }
+          }
+          navigate(`${student ? '/student/tree' : '/technique-tree'}?${next.toString()}`);
+        }}
       />
 
-      <div className="tree__plan">
+    </>
+  );
+
+  const planZone = (
+      <div className="tree__plan" id="trees">
+        <TreeChainBox doc={doc} onAdd={onAddChain} note={chainNote} />
         {showLibrary ? (
           <section className="tree__library" aria-label="Trees on this device">
             <ul className="tree__library-list">
@@ -544,6 +523,13 @@ export function TechniqueTreePage() {
             ))}
           </ul>
         ) : null}
+        <TreeOutline
+          doc={doc}
+          onJump={(id) => {
+            document.querySelector(`[data-node-id="${id}"]`)?.scrollIntoView({ block: 'center' });
+            setFocusId(id);
+          }}
+        />
         {doc.root ? (
           <div className="tree__toolbar">
             <p className="tree__count">
@@ -600,13 +586,11 @@ export function TechniqueTreePage() {
               onDelete={onDelete}
               onCancelDelete={() => setConfirmId(null)}
               onConfirmDelete={(id) => {
+                rememberForUndo(`Deleted ${findNode(doc.root, id)?.node.title.trim() || 'a step'} and the steps under it.`);
                 commit(removeNode(doc, id));
                 setConfirmId(null);
               }}
-              onCatalogChange={(next) => {
-                const saved = saveGlossaryBaseCatalog(next);
-                setGlossaryCatalog(saved.catalog);
-              }}
+              onCatalogChange={changeCatalog}
               onLinkGlossary={(id, cardId) => commit(setNodeGlossaryCard(doc, id, cardId))}
               edges={allEdges}
               treeName={treeName}
@@ -614,6 +598,162 @@ export function TechniqueTreePage() {
           </ul>
         ) : null}
       </div>
+  );
+
+  return (
+    <main className={student ? 'tree tree--student' : 'tree'}>
+      {student ? (
+        <StudentMarks />
+      ) : (
+        <PlayExitMark
+          to={exitPath}
+          onExit={() => {
+            navigate(exitPath);
+          }}
+        />
+      )}
+      <header className="tree__bar">
+        <div className="tree__brand">
+          <p className="tree__eyebrow">{student ? 'Student Edition' : parent.eyebrow}</p>
+          <h1>{TECHNIQUE_TREE_LABEL}</h1>
+          <p className="tree__subtitle">{student ? 'Build a pathway, one step at a time' : 'Technique Tree Training Tool'}</p>
+        </div>
+      </header>
+      <p className="tree__lead">{student ? TECHNIQUE_TREE_STUDENT_LEAD : TECHNIQUE_TREE_LEAD}</p>
+      <div className="tree__library-actions">
+        <button
+          type="button"
+          className="btn"
+          disabled={!doc.root}
+          onClick={() => downloadTechniqueShare(shareFromCoachTree(doc))}
+        >
+          Export this tree
+        </button>
+        <label className="btn">
+          Import share file
+          <input
+            className="tree__file"
+            type="file"
+            accept="application/json,.json"
+            aria-label="Import technique share file"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (!file) return;
+              void file.text().then((text) => {
+                const read = readTechniqueShare(text);
+                if (!read.ok) {
+                  setNote(read.error);
+                  setIncoming(null);
+                  return;
+                }
+                setChoices({});
+                setIncoming(previewCoachImport(doc, read.file));
+                setNote('');
+              });
+            }}
+          />
+        </label>
+      </div>
+      {incoming ? (
+        <section className="tree__confirm" aria-label="Review technique share">
+          <p>
+            Review {incoming.file.name}. Nothing changes until you accept. Notes on this device stay. Imported steps are not marked learned.
+          </p>
+          <p>
+            {incoming.add.length} new, {incoming.unchanged.length} already here, {incoming.conflicts.length} need a choice.
+          </p>
+          <ul>
+            {incoming.add.map((node) => (
+              <li key={node.shareId}>Add {node.title}</li>
+            ))}
+            {incoming.conflicts.map((conflict) => {
+              const chosen = choices[conflict.shareId] ?? (conflict.kind === 'title' ? 'keep' : 'skip');
+              return (
+                <li key={conflict.shareId}>
+                  {conflict.kind === 'title'
+                    ? `You call this ${conflict.localTitle}. The file calls it ${conflict.title}.`
+                    : `${conflict.title} matches a technique already on this tree, with a different id.`}
+                  {conflict.kind === 'title' ? (
+                    <>
+                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'keep'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'keep' }))}>
+                        Keep my title
+                      </button>
+                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'take'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'take' }))}>
+                        Use the file title
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'skip'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'skip' }))}>
+                        Leave them separate
+                      </button>
+                      <button type="button" className="btn btn--ghost" aria-pressed={chosen === 'use-local'} onClick={() => setChoices((current) => ({ ...current, [conflict.shareId]: 'use-local' }))}>
+                        Use the one already on this tree
+                      </button>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="tree__library-actions">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                commit(applyCoachImport(doc, incoming.file, new Map(Object.entries(choices))));
+                setIncoming(null);
+                setNote(`Imported ${incoming.file.name}.`);
+              }}
+            >
+              Accept import
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={() => setIncoming(null)}>
+              Cancel
+            </button>
+          </div>
+        </section>
+      ) : null}
+      {note ? (
+        <p className="tree__status" role="status">
+          {note}
+        </p>
+      ) : null}
+
+      {sample ? (
+        <p className="tree-sample" role="note" data-testid="tree-sample">
+          Sample mode. This fictional example is not saved. Nothing here is written to your trees.
+        </p>
+      ) : null}
+      {student ? (
+        <>
+          {planZone}
+          {glossaryZone}
+        </>
+      ) : (
+        <>
+          {glossaryZone}
+          {planZone}
+        </>
+      )}
+      {undo ? (
+        <div className="tree-undo" role="status" data-testid="tree-undo">
+          <p>{undo.label}</p>
+          <button
+            type="button"
+            className="btn"
+            data-testid="tree-undo-button"
+            onClick={() => {
+              commitArchive(undo.archive);
+              setName(activeTree(undo.archive).name);
+              setUndo(null);
+            }}
+          >
+            Undo
+          </button>
+        </div>
+      ) : null}
     </main>
   );
 }

@@ -251,6 +251,25 @@ export function setRoot(doc: TechniqueTreeDoc, title: string, notes: string): Te
   };
 }
 
+/** True for the names the app gives a tree on its own: "Technique Tree", "Technique Tree 2". */
+export function isDefaultTreeName(name: string): boolean {
+  return /^Technique Tree( \d+)?$/.test(name.trim());
+}
+
+/**
+ * A new tree that still has its automatic name takes its base: "Closed guard tree".
+ * A name the person typed is never changed. Another tree with the same name gets " 2", " 3".
+ */
+export function nameTreeAfterBase(doc: TechniqueTreeDoc, others: readonly TechniqueTreeDoc[] = []): TechniqueTreeDoc {
+  const base = doc.root?.title.trim() ?? '';
+  if (!base || !isDefaultTreeName(doc.name)) return doc;
+  const taken = new Set(others.filter((tree) => tree.id !== doc.id).map((tree) => tree.name));
+  const stem = clampTreeName(`${base} tree`);
+  let name = stem;
+  for (let n = 2; taken.has(name) && n < 1000; n += 1) name = clampTreeName(`${stem.slice(0, TREE_NAME_MAX - 4)} ${n}`);
+  return name === doc.name ? doc : { ...doc, name };
+}
+
 export function renameTree(doc: TechniqueTreeDoc, name: string): TechniqueTreeDoc {
   const next = clampTreeName(name);
   if (next === doc.name) return doc;
