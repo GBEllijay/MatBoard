@@ -7,6 +7,7 @@ import { OutcomeSplash } from '../components/OutcomeSplash';
 import { TvTip } from '../components/TvTip';
 import { RankChip } from '../components/RankChip';
 import { DqDisappointedPopup } from '../components/DqDisappointedPopup';
+import { AdvantageWinEgg } from '../components/AdvantageWinEgg';
 import { GrandmasterCheer, grandmasterIdFromLocation } from '../components/GrandmasterCheer';
 import { PolishedScoreboard } from '../components/PolishedScoreboard';
 import { metalBoardPhase } from '../skins/polished/heavyMetal';
@@ -32,6 +33,7 @@ import { formatMmSs } from '../lib/format';
 import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
 import { grandmasterCheerKey, grandmasterMatchComplete, matchGrandmasterView } from '../lib/grandmasterCelebration';
 import { resolveGrandmasterId } from '../lib/grandmasters';
+import { advantageEggDemoFromSearch, advantageEggStamp, isAdvantageWin } from '../lib/advantageWinEgg';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { customSkinRecordId, isCustomSkinId } from '../lib/customSkin';
 import { polishedSkinById } from '../lib/polishedSkins';
@@ -390,6 +392,13 @@ export function MatchDisplayPage() {
       {grandmaster.show && masterId ? (
         <GrandmasterCheer lines={grandmaster.lines} masterId={forcedMaster ?? masterId} board />
       ) : null}
+      {/* Easter egg: tied points, won on advantages. Adults and kids. Stays out of the way of the full grandmaster cheer. */}
+      <AdvantageWinEgg
+        active={!(grandmaster.show && masterId) && isAdvantageWin({ outcome: match.outcome, blue: match.blue, white: match.white })}
+        stamp={advantageEggStamp(match.outcome)}
+        outcomeAt={match.outcome?.at ?? null}
+        demo={advantageEggDemoFromSearch(searchParams.toString())}
+      />
       {showDq && match.outcome?.call === 'dq' ? (
         <DqDisappointedPopup key={dqLocalAt} side={match.outcome.side} onFinished={finishDq} />
       ) : null}
