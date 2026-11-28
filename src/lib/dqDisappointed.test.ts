@@ -90,8 +90,9 @@ test('a DQ with both switches on keeps the cheer off and plays the reaction', ()
   );
   assert.equal(dqDisappointedShouldPlay({ prefs: { enabled: true, playedAt: null }, outcome }), true);
   const controller = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
-  assert.match(controller, /<legend>DQ reaction<\/legend>/);
-  assert.match(controller, /Plays once on the scoreboard when a competitor is disqualified\./);
+  // The DQ reaction box is folded into the single Easter egg box (owner, Nov 28 2026).
+  assert.doesNotMatch(controller, /<legend>DQ reaction<\/legend>/);
+  assert.match(controller, /<legend>Easter egg<\/legend>/);
   assert.match(controller, /Slides in after a win, or when the score passes the total\./);
 });
 

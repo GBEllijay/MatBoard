@@ -13,6 +13,7 @@ import {
   parseDqDisappointed,
   type DqDisappointedPrefs,
 } from './dqDisappointed';
+import { easterEggsFromSync, parseEasterEggs } from './easterEggs';
 import { clamp, minutesToMs, secondsToMs } from './format';
 import { canonicalRoundValue } from './matchRound';
 import { DEFAULT_SCOREBOARD_SKIN, parseScoreboardSkin, type StoredScoreboardSkin } from './scoreboardSkin';
@@ -101,6 +102,8 @@ export type MatchState = {
   grandmaster: GrandmasterCelebrationPrefs;
   /** Optional one-shot reaction when a DQ is recorded. Off until the controller turns it on. */
   dqDisappointed: DqDisappointedPrefs;
+  /** The one Easter egg toggle: advantage-win celebration and DQ reaction (see easterEggs.ts). Off until the controller turns it on. */
+  easterEggs: boolean;
   /** Last Win (Submission / Points / Decision) or DQ (Technical / Medical). Survives reload; flash does not. */
   outcome: MatchOutcome | null;
   /** Brief center splash; not restored after reload. */
@@ -128,6 +131,7 @@ export type MatchAction =
   | { type: 'setSkin'; value: StoredScoreboardSkin }
   | { type: 'setGrandmaster'; value: Partial<GrandmasterCelebrationPrefs> }
   | { type: 'setDqDisappointed'; value: Partial<DqDisappointedPrefs> }
+  | { type: 'setEasterEggs'; value: boolean }
   | { type: 'setOutcomeFlash'; value: OutcomeFlash | null }
   | {
       type: 'loadBracketBout';
@@ -224,6 +228,7 @@ export function defaultMatch(): MatchState {
     skin: DEFAULT_SCOREBOARD_SKIN,
     grandmaster: { ...DEFAULT_GRANDMASTER_PREFS },
     dqDisappointed: { ...DEFAULT_DQ_DISAPPOINTED },
+    easterEggs: false,
     outcome: null,
     outcomeFlash: null,
     revision: 1,
@@ -279,6 +284,7 @@ function loadState(): MatchState {
         [LEGACY_GRANDMASTER_PREFS_KEY]: legacyCheer,
       }),
       dqDisappointed: parseDqDisappointed(parsed.dqDisappointed),
+      easterEggs: parseEasterEggs(parsed as Record<string, unknown>),
       outcome: parseMatchOutcome(parsed.outcome),
       outcomeFlash: null,
       revision: Number(parsed.revision ?? 1),
@@ -314,6 +320,8 @@ function clone(s: MatchState): MatchState {
             [LEGACY_GRANDMASTER_PREFS_KEY]: legacyCheer,
           }),
     dqDisappointed: dqDisappointedFromSync(state.dqDisappointed, incoming.dqDisappointed),
+    // A peer with no flag keeps the local toggle; one that still carries the old DQ box ON turns it on.
+    easterEggs: easterEggsFromSync(state.easterEggs, incoming),
   };
   delete (next as { padHeaders?: unknown }).padHeaders;
   delete (next as Record<string, unknown>)[LEGACY_GRANDMASTER_PREFS_KEY];
@@ -642,6 +650,9 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
       }
       return bumpRevision({ ...current, dqDisappointed });
     }
+    case 'setEasterEggs':
+      if (current.easterEggs === action.value) return current;
+      return bumpRevision({ ...current, easterEggs: action.value });
     case 'setOutcomeFlash':
       return bumpRevision({ ...current, outcomeFlash: action.value });
     case 'loadBracketBout':
