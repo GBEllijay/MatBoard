@@ -20,6 +20,8 @@ import type { StudentProgressReport } from '../../lib/progress/types';
 import { WIN_METHOD_LONG, winsBreakdownLine, winsSummary } from '../../lib/winsSummary';
 import { MatQuickAddSheet } from './MatQuickAdd';
 import { studentTreePath } from '../../lib/studentHubMenu';
+import { useTreeStats } from '../../hooks/useTreeStats';
+import { treeStatsLine } from '../../lib/treePolish';
 import { useStudentFile } from './chrome';
 import { CrossTrainingSheet } from './CrossTraining';
 import { ProfileCardFace } from './ProfileCardFace';
@@ -191,6 +193,7 @@ export function CardRadar({ to }: { to: (path: string) => string }) {
 
 /** One tap from the card to the Technique Tree, where chains and branches are built. */
 export function TreeEntry({ to, from }: { to: (path: string) => string; from: 'profile' | 'home' }) {
+  const stats = useTreeStats();
   return (
     <Link className="card-tree-link" to={to(studentTreePath(from, '#trees'))} data-testid="card-tree-link">
       <span className="card-tree-link__icon" aria-hidden="true">
@@ -204,6 +207,11 @@ export function TreeEntry({ to, from }: { to: (path: string) => string; from: 'p
       <span className="card-tree-link__text">
         <strong>Technique tree</strong>
         <small>Build a pathway, step by step</small>
+        {stats.pathways > 0 ? (
+          <small className="card-tree-link__count" data-testid="card-tree-summary">
+            {treeStatsLine(stats)}
+          </small>
+        ) : null}
       </span>
       <span aria-hidden="true">›</span>
     </Link>

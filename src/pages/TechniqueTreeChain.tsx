@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { applyChainSuggestion, chainSuggestions, parseChain } from '../lib/treeChain';
-import type { TechniqueNode, TechniqueTreeDoc } from '../lib/techniqueTreeStore';
+import { applyChainSuggestion, chainSuggestions } from '../lib/treeChain';
+import type { TechniqueNode, TechniqueTreeArchive, TechniqueTreeDoc } from '../lib/techniqueTreeStore';
+import { CHAIN_AUTO, CHAIN_NEW_TREE, autoChoiceLabel, chainBudget, isBigBranch, routeSentence } from '../lib/treePolish';
 import './techniqueTreeChain.css';
 
-export const CHAIN_NEW_TREE = 'new';
-export const CHAIN_AUTO = 'auto';
+export { CHAIN_AUTO, CHAIN_NEW_TREE };
 
 type Row = { id: string; title: string; depth: number };
 
@@ -22,7 +22,7 @@ function OutlineItem({ node, onJump }: { node: TechniqueNode; onJump: (id: strin
         {label}
       </button>
       {node.children.length ? (
-        <ul className="tree-outline__list">
+        <ul className={isBigBranch(node.children.length) ? 'tree-outline__list tree-outline__list--wide' : 'tree-outline__list'}>
           {node.children.map((child) => (
             <OutlineItem key={child.id} node={child} onJump={onJump} />
           ))}
@@ -50,22 +50,28 @@ export function TreeOutline({ doc, onJump }: { doc: TechniqueTreeDoc; onJump: (i
  * Glossary names finish as you type. Add under any step to branch from it.
  */
 export function TreeChainBox({
+  archive,
   doc,
   onAdd,
   note,
 }: {
+  archive: TechniqueTreeArchive;
   doc: TechniqueTreeDoc;
   onAdd: (text: string, where: string) => boolean;
   note: string;
 }) {
   const [text, setText] = useState('');
   const [where, setWhere] = useState(CHAIN_AUTO);
-  const steps = useMemo(() => parseChain(text), [text]);
+  const where_ = doc.root ? where : CHAIN_AUTO;
+  // One answer for the counter, the warning and the Add-it wording: what Add chain would do right now.
+  const budget = useMemo(() => chainBudget(archive, text, where_), [archive, text, where_]);
+  const steps = budget.steps;
+  const blocked = budget.level === 'over' || budget.level === 'blocked';
   const hits = useMemo(() => chainSuggestions(text), [text]);
   const choices = useMemo(() => rows(doc.root), [doc.root]);
   const submit = () => {
-    if (!text.trim()) return;
-    if (onAdd(text, doc.root ? where : CHAIN_AUTO)) setText('');
+    if (!text.trim() || blocked) return;
+    if (onAdd(text, where_)) setText('');
   };
   return (
     <section className="tree-chain" aria-label="Add a chain" data-testid="tree-chain">
@@ -114,8 +120,8 @@ export function TreeChainBox({
         <label className="tree__field" htmlFor="tree-chain-where">
           Add it
           <select id="tree-chain-where" data-testid="tree-chain-where" value={where} onChange={(event) => setWhere(event.target.value)}>
-            <option value={CHAIN_AUTO}>Best fit (this tree, or a new one)</option>
-            <option value={CHAIN_NEW_TREE}>As a new tree</option>
+            <option value={CHAIN_AUTO}>{autoChoiceLabel(budget.route)}</option>
+            <option value={CHAIN_NEW_TREE}>Always a separate new tree</option>
             {choices.map((row) => (
               <option key={row.id} value={row.id}>
                 {`Under: ${'· '.repeat(row.depth)}${row.title}`}
@@ -124,7 +130,48 @@ export function TreeChainBox({
           </select>
         </label>
       ) : null}
-      <button type="button" className="btn tree-chain__go" data-testid="tree-chain-add" disabled={!steps.length} onClick={submit}>
+      {steps.length && doc.root ? (
+        <p className="tree-chain__route" data-testid="tree-chain-route">
+          {routeSentence(budget.route)}
+        </p>
+      ) : null}
+      {steps.length && budget.level !== 'blocked' ? (
+        <div
+          className={`tree-chain__meter tree-chain__meter--${budget.level}`}
+          role="status"
+          aria-live="polite"
+          data-testid="tree-chain-meter"
+          data-level={budget.level}
+        >
+          <p className="tree-chain__meter-line">
+            <strong data-testid="tree-chain-depth">
+              {budget.depth} of {budget.maxDepth}
+            </strong>{' '}
+            steps deep · {budget.nodes} of {budget.maxNodes} steps on the tree
+          </p>
+          <div
+            className="tree-chain__bar"
+            role="progressbar"
+            aria-label="Steps deep"
+            aria-valuemin={0}
+            aria-valuemax={budget.maxDepth}
+            aria-valuenow={Math.min(budget.depth, budget.maxDepth)}
+          >
+            <span style={{ width: `${Math.min(100, Math.round((budget.depth / budget.maxDepth) * 100))}%` }} />
+          </div>
+          {budget.message ? (
+            <p className="tree-chain__warn" data-testid="tree-chain-warning">
+              {budget.message}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {budget.level === 'blocked' ? (
+        <p className="tree-chain__warn" role="status" data-testid="tree-chain-warning">
+          {budget.message}
+        </p>
+      ) : null}
+      <button type="button" className="btn tree-chain__go" data-testid="tree-chain-add" disabled={!steps.length || blocked} onClick={submit}>
         Add chain
       </button>
       {note ? (

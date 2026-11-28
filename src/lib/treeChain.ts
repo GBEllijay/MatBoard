@@ -62,8 +62,67 @@ export type ChainResult =
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-function depthOf(doc: TechniqueTreeDoc, id: string): number {
-  return findNode(doc.root, id)?.depth ?? 0;
+export type ChainPlan =
+  | {
+      ok: true;
+      /** The step the new steps hang under. Null while the tree has no base yet (the first step becomes it). */
+      parent: TechniqueNode | null;
+      /** Steps that still have to be placed under `parent`. Some may already exist and are reused. */
+      rest: ChainStep[];
+      /** How many of `rest` are really new. */
+      needed: number;
+      /** Steps on the tree today, plus the base when it is about to be made. */
+      nodesNow: number;
+      /** Depth of the last step (the base is depth 0). */
+      deepest: number;
+      /** Index in `rest` of the first step that passes MAX_TREE_DEPTH, or -1. */
+      overAt: number;
+    }
+  | { ok: false; error: string };
+
+/**
+ * Work out where a chain would land, without touching the tree. addChain and the live step counter
+ * in the chain box both read this, so the warning and the real result can never disagree.
+ */
+export function planChain(doc: TechniqueTreeDoc, steps: ChainStep[], attachId: string | null): ChainPlan {
+  if (!steps.length) return { ok: false, error: 'Type at least one step, like Closed guard > Scissor sweep > Mount.' };
+  let parent: TechniqueNode | null = null;
+  let rest = steps;
+  let parentDepth = 0;
+  if (!doc.root) {
+    rest = steps.slice(1);
+  } else if (attachId) {
+    const found = findNode(doc.root, attachId);
+    if (!found) return { ok: false, error: 'That step is no longer on this tree.' };
+    parent = found.node;
+    parentDepth = found.depth;
+    if (same(parent.title, steps[0].title)) rest = steps.slice(1);
+  } else if (same(doc.root.title, steps[0].title)) {
+    parent = doc.root;
+    rest = steps.slice(1);
+  } else {
+    return { ok: false, error: `Start with ${doc.root.title.trim() || 'the base'}, or pick where to add it.` };
+  }
+
+  // Count what is really new before touching anything.
+  let cursor: TechniqueNode | null = parent;
+  let needed = 0;
+  let overAt = -1;
+  rest.forEach((step, index) => {
+    const hit: TechniqueNode | null = cursor ? cursor.children.find((child) => child.kind === 'branch' && same(child.title, step.title)) ?? null : null;
+    if (!hit) needed += 1;
+    cursor = hit;
+    if (overAt < 0 && parentDepth + index + 1 > MAX_TREE_DEPTH) overAt = index;
+  });
+  return {
+    ok: true,
+    parent,
+    rest,
+    needed,
+    nodesNow: doc.root ? countNodes(doc.root) : 1,
+    deepest: parentDepth + rest.length,
+    overAt,
+  };
 }
 
 /**
@@ -75,44 +134,23 @@ function depthOf(doc: TechniqueTreeDoc, id: string): number {
  */
 export function addChain(doc: TechniqueTreeDoc, text: string, attachId: string | null): ChainResult {
   const steps = parseChain(text);
-  if (!steps.length) return { ok: false, error: 'Type at least one step, like Closed guard > Scissor sweep > Mount.' };
-  let work = doc;
-  let parent: TechniqueNode | null = null;
-  let rest = steps;
-  if (!work.root) {
-    work = setRoot(work, steps[0].title, '');
-    parent = work.root;
-    rest = steps.slice(1);
-  } else if (attachId) {
-    parent = findNode(work.root, attachId)?.node ?? null;
-    if (!parent) return { ok: false, error: 'That step is no longer on this tree.' };
-    if (same(parent.title, steps[0].title)) rest = steps.slice(1);
-  } else if (same(work.root.title, steps[0].title)) {
-    parent = work.root;
-    rest = steps.slice(1);
-  } else {
-    return { ok: false, error: `Start with ${work.root.title.trim() || 'the base'}, or pick where to add it.` };
-  }
-  if (!parent) return { ok: false, error: 'Could not start the chain.' };
-
-  // Count what is really new before touching anything.
-  let cursor: TechniqueNode | null = parent;
-  let needed = 0;
-  let deepest = depthOf(work, parent.id);
-  for (const step of rest) {
-    const hit: TechniqueNode | null = cursor ? cursor.children.find((child) => child.kind === 'branch' && same(child.title, step.title)) ?? null : null;
-    if (!hit) needed += 1;
-    cursor = hit;
-    deepest += 1;
-  }
-  if (countNodes(work.root) + needed > MAX_TREE_NODES) {
+  const plan = planChain(doc, steps, attachId);
+  if (!plan.ok) return plan;
+  if (plan.nodesNow + plan.needed > MAX_TREE_NODES) {
     return { ok: false, error: `That would pass the ${MAX_TREE_NODES}-step limit for one tree. Start a new tree for it.` };
   }
-  if (deepest > MAX_TREE_DEPTH) return { ok: false, error: `A branch can go ${MAX_TREE_DEPTH} steps deep. Shorten the chain or start a new tree.` };
+  if (plan.deepest > MAX_TREE_DEPTH) return { ok: false, error: `A branch can go ${MAX_TREE_DEPTH} steps deep. Shorten the chain or start a new tree.` };
 
+  let work = doc;
+  let parentId: string;
+  if (!work.root) {
+    work = setRoot(work, steps[0].title, '');
+    parentId = work.root!.id;
+  } else {
+    parentId = plan.parent!.id;
+  }
   let added = doc.root ? 0 : 1;
-  let parentId = parent.id;
-  for (const step of rest) {
+  for (const step of plan.rest) {
     const current: TechniqueNode = findNode(work.root, parentId)!.node;
     const hit = current.children.find((child) => child.kind === 'branch' && same(child.title, step.title));
     if (hit) {

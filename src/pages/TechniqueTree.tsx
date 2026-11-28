@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { StudentMarks } from './student/chrome';
-import { CHAIN_AUTO, CHAIN_NEW_TREE, TreeChainBox, TreeOutline } from './TechniqueTreeChain';
-import { addChain, parseChain, sampleTreeArchive } from '../lib/treeChain';
+import { TreeChainBox, TreeOutline } from './TechniqueTreeChain';
+import { addChain, sampleTreeArchive } from '../lib/treeChain';
+import { chainBudget, isBigBranch, routeChain, searchTrees, treeStats, treeStatsLine } from '../lib/treePolish';
 import { useCoachPageSwipe } from '../hooks/useCoachSwipe';
 import { useRosterState } from '../hooks/useStores';
 import { useToolboxParent } from '../hooks/useToolboxParent';
@@ -34,6 +35,7 @@ import {
   descendantCount,
   findNode,
   loadTechniqueArchive,
+  moveSibling,
   nameTreeAfterBase,
   removeNode,
   revealNode,
@@ -43,6 +45,7 @@ import {
   selectTree,
   setNodeGlossaryCard,
   setRoot,
+  siblingPosition,
   TECHNIQUE_TREE_STORAGE_KEY,
   toggleCollapsed,
   updateActive,
@@ -82,6 +85,9 @@ import { stepIdentity, stepIdentityName } from '../lib/moveIdentity';
 import { TREE_CLOUD_EVENT } from '../lib/techniqueTreeCloud';
 import { useIndexCardFile, useLiveCards } from '../indexCards/store';
 
+/** The tree list shows a search box once there are this many trees. */
+const TREE_SEARCH_AT = 4;
+
 /**
  * The Technique Tree. `mode="student"` is the same page and the same trees on this device
  * (matboard.coach.techniqueTree.v1), opened from Student Edition: student wording, trees first,
@@ -109,6 +115,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
   const [archive, setArchive] = useState<TechniqueTreeArchive>(() => (sample ? sampleTreeArchive() : loadTechniqueArchive()));
   const [undo, setUndo] = useState<{ label: string; archive: TechniqueTreeArchive } | null>(null);
   const [chainNote, setChainNote] = useState('');
+  const [treeQuery, setTreeQuery] = useState('');
   const [glossaryCatalog, setGlossaryCatalog] = useState<GlossaryBaseCatalog>(
     () => ensureGlossaryBaseCards(sample ? null : loadTechniqueArchive()).catalog,
   );
@@ -328,15 +335,24 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
     setName(activeTree(saved).name);
   };
 
-  /** Add chain: where = auto, a new tree, or the id of the step to hang it under. */
+  /**
+   * Add chain: where = auto, a new tree, or the id of the step to hang it under.
+   * A chain that starts from a base that already has a tree joins that tree instead of making "tree 2".
+   */
   const onAddChain = (text: string, where: string): boolean => {
+    const budget = chainBudget(archive, text, where);
+    if (budget.level === 'over' || budget.level === 'blocked') {
+      setChainNote(budget.message);
+      return false;
+    }
+    const route = routeChain(archive, text, where);
     let target = archive;
     let work = doc;
     let attach: string | null = null;
-    const first = parseChain(text)[0]?.title.toLowerCase() ?? '';
-    const fitsBase = Boolean(doc.root && first && doc.root.title.trim().toLowerCase() === first);
-    const wantsNew = where === CHAIN_NEW_TREE || (where === CHAIN_AUTO && Boolean(doc.root) && !fitsBase);
-    if (wantsNew && doc.root) {
+    if (route.kind === 'join' && route.treeId !== doc.id) {
+      target = selectTree(archive, route.treeId);
+      work = activeTree(target);
+    } else if (route.kind === 'new') {
       const made = addTree(archive);
       if (made.status === 'full') {
         setChainNote(TECHNIQUE_TREE_CAP_NOTE);
@@ -344,8 +360,8 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
       }
       target = made.archive;
       work = activeTree(made.archive);
-    } else if (where !== CHAIN_AUTO && where !== CHAIN_NEW_TREE) {
-      attach = where;
+    } else if (route.kind === 'under') {
+      attach = route.attachId;
     }
     const built = addChain(work, text, attach);
     if (!built.ok) {
@@ -353,7 +369,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
       return false;
     }
     if (built.added === 0) {
-      setChainNote('Those steps are already on this tree.');
+      setChainNote(route.kind === 'join' ? `Those steps are already on “${work.name}”.` : 'Those steps are already on this tree.');
       return false;
     }
     resetEditor();
@@ -361,14 +377,24 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
     const saved = commitArchive(updateActive(target, named));
     setName(activeTree(saved).name);
     setFocusId(null);
-    setChainNote(`Added ${built.added} ${built.added === 1 ? 'step' : 'steps'}: ${built.steps.map((step) => step.title).join(' › ')}.`);
+    const list = built.steps.map((step) => step.title).join(' › ');
+    const where_ = route.kind === 'join' ? ` Joined “${activeTree(saved).name}”.` : '';
+    setChainNote(`Added ${built.added} ${built.added === 1 ? 'step' : 'steps'}: ${list}.${where_}`);
     return true;
+  };
+
+  const onMove = (node: TechniqueNode, delta: -1 | 1) => {
+    const next = moveSibling(doc, node.id, delta);
+    if (next === doc) return;
+    rememberForUndo(`Moved ${node.title.trim() || 'a step'} ${delta < 0 ? 'earlier' : 'later'}.`);
+    commit(next);
   };
 
   const steps = countNodes(doc.root);
   const full = steps >= MAX_TREE_NODES;
   const showLibrary = archive.trees.length > 1 || archive.trees.some((tree) => tree.root);
   const atCap = archive.trees.length >= MAX_TREES;
+  const shownTrees = searchTrees(archive, treeQuery);
 
   const glossaryZone = (
     <>
@@ -420,13 +446,31 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
 
   const planZone = (
       <div className="tree__plan" id="trees">
-        <TreeChainBox doc={doc} onAdd={onAddChain} note={chainNote} />
+        <TreeChainBox archive={archive} doc={doc} onAdd={onAddChain} note={chainNote} />
         {showLibrary ? (
           <section className="tree__library" aria-label="Trees on this device">
+            <p className="tree__count" data-testid="tree-library-summary">
+              {treeStatsLine(treeStats(archive))}
+            </p>
+            {archive.trees.length >= TREE_SEARCH_AT ? (
+              <label className="tree__field tree__search" htmlFor="tree-search">
+                Search trees
+                <input
+                  id="tree-search"
+                  type="search"
+                  data-testid="tree-search"
+                  value={treeQuery}
+                  autoComplete="off"
+                  placeholder="Name, base or any step"
+                  onChange={(event) => setTreeQuery(event.target.value)}
+                />
+              </label>
+            ) : null}
             <ul className="tree__library-list">
-              {archive.trees.map((tree) => {
+              {shownTrees.map(({ tree, via }) => {
                 const base = tree.root?.title.trim() ?? '';
                 const on = tree.id === doc.id;
+                const size = countNodes(tree.root);
                 return (
                   <li key={tree.id}>
                     <button
@@ -436,12 +480,21 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
                       onClick={() => openTree(tree.id)}
                     >
                       <span>{tree.name}</span>
-                      {base && base !== tree.name ? <span className="tree__library-detail">{base}</span> : null}
+                      <span className="tree__library-detail">
+                        {base && base !== tree.name ? `${base} · ` : ''}
+                        {size} {size === 1 ? 'step' : 'steps'}
+                        {via ? ` · has “${via}”` : ''}
+                      </span>
                     </button>
                   </li>
                 );
               })}
             </ul>
+            {treeQuery.trim() && shownTrees.length === 0 ? (
+              <p className="tree__count" role="status" data-testid="tree-search-empty">
+                No tree matches “{treeQuery.trim()}”.
+              </p>
+            ) : null}
             {confirmDeleteTree ? (
               <div className="tree__confirm" role="group" aria-label={`Delete ${doc.name}`}>
                 <p>Delete {doc.name} from this device?</p>
@@ -584,6 +637,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
               onChange={(id, patch) => commit(updateNode(doc, id, patch))}
               onAdd={onAdd}
               onDelete={onDelete}
+              onMove={onMove}
               onCancelDelete={() => setConfirmId(null)}
               onConfirmDelete={(id) => {
                 rememberForUndo(`Deleted ${findNode(doc.root, id)?.node.title.trim() || 'a step'} and the steps under it.`);
@@ -770,6 +824,7 @@ function TreeNodeView({
   onChange,
   onAdd,
   onDelete,
+  onMove,
   onCancelDelete,
   onConfirmDelete,
   onCatalogChange,
@@ -789,6 +844,7 @@ function TreeNodeView({
   onChange: (id: string, patch: { title?: string; notes?: string }) => void;
   onAdd: (parentId: string, kind: TreeChildKind) => void;
   onDelete: (node: TechniqueNode) => void;
+  onMove: (node: TechniqueNode, delta: -1 | 1) => void;
   onCancelDelete: () => void;
   onConfirmDelete: (id: string) => void;
   onCatalogChange: (catalog: GlossaryBaseCatalog) => void;
@@ -798,6 +854,8 @@ function TreeNodeView({
   treeName: (id: string) => string | null;
 }) {
   const titleRef = useRef<HTMLInputElement>(null);
+  const [openKids, setOpenKids] = useState<ReadonlySet<string>>(() => new Set());
+  const [showAllKids, setShowAllKids] = useState(false);
   useEffect(() => {
     if (focusId !== node.id) return;
     titleRef.current?.focus();
@@ -813,6 +871,8 @@ function TreeNodeView({
   const confirming = confirmId === node.id;
   const mentions = mentionsFor(node.id);
   const pinned = pinnedId === node.id;
+  const place = siblingPosition(doc, node.id);
+  const compactKids = isBigBranch(node.children.length) && !showAllKids;
   const identity = stepIdentity(node);
   // Links to this move from other trees, glossary cards, and D8 cards. This tree's own branches are already shown below.
   const elsewhere = node.title.trim()
@@ -922,6 +982,33 @@ function TreeNodeView({
             Delete
           </button>
         </div>
+        {place && place.count > 1 ? (
+          <div className="tree-node__move" role="group" aria-label={`Order of ${named}`} data-testid="tree-move">
+            <span className="tree-node__move-pos">
+              {place.index + 1} of {place.count} here
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              disabled={place.index === 0}
+              aria-label={`Move ${named} earlier`}
+              data-testid="tree-move-up"
+              onClick={() => onMove(node, -1)}
+            >
+              ↑ Earlier
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              disabled={place.index === place.count - 1}
+              aria-label={`Move ${named} later`}
+              data-testid="tree-move-down"
+              onClick={() => onMove(node, 1)}
+            >
+              ↓ Later
+            </button>
+          </div>
+        ) : null}
         {tooDeep ? <p className="tree-node__limit">This step is as deep as the tree goes.</p> : null}
 
         {confirming ? (
@@ -942,31 +1029,95 @@ function TreeNodeView({
       </article>
 
       {node.children.length > 0 && !node.collapsed ? (
-        <ul className="tree__list">
-          {node.children.map((child) => (
-            <TreeNodeView
-              key={child.id}
-              node={child}
-              doc={doc}
-              catalog={catalog}
-              onOpenGlossaryCard={onOpenGlossaryCard}
-              confirmId={confirmId}
-              focusId={focusId}
-              pinnedId={pinnedId}
-              mentionsFor={mentionsFor}
-              onToggle={onToggle}
-              onChange={onChange}
-              onAdd={onAdd}
-              onDelete={onDelete}
-              onCancelDelete={onCancelDelete}
-              onConfirmDelete={onConfirmDelete}
-              onCatalogChange={onCatalogChange}
-              onLinkGlossary={onLinkGlossary}
-              edges={edges}
-              treeName={treeName}
-            />
-          ))}
-        </ul>
+        <>
+          {isBigBranch(node.children.length) ? (
+            <div className="tree-compact__bar" data-testid="tree-compact-bar">
+              <p>
+                {node.children.length} steps under {named}.
+              </p>
+              <button type="button" className="btn btn--ghost" aria-pressed={compactKids} data-testid="tree-compact-toggle" onClick={() => setShowAllKids((on) => !on)}>
+                {compactKids ? 'Show all as cards' : 'Compact list'}
+              </button>
+            </div>
+          ) : null}
+          <ul className={compactKids ? 'tree__list tree__list--compact' : 'tree__list'}>
+            {node.children.map((child, index) => {
+              const full = (
+                <TreeNodeView
+                  key={child.id}
+                  node={child}
+                  doc={doc}
+                  catalog={catalog}
+                  onOpenGlossaryCard={onOpenGlossaryCard}
+                  confirmId={confirmId}
+                  focusId={focusId}
+                  pinnedId={pinnedId}
+                  mentionsFor={mentionsFor}
+                  onToggle={onToggle}
+                  onChange={onChange}
+                  onAdd={onAdd}
+                  onDelete={onDelete}
+                  onMove={onMove}
+                  onCancelDelete={onCancelDelete}
+                  onConfirmDelete={onConfirmDelete}
+                  onCatalogChange={onCatalogChange}
+                  onLinkGlossary={onLinkGlossary}
+                  edges={edges}
+                  treeName={treeName}
+                />
+              );
+              if (!compactKids) return full;
+              // A step you are editing, found by link, or deleting stays open so it is never hidden.
+              const pinnedOpen = [focusId, pinnedId, confirmId].some((id) => id && findNode(child, id));
+              const open = openKids.has(child.id) || Boolean(pinnedOpen);
+              const label = child.title.trim() || 'Untitled step';
+              const below = descendantCount(child);
+              return (
+                <li key={child.id} className="tree__item tree-compact__item" data-testid="tree-compact-item">
+                  <div className={`tree-compact__row tree-compact__row--${child.kind}`}>
+                    <button
+                      type="button"
+                      className="tree-compact__open"
+                      aria-expanded={open}
+                      aria-label={`${open ? 'Close' : 'Edit'} ${label}`}
+                      onClick={() =>
+                        setOpenKids((current) => {
+                          const next = new Set(current);
+                          if (next.has(child.id)) next.delete(child.id);
+                          else next.add(child.id);
+                          return next;
+                        })
+                      }
+                    >
+                      <span className="tree-compact__title">{label}</span>
+                      {child.kind === 'defense' ? <small>Defense</small> : null}
+                      {below > 0 ? <small>{below} under</small> : null}
+                    </button>
+                    <button
+                      type="button"
+                      className="tree-compact__move"
+                      aria-label={`Move ${label} earlier`}
+                      disabled={index === 0}
+                      onClick={() => onMove(child, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      className="tree-compact__move"
+                      aria-label={`Move ${label} later`}
+                      disabled={index === node.children.length - 1}
+                      onClick={() => onMove(child, 1)}
+                    >
+                      ↓
+                    </button>
+                  </div>
+                  {open ? <ul className="tree__list">{full}</ul> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : null}
     </li>
   );
