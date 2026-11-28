@@ -1,10 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useGlossarySuggest } from '../glossary/useGlossarySuggest.ts';
 import {
-  GLOSSARY_BASE_CARD_TOTAL,
   GLOSSARY_BASE_FACE_IDS,
-  cardsForFace,
-  countCardsByFace,
+  addCustomGlossaryCard,
   emptyGlossaryPanelView,
   findBaseCard,
   glossaryBaseFaceLabel,
@@ -23,6 +21,11 @@ import {
   type GlossaryBaseLinkSource,
   type GlossaryPanelView,
 } from '../lib/glossaryBaseCards.ts';
+import {
+  canAddTypedMove,
+  suggestCatalogCards,
+  visibleFaceEntries,
+} from '../lib/glossaryExampleCards.ts';
 import {
   GLOSSARY_DEBOUNCE_MS,
   GLOSSARY_MIN_CHARS,
@@ -62,17 +65,16 @@ export function GlossaryBaseCardsPanel({
     if (view === undefined) setInternal(next);
     onViewChange?.(next);
   };
-  const counts = useMemo(() => countCardsByFace(catalog.cards), [catalog.cards]);
-  const visible = useMemo(() => {
-    const needle = current.query.trim().toLowerCase();
-    return cardsForFace(catalog.cards, current.faceId).filter((card) => {
-      if (!needle) return true;
-      if (card.title.toLowerCase().includes(needle)) return true;
-      if (card.aliases.some((alias) => alias.toLowerCase().includes(needle))) return true;
-      if (card.subFactor.toLowerCase().includes(needle)) return true;
-      return false;
-    });
-  }, [catalog.cards, current.faceId, current.query]);
+  const entries = useMemo(
+    () => visibleFaceEntries(catalog, current.faceId, current.openId),
+    [catalog, current.faceId, current.openId],
+  );
+  const typed = current.query.trim();
+  const suggestions = useMemo(
+    () => suggestCatalogCards(catalog, current.query, { faceId: current.faceId }),
+    [catalog, current.query, current.faceId],
+  );
+  const offerAdd = canAddTypedMove(catalog, current.query);
   const trailCards = current.trail
     .map((id) => findBaseCard(catalog, id))
     .filter((card): card is GlossaryBaseCard => !!card);
@@ -89,9 +91,8 @@ export function GlossaryBaseCardsPanel({
       <div className="tree-glossary__head">
         <h2>Glossary base cards</h2>
         <p className="tree-glossary__lead">
-          {GLOSSARY_BASE_CARD_TOTAL} cards from the glossary, one for each term on all eight D8 faces. A
-          tree step with the same name or a glossary alias is the same move, so its links show here, on
-          your D8 card, and in your trees. Link a step to a different card, or unlink it, from the step.
+          These are examples, not a complete curriculum. Add your own moves and they become your own
+          cards. Type a name to find a card or add a new one.
         </p>
       </div>
       {trailCards.length > 1 ? (
@@ -121,36 +122,73 @@ export function GlossaryBaseCardsPanel({
             onClick={() => setCurrent(viewForFace(id))}
           >
             {glossaryBaseFaceLabel(id)}
-            <small>{counts[id]}</small>
           </button>
         ))}
       </fieldset>
-      <label className="tree-glossary__find" htmlFor="tree-glossary-find">
-        Find a card on this face
-        <input
-          id="tree-glossary-find"
-          value={current.query}
-          autoComplete="off"
-          autoCapitalize="sentences"
-          placeholder="Closed Guard"
-          onChange={(event) => setCurrent({ ...current, query: event.target.value })}
-        />
-      </label>
-      {visible.length === 0 ? (
-        <p className="tree-glossary__empty">No glossary cards on this face match that name.</p>
-      ) : (
-        <ul className="tree-glossary__list">
-          {visible.map((card) => (
+      <div className="tree-glossary__find-wrap">
+        <label className="tree-glossary__find" htmlFor="tree-glossary-find">
+          Find a card on this face
+          <input
+            id="tree-glossary-find"
+            value={current.query}
+            autoComplete="off"
+            autoCapitalize="sentences"
+            placeholder="Type a move to find or add your own"
+            onChange={(event) => setCurrent({ ...current, query: event.target.value })}
+          />
+        </label>
+        {typed ? (
+          <div className="tree-glossary__suggest" data-testid="tree-glossary-suggest" role="listbox" aria-label="Matching glossary cards">
+            {offerAdd ? (
+              <button
+                type="button"
+                className="tree-connect__option tree-glossary__add-own"
+                data-testid="tree-glossary-add-own"
+                onClick={() => {
+                  const result = addCustomGlossaryCard(catalog, { title: typed, faceId: current.faceId });
+                  if (!result.card) return;
+                  onCatalogChange(result.catalog);
+                  setCurrent(viewForCard(result.catalog, result.card.id, { ...current, query: '' }));
+                }}
+              >
+                Add “{typed}” as my own move
+              </button>
+            ) : null}
+            {suggestions.map((card) => (
+              <button
+                key={card.id}
+                type="button"
+                className="tree-connect__option"
+                data-testid="tree-glossary-suggestion"
+                data-card-id={card.id}
+                role="option"
+                onClick={() => setCurrent(viewForCard(catalog, card.id, { ...current, query: '' }))}
+              >
+                <span>{card.title}</span>
+                <small>{glossaryBaseFaceLabel(card.faceId)}</small>
+              </button>
+            ))}
+            {suggestions.length === 0 && !offerAdd ? (
+              <p className="tree-glossary__empty">No glossary card matches that name.</p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      <ul className="tree-glossary__list" data-testid="tree-glossary-list">
+        {entries.examples.map((example) =>
+          example.card ? (
             <GlossaryCard
-              key={card.id}
-              card={card}
+              key={example.lineId}
+              card={example.card}
+              displayTitle={example.label}
+              badge="example"
               catalog={catalog}
-              open={current.openId === card.id}
+              open={current.openId === example.card.id}
               onToggle={() =>
                 setCurrent(
-                  current.openId === card.id
+                  current.openId === example.card!.id
                     ? { ...current, openId: null }
-                    : viewForCard(catalog, card.id, { ...current, openId: null, trail: [] }),
+                    : viewForCard(catalog, example.card!.id, { ...current, openId: null, trail: [] }),
                 )
               }
               onOpenCard={openCard}
@@ -160,15 +198,69 @@ export function GlossaryBaseCardsPanel({
               edges={edges}
               onOpenStep={onOpenStep}
             />
-          ))}
-        </ul>
-      )}
+          ) : (
+            <li key={example.lineId}>
+              <article className="tree-glossary__card" data-example="1">
+                <div className="tree-glossary__open">
+                  <span className="tree-glossary__title">{example.label}</span>
+                  <span className="tree-chip">Example</span>
+                </div>
+              </article>
+            </li>
+          ),
+        )}
+        {entries.custom.map((card) => (
+          <GlossaryCard
+            key={card.id}
+            card={card}
+            badge="mine"
+            catalog={catalog}
+            open={current.openId === card.id}
+            onToggle={() =>
+              setCurrent(
+                current.openId === card.id
+                  ? { ...current, openId: null }
+                  : viewForCard(catalog, card.id, { ...current, openId: null, trail: [] }),
+              )
+            }
+            onOpenCard={openCard}
+            onShowOnDiamond={onShowOnDiamond}
+            onCatalogChange={onCatalogChange}
+            archive={archive}
+            edges={edges}
+            onOpenStep={onOpenStep}
+          />
+        ))}
+        {entries.revealed.map((card) => (
+          <GlossaryCard
+            key={card.id}
+            card={card}
+            catalog={catalog}
+            open={current.openId === card.id}
+            onToggle={() =>
+              setCurrent(
+                current.openId === card.id
+                  ? { ...current, openId: null }
+                  : viewForCard(catalog, card.id, { ...current, openId: null, trail: [] }),
+              )
+            }
+            onOpenCard={openCard}
+            onShowOnDiamond={onShowOnDiamond}
+            onCatalogChange={onCatalogChange}
+            archive={archive}
+            edges={edges}
+            onOpenStep={onOpenStep}
+          />
+        ))}
+      </ul>
     </section>
   );
 }
 
 function GlossaryCard({
   card,
+  displayTitle,
+  badge,
   catalog,
   open,
   onToggle,
@@ -180,6 +272,8 @@ function GlossaryCard({
   onOpenStep,
 }: {
   card: GlossaryBaseCard;
+  displayTitle?: string;
+  badge?: 'example' | 'mine';
   catalog: GlossaryBaseCatalog;
   open: boolean;
   onToggle: () => void;
@@ -210,12 +304,19 @@ function GlossaryCard({
         id={`tree-gbase-card-${card.id}`}
         data-card-id={card.id}
         data-face-id={card.faceId}
+        data-example={badge === 'example' ? '1' : undefined}
+        data-custom={card.custom ? '1' : undefined}
       >
         <button type="button" className="tree-glossary__open" onClick={onToggle} aria-expanded={open}>
           <span className="tree-glossary__title" id={titleId}>
-            {card.title}
+            {displayTitle ?? card.title}
           </span>
+          {displayTitle && displayTitle !== card.title ? (
+            <span className="tree-glossary__aka">{card.title}</span>
+          ) : null}
           <span className="tree-chip tree-chip--base">{glossaryBaseFaceLabel(card.faceId)}</span>
+          {badge === 'example' ? <span className="tree-chip">Example</span> : null}
+          {badge === 'mine' || card.custom ? <span className="tree-chip">Added by you</span> : null}
         </button>
         {open ? (
           <>
