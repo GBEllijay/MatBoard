@@ -105,6 +105,12 @@
   font-weight: 600;
 }
 
+.tree-glossary__find input::placeholder,
+.tree-connect input::placeholder {
+  color: rgba(244, 251, 255, 0.48);
+  font-weight: 500;
+}
+
 .tree-glossary__list {
   list-style: none;
   margin: 0;

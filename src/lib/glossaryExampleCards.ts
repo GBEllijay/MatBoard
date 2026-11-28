@@ -118,7 +118,52 @@ export function visibleFaceEntries(
   return { examples, custom, revealed };
 }
 
-function cardMatchesQuery(card: GlossaryBaseCard, words: readonly string[]): boolean {
+function queryWords(query: string): string[] {
+  return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+function labelMatchesQuery(label: string, words: readonly string[]): boolean {
+  const name = label.toLowerCase();
+  const tokens = name.split(/[^a-z0-9]+/).filter(Boolean);
+  return words.every(
+    (word) => name === word || name.startsWith(word) || name.includes(` ${word}`) || tokens.some((token) => token.startsWith(word)),
+  );
+}
+
+/** An example row matches when its D8 label or its glossary card matches the typed query. */
+export function exampleMatchesQuery(example: FaceExample, query: string): boolean {
+  const words = queryWords(query);
+  if (!words.length) return true;
+  if (labelMatchesQuery(example.label, words)) return true;
+  return example.card ? cardMatchesQuery(example.card, words) : false;
+}
+
+/**
+ * While the find box has a query, keep only matching examples and the user's
+ * own cards. An empty query returns the full example set.
+ */
+export function filterVisibleFaceEntries(
+  entries: { examples: FaceExample[]; custom: GlossaryBaseCard[]; revealed: GlossaryBaseCard[] },
+  query: string,
+): { examples: FaceExample[]; custom: GlossaryBaseCard[]; revealed: GlossaryBaseCard[] } {
+  const words = queryWords(query);
+  if (!words.length) return entries;
+  return {
+    examples: entries.examples.filter((example) => exampleMatchesQuery(example, query)),
+    custom: entries.custom.filter((card) => cardMatchesQuery(card, words)),
+    revealed: entries.revealed.filter((card) => cardMatchesQuery(card, words)),
+  };
+}
+
+export function visibleEntryCount(entries: {
+  examples: FaceExample[];
+  custom: GlossaryBaseCard[];
+  revealed: GlossaryBaseCard[];
+}): number {
+  return entries.examples.length + entries.custom.length + entries.revealed.length;
+}
+
+export function cardMatchesQuery(card: GlossaryBaseCard, words: readonly string[]): boolean {
   const names = [card.title, ...card.aliases].map((name) => name.toLowerCase());
   const tokens = names.flatMap((name) => name.split(/[^a-z0-9]+/).filter(Boolean));
   return words.every((word) =>

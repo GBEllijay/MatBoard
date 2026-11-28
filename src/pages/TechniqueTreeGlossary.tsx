@@ -23,7 +23,9 @@ import {
 } from '../lib/glossaryBaseCards.ts';
 import {
   canAddTypedMove,
+  filterVisibleFaceEntries,
   suggestCatalogCards,
+  visibleEntryCount,
   visibleFaceEntries,
 } from '../lib/glossaryExampleCards.ts';
 import {
@@ -65,16 +67,17 @@ export function GlossaryBaseCardsPanel({
     if (view === undefined) setInternal(next);
     onViewChange?.(next);
   };
-  const entries = useMemo(
-    () => visibleFaceEntries(catalog, current.faceId, current.openId),
-    [catalog, current.faceId, current.openId],
-  );
+  const entries = useMemo(() => {
+    const all = visibleFaceEntries(catalog, current.faceId, current.openId);
+    return filterVisibleFaceEntries(all, current.query);
+  }, [catalog, current.faceId, current.openId, current.query]);
   const typed = current.query.trim();
   const suggestions = useMemo(
     () => suggestCatalogCards(catalog, current.query, { faceId: current.faceId }),
     [catalog, current.query, current.faceId],
   );
   const offerAdd = canAddTypedMove(catalog, current.query);
+  const noVisibleMatch = Boolean(typed) && visibleEntryCount(entries) === 0;
   const trailCards = current.trail
     .map((id) => findBaseCard(catalog, id))
     .filter((card): card is GlossaryBaseCard => !!card);
@@ -139,6 +142,11 @@ export function GlossaryBaseCardsPanel({
         </label>
         {typed ? (
           <div className="tree-glossary__suggest" data-testid="tree-glossary-suggest" role="listbox" aria-label="Matching glossary cards">
+            {noVisibleMatch ? (
+              <p className="tree-glossary__empty" data-testid="tree-glossary-no-match">
+                No match — add it as your own move
+              </p>
+            ) : null}
             {offerAdd ? (
               <button
                 type="button"
@@ -549,7 +557,7 @@ export function TreeConnectField({
         value={value}
         autoComplete="off"
         autoCapitalize="sentences"
-        placeholder="Triangle choke"
+        placeholder="e.g. Triangle choke"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={panel ? true : false}

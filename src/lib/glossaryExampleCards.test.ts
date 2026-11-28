@@ -8,7 +8,9 @@ import {
   canAddTypedMove,
   cardForExampleLine,
   examplesForFace,
+  filterVisibleFaceEntries,
   suggestCatalogCards,
+  visibleEntryCount,
   visibleFaceEntries,
 } from './glossaryExampleCards.ts';
 
@@ -123,4 +125,24 @@ test('Add as my own is offered for a new name and refused when that card already
   const added = addCustomGlossaryCard(seeded, { title: 'Zorro spin', faceId: 'sweeps' }, 2000);
   assert.equal(canAddTypedMove(added.catalog, 'Zorro spin'), false);
   assert.equal(canAddTypedMove(added.catalog, 'zorro  spin'), false);
+});
+
+test('typing filters the six examples and the user\'s own cards; clearing restores them', () => {
+  const seeded = seededCatalog();
+  const added = addCustomGlossaryCard(seeded, { title: 'Zorro spin', faceId: 'guard-control' }, 3000);
+  const all = visibleFaceEntries(added.catalog, 'guard-control');
+  assert.equal(visibleEntryCount(all), 7);
+  const half = filterVisibleFaceEntries(all, 'half');
+  assert.equal(half.examples.length, 1);
+  assert.equal(half.examples[0]?.label, 'Half Guard');
+  assert.equal(half.custom.length, 0);
+  const own = filterVisibleFaceEntries(all, 'zorro');
+  assert.equal(own.examples.length, 0);
+  assert.equal(own.custom.length, 1);
+  assert.equal(own.custom[0]?.title, 'Zorro spin');
+  const none = filterVisibleFaceEntries(all, 'zzzzzxyz');
+  assert.equal(visibleEntryCount(none), 0);
+  const restored = filterVisibleFaceEntries(all, '');
+  assert.equal(visibleEntryCount(restored), 7);
+  assert.equal(restored.examples.length, 6);
 });
