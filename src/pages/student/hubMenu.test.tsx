@@ -356,6 +356,12 @@ test('Training & Journal has no Log today bar, and the journal links stay', () =
       note: 'Same techniques as the tree',
       leather: true,
     },
+    {
+      label: 'Cross-training',
+      href: '/student/cross-training?from=training&student=1',
+      note: 'Strength, cardio, mobility. Not mat hours',
+      leather: true,
+    },
   ]);
   assert.equal(page.host.querySelector('a.s-extra__link'), null);
   assert.equal(page.host.textContent?.includes('Film a move'), false);
