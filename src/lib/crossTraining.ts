@@ -206,6 +206,18 @@ export function deleteCrossSession(log: CrossTrainingLog, id: string): CrossTrai
   return normalize({ version: 1, sessions: log.sessions.filter((row) => row.id !== id) });
 }
 
+/** Incoming sessions win on the same id. Used when a backup is merged into the log already on this phone. */
+export function mergeCrossTraining(local: CrossTrainingLog, incoming: CrossTrainingLog): CrossTrainingLog {
+  const map = new Map(local.sessions.map((row) => [row.id, row]));
+  for (const row of incoming.sessions) map.set(row.id, row);
+  return normalize({ version: 1, sessions: [...map.values()] });
+}
+
+/** A copy for a backup file: demo flags are stripped so a restore is the student's own log. */
+export function backupCrossTraining(log: CrossTrainingLog): CrossTrainingLog {
+  return normalize({ version: 1, sessions: log.sessions.map(({ demo: _demo, ...row }) => row) });
+}
+
 export function crossSessionsOn(log: CrossTrainingLog, date: string): CrossSession[] {
   return log.sessions.filter((row) => row.date === date);
 }
