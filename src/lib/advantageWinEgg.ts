@@ -3,8 +3,10 @@
  * A match that ends with the points TIED and is won on advantages brings out
  * a master with a thumbs-up and a short confetti burst. Adults and kids alike.
  *
- * Not tied to any Save button. It is never a setting, never written anywhere,
- * and it only reads the board and the recorded outcome.
+ * Not tied to any Save button. It is one of the eggs under the controller's "Easter egg" toggle (see easterEggs.ts), OFF by
+ * default, so a legit match is never surprised by it. The toggle is independent of
+ * the grandmaster cheer toggle, and is a match-state flag, so it persists on the device and follows the match to the cast display.
+ * The `?advantageEgg=1` preview link can still force one play without the toggle.
  *
  * Fires for: a recorded Win by Points (clock end or called) where points are
  * equal and the winner has more advantages than the other side.
@@ -45,6 +47,23 @@ export function isAdvantageWin(input: {
   // Reuse the scoreboard's own tie-break so the egg can never disagree with the winner.
   const verdict = decideClockEnd(blue, white);
   return verdict.kind === 'winner' && verdict.reason === 'advantages' && verdict.side === outcome.side;
+}
+
+/** The egg may play only when the Easter egg toggle is ON and the match was won on advantages with tied points. */
+export function advantageEggShouldPlay(input: {
+  enabled: boolean;
+  outcome: Parameters<typeof isAdvantageWin>[0]['outcome'];
+  blue: ScoreLine;
+  white: ScoreLine;
+  /**
+   * The separate grandmaster cheer is on screen for this match. Only then does the egg step aside, so two
+   * masters never play at once. That cheer being switched OFF has no effect: the egg does not depend on it.
+   */
+  masterCheerShowing?: boolean;
+}): boolean {
+  if (input.enabled !== true) return false;
+  if (input.masterCheerShowing === true) return false;
+  return isAdvantageWin({ outcome: input.outcome, blue: input.blue, white: input.white });
 }
 
 /** Identity of one celebration. A new outcome (new `at`) is a new celebration. */

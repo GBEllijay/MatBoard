@@ -137,7 +137,7 @@ test('HistoryBackMark keeps aria-label Back and the same fallback link', () => {
 test('App mounts HeaderAccount and skips the storefront and the TV display', () => {
   assert.match(app, /import \{ HeaderAccount \} from '\.\/components\/HeaderAccount'/);
   assert.match(app, /<HeaderAccount \/>/);
-  assert.match(header, /HIDDEN_PATHS = new Set\(\['\/', '\/match', '\/training', '\/white'\]\)/);
+  assert.match(header, /HIDDEN_PATHS = new Set\(\[[^\]]*'\/'[^\]]*'\/match'[^\]]*'\/training'[^\]]*'\/white'/);
   assert.match(header, /readLoginHint/);
   assert.match(header, /LOGIN_EVENT/);
   assert.match(header, /aria-label=\{hint \? 'Account' : 'Sign in'\}/);
@@ -209,10 +209,27 @@ test('HeaderAccount is hidden on White scoreboard and timer controllers so it ca
     mounted.host.remove();
   }
 
-  const suite = mount(<HeaderAccount />, '/match/control?from=suite');
-  assert.ok(suite.host.querySelector('a.header-account'), 'Sign in stays on the Pro suite controller');
-  suite.root.unmount();
-  suite.host.remove();
+  // Owner, Nov 28 2026: the pill sat on the Display chip of the Pro controller too. Every origin hides it
+  // on the play screens, and the bracket page; menus keep it.
+  for (const path of [
+    '/match/control?from=suite',
+    '/match/control',
+    '/match/control?from=suite&kids=dinos',
+    '/training/control?from=suite',
+    '/training/control',
+    '/tournament?from=suite',
+    '/tournament',
+  ]) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.equal(mounted.host.querySelector('.header-account'), null, `Sign in should be hidden on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
+
+  const menu = mount(<HeaderAccount />, '/suite?from=suite');
+  assert.ok(menu.host.querySelector('a.header-account'), 'Sign in stays on the Pro menu');
+  menu.root.unmount();
+  menu.host.remove();
 });
 
 test('the products page keeps mid-page Account and Sign out, and gets the pinned header too', () => {

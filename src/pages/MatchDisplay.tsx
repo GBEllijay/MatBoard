@@ -33,7 +33,8 @@ import { formatMmSs } from '../lib/format';
 import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
 import { grandmasterCheerKey, grandmasterMatchComplete, matchGrandmasterView } from '../lib/grandmasterCelebration';
 import { resolveGrandmasterId } from '../lib/grandmasters';
-import { advantageEggDemoFromSearch, advantageEggStamp, isAdvantageWin } from '../lib/advantageWinEgg';
+import { advantageEggDemoFromSearch, advantageEggShouldPlay, advantageEggStamp } from '../lib/advantageWinEgg';
+import { easterEggActive } from '../lib/easterEggs';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { customSkinRecordId, isCustomSkinId } from '../lib/customSkin';
 import { polishedSkinById } from '../lib/polishedSkins';
@@ -130,9 +131,11 @@ export function MatchDisplayPage() {
   }, [forcedMaster, cheerKey, masterId, match.grandmaster.cheerKey, match.grandmaster.masterId]);
 
   const dqAt = match.outcome?.call === 'dq' ? match.outcome.at : null;
+  // The DQ reaction is one of the Easter eggs: it follows the single Easter egg toggle.
+  const dqEgg = easterEggActive(match.easterEggs, 'dq-reaction', board.showGrandmaster);
   const dqReady =
-    board.showGrandmaster &&
-    dqDisappointedShouldPlay({ prefs: match.dqDisappointed, outcome: match.outcome });
+    dqEgg &&
+    dqDisappointedShouldPlay({ prefs: { ...match.dqDisappointed, enabled: true }, outcome: match.outcome });
   const [dqLocalAt, setDqLocalAt] = useState<number | null>(null);
   useEffect(() => {
     if (!dqReady || dqAt == null || dqLocalAt === dqAt) return;
@@ -140,7 +143,7 @@ export function MatchDisplayPage() {
     dispatchMatch({ type: 'setDqDisappointed', value: { playedAt: dqAt } });
   }, [dqReady, dqAt, dqLocalAt]);
   const finishDq = useCallback(() => setDqLocalAt(null), []);
-  const showDq = dqLocalAt != null && dqAt === dqLocalAt && match.dqDisappointed.enabled;
+  const showDq = dqLocalAt != null && dqAt === dqLocalAt && dqEgg;
 
   const clockControl = (
     <button type="button" className="clock-btn" onClick={toggleClock} aria-label="Start or pause match clock">
@@ -392,9 +395,15 @@ export function MatchDisplayPage() {
       {grandmaster.show && masterId ? (
         <GrandmasterCheer lines={grandmaster.lines} masterId={forcedMaster ?? masterId} board />
       ) : null}
-      {/* Easter egg: tied points, won on advantages. Adults and kids. Stays out of the way of the full grandmaster cheer. */}
+      {/* Easter egg (controller toggle, off by default, independent of the grandmaster cheer toggle): tied points, won on advantages. Adults and kids. Steps aside only while that cheer is actually on screen. */}
       <AdvantageWinEgg
-        active={!(grandmaster.show && masterId) && isAdvantageWin({ outcome: match.outcome, blue: match.blue, white: match.white })}
+        active={advantageEggShouldPlay({
+          enabled: easterEggActive(match.easterEggs, 'advantage-win', board.showGrandmaster),
+          outcome: match.outcome,
+          blue: match.blue,
+          white: match.white,
+          masterCheerShowing: Boolean(grandmaster.show && masterId),
+        })}
         stamp={advantageEggStamp(match.outcome)}
         outcomeAt={match.outcome?.at ?? null}
         demo={advantageEggDemoFromSearch(searchParams.toString())}

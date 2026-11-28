@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   ADVANTAGE_EGG_FRESH_MS,
@@ -6,6 +7,7 @@ import {
   advantageEggDemoFromSearch,
   advantageEggIsFresh,
   advantageEggParticles,
+  advantageEggShouldPlay,
   advantageEggStamp,
   isAdvantageWin,
   pickThumbsUpMaster,
@@ -99,6 +101,76 @@ for (const { who, tiedPoints } of BOARDS) {
     });
   });
 }
+
+describe('advantage-win egg fun-mode toggle', () => {
+  const winBlue = autoPointsOutcome('blue', 'advantages', 5);
+  for (const [who, pts] of [['adult', 6], ['kids', 2]] as const) {
+    it(`never plays when the toggle is off, even on a tied-points advantage win (${who})`, () => {
+      assert.equal(
+        advantageEggShouldPlay({ enabled: false, outcome: winBlue, blue: line(pts, 2), white: line(pts, 0) }),
+        false,
+      );
+      assert.equal(
+        advantageEggShouldPlay({ enabled: false, outcome: win('blue', 'points'), blue: line(0, 1), white: line(0, 0) }),
+        false,
+      );
+    });
+
+    it(`plays when the toggle is on and the rule holds (${who})`, () => {
+      assert.equal(
+        advantageEggShouldPlay({ enabled: true, outcome: winBlue, blue: line(pts, 2), white: line(pts, 0) }),
+        true,
+      );
+    });
+
+    it(`stays off with the toggle on when the rule does not hold (${who})`, () => {
+      assert.equal(
+        advantageEggShouldPlay({ enabled: true, outcome: winBlue, blue: line(pts + 2, 0), white: line(pts, 0) }),
+        false,
+      );
+      assert.equal(
+        advantageEggShouldPlay({ enabled: true, outcome: win('blue', 'submission'), blue: line(pts, 2), white: line(pts, 0) }),
+        false,
+      );
+    });
+  }
+
+  it('Easter egg ON plays with the master celebration OFF, and steps aside only while that cheer is on screen', () => {
+    const blue = line(0, 1);
+    const white = line(0, 0);
+    // Master celebration toggle OFF means no cheer is showing: the egg plays on its own.
+    assert.equal(
+      advantageEggShouldPlay({ enabled: true, outcome: winBlue, blue, white, masterCheerShowing: false }),
+      true,
+    );
+    assert.equal(advantageEggShouldPlay({ enabled: true, outcome: winBlue, blue, white }), true);
+    // Both would fire at once: keep a single master on screen.
+    assert.equal(
+      advantageEggShouldPlay({ enabled: true, outcome: winBlue, blue, white, masterCheerShowing: true }),
+      false,
+    );
+    // Master celebration ON but Easter egg OFF: the egg stays off.
+    assert.equal(
+      advantageEggShouldPlay({ enabled: false, outcome: winBlue, blue, white, masterCheerShowing: false }),
+      false,
+    );
+  });
+
+  it('wires the flag into the match store and the controller, default off', () => {
+    const store = readFileSync('src/lib/matchStore.ts', 'utf8');
+    assert.match(store, /easterEggs: false,/);
+    assert.match(store, /easterEggs: parseEasterEggs\(/);
+    assert.match(store, /easterEggs: easterEggsFromSync\(state\.easterEggs, incoming\)/);
+    assert.match(store, /case 'setEasterEggs'/);
+    const controller = readFileSync('src/pages/MatchController.tsx', 'utf8');
+    assert.match(controller, /Easter egg\n\s*<\/label>/);
+    assert.match(controller, /type: 'setEasterEggs'/);
+    assert.doesNotMatch(controller, /<legend>DQ reaction<\/legend>/);
+    const display = readFileSync('src/pages/MatchDisplay.tsx', 'utf8');
+    assert.match(display, /easterEggActive\(match\.easterEggs, 'advantage-win'/);
+    assert.match(display, /masterCheerShowing: Boolean\(grandmaster\.show && masterId\)/);
+  });
+});
 
 describe('advantage-win egg helpers', () => {
   it('stamps one celebration per outcome', () => {
