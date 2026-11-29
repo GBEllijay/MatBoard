@@ -227,7 +227,7 @@ test('reorder: a step moves among its siblings, keeps ids and children, and stop
 
   // The order survives a save and load (it is just the children array).
   const reloaded = sanitizeArchive(JSON.parse(JSON.stringify(updateActive(archive, up)))).archive;
-  assert.deepEqual(activeTree(reloaded).root!.children.map((child) => child.title), ['Hip bump sweep', 'Scissor sweep', 'Triangle choke']);
+  assert.deepEqual(activeTree(reloaded).root!.children.map((child) => child.title), ['Hip bump sweep', 'Scissor sweep', 'Triangle']);
 });
 
 test('delete takes exactly one step for a leaf, and the step plus what is under it otherwise', () => {
@@ -278,4 +278,29 @@ test('no new storage keys and no hard-coded depth in the polish code', () => {
   assert.ok(!/MAX_TREE_DEPTH\s*=/.test(code));
   assert.ok(!/\b(?:depth|deepest)\s*(?:>=?|<=?|===?)\s*\d/.test(code), 'depth is compared with the store limit, never a number');
   assert.ok(!/localStorage\.setItem|\.setItem\(/.test(code), 'the polish code never writes');
+});
+
+test('a chain that starts on an alias of an existing base joins that tree, keeping the saved wording', () => {
+  let archive = freshArchive();
+  archive = put(archive, 'Knee slice pass > Mount');
+  const id = archive.trees[0].id;
+  const route = routeChain(archive, 'Knee cut pass > Side control', CHAIN_AUTO);
+  assert.equal(route.kind, 'join');
+  assert.equal(route.treeId, id);
+  const next = put(archive, 'Knee cut pass > Side control');
+  assert.equal(next.trees.length, 1);
+  const root = next.trees[0].root!;
+  assert.equal(root.title, 'Knee slice pass', 'the original label is left alone');
+  assert.deepEqual(root.children.map((child) => child.title), ['Mount', 'Side Control']);
+});
+
+test('the live counter uses the chosen wording without changing depth or the glossary link', () => {
+  const text = 'Closed guard > Knee cut pass > Far-side armbar';
+  const kept = chainBudget(freshArchive(), text, CHAIN_AUTO);
+  assert.deepEqual(kept.steps.map((step) => step.title), ['Closed Guard', 'Knee cut pass', 'Far-side armbar']);
+  const swapped = chainBudget(freshArchive(), text, CHAIN_AUTO, { 1: 'glossary', 2: 'glossary' });
+  assert.deepEqual(swapped.steps.map((step) => step.title), ['Closed Guard', 'Knee slice pass', 'Armbar']);
+  assert.equal(swapped.depth, kept.depth);
+  assert.equal(swapped.steps[1].cardId, kept.steps[1].cardId);
+  assert.equal(routeChain(freshArchive(), text, CHAIN_AUTO).kind, 'start');
 });

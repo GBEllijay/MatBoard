@@ -151,3 +151,10 @@
 .tree-outline__list--wide { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .tree-outline__list--wide > .tree-outline__item { margin: 0; max-width: 100%; }
 .tree-outline__list--wide > .tree-outline__item::before { display: none; }
+
+.tree-chain__wording { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
+.tree-chain__wording li { display: grid; gap: 0.35rem; padding: 0.5rem 0.65rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.2); }
+.tree-chain__wording p { margin: 0; font-size: 0.85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.tree-chain__wording-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tree-chain__wording-choices .btn { flex: 1 1 8rem; min-height: 44px; }
+.tree-chain__wording-choices .btn[aria-pressed='true'] { background: var(--logo-blue, #004eba); color: #fff; border-color: #6ea8ff; }

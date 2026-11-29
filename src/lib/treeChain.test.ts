@@ -38,7 +38,7 @@ function chainOf(node: TechniqueNode | null): string {
   return out.join(' > ');
 }
 
-test('parseChain splits on >, -> and arrows, trims, and uses glossary spelling', () => {
+test('parseChain splits on >, -> and arrows, trims, and uses glossary spelling for an exact match', () => {
   const steps = parseChain('  closed guard > scissor sweep -> MOUNT → cross collar choke >> ');
   assert.deepEqual(
     steps.map((step) => step.title),
@@ -150,4 +150,47 @@ test('the sample tree is the fictional scissor sweep, mount, collar choke chain'
   assert.equal(archive.activeId, doc.id);
   assert.equal(doc.name, 'Scissor sweep tree');
   assert.equal(chainOf(doc.root), 'Scissor sweep > Mount > Cross collar choke');
+});
+
+test('an alias keeps the typed words by default and offers the glossary name; an exact match has no prompt', () => {
+  const kept = parseChain('Closed guard > Knee cut pass > Far-side armbar');
+  assert.deepEqual(kept.map((step) => ({ title: step.title, typed: step.typed, alias: step.alias, glossaryName: step.glossaryName })), [
+    { title: 'Closed Guard', typed: 'Closed guard', alias: false, glossaryName: 'Closed Guard' },
+    { title: 'Knee cut pass', typed: 'Knee cut pass', alias: true, glossaryName: 'Knee slice pass' },
+    { title: 'Far-side armbar', typed: 'Far-side armbar', alias: true, glossaryName: 'Armbar' },
+  ]);
+  assert.ok(kept.every((step) => step.inGlossary && step.cardId));
+  const swapped = parseChain('Closed guard > Knee cut pass > Far-side armbar', { 1: 'glossary', 2: 'glossary' });
+  assert.deepEqual(swapped.map((step) => step.title), ['Closed Guard', 'Knee slice pass', 'Armbar']);
+  assert.equal(swapped[1].cardId, kept[1].cardId);
+  assert.equal(swapped[2].cardId, kept[2].cardId);
+  // Exact matches ignore a "keep" choice: the headword spelling is used and alias stays false.
+  const exact = parseChain('closed guard > scissor sweep', { 0: 'keep', 1: 'keep' });
+  assert.deepEqual(exact.map((step) => ({ title: step.title, alias: step.alias })), [
+    { title: 'Closed Guard', alias: false },
+    { title: 'Scissor sweep', alias: false },
+  ]);
+});
+
+test('addChain saves the typed label, links the glossary card, and reuses a step saved under the other name', () => {
+  const first = addChain(emptyTree(), 'Closed guard > Knee cut pass > Mount', null);
+  assert.ok(first.ok);
+  if (!first.ok) return;
+  const cut = first.doc.root!.children[0];
+  assert.equal(cut.title, 'Knee cut pass');
+  assert.equal(cut.glossaryCardId, parseChain('Knee cut pass')[0].cardId);
+  assert.equal(first.doc.root!.glossaryCardId, parseChain('Closed guard')[0].cardId);
+  const again = addChain(first.doc, 'Closed guard > Knee slice pass > Armbar', null);
+  assert.ok(again.ok);
+  if (!again.ok) return;
+  assert.equal(again.added, 1, 'Knee slice pass is the same step as Knee cut pass');
+  assert.equal(again.doc.root!.children.length, 1);
+  assert.equal(again.doc.root!.children[0].id, cut.id, 'the existing id is kept');
+  assert.equal(again.doc.root!.children[0].title, 'Knee cut pass', 'the saved wording is left alone');
+  assert.equal(again.doc.root!.children[0].children.map((child) => child.title).join(','), 'Mount,Armbar');
+  const prefer = addChain(emptyTree(), 'Knee cut pass > Far-side armbar', null, { 0: 'glossary', 1: 'glossary' });
+  assert.ok(prefer.ok);
+  if (!prefer.ok) return;
+  assert.deepEqual([prefer.doc.root!.title, prefer.doc.root!.children[0].title], ['Knee slice pass', 'Armbar']);
+  assert.equal(prefer.doc.root!.glossaryCardId, cut.glossaryCardId);
 });

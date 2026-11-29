@@ -265,3 +265,51 @@ test('the student card shows pathways and steps once there is a tree, and says n
   assert.equal(q(card.host, 'card-tree-link')?.getAttribute('href'), '/student/tree?from=profile&student=1#trees');
   unmount(card);
 });
+
+test('the chain box keeps typed alias wording by default, links the glossary card, and can use the glossary name instead', () => {
+  localStorage.clear();
+  const page = mount(<TechniqueTreePage mode="student" />, '/student/tree?from=progress');
+  typeInto(q(page.host, 'tree-chain-input') as HTMLInputElement, 'Closed guard > Knee cut pass > Far-side armbar');
+  assert.equal(q(page.host, 'tree-chain-wording-0'), null, 'an exact match has no wording prompt');
+  const cut = q(page.host, 'tree-chain-wording-1');
+  const arm = q(page.host, 'tree-chain-wording-2');
+  assert.ok(cut && arm, 'each alias shows a wording choice');
+  assert.match(cut!.textContent ?? '', /Matches glossary: Knee slice pass/);
+  assert.match(arm!.textContent ?? '', /Matches glossary: Armbar/);
+  assert.equal(q(page.host, 'tree-chain-keep-1')?.getAttribute('aria-pressed'), 'true');
+  assert.equal(q(page.host, 'tree-chain-use-1')?.getAttribute('aria-pressed'), 'false');
+  assert.match(q(page.host, 'tree-chain-preview')?.textContent ?? '', /Knee cut pass/);
+  assert.ok(!(q(page.host, 'tree-chain-preview')?.textContent ?? '').includes('Knee slice pass'));
+
+  click(q(page.host, 'tree-chain-add') as HTMLElement);
+  const saved = loadTechniqueArchive().trees[0];
+  const titles: string[] = [];
+  const cards: Array<string | null | undefined> = [];
+  for (let at = saved.root; at; at = at.children[0] ?? null) {
+    titles.push(at.title);
+    cards.push(at.glossaryCardId);
+  }
+  assert.deepEqual(titles, ['Closed Guard', 'Knee cut pass', 'Far-side armbar']);
+  assert.ok(cards[1] && cards[2], 'both aliases are linked to a glossary card');
+  assert.ok(saved.root!.glossaryCardId, "exact matches are linked too");
+
+  // A second chain that uses the glossary names reuses those steps and leaves the typed labels alone.
+  typeInto(q(page.host, 'tree-chain-input') as HTMLInputElement, 'Closed guard > Knee slice pass > Triangle choke');
+  click(q(page.host, 'tree-chain-add') as HTMLElement);
+  const again = loadTechniqueArchive().trees[0];
+  assert.equal(again.root!.children[0].title, 'Knee cut pass');
+  assert.equal(again.root!.children[0].id, saved.root!.children[0].id);
+  assert.deepEqual(again.root!.children[0].children.map((child) => child.title), ['Far-side armbar', 'Triangle choke']);
+
+  // Choosing the glossary name saves that spelling and still links the card.
+  typeInto(q(page.host, 'tree-chain-input') as HTMLInputElement, 'Half guard > Far-side armbar');
+  assert.ok(q(page.host, 'tree-chain-wording-1'));
+  click(q(page.host, 'tree-chain-use-1') as HTMLElement);
+  assert.equal(q(page.host, 'tree-chain-use-1')?.getAttribute('aria-pressed'), 'true');
+  assert.match(q(page.host, 'tree-chain-preview')?.textContent ?? '', /Armbar/);
+  click(q(page.host, 'tree-chain-add') as HTMLElement);
+  const half = loadTechniqueArchive().trees.find((tree) => tree.root?.title === 'Half Guard')!;
+  assert.equal(half.root!.children[0].title, 'Armbar');
+  assert.equal(half.root!.children[0].glossaryCardId, cards[2]);
+  unmount(page);
+});

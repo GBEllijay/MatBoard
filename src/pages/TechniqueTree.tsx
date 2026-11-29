@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { PlayExitMark } from '../components/PlayExitMark';
 import { StudentMarks } from './student/chrome';
 import { TreeChainBox, TreeOutline } from './TechniqueTreeChain';
-import { addChain, sampleTreeArchive } from '../lib/treeChain';
+import { addChain, sampleTreeArchive, type ChainWording } from '../lib/treeChain';
 import { chainBudget, isBigBranch, routeChain, searchTrees, treeStats, treeStatsLine } from '../lib/treePolish';
 import { useCoachPageSwipe } from '../hooks/useCoachSwipe';
 import { useRosterState } from '../hooks/useStores';
@@ -339,13 +339,13 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
    * Add chain: where = auto, a new tree, or the id of the step to hang it under.
    * A chain that starts from a base that already has a tree joins that tree instead of making "tree 2".
    */
-  const onAddChain = (text: string, where: string): boolean => {
-    const budget = chainBudget(archive, text, where);
+  const onAddChain = (text: string, where: string, wording: ChainWording = {}): boolean => {
+    const budget = chainBudget(archive, text, where, wording);
     if (budget.level === 'over' || budget.level === 'blocked') {
       setChainNote(budget.message);
       return false;
     }
-    const route = routeChain(archive, text, where);
+    const route = routeChain(archive, text, where, wording);
     let target = archive;
     let work = doc;
     let attach: string | null = null;
@@ -363,7 +363,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
     } else if (route.kind === 'under') {
       attach = route.attachId;
     }
-    const built = addChain(work, text, attach);
+    const built = addChain(work, text, attach, wording);
     if (!built.ok) {
       setChainNote(built.error);
       return false;

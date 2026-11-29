@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { applyChainSuggestion, chainSuggestions } from '../lib/treeChain';
+import { applyChainSuggestion, chainSuggestions, type ChainWordChoice, type ChainWording } from '../lib/treeChain';
 import type { TechniqueNode, TechniqueTreeArchive, TechniqueTreeDoc } from '../lib/techniqueTreeStore';
 import { CHAIN_AUTO, CHAIN_NEW_TREE, autoChoiceLabel, chainBudget, isBigBranch, routeSentence } from '../lib/treePolish';
 import './techniqueTreeChain.css';
@@ -57,21 +57,28 @@ export function TreeChainBox({
 }: {
   archive: TechniqueTreeArchive;
   doc: TechniqueTreeDoc;
-  onAdd: (text: string, where: string) => boolean;
+  onAdd: (text: string, where: string, wording?: ChainWording) => boolean;
   note: string;
 }) {
   const [text, setText] = useState('');
   const [where, setWhere] = useState(CHAIN_AUTO);
+  const [wording, setWording] = useState<Record<number, ChainWordChoice>>({});
   const where_ = doc.root ? where : CHAIN_AUTO;
   // One answer for the counter, the warning and the Add-it wording: what Add chain would do right now.
-  const budget = useMemo(() => chainBudget(archive, text, where_), [archive, text, where_]);
+  const budget = useMemo(() => chainBudget(archive, text, where_, wording), [archive, text, where_, wording]);
   const steps = budget.steps;
   const blocked = budget.level === 'over' || budget.level === 'blocked';
   const hits = useMemo(() => chainSuggestions(text), [text]);
   const choices = useMemo(() => rows(doc.root), [doc.root]);
+  const choose = (index: number, choice: ChainWordChoice) => {
+    setWording((current) => ({ ...current, [index]: choice }));
+  };
   const submit = () => {
     if (!text.trim() || blocked) return;
-    if (onAdd(text, where_)) setText('');
+    if (onAdd(text, where_, wording)) {
+      setText('');
+      setWording({});
+    }
   };
   return (
     <section className="tree-chain" aria-label="Add a chain" data-testid="tree-chain">
@@ -109,12 +116,47 @@ export function TreeChainBox({
       {steps.length ? (
         <p className="tree-chain__preview" data-testid="tree-chain-preview">
           {steps.map((step, index) => (
-            <span key={`${step.title}-${index}`} className={step.inGlossary ? 'tree-chain__step' : 'tree-chain__step tree-chain__step--own'}>
+            <span key={`${step.typed}-${index}`} className={step.inGlossary && step.title === step.glossaryName ? 'tree-chain__step' : 'tree-chain__step tree-chain__step--own'}>
               {step.title}
               {index < steps.length - 1 ? <b aria-hidden="true"> › </b> : null}
             </span>
           ))}
         </p>
+      ) : null}
+      {steps.some((step) => step.alias && step.glossaryName) ? (
+        <ul className="tree-chain__wording" data-testid="tree-chain-wording">
+          {steps.map((step, index) =>
+            step.alias && step.glossaryName ? (
+              <li key={`${step.typed}-${index}`} data-testid={`tree-chain-wording-${index}`}>
+                <p>
+                  <strong>{step.typed}</strong>
+                  {' · '}
+                  Matches glossary: {step.glossaryName}
+                </p>
+                <div className="tree-chain__wording-choices" role="group" aria-label={`Wording for ${step.typed}`}>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    aria-pressed={wording[index] !== 'glossary'}
+                    data-testid={`tree-chain-keep-${index}`}
+                    onClick={() => choose(index, 'keep')}
+                  >
+                    Keep my words
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    aria-pressed={wording[index] === 'glossary'}
+                    data-testid={`tree-chain-use-${index}`}
+                    onClick={() => choose(index, 'glossary')}
+                  >
+                    Use “{step.glossaryName}”
+                  </button>
+                </div>
+              </li>
+            ) : null,
+          )}
+        </ul>
       ) : null}
       {doc.root ? (
         <label className="tree__field" htmlFor="tree-chain-where">

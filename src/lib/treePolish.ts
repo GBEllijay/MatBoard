@@ -8,12 +8,11 @@
  * The depth and size limits come from techniqueTreeStore (MAX_TREE_DEPTH, MAX_TREE_NODES). Never copy
  * the numbers into this file: another branch may raise the depth limit.
  *
- * Extending the chain box later (for example showing the glossary match for a step and letting the
- * student keep their own wording): `parseChain` already tells each step apart (`inGlossary`), and
- * `chainBudget` returns the parsed `steps`, so a per-step note can be added without changing the routing.
+ * Wording choices in the chain box (keep the typed name, or use the glossary headword) are passed
+ * through `parseChain` into routing and the live counter, so the preview and the saved tree agree.
  */
 
-import { parseChain, planChain, type ChainStep } from './treeChain.ts';
+import { parseChain, planChain, sameChainStep, type ChainStep, type ChainWording } from './treeChain.ts';
 import {
   MAX_TREE_DEPTH,
   MAX_TREE_NODES,
@@ -68,8 +67,8 @@ function findStep(node: TechniqueNode | null, id: string): TechniqueNode | null 
  *   (the open one first, then any other), so repeat starts do not pile up as "Closed Guard tree 2".
  *   Only a base nobody has yet starts a new tree.
  */
-export function routeChain(archive: TechniqueTreeArchive, text: string, where: string): ChainRoute {
-  const first = parseChain(text)[0]?.title ?? '';
+export function routeChain(archive: TechniqueTreeArchive, text: string, where: string, wording: ChainWording = {}): ChainRoute {
+  const first = parseChain(text, wording)[0];
   if (!first) return { kind: 'none', treeId: null, attachId: null, treeName: null };
   const open = activeTree(archive);
   if (!open.root) return { kind: 'start', treeId: open.id, attachId: null, treeName: open.name };
@@ -77,11 +76,11 @@ export function routeChain(archive: TechniqueTreeArchive, text: string, where: s
     const step = findStep(open.root, where);
     if (step) return { kind: 'under', treeId: open.id, attachId: where, treeName: open.name, stepTitle: step.title.trim() || 'Untitled step' };
   }
-  if (where === CHAIN_NEW_TREE) return { kind: 'new', treeId: null, attachId: null, treeName: null, base: first };
-  if (key(open.root.title) === key(first)) return { kind: 'join', treeId: open.id, attachId: null, treeName: open.name };
-  const other = archive.trees.find((tree) => tree.root && key(tree.root.title) === key(first));
+  if (where === CHAIN_NEW_TREE) return { kind: 'new', treeId: null, attachId: null, treeName: null, base: first.title };
+  if (sameChainStep(open.root, first)) return { kind: 'join', treeId: open.id, attachId: null, treeName: open.name };
+  const other = archive.trees.find((tree) => tree.root && sameChainStep(tree.root, first));
   if (other) return { kind: 'join', treeId: other.id, attachId: null, treeName: other.name };
-  return { kind: 'new', treeId: null, attachId: null, treeName: null, base: first };
+  return { kind: 'new', treeId: null, attachId: null, treeName: null, base: first.title };
 }
 
 /** One plain sentence saying what Add chain is about to do. */
@@ -133,9 +132,9 @@ export type ChainBudget = {
  * How much of the depth limit a chain uses, before anything is added. `over` and `blocked` are the
  * same cases addChain would reject, so the warning shows before the whole chain is refused.
  */
-export function chainBudget(archive: TechniqueTreeArchive, text: string, where: string): ChainBudget {
-  const steps = parseChain(text);
-  const route = routeChain(archive, text, where);
+export function chainBudget(archive: TechniqueTreeArchive, text: string, where: string, wording: ChainWording = {}): ChainBudget {
+  const steps = parseChain(text, wording);
+  const route = routeChain(archive, text, where, wording);
   const base: ChainBudget = {
     level: 'empty',
     steps,
