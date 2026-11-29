@@ -53,7 +53,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Starting out',
     question: 'Do I have to complete my promotion history?',
     paragraphs: [
-      'No. History is optional. A belt or stripe can stay on No date. If you are not sure of the day, leave it blank. Do not invent a date to make the list look finished.',
+      'No. History is optional. A belt or stripe on the belt strip on My rank can stay on No date. If you are not sure of the day, leave it blank. Do not invent a date to make the strip look finished.',
       'When you do know a day, check your own records. Look at a photo you already have, a calendar, a certificate, or a note from your coach. You read those yourself. Advantage does not look through your photo library or Google Photos.',
       'On My rank, Add date saves a calendar day. Photo attaches a picture you choose. Photos stay on this device.',
     ],

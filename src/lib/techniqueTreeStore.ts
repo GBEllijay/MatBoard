@@ -59,10 +59,10 @@ export const DEFAULT_TREE_NAME = 'Technique Tree';
 export const TREE_NAME_MAX = 80;
 export const TITLE_MAX = 120;
 export const NOTES_MAX = 400;
-/** Root plus every step under it. */
+/** Root plus every step under it. A full-depth chain is 13 nodes, so this still fits. */
 export const MAX_TREE_NODES = 40;
-/** Root is depth 0. A node at this depth cannot grow children. */
-export const MAX_TREE_DEPTH = 8;
+/** Root is depth 0. A node at this depth cannot grow children. Longest trail is 13 steps. */
+export const MAX_TREE_DEPTH = 12;
 /** Adding another tree stops here. Stored trees above the cap are kept. */
 export const MAX_TREES = 20;
 
@@ -325,6 +325,49 @@ export function removeNode(doc: TechniqueTreeDoc, id: string): TechniqueTreeDoc 
   if (links.length) next.links = links;
   else delete next.links;
   return next;
+}
+
+/** Where a step sits among the steps under the same parent. Null for the base or an unknown id. */
+export function siblingPosition(doc: TechniqueTreeDoc, id: string): { index: number; count: number } | null {
+  if (!doc.root) return null;
+  const visit = (node: TechniqueNode): { index: number; count: number } | null => {
+    const index = node.children.findIndex((child) => child.id === id);
+    if (index >= 0) return { index, count: node.children.length };
+    for (const child of node.children) {
+      const found = visit(child);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(doc.root);
+}
+
+/**
+ * Move one step earlier (-1) or later (+1) among the steps under the same parent.
+ * Ids, slot ids, notes, links and everything under the step stay as they are; only the order changes.
+ * The same doc comes back when the step cannot move.
+ */
+export function moveSibling(doc: TechniqueTreeDoc, id: string, delta: -1 | 1): TechniqueTreeDoc {
+  if (!doc.root) return doc;
+  const visit = (node: TechniqueNode): TechniqueNode => {
+    const index = node.children.findIndex((child) => child.id === id);
+    if (index >= 0) {
+      const to = index + delta;
+      if (to < 0 || to >= node.children.length) return node;
+      const children = node.children.slice();
+      [children[index], children[to]] = [children[to], children[index]];
+      return { ...node, children };
+    }
+    let changed = false;
+    const children = node.children.map((child) => {
+      const next = visit(child);
+      if (next !== child) changed = true;
+      return next;
+    });
+    return changed ? { ...node, children } : node;
+  };
+  const root = visit(doc.root);
+  return root === doc.root ? doc : { ...doc, root };
 }
 
 type SanitizeNode = { node: TechniqueNode | null; repaired: boolean };

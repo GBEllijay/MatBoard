@@ -336,6 +336,11 @@ export type StudentScreen =
   | 'scouting'
   | 'faq';
 
+/** Old promotion-history addresses that now open the belt strip on My rank. */
+export function isPromotionHistoryRest(rest: string): boolean {
+  return rest === 'history' || rest === 'promotion-history' || rest === 'rank/history' || rest === 'progress/history';
+}
+
 /** Which screen a /student path renders. Unknown paths stay on the hub. */
 export function studentScreen(rest: string): StudentScreen {
   if (rest.startsWith('cards/')) return 'card';

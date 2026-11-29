@@ -75,6 +75,7 @@ import { Future2036Page } from './preview/ancestryScope/Future2036';
 import { StudentAncestryPreview } from './preview/studentRecord/StudentAncestryPreview';
 import { StudentHoursPreview } from './preview/studentRecord/StudentHoursPreview';
 import { CoachPage } from './pages/Coach';
+import { InstructorBackupPage, ProBackupPage } from './pages/EditionBackup';
 import { CoachingToolsPage } from './pages/CoachingTools';
 import { CompetitionCurriculumPage } from './pages/CompetitionCurriculum';
 import { HalfOffPage } from './pages/HalfOff';
@@ -607,10 +608,26 @@ export default function App() {
         }
       />
       <Route
+        path="/coach/backup"
+        element={
+          <CoachRoute>
+            <InstructorBackupPage />
+          </CoachRoute>
+        }
+      />
+      <Route
         path="/pro"
         element={
           <ProConsoleRoute>
             <PaidProPage />
+          </ProConsoleRoute>
+        }
+      />
+      <Route
+        path="/pro/backup"
+        element={
+          <ProConsoleRoute>
+            <ProBackupPage />
           </ProConsoleRoute>
         }
       />
