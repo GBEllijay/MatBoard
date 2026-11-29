@@ -1502,6 +1502,7 @@ body:has(.student-demo-banner) .student-alert-badge {
   display: grid;
   justify-items: center;
   gap: 0.35rem;
+  scroll-margin-top: calc(3.6rem + var(--safe-t, 0px));
 }
 
 .rank-line {
@@ -1656,6 +1657,35 @@ body:has(.student-demo-banner) .student-alert-badge {
 
 .rank-history__label {
   font-weight: 700;
+}
+
+.rank-promo {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: start;
+  width: min(100%, 18rem);
+  min-height: 56px;
+  margin: 0.15rem auto 0;
+  padding: 0.55rem 0.7rem;
+  border: 2px solid #1c140e;
+  border-radius: 6px;
+  background: var(--paper, #f7f4ea);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rank-promo:focus-visible {
+  outline: 3px solid var(--margin, #004eba);
+  outline-offset: 2px;
+}
+
+.rank-promo-extra {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(28, 20, 14, 0.25);
 }
 
 .match-line {

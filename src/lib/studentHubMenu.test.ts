@@ -49,6 +49,13 @@ test('every legacy student route still resolves to its own screen', () => {
   assert.equal(studentScreen('self-assessment'), 'self-assessment');
   assert.equal(studentScreen('not-a-page'), 'hub');
   assert.equal(studentPageBack('/student/profile', '?student=1', null), '/student/progress?student=1');
+  // Back goes to the page that opened My profile.
+  assert.equal(studentPageBack('/student/profile', '', 'progress'), '/student/progress');
+  assert.equal(studentPageBack('/student/profile', '', 'hub'), '/student');
+  assert.equal(studentPageBack('/student/profile', '?student=1', 'hub'), '/student?student=1');
+  assert.equal(studentPageBack('/student/profile', '', 'picker'), '/products');
+  assert.equal(studentPageBack('/student/profile', '?student=1', 'picker'), '/products?student=1');
+  assert.equal(studentPageBack('/student/profile', '', 'unknown'), '/student/progress');
   assert.equal(studentPageBack('/student/self-assessment', '?student=1', null), '/student/progress?student=1');
   assert.equal(studentPageBack('/student/self-assessment', '?student=1', 'scouting'), '/student/scouting?student=1');
   assert.equal(studentPageBack('/student/self-assessment', '', 'competitor'), '/student/competitor');

@@ -15,6 +15,7 @@ import {
 import type { StudentProgressReport } from './progress/types.ts';
 import { ASSESSMENT_FORM_AREAS } from './studentAssessment.ts';
 import { studentDemoRequested } from './studentDemo.ts';
+import { PRODUCTS_PATH } from './productNames.ts';
 
 /** Cross-training and conditioning log. `from` says which page opened it, so Back returns there. */
 export const CROSS_TRAINING_PATH = '/student/cross-training';
@@ -236,6 +237,19 @@ export function legacyCompetitorAssessmentPath(search: string, hash: string): st
   return `/student/self-assessment?${params.toString()}#${encodeURIComponent(id)}`;
 }
 
+/**
+ * Pages that open My profile. A bare /student/profile keeps Rank & Progress,
+ * which is the menu that lists it. The first-run setup redirect and the home
+ * character sheet say where they came from, so Back returns there.
+ */
+const PROFILE_FROM: Record<string, string> = {
+  progress: '/student/progress',
+  hub: '/student',
+};
+
+/** `?from=picker` on a profile page: the edition chooser opened Student Edition, which sent a new student straight to setup. */
+export const PROFILE_FROM_PICKER = 'picker';
+
 /** Pages that open the Technique Tree. Back is the one page that opened it; no `from` means the profile card. */
 const TREE_FROM: Record<string, string> = {
   profile: '/student/profile',
@@ -272,6 +286,11 @@ export function studentPageBack(path: string, preview: string, from: string | nu
     return `${returned ?? '/student/profile'}${preview}`;
   }
   if (path === '/student/backup/clear') return `/student/backup${preview}`;
+  if (path === '/student/profile' && from) {
+    if (from === PROFILE_FROM_PICKER) return preview ? `${PRODUCTS_PATH}${preview}` : PRODUCTS_PATH;
+    const returned = PROFILE_FROM[from];
+    if (returned) return `${returned}${preview}`;
+  }
   if (path === '/student/self-assessment') {
     const returned = from ? SELF_ASSESSMENT_FROM[from] : undefined;
     if (returned) return `${returned}${preview}`;
@@ -316,6 +335,11 @@ export type StudentScreen =
   | 'print-assessment'
   | 'scouting'
   | 'faq';
+
+/** Old promotion-history addresses that now open the belt strip on My rank. */
+export function isPromotionHistoryRest(rest: string): boolean {
+  return rest === 'history' || rest === 'promotion-history' || rest === 'rank/history' || rest === 'progress/history';
+}
 
 /** Which screen a /student path renders. Unknown paths stay on the hub. */
 export function studentScreen(rest: string): StudentScreen {

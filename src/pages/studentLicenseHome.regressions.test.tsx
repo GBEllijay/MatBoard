@@ -137,6 +137,10 @@ test('/products: a claimed Student license opens White and Student, and keeps hi
   assert.ok(hrefs(page.host, '.mode-card--media a').some((href) => href === TIER_BUY_PATHS.media || href === '/editions/media'));
   assert.ok(hrefs(page.host, '.mode-card--coach a').some((href) => href === TIER_BUY_PATHS.instructor));
   assert.ok(hrefs(page.host, '.mode-card--pro a').some((href) => href === TIER_BUY_PATHS.pro));
+  assert.equal(hrefs(page.host, '.mode-card--pro a').some((href) => href === '/buy/pro'), false);
+  assert.match(text, /Not for sale yet — alpha testers only/);
+  assert.match(text, /Enter an alpha code/);
+  assert.match(text, /Email a request/);
   assert.match(text, /Learn more about Media Edition|Learn more about Instructor Edition|Learn more about Advantage Pro/);
   page.done();
 });

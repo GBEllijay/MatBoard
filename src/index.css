@@ -813,7 +813,7 @@ button.mode-card__hit {
 }
 
 /* Keep copy grayed without washing out the left-rail belt wink. */
-.mode-card--locked > :not(.belt-rail):not(.leather-spine):not(.alpha-access):not(.mode-card__price) {
+.mode-card--locked > :not(.belt-rail):not(.leather-spine):not(.alpha-access):not(.mode-card__price):not(.mode-card__not-for-sale) {
   filter: saturate(0.45);
 }
 
@@ -822,6 +822,16 @@ button.mode-card__hit {
   color: var(--muted);
   font-size: 1rem;
   font-weight: 400;
+  line-height: 1.45;
+}
+
+.mode-card__not-for-sale {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 650;
   line-height: 1.45;
 }
 
@@ -15286,6 +15296,11 @@ html.lesson-cover-open body {
   border-left: 3px solid rgba(252, 192, 0, 0.42);
 }
 
+/* After five steps, keep a slim rail instead of indenting further off a phone. */
+.tree__list--tight {
+  padding-left: 0.28rem;
+}
+
 .tree__item {
   min-width: 0;
 }
@@ -15376,6 +15391,12 @@ html.lesson-cover-open body {
 .tree-chip--defense {
   background: var(--logo-blue);
   color: #fff;
+}
+
+.tree-chip--step {
+  background: rgba(252, 192, 0, 0.16);
+  color: var(--logo-yellow);
+  border: 1px solid rgba(252, 192, 0, 0.45);
 }
 
 .tree-node__actions {
@@ -19668,6 +19689,16 @@ a.plan-pick {
 
 .buy__status--bad {
   background: rgba(239, 68, 68, 0.16);
+}
+
+/* The access note sits at the top of the page, where the pinned Back mark (left) and
+   Sign in / Account pill (right) live. Keep its text between them and below the notch. */
+.buy__status.legacy-access-notice {
+  padding-top: calc(0.85rem + var(--safe-t));
+  padding-left: calc(var(--mark-back) + 1.9rem + var(--safe-l));
+  padding-right: calc(7.25rem + var(--safe-r));
+  min-height: calc(4.4rem + var(--safe-t));
+  box-sizing: border-box;
 }
 
 .buy__half-off {

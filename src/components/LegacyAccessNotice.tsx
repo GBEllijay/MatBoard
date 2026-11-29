@@ -24,7 +24,7 @@ export function LegacyAccessNotice() {
   const visible = useSyncExternalStore(subscribeEntitlement, showNotice, () => false);
   if (!visible) return null;
   return (
-    <p className="buy__status" role="status">
+    <p className="buy__status legacy-access-notice" role="status">
       Confirm your access before the saved unlock on this browser stops counting.{' '}
       <Link to="/restore">Restore</Link>
       {' · '}

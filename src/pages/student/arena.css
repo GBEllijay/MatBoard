@@ -1037,6 +1037,12 @@
   color: #ffd60a;
 }
 
+.student.student--arena .standing-game__state--empty {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(235, 240, 247, 0.74);
+  font-weight: 600;
+}
+
 .student.student--arena .standing-game .ink-btn {
   width: 100%;
   box-sizing: border-box;

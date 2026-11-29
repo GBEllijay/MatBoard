@@ -55,11 +55,12 @@ function LocalProfilePhoto({ className }: { className: string }) {
   return <img className={className} src={portrait} alt="Profile photo" />;
 }
 
-export function ProfileCard() {
+/** `from="hub"` makes Back on the profile page return to the Student Edition home. Rank & Progress is the default. */
+export function ProfileCard({ from }: { from?: 'hub' } = {}) {
   const to = useStudentPath();
   const { report } = useStudentFile();
   return (
-    <Link className="s-profile" to={to('/student/profile')} aria-label="My profile">
+    <Link className="s-profile" to={to(from ? `/student/profile?from=${from}` : '/student/profile')} aria-label="My profile">
       <LocalProfilePhoto className="s-profile__avatar" />
       <span className="s-profile__text">
         <strong>My profile</strong>
@@ -102,7 +103,7 @@ export function StudentHub({ sheet }: { sheet?: React.ReactNode } = {}) {
             {portrait ? <img className="s-hub__avatar" src={portrait} alt="Profile photo" /> : null}
             <p>{STUDENT_HOME_DESCRIPTION}</p>
           </header>
-          <ProfileCard />
+          <ProfileCard from="hub" />
             </>
           )}
           <Link className="s-tile s-journal" to={to('/student/training')} aria-label={TRAINING_GROUP_LABEL}>
