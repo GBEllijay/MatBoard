@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { bodyScanHref, isBodyZone, STATUS_LABEL, zoneFromText, zoneLabel } from '../lib/bodyScan';
 import './student/bodyScan.css';
 import { StudentHome } from './student/StudentHome';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { LeatherSpine } from '../components/LeatherSpine';
 import { SiteFooter } from '../components/SiteFooter';
@@ -48,7 +48,7 @@ import { CoachUpdateInbox } from '../components/CoachUpdateInbox';
 import { StudentToast } from '../components/StudentToast';
 import { GymLogoPrompt } from '../components/GymLogoPrompt';
 import { StudentMarks, useScrollToHash, useStudentFile, useStudentPath } from './student/chrome';
-import { studentScreen } from '../lib/studentHubMenu';
+import { isPromotionHistoryRest, studentScreen } from '../lib/studentHubMenu';
 import { BackupMenu, ClearStudentMenu } from './student/BackupMenu';
 import { CoachMenu, CompeteMenu, ProgressMenu, StudentHub, TrainingMenu } from './student/StudentMenus';
 import { SharePage } from './student/SharePage';
@@ -201,7 +201,14 @@ export function StudentEditionPage() {
   );
 }
 
+function PromotionHistoryRedirect() {
+  const [params] = useSearchParams();
+  const search = params.toString();
+  return <Navigate to={`/student/rank${search ? `?${search}` : ''}#belt-ladder`} replace />;
+}
+
 function studentScreenNode(rest: string) {
+  if (isPromotionHistoryRest(rest)) return <PromotionHistoryRedirect />;
   switch (studentScreen(rest)) {
     case 'journal':
       return <JournalToday />;
