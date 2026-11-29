@@ -626,6 +626,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
           <ul className="tree__list">
             <TreeNodeView
               node={doc.root}
+              depth={0}
               doc={doc}
               catalog={glossaryCatalog}
               onOpenGlossaryCard={(cardId) => setGlossaryView((current) => viewForCard(glossaryCatalog, cardId, current))}
@@ -814,6 +815,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
 
 function TreeNodeView({
   node,
+  depth,
   doc,
   catalog,
   confirmId,
@@ -834,6 +836,7 @@ function TreeNodeView({
   treeName,
 }: {
   node: TechniqueNode;
+  depth: number;
   doc: TechniqueTreeDoc;
   catalog: GlossaryBaseCatalog;
   confirmId: string | null;
@@ -919,6 +922,7 @@ function TreeNodeView({
           </label>
           {node.kind === 'root' ? <span className="tree-chip tree-chip--base">Base</span> : null}
           {node.kind === 'defense' ? <span className="tree-chip tree-chip--defense">Defense</span> : null}
+          {depth >= 5 ? <span className="tree-chip tree-chip--step">Step {depth + 1}</span> : null}
         </div>
 
         <label className="tree__field" htmlFor={notesId}>
@@ -1040,12 +1044,16 @@ function TreeNodeView({
               </button>
             </div>
           ) : null}
-          <ul className={compactKids ? 'tree__list tree__list--compact' : 'tree__list'}>
+          <ul
+            className={`${compactKids ? 'tree__list tree__list--compact' : 'tree__list'}${depth + 1 >= 5 ? ' tree__list--tight' : ''}`}
+            data-depth={depth + 1}
+          >
             {node.children.map((child, index) => {
               const full = (
                 <TreeNodeView
                   key={child.id}
                   node={child}
+                  depth={depth + 1}
                   doc={doc}
                   catalog={catalog}
                   onOpenGlossaryCard={onOpenGlossaryCard}
@@ -1112,7 +1120,11 @@ function TreeNodeView({
                       ↓
                     </button>
                   </div>
-                  {open ? <ul className="tree__list">{full}</ul> : null}
+                  {open ? (
+                    <ul className={`tree__list${depth + 1 >= 5 ? ' tree__list--tight' : ''}`} data-depth={depth + 1}>
+                      {full}
+                    </ul>
+                  ) : null}
                 </li>
               );
             })}

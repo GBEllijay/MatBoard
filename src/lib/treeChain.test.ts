@@ -99,9 +99,19 @@ test('a chain that does not start at the base needs a place to attach', () => {
   assert.equal(addChain(base.doc, 'Mount', 'node-gone').ok, false);
 });
 
-test('addChain refuses a chain past the step or depth limits and leaves the tree alone', () => {
+test('addChain accepts a 12-deep chain and refuses a 13th step with the depth message', () => {
+  const full = Array.from({ length: MAX_TREE_DEPTH + 1 }, (_, i) => `Step ${i}`).join(' > ');
+  const ok = addChain(emptyTree(), full, null);
+  assert.equal(ok.ok, true);
+  if (!ok.ok) return;
+  assert.equal(chainOf(ok.doc.root), full);
+  assert.equal(countNodes(ok.doc.root), MAX_TREE_DEPTH + 1);
+
   const long = Array.from({ length: MAX_TREE_DEPTH + 2 }, (_, i) => `Step ${i}`).join(' > ');
-  assert.equal(addChain(emptyTree(), long, null).ok, false);
+  const refusedDepth = addChain(emptyTree(), long, null);
+  assert.equal(refusedDepth.ok, false);
+  if (refusedDepth.ok) return;
+  assert.equal(refusedDepth.error, `A branch can go ${MAX_TREE_DEPTH} steps deep. Shorten the chain or start a new tree.`);
   let doc: TechniqueTreeDoc = setRoot(emptyTree(), 'Base', '');
   while (countNodes(doc.root) < MAX_TREE_NODES) {
     const made = addChild(doc, doc.root!.id, 'branch');

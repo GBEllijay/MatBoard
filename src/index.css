@@ -15284,6 +15284,11 @@ html.lesson-cover-open body {
   border-left: 3px solid rgba(252, 192, 0, 0.42);
 }
 
+/* After five steps, keep a slim rail instead of indenting further off a phone. */
+.tree__list--tight {
+  padding-left: 0.28rem;
+}
+
 .tree__item {
   min-width: 0;
 }
@@ -15374,6 +15379,12 @@ html.lesson-cover-open body {
 .tree-chip--defense {
   background: var(--logo-blue);
   color: #fff;
+}
+
+.tree-chip--step {
+  background: rgba(252, 192, 0, 0.16);
+  color: var(--logo-yellow);
+  border: 1px solid rgba(252, 192, 0, 0.45);
 }
 
 .tree-node__actions {

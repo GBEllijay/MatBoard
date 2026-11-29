@@ -77,6 +77,13 @@ export function ProPage() {
           </Link>
           <ProToolboxCard hubs={proMenuHubs} label={mediaSeat ? MEDIA_CONSOLE_NAME : 'Advantage Pro hubs'} />
           <LicenseShareButton />
+          {!seat && !mediaSeat ? (
+            <p className="pro-backup-entry">
+              <Link className="btn btn--ghost" to="/pro/backup" data-backup-entry="pro">
+                Download backup / Restore from backup
+              </Link>
+            </p>
+          ) : null}
         </nav>
 
         <AcademyPathwayPanel />

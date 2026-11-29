@@ -70,24 +70,40 @@
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(0, 0, 0, 0.25);
+  overflow-x: hidden;
 }
-.tree-outline__list { list-style: none; margin: 0; padding: 0 0 0 1.1rem; position: relative; }
+.tree-outline__list {
+  --outline-inset: 1.1rem;
+  --outline-gutter: 0.8rem;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--outline-inset);
+  position: relative;
+  min-width: 0;
+}
 .tree-outline__list--root { padding-left: 0; }
-.tree-outline__item { position: relative; margin: 0.3rem 0; }
-.tree-outline__list .tree-outline__list { border-left: 2px solid #6ea8ff; margin-left: 0.8rem; }
+.tree-outline__item { position: relative; margin: 0.3rem 0; min-width: 0; }
+.tree-outline__list .tree-outline__list { border-left: 2px solid #6ea8ff; margin-left: var(--outline-gutter); }
 .tree-outline__list .tree-outline__item::before {
   content: '';
   position: absolute;
-  left: -1.1rem;
+  left: calc(-1 * var(--outline-inset));
   top: 1.35rem;
-  width: 0.9rem;
+  width: calc(var(--outline-inset) - 0.2rem);
   border-top: 2px solid #6ea8ff;
 }
 .tree-outline__list--root > .tree-outline__item::before { display: none; }
+/* After five steps, stop pushing right so labels stay on a 390px phone. */
+.tree-outline__list--tight {
+  --outline-inset: 0.55rem;
+  --outline-gutter: 0.25rem;
+}
 .tree-outline__step {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+  max-width: 100%;
   min-height: 44px;
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
@@ -97,6 +113,8 @@
   font: inherit;
   font-weight: 700;
   text-align: left;
+  white-space: normal;
+  box-sizing: border-box;
 }
 .tree-outline__item--root > .tree-outline__step { background: var(--logo-blue, #004eba); }
 .tree-outline__item--defense > .tree-outline__step { border-style: dashed; }
@@ -158,3 +176,4 @@
 .tree-chain__wording-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .tree-chain__wording-choices .btn { flex: 1 1 8rem; min-height: 44px; }
 .tree-chain__wording-choices .btn[aria-pressed='true'] { background: var(--logo-blue, #004eba); color: #fff; border-color: #6ea8ff; }
+.tree-outline__depth { letter-spacing: 0.04em; }

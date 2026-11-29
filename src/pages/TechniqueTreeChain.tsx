@@ -13,18 +13,22 @@ function rows(node: TechniqueNode | null, depth = 0): Row[] {
   return [{ id: node.id, title: node.title.trim() || 'Untitled step', depth }, ...node.children.flatMap((child) => rows(child, depth + 1))];
 }
 
-function OutlineItem({ node, onJump }: { node: TechniqueNode; onJump: (id: string) => void }) {
+function OutlineItem({ node, onJump, depth = 0 }: { node: TechniqueNode; onJump: (id: string) => void; depth?: number }) {
   const label = node.title.trim() || 'Untitled step';
   return (
-    <li className={`tree-outline__item tree-outline__item--${node.kind}`}>
+    <li className={`tree-outline__item tree-outline__item--${node.kind}`} data-depth={depth}>
       <button type="button" className="tree-outline__step" onClick={() => onJump(node.id)} aria-label={`Go to ${label}`}>
+        {depth >= 5 ? <small className="tree-outline__depth">Step {depth + 1}</small> : null}
         {node.kind === 'defense' ? <small>Defense</small> : null}
         {label}
       </button>
       {node.children.length ? (
-        <ul className={isBigBranch(node.children.length) ? 'tree-outline__list tree-outline__list--wide' : 'tree-outline__list'}>
+        <ul
+          className={`tree-outline__list${isBigBranch(node.children.length) ? ' tree-outline__list--wide' : ''}${depth + 1 >= 5 ? ' tree-outline__list--tight' : ''}`}
+          data-depth={depth + 1}
+        >
           {node.children.map((child) => (
-            <OutlineItem key={child.id} node={child} onJump={onJump} />
+            <OutlineItem key={child.id} node={child} onJump={onJump} depth={depth + 1} />
           ))}
         </ul>
       ) : null}
