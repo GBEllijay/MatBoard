@@ -677,7 +677,7 @@ export function emptyGlossaryPanelView(faceId: GlossaryBaseFaceId = 'guard-contr
   return { faceId, openId: null, query: '', trail: [] };
 }
 
-/** Open a face's card list. The find box is cleared so every card on the face is visible. */
+/** Open a face's example list. The find box is cleared so suggestions stay hidden until typing. */
 export function viewForFace(faceId: GlossaryBaseFaceId): GlossaryPanelView {
   return { faceId, openId: null, query: '', trail: [] };
 }

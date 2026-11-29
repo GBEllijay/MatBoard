@@ -15062,8 +15062,10 @@ html.lesson-cover-open body {
 .tree__bar {
   display: flex;
   align-items: flex-end;
-  /* Clear the 64px corner mark. Page padding is already 1rem. */
+  /* Clear the 64px corner back mark. Page padding is already 1rem. */
   padding-left: 4.35rem;
+  /* Clear the fixed Sign in / Account pill on a 390px phone. */
+  padding-right: 6.75rem;
   margin-bottom: 0.55rem;
 }
 

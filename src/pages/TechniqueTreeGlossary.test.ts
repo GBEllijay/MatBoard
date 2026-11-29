@@ -7,11 +7,14 @@ import { Window } from 'happy-dom';
 import { createElement, type ReactNode, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
+  addCustomGlossaryCard,
   addGlossaryBaseLink,
+  emptyGlossaryPanelView,
   ensureGlossaryBaseCards,
   findBaseCard,
   saveGlossaryBaseCatalog,
   type GlossaryBaseCatalog,
+  type GlossaryPanelView,
 } from '../lib/glossaryBaseCards.ts';
 import { visibleCatalogLinkSegments } from '../lib/glossaryTreeLinks.ts';
 import { GlossaryBaseCardsPanel } from './TechniqueTreeGlossary.tsx';
@@ -32,6 +35,8 @@ installGlobal('localStorage', view.localStorage);
 installGlobal('navigator', view.navigator);
 installGlobal('HTMLElement', view.HTMLElement);
 installGlobal('SVGElement', view.SVGElement);
+installGlobal('Event', view.Event);
+installGlobal('InputEvent', view.InputEvent);
 installGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 
 function memoryCatalog(): { scissorId: string; mountId: string; armbarId: string; catalog: GlossaryBaseCatalog } {
@@ -97,7 +102,9 @@ test('tapping a branch opens the linked card, shows where it comes from, and kee
   assert.ok(open);
   assert.match(open?.textContent ?? '', /Mount/);
   assert.match(page.host.textContent ?? '', /Comes from Scissor sweep/);
-  assert.ok(page.host.querySelector('.tree-connect input'));
+  const connect = page.host.querySelector('.tree-connect input') as HTMLInputElement | null;
+  assert.ok(connect);
+  assert.equal(connect.placeholder, 'e.g. Triangle choke');
   assert.match(page.host.querySelector('[data-testid="tree-glossary-trail"]')?.textContent ?? '', /Scissor sweep/);
   assert.match(page.host.querySelector('[data-testid="tree-glossary-trail"]')?.textContent ?? '', /Mount/);
   unmount(page);
@@ -189,7 +196,7 @@ test('the technique-link toggle draws two lines for the scissor chain and none w
   unmount(page);
 });
 
-test('tapping the Mindset face lists its eight cards', () => {
+test('tapping the Mindset face lists its six examples, not the full glossary', () => {
   view.localStorage.clear();
   const seeded = ensureGlossaryBaseCards();
   assert.equal(seeded.catalog.cards.filter((card) => card.faceId === 'mindset').length, 8);
@@ -222,8 +229,144 @@ test('tapping the Mindset face lists its eight cards', () => {
   });
   const list = page.host.querySelector('[data-testid="tree-d8-face-list"]')?.textContent ?? '';
   assert.match(list, /Mindset/);
-  assert.match(list, /8 cards/);
-  assert.match(list, /Breathing/);
-  assert.match(list, /Coachability/);
+  assert.match(list, /examples/);
+  assert.doesNotMatch(list, /8 cards/);
+  assert.doesNotMatch(list, /Breathing/);
+  assert.match(list, /Calm and focused/);
+  assert.match(list, /Open mind/);
+  assert.match(list, /These are examples/);
+  assert.equal(page.host.querySelectorAll('[data-testid="tree-d8-term"]').length, 6);
+  unmount(page);
+});
+
+test('a face tab shows the six examples and no face counts or 245 total', () => {
+  view.localStorage.clear();
+  const seeded = ensureGlossaryBaseCards();
+  const page = mount(
+    createElement(GlossaryBaseCardsPanel, {
+      catalog: seeded.catalog,
+      onCatalogChange: () => undefined,
+    }),
+  );
+  const lead = page.host.querySelector('.tree-glossary__lead')?.textContent ?? '';
+  assert.match(lead, /examples/i);
+  assert.doesNotMatch(lead, /245/);
+  assert.doesNotMatch(page.host.textContent ?? '', /75/);
+  const faces = [...page.host.querySelectorAll('.tree-glossary__face')].map((node) => labelText(node));
+  assert.ok(faces.includes('Guard/Control'));
+  assert.ok(faces.every((label) => !/\d/.test(label)));
+  const titles = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__title')].map((node) => labelText(node));
+  assert.deepEqual(titles, ['Closed Guard', 'Half Guard', 'Mount', 'Side Control', 'Back control', 'Knee on Belly']);
+  assert.equal(page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__card').length, 6);
+  assert.equal(page.host.querySelector('[data-testid="tree-glossary-suggest"]'), null);
+  unmount(page);
+});
+
+test('the find box stays empty until typing, then shows a few matches and Add as my own', () => {
+  view.localStorage.clear();
+  let catalog = ensureGlossaryBaseCards().catalog;
+  let panel = emptyGlossaryPanelView();
+  const page = mount(createElement('div'));
+  const render = () => {
+    act(() => {
+      page.root.render(
+        createElement(GlossaryBaseCardsPanel, {
+          catalog,
+          view: panel,
+          onViewChange: (next: GlossaryPanelView) => {
+            panel = next;
+            render();
+          },
+          onCatalogChange: (next: GlossaryBaseCatalog) => {
+            catalog = next;
+            render();
+          },
+        }),
+      );
+    });
+  };
+  render();
+  const input = page.host.querySelector('#tree-glossary-find') as HTMLInputElement;
+  assert.ok(input);
+  assert.equal(page.host.querySelector('[data-testid="tree-glossary-suggest"]'), null);
+  panel = { ...panel, query: 'arm' };
+  render();
+  const suggest = page.host.querySelector('[data-testid="tree-glossary-suggest"]');
+  assert.ok(suggest);
+  const options = [...suggest.querySelectorAll('[data-testid="tree-glossary-suggestion"]')].map((node) => labelText(node));
+  assert.ok(options.length > 0);
+  assert.ok(options.length <= 8);
+  assert.ok(options.some((label) => /arm/i.test(label)));
+  const add = page.host.querySelector('[data-testid="tree-glossary-add-own"]');
+  assert.ok(add);
+  assert.match(add?.textContent ?? '', /Add “arm” as my own move/);
+  // None of the Guard/Control six match "arm", so they hide. Suggestions stay capped.
+  assert.equal(page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__card').length, 0);
+  assert.match(page.host.querySelector('[data-testid="tree-glossary-no-match"]')?.textContent ?? '', /No match — add it as your own move/);
+  act(() => {
+    (add as HTMLButtonElement).click();
+  });
+  const titles = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__title')].map((node) => labelText(node));
+  assert.ok(titles.includes('arm'));
+  assert.ok(catalog.cards.some((card) => card.custom && card.title === 'arm'));
+  assert.match(page.host.textContent ?? '', /Added by you/);
+  unmount(page);
+});
+
+test('a custom card already on the face is listed next to the six examples', () => {
+  view.localStorage.clear();
+  const seeded = ensureGlossaryBaseCards();
+  const added = addCustomGlossaryCard(seeded.catalog, { title: 'Zorro spin', faceId: 'guard-control' }, 12);
+  const page = mount(
+    createElement(GlossaryBaseCardsPanel, {
+      catalog: added.catalog,
+      onCatalogChange: () => undefined,
+    }),
+  );
+  const titles = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__title')].map((node) => labelText(node));
+  assert.equal(titles.length, 7);
+  assert.equal(titles[6], 'Zorro spin');
+  unmount(page);
+});
+
+test('typing filters the visible examples, a nonsense query shows No match, and clearing restores the six', () => {
+  view.localStorage.clear();
+  const seeded = ensureGlossaryBaseCards();
+  const added = addCustomGlossaryCard(seeded.catalog, { title: 'Zorro spin', faceId: 'guard-control' }, 12);
+  let panelView = emptyGlossaryPanelView();
+  const page = mount(createElement('div'));
+  const render = () => {
+    act(() => {
+      page.root.render(
+        createElement(GlossaryBaseCardsPanel, {
+          catalog: added.catalog,
+          view: panelView,
+          onViewChange: (next: GlossaryPanelView) => {
+            panelView = next;
+            render();
+          },
+          onCatalogChange: () => undefined,
+        }),
+      );
+    });
+  };
+  render();
+  let titles = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__title')].map((node) => labelText(node));
+  assert.deepEqual(titles, ['Closed Guard', 'Half Guard', 'Mount', 'Side Control', 'Back control', 'Knee on Belly', 'Zorro spin']);
+  panelView = { ...panelView, query: 'half' };
+  render();
+  titles = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__title')].map((node) => labelText(node));
+  assert.deepEqual(titles, ['Half Guard']);
+  assert.equal(page.host.querySelector('[data-testid="tree-glossary-no-match"]'), null);
+  panelView = { ...panelView, query: 'zzzzzxyz' };
+  render();
+  assert.equal(page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__card').length, 0);
+  assert.match(page.host.querySelector('[data-testid="tree-glossary-no-match"]')?.textContent ?? '', /No match — add it as your own move/);
+  assert.ok(page.host.querySelector('[data-testid="tree-glossary-add-own"]'));
+  panelView = { ...panelView, query: '' };
+  render();
+  titles = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__title')].map((node) => labelText(node));
+  assert.deepEqual(titles, ['Closed Guard', 'Half Guard', 'Mount', 'Side Control', 'Back control', 'Knee on Belly', 'Zorro spin']);
+  assert.equal(page.host.querySelector('[data-testid="tree-glossary-suggest"]'), null);
   unmount(page);
 });

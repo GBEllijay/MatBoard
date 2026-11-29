@@ -6,12 +6,12 @@
  */
 import { useRef, useState, type PointerEvent, type WheelEvent } from 'react';
 import {
-  cardsForFace,
   glossaryBaseFaceLabel,
   isGlossaryBaseFace,
   type GlossaryBaseCatalog,
   type GlossaryBaseFaceId,
 } from '../lib/glossaryBaseCards.ts';
+import { visibleFaceEntries } from '../lib/glossaryExampleCards.ts';
 import {
   panTreeD8View,
   pinchTreeD8View,
@@ -120,21 +120,39 @@ export function TechniqueTreeDiamond({
     onOpenFace(faceId);
   };
 
-  const faceCards = activeFaceId && isGlossaryBaseFace(activeFaceId) ? cardsForFace(catalog.cards, activeFaceId) : [];
-  const linkedOnFace = faceCards.filter((card) =>
-    catalog.links.some(
-      (link) =>
-        link.toCardId === card.id || (link.from.type === 'card' && link.from.cardId === card.id),
-    ),
-  );
-  const previewCards = (linkedOnFace.length ? linkedOnFace : faceCards).slice(0, 8);
+  const faceEntries =
+    activeFaceId && isGlossaryBaseFace(activeFaceId)
+      ? visibleFaceEntries(catalog, activeFaceId, openCardId)
+      : null;
+  const previewItems = faceEntries
+    ? [
+        ...faceEntries.examples.map((example) => ({
+          id: example.card?.id ?? example.lineId,
+          title: example.label,
+          cardId: example.card?.id ?? null,
+          example: true,
+        })),
+        ...faceEntries.custom.map((card) => ({
+          id: card.id,
+          title: card.title,
+          cardId: card.id,
+          example: false,
+        })),
+        ...faceEntries.revealed.map((card) => ({
+          id: card.id,
+          title: card.title,
+          cardId: card.id,
+          example: false,
+        })),
+      ]
+    : [];
 
   return (
     <section className="tree-d8" id="tree-d8" aria-label="D8 Shape">
       <div className="tree-d8__head">
         <h2>D8 Shape</h2>
         <p className="tree-d8__lead">
-          Tap a face to open its glossary cards below. Turn on technique links to draw your
+          Tap a face to see its example cards below. Turn on technique links to draw your
           connections between faces. Pinch or use the wheel to zoom, then drag to pan.
         </p>
       </div>
@@ -250,25 +268,29 @@ export function TechniqueTreeDiamond({
       {activeFaceId && isGlossaryBaseFace(activeFaceId) ? (
         <div className="tree-d8__cards" data-testid="tree-d8-face-list">
           <p>
-            {glossaryBaseFaceLabel(activeFaceId)} · {faceCards.length} cards. Tap a name to open it.
+            {glossaryBaseFaceLabel(activeFaceId)} examples. Tap a name to open it.
           </p>
           <ul>
-            {previewCards.map((card) => (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  className={card.id === openCardId ? 'tree-d8__term is-on' : 'tree-d8__term'}
-                  data-testid="tree-d8-term"
-                  onClick={() => onOpenCard(card.id)}
-                >
-                  {card.title}
-                </button>
+            {previewItems.map((item) => (
+              <li key={item.id}>
+                {item.cardId ? (
+                  <button
+                    type="button"
+                    className={item.cardId === openCardId ? 'tree-d8__term is-on' : 'tree-d8__term'}
+                    data-testid="tree-d8-term"
+                    onClick={() => onOpenCard(item.cardId!)}
+                  >
+                    {item.title}
+                  </button>
+                ) : (
+                  <span className="tree-d8__term" data-testid="tree-d8-term">
+                    {item.title}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
-          {faceCards.length > previewCards.length ? (
-            <p className="tree-d8__more">The rest are in the glossary list below.</p>
-          ) : null}
+          <p className="tree-d8__more">These are examples. Add your own in the glossary below.</p>
         </div>
       ) : null}
     </section>
