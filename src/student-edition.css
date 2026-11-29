@@ -893,7 +893,7 @@ button.student-book .student-mark__press {
 
 /* Demo banner holds Exit demo at top right; sit the badge just under it. */
 body:has(.student-demo-banner) .student-alert-badge {
-  top: calc(env(safe-area-inset-top, 0px) + 5.9rem);
+  top: calc(env(safe-area-inset-top, 0px) + 10.25rem);
 }
 
 .student-alert-badge__bell {
@@ -2960,8 +2960,10 @@ input.sr-only.student-film-file {
   gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
-  /* At the top of the page. It scrolls away with the home and back marks. */
-  margin: calc(0.4rem + var(--safe-t)) 0.75rem 0.35rem;
+  flex-wrap: wrap;
+  /* Sit below the pinned 64px Back mark and Sign in pill so the note, Exit demo,
+     Back and Sign in are all tappable at 390. The banner still scrolls with the page. */
+  margin: calc(4.5rem + var(--safe-t)) 0.75rem 0.35rem;
   padding: 0.65rem 0.9rem;
   border-radius: 12px;
   background: #f4e4b2;

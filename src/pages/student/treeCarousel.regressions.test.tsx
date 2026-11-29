@@ -401,3 +401,29 @@ test('paint job: the snapped card is marked and the counter branch gets a dashed
   assert.equal(page.host.querySelectorAll('.tree-fan__line.is-hot').length, 1, 'one fan line is the hot one');
   unmount(page);
 });
+
+test('paint job: page-level Export, Add chain, Add tree and Set base keep one white primary each', () => {
+  localStorage.clear();
+  const page = mount(<TechniqueTreePage mode="student" sample />, '/student/tree?student=1&from=progress&sample=1');
+  const exportBtn = byText(page.host as HTMLElement, 'Export this tree');
+  const importBtn = page.host.querySelector('label.btn');
+  assert.ok(exportBtn);
+  assert.ok(exportBtn.classList.contains('btn') && !exportBtn.classList.contains('btn--ghost'), 'Export is the one primary');
+  assert.ok(importBtn && importBtn.classList.contains('btn--ghost'), 'Import is a navy-outline secondary');
+  assert.match(importBtn?.textContent ?? '', /Import share file/);
+  const chain = q(page.host, 'tree-chain')!;
+  const chainPrimaries = [...chain.querySelectorAll('button')].filter((b) => b.classList.contains('btn') && !b.classList.contains('btn--ghost'));
+  assert.deepEqual(chainPrimaries.map((b) => b.textContent?.trim()), ['Add chain']);
+  const library = page.host.querySelector('.tree__library')!;
+  const addTree = byText(library as HTMLElement, 'Add tree')!;
+  const deleteTree = byText(library as HTMLElement, 'Delete tree')!;
+  assert.ok(addTree.classList.contains('btn') && !addTree.classList.contains('btn--ghost'), 'Add tree is the library primary');
+  assert.ok(deleteTree.classList.contains('btn--ghost'), 'Delete tree is a secondary');
+  unmount(page);
+  // Set base is the only button on the empty-tree card, and is a primary.
+  localStorage.clear();
+  const empty = mount(<TechniqueTreePage mode="student" />, '/student/tree?student=1&from=progress');
+  const setBase = byText(empty.host as HTMLElement, 'Set base');
+  assert.ok(setBase && setBase.classList.contains('btn') && !setBase.classList.contains('btn--ghost'));
+  unmount(empty);
+});

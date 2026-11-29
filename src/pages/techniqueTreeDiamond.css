@@ -167,3 +167,8 @@
 .sheet-diamond-full--from-tree .d8-live-tree-door {
   display: none;
 }
+
+/* The Preview-build pill sits over tree controls while you review this page. Hide it here only. */
+body:has(.tree) .preview-white-badge {
+  display: none;
+}

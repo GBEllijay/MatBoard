@@ -30,20 +30,21 @@ export type TreeD8Geometry = {
   radius: number;
   front: { x: number; y: number };
   back: { x: number; y: number };
-  /** Where the "Front" and "Back (turned over)" captions sit (text-anchor middle). */
-  captions: { text: string; x: number; y: number }[];
+  /** Where the "Front" and "Back (turned over)" captions sit. */
+  captions: { text: string; x: number; y: number; anchor?: 'start' | 'middle' | 'end'; lines?: string[] }[];
 };
 
 const GEOMETRY: Record<TreeD8Layout, TreeD8Geometry> = {
   stacked: {
-    width: 340,
+    width: 360,
     height: 410,
     radius: 80,
     front: { x: 170, y: 108 },
     back: { x: 170, y: 318 },
     captions: [
-      { text: 'Front', x: 170, y: 16 },
-      { text: 'Back (turned over)', x: 170, y: 218 },
+      { text: 'Front', x: 170, y: 16, anchor: 'middle' },
+      /* Two lines on the right of the gap so link lines through the middle stay clear. */
+      { text: 'Back (turned over)', x: 352, y: 210, anchor: 'end', lines: ['Back', '(turned over)'] },
     ],
   },
   wide: {
@@ -53,8 +54,8 @@ const GEOMETRY: Record<TreeD8Layout, TreeD8Geometry> = {
     front: { x: 225, y: 168 },
     back: { x: 675, y: 168 },
     captions: [
-      { text: 'Front', x: 225, y: 20 },
-      { text: 'Back (turned over)', x: 675, y: 20 },
+      { text: 'Front', x: 225, y: 20, anchor: 'middle' },
+      { text: 'Back (turned over)', x: 675, y: 20, anchor: 'middle' },
     ],
   },
 };

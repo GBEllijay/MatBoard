@@ -233,8 +233,20 @@ export function TechniqueTreeDiamond({
             );
           })}
           {geo.captions.map((caption) => (
-            <text key={caption.text} x={caption.x} y={caption.y} textAnchor="middle" className="tree-d8__caption">
-              {caption.text}
+            <text
+              key={caption.text}
+              x={caption.x}
+              y={caption.y}
+              textAnchor={caption.anchor ?? 'middle'}
+              className="tree-d8__caption"
+            >
+              {caption.lines
+                ? caption.lines.map((line, index) => (
+                    <tspan key={line} x={caption.x} dy={index === 0 ? 0 : 14}>
+                      {line}
+                    </tspan>
+                  ))
+                : caption.text}
             </text>
           ))}
           {faces.map((face) => {

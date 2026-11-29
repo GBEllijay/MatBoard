@@ -173,7 +173,7 @@ export function GlossaryBaseCardsPanel({
                 onClick={() => setCurrent(viewForCard(catalog, card.id, { ...current, query: '' }))}
               >
                 <span>{card.title}</span>
-                <small>{glossaryBaseFaceLabel(card.faceId)}</small>
+                {card.faceId !== current.faceId ? <small>{glossaryBaseFaceLabel(card.faceId)}</small> : null}
               </button>
             ))}
             {suggestions.length === 0 && !offerAdd ? (
@@ -271,6 +271,7 @@ function GlossaryCard({
   badge,
   catalog,
   open,
+  showFaceTag = false,
   onToggle,
   onOpenCard,
   onShowOnDiamond,
@@ -282,6 +283,8 @@ function GlossaryCard({
   card: GlossaryBaseCard;
   displayTitle?: string;
   badge?: 'example' | 'mine';
+  /** Face name on the card. Hidden when a single face is already selected; on in search-all. */
+  showFaceTag?: boolean;
   catalog: GlossaryBaseCatalog;
   open: boolean;
   onToggle: () => void;
@@ -322,7 +325,7 @@ function GlossaryCard({
           {displayTitle && displayTitle !== card.title ? (
             <span className="tree-glossary__aka">{card.title}</span>
           ) : null}
-          <span className="tree-chip tree-chip--base">{glossaryBaseFaceLabel(card.faceId)}</span>
+          {showFaceTag ? <span className="tree-chip tree-chip--base">{glossaryBaseFaceLabel(card.faceId)}</span> : null}
           {badge === 'example' ? <span className="tree-chip">Example</span> : null}
           {badge === 'mine' || card.custom ? <span className="tree-chip">Added by you</span> : null}
         </button>

@@ -256,3 +256,39 @@ test('the faces on the far end of a face\'s links get the dashed linked ring', (
   assert.deepEqual([...treeD8LinkedFaces(lines, 'mindset')], []);
   assert.deepEqual([...treeD8LinkedFaces(lines, null)], []);
 });
+
+test('on a phone the Back caption sits to the side of the gap so front-to-back link lines miss it', () => {
+  const stacked = treeD8Geometry('stacked');
+  const back = stacked.captions.find((caption) => caption.text === 'Back (turned over)');
+  assert.ok(back);
+  assert.equal(back.anchor, 'end');
+  assert.deepEqual(back.lines, ['Back', '(turned over)']);
+  assert.ok(back.x > stacked.front.x + stacked.radius, 'the caption sits to the right of the diamonds');
+  const frontBottom = stacked.front.y + stacked.radius;
+  const backTop = stacked.back.y - stacked.radius;
+  assert.ok(back.y > frontBottom && back.y < backTop, 'the caption sits in the gap');
+  // A conservative box for the two-line caption (end-anchored, 12px caps with tracking).
+  const caption = { left: back.x - 130, right: stacked.width, top: back.y - 14, bottom: back.y + 28 };
+  const intersects = (x1: number, y1: number, x2: number, y2: number) => {
+    const steps = 20;
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const x = x1 + (x2 - x1) * t;
+      const y = y1 + (y2 - y1) * t;
+      if (x >= caption.left && x <= caption.right && y >= caption.top && y <= caption.bottom) return true;
+    }
+    return false;
+  };
+  const faces = treeD8FaceAnchors('stacked');
+  const front = faces.filter((face) => face.side === 'front');
+  const rear = faces.filter((face) => face.side === 'back');
+  for (const from of front) {
+    for (const to of rear) {
+      assert.equal(
+        intersects(from.anchor.x, from.anchor.y, to.anchor.x, to.anchor.y),
+        false,
+        `${from.id} → ${to.id} must not cross the Back caption`,
+      );
+    }
+  }
+});

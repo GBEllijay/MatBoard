@@ -419,3 +419,65 @@
   background: linear-gradient(180deg, #101a2d, var(--tt-card)) padding-box, linear-gradient(135deg, var(--tt-ring), var(--tt-on)) border-box;
   box-shadow: 0 0 0 2px rgba(110, 168, 255, 0.45);
 }
+
+/* ── Page chrome and page-level cards ───────────────────────────────────── */
+.tree.tree--student .tree__eyebrow { color: var(--tt-muted); }
+.tree.tree--student .tree__lead,
+.tree.tree--student .tree__subtitle,
+.tree.tree--student .tree__status,
+.tree.tree--student .tree__count { color: var(--tt-muted); }
+.tree.tree--student .tree-sample {
+  color: var(--tt-ink);
+  background: var(--tt-card);
+  border: 1px dashed var(--tt-ring);
+}
+
+/* Add a chain: opaque card, one white primary (Add chain). Hits and wording stay ghost. */
+.tree.tree--student .tree-chain {
+  background: var(--tt-card);
+  border: 1px solid var(--tt-edge);
+  color: var(--tt-ink);
+}
+.tree.tree--student .tree-chain__title { color: var(--tt-ink); }
+.tree.tree--student .tree-chain__lead,
+.tree.tree--student .tree-chain__route,
+.tree.tree--student .tree-chain__note { color: var(--tt-muted); }
+.tree.tree--student .tree-chain__meter {
+  border-color: var(--tt-edge-strong);
+  background: var(--tt-field);
+}
+.tree.tree--student .tree-chain__bar { background: rgba(110, 168, 255, 0.18); }
+.tree.tree--student .tree-chain__bar span { background: var(--tt-ring); }
+.tree.tree--student .tree-chain__meter--near { border-color: var(--tt-ring); }
+.tree.tree--student .tree-chain__meter--near .tree-chain__bar span { background: var(--tt-ring); }
+.tree.tree--student .tree-chain__meter--near .tree-chain__warn { color: var(--tt-ink); }
+.tree.tree--student .tree-chain__meter--over { border-color: var(--tt-danger); background: rgba(255, 138, 138, 0.12); }
+.tree.tree--student .tree-chain__meter--over .tree-chain__bar span { background: var(--tt-danger); }
+.tree.tree--student .tree-chain__meter--over .tree-chain__warn,
+.tree.tree--student .tree-chain > .tree-chain__warn { color: var(--tt-danger); }
+.tree.tree--student .tree-chain__wording li {
+  border-color: var(--tt-edge-strong);
+  background: var(--tt-field);
+}
+.tree.tree--student .tree-chain select {
+  border: 1px solid var(--tt-edge-strong);
+  background: var(--tt-field);
+  color: var(--tt-ink);
+}
+
+/* Library card (Add tree / Delete tree) and the empty-tree Set base card. */
+.tree.tree--student .tree__library,
+.tree.tree--student .tree-node--root {
+  background: var(--tt-card);
+  border-color: var(--tt-edge);
+}
+.tree.tree--student .tree__library-btn {
+  border-color: var(--tt-edge-strong);
+  background: var(--tt-card-2);
+  color: var(--tt-ink);
+}
+.tree.tree--student .tree__library-btn--on {
+  background: var(--tt-on);
+  color: var(--tt-on-ink);
+  border-color: var(--tt-ring);
+}

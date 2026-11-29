@@ -370,3 +370,47 @@ test('typing filters the visible examples, a nonsense query shows No match, and 
   assert.equal(page.host.querySelector('[data-testid="tree-glossary-suggest"]'), null);
   unmount(page);
 });
+
+test('the face tag is hidden on glossary cards when a single face is selected, and only appears on suggestions from other faces', () => {
+  const data = memoryCatalog();
+  let panel: GlossaryPanelView = { ...emptyGlossaryPanelView('sweeps') };
+  const page = mount(
+    createElement(GlossaryBaseCardsPanel, {
+      catalog: data.catalog,
+      view: panel,
+      onViewChange: (next: GlossaryPanelView) => {
+        panel = next;
+      },
+      onCatalogChange: () => undefined,
+    }),
+  );
+  const render = () => {
+    act(() => {
+      page.root.render(
+        createElement(GlossaryBaseCardsPanel, {
+          catalog: data.catalog,
+          view: panel,
+          onViewChange: (next: GlossaryPanelView) => {
+            panel = next;
+          },
+          onCatalogChange: () => undefined,
+        }),
+      );
+    });
+  };
+  const cards = [...page.host.querySelectorAll('#tree-glossary-panel .tree-glossary__card')];
+  assert.ok(cards.length >= 1);
+  for (const card of cards) {
+    assert.equal(card.querySelector('.tree-chip--base'), null, 'the selected face name is not repeated on each card');
+  }
+  panel = { ...panel, query: 'mount' };
+  render();
+  const suggestions = [...page.host.querySelectorAll('[data-testid="tree-glossary-suggestion"]')];
+  assert.ok(suggestions.length >= 1);
+  const other = suggestions.find((node) => labelText(node.querySelector('span') ?? node) === 'Mount');
+  assert.ok(other, 'Mount is suggested from another face');
+  assert.match(other?.textContent ?? '', /Guard\/Control/);
+  const same = suggestions.find((node) => /scissor/i.test(labelText(node.querySelector('span') ?? node)));
+  if (same) assert.equal(same.querySelector('small'), null, 'a Sweeps hit does not repeat Sweeps');
+  unmount(page);
+});
