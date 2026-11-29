@@ -53,30 +53,39 @@
   border-color: var(--logo-yellow, #fcc000);
 }
 
+/* Fitted to the card: the picture scales with the card's width and never zooms or pans. */
 .tree-d8__stage {
   overflow: hidden;
   width: 100%;
-  min-height: 220px;
-  height: 46vw;
-  max-height: 280px;
   border-radius: 16px;
   border: 1px solid rgba(252, 192, 0, 0.22);
   background: rgba(8, 10, 16, 0.55);
-  touch-action: none;
-  cursor: grab;
+  /* The page keeps scrolling when a finger starts on the map. */
+  touch-action: auto;
 }
 
 .tree-d8__svg {
   display: block;
   width: 100%;
-  height: 100%;
-  transform-origin: 0 0;
+  height: auto;
+}
+
+/* Stacked on a phone: one diamond across the card, never taller than a screen. */
+.tree-d8[data-layout='stacked'] .tree-d8__svg {
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.tree-d8__open3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .tree-d8__caption,
 .tree-d8__label {
   fill: #f4fbff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   paint-order: stroke fill;
   stroke: rgba(8, 10, 16, 0.9);
@@ -84,7 +93,7 @@
 }
 
 .tree-d8__caption {
-  font-size: 10px;
+  font-size: 11px;
   fill: rgba(244, 251, 255, 0.8);
 }
 
@@ -115,6 +124,10 @@
   pointer-events: none;
 }
 
+.tree-d8__link.is-dim {
+  opacity: 0.16;
+}
+
 .tree-d8__link.is-hot {
   stroke: var(--logo-yellow, #fcc000);
   stroke-width: 2.2;
@@ -138,4 +151,19 @@
   margin-top: 0.35rem;
   font-size: 0.82rem;
   color: rgba(159, 223, 240, 0.95);
+}
+
+.tree-d8__face:focus {
+  outline: none;
+}
+
+.tree-d8__face:focus-visible {
+  outline: none;
+  stroke: #9fdff0;
+  stroke-width: 3;
+}
+
+/* The 3D D8 opens from here; its own "technique tree" door would point back at this page. */
+.sheet-diamond-full--from-tree .d8-live-tree-door {
+  display: none;
 }

@@ -214,11 +214,24 @@ export function addChain(doc: TechniqueTreeDoc, text: string, attachId: string |
   return { ok: true, doc: work, added, steps, lastId: parentId };
 }
 
-/** The fictional example shown in sample mode: Scissor sweep → Mount → Cross collar choke. */
+/**
+ * The fictional example shown in sample mode: Scissor sweep → Mount, then three finishes that all come
+ * straight off Mount (Cross collar choke, Americana, Mounted armbar), with one more step under Americana.
+ * Sibling branches show side by side, so the example has several to swipe through.
+ */
 export function sampleTreeArchive(): TechniqueTreeArchive {
   const archive = freshArchive();
-  const built = addChain(emptyTree(), 'Scissor sweep > Mount > Cross collar choke', null);
-  if (!built.ok) return archive;
-  const doc = nameTreeAfterBase(built.doc);
+  let doc = emptyTree();
+  for (const chain of [
+    'Scissor sweep > Mount > Cross collar choke',
+    'Scissor sweep > Mount > Americana',
+    'Scissor sweep > Mount > Mounted armbar',
+    'Scissor sweep > Mount > Americana > Switch to armbar',
+  ]) {
+    const built = addChain(doc, chain, null);
+    if (!built.ok) return archive;
+    doc = built.doc;
+  }
+  doc = nameTreeAfterBase(doc);
   return { version: 2, activeId: doc.id, trees: [doc] };
 }

@@ -3,10 +3,11 @@
  * card face (name + belt) → small mat hours frame + timer → Shape radar (read-only)
  * → the three most recent medals → mat hours details (streak, split, report card).
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ApprovedOctagonRadar } from '../../preview/assessmentRadar/OctagonChart';
 import { LiveD8, SheetD8Thumb, unratedLineNote } from '../../indexCards/LiveD8';
+import { getOpenState } from '../../indexCards/store';
 import { faceBaselineFromScores, type FaceBaseline } from '../../lib/indexCards';
 import '../../preview/crystallineSweeps/crystallineSweeps.css';
 import { displayedAssessmentScores, loadAssessments } from '../../lib/studentAssessment';
@@ -125,14 +126,57 @@ export function SheetDiamond({ baseline }: { baseline?: FaceBaseline | null }) {
       <button type="button" className="sheet-diamond__expand" onClick={() => setOpen(true)}>
         Expand
       </button>
-      {open ? (
-        <div className="sheet-diamond-full" role="dialog" aria-modal="true" aria-label="Assessment diamond">
-          <button type="button" className="sheet-diamond-full__close" onClick={() => setOpen(false)}>
-            Close
-          </button>
-          <LiveD8 baseline={baseline} />
-        </div>
-      ) : null}
+      {open ? <SheetDiamondFull baseline={baseline} onClose={() => setOpen(false)} /> : null}
+    </div>
+  );
+}
+
+/** The latest saved check-in as the D8's baseline; null with no check-in. */
+export function latestD8Baseline(): FaceBaseline | null {
+  const entries = typeof localStorage === 'undefined' ? [] : loadAssessments(localStorage).entries;
+  const latest = entries[0];
+  return latest ? faceBaselineFromScores(displayedAssessmentScores(latest)) : null;
+}
+
+/**
+ * The full-screen 3D D8 (the Live D8 with its cards). The Expand button on the Profile card and the
+ * Self-assessment page opens it, and so does the Technique Tree's flat D8 map. One widget, one place.
+ * Escape and Close both leave it.
+ */
+export function SheetDiamondFull({
+  baseline,
+  onClose,
+  className = '',
+}: {
+  baseline?: FaceBaseline | null;
+  onClose: () => void;
+  className?: string;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Escape first closes an open index card (LiveD8 handles that); with none open it leaves the D8.
+      if (event.key !== 'Escape' || event.defaultPrevented || getOpenState()) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div
+      className={`sheet-diamond-full${className ? ` ${className}` : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Assessment diamond"
+      data-testid="sheet-diamond-full"
+    >
+      <button ref={closeRef} type="button" className="sheet-diamond-full__close" onClick={onClose}>
+        Close
+      </button>
+      <LiveD8 baseline={baseline} />
     </div>
   );
 }

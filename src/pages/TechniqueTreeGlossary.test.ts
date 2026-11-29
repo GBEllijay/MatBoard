@@ -190,7 +190,7 @@ test('the technique-link toggle draws two lines for the scissor chain and none w
   assert.equal(page.host.querySelectorAll('[data-testid="tree-d8-link"]').length, 2);
   click(page.host, '[data-testid="tree-d8-toggle"]');
   assert.equal(page.host.querySelectorAll('[data-testid="tree-d8-link"]').length, 0);
-  assert.equal(page.host.querySelector('[data-testid="tree-d8-toggle"]')?.getAttribute('aria-pressed'), 'false');
+  assert.equal(page.host.querySelector('[data-testid="tree-d8-toggle"]')?.getAttribute('aria-checked'), 'false');
   const after = page.host.querySelector('.tree-d8__svg')?.innerHTML ?? '';
   assert.equal(after, before);
   unmount(page);

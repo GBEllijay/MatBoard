@@ -17,15 +17,17 @@ import {
 } from './glossaryBaseCards.ts';
 import {
   catalogLinkSegments,
-  clampTreeD8Zoom,
   countCardToCardLinks,
-  resetTreeD8View,
-  TREE_D8_MAX_ZOOM,
-  TREE_D8_MIN_ZOOM,
   treeD8AnchorFor,
+  treeD8CountPoint,
+  treeD8FaceAnchors,
+  treeD8Geometry,
+  treeD8LabelPoint,
+  treeD8LayoutFor,
+  treeD8LinkedFaces,
+  treeD8FaceLinkCount,
+  treeD8LinkState,
   visibleCatalogLinkSegments,
-  wheelTreeD8View,
-  zoomTreeD8View,
 } from './glossaryTreeLinks.ts';
 
 function memoryStorage() {
@@ -148,22 +150,33 @@ test('the technique-link toggle draws one line per card-to-card link and draws n
   assert.notEqual(scissorFace.side, armbarFace.side);
   const first = on.find((line) => line.fromCardId === scissor.id);
   assert.ok(first);
-  assert.ok(Math.hypot(first.x1 - scissorFace.center.x, first.y1 - scissorFace.center.y) < 8);
-  assert.ok(Math.hypot(first.x2 - mountFace.center.x, first.y2 - mountFace.center.y) < 8);
+  assert.ok(Math.hypot(first.x1 - scissorFace.anchor.x, first.y1 - scissorFace.anchor.y) < 8);
+  assert.ok(Math.hypot(first.x2 - mountFace.anchor.x, first.y2 - mountFace.anchor.y) < 8);
 });
 
-test('diamond zoom stays in range and reset returns to the starting view', () => {
-  const start = resetTreeD8View();
-  assert.deepEqual(start, { scale: 1, x: 0, y: 0 });
-  assert.equal(clampTreeD8Zoom(0), TREE_D8_MIN_ZOOM);
-  assert.equal(clampTreeD8Zoom(99), TREE_D8_MAX_ZOOM);
-  const inClose = zoomTreeD8View(start, 2, 100, 80);
-  assert.equal(inClose.scale, 2);
-  assert.equal((100 - inClose.x) / inClose.scale, 100);
-  assert.equal((80 - inClose.y) / inClose.scale, 80);
-  const wheeled = wheelTreeD8View(start, -400, 0, 0);
-  assert.ok(wheeled.scale > 1);
-  assert.deepEqual(resetTreeD8View(), start);
+test('the flat D8 is fixed: no zoom or pan helpers are left to drift it off its card', async () => {
+  const mod = (await import('./glossaryTreeLinks.ts')) as Record<string, unknown>;
+  for (const gone of ['zoomTreeD8View', 'wheelTreeD8View', 'pinchTreeD8View', 'panTreeD8View', 'resetTreeD8View', 'clampTreeD8Zoom']) {
+    assert.equal(mod[gone], undefined, `${gone} should be gone`);
+  }
+});
+
+test('picking a face lights its link lines and steps the others back', () => {
+  const line = (fromFaceId: string, toFaceId: string, fromCardId: string | null, toCardId: string) => ({ fromFaceId, toFaceId, fromCardId, toCardId });
+  const sweepToGuard = line('sweeps', 'guard-control', 'a', 'b');
+  const guardToSub = line('guard-control', 'submissions', 'b', 'c');
+  const passToTake = line('passing', 'takedowns', 'd', 'e');
+  // Nothing picked: every line looks the same.
+  assert.equal(treeD8LinkState(sweepToGuard, null, null), 'plain');
+  // A face picked: lines into or out of it are hot, the rest dim.
+  assert.equal(treeD8LinkState(sweepToGuard, 'guard-control', null), 'hot');
+  assert.equal(treeD8LinkState(guardToSub, 'guard-control', null), 'hot');
+  assert.equal(treeD8LinkState(passToTake, 'guard-control', null), 'dim');
+  // A card picked: its own lines stay hot even when its face is not the picked one.
+  assert.equal(treeD8LinkState(passToTake, 'guard-control', 'd'), 'hot');
+  assert.equal(treeD8LinkState(passToTake, null, 'zzz'), 'dim');
+  assert.equal(treeD8FaceLinkCount([sweepToGuard, guardToSub, passToTake] as never, 'guard-control'), 2);
+  assert.equal(treeD8FaceLinkCount([sweepToGuard, guardToSub, passToTake] as never, 'mindset'), 0);
 });
 
 test('Mindset and Conditioning cards can be linked and drawn on the diamond', () => {
@@ -183,4 +196,63 @@ test('Mindset and Conditioning cards can be linked and drawn on the diamond', ()
   assert.ok(on.some((line) => line.fromFaceId === 'guard-control' && line.toFaceId === 'conditioning'));
   assert.equal(visibleCatalogLinkSegments(second.catalog, false).length, 0);
   assert.ok(treeD8AnchorFor('mindset') && treeD8AnchorFor('conditioning'));
+});
+
+test('the flat D8 is stacked on a phone and side by side from 700px, and each layout fits its own box', () => {
+  assert.equal(treeD8LayoutFor(390), 'stacked');
+  assert.equal(treeD8LayoutFor(699), 'stacked');
+  assert.equal(treeD8LayoutFor(700), 'wide');
+  assert.equal(treeD8LayoutFor(1280), 'wide');
+  for (const layout of ['stacked', 'wide'] as const) {
+    const geo = treeD8Geometry(layout);
+    const faces = treeD8FaceAnchors(layout);
+    assert.equal(faces.length, 8);
+    for (const face of faces) {
+      for (const point of face.triangle) {
+        assert.ok(point.x >= 0 && point.x <= geo.width && point.y >= 0 && point.y <= geo.height, `${layout} ${face.id} stays inside the box`);
+      }
+      const label = treeD8LabelPoint(face, layout);
+      assert.ok(label.y > 0 && label.y < geo.height, `${layout} ${face.id} label is inside the box`);
+    }
+  }
+  // Stacked: Front above Back, one diamond wide. Wide: side by side.
+  const stacked = treeD8Geometry('stacked');
+  assert.equal(stacked.front.x, stacked.back.x);
+  assert.ok(stacked.back.y > stacked.front.y + stacked.radius * 2);
+  const wide = treeD8Geometry('wide');
+  assert.equal(wide.front.y, wide.back.y);
+  assert.ok(wide.back.x > wide.front.x + wide.radius * 2);
+  assert.ok(stacked.radius * 2 > stacked.width * 0.4, 'a diamond fills well over a third of a phone card, not a quarter');
+});
+
+test('face names sit outside the diamond edge they belong to, and counts sit inside their own face', () => {
+  for (const layout of ['stacked', 'wide'] as const) {
+    const geo = treeD8Geometry(layout);
+    for (const face of treeD8FaceAnchors(layout)) {
+      const label = treeD8LabelPoint(face, layout);
+      const origin = face.side === 'front' ? geo.front : geo.back;
+      const left = face.quadrant.endsWith('left');
+      assert.equal(label.anchor, left ? 'end' : 'start', 'left faces end their text at the point, right faces start it there');
+      // Outside: the point is further from the diamond's middle than the edge's own midpoint, on the face's side.
+      assert.ok(left ? label.x < origin.x - geo.radius / 2 : label.x > origin.x + geo.radius / 2);
+      const count = treeD8CountPoint(face);
+      assert.ok(Math.hypot(count.x - face.anchor.x, (count.y - 5) - face.anchor.y) > 14, `${face.id}: a link dot never covers the count`);
+      const [a, b, c] = face.triangle;
+      const area = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) => Math.abs((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y));
+      const probe = { x: count.x, y: count.y - 5 };
+      assert.ok(Math.abs(area(a, b, c) - (area(probe, b, c) + area(a, probe, c) + area(a, b, probe))) < 0.5, `${face.id} count is inside its triangle`);
+    }
+  }
+});
+
+test('the faces on the far end of a face\'s links get the dashed linked ring', () => {
+  const lines = [
+    { fromFaceId: 'sweeps', toFaceId: 'guard-control' },
+    { fromFaceId: 'guard-control', toFaceId: 'submissions' },
+    { fromFaceId: 'passing', toFaceId: 'takedowns' },
+    { fromFaceId: 'guard-control', toFaceId: 'guard-control' },
+  ];
+  assert.deepEqual([...treeD8LinkedFaces(lines, 'guard-control')].sort(), ['submissions', 'sweeps']);
+  assert.deepEqual([...treeD8LinkedFaces(lines, 'mindset')], []);
+  assert.deepEqual([...treeD8LinkedFaces(lines, null)], []);
 });

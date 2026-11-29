@@ -451,7 +451,7 @@ export function GlossaryLinkList({
             )}
             <button
               type="button"
-              className="btn btn--ghost"
+              className="tree-btn-text"
               onClick={() => onCatalogChange(removeGlossaryBaseLink(catalog, link.id))}
             >
               Unlink
@@ -770,12 +770,12 @@ export function StepGlossaryLink({
           {card ? 'Change glossary card' : 'Link to glossary card'}
         </button>
         {card ? (
-          <button type="button" className="btn btn--ghost" data-testid="tree-step-unlink" onClick={() => onLink(null)}>
+          <button type="button" className="tree-btn-text" data-testid="tree-step-unlink" onClick={() => onLink(null)}>
             Unlink
           </button>
         ) : null}
         {identity.how === 'unlinked' || identity.how === 'linked' ? (
-          <button type="button" className="btn btn--ghost" data-testid="tree-step-auto" onClick={() => onLink(undefined)}>
+          <button type="button" className="tree-btn-text" data-testid="tree-step-auto" onClick={() => onLink(undefined)}>
             Match by name
           </button>
         ) : null}

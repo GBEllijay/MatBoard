@@ -1,0 +1,421 @@
+/* Student Technique Tree paint job (Design Critic spec, Nov 2026).
+   Scoped to the Student tree page so nothing else in the app moves.
+   `.T` below is written out as `.tree.tree--student` in tree-paint.css so these rules
+   beat the older `.tree .btn--ghost` override (0,2,0) without !important.
+   Load AFTER index.css, techniqueTreeDiamond.css and techniqueTreeGlossary.css. */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+.tree.tree--student {
+  /* Reused from the Connections card look (.academy-modern --am-*). Same hex, page-scoped names. */
+  --tt-card: #0e1726;          /* = --cta-ink, --am-s1 */
+  --tt-card-2: #14203a;        /* = --am-s2  sub-boxes, idle D8 face */
+  --tt-field: #070b14;         /* = --am-page  inputs */
+  --tt-edge: #2a3a60;          /* = --am-bd  decorative card borders only (1.6:1) */
+  --tt-ink: #eef2f8;           /* = --am-tx */
+  --tt-muted: #b9c3d4;         /* = --am-mu  labels, helper text */
+  --tt-ring: #6ea8ff;          /* = --am-ring  focus + selected outline */
+  --tt-danger: #ff8a8a;        /* = --am-red  quiet destructive text */
+  --tt-on: var(--permission-on);   /* #004eba logo blue: selected / on */
+  --tt-on-ink: #ffffff;        /* 7.5:1 on #004eba */
+  /* New */
+  --tt-edge-strong: #5471a8;   /* control borders: 3.7:1 on card, 4.0:1 on field */
+  --tt-faint: #8a97ae;         /* placeholder, 6.7:1 on field */
+  --tt-link: #9cc2ff;          /* text links, 9.9:1 on card */
+  --tt-fan: #5a76b0;           /* fan lines, idle (3.6:1 on card-2) */
+  --tt-fan-hot: var(--tt-ring);/* fan line to the snapped card */
+  --tt-foil: #e0b04a;          /* ochre "option B": glossary shine ONLY, never a control or state */
+  --tt-focus: 0 0 0 3px var(--tt-card), 0 0 0 6px var(--tt-ring);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* One focus ring for everything on this page. Inner gap keeps it visible on blue fills. */
+.tree.tree--student :is(button, a, input, textarea, [role='button'], [role='tab'], [role='switch']):focus-visible {
+  outline: 3px solid var(--tt-ring);
+  outline-offset: 3px;
+}
+.tree.tree--student :is(input, textarea):focus-visible {
+  outline-offset: 0;
+  border-color: var(--tt-ring);
+}
+
+/* ── Labels and fields ──────────────────────────────────────────────────── */
+.tree.tree--student .tree__field,
+.tree.tree--student .tree-connect__label,
+.tree.tree--student .tree-glossary__find {
+  color: var(--tt-muted);
+  font-size: 0.75rem;                 /* 12px */
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tree.tree--student .tree__field input,
+.tree.tree--student .tree__field textarea,
+.tree.tree--student .tree-connect input,
+.tree.tree--student .tree-glossary__find input,
+.tree.tree--student .tree-ident__pick input {
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--tt-edge-strong);
+  border-radius: 12px;
+  background: var(--tt-field);
+  color: var(--tt-ink);
+  font: inherit;
+  font-size: 1rem;                    /* 16px: no iOS zoom on focus */
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+.tree.tree--student .tree__field input::placeholder,
+.tree.tree--student .tree__field textarea::placeholder,
+.tree.tree--student .tree-connect input::placeholder,
+.tree.tree--student .tree-glossary__find input::placeholder {
+  color: var(--tt-faint);
+  font-weight: 500;
+}
+/* Notes = ruled journal line. The only nod to the Student journal on this page. */
+.tree.tree--student .tree__field textarea {
+  min-height: 4.5rem;
+  line-height: 26px;
+  padding-top: 0.45rem;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 25px, rgba(116, 158, 196, 0.22) 25px 26px)
+    0 0.45rem / 100% 100% local,
+    var(--tt-field);
+}
+
+/* ── Step card ──────────────────────────────────────────────────────────── */
+.tree.tree--student .tree-node {
+  position: relative;
+  gap: 0.8rem;
+  padding: 1rem 1rem 0.85rem;
+  border: 1px solid var(--tt-edge);
+  border-radius: 18px;
+  background: var(--tt-card);                      /* opaque: the mat no longer shows through */
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.75);
+}
+/* Stitched edge: a dashed hairline inside the border. Reads as a journal page, not leather. */
+.tree.tree--student .tree-node::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(185, 195, 212, 0.2);
+  border-radius: 13px;
+  pointer-events: none;
+}
+.tree.tree--student .tree-node--root,
+.tree.tree--student .tree-node--defense { box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.75); }
+.tree.tree--student .tree-node--defense { background: var(--tt-card); border-color: var(--tt-edge); }
+.tree.tree--student .tree-node--defense::after { border-style: dotted; }   /* non-colour cue for counter steps */
+/* The snapped card in the carousel (or the card being edited) is the only blue on the card. */
+.tree.tree--student .tree-node.is-active {
+  border-color: var(--tt-ring);
+  box-shadow: inset 0 3px 0 var(--tt-on), 0 14px 28px -16px rgba(0, 0, 0, 0.75);
+}
+
+/* Nested double rails go away: hierarchy is the fan line, not a stack of bars. */
+.tree.tree--student .tree__list .tree__list { border-left: 0; padding-left: 0; }
+
+.tree.tree--student .tree-node__toggle {
+  width: 44px; height: 44px;
+  border: 1px solid var(--tt-edge-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tt-ink);
+}
+
+/* Chips: info only, never filled yellow. */
+.tree.tree--student .tree-chip {
+  min-height: 26px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--tt-edge-strong);
+  background: transparent;
+  color: var(--tt-muted);
+  font-size: 0.6875rem;               /* 11px, caps, only on non-interactive chips */
+  letter-spacing: 0.08em;
+}
+.tree.tree--student .tree-chip--base { color: var(--tt-ink); border-color: #8fa6d0; }
+.tree.tree--student .tree-chip--defense { border-style: dashed; color: var(--tt-ink); }
+.tree.tree--student .tree-chip--step { color: var(--tt-muted); }
+/* "Glossary" chip inside the identity box becomes a plain section label on its own row. */
+.tree.tree--student .tree-chip--glossary,
+.tree.tree--student .tree-ident__line > .tree-chip {
+  flex: 0 0 100%;
+  min-height: 0; padding: 0; border: 0;
+  color: var(--tt-muted);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
+}
+
+/* ── Glossary sub-box ───────────────────────────────────────────────────── */
+.tree.tree--student .tree-ident {
+  gap: 0.5rem;
+  padding: 0.7rem 0.8rem 0.6rem;
+  border: 1px solid var(--tt-edge);
+  border-radius: 12px;
+  background: var(--tt-card-2);
+}
+.tree.tree--student .tree-ident__line { gap: 0.2rem 0.6rem; font-size: 1rem; align-items: center; }
+.tree.tree--student .tree-glossary__link,
+.tree.tree--student .tree-glossary__trail button,
+.tree.tree--student .tree-glossary__on-diamond {
+  color: var(--tt-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.tree.tree--student .tree-ident__line .tree-glossary__link { padding-left: 0; }
+.tree.tree--student .tree-glossary__link:hover { color: #fff; }
+/* Provenance pill. Shape tells linked from automatic; colour does not carry it alone. */
+.tree.tree--student .tree-ident__line small {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  min-height: 24px; padding: 0 0.55rem;
+  border: 1px solid var(--tt-edge-strong);
+  border-radius: 999px;
+  color: var(--tt-ink);
+  font-size: 0.75rem; font-weight: 600;
+  text-transform: none; letter-spacing: 0;
+}
+.tree.tree--student .tree-ident[data-how='linked'] .tree-ident__line small::before { content: '\2713'; }      /* ✓ linked by you */
+.tree.tree--student .tree-ident[data-how='auto'] .tree-ident__line small { border-style: dashed; }
+.tree.tree--student .tree-ident[data-how='auto'] .tree-ident__line small::before { content: '='; }            /* = same name */
+.tree.tree--student .tree-ident__line > span:not(.tree-chip) { color: var(--tt-muted); }                      /* "Not linked…" */
+
+/* ── Button hierarchy ───────────────────────────────────────────────────── */
+/* 1 Primary: white, navy ink. ONE per card. (+ Branch, Open 3D D8) */
+.tree.tree--student .btn {
+  min-height: 48px;
+  border: 0;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 rgba(14, 23, 38, 0.12);   /* no white glow on a dark card */
+}
+/* 2 Secondary: navy outline. */
+.tree.tree--student .btn--ghost {
+  border: 1px solid var(--tt-edge-strong);
+  background: transparent;
+  color: var(--tt-ink);
+  box-shadow: none;
+}
+.tree.tree--student .btn--ghost:hover { background: rgba(110, 168, 255, 0.1); border-color: var(--tt-ring); }
+/* 3 Tertiary: text only, still a 44px target. (Unlink, Match by name, + 34 more) */
+.tree.tree--student .tree-btn-text {
+  min-height: 44px; padding: 0 0.7rem;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: var(--tt-link);
+  font: inherit; font-size: 0.9375rem; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+.tree.tree--student .tree-btn-text:hover { background: rgba(110, 168, 255, 0.1); color: #fff; }
+/* 4 Quiet destructive: muted red text, own row, never beside a primary at equal weight. */
+.tree.tree--student .tree-node__delete,
+.tree.tree--student .tree-node__delete.btn--ghost {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 44px; padding: 0 0.8rem;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: var(--tt-danger);
+  font-size: 0.9375rem; font-weight: 600;
+}
+.tree.tree--student .tree-node__delete:hover { background: rgba(255, 138, 138, 0.12); border-color: transparent; }
+.tree.tree--student .tree-node__actions {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding-top: 0.2rem;
+}
+.tree.tree--student .tree-node__actions .btn { min-height: 52px; font-size: 0.9375rem; }
+.tree.tree--student .tree-node__actions .tree-node__delete {
+  min-height: 44px; margin-top: 0.1rem;
+  border-top: 1px solid var(--tt-edge);     /* hairline above Delete (square top: no radius jag) */
+  border-radius: 0 0 10px 10px;
+  padding-top: 0.2rem;
+}
+
+/* ── Carousel + fan lines (class names are this PR's: .tree-fan__scroller / __list / __slide) ─ */
+.tree.tree--student .tree-fan { position: relative; display: grid; gap: 0.2rem; min-width: 0; margin-top: 0.7rem; }
+.tree.tree--student .tree-fan__count { color: var(--tt-muted); font-size: 0.8125rem; font-weight: 600; }
+.tree.tree--student .tree-fan__hint { color: var(--tt-muted); font-weight: 500; }
+.tree.tree--student .tree-fan__arrow {                             /* secondary style, 44px */
+  min-height: 44px; width: 44px;
+  border: 1px solid var(--tt-edge-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tt-ink);
+}
+.tree.tree--student .tree-fan__arrow:hover:not(:disabled) { background: rgba(110, 168, 255, 0.1); border-color: var(--tt-ring); }
+.tree.tree--student .tree-fan__dot { stroke: var(--tt-fan); fill: var(--tt-card); stroke-width: 2; }
+.tree.tree--student .tree-fan__dot.is-hot { stroke: var(--tt-fan-hot); fill: var(--tt-on); }
+.tree.tree--student .tree-fan__bar .tree-fan__dot { fill: none; stroke: none; }
+.tree.tree--student .tree-fan__line { fill: none; stroke: var(--tt-fan); stroke-width: 2; stroke-linecap: round; }
+.tree.tree--student .tree-fan__line--counter { stroke-dasharray: 5 5; }       /* defense / counter */
+.tree.tree--student .tree-fan__line.is-hot { stroke: var(--tt-fan-hot); stroke-width: 2.5; }
+.tree.tree--student .tree-fan__knob { fill: var(--tt-fan); }
+.tree.tree--student .tree-fan__scroller { padding-bottom: 0.6rem; }
+.tree.tree--student .tree-fan__scroller:focus-visible { outline: 3px solid var(--tt-ring); outline-offset: 3px; }
+/* The pager dots under the arrows: blue when on, with a bigger ring so colour is not the only cue. */
+.tree.tree--student .tree-fan__bar .tree-fan__dot::before { background: var(--tt-fan); }
+.tree.tree--student .tree-fan__bar .tree-fan__dot.is-on::before { background: var(--tt-on); box-shadow: 0 0 0 2px var(--tt-ring); }
+
+/* ── Flat D8 card (locked: no zoom / pan) ───────────────────────────────── */
+.tree.tree--student .tree-d8,
+.tree.tree--student .tree-glossary {
+  padding: 1.1rem 1rem 1.2rem;
+  border: 1px solid var(--tt-edge);
+  border-radius: 18px;
+  background: var(--tt-card);
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.75);
+}
+.tree.tree--student .tree-d8__lead, .tree.tree--student .tree-d8__status, .tree.tree--student .tree-d8__cards p, .tree.tree--student .tree-d8__more,
+.tree.tree--student .tree-glossary__lead { color: var(--tt-muted); }
+.tree.tree--student .tree-d8__status { color: var(--tt-ink); }
+.tree.tree--student .tree-d8__tools { align-items: center; gap: 0.6rem 0.9rem; }
+
+/* Technique links: real switch. On = logo blue track, cream knob, and the word "On". */
+.tree.tree--student .tree-d8__toggle {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  min-height: 48px; padding: 0 0.2rem 0 0;
+  border: 0; background: transparent;
+  color: var(--tt-ink); font: inherit; font-size: 0.9375rem; font-weight: 700;
+}
+.tree.tree--student .tree-d8__toggle::before {                      /* track */
+  content: ''; flex: none; width: 52px; height: 32px; border-radius: 999px;
+  border: 1px solid var(--tt-edge-strong);
+  background:
+    radial-gradient(circle at 15px 50%, var(--tt-muted) 0 10px, transparent 10.5px),
+    var(--tt-card-2);
+  transition: background-color 0.15s;
+}
+.tree.tree--student .tree-d8__toggle[aria-checked='true']::before {
+  border-color: var(--tt-ring);
+  background:
+    radial-gradient(circle at 35px 50%, #f4f1ea 0 10px, transparent 10.5px),
+    var(--tt-on);
+}
+.tree.tree--student .tree-d8__toggle::after { content: 'Off'; order: 3; color: var(--tt-muted); font-weight: 600; min-width: 1.6rem; }
+.tree.tree--student .tree-d8__toggle[aria-checked='true']::after { content: 'On'; color: var(--tt-ink); }
+.tree.tree--student .tree-d8__toggle.is-on { background: transparent; color: var(--tt-ink); border: 0; }
+
+.tree.tree--student .tree-d8__stage {
+  height: auto; max-height: none; min-height: 0;
+  padding: 0.5rem 0.25rem 0.25rem;
+  border: 1px solid var(--tt-edge);
+  border-radius: 14px;
+  background: var(--tt-field);
+  touch-action: pan-y;          /* locked: page can scroll over it, no pinch/pan */
+  cursor: default;
+}
+.tree.tree--student .tree-d8__svg { width: 100%; height: auto; transform: none !important; }
+.tree.tree--student .tree-d8__caption {
+  fill: var(--tt-muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  paint-order: stroke fill; stroke: var(--tt-field); stroke-width: 4px; stroke-linejoin: round;   /* halo: a stacked link line can cross the caption */
+}
+.tree.tree--student .tree-d8__label {
+  fill: var(--tt-ink); font-size: 13px; font-weight: 700;
+  paint-order: stroke fill; stroke: var(--tt-field); stroke-width: 4px; stroke-linejoin: round;  /* labels sit OUTSIDE the diamond; the halo only matters where a link line passes */
+}
+.tree.tree--student .tree-d8__count { fill: var(--tt-muted); font-size: 15px; font-weight: 700; pointer-events: none; paint-order: stroke fill; stroke: rgba(7, 11, 20, 0.7); stroke-width: 3px; stroke-linejoin: round; }
+.tree.tree--student .tree-d8__outline { fill: none; stroke: #8fa6d0; stroke-width: 1.5; pointer-events: none; }
+.tree.tree--student .tree-d8__face {
+  fill: var(--tt-card-2);
+  stroke: var(--tt-fan);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+.tree.tree--student .tree-d8__face:hover { fill: #223a6e; stroke: var(--tt-link); }
+.tree.tree--student .tree-d8__face.is-empty { fill: #0a111e; stroke: var(--tt-edge); }
+.tree.tree--student .tree-d8__face.is-linked {                       /* a link from the selected face/technique lands here */
+  fill: rgba(0, 78, 186, 0.5); stroke: var(--tt-ring); stroke-width: 2.5; stroke-dasharray: 6 4;
+}
+.tree.tree--student .tree-d8__face.is-on {                           /* selected */
+  fill: var(--tt-on); stroke: var(--tt-ring); stroke-width: 2.5; stroke-dasharray: none;
+}
+.tree.tree--student .tree-d8__face:focus-visible { outline: 0; stroke: #fff; stroke-width: 3; }
+.tree.tree--student .is-on ~ .tree-d8__count,
+.tree.tree--student .tree-d8__count.is-on { fill: var(--tt-on-ink); }
+.tree.tree--student .tree-d8__link { stroke: var(--tt-fan); stroke-width: 2; opacity: 1; }
+.tree.tree--student .tree-d8__link.is-hot { stroke: #fff; stroke-width: 2.5; }
+.tree.tree--student .tree-d8__dot { fill: var(--tt-card); stroke: #fff; stroke-width: 2; }
+
+/* Face chips: plain navy chips with cream text. Tap target 44px. */
+.tree.tree--student .tree-d8__term {
+  min-height: 44px; padding: 0 0.85rem;
+  border: 1px solid var(--tt-edge-strong);
+  border-radius: 12px;
+  background: var(--tt-card-2);
+  color: var(--tt-ink);
+  font: inherit; font-size: 0.9375rem; font-weight: 600;
+}
+.tree.tree--student .tree-d8__term:hover { border-color: var(--tt-ring); background: #223a6e; }
+.tree.tree--student .tree-d8__term.is-on { background: var(--tt-on); color: var(--tt-on-ink); border-color: var(--tt-ring); }
+.tree.tree--student .tree-d8__cards ul { gap: 0.5rem; }
+
+/* ── Glossary base cards ────────────────────────────────────────────────── */
+.tree.tree--student .tree-glossary__faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+@media (min-width: 640px) { .tree.tree--student .tree-glossary__faces { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tree.tree--student .tree-glossary__face {
+  flex: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 56px; padding: 0.4rem 0.5rem;
+  border: 1px solid var(--tt-edge-strong);
+  border-radius: 12px;
+  background: var(--tt-card-2);
+  color: var(--tt-ink);
+  font-size: 0.9375rem; font-weight: 700; line-height: 1.15;
+}
+.tree.tree--student .tree-glossary__face small { color: var(--tt-muted); font-size: 0.8125rem; font-weight: 600; }
+.tree.tree--student .tree-glossary__face:hover { border-color: var(--tt-ring); }
+.tree.tree--student .tree-glossary__face.is-on {                      /* SELECTED = logo blue, never yellow */
+  background: var(--tt-on); color: var(--tt-on-ink);
+  border-color: var(--tt-ring);
+  box-shadow: inset 0 0 0 1px rgba(110, 168, 255, 0.45);
+}
+.tree.tree--student .tree-glossary__face.is-on small { color: #dbe7ff; }
+
+.tree.tree--student .tree-glossary__find { gap: 0.4rem; }
+.tree.tree--student .tree-glossary__find input { padding-left: 2.5rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238a97ae' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6'/%3E%3Cpath d='m14 14 4 4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 0.8rem 50%; }
+
+/* Advantage shine = a D8 facet: cool bevel hairline, one ochre foil corner, a still specular band.
+   Decorative only: no hit target, no state, no text in ochre. */
+.tree.tree--student .tree-glossary__card {
+  position: relative; overflow: hidden;
+  padding: 0.45rem 0.95rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, #101a2d, var(--tt-card)) padding-box,
+    linear-gradient(135deg, rgba(238, 242, 248, 0.5) 0%, rgba(110, 168, 255, 0.2) 28%, var(--tt-edge) 58%, rgba(224, 176, 74, 0.7) 100%) border-box;
+}
+.tree.tree--student .tree-glossary__card::before {                    /* specular band */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.04) 47%, rgba(255, 255, 255, 0.015) 53%, transparent 62%);
+  transform: translateX(0);
+}
+.tree.tree--student .tree-glossary__card::after {                     /* ochre foil facet, top-right corner */
+  content: ''; position: absolute; top: 0; right: 0; width: 34px; height: 34px; pointer-events: none;
+  background: linear-gradient(225deg, rgba(224, 176, 74, 0.55) 0, rgba(224, 176, 74, 0.0) 55%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  opacity: 0.55;
+}
+.tree.tree--student .tree-glossary__title { position: relative; display: block; padding-left: 1.05rem; font-size: 1.0625rem; font-weight: 700; color: var(--tt-ink); }
+.tree.tree--student .tree-glossary__title::before {                   /* tiny D8 diamond, ochre foil */
+  content: ''; position: absolute; left: 0; top: 0.5em; width: 9px; height: 9px;
+  background: var(--tt-foil); transform: rotate(45deg) scale(0.8); border-radius: 1px;
+}
+.tree.tree--student .tree-glossary__open { min-height: 44px; align-items: center; }          /* whole row is the 44px target */
+.tree.tree--student .tree-glossary__aliases, .tree.tree--student .tree-glossary__meta, .tree.tree--student .tree-glossary__aka { color: var(--tt-muted); }
+.tree.tree--student .tree-glossary__card .tree-chip { color: var(--tt-ink); border-color: var(--tt-edge-strong); }   /* face tag = outline, not yellow fill */
+.tree.tree--student .tree-glossary__definition { color: var(--tt-ink); opacity: 0.92; }
+.tree.tree--student .tree-glossary__card:hover::before,
+.tree.tree--student .tree-glossary__card:focus-within::before { animation: tt-sheen 0.9s ease-out 1; }
+@keyframes tt-sheen { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+@media (prefers-reduced-motion: reduce) { .tree.tree--student .tree-glossary__card::before { animation: none !important; } }
+.tree.tree--student .tree-glossary__card.is-focus {                   /* opened from a D8 chip / link */
+  background: linear-gradient(180deg, #101a2d, var(--tt-card)) padding-box, linear-gradient(135deg, var(--tt-ring), var(--tt-on)) border-box;
+  box-shadow: 0 0 0 2px rgba(110, 168, 255, 0.45);
+}
