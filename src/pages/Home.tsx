@@ -56,6 +56,12 @@ import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
 import { formatUsdFromCents } from '../lib/whitePurchase';
 import { whiteEntryPath } from '../lib/whiteUnlock';
 import { TIER_BUY_PATHS } from '../lib/tierBuyPages';
+import {
+  ALPHA_TESTER_EMAIL_REQUEST_LABEL,
+  ALPHA_TESTER_ENTER_CODE_LABEL,
+  PRO_NOT_FOR_SALE_YET,
+  alphaTesterRequestMailto,
+} from '../lib/alphaTesterNav';
 
 export function HomePage() {
   const door = useSeatDoor();
@@ -212,9 +218,15 @@ export function HomePage() {
               <Link className="mode-card__hit" to={TIER_BUY_PATHS.pro} aria-label={`Advantage Pro, ${ALPHA_PRODUCT_STATUS}`} />
               <ProHomeCopy cloudLine={!seated} />
               {tiles.proPrice ? <p className="mode-card__price">{PRO_PRICE_LINE}</p> : null}
+              <p className="mode-card__not-for-sale">{PRO_NOT_FOR_SALE_YET}</p>
               <AlphaAccessNote note={EDITION_ALPHA_NOTE} display={EDITION_EMAIL_DISPLAY} />
               <div className="mode-card__actions">
-                <LearnMoreLink tier="pro" />
+                <Link className="btn btn--white" to={TIER_BUY_PATHS.pro}>
+                  {ALPHA_TESTER_ENTER_CODE_LABEL}
+                </Link>
+                <a className="btn btn--white" href={alphaTesterRequestMailto()}>
+                  {ALPHA_TESTER_EMAIL_REQUEST_LABEL}
+                </a>
               </div>
             </article>
           )}

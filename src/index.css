@@ -813,7 +813,7 @@ button.mode-card__hit {
 }
 
 /* Keep copy grayed without washing out the left-rail belt wink. */
-.mode-card--locked > :not(.belt-rail):not(.leather-spine):not(.alpha-access):not(.mode-card__price) {
+.mode-card--locked > :not(.belt-rail):not(.leather-spine):not(.alpha-access):not(.mode-card__price):not(.mode-card__not-for-sale) {
   filter: saturate(0.45);
 }
 
@@ -822,6 +822,16 @@ button.mode-card__hit {
   color: var(--muted);
   font-size: 1rem;
   font-weight: 400;
+  line-height: 1.45;
+}
+
+.mode-card__not-for-sale {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 650;
   line-height: 1.45;
 }
 

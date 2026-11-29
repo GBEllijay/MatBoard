@@ -220,12 +220,30 @@ test('each buy page states where the work is stored, and only Media, Instructor,
     student.done();
   }
 
-  for (const path of ['/buy/media', '/buy/coach', '/buy/pro', '/editions/instructor', '/editions/pro']) {
+  for (const path of ['/buy/media', '/buy/coach', '/buy/pro', '/editions/instructor']) {
     const page = mount(path);
     const label = page.host.querySelector('label.buy__cloud')?.textContent ?? '';
     assert.equal(label, cloud, path);
     page.done();
   }
+});
+
+test('/editions/pro is not for sale and never starts Pro checkout', () => {
+  localStorage.clear();
+  const m = mount('/editions/pro');
+  const text = m.host.textContent ?? '';
+  assert.match(text, /Not for sale yet — alpha testers only/);
+  assert.equal(
+    [...m.host.querySelectorAll('button')].some((b) => /Continue to checkout/.test(b.textContent ?? '')),
+    false,
+  );
+  assert.equal(m.host.querySelector('form button[type="submit"]'), null);
+  assert.equal(m.host.querySelector('a[href="/buy/pro"]'), null);
+  assert.equal(m.host.querySelector('label.buy__cloud'), null);
+  assert.ok(m.host.querySelector('input') || m.host.querySelector('[data-testid="alpha-tester-invite"]'));
+  const request = [...m.host.querySelectorAll('a')].find((a) => (a.textContent ?? '').trim() === 'Email a request');
+  assert.match(request?.getAttribute('href') ?? '', /^mailto:advantageappllc@gmail\.com\?subject=/);
+  m.done();
 });
 
 test('/buy/coach displayed price equals the Instructor price coach Checkout charges', () => {
