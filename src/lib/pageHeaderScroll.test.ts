@@ -40,6 +40,7 @@ test('home, roster, and student pages scroll with the document', () => {
 test('demo warning is in the page flow and does not paint behind the logos', () => {
   const banner = block(student, '.student-demo-banner {');
   assert.match(banner, /position:\s*static/);
+  assert.match(banner, /margin:\s*calc\(4\.5rem \+ var\(--safe-t\)\)/);
   assert.doesNotMatch(banner, /margin:\s*calc\(var\(--mark-home-clear\)/);
   assert.doesNotMatch(banner, /position:\s*sticky/);
   assert.doesNotMatch(banner, /position:\s*fixed/);

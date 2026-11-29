@@ -67,6 +67,8 @@ import {
   type GlossaryPanelView,
 } from '../lib/glossaryBaseCards';
 import { TechniqueTreeDiamond } from './TechniqueTreeDiamond';
+import { revealFanSlide, SiblingFan, useFanActive } from './TechniqueTreeFan';
+import { usesFan } from '../lib/treeFan';
 import {
   GlossaryBaseCardsPanel,
   GlossaryLinkList,
@@ -84,6 +86,8 @@ import {
 import { stepIdentity, stepIdentityName } from '../lib/moveIdentity';
 import { TREE_CLOUD_EVENT } from '../lib/techniqueTreeCloud';
 import { useIndexCardFile, useLiveCards } from '../indexCards/store';
+// Last, so the student paint beats the older tree stylesheets.
+import './techniqueTreePaint.css';
 
 /** The tree list shows a search box once there are this many trees. */
 const TREE_SEARCH_AT = 4;
@@ -399,6 +403,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
   const glossaryZone = (
     <>
       <TechniqueTreeDiamond
+        allow3d={student}
         catalog={glossaryCatalog}
         activeFaceId={glossaryView.faceId}
         openCardId={glossaryView.openId}
@@ -684,7 +689,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
         >
           Export this tree
         </button>
-        <label className="btn">
+        <label className="btn btn--ghost">
           Import share file
           <input
             className="tree__file"
@@ -834,6 +839,7 @@ function TreeNodeView({
   onLinkGlossary,
   edges,
   treeName,
+  fan,
 }: {
   node: TechniqueNode;
   depth: number;
@@ -855,6 +861,8 @@ function TreeNodeView({
   onLinkGlossary: (id: string, cardId: string | null | undefined) => void;
   edges: readonly NamedEdge[];
   treeName: (id: string) => string | null;
+  /** Set when this step is one of several branches side by side under its parent. */
+  fan?: { index: number; count: number };
 }) {
   const titleRef = useRef<HTMLInputElement>(null);
   const [openKids, setOpenKids] = useState<ReadonlySet<string>>(() => new Set());
@@ -877,6 +885,14 @@ function TreeNodeView({
   const place = siblingPosition(doc, node.id);
   const compactKids = isBigBranch(node.children.length) && !showAllKids;
   const identity = stepIdentity(node);
+  const move = (delta: -1 | 1) => {
+    onMove(node, delta);
+    // In the carousel the moved card keeps its place under the finger.
+    if (fan) revealFanSlide(node.id);
+  };
+  const fanned = !compactKids && usesFan(node.children.length);
+  const fanActive = useFanActive();
+  const snapped = Boolean(fan) && fan!.index === fanActive;
   // Links to this move from other trees, glossary cards, and D8 cards. This tree's own branches are already shown below.
   const elsewhere = node.title.trim()
     ? connectionsForIdentity({ cardId: identity.how === 'unlinked' ? null : identity.cardId, name: stepIdentityName(node) }, edges, {
@@ -887,9 +903,19 @@ function TreeNodeView({
     : [];
 
   return (
-    <li className="tree__item">
+    <li
+      className={fan ? (snapped ? 'tree__item tree-fan__slide is-active' : 'tree__item tree-fan__slide') : 'tree__item'}
+      {...(fan
+        ? {
+            role: 'group',
+            'aria-roledescription': 'slide',
+            'aria-label': `Branch ${fan.index + 1} of ${fan.count}`,
+            'data-testid': 'tree-fan-slide',
+          }
+        : {})}
+    >
       <article
-        className={`tree-node tree-node--${node.kind}${pinned ? ' tree-node--pin' : ''}`}
+        className={`tree-node tree-node--${node.kind}${pinned ? ' tree-node--pin' : ''}${snapped ? ' is-active' : ''}`}
         aria-label={label}
         data-node-id={node.id}
       >
@@ -979,11 +1005,11 @@ function TreeNodeView({
           <button type="button" className="btn" disabled={!canAdd} onClick={() => onAdd(node.id, 'branch')}>
             + Branch
           </button>
-          <button type="button" className="btn" disabled={!canAdd} onClick={() => onAdd(node.id, 'defense')}>
+          <button type="button" className="btn btn--ghost" disabled={!canAdd} onClick={() => onAdd(node.id, 'defense')}>
             + Defense / counter
           </button>
           <button type="button" className="btn btn--ghost tree-node__delete" onClick={() => onDelete(node)}>
-            Delete
+            Delete step
           </button>
         </div>
         {place && place.count > 1 ? (
@@ -997,9 +1023,9 @@ function TreeNodeView({
               disabled={place.index === 0}
               aria-label={`Move ${named} earlier`}
               data-testid="tree-move-up"
-              onClick={() => onMove(node, -1)}
+              onClick={() => move(-1)}
             >
-              ↑ Earlier
+              {fan ? '← Earlier' : '↑ Earlier'}
             </button>
             <button
               type="button"
@@ -1007,9 +1033,9 @@ function TreeNodeView({
               disabled={place.index === place.count - 1}
               aria-label={`Move ${named} later`}
               data-testid="tree-move-down"
-              onClick={() => onMove(node, 1)}
+              onClick={() => move(1)}
             >
-              ↓ Later
+              {fan ? 'Later →' : '↓ Later'}
             </button>
           </div>
         ) : null}
@@ -1044,14 +1070,13 @@ function TreeNodeView({
               </button>
             </div>
           ) : null}
-          <ul
-            className={`${compactKids ? 'tree__list tree__list--compact' : 'tree__list'}${depth + 1 >= 5 ? ' tree__list--tight' : ''}`}
-            data-depth={depth + 1}
-          >
-            {node.children.map((child, index) => {
+          {(() => {
+            const renderKids = () =>
+            node.children.map((child, index) => {
               const full = (
                 <TreeNodeView
                   key={child.id}
+                  fan={fanned ? { index, count: node.children.length } : undefined}
                   node={child}
                   depth={depth + 1}
                   doc={doc}
@@ -1127,8 +1152,23 @@ function TreeNodeView({
                   ) : null}
                 </li>
               );
-            })}
-          </ul>
+            });
+            if (fanned) {
+              return (
+                <SiblingFan count={node.children.length} parentName={named} counter={node.children.map((child) => child.kind === 'defense')}>
+                  {renderKids()}
+                </SiblingFan>
+              );
+            }
+            return (
+              <ul
+                className={`${compactKids ? 'tree__list tree__list--compact' : 'tree__list'}${depth + 1 >= 5 ? ' tree__list--tight' : ''}`}
+                data-depth={depth + 1}
+              >
+                {renderKids()}
+              </ul>
+            );
+          })()}
         </>
       ) : null}
     </li>

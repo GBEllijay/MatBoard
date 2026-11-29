@@ -57,6 +57,7 @@
   border-radius: 10px;
   border: 1px dashed #6ea8ff;
   font-size: 0.85rem;
+  scroll-margin-top: calc(4.5rem + var(--safe-t));
 }
 .tree-student-link {
   display: inline-flex;

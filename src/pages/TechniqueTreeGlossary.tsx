@@ -173,7 +173,7 @@ export function GlossaryBaseCardsPanel({
                 onClick={() => setCurrent(viewForCard(catalog, card.id, { ...current, query: '' }))}
               >
                 <span>{card.title}</span>
-                <small>{glossaryBaseFaceLabel(card.faceId)}</small>
+                {card.faceId !== current.faceId ? <small>{glossaryBaseFaceLabel(card.faceId)}</small> : null}
               </button>
             ))}
             {suggestions.length === 0 && !offerAdd ? (
@@ -271,6 +271,7 @@ function GlossaryCard({
   badge,
   catalog,
   open,
+  showFaceTag = false,
   onToggle,
   onOpenCard,
   onShowOnDiamond,
@@ -282,6 +283,8 @@ function GlossaryCard({
   card: GlossaryBaseCard;
   displayTitle?: string;
   badge?: 'example' | 'mine';
+  /** Face name on the card. Hidden when a single face is already selected; on in search-all. */
+  showFaceTag?: boolean;
   catalog: GlossaryBaseCatalog;
   open: boolean;
   onToggle: () => void;
@@ -322,7 +325,7 @@ function GlossaryCard({
           {displayTitle && displayTitle !== card.title ? (
             <span className="tree-glossary__aka">{card.title}</span>
           ) : null}
-          <span className="tree-chip tree-chip--base">{glossaryBaseFaceLabel(card.faceId)}</span>
+          {showFaceTag ? <span className="tree-chip tree-chip--base">{glossaryBaseFaceLabel(card.faceId)}</span> : null}
           {badge === 'example' ? <span className="tree-chip">Example</span> : null}
           {badge === 'mine' || card.custom ? <span className="tree-chip">Added by you</span> : null}
         </button>
@@ -451,7 +454,7 @@ export function GlossaryLinkList({
             )}
             <button
               type="button"
-              className="btn btn--ghost"
+              className="tree-btn-text"
               onClick={() => onCatalogChange(removeGlossaryBaseLink(catalog, link.id))}
             >
               Unlink
@@ -770,12 +773,12 @@ export function StepGlossaryLink({
           {card ? 'Change glossary card' : 'Link to glossary card'}
         </button>
         {card ? (
-          <button type="button" className="btn btn--ghost" data-testid="tree-step-unlink" onClick={() => onLink(null)}>
+          <button type="button" className="tree-btn-text" data-testid="tree-step-unlink" onClick={() => onLink(null)}>
             Unlink
           </button>
         ) : null}
         {identity.how === 'unlinked' || identity.how === 'linked' ? (
-          <button type="button" className="btn btn--ghost" data-testid="tree-step-auto" onClick={() => onLink(undefined)}>
+          <button type="button" className="tree-btn-text" data-testid="tree-step-auto" onClick={() => onLink(undefined)}>
             Match by name
           </button>
         ) : null}
