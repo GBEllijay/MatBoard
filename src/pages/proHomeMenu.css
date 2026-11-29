@@ -44,3 +44,9 @@
     color: #14161c;
   }
 }
+
+/* Backup and restore entry under the hubs. One button for download and restore. */
+.pro-backup-entry {
+  margin: 0.35rem 0 0;
+  text-align: center;
+}

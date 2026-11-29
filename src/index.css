@@ -813,7 +813,7 @@ button.mode-card__hit {
 }
 
 /* Keep copy grayed without washing out the left-rail belt wink. */
-.mode-card--locked > :not(.belt-rail):not(.leather-spine):not(.alpha-access):not(.mode-card__price) {
+.mode-card--locked > :not(.belt-rail):not(.leather-spine):not(.alpha-access):not(.mode-card__price):not(.mode-card__not-for-sale) {
   filter: saturate(0.45);
 }
 
@@ -822,6 +822,16 @@ button.mode-card__hit {
   color: var(--muted);
   font-size: 1rem;
   font-weight: 400;
+  line-height: 1.45;
+}
+
+.mode-card__not-for-sale {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 650;
   line-height: 1.45;
 }
 
@@ -3710,10 +3720,11 @@ span.role-plan__mark {
 
 .display__chrome .chip {
   pointer-events: auto;
-  opacity: 0.72;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  opacity: 0.94;
+  background: rgba(10, 14, 24, 0.8);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
 }
 
 .display__chrome .chip--gold {
@@ -3767,6 +3778,16 @@ span.role-plan__mark {
   top: calc(0.55rem + var(--safe-t));
   right: calc(0.55rem + var(--safe-r));
   z-index: 5;
+}
+
+.training .play-fs-slot .chip,
+.display .play-fs-slot .chip {
+  opacity: 0.94;
+  background: rgba(10, 14, 24, 0.8);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
 }
 
 /* Media Console belt shares the top row. Keep Fullscreen above that belt. */
@@ -15056,8 +15077,10 @@ html.lesson-cover-open body {
 .tree__bar {
   display: flex;
   align-items: flex-end;
-  /* Clear the 64px corner mark. Page padding is already 1rem. */
+  /* Clear the 64px corner back mark. Page padding is already 1rem. */
   padding-left: 4.35rem;
+  /* Clear the fixed Sign in / Account pill on a 390px phone. */
+  padding-right: 6.75rem;
   margin-bottom: 0.55rem;
 }
 
@@ -15288,6 +15311,11 @@ html.lesson-cover-open body {
   border-left: 3px solid rgba(252, 192, 0, 0.42);
 }
 
+/* After five steps, keep a slim rail instead of indenting further off a phone. */
+.tree__list--tight {
+  padding-left: 0.28rem;
+}
+
 .tree__item {
   min-width: 0;
 }
@@ -15378,6 +15406,12 @@ html.lesson-cover-open body {
 .tree-chip--defense {
   background: var(--logo-blue);
   color: #fff;
+}
+
+.tree-chip--step {
+  background: rgba(252, 192, 0, 0.16);
+  color: var(--logo-yellow);
+  border: 1px solid rgba(252, 192, 0, 0.45);
 }
 
 .tree-node__actions {
@@ -17804,9 +17838,10 @@ a.plan-pick {
 }
 
 .tournament--bright .tournament__tools .tournament__title,
-.tournament--dark .tournament__tools .tournament__title {
-  flex: 1 1 8rem;
-  min-width: 7.5rem;
+.tournament--dark .tournament__tools .tournament__title,
+.tournament--podium .tournament__tools .tournament__title {
+  flex: 1 1 13rem;
+  min-width: 11rem;
   text-transform: none;
 }
 
@@ -18100,15 +18135,69 @@ a.plan-pick {
   opacity: 1;
 }
 
+.tournament--kids .bracket__side--left {
+  grid-template-columns: 19rem 16rem 16rem;
+}
+
+.tournament--kids .bracket__side--right {
+  grid-template-columns: 16rem 16rem 19rem;
+}
+
+.tournament--kids .bracket--tree-8 .bracket__side--left {
+  grid-template-columns: 19rem 16rem;
+}
+
+.tournament--kids .bracket--tree-8 .bracket__side--right {
+  grid-template-columns: 16rem 19rem;
+}
+
+.tournament--kids .bracket--tree-32 .bracket__side--left {
+  grid-template-columns: 18.5rem 15.5rem 15.5rem 15.5rem;
+}
+
+.tournament--kids .bracket--tree-32 .bracket__side--right {
+  grid-template-columns: 15.5rem 15.5rem 15.5rem 18.5rem;
+}
+
+.tournament--kids .bracket--tree-64 .bracket__side--left {
+  grid-template-columns: 18.5rem 15.5rem 15.5rem 15.5rem 15.5rem;
+}
+
+.tournament--kids .bracket--tree-64 .bracket__side--right {
+  grid-template-columns: 15.5rem 15.5rem 15.5rem 15.5rem 18.5rem;
+}
+
+.tournament--kids .t-slot {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0.14rem 0.28rem 0.14rem 0.55rem;
+}
+
+.tournament--kids .t-slot__who {
+  min-width: 0;
+}
+
+.tournament--kids .t-bye-note {
+  justify-self: center;
+  min-height: 30px;
+  padding: 0.2rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #101820;
+  -webkit-text-fill-color: #101820;
+  border: 1px solid rgba(16, 24, 34, 0.18);
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.14);
+}
+
 .tournament--kids .t-mark,
 .tournament--kids.tournament--bright .t-mark,
 .tournament--kids.tournament--dark .t-mark,
 .tournament--kids.tournament--bright .t-match--final .t-mark,
 .tournament--kids.tournament--dark .t-match--final .t-mark {
-  min-height: 48px;
-  min-width: 3.6rem;
-  padding: 0.28rem 0.65rem;
-  font-size: 1.02rem;
+  min-height: 40px;
+  min-width: 2.85rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.86rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -19568,6 +19657,38 @@ a.plan-pick {
   width: 100%;
 }
 
+/* Placeholder App Store / Google Play actions under checkout. Not live listings. */
+.buy__stores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.buy__stores .buy__store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  text-align: center;
+  text-decoration: none;
+  opacity: 0.72;
+  cursor: default;
+}
+
+.buy a.buy__store,
+.buy a.buy__store:hover,
+.buy a.buy__store:focus-visible {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .buy__stores {
+    grid-template-columns: 1fr;
+  }
+}
+
 .buy__status {
   margin: 0;
   padding: 0.85rem 1rem;
@@ -19583,6 +19704,16 @@ a.plan-pick {
 
 .buy__status--bad {
   background: rgba(239, 68, 68, 0.16);
+}
+
+/* The access note sits at the top of the page, where the pinned Back mark (left) and
+   Sign in / Account pill (right) live. Keep its text between them and below the notch. */
+.buy__status.legacy-access-notice {
+  padding-top: calc(0.85rem + var(--safe-t));
+  padding-left: calc(var(--mark-back) + 1.9rem + var(--safe-l));
+  padding-right: calc(7.25rem + var(--safe-r));
+  min-height: calc(4.4rem + var(--safe-t));
+  box-sizing: border-box;
 }
 
 .buy__half-off {
@@ -21786,4 +21917,142 @@ body:has(main.home--buy) .header-account {
 .linked-bout-banner a {
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
+}
+
+/* Media screen: four folder tiles, one open folder as a grid. */
+.media-tiles { display: grid; gap: 10px; margin: 8px 0 12px; }
+.media-tile { display: grid; gap: 8px; align-content: start; }
+.media-tile__play { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.media-tile__add { width: 100%; justify-content: center; }
+.media-folder { display: grid; gap: 10px; margin: 8px 0 12px; }
+.media-folder .cloud-folder__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.media-folder .cloud-folder__bar h3 { margin: 0; flex: 1 1 auto; }
+.media-folder__add { display: flex; flex-wrap: wrap; gap: 8px; }
+.media-grid { margin-top: 4px; }
+@media (min-width: 900px) { .media-tiles .cloud-folders { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Advantage-win Easter egg: a master pops out in the clock band with a thumbs-up and a short confetti burst.
+   The figure is placed by the same band measuring the DQ reaction uses, so it stays off the score cards.
+   Nothing here takes a tap; a tap anywhere dismisses it and still reaches the board. */
+.adv-egg {
+  position: absolute;
+  inset: 0;
+  z-index: 17;
+  pointer-events: none;
+  overflow: hidden;
+  --adv-egg-x: 78%;
+  --adv-egg-y: 50%;
+}
+
+.adv-egg__confetti {
+  position: absolute;
+  left: var(--adv-egg-x);
+  top: var(--adv-egg-y);
+  width: 0;
+  height: 0;
+}
+
+.adv-egg__confetti span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 2px;
+  opacity: 0;
+  animation: adv-egg-burst 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes adv-egg-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--spin) * 0.4)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy)) rotate(var(--spin)) scale(0.9);
+  }
+}
+
+.adv-egg__figure {
+  position: absolute;
+  right: 0;
+  /* Feet near the clock band before layout measures the empty right end. */
+  bottom: calc(50% - 5rem);
+  width: min(16vw, 200px);
+  aspect-ratio: 845 / 1200;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .adv-egg__figure {
+    width: 106px;
+  }
+}
+
+.adv-egg__pop {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: adv-egg-pop var(--adv-egg-ms, 2800ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.adv-egg__pop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+@keyframes adv-egg-pop {
+  0% {
+    transform: scale(0) rotate(-6deg);
+    opacity: 0;
+  }
+  12% {
+    transform: scale(1.12) rotate(3deg);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(0.97) rotate(-2deg);
+  }
+  28%,
+  84% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+.adv-egg__badge {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1f7a3a;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-egg__confetti,
+  .adv-egg__pop {
+    display: none;
+  }
+
+  .adv-egg__badge {
+    display: grid;
+  }
 }

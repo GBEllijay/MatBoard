@@ -11,6 +11,7 @@ import { blankStudentReport, loadStudentReport, saveStudentReport, setStudentPro
 import { PARENT_GATE_KEY } from '../parentGate.ts';
 import { INBOX_PASS_KEY } from '../studentInboxClient.ts';
 import { loadIndexCards, writeIndexCards } from '../indexCards.ts';
+import { addCrossSession, emptyCrossTraining, loadCrossTraining, writeCrossTraining } from '../crossTraining.ts';
 import { emptyRankPhotoStore } from '../rankPhotos.ts';
 import { setRankBelt, setRankTapeCount } from '../studentRank.ts';
 import {
@@ -25,6 +26,8 @@ import { STREAK_TARGET_KEY } from '../trainingStreak.ts';
 import { parsePacket } from './core.ts';
 import { applyStudentRestore, buildStudentPacket, readRestoreChoice } from './student.ts';
 import { buildDesignedPacket, PACKET_PLANS } from './stubs.ts';
+import { GLOSSARY_BASE_STORAGE_KEY } from '../glossaryBaseCards.ts';
+import { TECHNIQUE_TREE_STORAGE_KEY } from '../techniqueTreeStore.ts';
 
 const SECRET_PASS = 'super-secret-inbox-pass';
 const SECRET_PIN = 'deadbeef-pin-hash';
@@ -309,4 +312,113 @@ test('academy is the next designed packet, and designed packets do not restore',
   const before = store.getItem('matboard.studentEdition.v1');
   assert.throws(() => applyStudentRestore(store, choice.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} }), /does not restore/);
   assert.equal(store.getItem('matboard.studentEdition.v1'), before);
+});
+
+test('the student packet round-trips the cross-training log, and an older JSON backup without it still restores', async () => {
+  const store = memory();
+  saveStudentReport(store, journal('packet journal', 'blue', 1, 60, 20));
+  writeCrossTraining(store, addCrossSession(emptyCrossTraining(), { category: 'strength', date: '2026-11-25', minutes: 50, effort: 4, note: 'Squats' }, 1));
+  const first = await buildStudentPacket({ storage: store, includeVideos: false, now: WHEN });
+  assert.match(first.text, /Squats/);
+  assert.match(first.text, /crossTraining/);
+
+  const choice = await readRestoreChoice(first.text);
+  assert.equal(choice.ok, true);
+  if (!choice.ok || !choice.choice.restorable) return;
+  assert.match(choice.choice.preview.lines.join('\n'), /1 cross-training sessions/);
+
+  wipe(store);
+  applyStudentRestore(store, choice.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  const restored = loadCrossTraining(store);
+  assert.equal(restored.sessions.length, 1);
+  assert.deepEqual([restored.sessions[0].category, restored.sessions[0].minutes, restored.sessions[0].note], ['strength', 50, 'Squats']);
+
+  const second = await buildStudentPacket({ storage: store, includeVideos: false, now: WHEN });
+  assert.equal((second.packet.sections['bundle:default'] as { crossTraining: unknown }).crossTraining != null, true);
+
+  // Older JSON journal backup with the field omitted.
+  const legacy = await buildStudentBackup({
+    report: journal('old backup', 'white', 0, 30, 5),
+    assessment: { entries: [] },
+    scouting: [],
+    rankPhotos: emptyRankPhotoStore(),
+    bracketPhotos: {},
+    shelf: { plan: null, feedback: null },
+    films: [],
+    includeVideos: false,
+    now: WHEN,
+  });
+  const raw = JSON.parse(legacy.json) as { crossTraining?: unknown };
+  delete raw.crossTraining;
+  writeCrossTraining(store, addCrossSession(emptyCrossTraining(), { category: 'running', date: '2026-11-20', minutes: 20, note: 'already here' }, 2));
+  const older = await readRestoreChoice(JSON.stringify(raw));
+  assert.equal(older.ok, true);
+  if (!older.ok || !older.choice.restorable) return;
+  applyStudentRestore(store, older.choice, 'merge', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(store).sessions.some((row) => row.note === 'already here'), true);
+  applyStudentRestore(store, older.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(store).sessions.length, 0);
+});
+
+
+test('the student packet round-trips the technique tree, and an older packet does not wipe it', async () => {
+  const store = memory();
+  installStudentProfileScope(store);
+  saveStudentReport(store, journal('tree journal', 'white', 0, 30, 5));
+  const tree = {
+    version: 2,
+    trees: [{ id: 'tree-closed', name: 'Closed guard chain', root: { id: 'n1', name: 'Closed guard' } }],
+  };
+  const glossary = { version: 1, links: { 'tree-closed:n1': 'gbase.closed-guard' } };
+  store.setItem(TECHNIQUE_TREE_STORAGE_KEY, JSON.stringify(tree));
+  store.setItem(GLOSSARY_BASE_STORAGE_KEY, JSON.stringify(glossary));
+
+  // A second family profile must not suffix or fork the shared tree keys.
+  const added = addStudentProfile(store, { name: 'Alex Sample' });
+  assert.equal(added.ok, true);
+  if (!added.ok) return;
+  assert.equal(switchStudentProfile(store, added.profile.id), true);
+  assert.equal(store.getItem(`${TECHNIQUE_TREE_STORAGE_KEY}::profile:${added.profile.id}`), null);
+  assert.match(store.getItem(TECHNIQUE_TREE_STORAGE_KEY) ?? '', /Closed guard chain/);
+
+  const first = await buildStudentPacket({ storage: store, scope: 'all', includeVideos: false, now: WHEN });
+  const device = (first.packet.sections.device as { keys?: Record<string, string> } | undefined)?.keys;
+  assert.ok(device);
+  assert.match(device[TECHNIQUE_TREE_STORAGE_KEY] ?? '', /Closed guard chain/);
+  assert.match(device[GLOSSARY_BASE_STORAGE_KEY] ?? '', /gbase.closed-guard/);
+  for (const bundle of Object.values(first.packet.sections)) {
+    if (!bundle || typeof bundle !== 'object' || !('extras' in bundle)) continue;
+    const extras = (bundle as { extras?: Record<string, string> }).extras ?? {};
+    assert.equal(TECHNIQUE_TREE_STORAGE_KEY in extras, false, 'the tree is not a per-profile extra');
+  }
+  assert.equal(first.text.includes(`${TECHNIQUE_TREE_STORAGE_KEY}::profile:`), false);
+
+  const choice = await readRestoreChoice(first.text);
+  assert.equal(choice.ok, true);
+  if (!choice.ok || !choice.choice.restorable) return;
+  assert.match(choice.choice.preview.lines.join('\n'), /Technique tree on this phone: 1 tree/);
+
+  wipe(store);
+  applyStudentRestore(store, choice.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.match(store.getItem(TECHNIQUE_TREE_STORAGE_KEY) ?? '', /Closed guard chain/);
+  assert.match(store.getItem(GLOSSARY_BASE_STORAGE_KEY) ?? '', /gbase.closed-guard/);
+  assert.equal(
+    [...store.values.keys()].some((key) => key.startsWith(`${TECHNIQUE_TREE_STORAGE_KEY}::profile:`)),
+    false,
+    'restore writes the unsuffixed device key',
+  );
+
+  // Older packet built before the tree was in the student backup.
+  const olderStore = memory();
+  saveStudentReport(olderStore, journal('older journal', 'white', 0, 20, 4));
+  const older = await buildStudentPacket({ storage: olderStore, includeVideos: false, now: WHEN });
+  assert.equal('device' in older.packet.sections, false);
+
+  const keep = { version: 2, trees: [{ id: 'keep', name: 'Keep my tree' }] };
+  store.setItem(TECHNIQUE_TREE_STORAGE_KEY, JSON.stringify(keep));
+  const olderChoice = await readRestoreChoice(older.text);
+  assert.equal(olderChoice.ok, true);
+  if (!olderChoice.ok || !olderChoice.choice.restorable) return;
+  applyStudentRestore(store, olderChoice.choice, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.match(store.getItem(TECHNIQUE_TREE_STORAGE_KEY) ?? '', /Keep my tree/, 'replace of an older packet must not wipe the tree');
 });

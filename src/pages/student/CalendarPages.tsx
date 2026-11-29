@@ -30,6 +30,9 @@ import './fundamentals.css';
 import { markTrained, untimedOn } from '../../lib/matLog';
 import { formatMatTime, sessionOf, sessionLabel } from '../../lib/matHours';
 import { MatQuickAddSheet } from './MatQuickAdd';
+import { CalendarCrossTraining } from './CrossTraining';
+import { useCrossTraining } from './useCrossTraining';
+import { crossTrainingDates } from '../../lib/crossTraining';
 import './calendar.css';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -38,7 +41,7 @@ function monthName(year: number, month: number): string {
   return new Date(year, month - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
-function dayLabel(iso: string, journal: boolean, event: boolean, tournament: boolean, rank: boolean, gymClass = false): string {
+function dayLabel(iso: string, journal: boolean, event: boolean, tournament: boolean, rank: boolean, gymClass = false, cross = false): string {
   const [year, month, day] = iso.split('-').map(Number);
   const pretty = new Date(year, month - 1, day).toLocaleDateString('en-US', {
     month: 'long',
@@ -51,6 +54,7 @@ function dayLabel(iso: string, journal: boolean, event: boolean, tournament: boo
   if (tournament) bits.push('tournament');
   if (rank) bits.push('belt');
   if (gymClass) bits.push('academy class');
+  if (cross) bits.push('cross-training');
   return bits.join(', ');
 }
 
@@ -102,6 +106,8 @@ export function CalendarPage() {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const gymSchedule = useLiveGymSchedule();
+  const { log: crossLog } = useCrossTraining();
+  const crossDays = crossTrainingDates(crossLog);
   const marked = new Set(journalDates(report));
   const weeks = monthGrid(cursor.year, cursor.month);
   const gymDays = gymClassDaysIn(gymSchedule, weeks.flat().map((cell) => cell.iso));
@@ -117,7 +123,7 @@ export function CalendarPage() {
     const hasTournament = tournamentDays.has(iso);
     const hasEvent = markedEvents(report, iso).length > 0;
     const hasRank = rankDays.has(iso);
-    if (!hasJournal && !hasTournament && !hasEvent && !hasRank && iso === today) {
+    if (!hasJournal && !hasTournament && !hasEvent && !hasRank && !crossDays.has(iso) && iso === today) {
       navigate(to('/student/journal'));
       return;
     }
@@ -156,13 +162,14 @@ export function CalendarPage() {
             <button
               key={cell.iso}
               type="button"
-              className={`cal-day${cell.iso === today ? ' is-today' : ''}${hasJournal ? ' has-journal' : ''}${tournamentDays.has(cell.iso) ? ' has-tournament' : ''}${rankDays.has(cell.iso) ? ' has-rank' : ''}`}
+              className={`cal-day${cell.iso === today ? ' is-today' : ''}${hasJournal ? ' has-journal' : ''}${tournamentDays.has(cell.iso) ? ' has-tournament' : ''}${rankDays.has(cell.iso) ? ' has-rank' : ''}${crossDays.has(cell.iso) ? ' has-cross' : ''}`}
               aria-current={cell.iso === today ? 'date' : undefined}
-              aria-label={dayLabel(cell.iso, hasJournal, hasEvent, tournamentDays.has(cell.iso), rankDays.has(cell.iso), gymDays.has(cell.iso))}
+              aria-label={dayLabel(cell.iso, hasJournal, hasEvent, tournamentDays.has(cell.iso), rankDays.has(cell.iso), gymDays.has(cell.iso), crossDays.has(cell.iso))}
               data-journal={hasJournal ? 'true' : 'false'}
               data-tournament={tournamentDays.has(cell.iso) ? 'true' : 'false'}
               data-rank={rankDays.has(cell.iso) ? 'true' : 'false'}
               data-class={gymDays.has(cell.iso) ? 'true' : 'false'}
+              data-cross={crossDays.has(cell.iso) ? 'true' : 'false'}
               onClick={() => openDay(cell.iso)}
             >
               <span>{cell.day}</span>
@@ -173,6 +180,7 @@ export function CalendarPage() {
                 {tournamentDays.has(cell.iso) ? <span className="cal-dot cal-dot--tournament" /> : null}
                 {rankDays.has(cell.iso) ? <span className="cal-dot cal-dot--rank" /> : null}
                 {gymDays.has(cell.iso) ? <span className="cal-dot cal-dot--class" /> : null}
+                {crossDays.has(cell.iso) ? <span className="cal-dot cal-dot--cross" data-testid="cal-cross-dot" /> : null}
               </span>
             </button>
           ) : (
@@ -183,7 +191,7 @@ export function CalendarPage() {
         })}
       </div>
       <p className="student-quiet">
-        A filled dot is a journal entry. An open dot is another event. A red ring is a tournament. A blue square is a belt date from My rank. Tap a day to open that day’s cards, or start today’s page.
+        A filled dot is a journal entry. An open dot is another event. A red ring is a tournament. A blue square is a belt date from My rank. <span className="cal-legend-cross">A green diamond is cross-training, which is not mat time.</span> Tap a day to open that day’s cards, or start today’s page.
       </p>
       {upcoming.length ? (
         <section className="ink" aria-label="Tournaments">
@@ -293,6 +301,7 @@ export function CalendarPage() {
 export function CalendarDayPage({ date }: { date: string }) {
   const to = useStudentPath();
   const { report, commit } = useStudentFile();
+  const { log: dayCrossLog } = useCrossTraining();
   const [title, setTitle] = useState('');
   const [kind, setKind] = useState<CalendarKind>('training');
   const [time, setTime] = useState('');
@@ -315,7 +324,7 @@ export function CalendarDayPage({ date }: { date: string }) {
   const [hoursPrompt, setHoursPrompt] = useState(false);
   return (
     <CalendarFrame>
-      <p className="cal-nav__label cal-day-title">{dayLabel(date, cards.length > 0, events.length > 0, tournaments.length > 0, ranks.length > 0, Boolean(gymSchedule && gymClassDaysIn(gymSchedule, [date]).has(date)))}</p>
+      <p className="cal-nav__label cal-day-title">{dayLabel(date, cards.length > 0, events.length > 0, tournaments.length > 0, ranks.length > 0, Boolean(gymSchedule && gymClassDaysIn(gymSchedule, [date]).has(date)), crossTrainingDates(dayCrossLog).has(date))}</p>
       {gymSchedule ? (
         <GymClassDayList
           schedule={gymSchedule}
@@ -331,6 +340,7 @@ export function CalendarDayPage({ date }: { date: string }) {
         </p>
       ) : null}
       {date <= todayIso() ? <CalendarMatTime report={report} commit={commit} date={date} startAdding={hoursPrompt} /> : null}
+      <CalendarCrossTraining date={date} />
       {ranks.length ? (
         <section className="ink" aria-label="My rank">
           <h2 className="ink__label">My rank</h2>

@@ -142,6 +142,11 @@ export function CoachUnlimitedPage() {
             ) : null}
           </article>
           <DriveConnectCard cloudOptionalCollapse />
+          <p className="instructor-backup-entry">
+            <Link className="btn btn--ghost" to="/coach/backup" data-backup-entry="instructor">
+              Download backup / Restore from backup
+            </Link>
+          </p>
         </section>
         <EditionLadder page="instructor" />
         <SiteFooter />

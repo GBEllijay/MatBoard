@@ -80,3 +80,9 @@
     font-size: 1.03rem;
   }
 }
+
+/* Instructor backup entry at the foot of the hub. */
+.instructor-backup-entry {
+  margin: 0.5rem 0 0;
+  text-align: center;
+}

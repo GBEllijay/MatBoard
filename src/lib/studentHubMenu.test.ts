@@ -21,6 +21,7 @@ import {
   progressLinks,
   studentPageBack,
   studentScreen,
+  studentTreePath,
 } from './studentHubMenu.ts';
 import { backupStampLabel, noteStudentBackupBuilt, readStudentBackupStamp } from './studentBackupStamp.ts';
 
@@ -48,6 +49,13 @@ test('every legacy student route still resolves to its own screen', () => {
   assert.equal(studentScreen('self-assessment'), 'self-assessment');
   assert.equal(studentScreen('not-a-page'), 'hub');
   assert.equal(studentPageBack('/student/profile', '?student=1', null), '/student/progress?student=1');
+  // Back goes to the page that opened My profile.
+  assert.equal(studentPageBack('/student/profile', '', 'progress'), '/student/progress');
+  assert.equal(studentPageBack('/student/profile', '', 'hub'), '/student');
+  assert.equal(studentPageBack('/student/profile', '?student=1', 'hub'), '/student?student=1');
+  assert.equal(studentPageBack('/student/profile', '', 'picker'), '/products');
+  assert.equal(studentPageBack('/student/profile', '?student=1', 'picker'), '/products?student=1');
+  assert.equal(studentPageBack('/student/profile', '', 'unknown'), '/student/progress');
   assert.equal(studentPageBack('/student/self-assessment', '?student=1', null), '/student/progress?student=1');
   assert.equal(studentPageBack('/student/self-assessment', '?student=1', 'scouting'), '/student/scouting?student=1');
   assert.equal(studentPageBack('/student/self-assessment', '', 'competitor'), '/student/competitor');
@@ -104,7 +112,7 @@ test('logging today stays on Today\'s page, with no separate Log today entry', (
 });
 
 test('rank menu rows stay in order and each belt shows one more stripe', () => {
-  const labels = ['Fundamentals', 'Belt progress', 'My rank', 'Self-assessment'];
+  const labels = ['Fundamentals', 'Belt progress', 'My rank', 'Self-assessment', 'Technique tree'];
   for (const belt of ['white', 'blue', 'purple', 'black', 'coral']) {
     assert.deepEqual(
       progressLinks(belt).map((item) => item.label),
@@ -120,6 +128,18 @@ test('rank menu rows stay in order and each belt shows one more stripe', () => {
       ['Self-assessment', 4],
     ],
   );
+});
+
+test('Technique tree opens from Rank & Progress and Back returns exactly one page', () => {
+  const tile = progressLinks('white').find((item) => item.label === 'Technique tree');
+  assert.equal(tile?.to, '/student/tree?from=progress');
+  assert.equal(studentScreen('tree'), 'tree');
+  assert.equal(studentPageBack('/student/tree', '', 'progress'), '/student/progress');
+  assert.equal(studentPageBack('/student/tree', '', 'home'), '/student');
+  assert.equal(studentPageBack('/student/tree', '', 'profile'), '/student/profile');
+  assert.equal(studentPageBack('/student/tree', '', null), '/student/profile');
+  assert.equal(studentPageBack('/student/tree', '?student=1', 'bogus'), '/student/profile?student=1');
+  assert.equal(studentTreePath('profile', '#trees'), '/student/tree?from=profile#trees');
 });
 
 test('competitor chips name the next event and the win-loss record', () => {

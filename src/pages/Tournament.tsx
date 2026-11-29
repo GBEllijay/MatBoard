@@ -35,10 +35,13 @@ import { linkedBracketMatchId, openBracketBout, scoreboardPath, unlinkBracketBou
 import { scoreboardCompetitionFields } from '../lib/matchRound';
 import {
   bracketThemeOptions,
+  isBracketSkinTheme,
   visibleBracketTheme,
 } from '../lib/bracketTheme';
+import { bracketSkinClasses } from '../lib/bracketSkins';
+import { BracketSkinDeco, BracketSkinLinks, useBracketSkin } from '../components/BracketSkin';
 import { podiumPlaces } from '../lib/bracketPodium';
-import { useWhiteBaseSkins } from '../hooks/usePolishedSkins';
+import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { BracketMatEdgeBottom, BracketMatEdges, BracketPodiumBanner } from '../components/BracketPodium';
@@ -134,6 +137,7 @@ export function TournamentPage() {
   const match = useMatchState();
   const theme = useBracketTheme();
   const whiteBaseSkins = useWhiteBaseSkins();
+  const polishedUnlocked = usePolishedSkinsUnlocked();
   const whiteUnlocked = useWhiteUnlocked();
   const cleanOn = useBracketClean();
   const kids = useKidsScoreboard();
@@ -155,7 +159,16 @@ export function TournamentPage() {
   const presets = fromWhite ? WHITE_SIZE_PRESETS : sizePresets(competitionSuite);
   const fromSuite = from === SUITE_FROM;
   const fromUnlimited = from === UNLIMITED_FROM;
-  const shownTheme = visibleBracketTheme(theme, { plainCoach, whiteBaseSkins: whiteProductOpen });
+  // Polished bracket skins follow the scoreboard and timer skins: Media Edition and above, not the White board.
+  const polishedBracketSkins = polishedUnlocked && !fromWhite;
+  const shownTheme = visibleBracketTheme(theme, {
+    plainCoach,
+    whiteBaseSkins: whiteProductOpen,
+    polishedSkins: polishedBracketSkins,
+  });
+  const skinSlug = isBracketSkinTheme(shownTheme) ? shownTheme : null;
+  const bracketSkin = useBracketSkin(skinSlug);
+  const themeClass = skinSlug ? bracketSkinClasses(skinSlug) : `tournament--${shownTheme}`;
   const exitPath =
     useSubmenuBack() ??
     (fromWhite
@@ -174,6 +187,8 @@ export function TournamentPage() {
   const [savedOpen, setSavedOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingPlacement, setPendingPlacement] = useState<PlacementStyle | null>(null);
+  const [pendingSize, setPendingSize] = useState<number | null>(null);
+  const [pendingPasteNames, setPendingPasteNames] = useState<string[] | null>(null);
   const [pasteDraft, setPasteDraft] = useState('');
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [fillPlaced, setFillPlaced] = useState<number | null>(null);
@@ -225,7 +240,7 @@ export function TournamentPage() {
   useVisibleViewportHeight();
   useLockViewportZoom();
   usePinchZoom(boardRef, bracketRef, {
-    fitKey: `${tree}-${cleanOn ? 1 : 0}-${shownTheme}-${threePerson ? 1 : 0}`,
+    fitKey: `${tree}-${cleanOn ? 1 : 0}-${shownTheme}-${bracketSkin ? 1 : 0}-${threePerson ? 1 : 0}`,
     apiRef: zoomApiRef,
     onZoomStateChange: setZoomedFromFit,
   });
@@ -282,11 +297,46 @@ export function TournamentPage() {
 
   const requestSize = (size: number) => {
     if (size === tournament.size) {
+      setPendingSize(null);
       setSizeOpen(false);
       return;
     }
     setPendingPlacement(null);
+    if (named && bracketHasContent(tournament)) {
+      setPendingSize(size);
+      return;
+    }
+    setPendingSize(null);
     applySize(size);
+  };
+
+  const makeNewForSize = (size: number) => {
+    unlinkBracketBout();
+    setFillPlaced(null);
+    newBracket(clampCompetitorCount(size, sizeMax));
+    if (fromWhite && getBracketRoster().entries.length >= 2) {
+      fillFromWhiteRoster(size, { newBoard: false });
+    }
+    setPendingSize(null);
+    setSizeOpen(false);
+  };
+
+  const requestFillSeedNames = (names: readonly string[]) => {
+    if (!names.length) return;
+    if (named && bracketHasContent(tournament)) {
+      setPendingPasteNames([...names]);
+      return;
+    }
+    setPendingPasteNames(null);
+    fillSeedNames(names, 0);
+  };
+
+  const makeNewForPaste = (names: readonly string[]) => {
+    unlinkBracketBout();
+    setFillPlaced(null);
+    newBracket(clampCompetitorCount(tournament.size, sizeMax));
+    fillSeedNames(names, 0);
+    setPendingPasteNames(null);
   };
 
   const applyPlacementNow = (style: PlacementStyle) => {
@@ -333,9 +383,10 @@ export function TournamentPage() {
 
   return (
     <main
-      className={`tournament tournament--${shownTheme}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${fs.className ? ` ${fs.className}` : ''}`}
+      className={`tournament ${themeClass}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${fs.className ? ` ${fs.className}` : ''}`}
     >
       {shownTheme === 'podium' ? <BracketMatEdges /> : null}
+      {skinSlug && bracketSkin ? <BracketSkinDeco html={bracketSkin.deco} /> : null}
       <BeltRail kind="tournament" />
       <PlayExitMark to={exitPath} onExit={exitBoard} />
       <header className="tournament__bar">
@@ -380,6 +431,12 @@ export function TournamentPage() {
                 : `${tournament.size}-competitor single-elimination bracket`
             }
           >
+          {skinSlug && bracketSkin ? (
+            <BracketSkinLinks
+              bracketRef={bracketRef}
+              drawKey={`${skinSlug}-${tree}-${cleanOn ? 1 : 0}-${Object.keys(tournament.results).join(',')}-${liveMatchId ?? ''}`}
+            />
+          ) : null}
           {tree > 2 ? (
             <div className="bracket__side bracket__side--left">
               {rounds.map((prefix) => (
@@ -508,7 +565,7 @@ export function TournamentPage() {
               <KidsScoreboardSwitcher
                 prefs={kids}
                 suppressed={skinButtonSuppressed}
-                themes={plainCoach ? [] : bracketThemeOptions(whiteProductOpen)}
+                themes={plainCoach ? [] : bracketThemeOptions(whiteProductOpen, polishedBracketSkins)}
                 theme={shownTheme}
                 showKids={kidsSkins}
               />
@@ -545,6 +602,7 @@ export function TournamentPage() {
               onClick={() => {
                 setCustomSize(String(tournament.size));
                 setPendingPlacement(null);
+                setPendingSize(null);
                 setSizeOpen(true);
               }}
             >
@@ -558,6 +616,7 @@ export function TournamentPage() {
               className="btn btn--ghost"
               onClick={() => {
                 setPasteDraft('');
+                setPendingPasteNames(null);
                 setNamesOpen(true);
               }}
             >
@@ -611,7 +670,10 @@ export function TournamentPage() {
         className="sheet--names"
         open={namesOpen}
         title={plainCoach ? 'Student names' : 'Competitor names'}
-        onClose={() => setNamesOpen(false)}
+        onClose={() => {
+          setPendingPasteNames(null);
+          setNamesOpen(false);
+        }}
       >
         <p className="tournament__sheet-copy">
           {tournament.size} {plainCoach ? 'student' : 'competitor'}
@@ -636,7 +698,7 @@ export function TournamentPage() {
               if (names.length < 2) return;
               event.preventDefault();
               setPasteDraft(event.clipboardData.getData('text'));
-              fillSeedNames(names, 0);
+              requestFillSeedNames(names);
             }}
           />
         </label>
@@ -646,11 +708,35 @@ export function TournamentPage() {
           onClick={() => {
             const names = parseNameList(pasteDraft);
             if (!names.length) return;
-            fillSeedNames(names, 0);
+            requestFillSeedNames(names);
           }}
         >
           Fill bracket
         </button>
+        {pendingPasteNames != null ? (
+          <div className="tournament__confirm" role="alert">
+            <span>
+              You&apos;re editing the saved bracket &ldquo;{savedLabel}&rdquo;. Filling {pendingPasteNames.length}{' '}
+              name{pendingPasteNames.length === 1 ? '' : 's'} will overwrite it.
+            </span>
+            <button type="button" className="btn" onClick={() => makeNewForPaste(pendingPasteNames)}>
+              Make a new one instead
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                fillSeedNames(pendingPasteNames, 0);
+                setPendingPasteNames(null);
+              }}
+            >
+              Overwrite {savedLabel}
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={() => setPendingPasteNames(null)}>
+              Cancel
+            </button>
+          </div>
+        ) : null}
         {fromWhite ? (
           <button
             type="button"
@@ -705,6 +791,7 @@ export function TournamentPage() {
         onClose={() => {
           setSizeOpen(false);
           setPendingPlacement(null);
+          setPendingSize(null);
         }}
       >
         <p className="tournament__sheet-copy">
@@ -793,6 +880,31 @@ export function TournamentPage() {
         >
           Use custom size
         </button>
+        {pendingSize != null ? (
+          <div className="tournament__confirm" role="alert">
+            <span>
+              You&apos;re editing the saved bracket &ldquo;{savedLabel}&rdquo;. Changing size to {pendingSize} will
+              overwrite it.
+            </span>
+            <button type="button" className="btn" onClick={() => makeNewForSize(pendingSize)}>
+              Make a new one instead
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={() => {
+                const target = pendingSize;
+                setPendingSize(null);
+                applySize(target);
+              }}
+            >
+              Overwrite {savedLabel}
+            </button>
+            <button type="button" className="btn btn--ghost" onClick={() => setPendingSize(null)}>
+              Cancel
+            </button>
+          </div>
+        ) : null}
         {pendingPlacement != null ? (
           <div className="tournament__confirm">
             <span>
@@ -961,7 +1073,9 @@ function RoundColumn({
   const pairs = paired && ids.length >= 2 ? pairMatchIds(ids) : null;
   return (
     <div className={`bracket__round bracket__round--${ids.length}`}>
-      <h2>{label}</h2>
+      <h2>
+        <span>{label}</span>
+      </h2>
       {detail ? <p className="bracket__path">{detail}</p> : null}
       <div className="bracket__matches">
         {pairs

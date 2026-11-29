@@ -51,7 +51,7 @@ export function ProfilePage() {
             <Link to={to('/student/backup')}>Already have a backup? Restore it here</Link>
           </p>
         ) : null}
-        <StudentProfileSwitcher detail />
+        <StudentProfileSwitcher detail addAtBottom={!needsFirstProfile} />
         <StudentCardLayout portrait={showPhoto ? media.portrait : null} to={to} />
         <div className="profile-stack">
           <ProfileMedia media={media} kids={kids} />

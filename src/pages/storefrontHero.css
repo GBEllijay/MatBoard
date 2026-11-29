@@ -82,10 +82,6 @@
 }
 
 /* Plain status line under the wordmark. Not a link; no Apple badge. */
-.home.home--store .sfh-apps {
-  margin: 16px 0 0;
-}
-
 .home.home--store .sfh-appstore {
   margin: 10px 0 0;
   font-size: 13px;
@@ -94,47 +90,94 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
-/* The one call to action. White, navy ink. */
+/* The one call to action. Option E: brand yellow #f6c000 with a white price chip
+   in logo blue (var(--logo-blue), #004eba). Visual paint lives on .sfh-buy.
+   .sf-buy in storefront.css is a locator class only. */
 .home.home--store .sfh-cta {
   margin-top: 30px;
 }
 
 .home.home--store .sfh-buy {
+  --buy-gold: #f6c000;
+  --buy-gold-hi: #ffd21a;
+  --buy-gold-lo: #e0a800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 52px;
-  padding: 0 26px;
+  padding: 5px 6px 5px 22px;
+  border: 0;
   border-radius: 14px;
-  background: #fff;
-  color: var(--sfh-ink);
+  background: var(--buy-gold);
+  color: #0e1726;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
-  box-shadow: 0 12px 32px -10px rgba(255, 255, 255, 0.28), inset 0 -2px 0 rgba(14, 23, 38, 0.12);
-  transition: background-color 160ms ease, transform 160ms ease;
+  box-shadow:
+    0 12px 28px -10px rgba(246, 192, 0, 0.45),
+    0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-.home.home--store .sfh-chev {
-  transition: transform 160ms ease;
+.home.home--store .sfh-buy-label {
+  padding: 0 4px 0 2px;
+}
+
+.home.home--store .sfh-buy-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--logo-blue);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: inset 0 0 0 1px rgba(0, 78, 186, 0.16);
 }
 
 @media (hover: hover) {
-  .home.home--store .sfh-buy:hover {
-    background: #e9eef6;
-    color: var(--sfh-ink);
-  }
-
-  .home.home--store .sfh-buy:hover .sfh-chev {
-    transform: translateX(2px);
+  .home.home--store .sfh-buy:hover,
+  .home.home--store .sfh-buy.is-hover {
+    background: var(--buy-gold-hi);
+    color: #0e1726;
+    transform: translateY(-1px);
+    box-shadow:
+      0 16px 32px -10px rgba(246, 192, 0, 0.55),
+      0 10px 26px -12px rgba(0, 0, 0, 0.55);
   }
 }
 
-.home.home--store .sfh-buy:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--sfh-ink), 0 0 0 3px rgba(255, 255, 255, 0.85);
+.home.home--store .sfh-buy:active,
+.home.home--store .sfh-buy.is-active {
+  background: var(--buy-gold-lo);
+  color: #0e1726;
+  transform: translateY(1px);
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.5);
+}
+
+.home.home--store .sfh-buy:focus-visible,
+.home.home--store .sfh-buy.is-focus {
+  outline: 3px solid #f4ecd8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .home.home--store .sfh-buy {
+    display: flex;
+    width: 100%;
+    min-height: 56px;
+    padding-left: 20px;
+  }
+
+  .home.home--store .sfh-buy-price {
+    min-height: 44px;
+    margin-left: auto;
+  }
 }
 
 .home.home--store .sfh-fine {
@@ -435,8 +478,7 @@
     animation: none;
   }
 
-  .home.home--store .sfh-buy,
-  .home.home--store .sfh-chev {
+  .home.home--store .sfh-buy {
     transition: none;
   }
 }
@@ -506,8 +548,7 @@
   }
 
   .home.home--store .sfh--a .sfh-brand,
-  .home.home--store .sfh--a .sfh-appstore,
-  .home.home--store .sfh--a .sfh-apps { order: 1; }
+  .home.home--store .sfh--a .sfh-appstore { order: 1; }
   .home.home--store .sfh--a .sfh-title { order: 2; }
   .home.home--store .sfh--a .sfh-lead { order: 3; }
   .home.home--store .sfh--a .sfh-stage { order: 4; margin: 22px 0 0; }
@@ -553,8 +594,7 @@
   }
 
   .home.home--store .sfh--c .sfh-brand,
-  .home.home--store .sfh--c .sfh-appstore,
-  .home.home--store .sfh--c .sfh-apps { order: 1; }
+  .home.home--store .sfh--c .sfh-appstore { order: 1; }
   .home.home--store .sfh--c .sfh-title { order: 2; }
   .home.home--store .sfh--c .sfh-lead { order: 3; }
   .home.home--store .sfh--c .sfh-stage { order: 4; margin-top: 22px; padding-bottom: 18%; }
@@ -943,13 +983,6 @@
   color: #fff;
 }
 
-/* Focus ring stays visible on navy. */
-.home.home--store .sfh--d .sfh-buy:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-  box-shadow: inset 0 0 0 2px var(--sfh-ink);
-}
-
 /* One-time entrance. Board first, headline 120ms after. No loops. */
 @keyframes sfh-d-in {
   from {
@@ -1049,7 +1082,9 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 24px;
+  align-content: center;
+  column-gap: 24px;
+  row-gap: 0;
   max-width: none;
   padding-left: max(48px, calc(50% - 632px));
   padding-right: max(40px, calc(50% - 560px));
@@ -1058,7 +1093,7 @@
 
 .home.home--store .sfh--e .sfh-text {
   max-width: none;
-  padding: 32px 36px 30px;
+  padding: 32px 36px 36px;
   border-radius: 24px;
   background: rgba(0, 0, 0, 0.6);
   -webkit-backdrop-filter: blur(8px);
@@ -1071,6 +1106,31 @@
   flex-direction: column;
   gap: 14px;
   width: 100%;
+}
+
+/* Option E buy button sits inside the left text card, under the body copy.
+   It stretches to the card's content width at every breakpoint; the bottom
+   buy button is styled separately and stays shrink-to-fit on desktop. */
+.home.home--store .sfh--e .sfh-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.home.home--store .sfh--e .sfh-cta .sfh-buy {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.home.home--store .sfh--e .sfh-cta .sfh-buy-price {
+  margin-left: auto;
+}
+
+.home.home--store .sfh--e .sfh-fine {
+  text-align: center;
 }
 
 /* Same bezel, radius and shadow on both blocks. */
@@ -1097,7 +1157,7 @@
     flex-direction: column;
     align-items: stretch;
     min-height: 0;
-    padding: 10px 20px 36px;
+    padding: 10px 20px 44px;
     gap: 0;
   }
 
@@ -1106,12 +1166,12 @@
   }
 
   .home.home--store .sfh--e .sfh-brand,
-  .home.home--store .sfh--e .sfh-appstore,
-  .home.home--store .sfh--e .sfh-apps { order: 1; }
+  .home.home--store .sfh--e .sfh-appstore { order: 1; }
   .home.home--store .sfh--e .sfh-title { order: 2; }
   .home.home--store .sfh--e .sfh-lead { order: 3; }
-  .home.home--store .sfh--e .sfh-stage { order: 4; margin-top: 10px; width: 100%; gap: 6px; }
-  .home.home--store .sfh--e .sfh-cta { order: 5; margin-top: 6px; position: relative; z-index: 2; }
+  /* Keep the buy button and fine print with the lead, above the fold, before the boards. */
+  .home.home--store .sfh--e .sfh-cta { order: 4; margin-top: 20px; width: 100%; position: relative; z-index: 2; }
+  .home.home--store .sfh--e .sfh-stage { order: 5; margin-top: 18px; width: 100%; gap: 6px; }
   .home.home--store .sfh--e .sfh-sub { order: 6; margin-top: 18px; text-align: center; }
 
   .home.home--store .sfh--e .sfh-brand,
@@ -1125,12 +1185,6 @@
     display: flex;
     padding: 18px 20px 0;
     border-radius: 20px 20px 0 0;
-  }
-
-  .home.home--store .sfh--e .sfh-apps {
-    margin: 0;
-    padding: 14px 20px 0;
-    background: rgba(0, 0, 0, 0.64);
   }
 
   .home.home--store .sfh--e .sfh-appstore {

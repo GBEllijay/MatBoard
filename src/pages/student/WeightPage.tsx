@@ -64,6 +64,9 @@ export function WeightPage() {
               onSave={(value) => commit(setWeighDate(report, value))}
             />
             <p className="student-quiet">Weigh-ins stay on this device. Advantage does not host them.</p>
+            <p className="student-quiet" data-testid="weight-cross-link">
+              Training outside BJJ? <Link to={to('/student/cross-training?from=weight')}>Cross-training log</Link>. It is a link only: nothing there changes your weigh-ins.
+            </p>
             <UnitToggle unit={unit} group="Weight unit" onChange={(next) => commit(setWeightUnit(report, next))} />
             <GoalWeightField
               goal={goal}

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlphaAccessNote } from '../components/AlphaAccessNote';
 import { AlphaCodeEntry } from '../components/AlphaCodeEntry';
+import { AlphaTesterInvite } from '../components/AlphaTesterInvite';
 import { CloudAddonChoice, CloudAddonLine, InstructorCloudCopy } from '../components/CloudAddon';
 import { HalfOffCheckoutNote } from '../components/HalfOffCheckoutNote';
 import { HomeMark } from '../components/HomeMark';
@@ -15,6 +16,7 @@ import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { withCheckoutNonce } from '../lib/codeRedeemClient';
 import { buyCheckoutBody } from '../lib/halfOff';
 import { COACH_UNLIMITED_PATH, INSTRUCTOR_DRIVE_REQUIREMENT, PRODUCTS_PATH } from '../lib/productNames';
+import { PRO_NOT_FOR_SALE_YET } from '../lib/alphaTesterNav';
 import { ALPHA_PRODUCT_STATUS, STUDENT_STORAGE_LINE } from '../lib/productPrices';
 import { studentEditionEntitled } from '../lib/studentEdition';
 import { PRO_INCLUDES_ALL, tierEntry } from '../lib/tierBuyPages';
@@ -23,10 +25,11 @@ import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 export type EditionBuyTier = 'student' | 'instructor' | 'pro';
 
 /**
- * Public buy page for Student, Instructor and Pro, built from the White /buy
+ * Public page for Student, Instructor and Pro, built from the White /buy
  * template. Student keeps today's checkout rule (the button shows only when the
  * Student door is entitled, exactly like the Student card on /buy). Instructor
- * and Pro have no checkout here: the alpha line and the alpha-code email.
+ * still offers checkout here. Pro is not for sale yet: alpha-code entry, the
+ * request invite, and no checkout.
  */
 export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
   const entry = tierEntry(tier);
@@ -39,16 +42,16 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
   const [studentPending, setStudentPending] = useState(false);
   const [studentError, setStudentError] = useState<string | null>(null);
   const [includeCloud, setIncludeCloud] = useState(false);
-  const sellTier = tier === 'instructor' || tier === 'pro';
+  const sellTier = tier === 'instructor';
   const owned = tier === 'student' ? student : tier === 'instructor' ? coach : pro;
 
   useEffect(() => {
     const previous = document.title;
-    document.title = `Buy ${entry.name}`;
+    document.title = tier === 'pro' ? entry.name : `Buy ${entry.name}`;
     return () => {
       document.title = previous;
     };
-  }, [entry.name]);
+  }, [entry.name, tier]);
 
   // Same request as the Student card's checkout on /buy.
   async function onStudentSubmit(event: FormEvent<HTMLFormElement>) {
@@ -63,7 +66,7 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
         body: JSON.stringify(
           await withCheckoutNonce(
             buyCheckoutBody({
-              product: tier === 'instructor' ? 'coach' : tier === 'pro' ? 'pro' : 'student',
+              product: tier === 'instructor' ? 'coach' : 'student',
               halfOffActive: halfOff,
               cloud: sellTier && includeCloud,
             }),
@@ -101,7 +104,11 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
             {tier === 'student' ? <p className="buy__storage">{STUDENT_STORAGE_LINE}</p> : null}
             {tier === 'instructor' ? <InstructorCloudCopy /> : null}
             {sellTier ? <CloudAddonLine /> : null}
-            {studentOpen || sellTier ? null : <p>Not for sale on this page.</p>}
+            {tier === 'pro' ? (
+              <p className="buy__not-for-sale">{PRO_NOT_FOR_SALE_YET}</p>
+            ) : studentOpen || sellTier ? null : (
+              <p>Not for sale on this page.</p>
+            )}
           </header>
 
           <section className="buy__card buy__checkout" aria-label={studentOpen ? 'Checkout' : 'Alpha access'}>
@@ -110,7 +117,11 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
                 {studentError}
               </p>
             ) : null}
-            <AlphaCodeEntry tier={tier === 'instructor' ? 'instructor' : tier} />
+            <AlphaCodeEntry
+              tier={tier === 'instructor' ? 'instructor' : tier}
+              showRequestButton={tier !== 'pro'}
+            />
+            {tier === 'pro' ? <AlphaTesterInvite /> : null}
             {studentOpen || sellTier ? (
               <form onSubmit={(event) => void onStudentSubmit(event)}>
                 <HalfOffCheckoutNote active={halfOff} />

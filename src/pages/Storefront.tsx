@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AccountLink } from '../components/AccountLink';
+import { AlphaTesterLink } from '../components/AlphaTesterLink';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
 import {
@@ -8,15 +9,16 @@ import {
   SITE_FEEDBACK_LEAD,
   SITE_OWNER_LINE,
 } from '../lib/siteFooter';
-import { PRODUCTS_PATH } from '../lib/productNames';
 import {
   STOREFRONT_BRACKETS,
   STOREFRONT_NAV,
   STOREFRONT_POINTS,
   STOREFRONT_TIMER,
+  STOREFRONT_WIN_BUY_KICKER,
+  STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_WOODBLOCKS,
 } from '../lib/storefront';
-import { StorefrontHero } from './StorefrontHero';
+import { StorefrontBuyButton, StorefrontHero } from './StorefrontHero';
 import './storefront.css';
 
 export function StorefrontPage() {
@@ -79,6 +81,28 @@ export function StorefrontPage() {
         </section>
       </div>
 
+      <div className="sf-wrap">
+        <div className="sf-win-buy">
+          <h2>
+            <span className="sf-win-buy-kicker">{STOREFRONT_WIN_BUY_KICKER}</span>
+            {' '}
+            <span className="sf-win-buy-product">{STOREFRONT_WIN_BUY_PRODUCT}</span>
+          </h2>
+          <img
+            className="sf-win-buy-logo"
+            src="/advantage-icon.png"
+            alt=""
+            width={96}
+            height={96}
+            draggable={false}
+          />
+        </div>
+      </div>
+
+      <div className="sf-wrap sf-bottom-buy">
+        <StorefrontBuyButton />
+      </div>
+
       <footer className="sf-footer">
         <div className="sf-wrap sf-footer-row">
           <div>
@@ -97,7 +121,7 @@ export function StorefrontPage() {
               <FooterFeedback />
             </p>
             <nav className="sf-footer-links" aria-label="Footer">
-              <Link to={PRODUCTS_PATH}>Alpha testers</Link>
+              <AlphaTesterLink />
               <Link to="/privacy">Privacy Policy</Link>
               <Link to="/terms">Terms of Service</Link>
             </nav>

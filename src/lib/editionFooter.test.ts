@@ -25,12 +25,12 @@ test('edition homes put the ladder before Instructions, FAQ, and the legal foote
   before('../pages/MediaEditionHub.tsx', 'home__hints', '<SiteFooter');
 });
 
-test('the White page has no edition ladder and an Alpha testers footer link to /products', () => {
+test('the White page has no edition ladder and an Advantage Pro Alpha Test footer link', () => {
   const page = source('../pages/White.tsx');
   const footer = source('../components/SiteFooter.tsx');
   assert.equal(page.includes('EditionLadder'), false);
   assert.match(page, /<SiteFooter hideAccount alphaTesters/);
-  assert.match(footer, /alphaTesters \? <Link to=\{PRODUCTS_PATH\}>Alpha testers</);
+  assert.match(footer, /alphaTesters \? <AlphaTesterLink \/>/);
   assert.match(page, /whiteBuyCtaLabel\(whitePricing\.activePriceCents\)/);
   assert.match(page, /All products/);
   assert.match(page, /Lock Advantage BJJ Scoreboard/);
@@ -57,4 +57,14 @@ test('pages that already have no ladder do not grow one', () => {
   const student = source('../pages/StudentEdition.tsx');
   assert.equal(student.includes('EditionLadder'), false);
   assert.match(student, /<SiteFooter \/>/);
+});
+
+test('the legacy-access note keeps its text between the pinned Back mark and the Sign in pill', () => {
+  const notice = source('../components/LegacyAccessNotice.tsx');
+  assert.match(notice, /className="buy__status legacy-access-notice"/);
+  const css = source('../index.css');
+  const rule = css.match(/\.buy__status\.legacy-access-notice \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /padding-left:\s*calc\(var\(--mark-back\)[^;]*var\(--safe-l\)\)/);
+  assert.match(rule, /padding-right:\s*calc\([^;]*var\(--safe-r\)\)/);
+  assert.match(rule, /padding-top:\s*calc\([^;]*var\(--safe-t\)\)/);
 });

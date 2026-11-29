@@ -83,6 +83,20 @@
   border-left: 2px solid rgba(34, 211, 238, 0.85);
 }
 
+.work__tree ul.work__tree-list--tight {
+  margin-left: 0.2rem;
+  padding-left: 0.4rem;
+}
+
+.work__depth {
+  display: inline-block;
+  margin-right: 0.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
 .work label.work__btn {
   position: relative;
   display: inline-flex;

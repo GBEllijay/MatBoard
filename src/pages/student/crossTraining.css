@@ -1,0 +1,62 @@
+/**
+ * Cross-training log: page, character-sheet zone, calendar marker.
+ * Green is the cross-training color so it never reads as a BJJ class, journal, tournament, or belt mark.
+ */
+.student.student--cross .xt-form,
+.student.student--cross .ink { min-width: 0; }
+
+.student.student--cross .xt-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Minutes presets and the 1 to 5 effort scale each stay on one row at 390px. */
+.student.student--cross .student-games.xt-presets,
+.student.student--cross .student-games.xt-effort { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.student.student--cross .xt-presets .student-choice,
+.student.student--cross .xt-effort .student-choice { flex: none; min-width: 0; padding: 0; }
+
+.xt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.xt-actions .ink-btn { flex: 1 1 140px; }
+.xt-error { color: #ff9a90; margin: 0; }
+.xt-quiet { margin: 0; font-size: 13px; opacity: 0.85; }
+
+.xt-summary { display: grid; gap: 8px; min-width: 0; }
+.xt-summary__row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.xt-num { display: grid; font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; color: #30d158; }
+.xt-num small { margin-top: 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; color: inherit; }
+.xt-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.xt-chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(48, 209, 88, 0.55); background: rgba(48, 209, 88, 0.12); }
+
+.xt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.xt-row { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); min-width: 0; }
+.xt-row:first-child { border-top: 0; }
+.xt-row__mark { width: 10px; height: 10px; background: #30d158; transform: rotate(45deg); border-radius: 2px; flex: none; }
+.xt-row__text { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.xt-row__text small { opacity: 0.85; font-size: 12px; }
+.xt-row__buttons { grid-column: 1 / -1; display: flex; gap: 8px; }
+.xt-row__buttons .ink-btn { flex: 1 1 0; min-height: 44px; }
+.xt-row--edit { display: block; }
+
+.xt-links { display: grid; gap: 8px; }
+
+/* Character sheet zone. */
+.xt-sheet { display: grid; gap: 8px; min-width: 0; }
+.xt-recent { display: grid; gap: 4px; }
+.xt-recent__k { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
+.xt-recent__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.xt-recent__row { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; }
+.xt-recent__row small { font-weight: 400; opacity: 0.85; }
+.xt-sheet__links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.xt-cond { display: grid; gap: 2px; }
+.sheet-zone--cross { border-top: 1px solid var(--sheet-line); }
+@media (min-width: 1024px) { .sheet-zone--cross { grid-column: 1 / -1; } }
+
+/* Calendar: a green diamond, apart from the white dots, red ring, and blue square. */
+.student.student--calendar .cal-marks .cal-dot.cal-dot--cross {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: #30d158;
+  transform: rotate(45deg);
+}
+.student.student--calendar .cal-day.has-cross { box-shadow: inset 0 -2px 0 #30d158; }
+.student.student--calendar .cal-day.has-cross.is-today { box-shadow: inset 0 0 0 1.5px rgba(0, 78, 186, 0.75), inset 0 -3px 0 #30d158; }
+.cal-cross .xt-list { margin-bottom: 8px; }
+.student.student--calendar .cal-legend-cross { color: #30d158; font-weight: 700; }

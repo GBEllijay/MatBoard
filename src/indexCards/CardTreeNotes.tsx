@@ -176,13 +176,11 @@ export function CardTechniqueTree({ card, cards }: { card: LiveCard; cards: read
           )
         ) : null}
       </div>
-      {coachOpen ? (
-        <p className="gl-edit-row">
-          <Link to={href} className="gl-tree-open" data-testid="card-tree-open" onClick={() => closeIndexCard()}>
-            Open in Technique Tree
-          </Link>
-        </p>
-      ) : null}
+      <p className="gl-edit-row">
+        <Link to={coachOpen ? href : '/student/tree?from=profile#trees'} className="gl-tree-open" data-testid="card-tree-open" onClick={() => closeIndexCard()}>
+          {coachOpen ? 'Open in Technique Tree' : 'Technique tree · Build a pathway'}
+        </Link>
+      </p>
       <p className="gl-note" aria-live="polite" data-testid="card-tree-status">
         {status}
       </p>

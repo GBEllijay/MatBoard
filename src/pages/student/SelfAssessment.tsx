@@ -17,6 +17,7 @@ import {
 } from '../../lib/instructorAssessmentClient';
 import { readActiveStudentProfileId } from '../../lib/studentProfiles';
 import { readCoachOverlay } from '../../lib/coachSync';
+import { CrossTrainingConditioningNote } from './CrossTraining';
 import { AssessmentCompareD8, entriesFromScoreRows } from '../../components/AssessmentCompareD8';
 import {
   ASSESSMENT_FORM_AREAS,
@@ -268,6 +269,7 @@ export function SelfAssessment({ report, to }: { report: StudentProgressReport; 
                     ))}
                   </div>
                   {area.id === 'conditioning' ? <p className="student-quiet">{conditioningContextText()}</p> : null}
+                  {area.id === 'conditioning' ? <CrossTrainingConditioningNote /> : null}
                   {legacyNote(area.id, savedOnDate)}
                 </>
               ) : (

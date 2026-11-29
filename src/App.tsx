@@ -50,12 +50,14 @@ import { StudentEditionPage } from './pages/StudentEdition';
 import { StudentJoinPage } from './pages/student/StudentLicenseClaim';
 import { IndexCardProvider } from './indexCards/IndexCardHost';
 import { Journal2036Page } from './preview/journal2036/Journal2036Page';
+import { BRACKET_SKINS_PREVIEW_PATH, BracketSkinSamplePage, BracketSkinsGalleryPage } from './preview/bracketSkins/BracketSkinsPreview';
 import { AssessmentRadarPreviewPage } from './preview/assessmentRadar/AssessmentRadarPreview';
 import { AssessmentSpherePreview } from './preview/assessmentSphere/AssessmentSpherePreview';
 import { TERM_CARD_PATH, TermCardPreviewPage } from './preview/termCard/TermCardPreview';
 import { INDEX_CARD_PATH, IndexCardPreviewPage } from './preview/indexCard/IndexCardPreview';
 import { CRYSTAL_PREVIEW_PATH, CrystallineSweepsPreview } from './preview/crystallineSweeps/CrystallineSweepsPreview';
 import { D8_SUBFACTORS_PATH, D8SubfactorsPreview } from './preview/d8Subfactors/D8SubfactorsPreview';
+import { OPPONENT_D8_PATH, OpponentD8TemplatePreview } from './preview/opponentD8/OpponentD8TemplatePreview';
 import { D8_BRANCHES_PATH, D8BranchesPreview } from './preview/crystallineSweeps/D8BranchesPreview';
 import { D8_GRID_PREVIEW_PATH, D8GridPreview } from './indexCards/D8GridPreview';
 import { BACK_BUTTON_LAYOUT_PREVIEW_PATH, BACK_BUTTON_PREVIEW_PATH, BackButtonLayoutPreviewPage, BackButtonPreviewPage } from './preview/backButton/BackButtonPreview';
@@ -73,6 +75,7 @@ import { Future2036Page } from './preview/ancestryScope/Future2036';
 import { StudentAncestryPreview } from './preview/studentRecord/StudentAncestryPreview';
 import { StudentHoursPreview } from './preview/studentRecord/StudentHoursPreview';
 import { CoachPage } from './pages/Coach';
+import { InstructorBackupPage, ProBackupPage } from './pages/EditionBackup';
 import { CoachingToolsPage } from './pages/CoachingTools';
 import { CompetitionCurriculumPage } from './pages/CompetitionCurriculum';
 import { HalfOffPage } from './pages/HalfOff';
@@ -605,10 +608,26 @@ export default function App() {
         }
       />
       <Route
+        path="/coach/backup"
+        element={
+          <CoachRoute>
+            <InstructorBackupPage />
+          </CoachRoute>
+        }
+      />
+      <Route
         path="/pro"
         element={
           <ProConsoleRoute>
             <PaidProPage />
+          </ProConsoleRoute>
+        }
+      />
+      <Route
+        path="/pro/backup"
+        element={
+          <ProConsoleRoute>
+            <ProBackupPage />
           </ProConsoleRoute>
         }
       />
@@ -812,6 +831,9 @@ export default function App() {
         }
       />
       <Route path="/preview/journal-2036" element={<Journal2036Page />} />
+      {/* Bracket skins review. Pages previews and local dev only. Fictional names stay in memory. */}
+      <Route path={BRACKET_SKINS_PREVIEW_PATH} element={<BracketSkinsGalleryPage />} />
+      <Route path={`${BRACKET_SKINS_PREVIEW_PATH}/:slug`} element={<BracketSkinSamplePage />} />
       {/* Owner previews. Direct links only. They do not write a student record. */}
       <Route path="/preview/assessment-radar" element={<AssessmentRadarPreviewPage />} />
       <Route path="/preview/assessment-sphere" element={<AssessmentSpherePreview />} />
@@ -823,6 +845,7 @@ export default function App() {
       <Route path={CRYSTAL_PREVIEW_PATH} element={<CrystallineSweepsPreview />} />
       {/* Isolated sub-factor diamond. Direct link only. It does not write a check-in. */}
       <Route path={D8_SUBFACTORS_PATH} element={<D8SubfactorsPreview />} />
+      <Route path={OPPONENT_D8_PATH} element={<OpponentD8TemplatePreview />} />
       {/* Inside technique-tree branches on the D8. Direct link only. Example data stays in memory. */}
       <Route path={D8_BRANCHES_PATH} element={<D8BranchesPreview />} />
       <Route path={D8_GRID_PREVIEW_PATH} element={<D8GridPreview />} />

@@ -34,8 +34,11 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(page.getByRole('heading', { name: 'Win by Advantage.', exact: true })).toBeVisible();
   await expect(page.getByText('Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.')).toBeVisible();
   await expect(page.getByText('05:00', { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Click here' })).toHaveAttribute('href', '/white');
-  await expect(page.getByRole('link', { name: 'See how it works ↓' })).toHaveAttribute('href', '#scoreboard');
+  const buyButtons = page.getByRole('link', { name: 'Buy Advantage $19.99' });
+  await expect(buyButtons).toHaveCount(2);
+  await expect(buyButtons.nth(0)).toHaveAttribute('href', '/buy');
+  await expect(buyButtons.nth(1)).toHaveAttribute('href', '/buy');
+  await expect(page.getByRole('link', { name: 'See how it works ↓' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Open Student Edition' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Round timer', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Points', exact: true })).toBeVisible();
@@ -80,13 +83,20 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(brackets.getByRole('heading', { name: 'Mock tournament', exact: true })).toBeVisible();
   await expect(brackets).toContainText('Build a bracket from your roster');
   await expect(page.getByRole('link', { name: 'Open Mock tournament' })).toHaveAttribute('href', '/white/brackets?from=white');
+  const winBuy = page.getByRole('heading', { name: 'Win. Buy Advantage.', exact: true });
+  await expect(winBuy).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Win. Buy Advantage.' })).toHaveCount(0);
+  await expect(page.locator('.sf-win-buy img.sf-win-buy-logo')).toHaveAttribute('src', '/advantage-icon.png');
+  await expect(page.getByRole('link', { name: 'Buy Advantage $19.99' })).toHaveCount(2);
   await expect(page.getByRole('region', { name: 'Start with White. Grow into Pro.' })).toHaveCount(0);
   await expect(page.locator('.sf-step')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Request to join alpha' })).toHaveCount(0);
   await expect(page.getByText('Coming soon to the App Store', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Coming soon to the App Store' })).toHaveCount(0);
-  const testers = page.getByRole('contentinfo').getByRole('link', { name: 'Alpha testers' });
-  await expect(testers).toHaveAttribute('href', '/products');
+  await expect(page.getByRole('link', { name: 'Open my apps' })).toHaveCount(0);
+  const testers = page.getByRole('contentinfo').getByRole('link', { name: 'Advantage Pro Alpha Test' });
+  await expect(testers).toHaveAttribute('href', '/editions/pro');
+  await expect(page.getByRole('link', { name: 'Open the app', exact: true })).toHaveCount(0);
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Terms of Service' })).toBeVisible();
   await brackets.scrollIntoViewIfNeeded();
@@ -94,11 +104,10 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await shot(page, 'storefront-desktop');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const nav = page.getByRole('navigation', { name: 'Advantage BJJ Scoreboard' });
   await expect(nav.getByRole('link', { name: 'Scoreboard' })).toHaveAttribute('href', '/white#scoreboard');
   await expect(nav.getByRole('link', { name: 'Round timer' })).toHaveAttribute('href', '/white#round-timer');
   await expect(nav.getByRole('link', { name: 'Brackets', exact: true })).toHaveAttribute('href', '/white#brackets');
-  const alpha = page.getByRole('contentinfo').getByRole('link', { name: 'Alpha testers' });
+  const alpha = page.getByRole('contentinfo').getByRole('link', { name: 'Advantage Pro Alpha Test' });
   await alpha.scrollIntoViewIfNeeded();
   const box = await alpha.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
@@ -106,13 +115,15 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await page.setViewportSize({ width: 1440, height: 900 });
 });
 
-test('Click here opens White, and the Mock tournament card opens White brackets', async ({ page }) => {
+test('Buy Advantage $19.99 opens /buy, and the Mock tournament card opens White brackets', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
 
-  const buy = page.getByRole('link', { name: 'Click here' });
+  const buy = page.getByRole('link', { name: 'Buy Advantage $19.99' });
   const brackets = page.getByRole('link', { name: 'Open Mock tournament' });
-  await expect(buy).toHaveAttribute('href', '/white');
+  await expect(buy).toHaveCount(2);
+  await expect(buy.nth(0)).toHaveAttribute('href', '/buy');
+  await expect(buy.nth(1)).toHaveAttribute('href', '/buy');
   await expect(brackets).toHaveAttribute('href', '/white/brackets?from=white');
   await expect(page.locator('a.sf-step--white, a.sf-step--student, a.sf-step--coach, a.sf-step--pro')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Start with White. Grow into Pro.', exact: true })).toHaveCount(0);
@@ -139,8 +150,17 @@ test('buy page shows an unlock or promo code field without printing launch codes
   const box = await field.boundingBox();
   expect(box && box.y).toBeLessThan(900);
   await expect(page.getByRole('button', { name: 'Continue to checkout — $19.99' })).toBeVisible();
+  const appStore = page.getByRole('link', { name: 'App Store, coming soon' });
+  const play = page.getByRole('link', { name: 'Google Play, coming soon' });
+  await expect(appStore).toHaveAttribute('href', '#');
+  await expect(appStore).toHaveAttribute('aria-disabled', 'true');
+  await expect(appStore).toContainText('Coming soon');
+  await expect(play).toHaveAttribute('href', '#');
+  await expect(play).toHaveAttribute('aria-disabled', 'true');
+  await expect(play).toContainText('Coming soon');
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(/WHITE499|WHITE099/i);
+  expect(body).not.toMatch(/apps\.apple\.com|play\.google\.com/i);
   await shot(page, 'buy-code-field');
 });
 

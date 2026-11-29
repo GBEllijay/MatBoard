@@ -7,6 +7,11 @@ import {
   STOREFRONT_ALPHA_NOTE,
   STOREFRONT_BUY_LABEL,
   STOREFRONT_BUY_PATH,
+  STOREFRONT_HERO_BUY_LABEL,
+  STOREFRONT_HERO_BUY_TEXT,
+  STOREFRONT_WIN_BUY_KICKER,
+  STOREFRONT_WIN_BUY_LABEL,
+  STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_COMING_SOON,
   STOREFRONT_HERO,
   STOREFRONT_NAV,
@@ -28,6 +33,11 @@ test('storefront sells White once and sends Buy Now to the existing checkout', (
   assert.equal(STOREFRONT_BUY_PATH, '/buy');
   assert.equal(STOREFRONT_BUY_PATH, WHITE_BUY_PATH);
   assert.equal(STOREFRONT_BUY_LABEL, 'Buy Advantage BJJ Scoreboard — $19.99');
+  assert.equal(STOREFRONT_HERO_BUY_TEXT, 'Buy Advantage');
+  assert.equal(STOREFRONT_HERO_BUY_LABEL, 'Buy Advantage $19.99');
+  assert.equal(STOREFRONT_WIN_BUY_KICKER, 'Win.');
+  assert.equal(STOREFRONT_WIN_BUY_PRODUCT, 'Buy Advantage.');
+  assert.equal(STOREFRONT_WIN_BUY_LABEL, 'Win. Buy Advantage.');
   assert.equal(STOREFRONT_HERO.title, 'Win by Advantage.');
   assert.equal(STOREFRONT_HERO.clock, '05:00');
   assert.equal(STOREFRONT_HERO.leadBeforeBreak, 'Your Scoreboard, Round Timer and Mock Tournament Software.');
@@ -159,9 +169,10 @@ test('phone-width storefront nav keeps Scoreboard, Round timer, and Brackets on 
   assert.match(css, /@media \(max-width: 600px\) \{\s*\.home\.home--store \.sf-nav-links \{[^}]*gap:\s*8px/s);
 });
 
-test('the homepage footer has an Alpha testers link to /products and a 44px tap target', () => {
+test('the homepage footer has an Advantage Pro Alpha Test link and a 44px tap target', () => {
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
-  assert.match(page, /to=\{PRODUCTS_PATH\}>Alpha testers</);
+  assert.match(page, /<AlphaTesterLink \/>/);
+  assert.doesNotMatch(page, /Open the app|sf-edition-entry|Alpha testers/);
   assert.match(page, /to="\/privacy">Privacy Policy</);
   assert.match(page, /to="\/terms">Terms of Service</);
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
@@ -176,14 +187,100 @@ test('the homepage hero has a plain Coming soon to the App Store line, not a bad
   assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
 });
 
-test('the homepage hero has no Student Edition or other edition CTAs, and See how it works scrolls the page', () => {
+test('the homepage hero has no Open my apps button, and no Open the app band under the hero', () => {
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
-  assert.match(hero, /See how it works ↓/);
-  assert.match(hero, /href="#scoreboard"/);
+  const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
+  const pageCss = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(hero, /Open my apps/);
+  assert.doesNotMatch(hero, /useHasSavedAdvantageAccess/);
+  assert.doesNotMatch(css, /\.sfh-apps\b/);
+  assert.doesNotMatch(hero, /STOREFRONT_OPEN_APP|PRODUCTS_PATH/);
+  assert.doesNotMatch(page, /sf-edition-entry|STOREFRONT_OPEN_APP|Open the app|Alpha testers/);
+  assert.doesNotMatch(pageCss, /sf-edition-entry/);
+  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-band"/);
+  assert.match(page, /<AlphaTesterLink \/>/);
+});
+
+test('the homepage hero has no Student Edition or other edition CTAs, and no See how it works link', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(hero, /See how it works/);
+  assert.doesNotMatch(hero, /href="#scoreboard"/);
   assert.doesNotMatch(hero, /Open Student Edition|studentUnlocked|Advantage Pro|Instructor Edition/);
   assert.doesNotMatch(page, /useStudentEditionUnlocked|Open Student Edition|Instructor Edition|Advantage Pro/);
-  const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
-  assert.match(css, /\.home\.home--store \.sfh-links \{[^}]*justify-content:\s*center/s);
-  assert.match(css, /\.home\.home--store \.sfh-more \{[^}]*min-height:\s*44px/s);
 });
+
+test('the homepage hero buy button uses the price constant and opens /buy', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
+  const pageCss = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.match(hero, /to=\{STOREFRONT_BUY_PATH\}/);
+  assert.match(hero, /STOREFRONT_HERO_BUY_TEXT/);
+  assert.match(hero, /STOREFRONT_PRICE_LABEL/);
+  assert.match(hero, /sfh-buy-label/);
+  assert.match(hero, /sfh-buy-price/);
+  assert.doesNotMatch(hero, /sfh-chev/);
+  assert.doesNotMatch(hero, /Click here/);
+  assert.doesNotMatch(hero, /to="\/white"/);
+  assert.match(hero, /className="sf-buy sfh-buy"/);
+  assert.doesNotMatch(hero, /StorefrontBuyBlock|sfh-top-buy/);
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*margin-top:\s*24px/s);
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*align-items:\s*stretch/s);
+  assert.match(css, /\.sfh--e \.sfh-cta \.sfh-buy \{[^}]*width:\s*100%/s);
+  // On phone the unpacked mats hero keeps the buy button and fine print with the lead, before the boards.
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*order:\s*4/s);
+  assert.match(css, /\.sfh--e \.sfh-stage \{[^}]*order:\s*5/s);
+  assert.match(css, /\.sfh--e \.sfh-text \{[^}]*padding:\s*32px 36px 36px/s);
+  assert.doesNotMatch(pageCss, /\.sf-bottom-buy \.sfh-buy \{[^}]*width:\s*100%/s);
+  // The default mats hero keeps the button inside the left text card, under the body copy.
+  const textCard = hero.indexOf("variant === 'e'");
+  const eText = hero.indexOf('className="sfh-text"', textCard);
+  const eCta = hero.indexOf('<Cta />', eText);
+  const eTextClose = hero.indexOf('</div>', eText);
+  assert.ok(textCard > -1 && eText > textCard && eCta > eText && eCta < eTextClose, 'default hero buy button sits inside the text card');
+  assert.match(css, /--buy-gold:\s*#f6c000/);
+  assert.match(css, /\.sfh-buy-price \{[^}]*background:\s*#fff/s);
+  assert.match(css, /\.sfh-buy-price \{[^}]*color:\s*var\(--logo-blue\)/s);
+  assert.match(css, /outline:\s*3px solid #f4ecd8/);
+  assert.doesNotMatch(pageCss, /\.home\.home--store \.sf-buy \{[^}]*background:/s);
+});
+
+test('the homepage closing card says Win. Buy Advantage. and is not a /buy link', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  const brackets = page.indexOf('id="brackets"');
+  const winBuy = page.indexOf('className="sf-win-buy"');
+  const bottomBuy = page.indexOf('className="sf-wrap sf-bottom-buy"');
+  const footer = page.indexOf('className="sf-footer"');
+  assert.ok(brackets > -1 && winBuy > brackets && winBuy < footer, 'card sits below Mock tournament and above the footer');
+  assert.ok(bottomBuy > winBuy && bottomBuy < footer, 'buy button sits below the card and above the footer');
+  assert.match(page, /className="sf-win-buy"/);
+  assert.doesNotMatch(page, /to=\{STOREFRONT_BUY_PATH\}/);
+  assert.doesNotMatch(page, /aria-label=\{STOREFRONT_WIN_BUY_LABEL\}/);
+  assert.match(page, /className="sf-win-buy-kicker"/);
+  assert.match(page, /className="sf-win-buy-product"/);
+  assert.match(page, /STOREFRONT_WIN_BUY_KICKER/);
+  assert.match(page, /STOREFRONT_WIN_BUY_PRODUCT/);
+  assert.match(page, /className="sf-win-buy-logo"/);
+  assert.match(page, /src="\/advantage-icon\.png"/);
+  assert.match(page, /<StorefrontBuyButton \/>/);
+  assert.match(css, /\.home\.home--store \.sf-win-buy \{/);
+  assert.match(css, /\.sf-win-buy-logo/);
+  assert.match(css, /\.sf-win-buy-product \{[^}]*white-space:\s*nowrap/s);
+  assert.match(css, /\.sf-win-buy-kicker \{[^}]*display:\s*block/s);
+  assert.match(css, /\.sf-bottom-buy/);
+});
+
+test('the White buy page has clearly marked App Store and Google Play placeholders', () => {
+  const page = readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8');
+  assert.match(page, /TODO: Replace these placeholder store actions/);
+  assert.match(page, /aria-label="App Store, coming soon"/);
+  assert.match(page, /aria-label="Google Play, coming soon"/);
+  assert.match(page, /App Store · Coming soon/);
+  assert.match(page, /Google Play · Coming soon/);
+  assert.match(page, /href="#"/);
+  assert.match(page, /event\.preventDefault\(\)/);
+  assert.doesNotMatch(page, /apps\.apple\.com|play\.google\.com/i);
+});
+

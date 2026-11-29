@@ -7,6 +7,7 @@
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { studentDemoRequested } from '../../lib/studentDemo';
 import { todayIso } from '../../lib/studentEdition';
+import { PROFILE_FROM_PICKER } from '../../lib/studentHubMenu';
 import { readStreakTarget, streakLabel, streakWeekLine, trainingStreak } from '../../lib/trainingStreak';
 import { BodyScanSection } from './BodyScan';
 import { useStudentFile, useStudentPath } from './chrome';
@@ -42,7 +43,7 @@ export function StudentHome() {
   const [params] = useSearchParams();
   const media = useProfileMedia();
   if (!report.profile.displayName.trim() && !studentDemoRequested()) {
-    return <Navigate to={to('/student/profile?setup=1')} replace />;
+    return <Navigate to={to(`/student/profile?setup=1&from=${PROFILE_FROM_PICKER}`)} replace />;
   }
   const zone = params.get('zone') ?? '';
   return (

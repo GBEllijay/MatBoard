@@ -198,7 +198,7 @@ test('home: /student keeps the live branded header, then card → radar → meda
   const sheets = m.host.querySelectorAll('[data-testid="student-card-layout"]');
   assert.equal(sheets.length, 1, 'one character sheet');
   const zones = [...sheets[0].querySelectorAll(':scope > [data-testid="sheet-zone"]')].map((z) => z.getAttribute('data-zone'));
-  assert.deepEqual(zones, ['identity', 'stats', 'radar', 'wins', 'body']);
+  assert.deepEqual(zones, ['identity', 'stats', 'radar', 'wins', 'cross', 'body']);
   const zone = (id: string) => q(sheets[0], `[data-zone="${id}"]`)!;
   assert.ok(q(zone('identity'), '[data-testid="profile-card-face"]'), 'card face in identity');
   assert.ok(q(zone('identity'), '[data-testid="profile-edit-link"]'), 'edit link in identity');

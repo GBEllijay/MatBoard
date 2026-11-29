@@ -1,7 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { useHasSavedAdvantageAccess } from '../hooks/useHasSavedAdvantageAccess';
-import { PRODUCTS_PATH } from '../lib/productNames';
-import { STOREFRONT_HERO } from '../lib/storefront';
+import { STOREFRONT_BUY_PATH, STOREFRONT_HERO, STOREFRONT_HERO_BUY_TEXT, STOREFRONT_PRICE_LABEL } from '../lib/storefront';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
 
@@ -35,26 +33,8 @@ function Brand() {
   );
 }
 
-/** Shown only when this browser already has a saved unlock, seat, or student code. */
-function OpenMyApps() {
-  const saved = useHasSavedAdvantageAccess();
-  if (!saved) return null;
-  return (
-    <div className="sfh-apps">
-      <Link className="sf-buy sfh-buy" to={PRODUCTS_PATH}>
-        Open my apps
-      </Link>
-    </div>
-  );
-}
-
 function HeroTop() {
-  return (
-    <>
-      <Brand />
-      <OpenMyApps />
-    </>
-  );
+  return <Brand />;
 }
 
 /** B v2: headline in open space, the one-line lead, no duplicate paragraph. */
@@ -81,28 +61,20 @@ function Copy() {
   );
 }
 
-function scrollToScoreboard(event: { preventDefault: () => void }) {
-  const target = document.getElementById('scoreboard');
-  if (!target) return;
-  event.preventDefault();
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+export function StorefrontBuyButton() {
+  return (
+    <Link className="sf-buy sfh-buy" to={STOREFRONT_BUY_PATH}>
+      <span className="sfh-buy-label">{STOREFRONT_HERO_BUY_TEXT}</span>
+      <span className="sfh-buy-price">{STOREFRONT_PRICE_LABEL}</span>
+    </Link>
+  );
 }
 
 function Cta() {
   return (
     <div className="sfh-cta">
-      <Link className="sf-buy sfh-buy" to="/white">
-        <span>Click here</span>
-        <svg className="sfh-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </Link>
+      <StorefrontBuyButton />
       <p className="sfh-fine">{STOREFRONT_HERO.fine}</p>
-      <div className="sfh-links">
-        <a className="sfh-more" href="#scoreboard" onClick={scrollToScoreboard}>
-          See how it works ↓
-        </a>
-      </div>
     </div>
   );
 }

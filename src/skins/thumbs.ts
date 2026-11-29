@@ -14,8 +14,8 @@ import arcadeSb from './polished/thumbs/kids-arcade-scoreboard.jpg';
 import arcadeTm from './polished/thumbs/kids-arcade-timer.jpg';
 import stickerSb from './polished/thumbs/kids-sticker-scoreboard.jpg';
 import stickerTm from './polished/thumbs/kids-sticker-timer.jpg';
-import keynoteSb from './polished/thumbs/keynote-scoreboard.jpg';
-import keynoteTm from './polished/thumbs/keynote-timer.jpg';
+import stageSb from './polished/thumbs/stage-scoreboard.jpg';
+import stageTm from './polished/thumbs/stage-timer.jpg';
 import metalSb from './polished/thumbs/heavy-metal-scoreboard.jpg';
 import metalTm from './polished/thumbs/heavy-metal-timer.jpg';
 import brasilSb from './polished/thumbs/brasil-scoreboard.jpg';
@@ -35,6 +35,12 @@ import idolSb from './polished/thumbs/idol-hunters-scoreboard.jpg';
 import idolTm from './polished/thumbs/idol-hunters-timer.jpg';
 import shinobiSb from './polished/thumbs/shinobi-anime-scoreboard.jpg';
 import shinobiTm from './polished/thumbs/shinobi-anime-timer.jpg';
+import dungeonSb from './polished/thumbs/dungeon-quest-scoreboard.jpg';
+import dungeonTm from './polished/thumbs/dungeon-quest-timer.jpg';
+import mechSb from './polished/thumbs/mech-battle-scoreboard.jpg';
+import mechTm from './polished/thumbs/mech-battle-timer.jpg';
+import arcadeFighterSb from './polished/thumbs/arcade-fighter-scoreboard.jpg';
+import arcadeFighterTm from './polished/thumbs/arcade-fighter-timer.jpg';
 
 export const EXISTING_SKIN_THUMBS = {
   MOCK_TOURNAMENT: mockTournament,
@@ -54,7 +60,7 @@ export const EXISTING_SKIN_THUMBS = {
 const POLISHED: Record<PolishedTimerSlug, { scoreboard: string; timer: string }> = {
   'kids-arcade': { scoreboard: arcadeSb, timer: arcadeTm },
   'kids-sticker': { scoreboard: stickerSb, timer: stickerTm },
-  keynote: { scoreboard: keynoteSb, timer: keynoteTm },
+  stage: { scoreboard: stageSb, timer: stageTm },
   'heavy-metal': { scoreboard: metalSb, timer: metalTm },
   brasil: { scoreboard: brasilSb, timer: brasilTm },
   woodblock: { scoreboard: woodSb, timer: woodTm },
@@ -65,6 +71,9 @@ const POLISHED: Record<PolishedTimerSlug, { scoreboard: string; timer: string }>
   'creature-anime': { scoreboard: creatureSb, timer: creatureTm },
   'idol-hunters': { scoreboard: idolSb, timer: idolTm },
   'shinobi-anime': { scoreboard: shinobiSb, timer: shinobiTm },
+  'dungeon-quest': { scoreboard: dungeonSb, timer: dungeonTm },
+  'mech-battle': { scoreboard: mechSb, timer: mechTm },
+  'arcade-fighter': { scoreboard: arcadeFighterSb, timer: arcadeFighterTm },
 };
 
 export function polishedThumb(slug: PolishedTimerSlug, kind: 'scoreboard' | 'timer'): string {
