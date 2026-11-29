@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { popSheetLayer, pushSheetLayer } from '../../lib/sheetLayer';
 import {
   BLACK_DEGREE_TABLE,
   coralRanksUnlocked,
@@ -87,13 +88,29 @@ const FINAL_ROWS: { belt: FinalRankBelt; appearance: 'red-black' | 'red-white' |
   { belt: 'red', appearance: 'red', title: 'Red 9th degree', detail: 'Solid red belt', after: '10 years after 8th' },
 ];
 
+function historyCountLabel(belt: string, tapeCount: number): string {
+  if (belt === 'black') return tapeCount === 1 ? '1 degree' : `${tapeCount} degrees`;
+  return tapeCount === 1 ? '1 stripe' : `${tapeCount} stripes`;
+}
+
+function promotionHashTarget(hash: string): string {
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  let id = raw;
+  try {
+    id = raw ? decodeURIComponent(raw) : '';
+  } catch {
+    return '';
+  }
+  if (id === 'history' || id === 'promotion-history') return 'belt-ladder';
+  return '';
+}
+
 export function RankPage() {
   const to = useStudentPath();
   const { report, commit } = useStudentFile();
   const [error, setError] = useState('');
   const [photoErrorKey, setPhotoErrorKey] = useState('');
   const [photoSavedToken, setPhotoSavedToken] = useState(0);
-  const [dropId, setDropId] = useState('');
   const [photos, setPhotos] = useState<RankPhotoStore>(() => loadRankPictures());
   const [photoSavedKey, setPhotoSavedKey] = useState('');
   const rank = rankOf(report);
@@ -104,7 +121,12 @@ export function RankPage() {
   const [blueCheer, setBlueCheer] = useState(false);
   const reportRef = useRef(report);
   reportRef.current = report;
-  useScrollToHash(mode === 'kids' ? `kids:${currentKidsBelt(report).beltId}` : report.profile.belt);
+  const { hash } = useLocation();
+  const hashTarget = promotionHashTarget(hash);
+  useScrollToHash(
+    `${mode === 'kids' ? `kids:${currentKidsBelt(report).beltId}` : report.profile.belt}:${hashTarget}`,
+    hashTarget,
+  );
 
   const commitReport = (next: StudentProgressReport) => {
     try {
@@ -221,16 +243,18 @@ export function RankPage() {
           <p className="student-quiet">
             White to brown carry up to 4 stripes. Black carries up to 6 degrees, plus optional instructor bars.
           </p>
-          <ol className="rank-ladder" aria-label="Belt ladder">
+          <ol className="rank-ladder" id="belt-ladder" aria-label="Belt ladder">
             {rungs.map((rung) => {
               const pictures = beltPhotos(photos, rung.belt);
               const slots = maxStripes(rung.belt);
+              const extraRows = rank.history.filter((row) => row.belt === rung.belt && row.id !== rung.historyId);
               return (
                 <li
                   key={rung.belt}
                   id={rung.current ? 'current' : undefined}
                   className={`rank-rung rung rung--${rung.belt}${rung.current ? ' is-current' : ''}`}
                 >
+                  <span id={`belt-${rung.belt}`} hidden />
                   <div
                     className={rung.belt === 'black' ? 'belt belt--slim57' : 'belt'}
                     data-instructor-bars={rung.belt === 'black' && rung.instructorBars ? 'on' : 'off'}
@@ -241,7 +265,6 @@ export function RankPage() {
                       aria-label={rung.label}
                       aria-pressed={rung.current}
                       onClick={() => {
-                        setDropId('');
                         run(setRankBelt(report, rung.belt));
                       }}
                     >
@@ -302,6 +325,29 @@ export function RankPage() {
                     }
                   />
                   <PhotoSavedLine show={photoSavedKey === `belt:${rung.belt}`} token={photoSavedToken} />
+                  {rung.historyId ? (
+                    <PromotionRecord
+                      label={rung.label}
+                      awardedOn={rung.awardedOn}
+                      countLabel={historyCountLabel(rung.belt, rung.tapeCount)}
+                      historyId={rung.historyId}
+                      photos={pictures}
+                      error={photoErrorKey === `belt:${rung.belt}` ? error : ''}
+                      savedNote={photoSavedKey === `belt:${rung.belt}`}
+                      savedToken={photoSavedToken}
+                      extraRows={extraRows.map((row) => ({
+                        id: row.id,
+                        awardedOn: row.awardedOn,
+                        countLabel: historyCountLabel(row.belt, row.tapeCount),
+                      }))}
+                      onDate={(value) => saveAdultAwarded(false, rung.historyId, value)}
+                      onPhoto={(file) => void savePhoto(file, (image) => addBeltPhoto(photos, rung.belt, image), `belt:${rung.belt}`)}
+                      onRemovePhoto={(index) => setPhotos(removeBeltPhoto(photos, rung.belt, index))}
+                      onRemove={() => run(removeRankHistory(report, rung.historyId))}
+                      onExtraDate={(id, value) => saveAdultAwarded(false, id, value)}
+                      onExtraRemove={(id) => run(removeRankHistory(report, id))}
+                    />
+                  ) : null}
                   {rung.belt === 'black' ? (
                     <>
                       <button
@@ -380,6 +426,7 @@ export function RankPage() {
                 const aria = row.belt === 'coral' ? 'Coral, red and black' : row.belt === 'redWhite' ? 'Coral, red and white' : 'Red';
                 return (
                   <div key={row.belt} id={current ? 'current' : undefined} className={current ? 'final-row is-current' : 'final-row'}>
+                    <span id={`belt-${row.belt}`} hidden />
                     <button
                       type="button"
                       className="final-row__hit"
@@ -401,6 +448,31 @@ export function RankPage() {
                       disabled={!current && !historyId}
                       onCommit={(value) => saveAdultAwarded(current, historyId, value)}
                     />
+                    {historyId && past ? (
+                      <PromotionRecord
+                        label={rankBeltLabel(row.belt)}
+                        awardedOn={awardedOn}
+                        countLabel={historyCountLabel(row.belt, past.tapeCount)}
+                        historyId={historyId}
+                        photos={beltPhotos(photos, row.belt)}
+                        error={photoErrorKey === `belt:${row.belt}` ? error : ''}
+                        savedNote={photoSavedKey === `belt:${row.belt}`}
+                        savedToken={photoSavedToken}
+                        extraRows={rank.history
+                          .filter((item) => item.belt === row.belt && item.id !== historyId)
+                          .map((item) => ({
+                            id: item.id,
+                            awardedOn: item.awardedOn,
+                            countLabel: historyCountLabel(item.belt, item.tapeCount),
+                          }))}
+                        onDate={(value) => saveAdultAwarded(false, historyId, value)}
+                        onPhoto={(file) => void savePhoto(file, (image) => addBeltPhoto(photos, row.belt, image), `belt:${row.belt}`)}
+                        onRemovePhoto={(index) => setPhotos(removeBeltPhoto(photos, row.belt, index))}
+                        onRemove={() => run(removeRankHistory(report, historyId))}
+                        onExtraDate={(id, value) => saveAdultAwarded(false, id, value)}
+                        onExtraRemove={(id) => run(removeRankHistory(report, id))}
+                      />
+                    ) : null}
                   </div>
                 );
               })}
@@ -415,56 +487,9 @@ export function RankPage() {
           </p>
           <LineageEditor lineage={rank.lineage ?? []} onSave={(lines) => run(setRankLineage(report, lines))} />
           <EarlierBelts report={report} />
-          <section className="ink" aria-label="Promotion history">
-            <h2>Promotion history</h2>
-            {rank.history.length === 0 ? <p>No earlier belts yet. A belt moves here when you change it and it already has a date or a stripe.</p> : null}
-            <ul className="comp-list">
-              {rank.history.map((row) => {
-                const label = rankBeltLabel(row.belt);
-                const stripes = row.belt === 'black'
-                  ? row.tapeCount === 1
-                    ? '1 degree'
-                    : `${row.tapeCount} degrees`
-                  : row.tapeCount === 1
-                    ? '1 stripe'
-                    : `${row.tapeCount} stripes`;
-                return (
-                  <li key={row.id} className="rank-history">
-                    <span className="rank-history__label">{label}</span>
-                    <span className="rank-history__date">{row.awardedOn || 'No date'}</span>
-                    <span className="rank-history__stripes">{stripes}</span>
-                    {dropId === row.id ? (
-                      <div className="student-actions">
-                        <button
-                          type="button"
-                          className="ink-btn"
-                          aria-label={`Confirm remove ${label} history`}
-                          onClick={() => {
-                            run(removeRankHistory(report, row.id));
-                            setDropId('');
-                          }}
-                        >
-                          Confirm remove
-                        </button>
-                        <button type="button" className="ink-btn" onClick={() => setDropId('')}>
-                          Keep history
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="ink-btn ink-btn--small"
-                        aria-label={`Remove ${label} history`}
-                        onClick={() => setDropId(row.id)}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          <p className="student-quiet">
+            Earlier promotions stay on this belt strip. Tap a saved promotion to see its date and photo, or to remove it.
+          </p>
           <Link className="ink-btn" to={to('/student/rubric')}>
             Belt progress
           </Link>
@@ -591,7 +616,11 @@ function StripeEditor({
       if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    pushSheetLayer();
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      popSheetLayer();
+    };
   }, [onClose]);
   const photoCount = photos.length === 0 ? 'No photo.' : photos.length === 1 ? '1 photo.' : `${photos.length} photos.`;
   const editor = (
@@ -644,6 +673,239 @@ function StripeEditor({
         ) : null}
         {error ? <p role="alert">{error}</p> : null}
         <div className="student-actions">
+          <button type="button" className="ink-btn" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+  return createPortal(editor, document.body);
+}
+
+type ExtraPromotionRow = { id: string; awardedOn: string; countLabel: string };
+
+function PromotionRecord({
+  label,
+  awardedOn,
+  countLabel,
+  historyId,
+  photos,
+  error,
+  savedNote,
+  savedToken,
+  extraRows,
+  onDate,
+  onPhoto,
+  onRemovePhoto,
+  onRemove,
+  onExtraDate,
+  onExtraRemove,
+}: {
+  label: string;
+  awardedOn: string;
+  countLabel: string;
+  historyId: string;
+  photos: string[];
+  error: string;
+  savedNote: boolean;
+  savedToken: number;
+  extraRows: ExtraPromotionRow[];
+  onDate: (value: string) => void;
+  onPhoto: (file: File | undefined) => void;
+  onRemovePhoto: (index: number) => void;
+  onRemove: () => void;
+  onExtraDate: (id: string, value: string) => void;
+  onExtraRemove: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="rank-promo"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${label} promotion details`}
+        onClick={() => setOpen(true)}
+      >
+        <span className="rank-history__label">{label}</span>
+        <span className="rank-history__date">{awardedOn || 'No date'}</span>
+        <span className="rank-history__stripes">{countLabel}</span>
+      </button>
+      {open ? (
+        <PromotionEditor
+          label={label}
+          awardedOn={awardedOn}
+          countLabel={countLabel}
+          historyId={historyId}
+          photos={photos}
+          error={error}
+          savedNote={savedNote}
+          savedToken={savedToken}
+          extraRows={extraRows}
+          onDate={onDate}
+          onPhoto={onPhoto}
+          onRemovePhoto={onRemovePhoto}
+          onRemove={() => {
+            onRemove();
+            setOpen(false);
+          }}
+          onExtraDate={onExtraDate}
+          onExtraRemove={onExtraRemove}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function PromotionEditor({
+  label,
+  awardedOn,
+  countLabel,
+  historyId,
+  photos,
+  error,
+  savedNote,
+  savedToken,
+  extraRows,
+  onDate,
+  onPhoto,
+  onRemovePhoto,
+  onRemove,
+  onExtraDate,
+  onExtraRemove,
+  onClose,
+}: {
+  label: string;
+  awardedOn: string;
+  countLabel: string;
+  historyId: string;
+  photos: string[];
+  error: string;
+  savedNote: boolean;
+  savedToken: number;
+  extraRows: ExtraPromotionRow[];
+  onDate: (value: string) => void;
+  onPhoto: (file: File | undefined) => void;
+  onRemovePhoto: (index: number) => void;
+  onRemove: () => void;
+  onExtraDate: (id: string, value: string) => void;
+  onExtraRemove: (id: string) => void;
+  onClose: () => void;
+}) {
+  const [dropId, setDropId] = useState('');
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    pushSheetLayer();
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      popSheetLayer();
+    };
+  }, [onClose]);
+  const photoCount = photos.length === 0 ? 'No photo.' : photos.length === 1 ? '1 photo.' : `${photos.length} photos.`;
+  const dateLabel = `Date of ${label} belt`;
+  const editor = (
+    <div className="student rank-stripe-editor" role="dialog" aria-modal="true" aria-label={`${label} promotion details`}>
+      <button type="button" className="rank-stripe-editor__backdrop" aria-label="Close promotion" onClick={onClose} />
+      <div className="rank-stripe-editor__panel">
+        <h2>{label}</h2>
+        <p className="rank-stripe-detail">
+          {awardedOn ? `Date ${awardedOn}. ` : 'No date. '}
+          {countLabel}. {photoCount}
+        </p>
+        <label>
+          <span className="ink__label">Date</span>
+          <input type="date" aria-label={dateLabel} value={awardedOn} required={false} onChange={(event) => onDate(event.target.value)} />
+        </label>
+        {awardedOn ? (
+          <button type="button" className="ink-btn ink-btn--small" onClick={() => onDate('')}>
+            Remove date
+          </button>
+        ) : null}
+        <PhotoRow
+          photos={photos}
+          addLabel={`Add ${label} photo`}
+          removeLabel={(index) => `Remove ${label} photo ${index + 1}`}
+          alt={(index) => `${label} photo ${index + 1}`}
+          onPhoto={onPhoto}
+          onRemove={onRemovePhoto}
+        />
+        <PhotoSavedLine show={savedNote} token={savedToken} />
+        {extraRows.map((row) => (
+          <div key={row.id} className="rank-promo-extra">
+            <p className="rank-stripe-detail">
+              Another {label} record: {row.awardedOn || 'No date'}. {row.countLabel}.
+            </p>
+            <label>
+              <span className="ink__label">Date</span>
+              <input
+                type="date"
+                aria-label={`Date of additional ${label} record`}
+                value={row.awardedOn}
+                required={false}
+                onChange={(event) => onExtraDate(row.id, event.target.value)}
+              />
+            </label>
+            {dropId === row.id ? (
+              <div className="student-actions">
+                <button
+                  type="button"
+                  className="ink-btn"
+                  aria-label={`Confirm remove additional ${label} history`}
+                  onClick={() => {
+                    onExtraRemove(row.id);
+                    setDropId('');
+                  }}
+                >
+                  Confirm remove
+                </button>
+                <button type="button" className="ink-btn" onClick={() => setDropId('')}>
+                  Keep history
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="ink-btn ink-btn--small"
+                aria-label={`Remove additional ${label} history`}
+                onClick={() => setDropId(row.id)}
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        ))}
+        {error ? <p role="alert">{error}</p> : null}
+        <div className="student-actions">
+          {dropId === historyId ? (
+            <>
+              <button
+                type="button"
+                className="ink-btn"
+                aria-label={`Confirm remove ${label} history`}
+                onClick={onRemove}
+              >
+                Confirm remove
+              </button>
+              <button type="button" className="ink-btn" onClick={() => setDropId('')}>
+                Keep history
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="ink-btn ink-btn--small"
+              aria-label={`Remove ${label} history`}
+              onClick={() => setDropId(historyId)}
+            >
+              Remove
+            </button>
+          )}
           <button type="button" className="ink-btn" onClick={onClose}>
             Close
           </button>
@@ -914,7 +1176,6 @@ function KidsRank({
   const current = currentKidsBelt(report);
   const guide = guideOf(report);
   const classMax = classesPerTapeOf(report);
-  const [dropId, setDropId] = useState('');
   const choices = adultStartChoices(current);
   const savedYear = report.beltBook?.birthYear ? String(report.beltBook.birthYear) : '';
   const [yearDraft, setYearDraft] = useState(savedYear);
@@ -1028,11 +1289,12 @@ function KidsRank({
           </>
         )}
       </section>
-      <ol className="rank-ladder" aria-label="Kids belt ladder">
+      <ol className="rank-ladder" id="belt-ladder" aria-label="Kids belt ladder">
         {rungs.map((rung) => {
           const slots = literalSlots(rung.tapeColors, rung.tapeCount);
           const pictures = kidsBeltPhotos(photos, rung.beltId);
           const note = ageWarning(rung, report.beltBook?.birthYear);
+          const extraRows = kids.history.filter((row) => row.beltId === rung.beltId && row.id !== rung.historyId);
           return (
           <li
             key={rung.beltId}
@@ -1040,6 +1302,7 @@ function KidsRank({
             className={`rank-rung rung rung--kids${rung.ink === 'navy' ? ' rung--kids-ink-navy' : ''}${rung.current ? ' is-current' : ''}`}
             style={kidsClothStyle(rung)}
           >
+            <span id={`belt-${rung.beltId}`} hidden />
             <div
               className="belt belt--kids"
               data-center={rung.center}
@@ -1051,7 +1314,6 @@ function KidsRank({
                 aria-label={rung.label}
                 aria-pressed={rung.current}
                 onClick={() => {
-                  setDropId('');
                   run(setKidsBelt(report, rung.beltId));
                 }}
               >
@@ -1099,6 +1361,29 @@ function KidsRank({
               }
             />
             <PhotoSavedLine show={photoSavedKey === `kids:${rung.beltId}`} token={photoSavedToken} />
+            {rung.historyId ? (
+              <PromotionRecord
+                label={rung.label}
+                awardedOn={rung.awardedOn}
+                countLabel={historyCountLabel(rung.beltId, rung.tapeCount)}
+                historyId={rung.historyId}
+                photos={pictures}
+                error={photoErrorKey === `kids:${rung.beltId}` ? photoError : ''}
+                savedNote={photoSavedKey === `kids:${rung.beltId}`}
+                savedToken={photoSavedToken}
+                extraRows={extraRows.map((row) => ({
+                  id: row.id,
+                  awardedOn: row.awardedOn,
+                  countLabel: historyCountLabel(row.beltId, row.tapeCount),
+                }))}
+                onDate={(value) => saveAwarded(false, rung.historyId, value)}
+                onPhoto={(file) => onBeltPhoto(rung.beltId, file)}
+                onRemovePhoto={(index) => onRemoveBeltPhoto(rung.beltId, index)}
+                onRemove={() => run(removeKidsHistory(report, rung.historyId))}
+                onExtraDate={(id, value) => saveAwarded(false, id, value)}
+                onExtraRemove={(id) => run(removeKidsHistory(report, id))}
+              />
+            ) : null}
             {note ? (
               <p className="kids-age kids-age--note" role="status">
                 {note}
@@ -1123,45 +1408,9 @@ function KidsRank({
         {kids.tapeCount === 0 ? 'No stripes' : kids.tapeCount === 1 ? '1 stripe' : `${kids.tapeCount} stripes`} of {current.tapeColors.length} on the belt you wear. White and grey/white use 5 stripes. The other belts use 11: 4 white, 4 red, then 3 black. Tap a stripe to add it. Tap the latest stripe to take it off. The last 3 colors can be changed on the belt you wear. A full class card does not add a stripe.
       </p>
       {lineage}
-      <section className="ink" aria-label="Promotion history">
-        <h2>Promotion history</h2>
-        {kids.history.length === 0 ? <p>No earlier belts yet. A belt moves here when you change it and it already has a date or a stripe.</p> : null}
-        <ul className="comp-list">
-          {kids.history.map((row) => {
-            const label = rungs.find((rung) => rung.beltId === row.beltId)?.label ?? row.beltId;
-            const stripes = row.tapeCount === 1 ? '1 stripe' : `${row.tapeCount} stripes`;
-            return (
-              <li key={row.id} className="rank-history">
-                <span className="rank-history__label">{label}</span>
-                <span className="rank-history__date">{row.awardedOn || 'No date'}</span>
-                <span className="rank-history__stripes">{stripes}</span>
-                {dropId === row.id ? (
-                  <div className="student-actions">
-                    <button
-                      type="button"
-                      className="ink-btn"
-                      aria-label={`Confirm remove ${label} history`}
-                      onClick={() => {
-                        run(removeKidsHistory(report, row.id));
-                        setDropId('');
-                      }}
-                    >
-                      Confirm remove
-                    </button>
-                    <button type="button" className="ink-btn" onClick={() => setDropId('')}>
-                      Keep history
-                    </button>
-                  </div>
-                ) : (
-                  <button type="button" className="ink-btn ink-btn--small" aria-label={`Remove ${label} history`} onClick={() => setDropId(row.id)}>
-                    Remove
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <p className="student-quiet">
+        Earlier promotions stay on this belt strip. Tap a saved promotion to see its date and photo, or to remove it.
+      </p>
       {progressLink}
     </>
   );

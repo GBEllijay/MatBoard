@@ -324,12 +324,12 @@ test('belt date, lineage, belt photo, and promotion history stay in place', asyn
     await typeControl(labeled('Stripe 1 date') as HTMLInputElement, '2026-03-01');
     await click(buttonNamed('Blue'));
     assert.equal(document.querySelector('[aria-label="Stripe 1 details"]'), null);
-    const history = document.querySelector('[aria-label="Promotion history"]');
-    const row = history?.querySelector('.rank-history');
-    assert.equal(row?.querySelector('.rank-history__label')?.textContent, 'White');
-    assert.equal(row?.querySelector('.rank-history__date')?.textContent, '2026-02-01');
-    assert.match(row?.querySelector('.rank-history__stripes')?.textContent ?? '', /stripe/);
-    assert.notEqual(row?.querySelector('.rank-history__label'), row?.querySelector('.rank-history__date'));
+    const row = labeled('White promotion details');
+    assert.equal(row.querySelector('.rank-history__label')?.textContent, 'White');
+    assert.equal(row.querySelector('.rank-history__date')?.textContent, '2026-02-01');
+    assert.match(row.querySelector('.rank-history__stripes')?.textContent ?? '', /stripe/);
+    assert.notEqual(row.querySelector('.rank-history__label'), row.querySelector('.rank-history__date'));
+    assert.equal(document.querySelector('[aria-label="Promotion history"]'), null);
     assert.equal(buttonNamed('Blue').getAttribute('aria-pressed'), 'true');
     assert.equal((labeled('Date of this belt') as HTMLInputElement).value, '');
     assert.ok(document.querySelector('[aria-label="Add Blue photo"]'));
@@ -354,9 +354,11 @@ test('belt date, lineage, belt photo, and promotion history stay in place', asyn
     await typeControl(labeled('Instructor 1') as HTMLInputElement, 'Coach Ana', 'blur');
     assert.equal((labeled('Instructor 1') as HTMLInputElement).value, 'Coach Ana');
 
+    await click(labeled('White promotion details'));
     await click(labeled('Remove White history'));
     await click(labeled('Confirm remove White history'));
-    assert.doesNotMatch(document.querySelector('[aria-label="Promotion history"]')?.textContent ?? '', /2026-02-01/);
+    assert.equal(document.querySelector('[aria-label="White promotion details"]'), null);
+    assert.doesNotMatch(document.querySelector('[aria-label="Belt ladder"]')?.textContent ?? '', /2026-02-01/);
     assert.ok(document.querySelector('a[href="/student/rubric?student=1"]'));
   } finally {
     unmount(mounted);

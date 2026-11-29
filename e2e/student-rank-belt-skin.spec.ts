@@ -81,7 +81,8 @@ test('my rank and belt progress keep every control and match the arena skin', as
   const addInstructor = page.getByRole('button', { name: 'Add instructor', exact: true });
   await expect(addInstructor).toBeVisible();
   await expect(addInstructor).toHaveCSS('min-height', '56px');
-  await expect(page.getByRole('heading', { name: 'Promotion history', exact: true })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Belt ladder' })).toBeVisible();
+  await expect(page.getByText('Earlier promotions stay on this belt strip')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Belt progress', exact: true })).toHaveAttribute(
     'href',
     '/student/rubric?student=1',
