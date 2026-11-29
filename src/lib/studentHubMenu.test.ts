@@ -21,6 +21,8 @@ import {
   progressLinks,
   studentPageBack,
   studentScreen,
+  isStudentEditionPath,
+  studentTreeFromPath,
   studentTreePath,
 } from './studentHubMenu.ts';
 import { backupStampLabel, noteStudentBackupBuilt, readStudentBackupStamp } from './studentBackupStamp.ts';
@@ -140,6 +142,19 @@ test('Technique tree opens from Rank & Progress and Back returns exactly one pag
   assert.equal(studentPageBack('/student/tree', '', null), '/student/profile');
   assert.equal(studentPageBack('/student/tree', '?student=1', 'bogus'), '/student/profile?student=1');
   assert.equal(studentTreePath('profile', '#trees'), '/student/tree?from=profile#trees');
+  assert.equal(isStudentEditionPath('/student'), true);
+  assert.equal(isStudentEditionPath('/student/self-assessment'), true);
+  assert.equal(isStudentEditionPath('/technique-tree'), false);
+  assert.equal(isStudentEditionPath('/coach'), false);
+  assert.equal(studentTreeFromPath('/student'), 'home');
+  assert.equal(studentTreeFromPath('/student/self-assessment', '?student=1'), 'assessment');
+  assert.equal(studentTreeFromPath('/student/progress'), 'progress');
+  assert.equal(studentTreeFromPath('/student/working'), 'working');
+  assert.equal(studentTreeFromPath('/student/profile'), 'profile');
+  assert.equal(studentTreeFromPath('/student/tree', '?from=assessment&student=1'), 'assessment');
+  assert.equal(studentTreeFromPath('/student/tree', ''), 'profile');
+  assert.equal(studentPageBack('/student/tree', '', 'assessment'), '/student/self-assessment');
+  assert.equal(studentPageBack('/student/tree', '', 'working'), '/student/working');
 });
 
 test('competitor chips name the next event and the win-loss record', () => {

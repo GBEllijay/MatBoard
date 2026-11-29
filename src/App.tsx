@@ -404,6 +404,15 @@ function CoachRoute({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** Public `?sample=1` shows the fictional tree and saves nothing. The live coach tree stays behind the door. */
+function CoachTechniqueTreePage() {
+  const [params] = useSearchParams();
+  const sample = params.get('sample') === '1';
+  const page = <TechniqueTreePage mode="coach" sample={sample} />;
+  if (sample) return page;
+  return <CoachRoute>{page}</CoachRoute>;
+}
+
 /**
  * A live invite is its own door. A signed seat invite goes to the account invite screen
  * (the account page itself always renders, so it never shows a blank page). A legacy
@@ -767,14 +776,7 @@ export default function App() {
           </CoachRoute>
         }
       />
-      <Route
-        path="/technique-tree"
-        element={
-          <CoachRoute>
-            <TechniqueTreePage />
-          </CoachRoute>
-        }
-      />
+      <Route path="/technique-tree" element={<CoachTechniqueTreePage />} />
       <Route
         path="/notes"
         element={

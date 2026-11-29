@@ -7,7 +7,7 @@
  * Nothing from an instructor's roster is read or written.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CARD_NOTES_MAX, cleanNotes, withCardLink, withCardNotes, withoutCardLink, type CardLink, type LiveCard } from '../lib/indexCards.ts';
 import {
   cardTree,
@@ -19,10 +19,7 @@ import {
   type LinkSource,
   type Neighbor,
 } from '../lib/d8TreeLinks.ts';
-import { coachDoorOpen } from '../lib/productNames.ts';
-import { useCoachUnlocked } from '../hooks/useCoachUnlocked';
-import { useProUnlocked } from '../hooks/useProUnlocked';
-import { useCurrentSeat } from '../components/SeatSessionBar';
+import { isStudentEditionPath, studentTreeFromPath } from '../lib/studentHubMenu.ts';
 import { IndexTermLink } from './IndexTermLink.tsx';
 import { catalogLines, closeIndexCard, commitIndexCards, getIndexCardFile } from './store.ts';
 import { useTreeEdges } from './treeLinks.ts';
@@ -65,7 +62,8 @@ const RELATION_CHOICES: { id: AddRelation; label: string }[] = [
 export function CardTechniqueTree({ card, cards }: { card: LiveCard; cards: readonly LiveCard[] }) {
   const { edges, tree: device } = useTreeEdges(cards);
   const view = useMemo(() => cardTree(card, cards, edges), [card, cards, edges]);
-  const coachOpen = coachDoorOpen(useProUnlocked(), useCoachUnlocked(), useCurrentSeat() !== null);
+  const { pathname, search } = useLocation();
+  const studentPage = isStudentEditionPath(pathname);
   const [relation, setRelation] = useState<AddRelation>('leads');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
@@ -78,7 +76,13 @@ export function CardTechniqueTree({ card, cards }: { card: LiveCard; cards: read
   }, [card.id]);
 
   const step = view.treeStep ?? treeStepFor(card, cards, device.archive);
-  const href = techniqueTreeHref(step, glossaryCardIdFor(card));
+  const href = techniqueTreeHref(step, glossaryCardIdFor(card), studentPage
+    ? {
+        edition: 'student',
+        from: studentTreeFromPath(pathname, search),
+        studentPreview: new URLSearchParams(search).get('student') === '1',
+      }
+    : {});
   const empty = !view.leadsTo.length && !view.defenses.length && !view.comesFrom.length && !view.counters.length;
 
   const remove = (row: Neighbor) => {
@@ -177,8 +181,8 @@ export function CardTechniqueTree({ card, cards }: { card: LiveCard; cards: read
         ) : null}
       </div>
       <p className="gl-edit-row">
-        <Link to={coachOpen ? href : '/student/tree?from=profile#trees'} className="gl-tree-open" data-testid="card-tree-open" onClick={() => closeIndexCard()}>
-          {coachOpen ? 'Open in Technique Tree' : 'Technique tree · Build a pathway'}
+        <Link to={href} className="gl-tree-open" data-testid="card-tree-open" onClick={() => closeIndexCard()}>
+          {studentPage ? 'Technique tree · Build a pathway' : 'Open in Technique Tree'}
         </Link>
       </p>
       <p className="gl-note" aria-live="polite" data-testid="card-tree-status">

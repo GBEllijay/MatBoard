@@ -291,6 +291,8 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
     setFocusId(added.id);
     setConfirmId(null);
     setConfirmDeleteTree(false);
+    // If the new step sits inside a sideways carousel, keep that branch in view.
+    revealFanSlide(added.id);
   };
 
   const onDelete = (node: TechniqueNode) => {
@@ -661,7 +663,7 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
   );
 
   return (
-    <main className={student ? 'tree tree--student' : 'tree'}>
+    <main className={student ? 'tree tree--student' : 'tree tree--coach'}>
       {student ? (
         <StudentMarks />
       ) : (
