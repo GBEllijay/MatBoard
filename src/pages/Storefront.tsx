@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AccountLink } from '../components/AccountLink';
+import { AlphaTesterLink } from '../components/AlphaTesterLink';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
 import {
@@ -8,7 +9,6 @@ import {
   SITE_FEEDBACK_LEAD,
   SITE_OWNER_LINE,
 } from '../lib/siteFooter';
-import { PRODUCTS_PATH } from '../lib/productNames';
 import {
   STOREFRONT_BRACKETS,
   STOREFRONT_NAV,
@@ -121,7 +121,7 @@ export function StorefrontPage() {
               <FooterFeedback />
             </p>
             <nav className="sf-footer-links" aria-label="Footer">
-              <Link to={PRODUCTS_PATH}>Alpha testers</Link>
+              <AlphaTesterLink />
               <Link to="/privacy">Privacy Policy</Link>
               <Link to="/terms">Terms of Service</Link>
             </nav>

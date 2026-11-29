@@ -1573,9 +1573,7 @@ button.s-ghost {
   font-weight: 700;
 }
 
-.s-profiles__add,
-.s-profiles__panel button,
-.s-profiles__manage button {
+.s-profiles__panel button {
   min-height: 48px;
   padding: 10px 14px;
   border: 0;
@@ -1588,8 +1586,41 @@ button.s-ghost {
   touch-action: manipulation;
 }
 
+/* Secondary controls: Add a profile, Rename, Add photo. Quieter than Save. */
+.s-profiles__add,
+.s-profiles__manage button,
+.s-profiles__photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 12px;
+  background: transparent;
+  color: #f2f4f7;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
 .s-profiles__add {
   width: 100%;
+}
+
+.s-profiles__photo,
+.s-profiles__panel label.s-profiles__photo {
+  display: inline-flex;
+  position: relative;
+}
+
+.s-profiles__photo:focus-within {
+  outline: 3px solid #6ea8ff;
+  outline-offset: 2px;
 }
 
 .s-profiles__panel {
@@ -1605,8 +1636,7 @@ button.s-ghost {
 }
 
 .s-profiles__panel input[type='text'],
-.s-profiles__panel input:not([type]),
-.s-profiles__panel input[type='file'] {
+.s-profiles__panel input:not([type]) {
   width: 100%;
   min-height: 48px;
   box-sizing: border-box;
@@ -1721,9 +1751,7 @@ button.s-ghost {
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-.student .s-profiles .s-profiles__add,
 .student .s-profiles .s-profiles__panel button,
-.student .s-profiles .s-profiles__manage button,
 .student .s-profiles button.s-profiles__danger {
   min-height: 48px;
   padding: 10px 14px;
@@ -1734,6 +1762,19 @@ button.s-ghost {
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.student .s-profiles .s-profiles__add,
+.student .s-profiles .s-profiles__manage button,
+.student .s-profiles .s-profiles__photo {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 12px;
+  background: transparent;
+  color: #f2f4f7;
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .student .s-profiles .s-profiles__row > button:first-child {
@@ -1775,4 +1816,68 @@ button.s-ghost {
   font-size: 16px;
   font-weight: 400;
   box-shadow: none;
+}
+
+/* After a profile is set up, Add a profile sits at the bottom as a quiet afterthought. */
+/* Flex child of .arena-scroll so this sits at the very bottom of My profile. */
+.student.student--profile .arena-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+.s-profiles-afterthought {
+  display: grid;
+  gap: 8px;
+  margin: 4px 16px 28px;
+  padding: 0 2px 8px;
+  order: 99;
+}
+
+.s-profiles-afterthought .s-profiles__add {
+  width: 100%;
+}
+
+/* Afterthought sits outside .s-profiles, so restore the quiet outline on student pages. */
+.student .s-profiles-afterthought .s-profiles__add {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 12px;
+  background: transparent;
+  color: #f2f4f7;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.student .s-profiles-afterthought .s-profiles__panel button {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #f5f5f7;
+  color: #0e1726;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.student .s-profiles-afterthought button.s-profiles__danger {
+  background: #8f2d2d;
+  color: #fff;
+}
+
+.s-profiles-afterthought__note {
+  margin: 0;
+  color: rgba(235, 240, 247, 0.7);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.profile-add-slot {
+  margin-top: 8px;
 }

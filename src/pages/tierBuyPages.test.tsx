@@ -126,23 +126,6 @@ test('/editions/instructor: brown belt, $49.99, optional Cloud, alpha line, only
   m.done();
 });
 
-test('/editions/pro: black belt, $99.99 one-time, optional Cloud checkbox, alpha line, no higher tiers', () => {
-  const m = mount('/editions/pro');
-  const header = m.host.querySelector('header.buy__card--tier');
-  assert.ok(header?.querySelector('.belt-tip.buy__belt[data-belt="black"]'));
-  assert.match(header?.textContent ?? '', /\$99\.99/);
-  assert.doesNotMatch(header?.textContent ?? '', /\$99\.99 \+ \$5\.99/);
-  assert.match(header?.textContent ?? '', /\+ optional Advantage Cloud \$5\.99\/month/);
-  assert.match(header?.textContent ?? '', /Includes all Advantage products\./);
-  assert.match(m.host.querySelector('section.buy__checkout')?.textContent ?? '', ALPHA);
-  assert.ok(m.host.querySelector('input[name="advantageCloud"]'));
-  assert.ok(m.host.querySelector('form.alpha-code__form input[name="code"]'));
-  assert.ok(m.host.querySelector('a[href^="mailto:advantageappllc@gmail.com"]'));
-  assert.ok(m.host.querySelector('.buy__restore'));
-  assert.equal(m.host.querySelector('[data-higher-tiers]'), null);
-  m.done();
-});
-
 // Regression (owner report 2026-10-31): the Instructor Edition buy page showed Advantage Coach,
 // a blue belt, and an "Open Coach" link. The internal key stays coach; only display changes.
 test('/editions/instructor is its own Instructor page: Daily Lesson Plan first, includes Media/Student/White, no Coach copy', () => {
@@ -220,13 +203,38 @@ test('each buy page states where the work is stored, and only Media, Instructor,
     student.done();
   }
 
-  for (const path of ['/buy/media', '/buy/coach', '/buy/pro', '/editions/instructor', '/editions/pro']) {
+  for (const path of ['/buy/media', '/buy/coach', '/buy/pro', '/editions/instructor']) {
     const page = mount(path);
     const label = page.host.querySelector('label.buy__cloud')?.textContent ?? '';
     assert.equal(label, cloud, path);
     page.done();
   }
 });
+
+test('/editions/pro is not for sale and never starts Pro checkout', () => {
+  localStorage.clear();
+  const m = mount('/editions/pro');
+  const text = m.host.textContent ?? '';
+  const header = m.host.querySelector('header.buy__card--tier');
+  assert.ok(header?.querySelector('.belt-tip.buy__belt[data-belt="black"]'));
+  assert.match(header?.textContent ?? '', /\$99\.99/);
+  assert.match(text, /Not for sale yet — alpha testers only/);
+  assert.doesNotMatch(header?.textContent ?? '', /optional Advantage Cloud/);
+  assert.equal(
+    [...m.host.querySelectorAll('button')].some((b) => /Continue to checkout/.test(b.textContent ?? '')),
+    false,
+  );
+  // Alpha-code Unlock may still submit; only a checkout form is forbidden.
+  assert.equal(m.host.querySelector('form:not(.alpha-code__form) button[type="submit"]'), null);
+  assert.equal(m.host.querySelector('a[href="/buy/pro"]'), null);
+  assert.equal(m.host.querySelector('label.buy__cloud'), null);
+  assert.equal(m.host.querySelector('input[name="advantageCloud"]'), null);
+  assert.ok(m.host.querySelector('form.alpha-code__form input[name="code"]') || m.host.querySelector('[data-testid="alpha-tester-invite"]'));
+  const request = [...m.host.querySelectorAll('a')].find((a) => (a.textContent ?? '').trim() === 'Email a request');
+  assert.match(request?.getAttribute('href') ?? '', /^mailto:advantageappllc@gmail\.com\?subject=/);
+  m.done();
+});
+
 
 test('/buy/coach displayed price equals the Instructor price coach Checkout charges', () => {
   localStorage.clear();

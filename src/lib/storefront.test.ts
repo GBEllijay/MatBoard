@@ -169,9 +169,10 @@ test('phone-width storefront nav keeps Scoreboard, Round timer, and Brackets on 
   assert.match(css, /@media \(max-width: 600px\) \{\s*\.home\.home--store \.sf-nav-links \{[^}]*gap:\s*8px/s);
 });
 
-test('the homepage footer has an Alpha testers link to /products and a 44px tap target', () => {
+test('the homepage footer has an Advantage Pro Alpha Test link and a 44px tap target', () => {
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
-  assert.match(page, /to=\{PRODUCTS_PATH\}>Alpha testers</);
+  assert.match(page, /<AlphaTesterLink \/>/);
+  assert.doesNotMatch(page, /Open the app|sf-edition-entry|Alpha testers/);
   assert.match(page, /to="\/privacy">Privacy Policy</);
   assert.match(page, /to="\/terms">Terms of Service</);
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
@@ -186,14 +187,19 @@ test('the homepage hero has a plain Coming soon to the App Store line, not a bad
   assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
 });
 
-test('the homepage hero has no Open my apps button; Alpha testers stays in the footer', () => {
+test('the homepage hero has no Open my apps button, and no Open the app band under the hero', () => {
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
+  const pageCss = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   assert.doesNotMatch(hero, /Open my apps/);
   assert.doesNotMatch(hero, /useHasSavedAdvantageAccess/);
   assert.doesNotMatch(css, /\.sfh-apps\b/);
-  assert.match(page, /to=\{PRODUCTS_PATH\}>Alpha testers</);
+  assert.doesNotMatch(hero, /STOREFRONT_OPEN_APP|PRODUCTS_PATH/);
+  assert.doesNotMatch(page, /sf-edition-entry|STOREFRONT_OPEN_APP|Open the app|Alpha testers/);
+  assert.doesNotMatch(pageCss, /sf-edition-entry/);
+  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-band"/);
+  assert.match(page, /<AlphaTesterLink \/>/);
 });
 
 test('the homepage hero has no Student Edition or other edition CTAs, and no See how it works link', () => {
