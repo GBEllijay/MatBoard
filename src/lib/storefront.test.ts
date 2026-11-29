@@ -246,6 +246,34 @@ test('the homepage hero buy button uses the price constant and opens /buy', () =
   assert.doesNotMatch(pageCss, /\.home\.home--store \.sf-buy \{[^}]*background:/s);
 });
 
+test('homepage feature sections zigzag card and picture, and stack the picture first on a phone', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  const board = page.slice(page.indexOf('id="scoreboard"'), page.indexOf('id="round-timer"'));
+  const timer = page.slice(page.indexOf('id="round-timer"'), page.indexOf('id="brackets"'));
+  const brackets = page.slice(page.indexOf('id="brackets"'), page.indexOf('className="sf-win-buy"'));
+  assert.ok(
+    board.indexOf('className="sf-points"') < board.indexOf('STOREFRONT_WOODBLOCKS.scoreboard'),
+    'Scoreboard: card left, picture right',
+  );
+  assert.ok(
+    timer.indexOf('STOREFRONT_WOODBLOCKS.timer') < timer.indexOf('className="sf-between-copy"'),
+    'Round timer: picture left, card right',
+  );
+  assert.ok(
+    brackets.indexOf('className="sf-between-copy"') < brackets.indexOf('STOREFRONT_WOODBLOCKS.brackets'),
+    'Mock tournament: card left, picture right, matching Scoreboard',
+  );
+  assert.match(css, /\.home\.home--store \.sf-pair \{[^}]*grid-template-columns:\s*5fr 7fr/s);
+  assert.match(css, /\.home\.home--store \.sf-between \{[^}]*grid-template-columns:\s*7fr 5fr/s);
+  assert.match(css, /\.home\.home--store \.sf-between--brackets \{[^}]*grid-template-columns:\s*5fr 7fr/s);
+  assert.doesNotMatch(css, /sf-between--brackets \.sf-between-copy \{[^}]*grid-column/s);
+  assert.match(css, /\.home\.home--store \.sf-pair \.sf-figure \{[^}]*order:\s*-1/s);
+  assert.match(css, /\.home\.home--store \.sf-between--brackets \.sf-figure \{[^}]*order:\s*-1/s);
+  const woodblock = page.slice(page.indexOf('function Woodblock'), page.indexOf('function FooterFeedback'));
+  assert.ok(woodblock.indexOf('<img') < woodblock.indexOf('shot.caption'), 'caption stays under the picture');
+});
+
 test('the homepage closing card says Win. Buy Advantage. and is not a /buy link', () => {
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');

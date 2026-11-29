@@ -1244,14 +1244,12 @@
 
 
 /* Mock tournament card under the Round timer section. No belt ladder after it.
-   A tighter footer gap replaces the old 96px/64px margin that sat after the ladder. */
+   A tighter footer gap replaces the old 96px/64px margin that sat after the ladder.
+   Desktop zigzags with Scoreboard (card left, picture right) after Round timer
+   (picture left, card right). Phone stacks the picture first, like the other sections. */
 .home.home--store .sf-between--brackets {
-  grid-template-columns: 7fr 5fr;
+  grid-template-columns: 5fr 7fr;
   margin-bottom: 0;
-}
-
-.home.home--store .sf-between--brackets .sf-between-copy {
-  grid-column: 2;
 }
 
 .home.home--store .sf-wrap + .sf-footer {
@@ -1264,8 +1262,8 @@
     margin-bottom: 0;
   }
 
-  .home.home--store .sf-between--brackets .sf-between-copy {
-    grid-column: 1;
+  .home.home--store .sf-between--brackets .sf-figure {
+    order: -1;
   }
 }
 
