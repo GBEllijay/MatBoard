@@ -327,6 +327,49 @@ export function removeNode(doc: TechniqueTreeDoc, id: string): TechniqueTreeDoc 
   return next;
 }
 
+/** Where a step sits among the steps under the same parent. Null for the base or an unknown id. */
+export function siblingPosition(doc: TechniqueTreeDoc, id: string): { index: number; count: number } | null {
+  if (!doc.root) return null;
+  const visit = (node: TechniqueNode): { index: number; count: number } | null => {
+    const index = node.children.findIndex((child) => child.id === id);
+    if (index >= 0) return { index, count: node.children.length };
+    for (const child of node.children) {
+      const found = visit(child);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(doc.root);
+}
+
+/**
+ * Move one step earlier (-1) or later (+1) among the steps under the same parent.
+ * Ids, slot ids, notes, links and everything under the step stay as they are; only the order changes.
+ * The same doc comes back when the step cannot move.
+ */
+export function moveSibling(doc: TechniqueTreeDoc, id: string, delta: -1 | 1): TechniqueTreeDoc {
+  if (!doc.root) return doc;
+  const visit = (node: TechniqueNode): TechniqueNode => {
+    const index = node.children.findIndex((child) => child.id === id);
+    if (index >= 0) {
+      const to = index + delta;
+      if (to < 0 || to >= node.children.length) return node;
+      const children = node.children.slice();
+      [children[index], children[to]] = [children[to], children[index]];
+      return { ...node, children };
+    }
+    let changed = false;
+    const children = node.children.map((child) => {
+      const next = visit(child);
+      if (next !== child) changed = true;
+      return next;
+    });
+    return changed ? { ...node, children } : node;
+  };
+  const root = visit(doc.root);
+  return root === doc.root ? doc : { ...doc, root };
+}
+
 type SanitizeNode = { node: TechniqueNode | null; repaired: boolean };
 
 function freshId(prefix: string, raw: unknown, seen: Set<string>): { id: string; repaired: boolean } {

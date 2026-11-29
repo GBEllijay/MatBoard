@@ -212,4 +212,5 @@
 .card-tree-link__text { display: grid; flex: 1 1 auto; min-width: 0; }
 .card-tree-link__text strong { font-size: 15px; }
 .card-tree-link__text small { font-size: 12px; opacity: 0.9; }
+.card-tree-link__text .card-tree-link__count { font-weight: 700; opacity: 1; }
 .card-tree-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
