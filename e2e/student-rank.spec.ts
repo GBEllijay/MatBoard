@@ -78,10 +78,10 @@ test('my rank sets the belt and stripes, and belt progress reads that belt', asy
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Purple', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Date of this belt')).toHaveValue('');
-  const history = page.getByRole('region', { name: 'Promotion history' });
-  await expect(history).toContainText('Blue');
-  await expect(history).toContainText(today);
-  await expect(history).toContainText('2 stripes');
+  const promo = page.getByRole('button', { name: 'Blue promotion details' });
+  await expect(promo).toContainText('Blue');
+  await expect(promo).toContainText(today);
+  await expect(promo).toContainText('2 stripes');
   await page.getByRole('button', { name: 'Stripe 1', exact: true }).click();
   await page.getByRole('dialog', { name: 'Stripe 1 details' }).getByRole('button', { name: 'Close', exact: true }).click();
   await page.locator('.student-sheet').screenshot({ path: '/opt/cursor/artifacts/my-rank-390.png' });

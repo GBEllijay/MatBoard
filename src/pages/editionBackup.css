@@ -1,0 +1,125 @@
+.edition-backup__body {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.edition-backup__card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.edition-backup__kicker {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.edition-backup__lead,
+.edition-backup__quiet {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.edition-backup__quiet {
+  font-size: 0.88rem;
+  opacity: 0.78;
+}
+
+.edition-backup__list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.25rem;
+  line-height: 1.35;
+}
+
+.edition-backup__check {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.edition-backup__check input {
+  margin-top: 0.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+
+.edition-backup__primary {
+  justify-self: start;
+}
+
+.edition-backup__file {
+  justify-self: start;
+  position: relative;
+  overflow: hidden;
+}
+
+.edition-backup__file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.edition-backup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.edition-backup__summary {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  border: 1px solid rgba(110, 168, 255, 0.45);
+  background: rgba(110, 168, 255, 0.08);
+}
+
+.edition-backup__summary h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.edition-backup__result {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.edition-backup__result[data-kind='error'] {
+  color: #ffb4a8;
+}
+
+.edition-backup__never summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.edition-backup__never[open] {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.edition-backup__done {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.home__text-btn.edition-backup__entry,
+.edition-backup-entry {
+  margin: 0.25rem 0 0;
+  text-align: center;
+}

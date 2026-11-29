@@ -25,4 +25,5 @@ export const LOGO_SYNC_WRITERS = [
   { file: 'src/components/CoachUpdateInbox.tsx', why: 'Gym logo sent by the owner or coach through Coach Sync' },
   { file: 'src/lib/coachInbound.ts', why: 'Gym logo inside a coach packet from the gym inbox or folder' },
   { file: 'src/pages/student/SharePage.tsx', why: 'Gym name and logo inside a coach or gym file from Import from coach' },
+  { file: 'src/pages/EditionBackup.tsx', why: "Class schedule logo from the owner's own Advantage Pro backup on Restore" },
 ] as const;
