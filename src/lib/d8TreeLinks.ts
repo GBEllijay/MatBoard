@@ -439,9 +439,26 @@ export function glossaryCardIdFor(card: LiveCard): string | null {
   return null;
 }
 
+export type TechniqueTreeHrefOptions = {
+  /** Student Edition stays on /student/tree. Coach/Instructor/Pro stays on /technique-tree. */
+  edition?: 'student' | 'coach';
+  /** Student Back target (home, profile, progress, working, assessment). Ignored on the coach tree. */
+  from?: string;
+  /** Keep the fictional Student preview (`?student=1`). */
+  studentPreview?: boolean;
+  hash?: string;
+};
+
 /** Link to the full Technique Tree, focused on this move when it can be. */
-export function techniqueTreeHref(step: { treeId: string; nodeId: string } | null, glossaryCardId: string | null): string {
+export function techniqueTreeHref(
+  step: { treeId: string; nodeId: string } | null,
+  glossaryCardId: string | null,
+  options: TechniqueTreeHrefOptions = {},
+): string {
+  const student = options.edition === 'student';
   const params = new URLSearchParams();
+  if (student && options.from) params.set('from', options.from);
+  if (student && options.studentPreview) params.set('student', '1');
   if (step) {
     params.set('tree', step.treeId);
     params.set('node', step.nodeId);
@@ -449,7 +466,9 @@ export function techniqueTreeHref(step: { treeId: string; nodeId: string } | nul
     params.set('card', glossaryCardId);
   }
   const query = params.toString();
-  return query ? `/technique-tree?${query}` : '/technique-tree';
+  const path = student ? '/student/tree' : '/technique-tree';
+  const hash = options.hash ?? (student && !step && !glossaryCardId ? '#trees' : '');
+  return `${path}${query ? `?${query}` : ''}${hash}`;
 }
 
 export type ConnectionOption = {

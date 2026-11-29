@@ -638,6 +638,11 @@ export function TreeConnectField({
           )}
         </div>
       ) : null}
+      {from.type === 'tree' ? (
+        <p className="tree-connect__hint">
+          This links two moves. To add the next step in this pathway, tap + Branch on this card.
+        </p>
+      ) : null}
       {status ? (
         <p className="tree-glossary__meta" role="status">
           {status}

@@ -205,6 +205,18 @@ test('Open in Technique Tree focuses the step, else the glossary card', () => {
   assert.equal(glossaryCardIdFor(kimura), 'gbase.kimura');
   assert.equal(techniqueTreeHref(null, 'gbase.kimura'), '/technique-tree?card=gbase.kimura');
   assert.equal(techniqueTreeHref(null, null), '/technique-tree');
+  assert.equal(
+    techniqueTreeHref(step, null, { edition: 'student', from: 'progress', studentPreview: true }),
+    `/student/tree?from=progress&student=1&tree=tree-a&node=${step!.nodeId}`,
+  );
+  assert.equal(
+    techniqueTreeHref(null, 'gbase.kimura', { edition: 'student', from: 'home' }),
+    '/student/tree?from=home&card=gbase.kimura',
+  );
+  assert.equal(
+    techniqueTreeHref(null, null, { edition: 'student', from: 'profile' }),
+    '/student/tree?from=profile#trees',
+  );
 });
 
 test('inline connection search: D8 cards and own moves first, then glossary moves not on the D8', () => {

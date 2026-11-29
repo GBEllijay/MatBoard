@@ -302,6 +302,8 @@ test('the 3D D8 button opens the existing 3D D8 on the student tree, and the coa
   const coach = mount(<TechniqueTreePage mode="coach" sample />, '/technique-tree?sample=1');
   assert.equal(q(coach.host, 'tree-d8-open3d'), null);
   assert.ok(q(coach.host, 'tree-fan'), 'the coach tree is the same component, so it gets the carousel too');
+  assert.equal((coach.host.querySelector('main.tree') as HTMLElement | null)?.className, 'tree tree--coach');
+  assert.ok(coach.host.querySelector('.tree-d8__face'), 'flat D8 faces render so the shared paint can color them');
   unmount(coach);
 });
 
@@ -380,7 +382,7 @@ test('paint job: the student tree paint is scoped, has no yellow, and uses the b
   for (const sel of flat.split('|').map((x) => x.trim()).filter(Boolean)) {
     for (const part of sel.replace(/:is\([^)]*\)/g, ':is()').split(',')) {
       const t = part.trim();
-      if (t) assert.ok(t.startsWith('.tree.tree--student'), `scoped: ${t.slice(0, 60)}`);
+      if (t) assert.ok(t.startsWith('.tree:is()') || t.startsWith('.tree.tree--student') || t.startsWith('.tree.tree--coach'), `scoped: ${t.slice(0, 60)}`);
     }
   }
   // Ochre is decoration on the glossary card only.
@@ -426,4 +428,29 @@ test('paint job: page-level Export, Add chain, Add tree and Set base keep one wh
   const setBase = byText(empty.host as HTMLElement, 'Set base');
   assert.ok(setBase && setBase.classList.contains('btn') && !setBase.classList.contains('btn--ghost'));
   unmount(empty);
+});
+
+test('Connect to on a tree step explains it is a link, and + Branch is how you add the next step', () => {
+  localStorage.clear();
+  const page = mount(<TechniqueTreePage mode="student" sample />, '/student/tree?student=1&from=progress&sample=1');
+  const root = page.host.querySelector('[data-node-id]') as HTMLElement;
+  assert.ok(root);
+  assert.match(root.textContent ?? '', /This links two moves/);
+  assert.match(root.textContent ?? '', /tap \+ Branch on this card/);
+  unmount(page);
+});
+
+test('the paint job is shared with the coach tree, and student glossary cards no longer open /technique-tree', () => {
+  const paint = readFileSync('src/pages/techniqueTreePaint.css', 'utf8');
+  assert.match(paint, /\.tree:is\(\.tree--student, \.tree--coach\)/);
+  const notes = readFileSync('src/indexCards/CardTreeNotes.tsx', 'utf8');
+  assert.match(notes, /isStudentEditionPath/);
+  assert.match(notes, /edition: 'student'/);
+  assert.equal(notes.includes('coachDoorOpen'), false);
+  assert.equal(notes.includes('/technique-tree'), false);
+  const fan = readFileSync('src/pages/techniqueTreeFan.css', 'utf8');
+  assert.match(fan, /overflow-y:\s*auto/);
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(app, /function CoachTechniqueTreePage/);
+  assert.match(app, /sample = params.get\('sample'\) === '1'/);
 });

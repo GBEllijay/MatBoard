@@ -259,8 +259,30 @@ const TREE_FROM: Record<string, string> = {
   assessment: '/student/self-assessment',
 };
 
+export type StudentTreeFrom = 'profile' | 'home' | 'progress' | 'working' | 'assessment';
+
+/** True for Student Edition routes, including the hub at /student. */
+export function isStudentEditionPath(pathname: string): boolean {
+  return pathname === '/student' || pathname.startsWith('/student/');
+}
+
+/** Which `from=` Back should use when a Student Edition page opens the tree. */
+export function studentTreeFromPath(pathname: string, search = ''): StudentTreeFrom {
+  if (pathname === '/student' || pathname === '/student/') return 'home';
+  if (pathname.startsWith('/student/self-assessment')) return 'assessment';
+  if (pathname.startsWith('/student/progress')) return 'progress';
+  if (pathname.startsWith('/student/working')) return 'working';
+  if (pathname === '/student/tree' || pathname.startsWith('/student/tree/')) {
+    const query = search.startsWith('?') ? search.slice(1) : search;
+    const from = new URLSearchParams(query).get('from');
+    if (from && from in TREE_FROM) return from as StudentTreeFrom;
+    return 'profile';
+  }
+  return 'profile';
+}
+
 /** Technique Tree link from the profile card, the character sheet, or Rank & Progress. */
-export function studentTreePath(from: 'profile' | 'home' | 'progress', hash = ''): string {
+export function studentTreePath(from: StudentTreeFrom, hash = ''): string {
   return `/student/tree?from=${from}${hash}`;
 }
 

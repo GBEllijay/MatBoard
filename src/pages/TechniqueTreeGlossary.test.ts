@@ -110,6 +110,29 @@ test('tapping a branch opens the linked card, shows where it comes from, and kee
   unmount(page);
 });
 
+
+test('following a second glossary link extends the trail past one connection', () => {
+  const data = memoryCatalog();
+  const page = mount(
+    createElement(GlossaryBaseCardsPanel, {
+      catalog: data.catalog,
+      onCatalogChange: () => undefined,
+    }),
+  );
+  click(page.host, '.tree-glossary__face', 'Sweeps');
+  click(page.host, '.tree-glossary__open', 'Scissor sweep');
+  click(page.host, '[data-testid="tree-glossary-branch"]', 'Mount');
+  click(page.host, '[data-testid="tree-glossary-branch"]', 'Armbar');
+  const trail = page.host.querySelector('[data-testid="tree-glossary-trail"]')?.textContent ?? '';
+  assert.match(trail, /Scissor sweep/);
+  assert.match(trail, /Mount/);
+  assert.match(trail, /Armbar/);
+  const open = page.host.querySelector('.tree-glossary__card.is-focus');
+  assert.match(open?.textContent ?? '', /Armbar/);
+  assert.match(page.host.textContent ?? '', /Comes from Mount/);
+  unmount(page);
+});
+
 test('a link added from a reached card is still there after a reload', () => {
   const data = memoryCatalog();
   const reloaded = saveGlossaryBaseCatalog(data.catalog).catalog;
