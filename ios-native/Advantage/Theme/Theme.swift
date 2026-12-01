@@ -78,6 +78,19 @@ struct YellowBarButtonStyle: ButtonStyle {
     }
 }
 
+/// White pill with the price in logo blue, same as the website's buy button.
+struct PricePill: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.title3.weight(.heavy).monospacedDigit())
+            .foregroundStyle(Theme.logoBlue)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(Color.white, in: Capsule())
+    }
+}
+
 /// Dark card, same family as the site's .mode-card.
 struct CardModifier: ViewModifier {
     func body(content: Content) -> some View {

@@ -14,6 +14,16 @@ struct AdvantageApp: App {
                 .environmentObject(router)
                 .preferredColorScheme(.dark)
                 .tint(Theme.logoYellow)
+                #if DEBUG
+                .onAppear {
+                    // Debug-only: -openScreen bracket opens the first saved bracket's tree.
+                    let args = ProcessInfo.processInfo.arguments
+                    if let i = args.firstIndex(of: "-openScreen"), i + 1 < args.count,
+                       args[i + 1] == "bracket", let t = data.tournaments.first {
+                        router.path = [.brackets, .bracket(t.id)]
+                    }
+                }
+                #endif
         }
     }
 }

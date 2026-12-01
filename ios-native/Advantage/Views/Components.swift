@@ -160,7 +160,6 @@ struct MiniTimer: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 64)
             .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.padPoints, lineWidth: 2))
             .accessibilityHidden(true)
     }
 }

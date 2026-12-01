@@ -92,7 +92,8 @@ struct UnlockView: View {
             } label: {
                 HStack {
                     if store.purchasingID == ProductIDs.unlock { ProgressView().tint(Theme.darkInk) }
-                    Text("Unlock for good  \(unlockPrice)")
+                    Text("Unlock for good")
+                    PricePill(text: unlockPrice)
                 }
             }
             .buttonStyle(YellowBarButtonStyle())
