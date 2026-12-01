@@ -263,10 +263,11 @@ struct BracketDetailView: View {
     }
 
     private func line(_ e: Entrant?, won: Bool, bye: Bool) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: compact ? 5 : 8) {
             if let e { BeltChip(belt: e.belt) }
             Text(e?.name ?? (bye ? "Bye" : "—"))
-                .font(.subheadline.weight(won ? .heavy : .semibold))
+                .font((compact ? Font.footnote : Font.subheadline).weight(won ? .heavy : .semibold))
+                .minimumScaleFactor(0.8)
                 .foregroundStyle(won ? Theme.logoYellow : (e == nil ? Theme.muted : Theme.ink))
                 .lineLimit(1)
             Spacer()
