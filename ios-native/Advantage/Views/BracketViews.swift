@@ -1,0 +1,293 @@
+import SwiftUI
+
+struct BracketListView: View {
+    @EnvironmentObject var data: AppData
+    @EnvironmentObject var router: Router
+
+    var body: some View {
+        MatScreen {
+            ScrollView {
+                VStack(spacing: 14) {
+                    Button { router.open(.newBracket) } label: { Label("New bracket", systemImage: "plus") }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(data.roster.count < 2)
+                    if data.roster.count < 2 {
+                        VStack(spacing: 10) {
+                            Text("Add at least two names to the Bracket Roster first.")
+                                .foregroundStyle(Theme.ink)
+                            Button("Open Bracket Roster") { router.open(.roster) }
+                                .buttonStyle(GhostButtonStyle())
+                        }
+                        .advCard()
+                    }
+                    if data.tournaments.isEmpty {
+                        Text("No brackets yet.")
+                            .foregroundStyle(Theme.ink.opacity(0.85))
+                            .padding(.top, 8)
+                    }
+                    ForEach(data.tournaments) { t in
+                        Button { router.open(.bracket(t.id)) } label: { card(t) }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button(role: .destructive) { data.deleteTournament(t.id) } label: { Label("Delete bracket", systemImage: "trash") }
+                            }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 720)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.visible)
+        }
+        .navigationTitle("Mock Tournament")
+    }
+
+    private func card(_ t: Tournament) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(t.name).font(.title3.weight(.heavy)).foregroundStyle(Theme.ink)
+            Text(t.division).font(.subheadline.weight(.bold)).foregroundStyle(Theme.gold2)
+            HStack {
+                Text("\(t.entrants.count) competitors · \(clockString(t.matchSeconds)) matches")
+                Spacer()
+                if let champ = t.champion {
+                    Label(champ.name, systemImage: "trophy.fill").foregroundStyle(Theme.logoYellow)
+                } else {
+                    let done = t.bouts.filter { $0.winner != nil && !$0.isBye }.count
+                    let total = t.bouts.filter { !$0.isBye }.count
+                    Text("\(done) of \(total) bouts")
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.muted)
+        }
+        .advCard()
+    }
+}
+
+struct NewBracketView: View {
+    @EnvironmentObject var data: AppData
+    @EnvironmentObject var router: Router
+    @State private var name = "Mock Tournament"
+    @State private var division = "Adult Gi"
+    @State private var matchSeconds = 300
+    @State private var picked: [UUID] = []
+    @State private var shuffle = false
+
+    var body: some View {
+        Form {
+            Section("Bracket") {
+                TextField("Name", text: $name)
+                TextField("Division", text: $division)
+                Picker("Match length", selection: $matchSeconds) {
+                    ForEach([120, 180, 240, 300, 360, 420, 480, 600], id: \.self) { Text(clockString($0)).tag($0) }
+                }
+                Toggle("Shuffle the draw", isOn: $shuffle)
+            }
+            Section {
+                ForEach(data.roster) { c in
+                    Button { toggle(c.id) } label: {
+                        HStack {
+                            Image(systemName: picked.contains(c.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(picked.contains(c.id) ? Theme.logoYellow : .secondary)
+                            BeltChip(belt: c.belt)
+                            Text(c.name)
+                            Spacer()
+                            if let i = picked.firstIndex(of: c.id), !shuffle { Text("Seed \(i + 1)").foregroundStyle(.secondary) }
+                        }
+                        .frame(minHeight: Theme.minTap)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                HStack {
+                    Text("Competitors (\(picked.count))")
+                    Spacer()
+                    Button(picked.count == data.roster.count ? "None" : "All") {
+                        picked = picked.count == data.roster.count ? [] : data.roster.map(\.id)
+                    }
+                }
+            } footer: {
+                Text("Tap in seed order. Top seeds get any byes. Up to 64 competitors.")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(MatBackground())
+        .navigationTitle("New bracket")
+        .safeAreaInset(edge: .bottom) {
+            Button("Create bracket") { create() }
+                .buttonStyle(YellowBarButtonStyle())
+                .disabled(picked.count < 2 || picked.count > 64 || name.trimmingCharacters(in: .whitespaces).isEmpty)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+        }
+    }
+
+    private func toggle(_ id: UUID) {
+        if let i = picked.firstIndex(of: id) { picked.remove(at: i) } else { picked.append(id) }
+    }
+
+    private func create() {
+        var entrants = picked.compactMap { id in data.roster.first { $0.id == id } }.map(Entrant.init)
+        if shuffle { entrants.shuffle() }
+        let t = BracketBuilder.build(name: name.trimmingCharacters(in: .whitespaces), division: division, entrants: entrants, matchSeconds: matchSeconds)
+        data.update(t)
+        router.back()
+        router.open(.bracket(t.id))
+    }
+}
+
+struct BracketDetailView: View {
+    let tournamentID: UUID
+    @EnvironmentObject var data: AppData
+    @EnvironmentObject var router: Router
+    @State private var selected: Bout?
+
+    private let columnWidth: CGFloat = 220
+    private let boutHeight: CGFloat = 96
+
+    var body: some View {
+        MatScreen {
+            if let t = data.tournament(tournamentID) {
+                ScrollView([.horizontal, .vertical]) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header(t)
+                        HStack(alignment: .top, spacing: 18) {
+                            ForEach(0..<t.roundCount, id: \.self) { r in
+                                column(t, round: r)
+                            }
+                        }
+                    }
+                    .padding(16)
+                }
+                .scrollIndicators(.visible)
+            } else {
+                Text("This bracket was deleted.").foregroundStyle(Theme.ink)
+            }
+        }
+        .navigationTitle("Bracket")
+        .sheet(item: $selected) { bout in
+            if let t = data.tournament(tournamentID) {
+                BoutSheet(tournament: t, bout: bout) { winner in
+                    data.recordResult(tournamentID: t.id, boutID: bout.id, winner: winner, method: .decision, score: nil)
+                } onRun: {
+                    router.open(.scoreboard(BoutLink(tournamentID: t.id, boutID: bout.id)))
+                }
+                .presentationDetents([.medium])
+            }
+        }
+    }
+
+    private func header(_ t: Tournament) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(t.name).font(.title2.weight(.heavy)).foregroundStyle(Theme.ink)
+            Text(t.division).font(.subheadline.weight(.bold)).foregroundStyle(Theme.gold2)
+            if t.isFinished {
+                let p = t.podium
+                VStack(alignment: .leading, spacing: 4) {
+                    if let f = p.first { Label("1st  \(f.name)", systemImage: "trophy.fill").foregroundStyle(Theme.logoYellow) }
+                    if let s = p.second { Label("2nd  \(s.name)", systemImage: "medal.fill").foregroundStyle(Color(hex: 0xC0C6D0)) }
+                    ForEach(p.third) { e in Label("3rd  \(e.name)", systemImage: "medal.fill").foregroundStyle(Color(hex: 0xCD7F32)) }
+                }
+                .font(.headline)
+                .padding(14)
+                .background(Theme.bg2, in: RoundedRectangle(cornerRadius: 16))
+            } else {
+                Text("Tap a bout to run it on the scoreboard or pick the winner.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink.opacity(0.85))
+            }
+        }
+        .frame(maxWidth: 600, alignment: .leading)
+    }
+
+    private func column(_ t: Tournament, round: Int) -> some View {
+        let bouts = t.bouts(inRound: round)
+        let slotHeight = boutHeight * pow(2, CGFloat(round))
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(t.roundTitle(round))
+                .font(.caption.weight(.heavy))
+                .tracking(1)
+                .foregroundStyle(Theme.muted)
+                .textCase(.uppercase)
+            VStack(spacing: 0) {
+                ForEach(bouts) { b in
+                    boutCard(t, b)
+                        .frame(height: slotHeight, alignment: .center)
+                }
+            }
+        }
+        .frame(width: columnWidth)
+    }
+
+    private func boutCard(_ t: Tournament, _ b: Bout) -> some View {
+        Button { if b.a != nil && b.b != nil { selected = b } } label: {
+            VStack(spacing: 0) {
+                line(t.entrant(b.a), won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil)
+                Divider().background(Color.white.opacity(0.2))
+                line(t.entrant(b.b), won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil)
+            }
+            .background(Theme.bg2, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(b.isReady ? Theme.logoYellow : Color.white.opacity(0.14), lineWidth: b.isReady ? 2 : 1))
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.plain)
+        .disabled(b.a == nil || b.b == nil)
+        .accessibilityLabel("\(t.entrant(b.a)?.name ?? "Open") versus \(t.entrant(b.b)?.name ?? "Open")")
+    }
+
+    private func line(_ e: Entrant?, won: Bool, bye: Bool) -> some View {
+        HStack(spacing: 8) {
+            if let e { BeltChip(belt: e.belt) }
+            Text(e?.name ?? (bye ? "Bye" : "—"))
+                .font(.subheadline.weight(won ? .heavy : .semibold))
+                .foregroundStyle(won ? Theme.logoYellow : (e == nil ? Theme.muted : Theme.ink))
+                .lineLimit(1)
+            Spacer()
+            if won { Image(systemName: "checkmark").foregroundStyle(Theme.logoYellow) }
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 38)
+    }
+}
+
+/// Run a bout on the scoreboard, or record a winner directly.
+struct BoutSheet: View {
+    let tournament: Tournament
+    let bout: Bout
+    let onWinner: (UUID) -> Void
+    let onRun: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 14) {
+                Text("\(tournament.roundTitle(bout.round))")
+                    .font(.headline)
+                    .foregroundStyle(Theme.gold2)
+                Button {
+                    dismiss()
+                    onRun()
+                } label: { Label("Run on scoreboard", systemImage: "sportscourt") }
+                    .buttonStyle(YellowBarButtonStyle())
+                Text("Or pick the winner").font(.subheadline).foregroundStyle(.secondary)
+                ForEach([bout.a, bout.b].compactMap { $0 }, id: \.self) { id in
+                    Button(tournament.entrant(id)?.name ?? "") {
+                        onWinner(id)
+                        dismiss()
+                    }
+                    .buttonStyle(GhostButtonStyle())
+                }
+                if bout.winner != nil {
+                    Text("Changing a result clears later bouts that depended on it.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(20)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+}

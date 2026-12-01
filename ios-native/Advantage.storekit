@@ -1,0 +1,64 @@
+{
+  "identifier": "177C11CC-7067-4AA9-8CB0-B16A7C572F87",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "100000001",
+      "localizations": [
+        {
+          "description": "Unlock the scoreboard, round timer, mock tournament brackets, and roster for good.",
+          "displayName": "Advantage Unlock",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.advantagebjjtimer.unlock",
+      "referenceName": "Advantage Unlock",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21543958",
+      "localizations": [],
+      "name": "Advantage Monthly Access",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "100000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Full access to every tool, renewed monthly.",
+              "displayName": "Advantage Monthly Access",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.advantagebjjtimer.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Advantage Monthly Access",
+          "subscriptionGroupID": "21543958",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

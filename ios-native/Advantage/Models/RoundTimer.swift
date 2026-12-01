@@ -1,0 +1,69 @@
+import Foundation
+
+struct TimerConfig: Codable, Equatable, Sendable {
+    var roundSeconds: Int = 300
+    var restSeconds: Int = 60
+    var rounds: Int = 5
+    /// Get-ready countdown before round one.
+    var prepSeconds: Int = 10
+    /// Warning cue this many seconds before a round ends. 0 is off.
+    var warningSeconds: Int = 30
+}
+
+enum TimerPhase: Equatable, Sendable {
+    case prep
+    case work(round: Int)
+    case rest(afterRound: Int)
+    case done
+
+    var title: String {
+        switch self {
+        case .prep: return "Get ready"
+        case .work(let r): return "Round \(r)"
+        case .rest: return "Rest"
+        case .done: return "Done"
+        }
+    }
+}
+
+struct TimerSnapshot: Equatable, Sendable {
+    var phase: TimerPhase
+    /// Seconds left in this phase, rounded up.
+    var remaining: Int
+    var phaseLength: Int
+}
+
+/// Pure schedule: where are we after `elapsed` seconds of running time.
+enum RoundSchedule {
+    static func snapshot(config: TimerConfig, elapsed: TimeInterval) -> TimerSnapshot {
+        var t = max(0, elapsed)
+        let rounds = max(1, config.rounds)
+        let work = Double(max(1, config.roundSeconds))
+        let rest = Double(max(0, config.restSeconds))
+        let prep = Double(max(0, config.prepSeconds))
+        if prep > 0 {
+            if t < prep { return TimerSnapshot(phase: .prep, remaining: Int((prep - t).rounded(.up)), phaseLength: Int(prep)) }
+            t -= prep
+        }
+        for r in 1...rounds {
+            if t < work { return TimerSnapshot(phase: .work(round: r), remaining: Int((work - t).rounded(.up)), phaseLength: Int(work)) }
+            t -= work
+            if r == rounds { break }
+            if rest > 0 {
+                if t < rest { return TimerSnapshot(phase: .rest(afterRound: r), remaining: Int((rest - t).rounded(.up)), phaseLength: Int(rest)) }
+                t -= rest
+            }
+        }
+        return TimerSnapshot(phase: .done, remaining: 0, phaseLength: 0)
+    }
+
+    static func totalSeconds(_ config: TimerConfig) -> Int {
+        let rounds = max(1, config.rounds)
+        return max(0, config.prepSeconds) + rounds * max(1, config.roundSeconds) + (rounds - 1) * max(0, config.restSeconds)
+    }
+}
+
+func clockString(_ seconds: Int) -> String {
+    let s = max(0, seconds)
+    return String(format: "%d:%02d", s / 60, s % 60)
+}
