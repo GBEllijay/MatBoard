@@ -144,24 +144,35 @@ struct BracketDetailView: View {
     @EnvironmentObject var router: Router
     @State private var selected: Bout?
 
-    private let columnWidth: CGFloat = 220
-    private let boutHeight: CGFloat = 96
+    // Column width and bout height are worked out from the screen so the
+    // whole tree fits the phone width when it can; big brackets still scroll.
+    @State private var columnWidth: CGFloat = 220
+    @State private var boutHeight: CGFloat = 96
+    private let columnSpacing: CGFloat = 10
+    private let minColumnWidth: CGFloat = 118
+
+    private var compact: Bool { columnWidth < 180 }
 
     var body: some View {
         MatScreen {
             if let t = data.tournament(tournamentID) {
-                ScrollView([.horizontal, .vertical]) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        header(t)
-                        HStack(alignment: .top, spacing: 18) {
-                            ForEach(0..<t.roundCount, id: \.self) { r in
-                                column(t, round: r)
+                GeometryReader { geo in
+                    let fit = fitColumnWidth(t, width: geo.size.width)
+                    ScrollView(fit != nil ? [.vertical] : [.horizontal, .vertical]) {
+                        VStack(alignment: .leading, spacing: 16) {
+                            header(t)
+                            HStack(alignment: .top, spacing: columnSpacing) {
+                                ForEach(0..<t.roundCount, id: \.self) { r in
+                                    column(t, round: r)
+                                }
                             }
                         }
+                        .padding(16)
                     }
-                    .padding(16)
+                    .scrollIndicators(.visible)
+                    .onAppear { layout(t, size: geo.size) }
+                    .onChange(of: geo.size) { _, new in layout(t, size: new) }
                 }
-                .scrollIndicators(.visible)
             } else {
                 Text("This bracket was deleted.").foregroundStyle(Theme.ink)
             }
@@ -177,6 +188,20 @@ struct BracketDetailView: View {
                 .presentationDetents([.medium])
             }
         }
+    }
+
+    private func fitColumnWidth(_ t: Tournament, width: CGFloat) -> CGFloat? {
+        let n = CGFloat(max(t.roundCount, 1))
+        let w = (width - 32 - columnSpacing * (n - 1)) / n
+        return w >= minColumnWidth ? w : nil
+    }
+
+    private func layout(_ t: Tournament, size: CGSize) {
+        columnWidth = fitColumnWidth(t, width: size.width) ?? 220
+        // Let the first round fill the space under the header, within limits.
+        let firstRound = CGFloat(max(t.bouts(inRound: 0).count, 1))
+        let room = size.height - 190
+        boutHeight = min(max(room / firstRound, 96), 150)
     }
 
     private func header(_ t: Tournament) -> some View {
@@ -245,9 +270,9 @@ struct BracketDetailView: View {
                 .foregroundStyle(won ? Theme.logoYellow : (e == nil ? Theme.muted : Theme.ink))
                 .lineLimit(1)
             Spacer()
-            if won { Image(systemName: "checkmark").foregroundStyle(Theme.logoYellow) }
+            if won { Image(systemName: "checkmark").font(compact ? .caption.weight(.bold) : .body).foregroundStyle(Theme.logoYellow) }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, compact ? 7 : 10)
         .frame(height: 38)
     }
 }
