@@ -267,11 +267,12 @@ struct BracketDetailView: View {
             if let e { BeltChip(belt: e.belt) }
             Text(e?.name ?? (bye ? "Bye" : "—"))
                 .font((compact ? Font.footnote : Font.subheadline).weight(won ? .heavy : .semibold))
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(won ? Theme.logoYellow : (e == nil ? Theme.muted : Theme.ink))
                 .lineLimit(1)
             Spacer()
-            if won { Image(systemName: "checkmark").font(compact ? .caption.weight(.bold) : .body).foregroundStyle(Theme.logoYellow) }
+            // On a narrow phone the gold name already marks the winner, so the tick makes room for the name.
+            if won && !compact { Image(systemName: "checkmark").foregroundStyle(Theme.logoYellow) }
         }
         .padding(.horizontal, compact ? 7 : 10)
         .frame(height: 38)
