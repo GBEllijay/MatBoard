@@ -27,7 +27,7 @@ ios-native/
 
 ```
 xcodebuild -project ios-native/Advantage.xcodeproj -scheme Advantage \
-  -destination 'platform=iOS Simulator,name=Advantage 6.9' \
+  -destination 'platform=iOS Simulator,id=<UDID of "Advantage 6.9" (iPhone 17 Pro Max, iOS 27.2)>' \
   -derivedDataPath /tmp/adv-dd CODE_SIGNING_ALLOWED=NO build test
 ```
 
