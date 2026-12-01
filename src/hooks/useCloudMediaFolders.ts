@@ -20,6 +20,7 @@ import {
   type MediaBacking,
 } from '../lib/cloudMediaFolders';
 import type { FolderId, StoredPhoto } from '../lib/photoStore';
+import { isPdfMime } from '../lib/pdfPages';
 
 /** Other devices' changes show up within this long while the page is open. */
 const CLOUD_REFRESH_MS = 60_000;
@@ -224,6 +225,8 @@ export function useCloudRowUrls(rows: readonly StoredPhoto[], wantedIds: readonl
         if (cache.current.has(id) || failed.current.has(id)) continue;
         const row = byId.get(id);
         if (!row?.cloudPath) continue;
+        // A PDF plays as its rendered pages (useCloudPdfPages), never as one picture.
+        if (isPdfMime(row.mime)) continue;
         const blob = await store.current.open({
           provider: 'advantage-cloud',
           source: 'gallery',
