@@ -40,3 +40,13 @@ test('Competition tree is sized for a 16:9 720 board so auto-fit can keep names 
   assert.match(css, /grid-template-columns: 14\.2rem 8\.7rem 8\.7rem/);
   assert.match(css, /bracket--tree-16 \{\s*min-height: 30rem;/);
 });
+
+test('Competition pills keep a round cap and whole WIN/DQ marks: stub padding is gone and the name can shrink', () => {
+  assert.match(
+    css,
+    /tournament--comp \.bracket__side--left \.t-match,\s*main\.tournament\.tournament--comp \.bracket__side--right \.t-match \{\s*padding-left: 0\.15rem;\s*padding-right: 0\.15rem;/,
+  );
+  assert.match(css, /tournament--comp \.t-slot \{\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
+  assert.match(css, /tournament--comp \.t-slot__who \{\s*min-width: 0;/);
+  assert.match(css, /tournament--comp \.t-mark \{\s*min-width: 1\.5rem;/);
+});

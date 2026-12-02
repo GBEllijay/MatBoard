@@ -105,6 +105,35 @@ main.tournament.tournament--comp .bracket__finals > .t-match--final {
   position: relative;
 }
 
+
+/* Advantage leaves 1.25rem of stub-connector padding on each match. The wires are SVG here,
+   so that padding only shrinks the pill and chops the right-side cap and WIN/DQ marks. */
+main.tournament.tournament--comp .bracket__side--left .t-match,
+main.tournament.tournament--comp .bracket__side--right .t-match {
+  padding-left: 0.15rem;
+  padding-right: 0.15rem;
+}
+
+main.tournament.tournament--comp .t-slot {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 0.1rem 0.28rem 0.1rem 0.45rem;
+}
+
+main.tournament.tournament--comp .t-slot__who {
+  min-width: 0;
+}
+
+main.tournament.tournament--comp .t-slot__marks {
+  gap: 0.1rem;
+}
+
+main.tournament.tournament--comp .t-mark {
+  min-width: 1.5rem;
+  min-height: 1.35rem;
+  padding: 0.04rem 0.18rem;
+  font-size: 0.5rem;
+}
+
 /* Native 16px names: at auto-fit scale 1 a 720p TV stays readable across a room. */
 main.tournament.tournament--comp .t-slot input {
   font-size: 1rem;
