@@ -17,8 +17,17 @@ final class Store: ObservableObject {
     @Published private(set) var isLoading = false
     @Published var message: String?
     @Published var purchasingID: String?
+    /// Set while a lifetime owner's monthly plan is still set to renew. Cleared when it is off, expired, or revoked.
+    @Published private(set) var cancelReminder: CancelReminder?
+    /// Presents Apple's manage-subscriptions sheet (RootView owns the one `.manageSubscriptionsSheet`).
+    @Published var showManageSubscriptions = false
+    /// The Home banner. Shown at most once per launch and no more than once a day.
+    @Published private(set) var homeBannerVisible = false
 
     private var updates: Task<Void, Never>?
+    private var statusUpdates: Task<Void, Never>?
+    private var homeBannerHandledThisLaunch = false
+    private static let homeReminderKey = "switch.homeReminderLastShown"
 
     var isUnlocked: Bool {
         if Self.screenshotUnlocked { return true }
@@ -44,6 +53,12 @@ final class Store: ObservableObject {
                 await self?.refreshEntitlements()
             }
         }
+        // Cancelling or turning off auto-renew sends a status update, not a transaction update.
+        statusUpdates = Task { [weak self] in
+            for await _ in Product.SubscriptionInfo.Status.updates {
+                await self?.refreshEntitlements()
+            }
+        }
         Task {
             await loadProducts()
             await refreshEntitlements()
@@ -64,24 +79,50 @@ final class Store: ObservableObject {
     }
 
     func refreshEntitlements() async {
-        var lifetime = false
-        var renews: Date?
-        var monthly = false
+        var facts: [EntitlementFact] = []
         for await result in StoreKit.Transaction.currentEntitlements {
-            guard case .verified(let t) = result, t.revocationDate == nil else { continue }
-            switch t.productID {
-            case ProductIDs.unlock:
-                lifetime = true
-            case ProductIDs.monthly:
-                if let exp = t.expirationDate, exp < Date() { continue }
-                monthly = true
-                renews = t.expirationDate
-            default:
-                break
-            }
+            guard case .verified(let t) = result else { continue }
+            facts.append(EntitlementFact(productID: t.productID, isRevoked: t.revocationDate != nil, expiration: t.expirationDate))
         }
-        if lifetime { access = .lifetime } else if monthly { access = .monthly(renews: renews) } else { access = .locked }
+        access = SubscriberSwitch.resolveAccess(facts)
+        await refreshCancelReminder()
     }
+
+    /// Looks at the monthly plan's renewal info. Only a lifetime owner can have a reminder.
+    private func refreshCancelReminder() async {
+        guard case .lifetime = access else {
+            cancelReminder = nil
+            return
+        }
+        guard let info = monthlyProduct?.subscription else { return }
+        // If Apple cannot be reached, keep what we last knew rather than flashing the banner off.
+        guard let statuses = try? await info.status else { return }
+        let facts: [MonthlyStatusFact] = statuses.map { status in
+            let live = status.state == .subscribed || status.state == .inGracePeriod || status.state == .inBillingRetryPeriod
+            var willRenew = false
+            var renews: Date?
+            if case .verified(let renewal) = status.renewalInfo {
+                willRenew = renewal.willAutoRenew
+                renews = renewal.renewalDate
+            }
+            if renews == nil, case .verified(let t) = status.transaction { renews = t.expirationDate }
+            return MonthlyStatusFact(isLive: live, willAutoRenew: willRenew, renewsOn: renews)
+        }
+        cancelReminder = SubscriberSwitch.cancelReminder(hasLifetime: true, monthly: facts)
+        if cancelReminder == nil { homeBannerVisible = false }
+    }
+
+    /// Home calls this when it is on screen. Shows the banner once per launch, no more than once a day.
+    func showHomeBannerIfDue(now: Date = Date()) {
+        guard cancelReminder != nil else { return }
+        let last = UserDefaults.standard.object(forKey: Self.homeReminderKey) as? Date
+        guard SubscriberSwitch.homeReminderDue(lastShown: last, shownThisLaunch: homeBannerHandledThisLaunch, now: now) else { return }
+        homeBannerHandledThisLaunch = true
+        UserDefaults.standard.set(now, forKey: Self.homeReminderKey)
+        homeBannerVisible = true
+    }
+
+    func dismissHomeBanner() { homeBannerVisible = false }
 
     func purchase(_ product: Product) async {
         purchasingID = product.id
@@ -94,7 +135,13 @@ final class Store: ObservableObject {
                 case .verified(let t):
                     await t.finish()
                     await refreshEntitlements()
-                    message = "Unlocked. Thank you!"
+                    if product.id == ProductIDs.unlock, cancelReminder != nil {
+                        // The monthly plan is still renewing. Go straight to Apple's cancel sheet.
+                        // The reminder card behind it carries the explanation, so no second alert.
+                        showManageSubscriptions = true
+                    } else {
+                        message = "Unlocked. Thank you!"
+                    }
                 case .unverified:
                     message = "Apple could not verify that purchase. Nothing was unlocked."
                 }

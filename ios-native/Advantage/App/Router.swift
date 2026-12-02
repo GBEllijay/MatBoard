@@ -50,6 +50,8 @@ final class Router: ObservableObject {
 
 struct RootView: View {
     @EnvironmentObject var router: Router
+    @EnvironmentObject var store: Store
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -58,6 +60,15 @@ struct RootView: View {
                     destination(route)
                         .homeLogoToolbar()
                 }
+        }
+        // Apple's own cancel screen. The app cannot cancel a subscription itself.
+        .manageSubscriptionsSheet(isPresented: $store.showManageSubscriptions)
+        // Back from the sheet or from Settings: recheck whether auto-renew is off.
+        .onChange(of: store.showManageSubscriptions) { _, open in
+            if !open { Task { await store.refreshEntitlements() } }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await store.refreshEntitlements() } }
         }
     }
 
