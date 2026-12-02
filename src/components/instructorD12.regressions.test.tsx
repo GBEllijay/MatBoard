@@ -183,13 +183,13 @@ test('the instructor profile shows the student cards, an empty D12, and keeps sa
 
 test('instructor name prefers the student profile over the academy and can be edited and reloaded', async () => {
   clearSheetStorage();
-  writeGymName('Gracie Barra Ellijay');
-  saveStudentReport(localStorage, setStudentProfile(blankStudentReport(), { displayName: 'Justin Guise', gymName: 'Gracie Barra Ellijay' }));
+  writeGymName('Summit Jiu-Jitsu');
+  saveStudentReport(localStorage, setStudentProfile(blankStudentReport(), { displayName: 'Justin Guise', gymName: 'Summit Jiu-Jitsu' }));
   const first = await renderSheet();
   assert.equal(first.host.querySelector('[data-testid="instructor-headline"]')?.textContent, 'Justin Guise');
   assert.equal(first.host.querySelector('[data-testid="instructor-name"]')?.textContent, 'Justin Guise');
-  assert.equal(first.host.querySelector('[data-testid="instructor-academy-line"]')?.textContent?.trim(), 'Gracie Barra Ellijay');
-  assert.doesNotMatch(first.host.querySelector('[data-testid="instructor-name"]')?.textContent ?? '', /Gracie Barra Ellijay/);
+  assert.equal(first.host.querySelector('[data-testid="instructor-academy-line"]')?.textContent?.trim(), 'Summit Jiu-Jitsu');
+  assert.doesNotMatch(first.host.querySelector('[data-testid="instructor-name"]')?.textContent ?? '', /Summit Jiu-Jitsu/);
   await click(first.host.querySelector('[data-testid="instructor-edit"]') as HTMLElement);
   const nameInput = first.host.querySelector('[data-testid="instructor-edit-name"]') as HTMLInputElement;
   const beltSelect = first.host.querySelector('[data-testid="instructor-edit-belt"]') as HTMLSelectElement;
@@ -220,13 +220,13 @@ test('instructor name prefers the student profile over the academy and can be ed
   assert.equal(again.host.querySelector('[data-testid="instructor-headline"]')?.textContent, 'Maya Costa');
   assert.equal(again.host.querySelector('[data-testid="instructor-name"]')?.textContent, 'Maya Costa');
   assert.equal(again.host.querySelector('[data-testid="instructor-belt"]')?.textContent, 'Black belt');
-  assert.equal(again.host.querySelector('[data-testid="instructor-academy-line"]')?.textContent?.trim(), 'Gracie Barra Ellijay');
+  assert.equal(again.host.querySelector('[data-testid="instructor-academy-line"]')?.textContent?.trim(), 'Summit Jiu-Jitsu');
   await again.unmount();
 });
 
 test('the account reference is a copy control at the bottom, and the sheet is not duplicated', async () => {
   clearSheetStorage();
-  writeGymName('Gracie Barra Ellijay');
+  writeGymName('Summit Jiu-Jitsu');
   const id = 'ea5a2bee-90bd-4cf3-9a1b-e2de409f25f2';
   rememberAccountReference(id);
   const writes: string[] = [];

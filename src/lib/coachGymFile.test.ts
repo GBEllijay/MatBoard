@@ -39,12 +39,12 @@ function plan(now = 20): CoachPlanPacket {
 test('import from coach reads a gym logo and name, and an older file still loads', () => {
   const storage = memory();
   const report = blankStudentReport(10);
-  const file = buildGymBrandFile({ name: 'GB Ellijay', logo: LOGO, issuedOn: '2026-10-26', now: 30 });
+  const file = buildGymBrandFile({ name: 'Summit Jiu-Jitsu', logo: LOGO, issuedOn: '2026-10-26', now: 30 });
   const imported = applyCoachFile(report, { plan: null, feedback: null }, file);
   assert.equal(imported.error, '');
   assert.equal(imported.gymBrandOnly, true);
   assert.equal(imported.shelf.plan, null);
-  assert.equal(imported.report.profile.gymName, 'GB Ellijay');
+  assert.equal(imported.report.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(imported.report.journal.length, 0);
   assert.equal(imported.gym?.logo, LOGO);
   if (imported.gym?.logo) writeStudentGymLogo(imported.gym.logo, storage);
@@ -68,15 +68,15 @@ test('a gym logo that is missing or unusable does not block an older coach file'
   assert.equal(absent.ok, true);
   if (absent.ok && absent.value.kind === 'coach-plan') assert.equal(absent.value.gym, undefined);
 
-  raw.gym = { name: 'GB Ellijay', logo: 'https://example.com/logo.png' };
+  raw.gym = { name: 'Summit Jiu-Jitsu', logo: 'https://example.com/logo.png' };
   const ignored = parseProgressPacket(JSON.stringify(raw));
   assert.equal(ignored.ok, true);
   if (ignored.ok && ignored.value.kind === 'coach-plan') {
-    assert.equal(ignored.value.gym?.name, 'GB Ellijay');
+    assert.equal(ignored.value.gym?.name, 'Summit Jiu-Jitsu');
     assert.equal(ignored.value.gym?.logo, undefined);
   }
 
-  raw.gym = { name: 'GB Ellijay', logo: `data:image/jpeg;base64,${'A'.repeat(COACH_GYM_LOGO_MAX_CHARS)}` };
+  raw.gym = { name: 'Summit Jiu-Jitsu', logo: `data:image/jpeg;base64,${'A'.repeat(COACH_GYM_LOGO_MAX_CHARS)}` };
   const oversized = parseProgressPacket(JSON.stringify(raw));
   assert.equal(oversized.ok, true);
   if (oversized.ok && oversized.value.kind === 'coach-plan') assert.equal(oversized.value.gym?.logo, undefined);
@@ -91,7 +91,7 @@ test('make a file for my coach never includes the gym logo or the photo', () => 
   const storage = memory();
   writeStudentGymLogo(LOGO, storage);
   writeProfilePortraitSync(SELFIE, storage);
-  const adult = setStudentProfile(blankStudentReport(4), { displayName: 'Ada', gymName: 'GB Ellijay' }, 5);
+  const adult = setStudentProfile(blankStudentReport(4), { displayName: 'Ada', gymName: 'Summit Jiu-Jitsu' }, 5);
   const withLogo = progressReportFiles(adult, [], storage);
   assert.equal(readTravelingGym(JSON.parse(withLogo.json)), null);
   assert.equal(withLogo.json.includes(LOGO), false);

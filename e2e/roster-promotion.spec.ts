@@ -85,7 +85,7 @@ test('competitor roster check-in, notes, and CSV keep the promotion detail', asy
   await page.getByLabel('Competitor name').fill('Bea Ortiz');
   await page.getByRole('radio', { name: 'Blue', exact: true }).click();
   await page.getByLabel('Division').fill('Adult Blue');
-  await page.getByLabel('Gym name / nickname').fill('GB Ellijay');
+  await page.getByLabel('Gym name / nickname').fill('Summit Jiu-Jitsu');
   await fillPromotion(page, 'blue belt');
   await page.getByLabel('Competitor Notes').fill('Left knee');
   await assertPromotionLayout(page, true);
@@ -173,7 +173,7 @@ test('bracket and scoreboard name pickers still fill the name only', async ({ pa
             name: 'Bea Ortiz',
             belt: 'Blue',
             division: 'Adult Blue',
-            gym: 'GB Ellijay',
+            gym: 'Summit Jiu-Jitsu',
             photo: '',
             lastPromotion: '2026-04-01',
             lastPromotionDetail: 'blue belt',

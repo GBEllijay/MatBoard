@@ -148,30 +148,30 @@ async function acknowledgeAndUse() {
 
 test('academy name keeps a trailing space while typing and trims when the field blurs', async () => {
   blankProfile();
-  writeGymName('GracieBarra');
+  writeGymName('SummitJiuJitsu');
   const sheet = await renderSheet();
   await openEditor(sheet.host);
   const name = field(sheet.host, 'Academy name') as HTMLInputElement;
-  setValue(name, 'GracieBarra');
-  setValue(name, 'GracieBarra ');
-  assert.equal(name.value, 'GracieBarra ');
-  assert.equal(readGymName(), 'GracieBarra ');
-  setValue(name, 'Gracie Barra Ellijay');
-  assert.equal(name.value, 'Gracie Barra Ellijay');
-  assert.equal(readGymName(), 'Gracie Barra Ellijay');
+  setValue(name, 'SummitJiuJitsu');
+  setValue(name, 'SummitJiuJitsu ');
+  assert.equal(name.value, 'SummitJiuJitsu ');
+  assert.equal(readGymName(), 'SummitJiuJitsu ');
+  setValue(name, 'Summit Jiu-Jitsu');
+  assert.equal(name.value, 'Summit Jiu-Jitsu');
+  assert.equal(readGymName(), 'Summit Jiu-Jitsu');
   const key = Object.keys(name).find((item) => item.startsWith('__reactProps'));
   const props = key ? (name as unknown as Record<string, { onBlur?: (event: unknown) => void }>)[key] : null;
   await act(async () => {
     props?.onBlur?.({ target: name, currentTarget: name });
   });
-  assert.equal(readGymName(), 'Gracie Barra Ellijay');
-  setValue(name, 'Gracie Barra Ellijay ');
-  assert.equal(readGymName(), 'Gracie Barra Ellijay ');
+  assert.equal(readGymName(), 'Summit Jiu-Jitsu');
+  setValue(name, 'Summit Jiu-Jitsu ');
+  assert.equal(readGymName(), 'Summit Jiu-Jitsu ');
   await act(async () => {
     props?.onBlur?.({ target: name, currentTarget: name });
   });
-  assert.equal(readGymName(), 'Gracie Barra Ellijay');
-  assert.equal(name.value, 'Gracie Barra Ellijay');
+  assert.equal(readGymName(), 'Summit Jiu-Jitsu');
+  assert.equal(name.value, 'Summit Jiu-Jitsu');
   await sheet.unmount();
 });
 

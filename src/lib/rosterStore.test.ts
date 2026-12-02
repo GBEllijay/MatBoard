@@ -445,7 +445,7 @@ describe('student and competitor CSV lists stay separate', () => {
 
     const csv = [
       'Name,Belt,Division,Gym name / nickname,Last promotion,Last promotion detail,Notes,Check In',
-      'Alex Rivera,White,Kids Gi,GB Ellijay,2026-04-01,"3rd stripe, white belt",New student,Yes',
+      'Alex Rivera,White,Kids Gi,Summit Jiu-Jitsu,2026-04-01,"3rd stripe, white belt",New student,Yes',
       'Ada Cruz,Brown,Adult Brown,Checkmat,2026-03-03,brown belt,Tape,No',
     ].join('\r\n');
     const parsed = importRosterCsv(csv);
@@ -484,7 +484,7 @@ describe('student and competitor CSV lists stay separate', () => {
     );
     assert.doesNotMatch(exported, /Competitor note/);
     assert.match(exported, /Ada Cruz,Brown,Adult Brown,Checkmat,2026-03-03,brown belt,Tape,No/);
-    assert.match(exported, /Alex Rivera,White,Kids Gi,GB Ellijay,2026-04-01,"3rd stripe, white belt",New student,Yes/);
+    assert.match(exported, /Alex Rivera,White,Kids Gi,Summit Jiu-Jitsu,2026-04-01,"3rd stripe, white belt",New student,Yes/);
     assert.match(exported, /Sam Cole,Blue,Adult Blue,Atos,2025-02-02,,Student note,No/);
 
     const roundTrip = importRosterCsv(exported);
