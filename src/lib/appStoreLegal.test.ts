@@ -8,7 +8,6 @@ import {
   APP_STORE_FAQ_PATH,
   APP_STORE_LEGAL_PATHS,
   APP_STORE_NOTICE_ADDRESS,
-  APP_STORE_REGISTERED_AGENT_ADDRESS,
   APP_STORE_PRIVACY_PATH,
   APP_STORE_SIGNATORY,
   APP_STORE_SUPPORT_EMAIL,
@@ -176,8 +175,7 @@ test('auto-linked URLs drop trailing sentence punctuation from the href', () => 
 test('support URL, notice address, and signatory are single filled-in constants', () => {
   assert.equal(APP_STORE_SUPPORT_URL, 'https://advantagebjjtimer.com/app-store/support');
   assert.equal(APP_STORE_SUPPORT_PATH, '/app-store/support');
-  assert.equal(APP_STORE_NOTICE_ADDRESS, '81 Ward Lane, Suite 7, Ellijay, GA 30540');
-  assert.equal(APP_STORE_REGISTERED_AGENT_ADDRESS, '349 Briar Creek Rd, Ellijay, GA 30540');
+  assert.equal(APP_STORE_NOTICE_ADDRESS, '81 Ward Lane, STE 7, Ellijay, GA 30540');
   assert.equal(APP_STORE_SIGNATORY, 'Justin Guise, Advantage App, LLC');
   const copy = allAppStoreLegalText();
   assert.match(copy, /We typically respond within a few business days/);

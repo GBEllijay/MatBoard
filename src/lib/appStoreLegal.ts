@@ -20,8 +20,7 @@ export function isAppStoreLegalPath(pathname: string): boolean {
 export const APP_STORE_SUPPORT_EMAIL = 'advantageappllc@gmail.com';
 
 export const APP_STORE_SUPPORT_URL = 'https://advantagebjjtimer.com/app-store/support';
-export const APP_STORE_NOTICE_ADDRESS = '81 Ward Lane, Suite 7, Ellijay, GA 30540';
-export const APP_STORE_REGISTERED_AGENT_ADDRESS = '349 Briar Creek Rd, Ellijay, GA 30540';
+export const APP_STORE_NOTICE_ADDRESS = '81 Ward Lane, STE 7, Ellijay, GA 30540';
 export const APP_STORE_SIGNATORY = 'Justin Guise, Advantage App, LLC';
 
 export const APP_STORE_DRAFT_NOTICE =
@@ -65,10 +64,6 @@ const CONTACT_BLOCKS: LegalBlock[] = [
   {
     type: 'p',
     text: `Notice address: ${APP_STORE_NOTICE_ADDRESS}`,
-  },
-  {
-    type: 'p',
-    text: `Registered agent address: ${APP_STORE_REGISTERED_AGENT_ADDRESS}`,
   },
   {
     type: 'p',
@@ -667,10 +662,6 @@ export const APP_STORE_SUPPORT: LegalDoc = {
         {
           type: 'p',
           text: `Notice address: Advantage App, LLC, ${APP_STORE_NOTICE_ADDRESS}`,
-        },
-        {
-          type: 'p',
-          text: `Registered agent address: ${APP_STORE_REGISTERED_AGENT_ADDRESS}`,
         },
       ],
     },
