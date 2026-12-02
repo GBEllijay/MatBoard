@@ -128,7 +128,7 @@ test('print reports hide the seat bar, save a profile, and download matching PDF
   await expect(prompt).toBeVisible();
   await prompt.getByLabel('Name').fill('Ada Student');
   await prompt.getByLabel('Name').blur();
-  await prompt.getByLabel('Gym').fill('GB Ellijay');
+  await prompt.getByLabel('Gym').fill('Summit Jiu-Jitsu');
   await prompt.getByLabel('Gym').blur();
   await prompt.getByLabel('Training start date').fill('2014-03-01');
   await prompt.getByLabel('Training start date').blur();
@@ -136,7 +136,7 @@ test('print reports hide the seat bar, save a profile, and download matching PDF
 
   const sheet = page.getByRole('article', { name: 'Self-assessment' });
   await expect(sheet).toContainText('Ada Student');
-  await expect(sheet).toContainText('GB Ellijay');
+  await expect(sheet).toContainText('Summit Jiu-Jitsu');
   await expect(sheet).toContainText('2014-03-01');
   await expect(sheet.getByRole('img', { name: /This check-in/ })).toBeVisible();
   await expect(sheet).toContainText('calm rounds');
@@ -209,7 +209,7 @@ test('print reports hide the seat bar, save a profile, and download matching PDF
   await page.goto('/student/rank?student=1');
   const profile = page.getByRole('region', { name: 'Profile' });
   await expect(profile.getByLabel('Name')).toHaveValue('Ada Student');
-  await expect(profile.getByLabel('Gym')).toHaveValue('GB Ellijay');
+  await expect(profile.getByLabel('Gym')).toHaveValue('Summit Jiu-Jitsu');
   await expect(profile.getByLabel('Training start date')).toHaveValue('2014-03-01');
   await expect(page.getByRole('button', { name: 'White', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign out of seat' })).toHaveCount(0);

@@ -25,14 +25,14 @@ test('gym name key starts empty', () => {
 });
 
 test('a saved gym name keeps a space at the end so the next word can be typed', () => {
-  writeGymName('GracieBarra');
-  writeGymName('GracieBarra ');
-  assert.equal(readGymName(), 'GracieBarra ');
+  writeGymName('SummitJiuJitsu');
+  writeGymName('SummitJiuJitsu ');
+  assert.equal(readGymName(), 'SummitJiuJitsu ');
   const raw = JSON.parse(localStorage.getItem(GYM_NAME_STORAGE_KEY) ?? '');
   assert.equal(raw.version, 1);
-  assert.equal(raw.name, 'GracieBarra ');
-  writeGymName('Gracie Barra Ellijay');
-  assert.equal(readGymName(), 'Gracie Barra Ellijay');
+  assert.equal(raw.name, 'SummitJiuJitsu ');
+  writeGymName('Summit Jiu-Jitsu');
+  assert.equal(readGymName(), 'Summit Jiu-Jitsu');
   writeGymName('  Alliance  ');
   assert.equal(readGymName(), '  Alliance  ');
   writeGymName(readGymName().trim());
