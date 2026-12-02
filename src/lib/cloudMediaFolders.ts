@@ -19,6 +19,7 @@ import {
   type CloudUploadResult,
 } from './advantageCloudMedia.ts';
 import type { CloudFolderId, CloudFolderItem, CloudFolderListing } from './advantageCloudFolders.ts';
+import { PDF_MIME, isPdfMime } from './pdfPages.ts';
 import {
   normalizeCloudIndex,
   type CloudEvent,
@@ -105,6 +106,8 @@ export type CloudFolderSnapshot = {
 
 function playableInFolder(folderId: FolderId, item: CloudFolderItem): boolean {
   if (item.kind === 'photo') return true;
+  // Events PDFs already in Cloud play: the console renders each page as a slide.
+  if (folderId === 'events' && (isPdfMime(item.mime) || /\.pdf$/i.test(item.name))) return true;
   // Gallery videos already in Cloud keep playing. Pro Shop and Events are photo cards.
   return folderId === 'gallery' && item.kind === 'video';
 }
@@ -130,7 +133,7 @@ export function cloudRowsForFolder(snapshot: CloudFolderSnapshot): StoredPhoto[]
     rows.push({
       id: cloudRowId(item.path),
       cloudPath: item.path,
-      mime: item.mime,
+      mime: folderId === 'events' && /\.pdf$/i.test(item.name) ? PDF_MIME : item.mime,
       blob: placeholderBlob(),
       addedAt: 0,
       label: details.label?.trim() ? details.label : labelFromFileName(item.name),

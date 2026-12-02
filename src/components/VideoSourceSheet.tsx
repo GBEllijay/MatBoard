@@ -37,6 +37,8 @@ type Props = {
   onPickDrive?: () => void;
   /** Media Console. Opens the connected Google Photos library. */
   onPickPhotos?: () => void;
+  /** Replaces the Pick from gallery hint (Events adds PDFs). */
+  libraryHint?: string;
   /** Shown under the stay line, above the picks. Media Console uses it for where a video goes. */
   children?: ReactNode;
   onClose: () => void;
@@ -79,6 +81,7 @@ export function MediaSourceSheet({
   captureInputId,
   recordInputId,
   libraryInputId,
+  libraryHint,
   stacked = false,
   stay,
   driveOpenLabel,
@@ -111,7 +114,7 @@ export function MediaSourceSheet({
         ) : null}
         <label htmlFor={libraryInputId} className="btn outcome-pick outcome-pick--library">
           <strong>{VIDEO_LIBRARY_LABEL}</strong>
-          <span>{copy.libraryHint}</span>
+          <span>{libraryHint ?? copy.libraryHint}</span>
         </label>
         {onPickPhotos ? (
           <button type="button" className="btn outcome-pick outcome-pick--library" onClick={onPickPhotos}>

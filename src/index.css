@@ -6111,6 +6111,12 @@ fieldset {
   transform-origin: 54% 46%;
 }
 
+/* Tall Events pages (flyers, PDF pages) hold still so the zoom never trims the title or footer. */
+.saver__frame--still .saver__img {
+  animation: none;
+  transform: none;
+}
+
 .saver-caption {
   position: relative;
   z-index: 2;
@@ -15813,16 +15819,22 @@ html.lesson-cover-open body {
 .event-cast--qr .event-cast__photo-wrap {
   flex: 1 1 0;
   min-width: 0;
+  /* Take the stage's full height so a tall page is fitted into it, never cut by it. */
+  align-self: stretch;
   overflow: hidden;
 }
 
+/* The picture fills the wrap and object-fit keeps the whole page inside it.
+   (width:100% with height:auto let a portrait page grow taller than the wrap and clip.) */
 .event-cast--qr .shop-cast__photo.event-cast__photo,
 .event-cast--logo.event-cast--qr .shop-cast__photo.event-cast__photo {
+  flex: 1 1 0;
   width: 100%;
   height: auto;
   max-width: 100%;
   min-width: 0;
-  max-height: min(78vh, 100%);
+  min-height: 0;
+  max-height: 100%;
   object-fit: contain;
 }
 
@@ -16048,6 +16060,7 @@ html.lesson-cover-open body {
     grid-column: 1 / -1;
     grid-row: 2;
     width: 100%;
+    align-self: stretch;
     min-height: 0;
     max-height: 100%;
   }

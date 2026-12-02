@@ -88,6 +88,8 @@ import { CloudGallerySection } from '../components/CloudGallerySection';
 import { CloudEventsPanel } from '../components/CloudEventsPanel';
 import { DeviceToCloudMigration } from '../components/DeviceToCloudMigration';
 import { useCloudMediaFolders, useCloudRowUrls, useLeaveWarning } from '../hooks/useCloudMediaFolders';
+import { useCloudPdfPages } from '../hooks/useCloudPdfPages';
+import { EVENTS_LIBRARY_HINT, EVENTS_PICKER_ACCEPT, PDF_ADDED_CLEAR_MS, expandPdfFiles, expandPdfRows, isPdfAddedSavedNotice, isPdfFile, pdfPageLabelOf, shouldClearPdfAddedNotice } from '../lib/pdfPages';
 import {
   CLOUD_VIDEO_DEVICE_ONLY,
   NETWORKED_FOLDERS,
@@ -298,9 +300,10 @@ export function ScreensaverPage() {
     () => mergeBackedRows({ backing: cloudMedia.backing, deviceRows: photos, cloudRows: cloudMedia.rows }),
     [cloudMedia.backing, cloudMedia.rows, photos],
   );
+  const cloudPdf = useCloudPdfPages(cloudMedia.rows);
   const queue = useMemo(
-    () => playableItems(mediaRows, folderPlay).filter((item) => galleryItemShows(item, todayKey, nextClass)),
-    [mediaRows, folderPlay, todayKey, nextClass],
+    () => expandPdfRows(playableItems(mediaRows, folderPlay).filter((item) => galleryItemShows(item, todayKey, nextClass)), cloudPdf.pages),
+    [mediaRows, folderPlay, todayKey, nextClass, cloudPdf.pages],
   );
   const shopList = useMemo(() => itemsInFolder(mediaRows, 'shop'), [mediaRows]);
   const slides = useMemo(
@@ -406,7 +409,7 @@ export function ScreensaverPage() {
     return ids;
   }, [slides, order, index, options, openSection, mediaRows, viewingId]);
   const cloudUrls = useCloudRowUrls(cloudMedia.rows, wantedCloudIds);
-  const srcById = useMemo(() => ({ ...urlById, ...cloudUrls }), [urlById, cloudUrls]);
+  const srcById = useMemo(() => ({ ...urlById, ...cloudUrls, ...cloudPdf.urlById }), [urlById, cloudUrls, cloudPdf.urlById]);
   const currentPhoto = currentSlide?.kind === 'media' ? currentSlide.item : undefined;
   const showEventCast = Boolean(
     currentPhoto &&
@@ -435,6 +438,21 @@ export function ScreensaverPage() {
     const id = window.setTimeout(advance, loopSec * 1000);
     return () => window.clearTimeout(id);
   }, [playing, currentPhoto, order.length, advance, index]);
+
+  // The "Added N pages from X.pdf" banner covers a tall page's title if it stays up.
+  // Clear it once the slideshow is on screen, or after a few seconds in Options.
+  // Errors and other saved messages stay until the owner dismisses them.
+  useEffect(() => {
+    if (!isPdfAddedSavedNotice(batchStatus)) return;
+    if (shouldClearPdfAddedNotice({ status: batchStatus, playing, optionsOpen: options, elapsedMs: 0 })) {
+      setBatchStatus(null);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setBatchStatus((current) => (isPdfAddedSavedNotice(current) ? null : current));
+    }, PDF_ADDED_CLEAR_MS);
+    return () => window.clearTimeout(id);
+  }, [batchStatus, playing, options]);
 
   const commitInterval = (next: number) => {
     const clamped = clampIntervalSec(next);
@@ -799,7 +817,7 @@ export function ScreensaverPage() {
    * shrunk like device cards and sent one at a time with a default name.
    * Returns how many files were saved or queued.
    */
-  const sendFilesToCloud = async (folderId: FolderId, files: readonly File[]): Promise<number> => {
+  const sendFilesToCloud = async (folderId: FolderId, files: readonly File[], savedText?: string): Promise<number> => {
     const folder = folderById(folderId);
     const dateKey = localDateKey();
     if (folderId === 'gallery') {
@@ -857,7 +875,7 @@ export function ScreensaverPage() {
         nextOrder += 1;
         if (cloudMedia.canEdit(folderId)) {
           const saved = await cloudMedia.patch(folderId, {
-            items: { [result.path]: { label: `${folder.labelPrefix} ${existing.length + sent}`, sortOrder: nextOrder, playEnabled: true } },
+            items: { [result.path]: { label: pdfPageLabelOf(file) ?? `${folder.labelPrefix} ${existing.length + sent}`, sortOrder: nextOrder, playEnabled: true } },
           });
           if (!saved.ok) failures.push(saved.message);
         }
@@ -876,7 +894,7 @@ export function ScreensaverPage() {
       setBatchStatus({ tone: 'saved', text: 'Waiting' });
       setPickerNote(`${APPROVAL_WAITING} They show in ${folder.label} after the owner approves them.`);
     } else if (sent) {
-      setBatchStatus({ tone: 'saved', text: 'Saved to Advantage Cloud' });
+      setBatchStatus({ tone: 'saved', text: savedText ?? 'Saved to Advantage Cloud' });
       if (repeats) setPickerNote(`${repeats} already in ${folder.label}, skipped.`);
     } else if (repeats) {
       setBatchStatus({ tone: 'saved', text: `Already in ${folder.label}` });
@@ -900,7 +918,34 @@ export function ScreensaverPage() {
       return;
     }
     const folder = folderById(folderId);
-    const picked = [...files];
+    let picked = [...files];
+    // Events only: each PDF becomes one picture per page, saved like any Events photo.
+    let pdfAdded = '';
+    let pdfFailed = '';
+    if (folderId === 'events' && picked.some(isPdfFile)) {
+      setAddOpen(false);
+      savingRef.current = true;
+      setPickerNote('');
+      setBatchStatus({ tone: 'progress', text: 'Reading PDF pages…' });
+      try {
+        const { renderPdfPages } = await import('../lib/pdfRender.ts');
+        const expanded = await expandPdfFiles(picked, (file) => renderPdfPages(file), (name) =>
+          setBatchStatus({ tone: 'progress', text: `Reading ${name}…` }),
+        );
+        picked = expanded.files;
+        pdfAdded = expanded.added.join('. ');
+        pdfFailed = expanded.failed.join(' ');
+      } catch {
+        showBatchError(folderId, 'PDF pages did not load. Check the connection and try again. Nothing was saved.');
+        return;
+      } finally {
+        savingRef.current = false;
+      }
+      if (!picked.length) {
+        showBatchError(folderId, pdfFailed || 'Nothing was saved.');
+        return;
+      }
+    }
     const readable = picked.filter((file) => file.size > 0);
     const matched = readable.filter((file) => fileMatchesFolder(file, folder));
     setAddOpen(false);
@@ -962,7 +1007,8 @@ export function ScreensaverPage() {
       savingRef.current = true;
       setPickerNote('');
       try {
-        const sent = await sendFilesToCloud(folderId, matched);
+        const sent = await sendFilesToCloud(folderId, matched, pdfAdded || undefined);
+        if (pdfFailed) setPickerNote((note) => (note ? `${note} ${pdfFailed}` : pdfFailed));
         if (sent) setPlaying(true);
       } catch (error) {
         showBatchError(folderId, error instanceof Error ? error.message : 'Those files did not send to Advantage Cloud.');
@@ -996,8 +1042,8 @@ export function ScreensaverPage() {
       if (feedback) {
         showBatchError(folderId, feedback);
       } else if (added) {
-        setBatchStatus({ tone: 'saved', text: 'Saved' });
-        setPickerNote(large ? LARGE_MEDIA_NOTE : '');
+        setBatchStatus({ tone: 'saved', text: pdfAdded || 'Saved' });
+        setPickerNote([large ? LARGE_MEDIA_NOTE : '', pdfFailed].filter(Boolean).join(' '));
       } else {
         setBatchStatus(null);
         setPickerNote('');
@@ -1138,6 +1184,7 @@ export function ScreensaverPage() {
         title={addKind === 'video' ? 'Add videos' : folderById(addFolderRef.current).addLabel}
         captureInputId={addKind === 'video' ? 'saver-video-record' : 'saver-photo-capture'}
         libraryInputId={addKind === 'video' ? 'saver-video-library' : 'saver-photo-library'}
+        libraryHint={addKind !== 'video' && addFolderRef.current === 'events' ? EVENTS_LIBRARY_HINT : undefined}
         stacked={options && !cameraMode}
         stay={sendingDaily ? DAILY_VIDEO_STAY : undefined}
         onPickPhotos={sendingDaily ? undefined : () => openPhotosPick(addFolderRef.current, addKind === 'video' ? 'video' : 'photo')}
@@ -1225,7 +1272,7 @@ export function ScreensaverPage() {
       <DeviceMediaInput
         id="saver-photo-library"
         inputRef={photoLibraryRef}
-        accept={PHOTO_PICKER_ACCEPT}
+        accept={addFolderRef.current === 'events' ? EVENTS_PICKER_ACCEPT : PHOTO_PICKER_ACCEPT}
         multiple
         onFiles={onFiles}
       />
@@ -1895,6 +1942,7 @@ function SaverSlide({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [needsUnmute, setNeedsUnmute] = useState(false);
+  const [tall, setTall] = useState(false);
   const video = isVideoItem(item);
 
   useEffect(() => {
@@ -1985,9 +2033,19 @@ function SaverSlide({
   }
 
   return (
-    <div className={`saver__frame${altFrame ? ' saver__frame--alt' : ''}`}>
+    <div className={`saver__frame${altFrame ? ' saver__frame--alt' : ''}${tall ? ' saver__frame--still' : ''}`}>
       <img className="saver__fill" src={src} alt="" aria-hidden="true" />
-      <img className="saver__img" src={src} alt="" />
+      <img
+        className="saver__img"
+        src={src}
+        alt=""
+        onLoad={(event) => {
+          // Event flyers and PDF pages are often portrait and fill the screen's full height.
+          // The slow zoom would crop their title and footer, so those hold still.
+          const img = event.currentTarget;
+          setTall(item.folderId === 'events' && img.naturalHeight > img.naturalWidth);
+        }}
+      />
       {item.caption ? <p className="saver-caption">{item.caption}</p> : null}
     </div>
   );

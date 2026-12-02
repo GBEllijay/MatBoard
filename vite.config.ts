@@ -105,6 +105,8 @@ export default defineConfig({
           'workbox-*.js',
           '**/version.json',
           '**/card-logo.*',
+          // pdf.js worker (about 1.2 MB). Loaded the first time someone adds a PDF to Events, not on install.
+          '**/pdf.worker*',
           '**/half-off.html',
           '**/half-off/**',
           // Token-checked screens. Precaching them would ship the code with no grant check.

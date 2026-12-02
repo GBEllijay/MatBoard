@@ -246,7 +246,7 @@ test('Add to event moves files out of any other event and keeps the order', () =
   assert.deepEqual(created.index.events.map((e) => [e.id, e.items]), [['a', []], ['b', ['events/3.png', 'events/2.png', 'events/4.png']], ['ev-new', ['events/1.png']]]);
 });
 
-test('Events as the only slideshow folder plays its photos, grouped or not; a PDF in Events never plays', () => {
+test('Events as the only slideshow folder plays its photos, grouped or not; a Cloud PDF in Events plays as its pages', () => {
   const index: CloudMediaIndex = {
     ...emptyCloudIndex('events'),
     events: [{ id: 'ev1', title: 'Winter Open', date: '', qrLinks: [], items: ['events/b.png'], order: 0 }],
@@ -259,8 +259,20 @@ test('Events as the only slideshow folder plays its photos, grouped or not; a PD
   });
   const galleryRow = { ...rows[0], id: 'cloud:gallery/approved/2026-11-12/x.jpg', folderId: 'gallery' as const, cloudPath: 'gallery/approved/2026-11-12/x.jpg' };
   const queue = playableItems([...rows, galleryRow], { gallery: false, shop: false, events: true });
-  assert.deepEqual(queue.map((row) => row.cloudPath), ['events/b.png', 'events/a.png']);
-  assert.ok(queue.every((row) => row.mime.startsWith('image/')));
+  assert.deepEqual(queue.map((row) => row.cloudPath), ['events/b.png', 'events/a.png', 'events/flyer.pdf']);
+  assert.equal(queue[2]!.mime, 'application/pdf');
+});
+
+test('A PDF in Pro Shop or Gallery is still not a slide (only Events renders PDF pages)', () => {
+  for (const folder of ['pro-shop', 'gallery'] as const) {
+    const rows = cloudRowsForFolder({
+      folderId: folder === 'pro-shop' ? 'shop' : 'gallery',
+      listing: listing(folder, [{ path: `${folder}/a.png` }, { path: `${folder}/menu.pdf`, kind: 'file' }]),
+      index: emptyCloudIndex(folder),
+      canEdit: true,
+    });
+    assert.deepEqual(rows.map((row) => row.cloudPath), [`${folder}/a.png`]);
+  }
 });
 
 test('Events-only slideshow plays photos the list sent with a generic type and kind "file" (the PDF-tile bug)', async () => {
