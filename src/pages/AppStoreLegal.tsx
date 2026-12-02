@@ -9,6 +9,7 @@ import {
   APP_STORE_SUPPORT_EMAIL,
   APP_STORE_TERMS,
   APP_STORE_UPDATED,
+  splitTrailingPunctuation,
   type LegalBlock,
   type LegalDoc,
 } from '../lib/appStoreLegal';
@@ -50,10 +51,14 @@ function linkify(text: string) {
       );
     }
     if (part.startsWith('https://')) {
+      const { href, tail } = splitTrailingPunctuation(part);
       return (
-        <a key={index} href={part} rel="noopener noreferrer">
-          {part}
-        </a>
+        <span key={index}>
+          <a href={href} rel="noopener noreferrer">
+            {href}
+          </a>
+          {tail}
+        </span>
       );
     }
     return <span key={index}>{part}</span>;

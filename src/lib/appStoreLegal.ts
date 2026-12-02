@@ -658,6 +658,14 @@ export function legalDocPlainText(doc: LegalDoc): string {
   return parts.join('\n');
 }
 
+
+/** Split a URL token that may still have sentence punctuation on the end. */
+export function splitTrailingPunctuation(token: string): { href: string; tail: string } {
+  const match = token.match(/^(https:\/\/.+?)([.,;:!?]+)$/);
+  if (match) return { href: match[1], tail: match[2] };
+  return { href: token, tail: '' };
+}
+
 export function allAppStoreLegalText(): string {
   return [
     APP_STORE_DRAFT_NOTICE,

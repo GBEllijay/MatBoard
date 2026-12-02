@@ -12,6 +12,7 @@ import {
   APP_STORE_TERMS_PATH,
   allAppStoreLegalText,
   isAppStoreLegalPath,
+  splitTrailingPunctuation,
 } from './appStoreLegal.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -139,4 +140,23 @@ test('draft pages request noindex and use the draft support email from the attor
   const headers = readFileSync(join(root, 'public/_headers'), 'utf8');
   assert.match(headers, /\/app-store\/\*/);
   assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
+});
+
+test('auto-linked URLs drop trailing sentence punctuation from the href', () => {
+  assert.deepEqual(splitTrailingPunctuation('https://apps.apple.com/account/subscriptions.'), {
+    href: 'https://apps.apple.com/account/subscriptions',
+    tail: '.',
+  });
+  assert.deepEqual(splitTrailingPunctuation('https://support.apple.com.'), {
+    href: 'https://support.apple.com',
+    tail: '.',
+  });
+  assert.deepEqual(splitTrailingPunctuation('https://advantagebjjtimer.com/app-store/privacy.'), {
+    href: 'https://advantagebjjtimer.com/app-store/privacy',
+    tail: '.',
+  });
+  assert.deepEqual(splitTrailingPunctuation('https://advantagebjjtimer.com/app-store/terms'), {
+    href: 'https://advantagebjjtimer.com/app-store/terms',
+    tail: '',
+  });
 });
