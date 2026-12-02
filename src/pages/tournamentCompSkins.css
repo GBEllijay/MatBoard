@@ -105,6 +105,11 @@ main.tournament.tournament--comp .bracket__finals > .t-match--final {
   position: relative;
 }
 
+/* Native 16px names: at auto-fit scale 1 a 720p TV stays readable across a room. */
+main.tournament.tournament--comp .t-slot input {
+  font-size: 1rem;
+}
+
 main.tournament.tournament--comp .t-match--final .t-slot {
   background: rgba(247, 245, 240, 0.95);
   color: var(--comp-ink);
@@ -120,6 +125,150 @@ main.tournament.tournament--comp .bracket__champ input {
   text-align: center;
 }
 
+@media (min-aspect-ratio: 3/4) {
+
+/* Size the unscaled Competition tree for a 16:9 720 board (mocks were drawn at 1280x720).
+   Auto-fit then stays near 1 at 720, with 16px names, and upscales slightly at 1080.
+   Advantage / Dark / White keep their existing tracks and still shrink-to-fit on landscape TVs. */
+main.tournament.tournament--comp .bracket {
+  grid-template-columns: max-content 13.2rem max-content;
+  gap: 0.28rem;
+}
+
+main.tournament.tournament--comp .bracket {
+  min-height: 20rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-2 {
+  min-height: 0;
+}
+
+main.tournament.tournament--comp .bracket--tree-4 {
+  min-height: 14rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-8,
+main.tournament.tournament--comp .bracket--three {
+  min-height: 20rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-16 {
+  min-height: 30rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-32 {
+  min-height: 43rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-64 {
+  min-height: 77rem;
+}
+
+
+main.tournament.tournament--comp .bracket--tree-2 {
+  grid-template-columns: 13.2rem;
+}
+
+main.tournament.tournament--comp .bracket__finals {
+  width: 13.2rem;
+  max-width: 13.2rem;
+}
+
+main.tournament.tournament--comp .bracket__side {
+  gap: 0.55rem;
+}
+
+main.tournament.tournament--comp .bracket__side--left {
+  grid-template-columns: 14.2rem 8.7rem 8.7rem;
+}
+
+main.tournament.tournament--comp .bracket__side--right {
+  grid-template-columns: 8.7rem 8.7rem 14.2rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-32 .bracket__side--left {
+  grid-template-columns: 14.2rem 8.7rem 8.7rem 8.7rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-32 .bracket__side--right {
+  grid-template-columns: 8.7rem 8.7rem 8.7rem 14.2rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-64 .bracket__side--left {
+  grid-template-columns: 14.2rem 8.7rem 8.7rem 8.7rem 8.7rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-64 .bracket__side--right {
+  grid-template-columns: 8.7rem 8.7rem 8.7rem 8.7rem 14.2rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-8 .bracket__side--left {
+  grid-template-columns: 14.2rem 8.7rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-8 .bracket__side--right {
+  grid-template-columns: 8.7rem 14.2rem;
+}
+
+main.tournament.tournament--comp .bracket--tree-4 .bracket__side--left,
+main.tournament.tournament--comp .bracket--tree-4 .bracket__side--right {
+  grid-template-columns: 14.2rem;
+}
+
+main.tournament.tournament--comp .bracket__matches {
+  gap: 0.28rem;
+}
+
+main.tournament.tournament--comp .t-slot {
+  min-width: 0;
+  min-height: 2.05rem;
+}
+
+main.tournament.tournament--comp .t-match {
+  gap: 0.16rem;
+}
+
+main.tournament.tournament--comp .t-match--final {
+  padding: 0.7rem 0.75rem 0.65rem;
+}
+
+main.tournament.tournament--comp .t-match__finals-label strong {
+  font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket__side--left {
+  grid-template-columns: 14.8rem 9.2rem 9.2rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket__side--right {
+  grid-template-columns: 9.2rem 9.2rem 14.8rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket--tree-32 .bracket__side--left {
+  grid-template-columns: 14.8rem 9.2rem 9.2rem 9.2rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket--tree-32 .bracket__side--right {
+  grid-template-columns: 9.2rem 9.2rem 9.2rem 14.8rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket--tree-64 .bracket__side--left {
+  grid-template-columns: 14.8rem 9.2rem 9.2rem 9.2rem 9.2rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket--tree-64 .bracket__side--right {
+  grid-template-columns: 9.2rem 9.2rem 9.2rem 9.2rem 14.8rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket--tree-8 .bracket__side--left {
+  grid-template-columns: 14.8rem 9.2rem;
+}
+
+main.tournament.tournament--clean.tournament--comp .bracket--tree-8 .bracket__side--right {
+  grid-template-columns: 9.2rem 14.8rem;
+}
+
+}
 /* ---------- 3. Arena (default) ---------- */
 main.tournament.tournament--comp-arena {
   --comp-line: #7fa12a;
@@ -430,8 +579,31 @@ main.tournament.tournament--comp-mat .tournament__board .empty-hint {
     display: none;
   }
 
+  /* The board-level spotlight sits mid-column once the tree stacks; put a soft glow on the Finals card instead. The dark floor stays. */
   main.tournament.tournament--comp-arena .bracket::before {
     display: none;
+  }
+
+  main.tournament.tournament--comp-arena .bracket__finals {
+    position: relative;
+  }
+
+  main.tournament.tournament--comp-arena .bracket__finals::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 160%;
+    height: 190%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(244, 241, 234, 0.24) 0%, rgba(244, 241, 234, 0.07) 52%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  main.tournament.tournament--comp-arena .bracket__finals > * {
+    position: relative;
+    z-index: 1;
   }
 
   main.tournament.tournament--comp .bracket__round > h2 {

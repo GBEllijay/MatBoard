@@ -28,3 +28,15 @@ test('Mat uses the 3px #f6c000 wire; Arena runs green to gold; Podium has the ri
 test('Toolbar buttons lose the gold edge on the new skins', () => {
   assert.match(css, /\.tournament__actions \.btn--ghost \{\s*border-color: rgba\(255, 255, 255, 0\.14\);/);
 });
+
+test('Arena on a portrait phone keeps a Finals spotlight after the wires are hidden', () => {
+  assert.match(css, /max-aspect-ratio: 3\/4/);
+  assert.match(css, /tournament--comp \.bskin-links \{\s*display: none;/);
+  assert.match(css, /tournament--comp-arena \.bracket__finals::before/);
+  assert.match(css, /radial-gradient\(closest-side, rgba\(244, 241, 234/);
+});
+
+test('Competition tree is sized for a 16:9 720 board so auto-fit can keep names readable', () => {
+  assert.match(css, /grid-template-columns: 14\.2rem 8\.7rem 8\.7rem/);
+  assert.match(css, /bracket--tree-16 \{\s*min-height: 30rem;/);
+});

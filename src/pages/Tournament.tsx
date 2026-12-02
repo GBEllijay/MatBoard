@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BeltRail } from '../components/BeltRail';
 import { EmptyHint } from '../components/EmptyHint';
 import { FullscreenChip } from '../components/FullscreenChip';
@@ -74,9 +74,8 @@ import {
   SUITE_FROM,
   tournamentToolLabel,
   UNLIMITED_FROM,
-  WHITE_BOARD_FROM,
 } from '../lib/productNames';
-import { getBracketRoster, seedWhiteBracketFromRoster } from '../lib/bracketRosterStore';
+import { getBracketRoster, isWhiteBoardOrigin, seedWhiteBracketFromRoster } from '../lib/bracketRosterStore';
 import { coachLinkedWhiteBoard, withMatchOrigin } from '../lib/scoreboardSkin';
 import {
   bracketHasCompetitors,
@@ -150,11 +149,12 @@ export function TournamentPage() {
   const [zoomedFromFit, setZoomedFromFit] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const parent = useToolboxParent();
   // Instructor Edition, Pro, and seats all get the full Tournament Software (owner, 14 Nov 2026).
   const competitionSuite = useCompetitionSuite();
   const from = searchParams.get('from');
-  const fromWhite = from === WHITE_BOARD_FROM;
+  const fromWhite = isWhiteBoardOrigin(pathname, from);
   const whiteProductOpen = whiteProductFeaturesOpen(fromWhite, whiteBaseSkins, whiteUnlocked);
   const plainCoach = isPlainCoachTournament(from, competitionSuite);
   const sizeMax = fromWhite ? WHITE_MAX_COMPETITORS : maxCompetitors(competitionSuite);
@@ -1139,10 +1139,11 @@ function MatchCard({
   const tournament = useTournamentState();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const from = searchParams.get('from');
   const fromSuite = from === SUITE_FROM;
   const fromUnlimited = from === UNLIMITED_FROM;
-  const fromWhite = from === WHITE_BOARD_FROM;
+  const fromWhite = isWhiteBoardOrigin(pathname, from);
   const plainCoach = usePlainCoachBoard();
   const kids = useKidsScoreboard();
   const kidsOn = kidsBracketChromeOn(kidsBracketSkinsAllowed(from, useCompetitionSuite()) && !plainCoach, kids.enabled);
