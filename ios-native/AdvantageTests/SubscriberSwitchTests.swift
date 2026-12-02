@@ -130,7 +130,12 @@ final class SubscriberSwitchTests: XCTestCase {
         XCTAssertFalse(store.homeBannerVisible)
 
         // Turn auto-renew off (what Apple's sheet does): the reminder goes away and the unlock stays.
-        try session.disableAutoRenewForProduct(identifier: ProductIDs.monthly)
+        // SKTestSession disables auto-renew per transaction, not per product.
+        let monthlyTx = try XCTUnwrap(
+            session.allTransactions().first(where: { $0.productIdentifier == ProductIDs.monthly }),
+            "expected a monthly test transaction after purchase"
+        )
+        try session.disableAutoRenewForTransaction(identifier: monthlyTx.identifier)
         await store.refreshEntitlements()
         XCTAssertNil(store.cancelReminder)
         XCTAssertEqual(store.access, .lifetime)
