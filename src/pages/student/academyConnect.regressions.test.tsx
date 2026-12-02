@@ -302,9 +302,9 @@ test('scanner: looking hint while live, then the still-looking hint; result prop
   proto.play = play;
   if (srcDesc) Object.defineProperty(view.HTMLMediaElement.prototype, 'srcObject', srcDesc);
 
-  const ok = mount(<AcademyQrScanner onScan={() => {}} result={{ kind: 'ok', text: 'Connected to GB Ellijay.' }} />, '/student/academy');
+  const ok = mount(<AcademyQrScanner onScan={() => {}} result={{ kind: 'ok', text: 'Connected to Summit Jiu-Jitsu.' }} />, '/student/academy');
   const okLine = ok.host.querySelector('[role="status"]');
-  assert.match(okLine?.textContent ?? '', /✓ Connected to GB Ellijay\./);
+  assert.match(okLine?.textContent ?? '', /✓ Connected to Summit Jiu-Jitsu\./);
   assert.ok(okLine?.className.includes('academy-scan__feedback--ok'));
   unmount(ok);
   const bad = mount(<AcademyQrScanner onScan={() => {}} result={{ kind: 'error', text: 'This coach connect QR was replaced.' }} />, '/student/academy');

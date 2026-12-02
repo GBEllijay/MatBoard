@@ -117,7 +117,7 @@ test('hydration keeps name and belt and drops every other field', () => {
           id: 'w-1',
           name: '  Pat  ',
           belt: 'gray',
-          gym: 'GB Ellijay',
+          gym: 'Summit Jiu-Jitsu',
           division: 'Adult',
           note: 'knee',
           lastPromotion: '2026-01-01',

@@ -210,9 +210,9 @@ test('drive copy sends only the file that was just exported', async () => {
     role: 'academy',
     provider: 'googleDrive',
     folderId: 'academyFolder123',
-    folderName: 'GB Ellijay',
+    folderName: 'Summit Jiu-Jitsu',
     accountLabel: null,
-    gymName: 'GB Ellijay',
+    gymName: 'Summit Jiu-Jitsu',
   });
   saveStudentDriveLink(storage, {
     role: 'personal',
@@ -244,7 +244,7 @@ test('drive copy sends only the file that was just exported', async () => {
   ]);
   if (json.ok) {
     assert.match(json.message, /Saved on this device/);
-    assert.match(json.message, /Also saved in GB Ellijay on Google Drive/);
+    assert.match(json.message, /Also saved in Summit Jiu-Jitsu on Google Drive/);
     assert.match(json.message, /Also saved in My journal on OneDrive/);
   }
 

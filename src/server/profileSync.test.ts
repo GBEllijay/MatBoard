@@ -151,19 +151,19 @@ test('the academy profile is shared across two owner devices on the same license
     f,
     put(
       '/api/login/sync',
-      { profileId: 'default', academy: academyDoc(1_700_000_000_000, 'Gracie Barra Ellijay', 'Carlos and Helio') },
+      { profileId: 'default', academy: academyDoc(1_700_000_000_000, 'Summit Jiu-Jitsu', 'Carlos and Helio') },
       phone.cookie,
     ),
   );
   assert.equal(saved.status, 200, JSON.stringify(saved.body));
   assert.equal(saved.body.ok, true);
   assert.equal(saved.body.canWriteAcademy, true);
-  assert.equal(saved.body.academy.name, 'Gracie Barra Ellijay');
+  assert.equal(saved.body.academy.name, 'Summit Jiu-Jitsu');
   assert.equal(saved.body.licenseId, licenseId);
 
   const fromComputer = await call(f, get('/api/login/sync?profile=default', computer.cookie));
   assert.equal(fromComputer.status, 200);
-  assert.equal(fromComputer.body.academy.name, 'Gracie Barra Ellijay');
+  assert.equal(fromComputer.body.academy.name, 'Summit Jiu-Jitsu');
   assert.equal(fromComputer.body.academy.profile.founders, 'Carlos and Helio');
   assert.equal(fromComputer.body.accountId, phone.accountId);
 

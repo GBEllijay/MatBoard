@@ -689,7 +689,7 @@ test('a fresh journal starts white, and a file without name, gym, or start date 
   assert.equal(loaded.journal.length, 1);
   assert.equal(loaded.journal[0]?.id, written.journal[0]?.id);
   assert.match(loaded.journal[0]?.body ?? '', /collar grip deeper/);
-  const named = setStudentProfile(loaded, { displayName: 'Ada Student', gymName: 'GB Ellijay' }, 12);
+  const named = setStudentProfile(loaded, { displayName: 'Ada Student', gymName: 'Summit Jiu-Jitsu' }, 12);
   assert.equal(named.profile.startedOn, '');
   assert.equal(named.profile.belt, 'blue');
   assert.equal(named.journal.length, 1);
@@ -697,7 +697,7 @@ test('a fresh journal starts white, and a file without name, gym, or start date 
   saveStudentReport(storage, dated);
   const roundTrip = loadStudentReport(storage);
   assert.equal(roundTrip.profile.displayName, 'Ada Student');
-  assert.equal(roundTrip.profile.gymName, 'GB Ellijay');
+  assert.equal(roundTrip.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(roundTrip.profile.startedOn, '2014-03-01');
   assert.equal(roundTrip.profile.belt, 'blue');
   assert.match(roundTrip.journal[0]?.body ?? '', /collar grip deeper/);

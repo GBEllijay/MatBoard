@@ -481,14 +481,14 @@ test('a gym brand file still imports the name and logo and leaves the coach plan
   const planned = applyCoachFile(local, { plan: null, feedback: null }, sampleCoachPlanFile(local.studentId, 80).json);
   assert.equal(planned.shelf.plan?.id, 'sample-coach-plan');
   const logo = 'data:image/png;base64,BBBB';
-  const file = buildGymBrandFile({ name: 'GB Ellijay', logo, issuedOn: '2026-10-26', now: 90 });
+  const file = buildGymBrandFile({ name: 'Summit Jiu-Jitsu', logo, issuedOn: '2026-10-26', now: 90 });
   const imported = applyCoachFile(planned.report, planned.shelf, file);
   assert.equal(imported.error, '');
   assert.equal(imported.gymBrandOnly, true);
   assert.equal(imported.pendingReport, undefined);
-  assert.equal(imported.gym?.name, 'GB Ellijay');
+  assert.equal(imported.gym?.name, 'Summit Jiu-Jitsu');
   assert.equal(imported.gym?.logo, logo);
-  assert.equal(imported.report.profile.gymName, 'GB Ellijay');
+  assert.equal(imported.report.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(imported.shelf.plan?.id, 'sample-coach-plan');
   assert.equal(imported.shelf.feedback, null);
   assert.ok(imported.report.journal.some((entry) => entry.body.includes('only on this device')));
@@ -499,7 +499,7 @@ test('a gym brand file still imports the name and logo and leaves the coach plan
   const named = structuredClone(imported.report);
   named.profile = { ...named.profile, gymName: 'Already set' };
   const again = applyCoachFile(named, imported.shelf, file);
-  assert.equal(again.report.profile.gymName, 'GB Ellijay');
+  assert.equal(again.report.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(again.shelf.plan?.id, 'sample-coach-plan');
   assert.equal(applyCoachFile(again.report, again.shelf, 'not a file').error, NOT_JSON_MESSAGE);
 });

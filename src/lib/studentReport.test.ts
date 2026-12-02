@@ -409,7 +409,7 @@ test('self-assessment PDF draws the static D8 diamond and does not add an empty 
 });
 
 test('the black-belt sample fits on one page', () => {
-  let report = setStudentProfile(blankStudentReport(8), { displayName: 'Ada Student', gymName: 'GB Ellijay', startedOn: '2014-03-01' }, 9);
+  let report = setStudentProfile(blankStudentReport(8), { displayName: 'Ada Student', gymName: 'Summit Jiu-Jitsu', startedOn: '2014-03-01' }, 9);
   report = { ...report, profile: { ...report.profile, belt: 'black' } };
   const latest = { guard: 5, passing: 4, sweeps: 4, takedowns: 4, escapes: 5, submissions: 5, conditioning: 3, mindset: 5 } as const;
   let assessment = saveAssessment(
@@ -442,7 +442,7 @@ test('the black-belt sample fits on one page', () => {
 });
 
 test('a long self-assessment history continues onto the next page', () => {
-  const report = setStudentProfile(blankStudentReport(8), { displayName: 'Ada Student', gymName: 'GB Ellijay', startedOn: '2014-03-01' }, 9);
+  const report = setStudentProfile(blankStudentReport(8), { displayName: 'Ada Student', gymName: 'Summit Jiu-Jitsu', startedOn: '2014-03-01' }, 9);
   let assessment = { entries: [] } as ReturnType<typeof saveAssessment>;
   for (let index = 0; index < 8; index += 1) {
     assessment = saveAssessment(assessment, {
@@ -492,7 +492,7 @@ test('profile fields survive backup, and the assessment file name matches the do
   assert.equal(studentBackupNames('2026-10-23').assessmentPdf, studentReportPdfName('assessment', '2026-10-23'));
   assert.equal(studentBackupNames('2026-10-23').progressPdf, studentReportPdfName('progress', '2026-10-23'));
 
-  const report = setStudentProfile(filledReport(), { displayName: 'Ada', gymName: 'GB Ellijay', startedOn: '2011-03-15' }, 30);
+  const report = setStudentProfile(filledReport(), { displayName: 'Ada', gymName: 'Summit Jiu-Jitsu', startedOn: '2011-03-15' }, 30);
   const assessment = saveAssessment(
     { entries: [] },
     {
@@ -525,7 +525,7 @@ test('profile fields survive backup, and the assessment file name matches the do
   applyBackupToMemory(storage, parsed.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
   const saved = JSON.parse(storage.getItem('matboard.studentEdition.v1') ?? '{}') as { profile?: { displayName?: string; gymName?: string; startedOn?: string; belt?: string } };
   assert.equal(saved.profile?.displayName, 'Ada');
-  assert.equal(saved.profile?.gymName, 'GB Ellijay');
+  assert.equal(saved.profile?.gymName, 'Summit Jiu-Jitsu');
   assert.equal(saved.profile?.startedOn, '2011-03-15');
   assert.equal(saved.profile?.belt, 'black');
   assert.throws(() => setStudentProfile(report, { startedOn: '2026-02-31' }), /YYYY-MM-DD/);
@@ -543,11 +543,11 @@ test('report headers use the saved name and fall back only when a field is empty
   assert.match(blankAssessment, /Student: Not named/);
   assert.match(blankAssessment, /Started: Not set/);
 
-  const named = setStudentProfile(empty, { displayName: 'Ada Student', gymName: 'GB Ellijay' }, 2);
+  const named = setStudentProfile(empty, { displayName: 'Ada Student', gymName: 'Summit Jiu-Jitsu' }, 2);
   assert.equal(named.profile.belt, 'white');
   assert.equal(named.profile.startedOn, '');
   assert.match(progressReportLines(named, { entries: [] }).join('\n'), /Student: Ada Student/);
-  assert.match(progressReportLines(named, { entries: [] }).join('\n'), /Gym: GB Ellijay/);
+  assert.match(progressReportLines(named, { entries: [] }).join('\n'), /Gym: Summit Jiu-Jitsu/);
   assert.match(progressReportLines(named, { entries: [] }).join('\n'), /Started: Not set/);
 
   const dated = setStudentProfile(named, { startedOn: '2014-03-01' }, 3);
@@ -559,12 +559,12 @@ test('report headers use the saved name and fall back only when a field is empty
     profile: { displayName: string; gymName: string; startedOn: string; belt: string };
   };
   assert.equal(packet.profile.displayName, 'Ada Student');
-  assert.equal(packet.profile.gymName, 'GB Ellijay');
+  assert.equal(packet.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(packet.profile.startedOn, '2014-03-01');
   assert.equal(packet.profile.belt, 'white');
   const pdf = extractPdfText(progressReportPdf(dated, { entries: [] }, {}, '2026-10-24'));
   assert.match(pdf, /Student: Ada Student/);
-  assert.match(pdf, /Gym: GB Ellijay/);
+  assert.match(pdf, /Gym: Summit Jiu-Jitsu/);
   assert.match(pdf, /Started: 2014-03-01/);
   const assessmentPdf = extractPdfText(assessmentReportPdf(empty, { entries: [] }, '2026-10-24'));
   assert.match(assessmentPdf, /Student: Not named/);

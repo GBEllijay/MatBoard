@@ -112,7 +112,7 @@ test('a later card share accepted as new merges into the auto-created linked car
   const built = createStudentCardShare({
     studentId: 'stu-haven',
     gym: { plusCloud: true },
-    card: { name: 'Haven', belt: 'Blue', stripes: 2, division: 'Kids', gym: 'GB Ellijay' },
+    card: { name: 'Haven', belt: 'Blue', stripes: 2, division: 'Kids', gym: 'Summit Jiu-Jitsu' },
     parentRequired: false,
     shareId: 'share-haven',
     now: 9,
@@ -139,7 +139,7 @@ test('a later card share accepted as new merges into the auto-created linked car
   assert.ok((accepted.card.studentRankAt ?? 0) > 0);
   assert.equal(accepted.card.stripes, 2);
   assert.equal(accepted.card.division, 'Kids');
-  assert.equal(accepted.card.gym, 'GB Ellijay');
+  assert.equal(accepted.card.gym, 'Summit Jiu-Jitsu');
   assert.equal(getRoster().students.filter((row) => row.linkedStudentId === 'stu-haven').length, 1);
   assert.equal(identityFromAssessment(item('stu-haven', 'Haven')).studentId, 'stu-haven');
   assert.equal(linkedRosterCardForStudent(getRoster().students, 'stu-haven')?.id, made.card.id);
@@ -148,12 +148,12 @@ test('a later card share accepted as new merges into the auto-created linked car
 test('a share with no division or gym leaves coach-set values, and a name-only share does not zero stripes', () => {
   resetRoster();
   const made = ensureRosterCardForStudent(
-    { studentId: 'stu-haven', name: 'Haven', belt: 'White', division: 'Kids', gym: 'GB Ellijay', stripes: 2 },
+    { studentId: 'stu-haven', name: 'Haven', belt: 'White', division: 'Kids', gym: 'Summit Jiu-Jitsu', stripes: 2 },
     { actor: 'owner' },
   );
   assert.equal(made.status, 'created');
   if (made.status !== 'created') return;
-  const primed = updateStudent(made.card.id, { division: 'Kids', gym: 'GB Ellijay' })!;
+  const primed = updateStudent(made.card.id, { division: 'Kids', gym: 'Summit Jiu-Jitsu' })!;
   assert.equal(primed.stripes, 2);
   const storage = testMemory();
   const named = createStudentCardShare({
@@ -181,6 +181,6 @@ test('a share with no division or gym leaves coach-set values, and a name-only s
   assert.equal(accepted.card.name, 'Haven Cole');
   assert.equal(accepted.card.belt, 'White');
   assert.equal(accepted.card.division, 'Kids');
-  assert.equal(accepted.card.gym, 'GB Ellijay');
+  assert.equal(accepted.card.gym, 'Summit Jiu-Jitsu');
   assert.equal(accepted.card.stripes, 2);
 });
