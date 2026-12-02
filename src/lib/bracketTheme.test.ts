@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  ADVANTAGE_BRACKET_THEME,
+  COMPETITION_BRACKET_SKINS,
+  isCompetitionBracketSkin,
   BRACKET_SKIN_THEMES,
   BRACKET_THEME_KEY,
   BRACKET_THEME_LABELS,
@@ -32,10 +35,39 @@ function memoryStorage() {
 const storage = memoryStorage();
 Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true });
 
-test('Bright is the default Mock Tournament theme', () => {
+test('Arena is the default Competition bracket theme; Advantage (bright) stays the fallback look', () => {
   storage.removeItem(BRACKET_THEME_KEY);
-  assert.equal(DEFAULT_BRACKET_THEME, 'bright');
-  assert.equal(getBracketTheme(), 'bright');
+  assert.equal(DEFAULT_BRACKET_THEME, 'comp-arena');
+  assert.equal(ADVANTAGE_BRACKET_THEME, 'bright');
+  assert.equal(getBracketTheme(), 'comp-arena');
+});
+
+test('Three Competition skins are registered, labelled, saved, and listed after the base themes', () => {
+  assert.deepEqual([...COMPETITION_BRACKET_SKINS], ['comp-arena', 'comp-podium', 'comp-mat']);
+  assert.equal(BRACKET_THEME_LABELS['comp-arena'], 'Arena');
+  assert.equal(BRACKET_THEME_LABELS['comp-podium'], 'Championship Podium');
+  assert.equal(BRACKET_THEME_LABELS['comp-mat'], 'Competition Mat');
+  for (const id of COMPETITION_BRACKET_SKINS) {
+    assert.equal(isBracketTheme(id), true, id);
+    assert.equal(isCompetitionBracketSkin(id), true, id);
+    assert.equal(isBracketSkinTheme(id), false, id);
+    setBracketTheme(id);
+    assert.equal(getBracketTheme(), id);
+    assert.equal(localStorage.getItem(BRACKET_THEME_KEY), id);
+  }
+  assert.equal(isCompetitionBracketSkin('podium'), false);
+  assert.deepEqual(bracketThemeOptions(false, false, true), ['bright', 'dark', ...COMPETITION_BRACKET_SKINS]);
+  assert.deepEqual(bracketThemeOptions(true, true, true), ['bright', 'dark', 'podium', ...COMPETITION_BRACKET_SKINS, ...BRACKET_SKIN_THEMES]);
+  // Existing skins stay selectable.
+  assert.deepEqual(bracketThemeOptions(true, false), ['bright', 'dark', 'podium']);
+  setBracketTheme('bright');
+});
+
+test('Competition skins paint on the Competition bracket, not the plain Coach demo or the White board', () => {
+  assert.equal(visibleBracketTheme('comp-arena', {}), 'comp-arena');
+  assert.equal(visibleBracketTheme('comp-mat', { competitionSkins: true }), 'comp-mat');
+  assert.equal(visibleBracketTheme('comp-podium', { competitionSkins: false }), 'bright');
+  assert.equal(visibleBracketTheme('comp-arena', { plainCoach: true }), 'bright');
 });
 
 test('Podium & Mat Strip is a registered bracket theme alongside Advantage and Dark', () => {
@@ -60,9 +92,9 @@ test('Bracket theme persists Bright, Dark, and Podium', () => {
   assert.equal(localStorage.getItem(BRACKET_THEME_KEY), 'bright');
 });
 
-test('Unknown stored theme falls back to Bright', () => {
+test('Unknown stored theme falls back to the default (Arena)', () => {
   localStorage.setItem(BRACKET_THEME_KEY, 'beige-tatami');
-  assert.equal(getBracketTheme(), 'bright');
+  assert.equal(getBracketTheme(), 'comp-arena');
 });
 
 test('Podium is listed only when White base skins are open', () => {

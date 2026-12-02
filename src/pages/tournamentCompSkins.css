@@ -1,0 +1,448 @@
+/* Competition bracket skins: Arena (default), Championship Podium, Competition Mat.
+   Paint over the live Advantage (bright) tree: same slim pill rows, same toolbar, same buttons.
+   Owner decision 1 Dec 2026. Rules shared by all three:
+   - no mat-edge frame and no stripe above the toolbar (those only ever render on the older White "podium" theme),
+   - both halves carry equal weight (same column tracks, same pill size),
+   - live / next outlines are Advantage blue (#004eba), never yellow,
+   - no yellow on buttons or selected states (the toolbar is left exactly as it is). */
+
+main.tournament.tournament--comp {
+  --comp-line: #9aa3ad;
+  --comp-line-w: 2;
+  --bu: 1px;
+  --lw: var(--comp-line-w);
+  --uw: 0;
+  --wire: var(--comp-line);
+  --wire-hot: var(--comp-line);
+  --under: transparent;
+  --comp-ink: #14161c;
+  color: #f4f1ea;
+  background-image: none;
+  /* Advantage tiles its mat image; the dark skins paint one full-size gradient instead. */
+  background-size: auto;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  isolation: isolate;
+}
+
+/* Belt rail and mat-edge frames never paint on these skins. */
+main.tournament.tournament--comp > .mat-edge,
+main.tournament.tournament--comp > .belt-rail {
+  display: none;
+}
+
+/* Round labels: visible, centered over each column (the mocks show them; Advantage hides them). */
+main.tournament.tournament--comp .bracket__round > h2 {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  margin: 0 0 0.35rem;
+  color: rgba(244, 236, 216, 0.8);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Connector wires: drawn from the live cards, one elbow per match (BracketSkinLinks). */
+main.tournament.tournament--comp .bracket {
+  position: relative;
+}
+
+main.tournament.tournament--comp .bskin-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+  pointer-events: none;
+}
+
+main.tournament.tournament--comp .bskin-links path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+main.tournament.tournament--comp .bracket__side,
+main.tournament.tournament--comp .bracket__finals {
+  position: relative;
+  z-index: 1;
+}
+
+/* The wires replace Advantage's short stub connectors. */
+main.tournament.tournament--comp .bracket__side--left .t-match__bouts::after,
+main.tournament.tournament--comp .bracket__side--right .t-match__bouts::after {
+  content: none;
+}
+
+/* No yellow on buttons: the toolbar keeps its layout and sizes, the ghost buttons lose their gold edge. */
+main.tournament.tournament--comp .tournament__actions .btn--ghost {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Live and next outlines: Advantage blue. */
+main.tournament.tournament--comp .t-match--live .t-match__bouts,
+main.tournament.tournament--comp .t-match--next .t-match__bouts {
+  outline-color: #004eba;
+}
+
+main.tournament.tournament--comp .t-match--next .t-match__bouts {
+  box-shadow: 0 0 0 4px rgba(0, 78, 186, 0.32);
+}
+
+main.tournament.tournament--comp .tournament__board .empty-hint {
+  background: rgba(7, 8, 12, 0.82);
+}
+
+/* Finals card layer. */
+main.tournament.tournament--comp .bracket__finals > .t-match--final {
+  position: relative;
+}
+
+main.tournament.tournament--comp .t-match--final .t-slot {
+  background: rgba(247, 245, 240, 0.95);
+  color: var(--comp-ink);
+}
+
+main.tournament.tournament--comp .bracket__champ {
+  background: rgba(247, 245, 240, 0.94);
+  text-align: center;
+}
+
+main.tournament.tournament--comp .bracket__champ > span,
+main.tournament.tournament--comp .bracket__champ input {
+  text-align: center;
+}
+
+/* ---------- 3. Arena (default) ---------- */
+main.tournament.tournament--comp-arena {
+  --comp-line: #7fa12a;
+  background-color: #07080c;
+  background-image:
+    radial-gradient(80% 70% at 50% 100%, rgba(15, 138, 69, 0.1), transparent 50%),
+    linear-gradient(180deg, #12141a 0%, #07080c 55%, #05060a 100%);
+}
+
+/* Soft spotlight on the Finals, behind the tree. */
+main.tournament.tournament--comp-arena .bracket::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 54%;
+  height: 112%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(244, 241, 234, 0.26) 0%, rgba(244, 241, 234, 0.08) 52%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Lane color by round: green on the outer rounds, gold at the Finals. */
+main.tournament.tournament--comp-arena .bskin-links path {
+  stroke: #0f8a45;
+}
+
+main.tournament.tournament--comp-arena .bskin-links .bl-r32,
+main.tournament.tournament--comp-arena .bskin-links .bl-r64 {
+  stroke: #0f8a45;
+}
+
+main.tournament.tournament--comp-arena .bskin-links .bl-r16 {
+  stroke: #3c9a3b;
+}
+
+main.tournament.tournament--comp-arena .bskin-links .bl-qf {
+  stroke: #7fa12a;
+}
+
+main.tournament.tournament--comp-arena .bskin-links .bl-sf {
+  stroke: #f6c000;
+}
+
+main.tournament.tournament--comp-arena .bracket__finals {
+  overflow: visible;
+}
+
+main.tournament.tournament--comp-arena .t-match--final {
+  position: relative;
+  background: linear-gradient(180deg, #1a1c24 0%, #0c0d12 100%);
+  color: #f4f1ea;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgba(246, 192, 0, 0.35),
+    0 0 60px rgba(244, 241, 234, 0.18),
+    0 16px 32px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+main.tournament.tournament--comp-arena .bracket__finals > .t-match--final::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0f8a45, #f6c000);
+}
+
+main.tournament.tournament--comp-arena .t-match__finals-label span {
+  color: rgba(244, 236, 216, 0.7);
+}
+
+main.tournament.tournament--comp-arena .t-match__finals-label strong {
+  color: #f4f1ea;
+  letter-spacing: 0.22em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(244, 241, 234, 0.35);
+}
+
+main.tournament.tournament--comp-arena .bracket__champ > span {
+  color: #3b4252;
+}
+
+/* ---------- 1. Championship Podium ---------- */
+main.tournament.tournament--comp-podium {
+  --comp-line: #9aa3ad;
+  background-color: #121417;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 9px),
+    radial-gradient(70% 58% at 50% 40%, rgba(70, 74, 82, 0.45), transparent 62%),
+    linear-gradient(180deg, #1c1f25 0%, #121417 52%, #0c0d10 100%);
+}
+
+main.tournament.tournament--comp-podium .bracket__side--left .t-slot {
+  background: #f7f5f0;
+  color: var(--comp-ink);
+}
+
+/* Silver pills on the right half, same slim weight as the white half. */
+main.tournament.tournament--comp-podium .bracket__side--right .t-slot {
+  background: linear-gradient(180deg, #d8dde3 0%, #c5cad1 45%, #b8c0c8 100%);
+  color: var(--comp-ink);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+main.tournament.tournament--comp-podium .bracket__side--right .t-slot input,
+main.tournament.tournament--comp-podium .bracket__side--right .t-slot input::placeholder {
+  color: var(--comp-ink);
+  -webkit-text-fill-color: var(--comp-ink);
+}
+
+main.tournament.tournament--comp-podium .bracket__side--right .t-mark {
+  background: rgba(20, 22, 28, 0.1);
+  color: var(--comp-ink);
+  box-shadow: none;
+}
+
+main.tournament.tournament--comp-podium .bracket__side--right .t-slot__gym {
+  color: rgba(20, 22, 28, 0.65);
+}
+
+main.tournament.tournament--comp-podium .bracket__finals {
+  overflow: visible;
+}
+
+main.tournament.tournament--comp-podium .t-match--final {
+  position: relative;
+  overflow: visible;
+  padding-top: 1.55rem;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(246, 192, 0, 0.12), transparent 58%),
+    linear-gradient(180deg, #2a2d33 0%, #16181c 100%);
+  color: #f4f1ea;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Green and yellow medal ribbon: the Finals card only. */
+main.tournament.tournament--comp-podium .bracket__finals > .t-match--final::before {
+  content: '';
+  position: absolute;
+  top: -0.65rem;
+  left: 50%;
+  width: 3.4rem;
+  height: 1.75rem;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #0f8a45 0 50%, #f6c000 50% 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+  border-radius: 2px 2px 0 0;
+}
+
+main.tournament.tournament--comp-podium .t-match__finals-label span {
+  color: rgba(244, 236, 216, 0.72);
+}
+
+main.tournament.tournament--comp-podium .t-match__finals-label strong {
+  color: #f4f1ea;
+  letter-spacing: 0.04em;
+}
+
+/* Gold Champion bar, with 2nd (silver) and 3rd (bronze) tabs under it. */
+main.tournament.tournament--comp-podium .bracket__champ {
+  background: linear-gradient(180deg, #f1d57a 0%, #d9b24a 52%, #c49a2c 100%);
+  color: #2a2008;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+main.tournament.tournament--comp-podium .bracket__champ > span,
+main.tournament.tournament--comp-podium .bracket__champ-flash,
+main.tournament.tournament--comp-podium .bracket__champ input {
+  color: #2a2008;
+  -webkit-text-fill-color: #2a2008;
+}
+
+main.tournament.tournament--comp-podium .bracket__champ input::placeholder {
+  color: rgba(42, 32, 8, 0.7);
+  -webkit-text-fill-color: rgba(42, 32, 8, 0.7);
+}
+
+.comp-places {
+  display: flex;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.comp-places__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.38rem 0.3rem 0.42rem;
+  border-radius: 10px;
+  background: #1c1f25;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.comp-places__tab b {
+  font-weight: 800;
+}
+
+.comp-places__tab em {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f4f1ea;
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.comp-places__tab--2nd {
+  color: #c0c6ce;
+  box-shadow: inset 0 3px 0 #c0c6ce;
+}
+
+.comp-places__tab--3rd {
+  color: #b08d57;
+  box-shadow: inset 0 3px 0 #b08d57;
+}
+
+/* ---------- 2. Competition Mat ---------- */
+main.tournament.tournament--comp-mat {
+  --comp-line: #f6c000;
+  --comp-line-w: 3;
+  background-color: #07150f;
+  background-image:
+    linear-gradient(0deg, #07150f 0 6px, transparent 6px),
+    linear-gradient(90deg, #07150f 0 6px, transparent 6px),
+    linear-gradient(165deg, #1b6b46 0%, #114a32 58%, #0c3324 100%);
+  background-size: 7.5rem 5.25rem, 7.5rem 5.25rem, 7.5rem 5.25rem;
+  background-position: center;
+  background-repeat: repeat;
+}
+
+main.tournament.tournament--comp-mat .bracket__round > h2 {
+  color: rgba(244, 236, 216, 0.92);
+}
+
+main.tournament.tournament--comp-mat .bracket__side--left .t-slot {
+  background: #fff;
+  color: var(--comp-ink);
+}
+
+main.tournament.tournament--comp-mat .bracket__side--right .t-slot {
+  background: var(--logo-blue);
+  color: #fff;
+}
+
+/* FINALS: a crisp white scoreboard card. */
+main.tournament.tournament--comp-mat .t-match--final {
+  position: relative;
+  overflow: hidden;
+  padding-top: 1.3rem;
+  border-radius: 8px;
+  background: #f7f5f0;
+  color: var(--comp-ink);
+  border: 0;
+  box-shadow: 0 0 0 2px #14161c, 0 16px 32px rgba(0, 0, 0, 0.4);
+}
+
+main.tournament.tournament--comp-mat .bracket__finals > .t-match--final::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: #14161c;
+}
+
+main.tournament.tournament--comp-mat .t-match__finals-label span {
+  color: #3b4252;
+}
+
+main.tournament.tournament--comp-mat .t-match__finals-label strong {
+  color: #14161c;
+  letter-spacing: 0.08em;
+}
+
+main.tournament.tournament--comp-mat .t-match--final .t-slot {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(20, 22, 28, 0.12);
+}
+
+main.tournament.tournament--comp-mat .bracket__champ {
+  background: rgba(247, 245, 240, 0.95);
+  border-radius: 8px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+}
+
+main.tournament.tournament--comp-mat .tournament__board .empty-hint {
+  background: rgba(7, 21, 15, 0.82);
+}
+
+/* ---------- Portrait phone: Advantage stacks the columns, so there are no wires or spotlight ---------- */
+@media (max-aspect-ratio: 3/4) {
+  main.tournament.tournament--comp .bskin-links {
+    display: none;
+  }
+
+  main.tournament.tournament--comp-arena .bracket::before {
+    display: none;
+  }
+
+  main.tournament.tournament--comp .bracket__round > h2 {
+    margin: 0 0 0.25rem;
+  }
+
+  main.tournament.tournament--comp-podium .bracket__finals > .t-match--final::before {
+    top: -0.55rem;
+  }
+
+  main.tournament.tournament--comp .comp-places {
+    flex: 0 0 auto;
+  }
+}

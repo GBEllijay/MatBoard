@@ -39,8 +39,9 @@ type Rect = { left: number; top: number; right: number; bottom: number; width: n
 export function BracketSkinLinks({ bracketRef, drawKey }: { bracketRef: RefObject<HTMLElement | null>; drawKey: string }) {
   const svgRef = useRef<SVGSVGElement>(null);
   useLayoutEffect(() => {
-    const bracket = bracketRef.current;
     const svg = svgRef.current;
+    // A child's layout effect runs before the parent's ref is attached, so fall back to the svg's own parent (the bracket).
+    const bracket = bracketRef.current ?? svg?.parentElement;
     if (!bracket || !svg) return;
     let frame = 0;
     const draw = () => {
@@ -66,12 +67,13 @@ export function BracketSkinLinks({ bracketRef, drawKey }: { bracketRef: RefObjec
       };
       const lineW = num('--lw', 0.45) * bu;
       const underW = num('--uw', 1.1) * bu;
-      const line = cs.getPropertyValue('--line').trim() || 'rgba(255,255,255,.5)';
+      // --wire wins so a skin can set the wire color without touching --line, which other chrome (chips) reads.
+      const line = cs.getPropertyValue('--wire').trim() || cs.getPropertyValue('--line').trim() || 'rgba(255,255,255,.5)';
       const under = cs.getPropertyValue('--under').trim() || 'transparent';
-      const hot = cs.getPropertyValue('--hot').trim() || line;
+      const hot = cs.getPropertyValue('--wire-hot').trim() || cs.getPropertyValue('--hot').trim() || line;
       const cards = new Map<string, Element>();
       bracket.querySelectorAll('[data-match-id]').forEach((el) => cards.set(el.getAttribute('data-match-id') ?? '', el));
-      const paths: { d: string; hot: boolean }[] = [];
+      const paths: { d: string; hot: boolean; round: string }[] = [];
       for (const edge of bracketLinkEdges([...cards.keys()])) {
         const fromCard = cards.get(edge.from);
         const toCard = cards.get(edge.to);
@@ -89,12 +91,12 @@ export function BracketSkinLinks({ bracketRef, drawKey }: { bracketRef: RefObjec
         const x1 = edge.side === 'left' ? a.right : a.left;
         const x2 = edge.side === 'left' ? t.left : t.right;
         const xm = (x1 + x2) / 2;
-        paths.push({ d: `M${x1.toFixed(1)} ${y1.toFixed(1)}H${xm.toFixed(1)}V${y2.toFixed(1)}H${x2.toFixed(1)}`, hot: fromCard.classList.contains('t-match--done') });
+        paths.push({ d: `M${x1.toFixed(1)} ${y1.toFixed(1)}H${xm.toFixed(1)}V${y2.toFixed(1)}H${x2.toFixed(1)}`, hot: fromCard.classList.contains('t-match--done'), round: edge.from.split('-')[0] });
       }
       svg.setAttribute('viewBox', `0 0 ${bracket.offsetWidth} ${bracket.offsetHeight}`);
       svg.innerHTML =
         (underW > 0 ? paths.map((p) => `<path d="${p.d}" stroke="${under}" stroke-width="${underW.toFixed(2)}"/>`).join('') : '') +
-        paths.map((p) => `<path d="${p.d}" stroke="${p.hot ? hot : line}" stroke-width="${lineW.toFixed(2)}"/>`).join('');
+        paths.map((p) => `<path class="bl-${p.round}${p.hot ? ' bl-hot' : ''}" d="${p.d}" stroke="${p.hot ? hot : line}" stroke-width="${lineW.toFixed(2)}"/>`).join('');
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(draw);
