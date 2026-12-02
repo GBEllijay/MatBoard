@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import {
+  APP_STORE_DOCS,
+  APP_STORE_FAQ_PATH,
+  APP_STORE_LEGAL_PATHS,
+  APP_STORE_PRIVACY_PATH,
+  APP_STORE_SUPPORT_EMAIL,
+  APP_STORE_TERMS_PATH,
+  allAppStoreLegalText,
+  isAppStoreLegalPath,
+} from './appStoreLegal.ts';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const legalSrc = [
+  'src/lib/appStoreLegal.ts',
+  'src/pages/AppStoreLegal.tsx',
+  'src/pages/appStoreLegal.css',
+].map((file) => ({ file, text: readFileSync(join(root, file), 'utf8') }));
+
+const BANNED_PHRASES: { name: string; pattern: RegExp }[] = [
+  { name: 'Student', pattern: /\bStudent\b/i },
+  { name: 'Instructor', pattern: /\bInstructor\b/i },
+  { name: 'Pro Cloud', pattern: /\bPro Cloud\b/i },
+  { name: 'Pro Edition', pattern: /\bPro Edition\b/i },
+  { name: 'Pro Shop', pattern: /\bPro Shop\b/i },
+  { name: 'standalone Pro', pattern: /\bPro\b/ },
+  { name: 'Media Console', pattern: /\bMedia Console\b/i },
+  { name: 'Media Edition', pattern: /\bMedia Edition\b/i },
+  { name: 'Coach Edition', pattern: /\bCoach Edition\b/i },
+  { name: 'Coach Unlimited', pattern: /\bCoach Unlimited\b/i },
+  { name: 'capital Coach product', pattern: /\bCoach\b/ },
+  { name: 'Stripe', pattern: /\bStripe\b/i },
+  { name: 'Google Drive', pattern: /\bGoogle Drive\b/i },
+  { name: 'OneDrive', pattern: /\bOneDrive\b/i },
+  { name: 'iCloud', pattern: /\biCloud\b/i },
+  { name: 'Cloud', pattern: /\bCloud\b/ },
+  { name: 'cloud storage', pattern: /\bcloud storage\b/i },
+  { name: 'Drive', pattern: /\bDrive\b/ },
+  { name: 'website purchase', pattern: /\bwebsite purchases?\b/i },
+];
+
+function hitsIn(text: string): string[] {
+  return BANNED_PHRASES.filter(({ pattern }) => pattern.test(text)).map(({ name }) => name);
+}
+
+test('app-store legal paths are standalone and detected', () => {
+  assert.deepEqual([...APP_STORE_LEGAL_PATHS], [
+    APP_STORE_TERMS_PATH,
+    APP_STORE_PRIVACY_PATH,
+    APP_STORE_FAQ_PATH,
+  ]);
+  for (const path of APP_STORE_LEGAL_PATHS) {
+    assert.equal(isAppStoreLegalPath(path), true);
+  }
+  assert.equal(isAppStoreLegalPath('/terms'), false);
+  assert.equal(isAppStoreLegalPath('/privacy'), false);
+  assert.equal(isAppStoreLegalPath('/faq'), false);
+  assert.equal(isAppStoreLegalPath('/account'), false);
+});
+
+test('app-store legal copy does not use banned product or billing names', () => {
+  const copy = allAppStoreLegalText();
+  assert.equal(hitsIn(copy).join(', '), '');
+  for (const { file, text } of legalSrc) {
+    assert.equal(hitsIn(text).join(', ') || '', '', file);
+  }
+});
+
+test('app-store legal pages only link to other app-store pages, mailto, or Apple', () => {
+  const allowed = new RegExp(
+    String.raw`^(mailto:${APP_STORE_SUPPORT_EMAIL.replaceAll('.', '\\.')}|https://apps\.apple\.com/|https://reportaproblem\.apple\.com/?|https://support\.apple\.com/?|https://www\.apple\.com/legal/|https://advantagebjjtimer\.com/app-store/|/app-store/)`,
+  );
+  const hrefs = new Set<string>();
+  const plain = allAppStoreLegalText();
+  for (const match of plain.matchAll(/https:\/\/[^\s)]+/g)) {
+    hrefs.add(match[0].replace(/[.,;]+$/, ''));
+  }
+  hrefs.add(`mailto:${APP_STORE_SUPPORT_EMAIL}`);
+  for (const doc of APP_STORE_DOCS) {
+    for (const related of doc.related) hrefs.add(related.to);
+  }
+  const unexpected = [...hrefs].filter((href) => {
+    if (APP_STORE_LEGAL_PATHS.includes(href as (typeof APP_STORE_LEGAL_PATHS)[number])) return false;
+    return !allowed.test(href);
+  });
+  assert.deepEqual(unexpected, []);
+});
+
+test('the rest of the site does not link to /app-store pages', () => {
+  const skip = new Set([
+    'src/lib/appStoreLegal.ts',
+    'src/lib/appStoreLegal.test.ts',
+    'src/pages/AppStoreLegal.tsx',
+    'src/pages/appStoreLegal.css',
+    'src/App.tsx',
+  ]);
+  const hits: string[] = [];
+
+  function walk(dir: string, rel = '') {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue;
+      const nextRel = rel ? `${rel}/${entry.name}` : entry.name;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full, nextRel);
+        continue;
+      }
+      if (!/\.(tsx?|jsx?|mjs|css|html|md)$/.test(entry.name)) continue;
+      if (skip.has(nextRel)) continue;
+      const text = readFileSync(full, 'utf8');
+      if (text.includes('/app-store/')) hits.push(nextRel);
+    }
+  }
+
+  walk(join(root, 'src'), 'src');
+  walk(join(root, 'public'), 'public');
+  assert.deepEqual(hits, []);
+});
+
+test('HeaderAccount and App chrome stay off the app-store legal routes', () => {
+  const header = readFileSync(join(root, 'src/components/HeaderAccount.tsx'), 'utf8');
+  assert.match(header, /isAppStoreLegalPath|startsWith\('\/app-store'\)/);
+  const app = readFileSync(join(root, 'src/App.tsx'), 'utf8');
+  assert.match(app, /isAppStoreLegalPath/);
+  assert.match(app, /AppStoreTermsPage/);
+  assert.match(app, /path="\/app-store\/terms"/);
+  assert.match(app, /path="\/app-store\/privacy"/);
+  assert.match(app, /path="\/app-store\/faq"/);
+});
+
+test('draft pages request noindex and use the draft support email from the attorney draft', () => {
+  const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
+  assert.match(page, /noindex, nofollow/);
+  assert.equal(APP_STORE_SUPPORT_EMAIL, 'advantageappllc@gmail.com');
+  const headers = readFileSync(join(root, 'public/_headers'), 'utf8');
+  assert.match(headers, /\/app-store\/\*/);
+  assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
+});
