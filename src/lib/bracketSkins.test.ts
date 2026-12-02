@@ -89,7 +89,7 @@ test('deco art is static markup only', () => {
   }
 });
 
-test('no Gracie Barra branding in bracket skins', () => {
+test('no academy brand names in bracket skins', () => {
   const all = [common, layout, loader, ...BRACKET_SKIN_SLUGS.map(skinCss), ...Object.values(BRACKET_SKIN_DECO)].join('\n');
   assert.doesNotMatch(all, /gracie|barra/i);
 });

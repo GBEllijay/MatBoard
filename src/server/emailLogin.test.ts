@@ -132,7 +132,7 @@ async function ownerPro(f: Fixture, email = 'owner@gym.test'): Promise<{ license
   });
   if (!token) throw new Error('owner token');
   // The gym has shown its coach connect QR once, so a signed-in invitee can be linked without scanning it.
-  f.bucket.objects.set(`groups/${licenseId}/coach-connect/current.json`, JSON.stringify({ key: 'coachkey-0123456789abcdef', name: 'GB Ellijay' }));
+  f.bucket.objects.set(`groups/${licenseId}/coach-connect/current.json`, JSON.stringify({ key: 'coachkey-0123456789abcdef', name: 'Summit Jiu-Jitsu' }));
   return { licenseId, token };
 }
 
@@ -276,7 +276,7 @@ test('student invite code: first sign-in sets the password, restores the exact s
   assert.equal(first.body.profile.invites[0].active, true);
   // Coach link in the same step: a signed coach connect code for this gym, from the owner.
   assert.equal(first.body.academy.gym, owner.licenseId);
-  assert.equal(first.body.academy.gymName, 'GB Ellijay');
+  assert.equal(first.body.academy.gymName, 'Summit Jiu-Jitsu');
   const connect = readCoachConnectClaim(await readSignedJson(first.body.academy.coachConnect, [{ kid: 'k1', jwk: f.publicJwk }]));
   assert.equal(connect?.gym, owner.licenseId);
   assert.equal(connect?.via, 'owner');

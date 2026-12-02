@@ -31,8 +31,8 @@ test('a scanned academy QR is the same pathway link a student can paste', () => 
   const pathway = academyPathway({
     provider: 'googleDrive',
     folderId: 'academyFolder123',
-    folderName: 'GB Ellijay',
-    gymName: 'GB Ellijay',
+    folderName: 'Summit Jiu-Jitsu',
+    gymName: 'Summit Jiu-Jitsu',
   });
   assert.ok(pathway);
   const url = academyPathwayUrl(pathway, 'https://advantage.test');

@@ -27,7 +27,7 @@ function ellijayWeek() {
   });
   return {
     version: 1,
-    title: 'GRACIE BARRA ELLIJAY',
+    title: 'SUMMIT JIU-JITSU',
     qrUrl: '',
     notes: '',
     template: 'week',
@@ -89,7 +89,7 @@ async function openSchedule(page: Page) {
   await page.setViewportSize(PHONE);
   await page.goto('/schedule');
   await expect(page.getByRole('heading', { name: 'Class Schedule', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'GRACIE BARRA ELLIJAY' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SUMMIT JIU-JITSU' })).toBeVisible();
 }
 
 test('Fullscreen hides Edit, Week, and Month and keeps the back button', async ({ page }) => {

@@ -29,8 +29,8 @@ test('an academy pathway is a link the student can paste, and it does not use th
   const pathway = academyPathway({
     provider: 'googleDrive',
     folderId: 'academyFolder123',
-    folderName: 'GB Ellijay',
-    gymName: 'GB Ellijay',
+    folderName: 'Summit Jiu-Jitsu',
+    gymName: 'Summit Jiu-Jitsu',
   });
   assert.ok(pathway);
   const url = academyPathwayUrl(pathway, 'https://advantage.test');
@@ -46,11 +46,11 @@ test('an academy pathway is a link the student can paste, and it does not use th
     role: 'academy',
     provider: 'googleDrive',
     folderId: 'academyFolder123',
-    folderName: 'GB Ellijay',
+    folderName: 'Summit Jiu-Jitsu',
     accountLabel: 'student@gym.test',
-    gymName: 'GB Ellijay',
+    gymName: 'Summit Jiu-Jitsu',
   });
-  assert.equal(loadAcademyLink(storage)?.folderName, 'GB Ellijay');
+  assert.equal(loadAcademyLink(storage)?.folderName, 'Summit Jiu-Jitsu');
   assert.equal(loadPersonalDrive(storage), null);
   assert.equal(storage.getItem('matboard.pro.googleDriveFolder.v1'), null);
   assert.ok(storage.getItem(ACADEMY_BINDING_KEY));
@@ -78,9 +78,9 @@ test('academy folder probe and share report a clear failure', async () => {
   assert.equal(probed.ok, false);
   if (!probed.ok) assert.match(probed.error, /share the folder/);
 
-  const opened: typeof fetch = async () => Response.json({ id: 'academyFolder123', name: 'GB Ellijay', mimeType: 'application/vnd.google-apps.folder' });
+  const opened: typeof fetch = async () => Response.json({ id: 'academyFolder123', name: 'Summit Jiu-Jitsu', mimeType: 'application/vnd.google-apps.folder' });
   const ok = await probeGoogleFolder('token', 'academyFolder123', opened);
-  assert.equal(ok.ok && ok.name, 'GB Ellijay');
+  assert.equal(ok.ok && ok.name, 'Summit Jiu-Jitsu');
 
   const shared = await shareGoogleFolderWithAnyone('token', 'academyFolder123', async () => new Response('{}', { status: 200 }));
   assert.equal(shared.ok, true);

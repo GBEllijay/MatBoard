@@ -28,7 +28,7 @@ function checklistRow(name: string, level: 0 | 1 | 2 | 3 | 4 | 5): StudentCheckl
 function samplePacket(): string {
   let report = setStudentProfile(
     blankStudentReport(10),
-    { displayName: 'Ada Student', gymName: 'GB Ellijay', startedOn: '2014-03-01' },
+    { displayName: 'Ada Student', gymName: 'Summit Jiu-Jitsu', startedOn: '2014-03-01' },
     11,
   );
   report = withStarterRubric(report, 12);
@@ -164,7 +164,7 @@ test('print reports at 390px stay on two pages and the download keeps the new se
   await expect(page.locator('main.student')).toHaveCSS('font-family', /Inter/);
   const assessment = page.getByRole('article', { name: 'Self-assessment' });
   await expect(assessment).toContainText('Student: Ada Student');
-  await expect(assessment).toContainText('Gym: GB Ellijay');
+  await expect(assessment).toContainText('Gym: Summit Jiu-Jitsu');
   await expect(assessment).toContainText('Started: 2014-03-01');
   await expect(assessment).toContainText('calm rounds — keep the grip');
   await expect(assessment).toContainText('Notes');
@@ -179,7 +179,7 @@ test('print reports at 390px stay on two pages and the download keeps the new se
   const assessmentPdf = readFileSync(assessmentFile ?? '');
   const assessmentText = extractPdfText(assessmentPdf);
   expect(assessmentText).toContain('Student: Ada Student');
-  expect(assessmentText).toContain('Gym: GB Ellijay');
+  expect(assessmentText).toContain('Gym: Summit Jiu-Jitsu');
   expect(assessmentText).toContain('Started: 2014-03-01');
   expect(assessmentText).toContain('calm rounds -- keep the grip');
   expect(assessmentText).toContain('Notes');
@@ -196,7 +196,7 @@ test('print reports at 390px stay on two pages and the download keeps the new se
   await page.goto('/student/print/progress?student=1');
   const progress = page.getByRole('article', { name: 'Progress report' });
   await expect(progress).toContainText('Student: Ada Student');
-  await expect(progress).toContainText('Gym: GB Ellijay');
+  await expect(progress).toContainText('Gym: Summit Jiu-Jitsu');
   await expect(progress).toContainText('Started: 2014-03-01');
   for (const title of [
     'Rank and stripes',
@@ -231,7 +231,7 @@ test('print reports at 390px stay on two pages and the download keeps the new se
   const progressPdf = readFileSync(progressFile ?? '');
   const progressText = extractPdfText(progressPdf);
   expect(progressText).toContain('Student: Ada Student');
-  expect(progressText).toContain('Gym: GB Ellijay');
+  expect(progressText).toContain('Gym: Summit Jiu-Jitsu');
   expect(progressText).toContain('Started: 2014-03-01');
   expect(progressText).toContain('Opponent card archive');
   expect(progressText).toContain('Dario Kent');
