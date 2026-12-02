@@ -35,13 +35,13 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
   await expect(form.getByLabel('Gym')).toHaveValue('');
   await expect(form.getByLabel('Training start date')).toHaveValue('');
   await form.getByLabel('Name').fill('Ada Student');
-  await form.getByLabel('Gym').fill('GB Ellijay');
+  await form.getByLabel('Gym').fill('Summit Jiu-Jitsu');
   await form.getByRole('button', { name: 'Save profile' }).click();
   await expect(form.getByRole('status')).toHaveText('Saved on this phone.');
 
   await page.goto('/student/print/progress?student=1');
   await expect(page.getByRole('article', { name: 'Progress report' })).toContainText('Student: Ada Student');
-  await expect(page.getByRole('article', { name: 'Progress report' })).toContainText('Gym: GB Ellijay');
+  await expect(page.getByRole('article', { name: 'Progress report' })).toContainText('Gym: Summit Jiu-Jitsu');
   await expect(page.getByRole('article', { name: 'Progress report' })).toContainText('Started: Not set');
 
   await page.goto('/student/profile?student=1');
@@ -50,13 +50,13 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
   await expect(form.getByRole('status')).toHaveText('Saved on this phone.');
   await page.reload();
   await expect(form.getByLabel('Name')).toHaveValue('Ada Student');
-  await expect(form.getByLabel('Gym')).toHaveValue('GB Ellijay');
+  await expect(form.getByLabel('Gym')).toHaveValue('Summit Jiu-Jitsu');
   await expect(form.getByLabel('Training start date')).toHaveValue('2014-03-01');
   await page.screenshot({ path: '/opt/cursor/artifacts/student_profile_390.png', fullPage: true });
 
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('matboard.studentEdition.v1') || '{}'));
   expect(stored.profile.displayName).toBe('Ada Student');
-  expect(stored.profile.gymName).toBe('GB Ellijay');
+  expect(stored.profile.gymName).toBe('Summit Jiu-Jitsu');
   expect(stored.profile.startedOn).toBe('2014-03-01');
   expect(stored.profile.belt).toBe('white');
   expect(stored.journal).toEqual([]);
@@ -65,7 +65,7 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
   await page.goto('/student/print/progress?student=1');
   const filledProgress = page.getByRole('article', { name: 'Progress report' });
   await expect(filledProgress).toContainText('Student: Ada Student');
-  await expect(filledProgress).toContainText('Gym: GB Ellijay');
+  await expect(filledProgress).toContainText('Gym: Summit Jiu-Jitsu');
   await expect(filledProgress).toContainText('Started: 2014-03-01');
   await expect(filledProgress).not.toContainText('Not named');
   await expect(filledProgress).not.toContainText('Not set');
@@ -73,7 +73,7 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
   await page.goto('/student/print/assessment?student=1');
   const filledAssessment = page.getByRole('article', { name: 'Self-assessment' });
   await expect(filledAssessment).toContainText('Student: Ada Student');
-  await expect(filledAssessment).toContainText('Gym: GB Ellijay');
+  await expect(filledAssessment).toContainText('Gym: Summit Jiu-Jitsu');
   await expect(filledAssessment).toContainText('Started: 2014-03-01');
   await expect(filledAssessment).not.toContainText('Not named');
   await expect(filledAssessment).not.toContainText('Not set');
@@ -91,7 +91,7 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
   await expect.poll(async () => {
     try {
       const text = await readFile(backupPath, 'utf8');
-      return text.includes('Ada Student') && text.includes('GB Ellijay') && text.includes('2014-03-01');
+      return text.includes('Ada Student') && text.includes('Summit Jiu-Jitsu') && text.includes('2014-03-01');
     } catch {
       return false;
     }
@@ -105,7 +105,7 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
   const coachBody = await readFile(await coachFile.path(), 'utf8');
   const coachJson = JSON.parse(coachBody) as { profile?: { displayName?: string; gymName?: string; startedOn?: string; belt?: string } };
   expect(coachJson.profile?.displayName).toBe('Ada Student');
-  expect(coachJson.profile?.gymName).toBe('GB Ellijay');
+  expect(coachJson.profile?.gymName).toBe('Summit Jiu-Jitsu');
   expect(coachJson.profile?.startedOn).toBe('2014-03-01');
   expect(coachJson.profile?.belt).toBe('white');
 
@@ -122,7 +122,7 @@ test('my profile saves name, gym, and an optional start date at 390px', async ({
 
   await page.goto('/student/profile?student=1');
   await expect(page.getByLabel('Name')).toHaveValue('Ada Student');
-  await expect(page.getByLabel('Gym')).toHaveValue('GB Ellijay');
+  await expect(page.getByLabel('Gym')).toHaveValue('Summit Jiu-Jitsu');
   await expect(page.getByLabel('Training start date')).toHaveValue('2014-03-01');
   await page.goto('/student?student=1');
   await expect(page.getByRole('link', { name: 'Rank & Progress', exact: true })).toContainText('White');

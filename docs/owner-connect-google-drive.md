@@ -9,7 +9,7 @@ Coach Unlimited and Advantage Pro stay in alpha until Google Drive, OneDrive, an
 3. Sign in with the account that owns the gym folder.
 4. For Google, you may see a notice that this connection isn’t verified yet. Tap **Continue**, or **Advanced** then **Continue**, to proceed. This is temporary.
 5. Allow Advantage.
-6. Choose the gym folder (for example, GBEllijay gallery), or create **Advantage Lesson Plans**. For **Google Photos**, confirm the library. That step does not pick files.
+6. Choose the gym folder (for example, your gym gallery folder), or create **Advantage Lesson Plans**. For **Google Photos**, confirm the library. That step does not pick files.
 7. After the folder is connected, **Browse photos and videos** lists folders in that Drive account. Open a folder, tap photos or videos, or tap **Select all**, then **Done**. Those copies stay on this phone for the Media Console gallery. Advantage does not host them.
 8. If the card only offers **Reconnect**, the Google sign-in expired or did not include folder listing. Tap **Reconnect** and allow Advantage again. **Change folder** opens the folder list again, or steps up from the current folder, without signing out. **Disconnect Google Drive** asks you to confirm, then forgets the sign-in and the saved folder on this device so you can connect again and pick any folder or account. Lesson plans, rosters, and journals on this device stay. The folder in Google Drive is not deleted.
 9. Use **Open my Drive** anytime to open the connected Google Drive folder. **Open Google Photos** opens the connected library.

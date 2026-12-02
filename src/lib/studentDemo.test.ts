@@ -241,7 +241,7 @@ test('the nightly sim athlete seed is demo data, and a real Sim at a real gym is
   assert.equal(isSimulatedAssessmentPayload(simAssessment()), true);
   const realSim = setStudentProfile(
     addTournament(blankStudentReport(1), { ...meetFields(), name: 'Spring Open' }, 2),
-    { displayName: 'Sim', gymName: 'GB Ellijay' },
+    { displayName: 'Sim', gymName: 'Summit Jiu-Jitsu' },
     3,
   );
   assert.equal(isSimulatedStudentPayload(exportProgressPacket(realSim)), false);

@@ -1195,7 +1195,7 @@ function RankBeltProbe({ id }: { id: string }) {
 test('mini card, open card, and edit belt share the promotion stripe count', () => {
   localStorage.clear();
   resetRoster();
-  const oliver = addStudent({ name: 'Oliver Tibbetts', belt: 'Blue', stripes: 1, division: 'Adult', gym: 'Gracie Barra Ellijay', lastPromotion: '2026-09-26', lastPromotionDetail: '', note: '', photo: '' }, { rosterList: 'student' });
+  const oliver = addStudent({ name: 'Oliver Tibbetts', belt: 'Blue', stripes: 1, division: 'Adult', gym: 'Summit Jiu-Jitsu', lastPromotion: '2026-09-26', lastPromotionDetail: '', note: '', photo: '' }, { rosterList: 'student' });
   assert.ok(oliver);
   updateStudent(oliver.id, { stripes: 1, lastPromotion: '2026-09-26' });
   let m = mount(<ul><RankBeltProbe id={oliver.id} /></ul>);
@@ -1205,7 +1205,7 @@ test('mini card, open card, and edit belt share the promotion stripe count', () 
   assert.equal(blue.querySelectorAll('.stripe').length, 4);
   unmount(m);
 
-  const micah = addStudent({ name: 'Micah Bates', belt: 'Grey', stripes: 0, division: 'Kids', gym: 'Gracie Barra Ellijay', lastPromotion: '', lastPromotionDetail: '', note: '', photo: '' }, { rosterList: 'student' });
+  const micah = addStudent({ name: 'Micah Bates', belt: 'Grey', stripes: 0, division: 'Kids', gym: 'Summit Jiu-Jitsu', lastPromotion: '', lastPromotionDetail: '', note: '', photo: '' }, { rosterList: 'student' });
   assert.ok(micah);
   m = mount(<ul><RankBeltProbe id={micah.id} /></ul>);
   const grey = document.querySelector('[data-testid="rank-belt"]') as HTMLElement;

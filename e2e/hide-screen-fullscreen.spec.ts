@@ -178,7 +178,7 @@ test('Hide screen schedule cover hides editor chrome and Show returns to the pla
       'matboard.schedule.v1',
       JSON.stringify({
         version: 1,
-        title: 'GRACIE BARRA ELLIJAY',
+        title: 'SUMMIT JIU-JITSU',
         qrUrl: '',
         notes: '',
         template: 'week',
@@ -198,7 +198,7 @@ test('Hide screen schedule cover hides editor chrome and Show returns to the pla
   await expect(cover).toHaveAttribute('data-cover-mode', 'schedule');
   await expect(cover).toHaveAttribute('data-cover-api', 'standard');
   await expect(page.getByRole('region', { name: 'Weekly class schedule' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'GRACIE BARRA ELLIJAY' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SUMMIT JIU-JITSU' })).toBeVisible();
   await expect(page.locator('.week-cast__legend')).toBeVisible();
   await expect(page.locator('.week-cast__notes')).toBeVisible();
   await expect(page.getByText('Seminar')).toBeVisible();

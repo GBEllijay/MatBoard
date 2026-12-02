@@ -289,7 +289,7 @@ describe('last promotion detail column', () => {
         name: 'Ada Cruz',
         belt: 'White',
         division: 'Kids Gi',
-        gym: 'GB Ellijay',
+        gym: 'Summit Jiu-Jitsu',
         lastPromotion: '2026-04-01',
         lastPromotionDetail: '3rd stripe, white belt',
         note: 'Tape',
@@ -298,7 +298,7 @@ describe('last promotion detail column', () => {
     ]);
     assert.match(
       csv,
-      /Ada Cruz,White,Kids Gi,GB Ellijay,2026-04-01,"3rd stripe, white belt",Tape,Yes/,
+      /Ada Cruz,White,Kids Gi,Summit Jiu-Jitsu,2026-04-01,"3rd stripe, white belt",Tape,Yes/,
     );
     const next = importRosterCsv(csv);
     assert.equal(next.imported, 1);

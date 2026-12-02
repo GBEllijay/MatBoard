@@ -338,20 +338,20 @@ test('a gym brand file still imports the name and logo on the share page', async
   assert.equal(storedPlan.plan?.title, 'Sample coach plan');
 
   const logo = 'data:image/png;base64,BBBB';
-  const file = buildGymBrandFile({ name: 'GB Ellijay', logo, issuedOn: '2026-10-26', now: 30 });
+  const file = buildGymBrandFile({ name: 'Summit Jiu-Jitsu', logo, issuedOn: '2026-10-26', now: 30 });
   await chooseFile(picker, 'advantage-gym-file.json', file);
   assert.match(page.host.textContent ?? '', /Gym name and logo are stored on this phone/);
   assert.match(page.host.textContent ?? '', /journal was not changed/);
   assert.equal(readStudentGymLogo(localStorage), logo);
   const savedReport = loadStudentReport(localStorage);
-  assert.equal(savedReport.profile.gymName, 'GB Ellijay');
+  assert.equal(savedReport.profile.gymName, 'Summit Jiu-Jitsu');
   assert.ok(savedReport.journal.some((entry) => entry.body.includes('only on this phone')));
   assert.equal(JSON.parse(localStorage.getItem(COACH_PLAN_STORAGE_KEY) ?? '{}').plan?.title, 'Sample coach plan');
 
   await chooseFile(picker, 'notes.txt', 'hello from class', 'text/plain');
   assert.match(page.host.querySelector('[role="alert"]')?.textContent ?? '', /This file is not JSON/);
   assert.match(page.host.querySelector('[role="alert"]')?.textContent ?? '', /coach plan or coach feedback/);
-  assert.equal(loadStudentReport(localStorage).profile.gymName, 'GB Ellijay');
+  assert.equal(loadStudentReport(localStorage).profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(readStudentGymLogo(localStorage), logo);
 
   unmount(page);
