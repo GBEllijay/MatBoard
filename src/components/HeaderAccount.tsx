@@ -14,6 +14,11 @@ import { isSheetLayerOpen, subscribeSheetLayer } from '../lib/sheetLayer';
  * belongs to Fullscreen and the Training options Close.
  * /white has no account control: the floating Account button was covering the
  * Round timer Controller button, and account is not needed on this page.
+ * Media Console playback (/slideshow, /screensaver, and the folder aliases that
+ * open them) keeps the top-left Back button and hides Account: the TV is showing
+ * Gallery, Events, Schedule, or Pro Shop, and the account chip is not needed there.
+ * The Media Console options sheet already hides it; this covers playback after
+ * the sheet closes. The /schedule editor and /pro menu keep the account control.
  */
 const HIDDEN_PATHS = new Set([
   '/',
@@ -23,6 +28,12 @@ const HIDDEN_PATHS = new Set([
   '/training/control',
   '/tournament',
   '/white',
+  '/slideshow',
+  '/screensaver',
+  '/gallery',
+  '/events',
+  '/proshop',
+  '/pro-shop',
 ]);
 
 /**

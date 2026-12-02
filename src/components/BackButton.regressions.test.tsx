@@ -232,6 +232,40 @@ test('HeaderAccount is hidden on White scoreboard and timer controllers so it ca
   menu.host.remove();
 });
 
+test('HeaderAccount is hidden on Media Console playback and stays on the Pro menu and schedule editor', () => {
+  const screensaver = readFileSync('src/pages/Screensaver.tsx', 'utf8');
+  assert.match(screensaver, /<PlayExitMark /);
+  assert.match(header, /'\/slideshow'/);
+  assert.match(header, /'\/screensaver'/);
+  assert.doesNotMatch(header, /HIDDEN_PATHS = new Set\(\[[^\]]*\'\/schedule\'/);
+  assert.doesNotMatch(header, /HIDDEN_PATHS = new Set\(\[[^\]]*\'\/pro\'/);
+
+  for (const path of [
+    '/slideshow',
+    '/slideshow?folder=gallery',
+    '/slideshow?folder=events',
+    '/slideshow?folder=shop',
+    '/slideshow?folder=schedule',
+    '/screensaver',
+    '/gallery',
+    '/events',
+    '/proshop',
+    '/pro-shop',
+  ]) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.equal(mounted.host.querySelector('.header-account'), null, `Account should be hidden on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
+
+  for (const path of ['/pro', '/schedule', '/products']) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.ok(mounted.host.querySelector('a.header-account'), `Account stays on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
+});
+
 test('the products page keeps mid-page Account and Sign out, and gets the pinned header too', () => {
   assert.match(homePage, /<HistoryBackMark fallback="\/" \/>/);
   assert.match(homePage, /<AccountLink \/>/);
