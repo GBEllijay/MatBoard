@@ -7,8 +7,13 @@ import {
   APP_STORE_DOCS,
   APP_STORE_FAQ_PATH,
   APP_STORE_LEGAL_PATHS,
+  APP_STORE_NOTICE_ADDRESS,
+  APP_STORE_REGISTERED_AGENT_ADDRESS,
   APP_STORE_PRIVACY_PATH,
+  APP_STORE_SIGNATORY,
   APP_STORE_SUPPORT_EMAIL,
+  APP_STORE_SUPPORT_PATH,
+  APP_STORE_SUPPORT_URL,
   APP_STORE_TERMS_PATH,
   allAppStoreLegalText,
   isAppStoreLegalPath,
@@ -42,6 +47,10 @@ const BANNED_PHRASES: { name: string; pattern: RegExp }[] = [
   { name: 'cloud storage', pattern: /\bcloud storage\b/i },
   { name: 'Drive', pattern: /\bDrive\b/ },
   { name: 'website purchase', pattern: /\bwebsite purchases?\b/i },
+  { name: 'Gracie Barra', pattern: /Gracie Barra/i },
+  { name: 'affiliation disclaimer', pattern: /\baffiliat/i },
+  { name: 'endorsed-by disclaimer', pattern: /\bendorsed by\b/i },
+  { name: 'sponsored-by disclaimer', pattern: /\bsponsored by\b/i },
 ];
 
 function hitsIn(text: string): string[] {
@@ -53,6 +62,7 @@ test('app-store legal paths are standalone and detected', () => {
     APP_STORE_TERMS_PATH,
     APP_STORE_PRIVACY_PATH,
     APP_STORE_FAQ_PATH,
+    APP_STORE_SUPPORT_PATH,
   ]);
   for (const path of APP_STORE_LEGAL_PATHS) {
     assert.equal(isAppStoreLegalPath(path), true);
@@ -128,9 +138,11 @@ test('HeaderAccount and App chrome stay off the app-store legal routes', () => {
   const app = readFileSync(join(root, 'src/App.tsx'), 'utf8');
   assert.match(app, /isAppStoreLegalPath/);
   assert.match(app, /AppStoreTermsPage/);
+  assert.match(app, /AppStoreSupportPage/);
   assert.match(app, /path="\/app-store\/terms"/);
   assert.match(app, /path="\/app-store\/privacy"/);
   assert.match(app, /path="\/app-store\/faq"/);
+  assert.match(app, /path="\/app-store\/support"/);
 });
 
 test('draft pages request noindex and use the draft support email from the attorney draft', () => {
@@ -159,4 +171,15 @@ test('auto-linked URLs drop trailing sentence punctuation from the href', () => 
     href: 'https://advantagebjjtimer.com/app-store/terms',
     tail: '',
   });
+});
+
+test('support URL, notice address, and signatory are single filled-in constants', () => {
+  assert.equal(APP_STORE_SUPPORT_URL, 'https://advantagebjjtimer.com/app-store/support');
+  assert.equal(APP_STORE_SUPPORT_PATH, '/app-store/support');
+  assert.equal(APP_STORE_NOTICE_ADDRESS, '81 Ward Lane, Suite 7, Ellijay, GA 30540');
+  assert.equal(APP_STORE_REGISTERED_AGENT_ADDRESS, '349 Briar Creek Rd, Ellijay, GA 30540');
+  assert.equal(APP_STORE_SIGNATORY, 'Justin Guise, Advantage App, LLC');
+  const copy = allAppStoreLegalText();
+  assert.match(copy, /We typically respond within a few business days/);
+  assert.doesNotMatch(copy, /Pending attorney review \(Pending attorney review\)/);
 });

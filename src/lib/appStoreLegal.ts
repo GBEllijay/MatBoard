@@ -1,13 +1,15 @@
-/** Copy for the App Store-only Terms, Privacy, and FAQ pages. Not the website legal pages. */
+/** Copy for the App Store-only Terms, Privacy, FAQ, and Support pages. Not the website legal pages. */
 
 export const APP_STORE_TERMS_PATH = '/app-store/terms';
 export const APP_STORE_PRIVACY_PATH = '/app-store/privacy';
 export const APP_STORE_FAQ_PATH = '/app-store/faq';
+export const APP_STORE_SUPPORT_PATH = '/app-store/support';
 
 export const APP_STORE_LEGAL_PATHS = [
   APP_STORE_TERMS_PATH,
   APP_STORE_PRIVACY_PATH,
   APP_STORE_FAQ_PATH,
+  APP_STORE_SUPPORT_PATH,
 ] as const;
 
 export function isAppStoreLegalPath(pathname: string): boolean {
@@ -17,8 +19,10 @@ export function isAppStoreLegalPath(pathname: string): boolean {
 /** Current website support inbox, as named in the November 30, 2026 App Store terms draft. Still pending attorney confirmation. */
 export const APP_STORE_SUPPORT_EMAIL = 'advantageappllc@gmail.com';
 
-export const APP_STORE_SUPPORT_URL_PLACEHOLDER = 'Pending attorney review';
-export const APP_STORE_NOTICE_ADDRESS_PLACEHOLDER = 'Pending attorney review';
+export const APP_STORE_SUPPORT_URL = 'https://advantagebjjtimer.com/app-store/support';
+export const APP_STORE_NOTICE_ADDRESS = '81 Ward Lane, Suite 7, Ellijay, GA 30540';
+export const APP_STORE_REGISTERED_AGENT_ADDRESS = '349 Briar Creek Rd, Ellijay, GA 30540';
+export const APP_STORE_SIGNATORY = 'Justin Guise, Advantage App, LLC';
 
 export const APP_STORE_DRAFT_NOTICE =
   'Draft, pending attorney review. This wording is not final and is not legal advice. Do not treat it as the published Terms or Privacy Policy.';
@@ -55,8 +59,16 @@ const CONTACT_BLOCKS: LegalBlock[] = [
     text: `Email: ${APP_STORE_SUPPORT_EMAIL}`,
   },
   {
-    type: 'pending',
-    text: `Support URL: ${APP_STORE_SUPPORT_URL_PLACEHOLDER}. Notice address: ${APP_STORE_NOTICE_ADDRESS_PLACEHOLDER}. A street address is not printed here until counsel approves one.`,
+    type: 'p',
+    text: `Support URL: ${APP_STORE_SUPPORT_URL}`,
+  },
+  {
+    type: 'p',
+    text: `Notice address: ${APP_STORE_NOTICE_ADDRESS}`,
+  },
+  {
+    type: 'p',
+    text: `Registered agent address: ${APP_STORE_REGISTERED_AGENT_ADDRESS}`,
   },
   {
     type: 'p',
@@ -71,6 +83,7 @@ export const APP_STORE_TERMS: LegalDoc = {
   related: [
     { to: APP_STORE_PRIVACY_PATH, label: 'Privacy Policy' },
     { to: APP_STORE_FAQ_PATH, label: 'FAQ' },
+    { to: APP_STORE_SUPPORT_PATH, label: 'Support' },
   ],
   sections: [
     {
@@ -117,10 +130,6 @@ export const APP_STORE_TERMS: LegalDoc = {
         {
           type: 'p',
           text: 'The App is a standalone product. It is not a membership, billing, curriculum, or official attendance system.',
-        },
-        {
-          type: 'p',
-          text: 'Advantage App, LLC is not affiliated with, endorsed by, sponsored by, or associated with Gracie Barra, any Gracie Barra academy or franchise, or any other martial-arts academy, organization, or federation. The App is not an official product of any of them.',
         },
         {
           type: 'p',
@@ -382,6 +391,7 @@ export const APP_STORE_PRIVACY: LegalDoc = {
   related: [
     { to: APP_STORE_TERMS_PATH, label: 'Terms of Use' },
     { to: APP_STORE_FAQ_PATH, label: 'FAQ' },
+    { to: APP_STORE_SUPPORT_PATH, label: 'Support' },
   ],
   sections: [
     {
@@ -502,6 +512,7 @@ export const APP_STORE_FAQ: LegalDoc = {
   related: [
     { to: APP_STORE_TERMS_PATH, label: 'Terms of Use' },
     { to: APP_STORE_PRIVACY_PATH, label: 'Privacy Policy' },
+    { to: APP_STORE_SUPPORT_PATH, label: 'Support' },
   ],
   sections: [
     {
@@ -514,16 +525,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '2. Is Advantage affiliated with Gracie Barra or with a federation?',
-      blocks: [
-        {
-          type: 'p',
-          text: 'No. Advantage App, LLC is not affiliated with, endorsed by, or sponsored by Gracie Barra, any Gracie Barra academy or franchise, or any other martial-arts academy, organization, or federation. The App is a standalone software tool.',
-        },
-      ],
-    },
-    {
-      heading: '3. Are the scoring rules official? Does the app record rank or attendance?',
+      heading: '2. Are the scoring rules official? Does the app record rank or attendance?',
       blocks: [
         {
           type: 'p',
@@ -532,7 +534,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '4. How much does it cost?',
+      heading: '3. How much does it cost?',
       blocks: [
         {
           type: 'p',
@@ -541,7 +543,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '5. What is the difference between the one-time purchase and the monthly subscription?',
+      heading: '4. What is the difference between the one-time purchase and the monthly subscription?',
       blocks: [
         {
           type: 'p',
@@ -550,7 +552,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '6. If I have already paid for months of the subscription, can I apply that money to the one-time purchase?',
+      heading: '5. If I have already paid for months of the subscription, can I apply that money to the one-time purchase?',
       blocks: [
         {
           type: 'p',
@@ -559,7 +561,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '7. How does the monthly subscription renew, and how do I cancel?',
+      heading: '6. How does the monthly subscription renew, and how do I cancel?',
       blocks: [
         {
           type: 'p',
@@ -568,7 +570,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '8. How do I restore a purchase I already made?',
+      heading: '7. How do I restore a purchase I already made?',
       blocks: [
         {
           type: 'p',
@@ -577,7 +579,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '9. How do I request a refund?',
+      heading: '8. How do I request a refund?',
       blocks: [
         {
           type: 'p',
@@ -586,7 +588,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '10. Is there a free trial or a free version?',
+      heading: '9. Is there a free trial or a free version?',
       blocks: [
         {
           type: 'pending',
@@ -595,7 +597,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '11. Can I share the app with my family?',
+      heading: '10. Can I share the app with my family?',
       blocks: [
         {
           type: 'pending',
@@ -604,7 +606,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '12. Where are my competitor lists stored?',
+      heading: '11. Where are my competitor lists stored?',
       blocks: [
         {
           type: 'p',
@@ -613,7 +615,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '13. Where can I read the Terms and the Privacy Policy?',
+      heading: '12. Where can I read the Terms and the Privacy Policy?',
       blocks: [
         {
           type: 'p',
@@ -622,15 +624,11 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '14. How do I get help?',
+      heading: '13. How do I get help?',
       blocks: [
         {
           type: 'p',
-          text: `For support with the App, contact Advantage App, LLC at ${APP_STORE_SUPPORT_EMAIL}.`,
-        },
-        {
-          type: 'pending',
-          text: `A support URL is pending attorney review (${APP_STORE_SUPPORT_URL_PLACEHOLDER}).`,
+          text: `For support with the App, contact Advantage App, LLC at ${APP_STORE_SUPPORT_EMAIL}, or visit ${APP_STORE_SUPPORT_URL}. We typically respond within a few business days.`,
         },
         {
           type: 'p',
@@ -641,7 +639,104 @@ export const APP_STORE_FAQ: LegalDoc = {
   ],
 };
 
-export const APP_STORE_DOCS: LegalDoc[] = [APP_STORE_TERMS, APP_STORE_PRIVACY, APP_STORE_FAQ];
+export const APP_STORE_SUPPORT: LegalDoc = {
+  path: APP_STORE_SUPPORT_PATH,
+  title: 'Support',
+  kicker: `${APP_STORE_PRODUCT_FULL}. Listed as ${APP_STORE_PRODUCT_SHORT}. Advantage App, LLC.`,
+  related: [
+    { to: APP_STORE_TERMS_PATH, label: 'Terms of Use' },
+    { to: APP_STORE_PRIVACY_PATH, label: 'Privacy Policy' },
+    { to: APP_STORE_FAQ_PATH, label: 'FAQ' },
+  ],
+  sections: [
+    {
+      heading: 'Contact',
+      blocks: [
+        {
+          type: 'p',
+          text: `Advantage App, LLC provides support for the iPhone app listed on the Apple App Store as ${APP_STORE_PRODUCT_SHORT}.`,
+        },
+        {
+          type: 'p',
+          text: `For help with the App, email ${APP_STORE_SUPPORT_EMAIL}. We typically respond within a few business days.`,
+        },
+        {
+          type: 'p',
+          text: `Support URL: ${APP_STORE_SUPPORT_URL}`,
+        },
+        {
+          type: 'p',
+          text: `Notice address: Advantage App, LLC, ${APP_STORE_NOTICE_ADDRESS}`,
+        },
+        {
+          type: 'p',
+          text: `Registered agent address: ${APP_STORE_REGISTERED_AGENT_ADDRESS}`,
+        },
+      ],
+    },
+    {
+      heading: 'Help with the App',
+      blocks: [
+        {
+          type: 'p',
+          text: `This page is for the iPhone app only. More answers are in the FAQ at https://advantagebjjtimer.com${APP_STORE_FAQ_PATH}. The Terms of Use at https://advantagebjjtimer.com${APP_STORE_TERMS_PATH} and the Privacy Policy at https://advantagebjjtimer.com${APP_STORE_PRIVACY_PATH} also apply to this App Store app only.`,
+        },
+        {
+          type: 'p',
+          text: 'The App requires an iPhone running iOS 17 or later.',
+        },
+        {
+          type: 'p',
+          text: 'Restore purchases. Open the App, go to Settings, and tap Restore Purchases. Apple syncs purchases for the Apple ID signed in on the device and unlocks the App if you have a valid one-time purchase or an active monthly subscription.',
+        },
+        {
+          type: 'p',
+          text: 'Manage or cancel the monthly plan. The US $1.99 monthly subscription is an auto-renewing Apple in-app purchase. To manage or cancel it, open the Settings app on your iPhone, tap your name, then tap Subscriptions. You can also use https://apps.apple.com/account/subscriptions. Cancelling stops future renewals. You keep access until the end of the period you already paid for. There is no free trial. Family Sharing is off, so purchases are for the Apple ID that bought them.',
+        },
+        {
+          type: 'p',
+          text: 'Buying the one-time unlock does not cancel the monthly plan. If you buy the US $19.99 one-time unlock while a monthly subscription is still set to renew, the monthly plan does not cancel on its own. Cancel it in Settings as described above, or you may be charged US $1.99 again at the next renewal.',
+        },
+        {
+          type: 'p',
+          text: 'Refunds. Refunds for App Store purchases are handled by Apple. Advantage App, LLC cannot issue them. Request a refund at https://reportaproblem.apple.com or through Apple Support at https://support.apple.com.',
+        },
+        {
+          type: 'p',
+          text: 'Backup and restore. Your competitor lists, brackets, and timer settings stay on this iPhone. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.',
+        },
+      ],
+    },
+    {
+      heading: 'Support terms',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Support for the iPhone app is offered by Advantage App, LLC. It is not offered by Apple. Apple is not responsible for the App or for this support, as required by Apple’s Standard End User License Agreement.',
+        },
+        {
+          type: 'p',
+          text: 'This support does not add any warranty beyond the Terms of Use and Apple’s Standard End User License Agreement.',
+        },
+        {
+          type: 'p',
+          text: `Purchases, including the US $19.99 one-time unlock and the US $1.99 monthly subscription, are sold through the App Store and are governed by Apple’s terms and by our Terms of Use. For the full terms that apply to the App, read the Terms of Use at https://advantagebjjtimer.com${APP_STORE_TERMS_PATH}.`,
+        },
+      ],
+    },
+    {
+      heading: 'Signed',
+      blocks: [
+        {
+          type: 'p',
+          text: APP_STORE_SIGNATORY,
+        },
+      ],
+    },
+  ],
+};
+
+export const APP_STORE_DOCS: LegalDoc[] = [APP_STORE_TERMS, APP_STORE_PRIVACY, APP_STORE_FAQ, APP_STORE_SUPPORT];
 
 function blockText(block: LegalBlock): string {
   if (block.type === 'ul') return block.items.join('\n');

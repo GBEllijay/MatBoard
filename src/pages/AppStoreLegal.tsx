@@ -6,6 +6,7 @@ import {
   APP_STORE_DRAFT_NOTICE,
   APP_STORE_FAQ,
   APP_STORE_PRIVACY,
+  APP_STORE_SUPPORT,
   APP_STORE_SUPPORT_EMAIL,
   APP_STORE_TERMS,
   APP_STORE_UPDATED,
@@ -140,6 +141,10 @@ export function AppStorePrivacyPage() {
 
 export function AppStoreFaqPage() {
   return <AppStoreLegalPage doc={APP_STORE_FAQ} />;
+}
+
+export function AppStoreSupportPage() {
+  return <AppStoreLegalPage doc={APP_STORE_SUPPORT} />;
 }
 
 export const APP_STORE_LEGAL_PAGES = APP_STORE_DOCS;

@@ -88,7 +88,7 @@ import { HomePage } from './pages/Home';
 import { ProPlusCloudPage } from './pages/ProPlusCloud';
 import { StorefrontPage } from './pages/Storefront';
 import { FaqPage } from './pages/Faq';
-import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreTermsPage } from './pages/AppStoreLegal';
+import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreSupportPage, AppStoreTermsPage } from './pages/AppStoreLegal';
 import { CompactLineageCard, ExpandedLineageLine } from './preview/ownerLineage/OwnerLineageViews';
 import { ACADEMY_IDENTITY_PATH, AcademyIdentityPreview } from './preview/academyIdentity/AcademyIdentityPreview';
 import { PrivacyPage } from './pages/Privacy';
@@ -909,6 +909,7 @@ export default function App() {
       <Route path="/app-store/terms" element={<AppStoreTermsPage />} />
       <Route path="/app-store/privacy" element={<AppStorePrivacyPage />} />
       <Route path="/app-store/faq" element={<AppStoreFaqPage />} />
+      <Route path="/app-store/support" element={<AppStoreSupportPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
     {appStoreLegal ? null : <OneDriveConnectResume />}
