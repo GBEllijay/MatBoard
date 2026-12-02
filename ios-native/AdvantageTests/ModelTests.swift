@@ -68,6 +68,29 @@ final class ModelTests: XCTestCase {
         XCTAssertThrowsError(try AppSnapshot.decode(Data("{\"format\":\"other\",\"version\":1,\"roster\":[],\"tournaments\":[],\"timer\":{\"roundSeconds\":1,\"restSeconds\":1,\"rounds\":1,\"prepSeconds\":0,\"warningSeconds\":0},\"matchSeconds\":1}".utf8)))
     }
 
+    func testSkipLandsExactlyOnPhaseBoundary() {
+        let c = TimerConfig(roundSeconds: 60, restSeconds: 10, rounds: 2, prepSeconds: 5, warningSeconds: 0)
+        // prep ends at 5, round 1 at 65, rest at 75, round 2 (and total) at 135
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 0), 5)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 30.3), 65)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 65), 75)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 66.4), 75)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 75), 135)
+        XCTAssertNil(RoundSchedule.nextBoundary(config: c, elapsed: 135))
+        // Skipping from mid-rest must give round 2 its full length (the old code started it ~0.6s used).
+        let b = RoundSchedule.nextBoundary(config: c, elapsed: 66.4)!
+        let s = RoundSchedule.snapshot(config: c, elapsed: b)
+        XCTAssertEqual(s.phase, .work(round: 2))
+        XCTAssertEqual(s.remaining, 60)
+        // Old behaviour for comparison: elapsed + rounded-up remaining overshoots.
+        let old = 66.4 + Double(RoundSchedule.snapshot(config: c, elapsed: 66.4).remaining)
+        XCTAssertGreaterThan(old, b)
+        // No rest configured: round 1 boundary rolls straight into round 2.
+        let nr = TimerConfig(roundSeconds: 60, restSeconds: 0, rounds: 2, prepSeconds: 0, warningSeconds: 0)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: nr, elapsed: 59.5), 60)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: nr, elapsed: 60), 120)
+    }
+
     func testRoundSchedule() {
         let c = TimerConfig(roundSeconds: 60, restSeconds: 10, rounds: 2, prepSeconds: 5, warningSeconds: 0)
         XCTAssertEqual(RoundSchedule.snapshot(config: c, elapsed: 0).phase, .prep)

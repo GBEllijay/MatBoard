@@ -51,9 +51,8 @@ final class RoundClock: ObservableObject {
 
     /// Jump to the start of the next phase.
     func skip() {
-        let s = RoundSchedule.snapshot(config: config, elapsed: elapsed)
-        guard s.phase != .done else { return }
-        elapsedBefore = elapsed + Double(s.remaining)
+        guard let boundary = RoundSchedule.nextBoundary(config: config, elapsed: elapsed) else { return }
+        elapsedBefore = boundary
         if running { startedAt = Date() }
         tick()
     }
