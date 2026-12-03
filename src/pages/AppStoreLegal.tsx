@@ -6,10 +6,13 @@ import {
   APP_STORE_DRAFT_NOTICE,
   APP_STORE_FAQ,
   APP_STORE_PRIVACY,
+  APP_STORE_PUBLISHED_TITLES,
   APP_STORE_SUPPORT,
   APP_STORE_SUPPORT_EMAIL,
   APP_STORE_TERMS,
   APP_STORE_UPDATED,
+  appStoreLegalCanonical,
+  isPublishedAppStoreLegalPath,
   splitTrailingPunctuation,
   type LegalBlock,
   type LegalDoc,
@@ -18,27 +21,37 @@ import './appStoreLegal.css';
 
 const ROBOTS_CONTENT = 'noindex, nofollow';
 
-function useAppStoreLegalMeta(title: string) {
+function useAppStoreLegalMeta(doc: LegalDoc) {
+  const path = doc.path;
+  const published = isPublishedAppStoreLegalPath(path);
+  const pageTitle = isPublishedAppStoreLegalPath(path)
+    ? APP_STORE_PUBLISHED_TITLES[path]
+    : `${doc.title} — Advantage BJJ Scoreboard (Draft)`;
+
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = `${title} — Advantage BJJ Scoreboard (Draft)`;
+    document.title = pageTitle;
 
-    const existing = document.querySelector('meta[name="robots"]');
-    const meta = existing instanceof HTMLMetaElement ? existing : document.createElement('meta');
-    const previousRobots = existing instanceof HTMLMetaElement ? meta.getAttribute('content') : null;
-    meta.setAttribute('name', 'robots');
-    meta.setAttribute('content', ROBOTS_CONTENT);
-    if (!existing) document.head.appendChild(meta);
+    const owned: HTMLElement[] = [];
+    if (isPublishedAppStoreLegalPath(path)) {
+      const link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      link.setAttribute('href', appStoreLegalCanonical(path));
+      document.head.appendChild(link);
+      owned.push(link);
+    } else {
+      const meta = document.createElement('meta');
+      meta.setAttribute('name', 'robots');
+      meta.setAttribute('content', ROBOTS_CONTENT);
+      document.head.appendChild(meta);
+      owned.push(meta);
+    }
 
     return () => {
       document.title = previousTitle;
-      if (previousRobots == null) {
-        if (meta.getAttribute('content') === ROBOTS_CONTENT) meta.remove();
-      } else {
-        meta.setAttribute('content', previousRobots);
-      }
+      for (const el of owned) el.remove();
     };
-  }, [title]);
+  }, [doc.path, pageTitle, published]);
 }
 
 function linkify(text: string) {
@@ -88,16 +101,19 @@ function Block({ block }: { block: LegalBlock }) {
 }
 
 function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
-  useAppStoreLegalMeta(doc.title);
+  useAppStoreLegalMeta(doc);
+  const published = isPublishedAppStoreLegalPath(doc.path);
 
   return (
     <main className="home home--legal app-store-legal">
       <div className="home__inner">
         <HomeMark tagline={doc.kicker} />
         <article className="legal">
-          <p className="app-store-legal__draft" role="status">
-            {APP_STORE_DRAFT_NOTICE}
-          </p>
+          {published ? null : (
+            <p className="app-store-legal__draft" role="status">
+              {APP_STORE_DRAFT_NOTICE}
+            </p>
+          )}
           <header className="legal__header">
             <h2>{doc.title}</h2>
             <p className="legal__updated">Last updated: {APP_STORE_UPDATED}</p>
