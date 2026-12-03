@@ -138,6 +138,8 @@ final class Store: ObservableObject {
                     if product.id == ProductIDs.unlock, cancelReminder != nil {
                         // The monthly plan is still renewing. Go straight to Apple's cancel sheet.
                         // The reminder card behind it carries the explanation, so no second alert.
+                        // Clear the thank-you from the earlier monthly purchase so that alert does not stay up.
+                        message = nil
                         showManageSubscriptions = true
                     } else {
                         message = "Unlocked. Thank you!"
