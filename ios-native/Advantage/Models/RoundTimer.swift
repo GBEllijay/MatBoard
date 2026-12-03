@@ -7,7 +7,7 @@ struct TimerConfig: Codable, Equatable, Sendable {
     /// Get-ready countdown before round one.
     var prepSeconds: Int = 10
     /// Warning cue this many seconds before a round ends. 0 is off.
-    var warningSeconds: Int = 30
+    var warningSeconds: Int = 10
 }
 
 enum TimerPhase: Equatable, Sendable {

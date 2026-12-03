@@ -140,6 +140,15 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(RoundSchedule.totalSeconds(c), 135)
     }
 
+    func testWarningDefaultIsTenSecondsAndSavedChoiceIsKept() throws {
+        XCTAssertEqual(TimerConfig().warningSeconds, 10)
+        // A backup that already stored 30 keeps 30; only the default for new configs changes.
+        let saved = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":30},"matchSeconds":300}"#
+        let decoded = try AppSnapshot.decode(Data(saved.utf8))
+        XCTAssertEqual(decoded.timer.warningSeconds, 30)
+        XCTAssertEqual(AppSnapshot().timer.warningSeconds, 10)
+    }
+
     func testProductIDs() {
         XCTAssertEqual(ProductIDs.unlock, "com.advantagebjjtimer.unlock")
         XCTAssertEqual(ProductIDs.monthly, "com.advantagebjjtimer.monthly")
