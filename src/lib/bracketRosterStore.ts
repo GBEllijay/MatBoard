@@ -20,6 +20,17 @@ export const BRACKET_ROSTER_CSV_HEADERS = ['name', 'gym', 'weight', 'division', 
 export const BRACKET_ROSTER_SAMPLE_PATH = '/samples/bracket-roster-sample.csv';
 export const WHITE_BRACKET_ROSTER_PATH = '/white/bracket-roster';
 export const WHITE_BRACKETS_PATH = '/white/brackets?from=white';
+
+/** The White bracket page, including a bare `/white/brackets` URL with no `?from=white`. */
+export function isWhiteBracketsPath(pathname: string): boolean {
+  const path = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  return path === '/white/brackets' || path.endsWith('/white/brackets');
+}
+
+/** White board look and White-only skins: the from=white flag, or the White brackets pathname. */
+export function isWhiteBoardOrigin(pathname: string, from: string | null | undefined): boolean {
+  return from === WHITE_BOARD_FROM || isWhiteBracketsPath(pathname);
+}
 export { WHITE_BOARD_FROM };
 
 export type BracketRosterEntry = {

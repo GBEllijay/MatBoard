@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BeltRail } from '../components/BeltRail';
 import { EmptyHint } from '../components/EmptyHint';
 import { FullscreenChip } from '../components/FullscreenChip';
@@ -35,6 +35,7 @@ import { linkedBracketMatchId, openBracketBout, scoreboardPath, unlinkBracketBou
 import { scoreboardCompetitionFields } from '../lib/matchRound';
 import {
   bracketThemeOptions,
+  isCompetitionBracketSkin,
   isBracketSkinTheme,
   visibleBracketTheme,
 } from '../lib/bracketTheme';
@@ -48,6 +49,7 @@ import { BracketMatEdgeBottom, BracketMatEdges, BracketPodiumBanner } from '../c
 import { setBracketClean } from '../lib/bracketCleanMode';
 import './tournamentBoard.css';
 import './tournamentPodium.css';
+import './tournamentCompSkins.css';
 import {
   KIDS_BRACKETS_SKINS_LABEL,
   kidsBracketChromeOn,
@@ -72,9 +74,8 @@ import {
   SUITE_FROM,
   tournamentToolLabel,
   UNLIMITED_FROM,
-  WHITE_BOARD_FROM,
 } from '../lib/productNames';
-import { getBracketRoster, seedWhiteBracketFromRoster } from '../lib/bracketRosterStore';
+import { getBracketRoster, isWhiteBoardOrigin, seedWhiteBracketFromRoster } from '../lib/bracketRosterStore';
 import { coachLinkedWhiteBoard, withMatchOrigin } from '../lib/scoreboardSkin';
 import {
   bracketHasCompetitors,
@@ -148,11 +149,12 @@ export function TournamentPage() {
   const [zoomedFromFit, setZoomedFromFit] = useState(false);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const parent = useToolboxParent();
   // Instructor Edition, Pro, and seats all get the full Tournament Software (owner, 14 Nov 2026).
   const competitionSuite = useCompetitionSuite();
   const from = searchParams.get('from');
-  const fromWhite = from === WHITE_BOARD_FROM;
+  const fromWhite = isWhiteBoardOrigin(pathname, from);
   const whiteProductOpen = whiteProductFeaturesOpen(fromWhite, whiteBaseSkins, whiteUnlocked);
   const plainCoach = isPlainCoachTournament(from, competitionSuite);
   const sizeMax = fromWhite ? WHITE_MAX_COMPETITORS : maxCompetitors(competitionSuite);
@@ -161,14 +163,23 @@ export function TournamentPage() {
   const fromUnlimited = from === UNLIMITED_FROM;
   // Polished bracket skins follow the scoreboard and timer skins: Media Edition and above, not the White board.
   const polishedBracketSkins = polishedUnlocked && !fromWhite;
+  // Competition skins (Arena, Championship Podium, Competition Mat) are open on the Competition bracket, not the White board.
+  const competitionBracketSkins = !fromWhite;
   const shownTheme = visibleBracketTheme(theme, {
     plainCoach,
     whiteBaseSkins: whiteProductOpen,
     polishedSkins: polishedBracketSkins,
+    competitionSkins: competitionBracketSkins,
   });
   const skinSlug = isBracketSkinTheme(shownTheme) ? shownTheme : null;
+  const compSkin = isCompetitionBracketSkin(shownTheme) ? shownTheme : null;
   const bracketSkin = useBracketSkin(skinSlug);
-  const themeClass = skinSlug ? bracketSkinClasses(skinSlug) : `tournament--${shownTheme}`;
+  // Competition skins paint over the live Advantage (bright) tree, so every Advantage rule still applies underneath.
+  const themeClass = skinSlug
+    ? bracketSkinClasses(skinSlug)
+    : compSkin
+      ? `tournament--bright tournament--comp tournament--${compSkin}`
+      : `tournament--${shownTheme}`;
   const exitPath =
     useSubmenuBack() ??
     (fromWhite
@@ -210,7 +221,10 @@ export function TournamentPage() {
   const skinButtonSuppressed = kidsSkinButtonSuppressed({ fullscreen: fs.active, sheetOpen });
   const showMascot = kidsShowMascot(kidsOn, kids.mascot, kidsChampion, skinChromeHidden);
   const champLabel = kidsWin ? kidsChampion : champion;
-  const places = shownTheme === 'podium' ? podiumPlaces(tournament) : { first: champLabel, second: '', third: [] };
+  const places =
+    shownTheme === 'podium' || compSkin === 'comp-podium'
+      ? podiumPlaces(tournament)
+      : { first: champLabel, second: '', third: [] };
   const kidsLive =
     kidsOn && liveMatchId && !kidsWin && !tournament.results[liveMatchId]
       ? kidsLiveLine({
@@ -431,10 +445,10 @@ export function TournamentPage() {
                 : `${tournament.size}-competitor single-elimination bracket`
             }
           >
-          {skinSlug && bracketSkin ? (
+          {(skinSlug && bracketSkin) || compSkin ? (
             <BracketSkinLinks
               bracketRef={bracketRef}
-              drawKey={`${skinSlug}-${tree}-${cleanOn ? 1 : 0}-${Object.keys(tournament.results).join(',')}-${liveMatchId ?? ''}`}
+              drawKey={`${skinSlug ?? compSkin}-${tree}-${cleanOn ? 1 : 0}-${Object.keys(tournament.results).join(',')}-${liveMatchId ?? ''}`}
             />
           ) : null}
           {tree > 2 ? (
@@ -499,6 +513,18 @@ export function TournamentPage() {
                 </>
               )}
             </div>
+            {compSkin === 'comp-podium' ? (
+              <div className="comp-places" aria-label="Second and third place">
+                <span className={`comp-places__tab comp-places__tab--2nd${places.second ? ' is-filled' : ''}`}>
+                  <b>2nd</b>
+                  {places.second ? <em>{places.second}</em> : null}
+                </span>
+                <span className={`comp-places__tab comp-places__tab--3rd${places.third.length ? ' is-filled' : ''}`}>
+                  <b>3rd</b>
+                  {places.third.length ? <em>{places.third.join(' & ')}</em> : null}
+                </span>
+              </div>
+            ) : null}
           </div>
 
           {tree > 2 ? (
@@ -565,7 +591,7 @@ export function TournamentPage() {
               <KidsScoreboardSwitcher
                 prefs={kids}
                 suppressed={skinButtonSuppressed}
-                themes={plainCoach ? [] : bracketThemeOptions(whiteProductOpen, polishedBracketSkins)}
+                themes={plainCoach ? [] : bracketThemeOptions(whiteProductOpen, polishedBracketSkins, competitionBracketSkins)}
                 theme={shownTheme}
                 showKids={kidsSkins}
               />
@@ -1113,10 +1139,11 @@ function MatchCard({
   const tournament = useTournamentState();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
   const from = searchParams.get('from');
   const fromSuite = from === SUITE_FROM;
   const fromUnlimited = from === UNLIMITED_FROM;
-  const fromWhite = from === WHITE_BOARD_FROM;
+  const fromWhite = isWhiteBoardOrigin(pathname, from);
   const plainCoach = usePlainCoachBoard();
   const kids = useKidsScoreboard();
   const kidsOn = kidsBracketChromeOn(kidsBracketSkinsAllowed(from, useCompetitionSuite()) && !plainCoach, kids.enabled);

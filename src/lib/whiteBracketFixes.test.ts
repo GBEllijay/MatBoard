@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { WHITE_BRACKETS_PATH } from './bracketRosterStore.ts';
+import { isWhiteBoardOrigin, isWhiteBracketsPath, WHITE_BRACKETS_PATH } from './bracketRosterStore.ts';
 
 const origin = readFileSync(new URL('../hooks/useSuiteOrigin.ts', import.meta.url), 'utf8');
 const board = readFileSync(new URL('../hooks/useMatchBoard.ts', import.meta.url), 'utf8');
@@ -40,4 +40,23 @@ test('Fill uses the selected White size and the champion name is shown once', ()
     tournament,
     /champLabel \? \([\s\S]*bracket__champ-flash[\s\S]*\) : \([\s\S]*<RosterNameField/,
   );
+});
+
+test('A bare /white/brackets URL is the White board, even with no ?from=white', () => {
+  assert.equal(isWhiteBracketsPath('/white/brackets'), true);
+  assert.equal(isWhiteBracketsPath('/white/brackets/'), true);
+  assert.equal(isWhiteBoardOrigin('/white/brackets', null), true);
+  assert.equal(isWhiteBoardOrigin('/white/brackets', ''), true);
+  assert.equal(isWhiteBoardOrigin('/tournament', 'white'), true);
+  assert.equal(isWhiteBoardOrigin('/tournament', null), false);
+  assert.equal(isWhiteBoardOrigin('/tournament', 'coach'), false);
+  assert.equal(isWhiteBracketsPath('/tournament'), false);
+});
+
+test('Tournament and the suite origin treat the White brackets pathname as White', () => {
+  const origin = readFileSync(new URL('../hooks/useSuiteOrigin.ts', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../pages/Tournament.tsx', import.meta.url), 'utf8');
+  assert.match(origin, /isWhiteBoardOrigin\(pathname, from\)/);
+  assert.match(page, /isWhiteBoardOrigin\(pathname, from\)/);
+  assert.doesNotMatch(page, /const fromWhite = from === WHITE_BOARD_FROM;/);
 });

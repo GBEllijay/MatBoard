@@ -4,6 +4,12 @@ export const MIN_SCALE_FLOOR = 0.12;
 export const MAX_SCALE = 3;
 export const AUTO_FIT_MARGIN = 0.90;
 export const AUTO_FIT_MAX_SCALE = 2.2;
+/** Portrait (width/height <= 3/4, same as the stacked-tree CSS): auto-fit does not shrink; the stacked tree scrolls. Landscape still shrinks to fit, except Competition trees which are sized for a 720p board. */
+export const AUTO_FIT_PORTRAIT_MIN_SCALE = 1;
+/** Matches the portrait stacked-tree rule in tournamentBoard.css (`max-aspect-ratio: 3/4`). */
+export function isPortraitBoard(viewW: number, viewH: number): boolean {
+  return viewH > 0 && viewW / viewH <= 3 / 4;
+}
 
 export function fitScale(viewW: number, viewH: number, contentW: number, contentH: number): number {
   if (contentW <= 0 || contentH <= 0 || viewW <= 0 || viewH <= 0) return 1;
@@ -25,7 +31,8 @@ export function autoFitScale(
   if (contentW <= 0 || contentH <= 0 || viewW <= 0 || viewH <= 0) return 1;
   const safeMargin = Math.min(1, Math.max(0.5, margin));
   const raw = fitScale(viewW * safeMargin, viewH * safeMargin, contentW, contentH);
-  return Math.min(maxScale, Math.max(MIN_SCALE_FLOOR, raw));
+  const min = isPortraitBoard(viewW, viewH) ? AUTO_FIT_PORTRAIT_MIN_SCALE : MIN_SCALE_FLOOR;
+  return Math.min(maxScale, Math.max(min, raw));
 }
 
 /** Smallest zoom that still shows the whole board. Never above 1 (that would force zoom-in). */

@@ -4,7 +4,9 @@ import {
   clampScale,
   AUTO_FIT_MARGIN,
   AUTO_FIT_MAX_SCALE,
+  AUTO_FIT_PORTRAIT_MIN_SCALE,
   autoFitScale,
+  isPortraitBoard,
   fitScale,
   focalScroll,
   minScaleForView,
@@ -90,13 +92,34 @@ describe('autoFitScale', () => {
     assert.equal(tiny, AUTO_FIT_MAX_SCALE);
   });
 
-  it('shrinks wide brackets to fit inside a 390px phone and 1280x720 TV without clipping', () => {
-    const phone = autoFitScale(374, 620, 1340, 560);
-    assert.ok(phone < 0.35);
-    assert.ok(phone * 1340 <= 374);
+  it('still shrinks a wide Advantage-sized tree to fit a 1280x720 TV', () => {
+    assert.equal(isPortraitBoard(1280, 720), false);
+    const tv720 = autoFitScale(1248, 570, 1794, 800);
+    assert.ok(tv720 < 1);
+    assert.ok(tv720 * 1794 <= 1248);
+    assert.ok(tv720 * 800 <= 570);
+  });
 
-    const tv720 = autoFitScale(1248, 570, 1340, 560);
-    assert.ok(tv720 * 1340 <= 1248);
-    assert.ok(tv720 * 560 <= 570);
+  it('auto-fits a Competition tree sized for 720p with names at 14px or more', () => {
+    // 16-person Competition tracks are tightened so the unscaled tree fills a 16:9 720 board.
+    const tv720 = autoFitScale(1256, 544, 1180, 510);
+    const painted = 16 * tv720;
+    assert.ok(tv720 >= 0.875, `scale ${tv720}`);
+    assert.ok(painted >= 14, `painted ${painted}`);
+    const tv1080 = autoFitScale(1880, 900, 1180, 510);
+    assert.ok(tv1080 > 1);
+    assert.ok(tv1080 <= AUTO_FIT_MAX_SCALE);
+  });
+
+  it('does not shrink below 1 on a portrait phone; the stacked tree scrolls instead', () => {
+    assert.equal(isPortraitBoard(390, 844), true);
+    assert.equal(AUTO_FIT_PORTRAIT_MIN_SCALE, 1);
+    const phone = autoFitScale(374, 700, 360, 2400);
+    assert.equal(phone, AUTO_FIT_PORTRAIT_MIN_SCALE);
+    const wide = autoFitScale(374, 700, 1340, 560);
+    assert.equal(wide, AUTO_FIT_PORTRAIT_MIN_SCALE);
+    const pinchOut = minScaleForView(374, 700, 1340, 560);
+    assert.ok(pinchOut < 1);
+    assert.ok(pinchOut >= MIN_SCALE_FLOOR);
   });
 });
