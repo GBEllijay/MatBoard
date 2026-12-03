@@ -26,7 +26,7 @@ export const APP_STORE_SIGNATORY = 'Justin Guise, Advantage App, LLC';
 export const APP_STORE_DRAFT_NOTICE =
   'Draft, pending attorney review. This wording is not final and is not legal advice. Do not treat it as the published Terms or Privacy Policy.';
 
-export const APP_STORE_UPDATED = 'Draft — pending attorney review';
+export const APP_STORE_UPDATED = 'December 3, 2026';
 
 export const APP_STORE_PRODUCT_FULL =
   'Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software';
@@ -82,299 +82,313 @@ export const APP_STORE_TERMS: LegalDoc = {
   ],
   sections: [
     {
-      heading: '1. Agreement',
+      heading: "1. Agreement",
       blocks: [
         {
           type: 'p',
-          text: `These Terms of Use (“Terms”) are a binding agreement between you and Advantage App, LLC (“Advantage,” “we,” “us,” or “our”). They govern your download and use of the iPhone application offered on the Apple App Store under the listing name ${APP_STORE_PRODUCT_SHORT}, whose full product name is ${APP_STORE_PRODUCT_FULL} (the “App”).`,
+          text: "These Terms of Use (“Terms”) are a binding agreement between you and Advantage App, LLC (“Advantage,” “we,” “us,” or “our”). They govern your download and use of the iPhone application offered on the Apple App Store under the listing name Advantage BJJ Scoreboard, whose full product name is Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software (the “App”).",
         },
         {
           type: 'p',
-          text: 'These Terms apply only to the App. They do not govern any other product Advantage App, LLC may offer, unless that product says so.',
+          text: "By downloading, accessing, or using the App, or by completing an in-app purchase, you agree to these Terms. If you do not agree, do not use the App.",
         },
         {
           type: 'p',
-          text: 'By downloading, accessing, or using the App, or by completing an in-app purchase, you agree to these Terms. If you do not agree, do not use the App.',
-        },
-        {
-          type: 'pending',
-          text: 'Apple’s Standard End User License Agreement may also apply to your download of the App, to the extent Apple requires it. Which document controls if these Terms and that agreement conflict is pending attorney review.',
+          text: "Apple’s Standard End User License Agreement, available at https://www.apple.com/legal/internet-services/itunes/dev/stdeula/, also applies to your download and use of the App. If these Terms and Apple’s Standard EULA conflict on the license to use the App on your Apple-branded devices, Apple’s Standard EULA controls. These Terms control the other subjects they cover, including purchases, subscriptions, acceptable use, and our contact information.",
         },
       ],
     },
     {
-      heading: '2. Who may use the App',
+      heading: "2. Who may use the App",
       blocks: [
         {
-          type: 'pending',
-          text: 'Eligibility, age, and parental-consent language for this App has not been set. Counsel should supply the approved wording and align it with the App Store age rating and the Privacy Policy.',
+          type: 'p',
+          text: "The App is rated 4+ on the App Store. You may use the App if you are permitted to do so under the laws that apply to you and under the terms of your Apple ID. If you are under 18 (or the age of majority where you live), a parent or guardian must review these Terms and the Privacy Policy and agree to them on your behalf, and should supervise your use of the App.",
         },
         {
           type: 'p',
-          text: 'You are responsible for activity on devices you use with the App and for keeping those devices and your Apple ID secure.',
+          text: "You are responsible for activity on devices you use with the App and for keeping those devices and your Apple ID secure.",
         },
       ],
     },
     {
-      heading: '3. What the App is, and what it is not',
+      heading: "3. What the App is, and what it is not",
       blocks: [
         {
           type: 'p',
-          text: 'The App provides a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster tools for saving competitor lists on this device. You can export a backup of that data as a JSON file to the Files app or AirDrop it, and import it on another device. Features may be improved or adjusted over time, but we will not use a change to take away a one-time purchase or a paid subscription period you already bought, except as required by law or by Apple.',
+          text: "The App provides a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster tools for saving competitor lists on this device. You can export a backup of your roster (name, belt, team, and note), tournaments, timer settings, match length, and sound choices as a JSON file to the Files app or AirDrop it, and import it on another device. We may update or adjust the App, but we will not use a change to take away a one-time purchase or a paid subscription period you already bought, except as required by law or by Apple.",
         },
         {
           type: 'p',
-          text: 'The App is a standalone product. It is not a membership, billing, curriculum, or official attendance system.',
+          text: "Scoring rules, time periods, and similar settings in the App are generic and customizable. They are tools for practice, gym or event use, or mock competition. They are not official competition rules. Always follow the rules and decisions of the event organizer or federation that governs your match.",
         },
         {
           type: 'p',
-          text: 'Scoring rules, time periods, and similar settings in the App are generic and customizable. They are tools for practice, class, or mock competition. They are not official competition rules, and they are not an official record of rank, promotion, attendance, membership, or eligibility. Always follow the rules and decisions of the event organizer, coach, or federation that actually governs your match or academy.',
+          text: "Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.",
         },
       ],
     },
     {
-      heading: '4. License',
+      heading: "4. License",
       blocks: [
         {
           type: 'p',
-          text: 'Subject to these Terms and your payment of any applicable fees, we grant you a personal, limited, non-exclusive, non-transferable, revocable license to download and use the App on Apple-branded devices that you own or control, as permitted by the Apple Media Services Terms and Conditions and any applicable Apple license terms.',
+          text: "Subject to these Terms and your payment of any applicable fees, we grant you a personal, limited, non-exclusive, non-transferable, revocable license to download and use the App on Apple-branded devices that you own or control, as permitted by Apple’s Standard EULA and any other applicable Apple terms.",
         },
         {
           type: 'p',
-          text: 'You may not copy, modify, distribute, sell, sublicense, reverse engineer, or create derivative works from the App, except to the extent the law allows it or we give you written permission. You may not rent, lease, or publicly perform the App, or use it to provide a competing hosted service, without our written permission.',
+          text: "You may not copy, modify, distribute, sell, sublicense, reverse engineer, or create derivative works from the App, except to the extent the law allows it or we give you written permission. You may not rent, lease, or publicly perform the App, or use it to provide a competing hosted service, without our written permission.",
         },
         {
-          type: 'pending',
-          text: 'If your App Store purchase is enabled for Family Sharing, sharing is limited to what Apple’s Family Sharing rules then allow. Whether Family Sharing is turned on for this App is pending confirmation.',
+          type: 'p',
+          text: "Purchases are for the Apple ID that bought them and are not shared with a Family Sharing group. Family Sharing is not enabled for this App.",
         },
       ],
     },
     {
-      heading: '5. Purchases and pricing',
+      heading: "5. Purchases and pricing",
       blocks: [
         {
           type: 'p',
-          text: 'Paid access to the App is sold as Apple in-app purchases, in two ways:',
+          text: "Paid access to the App is sold only as Apple in-app purchases, in two ways:",
         },
         {
           type: 'ul',
           items: [
-            'A one-time purchase of US $19.99, which unlocks the App without a recurring charge; or',
-            'An auto-renewing monthly subscription of US $1.99 per month, which unlocks the App for each paid monthly period.',
+            "Advantage Unlock: a one-time purchase of US $19.99, which unlocks the App without a recurring charge; or",
+            "Advantage Monthly: an auto-renewing monthly subscription of US $1.99 per month, which unlocks the App for each paid monthly period. It is offered in the subscription group “Advantage Monthly Access.”",
           ],
         },
         {
           type: 'p',
-          text: 'Prices in this section are U.S. dollar list prices. The price actually charged is the price Apple shows you in your local App Store territory at the time of purchase, which may include or exclude tax depending on the territory. We may change future prices, but a change does not alter a one-time purchase you have already completed. A change to the subscription price is handled under Apple’s then-current price-change rules, which may require notice or your consent.',
+          text: "There is no free trial, introductory offer, or free version of the App. The scoreboard, round timer, brackets, and Bracket Roster all require one of the two purchases above.",
         },
         {
           type: 'p',
-          text: 'All purchases, including both the one-time purchase and the subscription, are processed by Apple, not by Advantage App, LLC. We do not receive or store your full Apple ID password or your full payment-card number.',
+          text: "Prices in this section are U.S. dollar list prices. The price actually charged is the price Apple shows you in your local App Store territory at the time of purchase, which may include or exclude tax depending on the territory. We may change future prices, but a change does not alter a one-time purchase you have already completed. A change to the subscription price is handled under Apple’s then-current price-change rules, which may require notice or your consent.",
         },
         {
-          type: 'pending',
-          text: 'The exact subscription title shown to you will be the title set in App Store Connect. The local StoreKit configuration and the existing subscription group use the name “Advantage Monthly Access,” which is pending confirmation as the display name Apple shows.',
+          type: 'p',
+          text: "All purchases, including both the one-time purchase and the subscription, are processed by Apple, not by Advantage App, LLC. We do not receive or store your full Apple ID password or your full payment-card number.",
         },
       ],
     },
     {
-      heading: '6. Auto-renewing subscription',
+      heading: "6. Auto-renewing subscription",
       blocks: [
         {
           type: 'p',
-          text: 'This section applies if you choose the monthly subscription.',
+          text: "This section applies if you choose the monthly subscription.",
         },
         {
           type: 'ul',
           items: [
-            'Title: Advantage Monthly Access, or the title Apple shows you, an auto-renewing subscription to the App. The exact display name is pending confirmation.',
-            'Length: one month, renewing automatically until you cancel.',
-            'Price: US $1.99 per month, or the localized price Apple displays at purchase.',
-            'What you get: access to the App’s scoreboard, round timer, mock tournament brackets, and Bracket Roster features during each paid subscription period.',
+            "Title: Advantage Monthly, an auto-renewing subscription to the App.",
+            "Length: one month, renewing automatically until you cancel.",
+            "Price: US $1.99 per month, or the localized price Apple displays at purchase.",
+            "What you get: access to the App’s scoreboard, round timer, mock tournament brackets, and Bracket Roster features during each paid subscription period.",
+            "Terms of Use: https://advantagebjjtimer.com/app-store/terms. Privacy Policy: https://advantagebjjtimer.com/app-store/privacy.",
           ],
         },
         {
           type: 'p',
-          text: 'Payment will be charged to your Apple ID account at confirmation of purchase. The subscription automatically renews unless you turn off auto-renewal at least 24 hours before the end of the current period. Your account will be charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.',
+          text: "Payment will be charged to your Apple ID at confirmation of purchase. The subscription automatically renews unless you turn off auto-renewal at least 24 hours before the end of the current period. Your Apple ID will be charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.",
         },
         {
           type: 'p',
-          text: 'You can manage and cancel your subscription in your Apple ID account settings after purchase. On an iPhone, this is typically Settings, your name, Subscriptions. You may also use Apple’s subscription-management page at https://apps.apple.com/account/subscriptions. Canceling stops future charges. You keep access through the end of the period you have already paid for.',
+          text: "You can manage and cancel your subscription in your Apple ID settings after purchase. On an iPhone, this is typically Settings, your name, Subscriptions. You may also use Apple’s subscription-management page at https://apps.apple.com/account/subscriptions. Canceling stops future charges. You keep access through the end of the period you have already paid for.",
         },
       ],
     },
     {
-      heading: '7. No credit from the subscription toward the one-time purchase',
+      heading: "7. No credit from the subscription toward the one-time purchase",
       blocks: [
         {
           type: 'p',
-          text: 'If you buy the monthly subscription, amounts you have already paid for subscription periods are not a credit, discount, or down payment toward the one-time purchase. If you later buy the one-time purchase, you will be charged the one-time price in full. Subscription payments already made are not refunded or applied to that price, except as Apple may refund under its own refund rules.',
+          text: "If you buy the monthly subscription, amounts you have already paid for subscription periods are not a credit, discount, or down payment toward the one-time purchase. If you later buy the one-time purchase, you will be charged the one-time price in full. Subscription payments already made are not refunded or applied to that price, except as Apple may refund under its own refund rules.",
         },
         {
-          type: 'pending',
-          text: 'Whether a subscriber who then buys the one-time purchase should cancel the subscription to avoid overlapping charges, and whether a one-time purchaser is shown the subscription at all, is pending confirmation with counsel and in the paywall.',
+          type: 'p',
+          text: "Buying the one-time purchase does not cancel an active monthly subscription. The subscription keeps renewing until you cancel it. After you buy the one-time purchase, the App reminds you to cancel the monthly plan and offers a button that opens Apple’s subscription settings. You can also cancel at any time in your Apple ID settings. If you already have the one-time purchase, you do not need the subscription to use the App.",
         },
       ],
     },
     {
-      heading: '8. Restore Purchases',
+      heading: "8. Restore Purchases",
       blocks: [
         {
           type: 'p',
-          text: 'The App includes a Restore Purchases control. If you reinstall the App or use it on another device signed in with the same Apple ID, use Restore Purchases to reinstate a one-time purchase or an active subscription already associated with that Apple ID. We cannot restore a purchase made with a different Apple ID.',
+          text: "The App includes a Restore Purchases control. If you reinstall the App or use it on another device signed in with the same Apple ID, use Restore Purchases to reinstate a one-time purchase or an active subscription already associated with that Apple ID. We cannot restore a purchase made with a different Apple ID.",
         },
       ],
     },
     {
-      heading: '9. Refunds',
+      heading: "9. Refunds",
       blocks: [
         {
           type: 'p',
-          text: 'Refunds for purchases made through the Apple App Store are handled by Apple, not by Advantage App, LLC. We cannot issue, approve, or process those refunds.',
+          text: "Refunds for purchases made through the Apple App Store are handled by Apple, not by Advantage App, LLC. We cannot issue, approve, or process those refunds.",
         },
         {
           type: 'p',
-          text: 'To request a refund, use Apple’s report-a-problem page at https://reportaproblem.apple.com or contact Apple Support (https://support.apple.com). Apple decides refund requests under its policies. If Apple grants a refund, Apple may charge that amount back to us under the Apple Developer Program agreements.',
+          text: "To request a refund, use Apple’s report-a-problem page at https://reportaproblem.apple.com or contact Apple Support (https://support.apple.com). Apple decides refund requests under its policies. If Apple grants a refund, Apple may charge that amount back to us under the Apple Developer Program agreements.",
         },
       ],
     },
     {
-      heading: '10. Acceptable use',
+      heading: "10. Acceptable use",
       blocks: [
         {
           type: 'p',
-          text: 'You agree not to misuse the App. That includes not attempting to break or bypass security or payment controls; not interfering with other users; not using the App to violate the law; not uploading or displaying content you do not have the right to use; and not suggesting that Advantage, the App, or your use of the App is officially approved by any academy, franchise, or federation if it is not.',
+          text: "You agree not to misuse the App. That includes not attempting to break or bypass security or payment controls; not using the App to violate the law; and not uploading or displaying content you do not have the right to use.",
         },
         {
           type: 'p',
-          text: 'You are responsible for competitor names and other information you enter in Bracket Roster or elsewhere in the App, including having any permission the law requires before you store or share another person’s information.',
+          text: "You are responsible for competitor names and other information you enter in Bracket Roster or elsewhere in the App, including having any permission the law requires before you store or share another person’s information.",
         },
       ],
     },
     {
-      heading: '11. Intellectual property',
+      heading: "11. Ownership and intellectual property",
       blocks: [
         {
           type: 'p',
-          text: 'The App, including its software, design, text, and documentation, is owned by Advantage App, LLC or its licensors and is protected by copyright and other laws. These Terms do not transfer ownership to you. Apple does not acquire ownership of the App from you or from us by distributing it.',
+          text: "Advantage App, LLC owns the App and its content. The App, including its software, design, text, graphics, and documentation, is owned by Advantage App, LLC and is protected by copyright and other laws. We license the App to you; we do not sell it to you. These Terms do not transfer ownership to you. Apple does not acquire ownership of the App from you or from us by distributing it.",
         },
         {
           type: 'p',
-          text: 'Apple, the Apple logo, App Store, Apple ID, Family Sharing, and iPhone are trademarks of Apple Inc. Other names mentioned in the App or in these Terms, if any, are the property of their owners. No endorsement is implied.',
+          text: "Apple, the Apple logo, App Store, Apple ID, Family Sharing, and iPhone are trademarks of Apple Inc.",
         },
       ],
     },
     {
-      heading: '12. Privacy',
+      heading: "12. Privacy",
       blocks: [
         {
           type: 'p',
-          text: `Our collection and use of information in connection with the App is described in our Privacy Policy, available at https://advantagebjjtimer.com${APP_STORE_PRIVACY_PATH} and in the App. Please read it.`,
+          text: "Our collection and use of information in connection with the App is described in our Privacy Policy, available at https://advantagebjjtimer.com/app-store/privacy and in the App. Please read it.",
+        },
+        {
+          type: 'p',
+          text: "The App keeps the information you enter, such as your roster, tournaments, timer settings, match length, and sound choices, on your device. It does not send that information to us. You can export a JSON backup to the Files app or AirDrop it. You decide where that file goes.",
         },
       ],
     },
     {
-      heading: '13. Disclaimer of warranties',
+      heading: "13. Disclaimer of warranties",
       blocks: [
         {
           type: 'p',
-          text: 'The App is provided “as is” and “as available.” To the maximum extent permitted by law, Advantage App, LLC disclaims all warranties, express or implied, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the App will be uninterrupted, error-free, or suitable for any official competition, promotion, or safety-critical use. Timing and scoring displays are tools only; you remain responsible for official timekeeping and officiating where that matters.',
+          text: "The App is provided “as is” and “as available.” To the maximum extent permitted by law, Advantage App, LLC disclaims all warranties, express or implied, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the App will be uninterrupted, error-free, or suitable for any official competition or safety-critical use. Timing and scoring displays are tools only; you remain responsible for official timekeeping and officiating where that matters.",
         },
         {
           type: 'p',
-          text: 'Some jurisdictions do not allow certain warranty disclaimers. In those places, the disclaimer applies only to the extent the law allows, and you may have additional rights.',
+          text: "The App is a scoring and timing tool. It does not give medical, fitness, or safety advice. Brazilian jiu-jitsu and other physical training carry a risk of injury. You use the App and take part in training or competition at your own risk, and you should stay within your limits and follow the safety rules of your event or gym. Bells, alerts, and other sounds depend on your device’s volume, silent-switch, notification, and Focus settings, and they may be delayed or missed.",
+        },
+        {
+          type: 'p',
+          text: "Some jurisdictions do not allow certain warranty disclaimers. In those places, the disclaimer applies only to the extent the law allows, and you may have additional rights.",
         },
       ],
     },
     {
-      heading: '14. Limitation of liability',
+      heading: "14. Limitation of liability",
       blocks: [
         {
           type: 'p',
-          text: 'To the maximum extent permitted by law, Advantage App, LLC and its officers, members, and employees will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of profits, data, or goodwill, arising out of or related to the App or these Terms, even if we have been advised of the possibility of those damages.',
+          text: "To the maximum extent permitted by law, Advantage App, LLC and its officers, members, and employees will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss of profits, data, or goodwill, arising out of or related to the App or these Terms, even if we have been advised of the possibility of those damages.",
         },
         {
           type: 'p',
-          text: 'To the maximum extent permitted by law, our total liability for any claim arising out of or related to the App or these Terms will not exceed the greater of (a) the amount you paid us for the App in the twelve months before the claim, through Apple in-app purchase, or (b) US $19.99. Apple’s chargebacks or refunds are governed by Apple’s agreements with us and with you, not by this cap alone.',
+          text: "To the maximum extent permitted by law, our total liability for any claim arising out of or related to the App or these Terms will not exceed the greater of (a) the amount you paid us for the App in the twelve months before the claim, through Apple in-app purchase, or (b) US $19.99. Apple’s chargebacks or refunds are governed by Apple’s agreements with us and with you, not by this cap alone.",
         },
         {
           type: 'p',
-          text: 'Some jurisdictions do not allow certain limitations of liability. In those places, our liability is limited to the greatest extent the law allows. This section does not limit liability that cannot be limited, including liability for death or personal injury caused by negligence where such a limit is prohibited, or for fraud.',
+          text: "Some jurisdictions do not allow certain limitations of liability. In those places, our liability is limited to the greatest extent the law allows. This section does not limit liability that cannot be limited, including liability for death or personal injury caused by negligence where such a limit is prohibited, or for fraud.",
         },
       ],
     },
     {
-      heading: '15. Indemnity',
-      blocks: [
-        {
-          type: 'pending',
-          text: 'Whether an indemnity is appropriate in a consumer App Store contract is pending attorney review. The following paragraph is included from the draft for counsel to keep, rewrite, or remove.',
-        },
-        {
-          type: 'p',
-          text: 'You will defend, indemnify, and hold harmless Advantage App, LLC and its officers, members, and employees from claims, damages, and reasonable legal fees arising out of your misuse of the App, your violation of these Terms, or content or personal data you enter into the App, except to the extent a claim is caused by our willful misconduct.',
-        },
-      ],
-    },
-    {
-      heading: '16. Suspension and termination',
+      heading: "15. Indemnity",
       blocks: [
         {
           type: 'p',
-          text: 'You may stop using the App at any time. If you have a subscription, cancel it with Apple as described in section 6 if you do not want it to renew.',
-        },
-        {
-          type: 'p',
-          text: 'We may suspend or terminate your license if you materially breach these Terms, if we are required to do so by law or by Apple, or if we withdraw the App from sale. Withdrawal from sale does not, by itself, take away a one-time purchase or a paid subscription period already in effect, except as Apple’s rules or the law require. Provisions that by their nature should survive — including ownership, disclaimers, limitations of liability, and governing law — will survive.',
+          text: "You will defend, indemnify, and hold harmless Advantage App, LLC and its officers, members, and employees from claims, damages, and reasonable legal fees arising out of your misuse of the App, your violation of these Terms, or content or personal data you enter into the App, except to the extent a claim is caused by our willful misconduct.",
         },
       ],
     },
     {
-      heading: '17. Changes',
+      heading: "16. Suspension and termination",
       blocks: [
         {
           type: 'p',
-          text: 'We may modify the App and these Terms. We will update the “Last updated” date when we do. If a change is material, we will provide notice in the App or by another reasonable method. Your continued use of the App after the updated Terms become effective constitutes acceptance, except where the law requires your additional consent. If you do not agree to an update, stop using the App and, if you have a subscription, cancel it with Apple.',
+          text: "You may stop using the App at any time. If you have a subscription, cancel it with Apple as described in section 6 if you do not want it to renew.",
+        },
+        {
+          type: 'p',
+          text: "We may suspend or terminate your license if you materially breach these Terms, if we are required to do so by law or by Apple, or if we withdraw the App from sale. Withdrawal from sale does not, by itself, take away a one-time purchase or a paid subscription period already in effect, except as Apple’s rules or the law require. Provisions that by their nature should survive, including ownership, disclaimers, limitations of liability, and governing law, will survive.",
         },
       ],
     },
     {
-      heading: '18. Governing law',
-      blocks: [
-        {
-          type: 'pending',
-          text: 'The following governing-law language is carried forward from the current website Terms, subject to counsel. It is not final.',
-        },
-        {
-          type: 'p',
-          text: 'These Terms are governed by the laws of the State of Georgia, USA, excluding conflict-of-law rules. Courts located in Georgia will have exclusive jurisdiction over disputes, except where prohibited.',
-        },
-        {
-          type: 'p',
-          text: 'If you are a consumer in a jurisdiction that does not allow these choices, the mandatory laws and courts of that jurisdiction may apply instead to the extent required.',
-        },
-      ],
-    },
-    {
-      heading: '19. Miscellaneous',
+      heading: "17. Changes",
       blocks: [
         {
           type: 'p',
-          text: 'These Terms, together with the Privacy Policy and any Apple terms that apply to your download or in-app purchase, are the agreement between you and us for the App. If a court finds a provision unenforceable, the rest remains in effect. Our failure to enforce a provision is not a waiver. You may not assign these Terms without our consent; we may assign them as part of a reorganization or sale of our business. Nothing in these Terms creates a partnership or employment relationship.',
-        },
-        {
-          type: 'p',
-          text: 'The App is offered by Advantage App, LLC, not by Apple. Apple is not responsible for the App or its content. To the extent required by Apple’s Standard EULA or the Apple Developer Program License Agreement, Apple and its subsidiaries are third-party beneficiaries of the end-user license for the App and may enforce it against you.',
-        },
-        {
-          type: 'pending',
-          text: 'Counsel should confirm the preceding paragraph if Apple’s Standard EULA is used, and should conform it to Apple’s then-current minimum terms for a custom EULA if a custom EULA is used.',
+          text: "We may modify the App and these Terms. We will update the “Last updated” date when we do. If a change is material, we will provide notice in the App or by another reasonable method. Your continued use of the App after the updated Terms become effective constitutes acceptance, except where the law requires your additional consent. If you do not agree to an update, stop using the App and, if you have a subscription, cancel it with Apple.",
         },
       ],
     },
     {
-      heading: '20. Contact',
-      blocks: CONTACT_BLOCKS,
+      heading: "18. Governing law",
+      blocks: [
+        {
+          type: 'p',
+          text: "These Terms are governed by the laws of the State of Georgia, USA, excluding conflict-of-law rules. Courts located in Georgia will have exclusive jurisdiction over disputes, except where prohibited. If you are a consumer in a jurisdiction that does not allow these choices, the mandatory laws and courts of that jurisdiction may apply instead to the extent required.",
+        },
+      ],
+    },
+    {
+      heading: "19. Miscellaneous",
+      blocks: [
+        {
+          type: 'p',
+          text: "These Terms, together with the Privacy Policy and any Apple terms that apply to your download or in-app purchase, are the agreement between you and us for the App. If a court finds a provision unenforceable, the rest remains in effect. Our failure to enforce a provision is not a waiver. You may not assign these Terms without our consent; we may assign them as part of a reorganization or sale of our business. Nothing in these Terms creates a partnership or employment relationship.",
+        },
+        {
+          type: 'p',
+          text: "The App is offered by Advantage App, LLC, not by Apple. Apple is not responsible for the App or its content. To the extent required by Apple’s Standard EULA or the Apple Developer Program License Agreement, Apple and its subsidiaries are third-party beneficiaries of the end-user license for the App and may enforce it against you.",
+        },
+        {
+          type: 'p',
+          text: "Advantage App, LLC, not Apple, provides maintenance and support for the App and is responsible for claims relating to the App or your use of it. You represent that you are not located in a country that is subject to a U.S. Government embargo or that the U.S. Government has designated a “terrorist supporting” country, and that you are not on any U.S. Government list of prohibited or restricted parties.",
+        },
+      ],
+    },
+    {
+      heading: "20. Contact",
+      blocks: [
+        {
+          type: 'p',
+          text: "Advantage App, LLC",
+        },
+        {
+          type: 'p',
+          text: "Support: https://advantagebjjtimer.com/app-store/support",
+        },
+        {
+          type: 'p',
+          text: "Email: advantageappllc@gmail.com",
+        },
+        {
+          type: 'p',
+          text: "Address: 81 Ward Lane, Suite 7, Ellijay, GA 30540",
+        },
+        {
+          type: 'p',
+          text: "For refunds of App Store purchases, contact Apple, not this email, as described in section 9.",
+        },
+      ],
     },
   ],
 };
@@ -417,6 +431,10 @@ export const APP_STORE_PRIVACY: LegalDoc = {
             'Round-timer settings (including round length, rest, number of rounds, a get-ready countdown, and a warning time); and',
             'The match-clock length used on the scoreboard.',
           ],
+        },
+        {
+          type: 'p',
+          text: "Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.",
         },
         {
           type: 'p',
@@ -479,8 +497,8 @@ export const APP_STORE_PRIVACY: LegalDoc = {
           text: 'You can type names of other people, including children, into Bracket Roster. That information stays on the device unless you export a backup and share the file. You are responsible for having any permission the law requires before you store or share another person’s information.',
         },
         {
-          type: 'pending',
-          text: 'Additional wording about children, parental consent, and any age rating is pending attorney review and should be aligned with section 2 of the Terms and the App Store age rating.',
+          type: 'p',
+          text: "The App is rated 4+ on the App Store. We do not create accounts or collect personal information on our servers, including from children. A parent or guardian should supervise use of the App by a child, including any names entered in Bracket Roster, and, if the user is under 18 (or the age of majority where they live), should agree to the Terms and this Privacy Policy on that user’s behalf.",
         },
       ],
     },
@@ -503,7 +521,7 @@ export const APP_STORE_PRIVACY: LegalDoc = {
 export const APP_STORE_FAQ: LegalDoc = {
   path: APP_STORE_FAQ_PATH,
   title: 'FAQ',
-  kicker: `${APP_STORE_PRODUCT_FULL}. Listed as ${APP_STORE_PRODUCT_SHORT}. Advantage App, LLC.`,
+  kicker: `${APP_STORE_PRODUCT_FULL}. Apple App Store iPhone app, listed as ${APP_STORE_PRODUCT_SHORT}. Advantage App, LLC.`,
   related: [
     { to: APP_STORE_TERMS_PATH, label: 'Terms of Use' },
     { to: APP_STORE_PRIVACY_PATH, label: 'Privacy Policy' },
@@ -511,123 +529,137 @@ export const APP_STORE_FAQ: LegalDoc = {
   ],
   sections: [
     {
-      heading: '1. What is this app?',
+      heading: "1. What is this app?",
       blocks: [
         {
           type: 'p',
-          text: `${APP_STORE_PRODUCT_FULL} — listed on the App Store as ${APP_STORE_PRODUCT_SHORT} — is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which lets you save competitor lists on this device and export a JSON backup.`,
+          text: "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which lets you save competitor lists on this device and export a JSON backup.",
         },
       ],
     },
     {
-      heading: '2. Are the scoring rules official? Does the app record rank or attendance?',
+      heading: "2. Are the scoring rules official?",
       blocks: [
         {
           type: 'p',
-          text: 'No. Scoring rules, time periods, and similar settings are generic and customizable. They are not official competition rules unless you choose to follow a particular rule set yourself, and the App is not an official record of rank, promotion, attendance, membership, or eligibility. Follow the organizer, coach, or federation that governs your event or academy.',
+          text: "No. Scoring rules, time periods, and similar settings are generic and customizable. They are not official competition rules unless you choose to follow a particular rule set yourself. Follow the organizer or federation that governs your event.",
         },
       ],
     },
     {
-      heading: '3. How much does it cost?',
+      heading: "3. How much does it cost?",
       blocks: [
         {
           type: 'p',
-          text: 'You can unlock the App in either of two ways, both through Apple in-app purchase: a one-time purchase of US $19.99, or an auto-renewing subscription of US $1.99 per month. The amount you are charged is the price Apple shows you in your local App Store, which may vary by country and tax.',
+          text: "You can unlock the App in either of two ways, both through Apple in-app purchase: Advantage Unlock, a one-time purchase of US $19.99, or Advantage Monthly, an auto-renewing subscription of US $1.99 per month. The amount you are charged is the price Apple shows you in your local App Store, which may vary by country and tax.",
         },
       ],
     },
     {
-      heading: '4. What is the difference between the one-time purchase and the monthly subscription?',
+      heading: "4. What is the difference between the one-time purchase and the monthly subscription?",
       blocks: [
         {
           type: 'p',
-          text: 'The one-time purchase unlocks the App without a recurring charge. The monthly subscription unlocks the App for each month you pay, and it renews automatically until you cancel. Both are billed by Apple to your Apple ID.',
+          text: "The one-time purchase unlocks the App without a recurring charge. The monthly subscription unlocks the App for each month you pay, and it renews automatically until you cancel. Both are billed by Apple to your Apple ID.",
         },
       ],
     },
     {
-      heading: '5. If I have already paid for months of the subscription, can I apply that money to the one-time purchase?',
+      heading: "5. If I have already paid for months of the subscription, can I apply that money to the one-time purchase?",
       blocks: [
         {
           type: 'p',
-          text: 'No. Months you have already paid on the subscription are not a credit toward the one-time purchase. If you later buy the one-time purchase, you will be charged that price in full. If you do not want the subscription to renew after that, cancel it in your Apple ID settings.',
+          text: "No. Months you have already paid on the subscription are not a credit toward the one-time purchase. If you later buy the one-time purchase, you will be charged that price in full.",
         },
       ],
     },
     {
-      heading: '6. How does the monthly subscription renew, and how do I cancel?',
+      heading: "6. Does buying the one-time purchase cancel my subscription?",
       blocks: [
         {
           type: 'p',
-          text: 'If you subscribe, payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of that period. To manage or cancel, open Settings on your iPhone, tap your name, then tap Subscriptions, or visit https://apps.apple.com/account/subscriptions. After you cancel, you keep access until the end of the period you already paid for.',
+          text: "No. Buying the one-time purchase does not cancel an active monthly subscription, so the subscription keeps renewing until you cancel it. After you buy, the App reminds you and offers a button that opens Apple’s subscription settings. You can also cancel in your Apple ID settings: open Settings on your iPhone, tap your name, then tap Subscriptions. If you already have the one-time purchase, you do not need the subscription.",
         },
       ],
     },
     {
-      heading: '7. How do I restore a purchase I already made?',
+      heading: "7. How does the monthly subscription renew, and how do I cancel?",
       blocks: [
         {
           type: 'p',
-          text: 'Open the App and use Restore Purchases, and stay signed in with the same Apple ID you used to buy. This restores a one-time purchase or an active subscription tied to that Apple ID. We cannot restore a purchase made with a different Apple ID.',
+          text: "If you subscribe, payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Your Apple ID is charged for renewal within 24 hours prior to the end of that period. To manage or cancel, open Settings on your iPhone, tap your name, then tap Subscriptions, or visit https://apps.apple.com/account/subscriptions. After you cancel, you keep access until the end of the period you already paid for.",
         },
       ],
     },
     {
-      heading: '8. How do I request a refund?',
+      heading: "8. How do I restore a purchase I already made?",
       blocks: [
         {
           type: 'p',
-          text: 'Refunds for App Store purchases are handled by Apple. Advantage App, LLC cannot issue them. Request a refund at https://reportaproblem.apple.com or through Apple Support at https://support.apple.com. Apple decides the request under its policies.',
+          text: "Open the App and use Restore Purchases, and stay signed in with the same Apple ID you used to buy. This restores a one-time purchase or an active subscription tied to that Apple ID. We cannot restore a purchase made with a different Apple ID.",
         },
       ],
     },
     {
-      heading: '9. Is there a free trial or a free version?',
+      heading: "9. How do I request a refund?",
       blocks: [
         {
-          type: 'pending',
-          text: 'No free trial or free-match limit is described for this release. Pending attorney confirmation, the App is available as a US $19.99 one-time purchase or a US $1.99 monthly subscription, through Apple in-app purchase. If a trial or a limited free mode is later offered, the sign-up screen and this answer will describe it.',
+          type: 'p',
+          text: "Refunds for App Store purchases are handled by Apple. Advantage App, LLC cannot issue them. Request a refund at https://reportaproblem.apple.com or through Apple Support at https://support.apple.com. Apple decides the request under its policies.",
         },
       ],
     },
     {
-      heading: '10. Can I share the app with my family?',
+      heading: "10. Is there a free trial or a free version?",
       blocks: [
         {
-          type: 'pending',
-          text: 'Whether Family Sharing is turned on for this App is pending confirmation. If it is enabled, sharing follows Apple’s Family Sharing rules. If it is not enabled, purchases are for the Apple ID that bought them and are not shared with a Family Sharing group. This setting, once turned on for a subscription, cannot be undone.',
+          type: 'p',
+          text: "No. There is no free trial, introductory offer, or free version. The App is available only as the US $19.99 one-time purchase or the US $1.99 monthly subscription, through Apple in-app purchase.",
         },
       ],
     },
     {
-      heading: '11. Where are my competitor lists stored?',
+      heading: "11. Can I share the app with my family?",
       blocks: [
         {
           type: 'p',
-          text: 'Only on this iPhone. Names, belts, teams, notes, brackets, and timer settings are saved in a file on the device. Nothing in that file is sent to Advantage App, LLC. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.',
+          text: "No. Family Sharing is off. Neither purchase is shared with a Family Sharing group. Purchases are for the Apple ID that bought them.",
         },
       ],
     },
     {
-      heading: '12. Where can I read the Terms and the Privacy Policy?',
+      heading: "12. What is the App Store age rating?",
       blocks: [
         {
           type: 'p',
-          text: `The Terms of Use and the Privacy Policy are available in the App and at https://advantagebjjtimer.com${APP_STORE_TERMS_PATH} and https://advantagebjjtimer.com${APP_STORE_PRIVACY_PATH}. Those pages apply to this App Store app only.`,
+          text: "The App is rated 4+. If you are under 18 (or the age of majority where you live), a parent or guardian should review the Terms and the Privacy Policy, agree to them on your behalf, and supervise your use of the App.",
         },
       ],
     },
     {
-      heading: '13. How do I get help?',
+      heading: "13. Where are my competitor lists stored?",
       blocks: [
         {
           type: 'p',
-          text: `For support with the App, contact Advantage App, LLC at ${APP_STORE_SUPPORT_EMAIL}, or visit ${APP_STORE_SUPPORT_URL}. We typically respond within a few business days.`,
+          text: "Only on this iPhone. Bracket Roster entries (a name, belt, team, and an optional note), mock tournament brackets, timer settings, match length, and sound choices are saved in a file on the device. Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level. Nothing in that file is sent to Advantage App, LLC. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.",
         },
+      ],
+    },
+    {
+      heading: "14. Where can I read the Terms and the Privacy Policy?",
+      blocks: [
         {
           type: 'p',
-          text: 'For billing, subscriptions, and refunds of App Store purchases, use your Apple ID settings or Apple Support, as described above.',
+          text: "The Terms of Use and the Privacy Policy are available in the App and at https://advantagebjjtimer.com/app-store/terms and https://advantagebjjtimer.com/app-store/privacy.",
+        },
+      ],
+    },
+    {
+      heading: "15. How do I get help?",
+      blocks: [
+        {
+          type: 'p',
+          text: "For support with the App, visit https://advantagebjjtimer.com/app-store/support or contact Advantage App, LLC at advantageappllc@gmail.com. For billing, subscriptions, and refunds of App Store purchases, use your Apple ID settings or Apple Support, as described above.",
         },
       ],
     },

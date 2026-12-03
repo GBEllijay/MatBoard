@@ -14,6 +14,8 @@ import {
   APP_STORE_SUPPORT_PATH,
   APP_STORE_SUPPORT_URL,
   APP_STORE_TERMS_PATH,
+  APP_STORE_UPDATED,
+  APP_STORE_DRAFT_NOTICE,
   allAppStoreLegalText,
   isAppStoreLegalPath,
   splitTrailingPunctuation,
@@ -180,4 +182,32 @@ test('support URL, notice address, and signatory are single filled-in constants'
   const copy = allAppStoreLegalText();
   assert.match(copy, /We typically respond within a few business days/);
   assert.doesNotMatch(copy, /Pending attorney review \(Pending attorney review\)/);
+});
+
+test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and draft chrome stays', () => {
+  assert.equal(APP_STORE_UPDATED, 'December 3, 2026');
+  assert.match(APP_STORE_DRAFT_NOTICE, /^Draft, pending attorney review/);
+  const copy = allAppStoreLegalText();
+  assert.match(copy, /Buying the one-time purchase does not cancel an active monthly subscription/);
+  assert.match(copy, /offers a button that opens Apple/);
+  assert.match(
+    copy,
+    /Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,
+  );
+  assert.match(
+    copy,
+    /The App is rated 4\+ on the App Store\. We do not create accounts or collect personal information on our servers, including from children/,
+  );
+  assert.doesNotMatch(copy, /Additional wording about children, parental consent, and any age rating is pending attorney review/);
+  for (const doc of APP_STORE_DOCS) {
+    for (const section of doc.sections) {
+      for (const block of section.blocks) {
+        assert.notEqual(block.type, 'pending', `${doc.title} ${section.heading}`);
+      }
+    }
+  }
+  const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
+  assert.match(page, /noindex, nofollow/);
+  assert.match(page, /Advantage BJJ Scoreboard \(Draft\)/);
+  assert.match(page, /APP_STORE_DRAFT_NOTICE/);
 });
