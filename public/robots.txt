@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /app-store/terms
+Allow: /app-store/privacy
+Allow: /app-store/faq
+
+Sitemap: https://advantagebjjtimer.com/sitemap.xml
