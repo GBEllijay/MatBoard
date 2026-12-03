@@ -152,8 +152,10 @@ test('signed-out /terms and /privacy drop the Student, Instructor and Pro conten
   ] as const) {
     const page = mount(node);
     const text = page.host.textContent ?? '';
-    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
+    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|Google Play|academy/i, name);
     assert.match(text, /Advantage App, LLC/, name);
+    assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
+    assert.match(text, /Last updated: December 3, 2026/, name);
     assert.equal(robotsMeta(), 'noindex, nofollow', name);
     // Headings count up with no gaps.
     const numbers = [...page.host.querySelectorAll('h3')].map((h) => Number(/^(\d+)\./.exec(h.textContent ?? '')?.[1]));
@@ -162,14 +164,34 @@ test('signed-out /terms and /privacy drop the Student, Instructor and Pro conten
   }
 });
 
-test('signed-out Terms keep the Scoreboard price and the first two refund paragraphs', () => {
+test('signed-out Terms keep the Scoreboard price and limit the refund promise to Stripe purchases', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   const page = mount(<TermsPage />);
   const text = page.host.textContent ?? '';
   assert.match(text, /Advantage BJJ Scoreboard costs \$19\.99 as a one-time purchase/);
-  assert.match(text, /If Advantage does not work as intended, we will refund your purchase/);
+  assert.match(text, /If a purchase you made on our website through Stripe does not work as intended, we will refund that purchase/);
+  assert.match(text, /Refunds for purchases made through the Apple App Store are handled by Apple, not by Advantage App, LLC/);
+  assert.doesNotMatch(text, /If Advantage does not work as intended, we will refund your purchase/);
   assert.doesNotMatch(text, /A refund is not available when the app itself is working/);
+  assert.doesNotMatch(text, /Eligibility and accounts/);
+  assert.match(text, /1\. Eligibility/);
+  assert.doesNotMatch(text, /interoperate with Google/);
+  assert.doesNotMatch(text, /CLOUD-DEPENDENT FEATURES/);
+  assert.doesNotMatch(text, /your cloud accounts/);
+  unmount(page);
+});
+
+test('signed-out Privacy uses “users,” drops drafts and local media choices, and has no Google Play', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  const page = mount(<PrivacyPage />);
+  const text = page.host.textContent ?? '';
+  assert.match(text, /This Policy applies to users who access Advantage/);
+  assert.doesNotMatch(text, /gym owners, coaches, staff, and other users/);
+  assert.doesNotMatch(text, /drafts/);
+  assert.doesNotMatch(text, /local media choices/);
+  assert.doesNotMatch(text, /Google Play/);
   unmount(page);
 });
 
@@ -178,17 +200,29 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   const terms = mount(<TermsPage />);
   const termsText = terms.host.textContent ?? '';
   assert.match(termsText, /Advantage Pro costs \$99\.99/);
+  assert.match(termsText, /1\. Eligibility and accounts/);
+  assert.match(termsText, /keeping credentials and devices secure/);
+  assert.match(termsText, /Apple App Store or Google Play/);
+  assert.match(termsText, /If Advantage does not work as intended, we will refund your purchase/);
+  assert.match(termsText, /The Service may interoperate with Google and other third parties/);
+  assert.match(termsText, /CLOUD-DEPENDENT FEATURES WILL REMAIN AVAILABLE/);
+  assert.match(termsText, /your cloud accounts/);
   assert.match(termsText, /4\. Alpha Access/);
   assert.match(termsText, /5\. Your Cloud Storage Account/);
   assert.match(termsText, /17\. Practical Benchmarks/);
   assert.match(termsText, /18\. Contact/);
+  assert.doesNotMatch(termsText, /81 Ward Lane/);
   assert.equal(robotsMeta(), 'noindex, nofollow');
   unmount(terms);
   const privacy = mount(<PrivacyPage />);
   const privacyText = privacy.host.textContent ?? '';
+  assert.match(privacyText, /gym owners, coaches, staff, and other users/);
+  assert.match(privacyText, /Preferences, drafts, rosters, local media choices/);
+  assert.match(privacyText, /Apple App Store or Google Play/);
   assert.match(privacyText, /2\. Cloud Storage and Your Files/);
   assert.match(privacyText, /to enable Instructor Edition, Pro, and related features/);
   assert.match(privacyText, /12\. Contact/);
+  assert.doesNotMatch(privacyText, /81 Ward Lane/);
   unmount(privacy);
   close();
 });

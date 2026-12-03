@@ -84,13 +84,17 @@ test('/terms, /privacy and /faq send noindex headers and are not blocked in robo
     const block = new RegExp(`^${path}\\n  X-Robots-Tag: noindex, nofollow$`, 'm');
     assert.match(headers, block, path);
   }
-  for (const file of ['robots.txt', 'sitemap.xml']) {
-    let text = '';
-    try {
-      text = readFileSync(new URL(`../../public/${file}`, import.meta.url), 'utf8');
-    } catch {
-      continue;
-    }
-    assert.doesNotMatch(text, /\/(terms|privacy|faq)\b/, file);
+  // /app-store/* stays indexable. Only support and the /app-store index are noindex.
+  assert.match(headers, /^\/app-store\/support\n  X-Robots-Tag: noindex, nofollow$/m);
+  assert.match(headers, /^\/app-store\n  X-Robots-Tag: noindex, nofollow$/m);
+  assert.match(headers, /^\/app-store\/\*\n  Cache-Control: no-cache, no-store, must-revalidate\n$/m);
+
+  const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');
+  const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
+  for (const path of ['/app-store/terms', '/app-store/privacy', '/app-store/faq']) {
+    assert.match(robots, new RegExp(`Allow: ${path}$`, 'm'), path);
+    assert.match(sitemap, new RegExp(`<loc>https://advantagebjjtimer.com${path}</loc>`), path);
   }
+  assert.doesNotMatch(robots, /^(Allow|Disallow): \/(terms|privacy|faq)\s*$/m);
+  assert.doesNotMatch(sitemap, /<loc>https:\/\/advantagebjjtimer\.com\/(terms|privacy|faq)<\/loc>/);
 });

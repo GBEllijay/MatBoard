@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LegalContact, LegalPage } from '../components/LegalPage';
+import { LEGAL_CONTACT_ADDRESS, LegalContact, LegalPage } from '../components/LegalPage';
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
@@ -33,7 +33,7 @@ export function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service — Advantage"
-      updated="November 23, 2026"
+      updated="December 3, 2026"
       related={{ to: '/privacy', label: 'Privacy Policy' }}
     >
       <section>
@@ -52,11 +52,11 @@ export function TermsPage() {
       </section>
 
       <section>
-        <h3>{num()}. Eligibility and accounts</h3>
+        <h3>{num()}. {alpha ? 'Eligibility and accounts' : 'Eligibility'}</h3>
         <p>
           You represent that you are at least 18 years old (or the age of majority where you live)
           and have authority to bind the gym or organization you represent. You are responsible for
-          activity under your access and for keeping credentials and devices secure.
+          activity under your access{alpha ? ' and for keeping credentials and devices secure' : ' and for keeping devices secure'}.
         </p>
       </section>
 
@@ -114,11 +114,9 @@ export function TermsPage() {
           </>
         )}
         <p>
-          Purchases made on our website are processed by Stripe. Purchases made in the Apple App
-          Store or Google Play are processed by Apple or Google, and refunds for those purchases are
-          handled under Apple’s or Google’s refund rules. Advantage App, LLC does not receive or
-          store your full card number. Prices may change in the future, but a change does not affect a purchase
-          you’ve already completed.
+          {alpha
+            ? 'Purchases made on our website are processed by Stripe. Purchases made in the Apple App Store or Google Play are processed by Apple or Google, and refunds for those purchases are handled under Apple’s or Google’s refund rules. Advantage App, LLC does not receive or store your full card number. Prices may change in the future, but a change does not affect a purchase you’ve already completed.'
+            : 'Purchases made on our website are processed by Stripe. Purchases made in the Apple App Store are processed by Apple, and refunds for those purchases are handled under Apple’s refund rules. Advantage App, LLC does not receive or store your full card number. Prices may change in the future, but a change does not affect a purchase you’ve already completed.'}
         </p>
         <p>
           We may offer promotional or discount codes at our discretion, to some or all customers.
@@ -195,15 +193,43 @@ export function TermsPage() {
 
       <section>
         <h3>{num()}. Refunds</h3>
-        <p>
-          If Advantage does not work as intended, we will refund your purchase. We would rather fix
-          the problem or return your money than keep a fee for a product that is broken.
-        </p>
-        <p>
-          That promise covers the app itself: unlocks that fail, paid features that do not load, or
-          clear defects that stop normal use. Contact us at <SupportEmail /> with what went wrong,
-          and we will work with you promptly.
-        </p>
+        {alpha ? (
+          <>
+            <p>
+              If Advantage does not work as intended, we will refund your purchase. We would rather fix
+              the problem or return your money than keep a fee for a product that is broken.
+            </p>
+            <p>
+              That promise covers the app itself: unlocks that fail, paid features that do not load, or
+              clear defects that stop normal use. Contact us at <SupportEmail /> with what went wrong,
+              and we will work with you promptly.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              If a purchase you made on our website through Stripe does not work as intended, we will
+              refund that purchase. We would rather fix the problem or return your money than keep a
+              fee for a product that is broken.
+            </p>
+            <p>
+              That promise covers the app itself: unlocks that fail, paid features that do not load, or
+              clear defects that stop normal use. Contact us at <SupportEmail /> with what went wrong,
+              and we will work with you promptly.
+            </p>
+            <p>
+              Refunds for purchases made through the Apple App Store are handled by Apple, not by
+              Advantage App, LLC. We cannot issue, approve, or process those refunds.
+            </p>
+            <p>
+              To request a refund, use Apple’s report-a-problem page at{' '}
+              <a href="https://reportaproblem.apple.com">https://reportaproblem.apple.com</a> or
+              contact Apple Support (
+              <a href="https://support.apple.com">https://support.apple.com</a>
+              ). Apple decides refund requests under its policies.
+            </p>
+          </>
+        )}
         {alpha && (
           <>
     <p>
@@ -235,11 +261,18 @@ export function TermsPage() {
 
       <section>
         <h3>{num()}. Third-party services</h3>
-        <p>
-          The Service may interoperate with Google and other third parties. Your use of those
-          services is subject to their terms and privacy policies. Advantage is not responsible for
-          third-party services, outages, API changes, or account suspensions outside our control.
-        </p>
+        {alpha ? (
+          <p>
+            The Service may interoperate with Google and other third parties. Your use of those
+            services is subject to their terms and privacy policies. Advantage is not responsible for
+            third-party services, outages, API changes, or account suspensions outside our control.
+          </p>
+        ) : (
+          <p>
+            Advantage is not responsible for third-party services, outages, API changes, or account
+            suspensions outside our control.
+          </p>
+        )}
       </section>
 
       <section>
@@ -254,11 +287,9 @@ export function TermsPage() {
       <section>
         <h3>{num()}. Disclaimer of warranties</h3>
         <p className="legal__caps">
-          THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE.” TO THE MAXIMUM EXTENT PERMITTED BY
-          LAW, ADVANTAGE DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY,
-          FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE
-          SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR THAT CLOUD-DEPENDENT FEATURES WILL REMAIN
-          AVAILABLE IF A THIRD-PARTY PROVIDER CHANGES OR WITHDRAWS ACCESS.
+          {alpha
+            ? 'THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE.” TO THE MAXIMUM EXTENT PERMITTED BY LAW, ADVANTAGE DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR THAT CLOUD-DEPENDENT FEATURES WILL REMAIN AVAILABLE IF A THIRD-PARTY PROVIDER CHANGES OR WITHDRAWS ACCESS.'
+            : 'THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE.” TO THE MAXIMUM EXTENT PERMITTED BY LAW, ADVANTAGE DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE SERVICE WILL BE UNINTERRUPTED OR ERROR-FREE.'}
         </p>
       </section>
 
@@ -279,7 +310,7 @@ export function TermsPage() {
         <h3>{num()}. Indemnity</h3>
         <p>
           You will defend and indemnify Advantage and its officers, directors, and agents against
-          claims arising from your content, your cloud accounts, your misuse of the Service, or
+          claims arising from your content,{alpha ? ' your cloud accounts,' : ''} your misuse of the Service, or
           your violation of these Terms or applicable law.
         </p>
       </section>
@@ -332,7 +363,7 @@ export function TermsPage() {
 
       <section>
         <h3>{num()}. Contact</h3>
-        <LegalContact />
+        <LegalContact address={alpha ? undefined : LEGAL_CONTACT_ADDRESS} />
       </section>
     </LegalPage>
   );

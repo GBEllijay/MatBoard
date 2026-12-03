@@ -1,4 +1,4 @@
-import { LegalContact, LegalPage } from '../components/LegalPage';
+import { LEGAL_CONTACT_ADDRESS, LegalContact, LegalPage } from '../components/LegalPage';
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
@@ -17,7 +17,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy — Advantage"
-      updated="November 23, 2026"
+      updated="December 3, 2026"
       related={{ to: '/terms', label: 'Terms of Service' }}
     >
       <section>
@@ -37,7 +37,7 @@ export function PrivacyPage() {
       <section>
         <h3>{num()}. Who this Policy covers</h3>
         <p>
-          This Policy applies to gym owners, coaches, staff, and other users who access Advantage.
+          This Policy applies to {alpha ? 'gym owners, coaches, staff, and other users' : 'users'} who access Advantage.
           Advantage is intended for business and professional use by adults, not for children under
           13 to set up independently.
         </p>
@@ -84,9 +84,10 @@ export function PrivacyPage() {
           </>
         )}
         <p>
-          ({alpha ? 'c' : 'a'}) Device-local data. Much of Advantage runs in your browser. Preferences, drafts,
-          rosters, local media choices, and similar data may be stored on your device (including
-          browser local storage or similar technologies).
+          ({alpha ? 'c' : 'a'}) Device-local data. Much of Advantage runs in your browser.{' '}
+          {alpha
+            ? 'Preferences, drafts, rosters, local media choices, and similar data may be stored on your device (including browser local storage or similar technologies).'
+            : 'Preferences, rosters, and similar data may be stored on your device (including browser local storage or similar technologies).'}
         </p>
         <p>
           ({alpha ? 'd' : 'b'}) Usage and technical data. Our hosting and security providers may process standard log
@@ -104,11 +105,11 @@ export function PrivacyPage() {
         <p>
           When you buy on our website, Stripe collects your payment details. We receive limited
           purchase information from Stripe, such as your email address, what you bought, and the
-          amount, so we can unlock your purchase and provide support. When you buy in the Apple App
-          Store or Google Play, Apple or Google collects your payment details and handles refunds
-          under its own refund rules. We do not receive your card details or your Apple or Google
-          account email from those stores, only confirmation of what was purchased so we can unlock
-          it. If you email us for an alpha code, we keep your email
+          amount, so we can unlock your purchase and provide support.{' '}
+          {alpha
+            ? 'When you buy in the Apple App Store or Google Play, Apple or Google collects your payment details and handles refunds under its own refund rules. We do not receive your card details or your Apple or Google account email from those stores, only confirmation of what was purchased so we can unlock it.'
+            : 'When you buy in the Apple App Store, Apple collects your payment details and handles refunds under its own refund rules. We do not receive your card details or your Apple account email from the App Store, only confirmation of what was purchased so we can unlock it.'}{' '}
+          If you email us for an alpha code, we keep your email
           address and message to reply and manage your access. That address is{' '}
           <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>.
         </p>
@@ -202,7 +203,7 @@ export function PrivacyPage() {
 
       <section>
         <h3>{num()}. Contact</h3>
-        <LegalContact />
+        <LegalContact address={alpha ? undefined : LEGAL_CONTACT_ADDRESS} />
       </section>
     </LegalPage>
   );
