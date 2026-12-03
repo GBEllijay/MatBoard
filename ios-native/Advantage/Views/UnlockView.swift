@@ -198,13 +198,7 @@ struct UnlockView: View {
     }
 
     private var legal: some View {
-        HStack(spacing: 18) {
-            Link("Terms of Use", destination: ProductIDs.termsURL)
-            Link("Privacy Policy", destination: ProductIDs.privacyURL)
-        }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(Theme.ink)
-        .frame(minHeight: Theme.minTap)
+        LegalLinks()
     }
 
     private func buy(_ product: Product?) async {

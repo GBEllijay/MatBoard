@@ -82,7 +82,7 @@ final class RoundClock: ObservableObject {
             lastPhase = s.phase
             warned = false
         }
-        if case .work = s.phase, config.warningSeconds > 0, s.remaining == config.warningSeconds, !warned, running {
+        if RoundSchedule.shouldWarn(config: config, snapshot: s), !warned, running {
             warned = true
             Cues.warning()
         }
@@ -100,7 +100,11 @@ struct RoundTimerView: View {
     @EnvironmentObject var data: AppData
     @StateObject private var clock: RoundClock
     @State private var showTV = false
+    /// Phones held sideways have a short, wide screen (compact height).
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+
+    private var sideways: Bool { verticalSizeClass == .compact }
 
     init() {
         var config = TimerConfig()
@@ -112,8 +116,16 @@ struct RoundTimerView: View {
         MatScreen {
             ScrollView {
                 VStack(spacing: 16) {
-                    face
-                    controls
+                    if sideways {
+                        // Sideways: the clock and its buttons share the short screen, so Start is never below the fold.
+                        HStack(alignment: .center, spacing: 16) {
+                            face
+                            controls.frame(maxWidth: 360)
+                        }
+                    } else {
+                        face
+                        controls
+                    }
                     settings
                     soundSettings
                 }
@@ -172,7 +184,7 @@ struct RoundTimerView: View {
                 }
                 .padding(28)
             }
-            .frame(maxWidth: 340)
+            .frame(maxWidth: sideways ? 210 : 340)
             .aspectRatio(1, contentMode: .fit)
         }
         .padding(18)
@@ -183,7 +195,7 @@ struct RoundTimerView: View {
 
     private var controls: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Button(clock.running ? "Pause" : (clock.hasStarted && clock.snapshot.phase != .done ? "Resume" : "Start")) { clock.toggle() }
                     .buttonStyle(PrimaryButtonStyle())
                 Button("Skip") { clock.skip() }

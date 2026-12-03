@@ -147,19 +147,18 @@ struct NamePicker: View {
                 Section("Type a name") {
                     HStack {
                         TextField("Name", text: $typed)
-                        Button("Use") {
-                            let n = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-                            guard !n.isEmpty else { return }
-                            onPick(Competitor(name: n))
-                            dismiss()
-                        }
+                            .submitLabel(.done)
+                            .onSubmit(useTyped)
+                        Button("Use", action: useTyped)
+                            .buttonStyle(.borderless)
+                            .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
                 Section("Saved names") {
                     if data.roster.isEmpty {
                         Text("No saved names yet. Add them in Bracket Roster.").foregroundStyle(.secondary)
                     }
-                    ForEach(data.roster.sorted { $0.name < $1.name }) { c in
+                    ForEach(data.roster.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }) { c in
                         Button {
                             onPick(c)
                             dismiss()
@@ -173,5 +172,12 @@ struct NamePicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }
+    }
+
+    private func useTyped() {
+        let n = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        onPick(Competitor(name: n))
+        dismiss()
     }
 }

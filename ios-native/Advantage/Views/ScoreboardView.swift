@@ -149,9 +149,12 @@ struct ScoreboardView: View {
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .accessibilityLabel("Match clock \(clock.display)")
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
+                // Time is up: Start has nothing left to run, so it is switched off until Reset.
                 Button(clock.running ? "Pause" : "Start") { clock.toggle() }
                     .buttonStyle(PrimaryButtonStyle())
+                    .disabled(!clock.running && clock.isOver)
+                    .accessibilityHint(clock.isOver ? "Time is up. Tap Reset to run the match again." : "")
                 Button("Reset") { clock.reset() }
                     .buttonStyle(GhostButtonStyle())
                 Button(clockString(clock.length)) { showLength = true }
@@ -195,6 +198,8 @@ struct ScoreboardView: View {
                 totalBox("\(side.advantages)", "Adv", Theme.padAdv, big: false)
                 totalBox("\(side.penalties)", "Pen", Theme.padPen, big: false)
             }
+            // The score pads are a fixed-size touch grid; very large text would push the labels out of their boxes.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
             HStack(spacing: 6) {
                 ForEach(ScoreAction.allCases, id: \.self) { action in
@@ -205,6 +210,8 @@ struct ScoreboardView: View {
                         Text(subtract ? minusLabel(action) : action.label)
                             .font(.headline.weight(.heavy))
                             .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .frame(maxWidth: .infinity, minHeight: 52)
                             .background(color(action).opacity(subtract ? 0.6 : 1), in: RoundedRectangle(cornerRadius: 10))
                     }
@@ -212,6 +219,7 @@ struct ScoreboardView: View {
                     .accessibilityLabel("\(subtract ? "Remove" : "Add") \(action.hint) for \(isA ? nameA : nameB)")
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(14)
         .background(bg, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
@@ -253,7 +261,7 @@ struct ScoreboardView: View {
 
     private var actions: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Toggle(isOn: $subtract) {
                     Text("Correct a score").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                 }
@@ -268,7 +276,7 @@ struct ScoreboardView: View {
                 .buttonStyle(GhostButtonStyle())
                 .disabled(!score.canUndo)
             }
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Button { showTV = true } label: { Label("TV board", systemImage: "tv") }
                     .buttonStyle(GhostButtonStyle())
                 Button("Finish match") { showFinish = true }
