@@ -132,3 +132,10 @@ Still needed, and only the owner can do them:
 - The known flaky StoreKit test, `testSubscribeBuyUnlockThenCancelFlow`, was not changed. It passed in the timed iPhone 17 run and hung in an earlier iPhone 18 Pro Max run.
 
 Website, body scan, and Android remain out of scope.
+
+## Follow-up: competitor card height
+
+On iPad, PR #653 let the two competitor cards grow to fill the screen. In portrait that stretched the score pads and +2/+3/+4 buttons into very tall columns. The cards now keep a natural height (score pads stay about 120/96 points on iPad). Extra height sits around the cards so the clock and the controls stay prominent. iPhone already used a compact hug-content layout, and that is unchanged.
+
+The work-phase timer ring is still green (`Theme.phaseWork` = `Theme.padPoints` `#4AAF45`). That is the pre-paint iOS choice, not an Apple system color. The website's default Advantage timer uses gold (`--gold-2` `#f0c24b`) for the phase label and the hold ring. It has not been changed here, pending the owner's call.
+

@@ -35,8 +35,40 @@ struct AdvantageApp: App {
                        args[i + 1] == "bracket", let t = data.tournaments.first {
                         router.path = [.brackets, .bracket(t.id)]
                     }
+                    ScreenshotOrientation.apply()
                 }
                 #endif
         }
     }
 }
+
+
+#if DEBUG
+/// Debug screenshot hook: `-forceLandscape` or `-forcePortrait` asks the window to rotate.
+/// Production builds ignore these flags, and the app's allowed orientations are unchanged.
+enum ScreenshotOrientation {
+    static func apply() {
+        let args = ProcessInfo.processInfo.arguments
+        let mask: UIInterfaceOrientationMask
+        if args.contains("-forceLandscape") {
+            mask = .landscapeRight
+        } else if args.contains("-forcePortrait") {
+            mask = .portrait
+        } else {
+            return
+        }
+        // Ask more than once: the window may not exist on the first turn, and
+        // iPad sometimes ignores the first requestGeometryUpdate.
+        let orientation: UIInterfaceOrientation = (mask == .landscapeRight) ? .landscapeRight : .portrait
+        func applyOnce() {
+            UIDevice.current.setValue(orientation.rawValue, forKey: "orientation")
+            for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { _ in }
+            }
+        }
+        applyOnce()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: applyOnce)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: applyOnce)
+    }
+}
+#endif

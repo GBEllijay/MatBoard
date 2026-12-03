@@ -94,7 +94,8 @@ struct ScoreboardView: View {
     var body: some View {
         MatScreen {
             if wide {
-                // iPad: tiles and buttons grow to fill the screen. Large text still scrolls.
+                // iPad: fill the screen so large text can still scroll, but competitor
+                // cards keep a natural height. Leftover space sits around them.
                 FillScroll { _ in
                     board
                         .padding(.horizontal, 20)
@@ -155,11 +156,14 @@ struct ScoreboardView: View {
             }
             clockPanel
             if wide {
+                // Do not stretch the competitor cards on a tall iPad. Extra height
+                // is shared around the cards so the clock and controls stay prominent.
+                Spacer(minLength: 12)
                 HStack(alignment: .top, spacing: 16) {
                     lane(.a)
                     lane(.b)
                 }
-                .frame(maxHeight: .infinity)
+                Spacer(minLength: 12)
             } else {
                 lane(.a)
                 lane(.b)
@@ -233,7 +237,6 @@ struct ScoreboardView: View {
                 totalBox("\(side.advantages)", "Adv", Theme.padAdv, big: false)
                 totalBox("\(side.penalties)", "Pen", Theme.padPen, big: false)
             }
-            .frame(maxHeight: wide ? .infinity : nil)
             .layoutPriority(1)
             // The score pads are a fixed-size touch grid; very large text would push the labels out of their boxes.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -250,7 +253,6 @@ struct ScoreboardView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .frame(maxWidth: .infinity, minHeight: wide ? 64 : 52)
-                            .frame(maxHeight: wide ? .infinity : nil)
                             .background(color(action).opacity(subtract ? 0.6 : 1), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous).stroke(Color.white.opacity(subtract ? 0.5 : 0.18), lineWidth: 1))
                     }
@@ -258,11 +260,10 @@ struct ScoreboardView: View {
                     .accessibilityLabel("\(subtract ? "Remove" : "Add") \(action.hint) for \(isA ? nameA : nameB)")
                 }
             }
-            .frame(maxHeight: wide ? .infinity : nil)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(wide ? 18 : 14)
-        .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
         .background(bg, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(isA ? Theme.cyan.opacity(0.55) : Theme.blue.opacity(0.35), lineWidth: 1))
         .themeShadow(Theme.Glow.card)
@@ -306,9 +307,8 @@ struct ScoreboardView: View {
                 .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
-            .frame(maxWidth: .infinity, minHeight: big ? 110 : 90)
+            .frame(maxWidth: .infinity, minHeight: big ? 120 : 96, maxHeight: big ? 120 : 96)
             .frame(maxWidth: big ? .infinity : 140)
-            .frame(maxHeight: .infinity)
         } else {
             VStack(spacing: 0) {
                 Text(value)
