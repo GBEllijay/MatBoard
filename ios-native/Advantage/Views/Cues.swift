@@ -115,6 +115,70 @@ enum Cues {
         }
     }
 
+    /// Debug-only: -muteCues plays everything at volume 0 so tests can run without noise.
+    private static var muted: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-muteCues")
+        #else
+        return false
+        #endif
+    }
+
+    // MARK: Keep-alive (sounds while the phone is locked or the app is in the background)
+
+    private static var keepAlivePlayer: AVAudioPlayer?
+    private static var keepAliveWanted = false
+    private static var interruptionObserver: NSObjectProtocol?
+
+    /// True while the silent keep-alive loop is playing.
+    static var isKeepAliveRunning: Bool { keepAlivePlayer?.isPlaying ?? false }
+
+    /// While a round timer runs, loop a silent track on the `.playback` session. With the `audio`
+    /// background mode, iOS then keeps the app running when it is backgrounded or the phone is locked,
+    /// so the timer's 0.1 s tick keeps running and each cue is played at its exact second.
+    static func keepAlive(_ on: Bool) {
+        keepAliveWanted = on
+        if on {
+            configureSession()
+            try? AVAudioSession.sharedInstance().setActive(true)
+            if keepAlivePlayer == nil {
+                keepAlivePlayer = try? AVAudioPlayer(data: silentWAV(seconds: 1), fileTypeHint: AVFileType.wav.rawValue)
+                keepAlivePlayer?.numberOfLoops = -1
+                keepAlivePlayer?.volume = 0
+            }
+            if keepAlivePlayer?.isPlaying != true { keepAlivePlayer?.play() }
+            if interruptionObserver == nil {
+                // A phone call or Siri stops our audio. When it ends, start the loop again if a timer still runs.
+                interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+                    let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                    guard raw == AVAudioSession.InterruptionType.ended.rawValue else { return }
+                    MainActor.assumeIsolated {
+                        if keepAliveWanted {
+                            try? AVAudioSession.sharedInstance().setActive(true)
+                            keepAlivePlayer?.play()
+                        }
+                    }
+                }
+            }
+        } else {
+            keepAlivePlayer?.stop()
+        }
+    }
+
+    /// A silent mono 16-bit WAV, made in memory so the app ships no extra file.
+    nonisolated static func silentWAV(seconds: Int) -> Data {
+        let rate = 8000
+        let samples = rate * seconds
+        var d = Data()
+        func u32(_ v: Int) { var x = UInt32(v).littleEndian; d.append(Data(bytes: &x, count: 4)) }
+        func u16(_ v: Int) { var x = UInt16(v).littleEndian; d.append(Data(bytes: &x, count: 2)) }
+        d.append(contentsOf: Array("RIFF".utf8)); u32(36 + samples * 2)
+        d.append(contentsOf: Array("WAVEfmt ".utf8)); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16)
+        d.append(contentsOf: Array("data".utf8)); u32(samples * 2)
+        d.append(Data(count: samples * 2))
+        return d
+    }
+
     /// Seconds a sound lasts, from the loaded file. 0 if it did not load.
     static func duration(of sound: CueSound) -> TimeInterval {
         players[sound]?.duration ?? 0
@@ -127,9 +191,10 @@ enum Cues {
         try? AVAudioSession.sharedInstance().setActive(true)
         guard let p = players[sound] else { return false }
         p.currentTime = 0
-        p.volume = 1
+        p.volume = muted ? 0 : 1
         let ok = p.play()
-        log.info("play \(sound.rawValue, privacy: .public) ok=\(ok, privacy: .public)")
+        let state = UIApplication.shared.applicationState
+        log.info("play \(sound.rawValue, privacy: .public) ok=\(ok, privacy: .public) appState=\(state.rawValue, privacy: .public)")
         return ok
     }
 
@@ -198,8 +263,24 @@ enum Cues {
     static func previewStart(_ cue: StartCue) { play(sound(forStart: cue)) }
 }
 
-/// Keeps the screen on while a clock runs.
+/// Keeps the screen on while a clock runs, if the person's "Keep screen awake during rounds" setting is on.
+/// Several clocks can ask at once (round timer, match clock); the screen may sleep only when none do.
 @MainActor
 enum ScreenAwake {
-    static func set(_ on: Bool) { UIApplication.shared.isIdleTimerDisabled = on }
+    /// The person's setting. AppData keeps this in step with what is saved and what a backup restores.
+    static var setting = true { didSet { refresh() } }
+    private static var owners: Set<String> = []
+    /// Applies the result. Replaced in tests.
+    static var apply: (Bool) -> Void = { UIApplication.shared.isIdleTimerDisabled = $0 }
+
+    static var shouldStayAwake: Bool { setting && !owners.isEmpty }
+
+    static func set(_ on: Bool, owner: String = "default") {
+        if on { owners.insert(owner) } else { owners.remove(owner) }
+        refresh()
+    }
+
+    static func reset() { owners.removeAll(); refresh() }
+
+    private static func refresh() { apply(shouldStayAwake) }
 }

@@ -26,14 +26,14 @@ final class MatchClock: ObservableObject {
         running = true
         finishedCueSent = false
         Cues.matchStart()
-        ScreenAwake.set(true)
+        ScreenAwake.set(true, owner: "match")
     }
 
     func pause() {
         tick()
         running = false
         endsAt = nil
-        ScreenAwake.set(false)
+        ScreenAwake.set(false, owner: "match")
     }
 
     func reset(to seconds: Int? = nil) {
@@ -41,7 +41,7 @@ final class MatchClock: ObservableObject {
         running = false
         endsAt = nil
         remaining = Double(length)
-        ScreenAwake.set(false)
+        ScreenAwake.set(false, owner: "match")
     }
 
     func tick() {
@@ -50,7 +50,7 @@ final class MatchClock: ObservableObject {
         if remaining <= 0 {
             running = false
             self.endsAt = nil
-            ScreenAwake.set(false)
+            ScreenAwake.set(false, owner: "match")
             if !finishedCueSent { finishedCueSent = true; Cues.matchEnd() }
         }
     }
@@ -73,6 +73,10 @@ struct ScoreboardView: View {
     @State private var showTV = false
     @State private var showLength = false
     @State private var loadedLink = false
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// iPad full screen and big windows: the two competitors sit side by side.
+    private var wide: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
@@ -89,29 +93,35 @@ struct ScoreboardView: View {
 
     var body: some View {
         MatScreen {
-            ScrollView {
-                VStack(spacing: 14) {
-                    if let label = boutLabel {
-                        Text(label)
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Theme.gold2)
-                    }
-                    clockPanel
-                    lane(.a)
-                    lane(.b)
-                    actions
+            if wide {
+                // iPad: tiles and buttons grow to fill the screen. Large text still scrolls.
+                FillScroll { _ in
+                    board
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 720)
-                .frame(maxWidth: .infinity)
+            } else {
+                ScrollView {
+                    board
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 24)
+                        .frame(maxWidth: 720)
+                        .frame(maxWidth: .infinity)
+                }
+                .scrollIndicators(.visible)
             }
-            .scrollIndicators(.visible)
         }
         .navigationTitle("Scoreboard")
         .onReceive(ticker) { _ in clock.tick() }
-        .onAppear(perform: loadLink)
-        .onDisappear { ScreenAwake.set(false) }
+        .onAppear {
+            loadLink()
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-openTVBoard") {
+                showTV = true
+            }
+            #endif
+        }
+        .onDisappear { ScreenAwake.set(false, owner: "match") }
         .sheet(item: $picking) { corner in
             NamePicker { c in
                 if corner == .a { nameA = c.name; beltA = c.belt } else { nameB = c.name; beltB = c.belt }
@@ -136,6 +146,28 @@ struct ScoreboardView: View {
         }
     }
 
+    private var board: some View {
+        VStack(spacing: wide ? 16 : 14) {
+            if let label = boutLabel {
+                Text(label)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Theme.gold2)
+            }
+            clockPanel
+            if wide {
+                HStack(alignment: .top, spacing: 16) {
+                    lane(.a)
+                    lane(.b)
+                }
+                .frame(maxHeight: .infinity)
+            } else {
+                lane(.a)
+                lane(.b)
+            }
+            actions
+        }
+    }
+
     private var boutLabel: String? {
         guard let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }) else { return nil }
         return "\(t.name) · \(t.roundTitle(b.round))"
@@ -144,14 +176,17 @@ struct ScoreboardView: View {
     private var clockPanel: some View {
         VStack(spacing: 10) {
             Text(clock.display)
-                .font(.system(size: 96, weight: .heavy, design: .rounded).monospacedDigit())
+                .font(.system(size: wide ? 120 : 96, weight: .heavy, design: .rounded).monospacedDigit())
                 .foregroundStyle(clock.isOver ? Theme.padPen : .white)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .accessibilityLabel("Match clock \(clock.display)")
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
+                // Time is up: Start has nothing left to run, so it is switched off until Reset.
                 Button(clock.running ? "Pause" : "Start") { clock.toggle() }
                     .buttonStyle(PrimaryButtonStyle())
+                    .disabled(!clock.running && clock.isOver)
+                    .accessibilityHint(clock.isOver ? "Time is up. Tap Reset to run the match again." : "")
                 Button("Reset") { clock.reset() }
                     .buttonStyle(GhostButtonStyle())
                 Button(clockString(clock.length)) { showLength = true }
@@ -160,7 +195,7 @@ struct ScoreboardView: View {
                     .accessibilityLabel("Match length \(clockString(clock.length))")
             }
         }
-        .padding(16)
+        .padding(wide ? 22 : 16)
         .frame(maxWidth: .infinity)
         .background(Theme.boardField, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
     }
@@ -195,6 +230,10 @@ struct ScoreboardView: View {
                 totalBox("\(side.advantages)", "Adv", Theme.padAdv, big: false)
                 totalBox("\(side.penalties)", "Pen", Theme.padPen, big: false)
             }
+            .frame(maxHeight: wide ? .infinity : nil)
+            .layoutPriority(1)
+            // The score pads are a fixed-size touch grid; very large text would push the labels out of their boxes.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
 
             HStack(spacing: 6) {
                 ForEach(ScoreAction.allCases, id: \.self) { action in
@@ -203,17 +242,23 @@ struct ScoreboardView: View {
                         Cues.tap()
                     } label: {
                         Text(subtract ? minusLabel(action) : action.label)
-                            .font(.headline.weight(.heavy))
+                            .font((wide ? Font.title3 : Font.headline).weight(.heavy))
                             .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, minHeight: wide ? 64 : 52)
+                            .frame(maxHeight: wide ? .infinity : nil)
                             .background(color(action).opacity(subtract ? 0.6 : 1), in: RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(subtract ? "Remove" : "Add") \(action.hint) for \(isA ? nameA : nameB)")
                 }
             }
+            .frame(maxHeight: wide ? .infinity : nil)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
-        .padding(14)
+        .padding(wide ? 18 : 14)
+        .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil, alignment: .top)
         .background(bg, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
     }
 
@@ -235,25 +280,49 @@ struct ScoreboardView: View {
         }
     }
 
+    @ViewBuilder
     private func totalBox(_ value: String, _ label: String, _ color: Color, big: Bool) -> some View {
-        VStack(spacing: 0) {
-            Text(value)
-                .font(.system(size: big ? 54 : 38, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundStyle(.white)
-                .minimumScaleFactor(0.5)
-            Text(label)
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(.white.opacity(0.9))
+        if wide {
+            // On iPad the box grows with the lane; the number scales to the box.
+            GeometryReader { geo in
+                let size = min(max(big ? 54 : 38, geo.size.height * (big ? 0.52 : 0.46)), geo.size.width * 0.8)
+                VStack(spacing: 2) {
+                    Text(value)
+                        .font(.system(size: size, weight: .heavy, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .minimumScaleFactor(0.4)
+                        .lineLimit(1)
+                    Text(label)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white.opacity(0.9))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(color, in: RoundedRectangle(cornerRadius: 12))
+                .accessibilityElement(children: .combine)
+            }
+            .frame(maxWidth: .infinity, minHeight: big ? 110 : 90)
+            .frame(maxWidth: big ? .infinity : 140)
+            .frame(maxHeight: .infinity)
+        } else {
+            VStack(spacing: 0) {
+                Text(value)
+                    .font(.system(size: big ? 54 : 38, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .minimumScaleFactor(0.5)
+                Text(label)
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(.white.opacity(0.9))
+            }
+            .frame(maxWidth: .infinity, minHeight: big ? 92 : 76)
+            .frame(maxWidth: big ? .infinity : 90)
+            .background(color, in: RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .combine)
         }
-        .frame(maxWidth: .infinity, minHeight: big ? 92 : 76)
-        .frame(maxWidth: big ? .infinity : 90)
-        .background(color, in: RoundedRectangle(cornerRadius: 12))
-        .accessibilityElement(children: .combine)
     }
 
     private var actions: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Toggle(isOn: $subtract) {
                     Text("Correct a score").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                 }
@@ -268,7 +337,7 @@ struct ScoreboardView: View {
                 .buttonStyle(GhostButtonStyle())
                 .disabled(!score.canUndo)
             }
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Button { showTV = true } label: { Label("TV board", systemImage: "tv") }
                     .buttonStyle(GhostButtonStyle())
                 Button("Finish match") { showFinish = true }
@@ -402,7 +471,7 @@ struct TVBoard: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.boardField)
         }
-        .ignoresSafeArea(edges: .horizontal)
+        .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
         .statusBarHidden()
         .onReceive(Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()) { _ in clock.tick() }

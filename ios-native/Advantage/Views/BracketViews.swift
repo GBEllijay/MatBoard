@@ -3,6 +3,7 @@ import SwiftUI
 struct BracketListView: View {
     @EnvironmentObject var data: AppData
     @EnvironmentObject var router: Router
+    @State private var deleting: Tournament?
 
     var body: some View {
         MatScreen {
@@ -26,11 +27,22 @@ struct BracketListView: View {
                             .padding(.top, 8)
                     }
                     ForEach(data.tournaments) { t in
-                        Button { router.open(.bracket(t.id)) } label: { card(t) }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button(role: .destructive) { data.deleteTournament(t.id) } label: { Label("Delete bracket", systemImage: "trash") }
+                        ZStack(alignment: .topTrailing) {
+                            Button { router.open(.bracket(t.id)) } label: { card(t) }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button(role: .destructive) { deleting = t } label: { Label("Delete bracket", systemImage: "trash") }
+                                }
+                            // The visible way to delete (the long-press menu stays too). It asks first.
+                            Button { deleting = t } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(Theme.muted)
+                                    .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
                             }
+                            .padding(.top, 6)
+                            .padding(.trailing, 6)
+                            .accessibilityLabel("Delete bracket \(t.name)")
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -41,22 +53,40 @@ struct BracketListView: View {
             .scrollIndicators(.visible)
         }
         .navigationTitle("Mock Tournament")
+        // Deleting throws away every result, so it asks first.
+        .alert(
+            "Delete this bracket?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { t in
+            Button("Delete", role: .destructive) { data.deleteTournament(t.id) }
+            Button("Cancel", role: .cancel) {}
+        } message: { t in
+            Text("\(t.name) and its results will be removed from this iPhone. This cannot be undone.")
+        }
+    }
+
+    @ViewBuilder
+    private func cardFacts(_ t: Tournament, stacked: Bool) -> some View {
+        Text("\(t.entrants.count) competitors · \(clockString(t.matchSeconds)) matches")
+        if !stacked { Spacer() }
+        if let champ = t.champion {
+            Label(champ.name, systemImage: "trophy.fill").foregroundStyle(Theme.logoYellow)
+        } else {
+            let done = t.bouts.filter { $0.winner != nil && !$0.isBye }.count
+            let total = t.bouts.filter { !$0.isBye }.count
+            Text("\(done) of \(total) bouts")
+        }
     }
 
     private func card(_ t: Tournament) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(t.name).font(.title3.weight(.heavy)).foregroundStyle(Theme.ink)
+                .padding(.trailing, Theme.minTap - 4)
             Text(t.division).font(.subheadline.weight(.bold)).foregroundStyle(Theme.gold2)
-            HStack {
-                Text("\(t.entrants.count) competitors · \(clockString(t.matchSeconds)) matches")
-                Spacer()
-                if let champ = t.champion {
-                    Label(champ.name, systemImage: "trophy.fill").foregroundStyle(Theme.logoYellow)
-                } else {
-                    let done = t.bouts.filter { $0.winner != nil && !$0.isBye }.count
-                    let total = t.bouts.filter { !$0.isBye }.count
-                    Text("\(done) of \(total) bouts")
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack { cardFacts(t, stacked: false) }
+                VStack(alignment: .leading, spacing: 4) { cardFacts(t, stacked: true) }
             }
             .font(.footnote.weight(.semibold))
             .foregroundStyle(Theme.muted)
@@ -161,6 +191,7 @@ struct BracketDetailView: View {
                     ScrollView(fit != nil ? [.vertical] : [.horizontal, .vertical]) {
                         VStack(alignment: .leading, spacing: 16) {
                             header(t)
+                                .frame(width: min(600, max(geo.size.width - 32, 0)), alignment: .leading)
                             HStack(alignment: .top, spacing: columnSpacing) {
                                 ForEach(0..<t.roundCount, id: \.self) { r in
                                     column(t, round: r)
@@ -224,7 +255,6 @@ struct BracketDetailView: View {
                     .foregroundStyle(Theme.ink.opacity(0.85))
             }
         }
-        .frame(maxWidth: 600, alignment: .leading)
     }
 
     private func column(_ t: Tournament, round: Int) -> some View {
@@ -244,6 +274,8 @@ struct BracketDetailView: View {
             }
         }
         .frame(width: columnWidth)
+        // Bout cards are a fixed-height grid; the bout sheet shows full names at any text size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func boutCard(_ t: Tournament, _ b: Bout) -> some View {

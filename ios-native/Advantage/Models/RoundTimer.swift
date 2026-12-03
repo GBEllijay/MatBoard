@@ -84,6 +84,15 @@ enum RoundSchedule {
         return nil
     }
 
+    /// True at the moment the warning cue should sound: in a round, with a warning set, when exactly
+    /// that many seconds are left. A warning as long as the round (or longer) would only ever go off
+    /// at the very start, on top of the round-start sound, so it is treated as off.
+    static func shouldWarn(config: TimerConfig, snapshot: TimerSnapshot) -> Bool {
+        guard case .work = snapshot.phase else { return false }
+        guard config.warningSeconds > 0, config.warningSeconds < config.roundSeconds else { return false }
+        return snapshot.remaining == config.warningSeconds
+    }
+
     static func totalSeconds(_ config: TimerConfig) -> Int {
         let rounds = max(1, config.rounds)
         return max(0, config.prepSeconds) + rounds * max(1, config.roundSeconds) + (rounds - 1) * max(0, config.restSeconds)

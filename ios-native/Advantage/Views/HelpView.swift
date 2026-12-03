@@ -34,17 +34,11 @@ struct HelpView: View {
                         }
                         .advCard()
                     }
-                    HStack(spacing: 12) {
+                    AdaptiveRow(spacing: 12) {
                         Button("Unlock & restore") { router.open(.unlock) }.buttonStyle(GhostButtonStyle())
                         Button("Backup") { router.open(.backup) }.buttonStyle(GhostButtonStyle())
                     }
-                    HStack(spacing: 18) {
-                        Link("Terms of Use", destination: ProductIDs.termsURL)
-                        Link("Privacy Policy", destination: ProductIDs.privacyURL)
-                    }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
-                    .frame(minHeight: Theme.minTap)
+                    LegalLinks()
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)

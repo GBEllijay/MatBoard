@@ -1,136 +1,97 @@
 import SwiftUI
 import Combine
 
-@MainActor
-final class RoundClock: ObservableObject {
-    @Published private(set) var running = false
-    @Published private(set) var snapshot: TimerSnapshot
-    private var elapsedBefore: TimeInterval = 0
-    private var startedAt: Date?
-    private var lastPhase: TimerPhase?
-    private var warned = false
-    var config: TimerConfig
+/// The round timer screen. The clock itself lives in `TimerHub`, so it keeps running when this screen is left.
+struct RoundTimerView: View {
+    @EnvironmentObject var hub: TimerHub
 
-    init(config: TimerConfig) {
-        self.config = config
-        snapshot = RoundSchedule.snapshot(config: config, elapsed: 0)
-    }
-
-    var elapsed: TimeInterval {
-        elapsedBefore + (startedAt.map { Date().timeIntervalSince($0) } ?? 0)
-    }
-
-    var hasStarted: Bool { running || elapsedBefore > 0 }
-
-    func toggle() { running ? pause() : start() }
-
-    func start() {
-        if snapshot.phase == .done { reset() }
-        startedAt = Date()
-        running = true
-        ScreenAwake.set(true)
-        tick()
-    }
-
-    func pause() {
-        elapsedBefore = elapsed
-        startedAt = nil
-        running = false
-        ScreenAwake.set(false)
-    }
-
-    func reset() {
-        running = false
-        startedAt = nil
-        elapsedBefore = 0
-        lastPhase = nil
-        warned = false
-        snapshot = RoundSchedule.snapshot(config: config, elapsed: 0)
-        ScreenAwake.set(false)
-    }
-
-    #if DEBUG
-    /// Simulator screenshots only: jump to an elapsed time without starting the clock.
-    func seekForScreenshot(elapsed: TimeInterval) {
-        elapsedBefore = max(0, elapsed)
-        startedAt = nil
-        running = false
-        lastPhase = nil
-        warned = false
-        snapshot = RoundSchedule.snapshot(config: config, elapsed: elapsedBefore)
-    }
-    #endif
-
-    /// Jump to the start of the next phase.
-    func skip() {
-        guard let boundary = RoundSchedule.nextBoundary(config: config, elapsed: elapsed) else { return }
-        elapsedBefore = boundary
-        if running { startedAt = Date() }
-        tick()
-    }
-
-    func tick() {
-        let s = RoundSchedule.snapshot(config: config, elapsed: elapsed)
-        if s.phase != lastPhase {
-            if lastPhase != nil || running {
-                switch s.phase {
-                case .work: Cues.roundStart()
-                case .rest, .done: Cues.roundEnd()
-                case .prep: break
-                }
-            }
-            lastPhase = s.phase
-            warned = false
-        }
-        if case .work = s.phase, config.warningSeconds > 0, s.remaining == config.warningSeconds, !warned, running {
-            warned = true
-            Cues.warning()
-        }
-        snapshot = s
-        if s.phase == .done && running {
-            running = false
-            startedAt = nil
-            elapsedBefore = Double(RoundSchedule.totalSeconds(config))
-            ScreenAwake.set(false)
-        }
-    }
+    var body: some View { RoundTimerContent(clock: hub.clock) }
 }
 
-struct RoundTimerView: View {
+struct RoundTimerContent: View {
     @EnvironmentObject var data: AppData
-    @StateObject private var clock: RoundClock
+    @ObservedObject var clock: RoundClock
     @State private var showTV = false
-    private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
+    /// Phones held sideways have a short, wide screen (compact height).
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
-    init() {
-        var config = TimerConfig()
-        if let d = try? Data(contentsOf: AppData.fileURL), let s = try? AppSnapshot.decode(d) { config = s.timer }
-        _clock = StateObject(wrappedValue: RoundClock(config: config))
-    }
+    private var sideways: Bool { verticalSizeClass == .compact }
+    /// iPad full screen and big windows: clock on one side, controls on the other.
+    private var wide: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     var body: some View {
         MatScreen {
-            ScrollView {
+            if wide {
+                // iPad: the clock grows to fill the screen. Large text still scrolls.
+                FillScroll { size in
+                    wideBody(size)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                }
+            } else {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        if sideways {
+                            // Sideways: the clock and its buttons share the short screen, so Start is never below the fold.
+                            HStack(alignment: .center, spacing: 16) {
+                                face
+                                controls.frame(maxWidth: 360)
+                            }
+                        } else {
+                            face
+                            controls
+                        }
+                        settings
+                        soundSettings
+                        screenSettings
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: 720)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollIndicators(.visible)
+            }
+        }
+        .navigationTitle("Rounds")
+        .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock) }
+        .onAppear {
+            // A timer that has not started follows the saved settings. A running one is left alone.
+            if !clock.hasStarted { clock.config = data.timer; clock.reset() }
+            #if DEBUG
+            applyScreenshotLaunchArgs()
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private func wideBody(_ size: CGSize) -> some View {
+        let landscape = size.width >= size.height
+        if landscape {
+            HStack(alignment: .center, spacing: 20) {
+                face
                 VStack(spacing: 16) {
-                    face
                     controls
                     settings
                     soundSettings
+                    screenSettings
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 720)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: min(520, size.width * 0.45))
             }
-            .scrollIndicators(.visible)
+        } else {
+            // Portrait iPad: a large clock on top, settings below, so both use the height.
+            VStack(spacing: 16) {
+                face
+                    .frame(maxHeight: max(360, size.height * 0.45))
+                VStack(spacing: 16) {
+                    controls
+                    settings
+                    soundSettings
+                    screenSettings
+                }
+            }
         }
-        .navigationTitle("Rounds")
-        .onReceive(ticker) { _ in if clock.running { clock.tick() } }
-        .onDisappear { ScreenAwake.set(false) }
-        .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock) }
-        #if DEBUG
-        .onAppear { applyScreenshotLaunchArgs() }
-        #endif
     }
 
     private var phaseColor: Color {
@@ -151,20 +112,20 @@ struct RoundTimerView: View {
     private var face: some View {
         VStack(spacing: 8) {
             Text(clock.snapshot.phase.title)
-                .font(.title.weight(.heavy))
+                .font((wide ? Font.largeTitle : Font.title).weight(.heavy))
                 .foregroundStyle(phaseColor)
             ZStack {
-                Circle().stroke(Color.white.opacity(0.12), lineWidth: 14)
+                Circle().stroke(Color.white.opacity(0.12), lineWidth: wide ? 22 : 14)
                 Circle()
                     .trim(from: 0, to: progress)
-                    .stroke(phaseColor, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .stroke(phaseColor, style: StrokeStyle(lineWidth: wide ? 22 : 14, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 0.2), value: progress)
                 VStack(spacing: 4) {
                     Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
-                        .font(.system(size: 84, weight: .heavy, design: .rounded).monospacedDigit())
+                        .font(.system(size: wide ? 200 : 84, weight: .heavy, design: .rounded).monospacedDigit())
                         .foregroundStyle(.white)
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.3)
                         .lineLimit(1)
                     Text("\(clock.config.rounds) rounds · \(clockString(clock.config.roundSeconds)) work · \(clockString(clock.config.restSeconds)) rest")
                         .font(.footnote.weight(.semibold))
@@ -172,18 +133,18 @@ struct RoundTimerView: View {
                 }
                 .padding(28)
             }
-            .frame(maxWidth: 340)
+            .frame(maxWidth: wide ? .infinity : (sideways ? 210 : 340))
             .aspectRatio(1, contentMode: .fit)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity)
+        .padding(wide ? 24 : 18)
+        .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil)
         .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
     private var controls: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 Button(clock.running ? "Pause" : (clock.hasStarted && clock.snapshot.phase != .done ? "Resume" : "Start")) { clock.toggle() }
                     .buttonStyle(PrimaryButtonStyle())
                 Button("Skip") { clock.skip() }
@@ -245,6 +206,20 @@ struct RoundTimerView: View {
         .advCard()
     }
 
+    private var screenSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel(text: "Screen")
+            Toggle(isOn: $data.keepScreenAwake) {
+                Text("Keep screen awake during rounds").foregroundStyle(Theme.ink)
+            }
+            .frame(minHeight: Theme.minTap)
+            Text("Stops the phone from locking while a round runs, so a mirrored TV does not go black. Sounds still play if the phone is locked.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .advCard()
+    }
+
     private var countStepper: some View {
         Stepper(value: Binding(get: { clock.config.rounds }, set: { v in update { $0.rounds = v } }), in: 1...30) {
             HStack {
@@ -276,12 +251,12 @@ struct RoundTimerView: View {
     }
 
     #if DEBUG
-    @State private var didApplyLaunchArgs = false
+    private static var didApplyLaunchArgs = false
 
     /// Debug-only screenshot hooks: -autoStartTimer, -timerElapsed <seconds>, -openTVTimer.
     private func applyScreenshotLaunchArgs() {
-        guard !didApplyLaunchArgs else { return }
-        didApplyLaunchArgs = true
+        guard !Self.didApplyLaunchArgs else { return }
+        Self.didApplyLaunchArgs = true
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-timerElapsed"), i + 1 < args.count, let e = TimeInterval(args[i + 1]) {
             clock.seekForScreenshot(elapsed: e)
@@ -307,6 +282,8 @@ struct TVTimer: View {
             VStack(spacing: unit * 0.2) {
                 Text(clock.snapshot.phase.title)
                     .font(.system(size: unit * 1.8, weight: .heavy))
+                    .minimumScaleFactor(0.3)
+                    .lineLimit(1)
                     .foregroundStyle(color)
                 Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
                     .font(.system(size: unit * 7, weight: .heavy, design: .rounded).monospacedDigit())
@@ -326,9 +303,9 @@ struct TVTimer: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
         }
+        .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
         .statusBarHidden()
-        .onReceive(Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()) { _ in if clock.running { clock.tick() } }
     }
 
     private var color: Color {

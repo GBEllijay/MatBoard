@@ -219,3 +219,51 @@ struct MatScreen<Content: View>: View {
         }
     }
 }
+
+/// A row of controls that sits side by side when it fits and stacks when it does not
+/// (large Dynamic Type, narrow phones), so labels are never cut mid-word.
+struct AdaptiveRow<Content: View>: View {
+    var spacing: CGFloat = 10
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: spacing) { content() }
+            VStack(spacing: spacing) { content() }
+        }
+    }
+}
+
+/// Terms of Use and Privacy Policy. These open the App Store-only pages.
+struct LegalLinks: View {
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { links }
+            VStack(spacing: 0) { links }
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(Theme.ink)
+    }
+
+    @ViewBuilder private var links: some View {
+        Link("Terms of Use", destination: ProductIDs.termsURL).frame(minHeight: Theme.minTap)
+        Link("Privacy Policy", destination: ProductIDs.privacyURL).frame(minHeight: Theme.minTap)
+    }
+}
+
+/// Fills a large iPad screen, and still scrolls when the content is taller than the screen (large text).
+struct FillScroll<Content: View>: View {
+    @ViewBuilder var content: (CGSize) -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                content(geo.size)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollIndicators(.visible)
+        }
+    }
+}
+
