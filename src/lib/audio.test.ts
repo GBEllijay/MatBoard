@@ -185,6 +185,29 @@ test('the resume beep is one short note, not the four-oscillator start phrase', 
   assert.match(src, /else playResumeCue\(\);/);
 });
 
+test('the end-of-round buzzer is 0.20s shorter with a 15ms fade; bell is unchanged', async () => {
+  const audio = await freshAudio();
+  assert.equal(audio.BUZZER_LENGTH_S.buzzer.training, 1.0);
+  assert.equal(audio.BUZZER_LENGTH_S.buzzer.match, 1.4);
+  assert.equal(audio.BUZZER_LENGTH_S.bell.training, 1.7);
+  assert.equal(audio.BUZZER_LENGTH_S.bell.match, 2.3);
+  for (const kind of ['training', 'match'] as const) {
+    const expected = audio.BUZZER_LENGTH_S.buzzer[kind];
+    const voices = audio.buzzerVoices('buzzer', kind);
+    const body = voices.filter((v) => v.kind !== 'noise');
+    assert.ok(body.length > 0, `${kind} buzzer has oscillator voices`);
+    for (const v of body) {
+      assert.equal(v.duration, expected, `${kind} buzzer body is ${expected}s`);
+      assert.equal(v.release, 0.015, `${kind} buzzer uses a 15ms fade`);
+    }
+  }
+  const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
+  // Rasp must ride the envelope (AM of 1 ± depth), not a constant add of peak*depth.
+  assert.match(src, /lfoGain\.gain\.setValueAtTime\(voice\.raspDepth, start\)/);
+  assert.match(src, /lfoGain\.connect\(am\.gain\)/);
+  assert.doesNotMatch(src, /lfoGain\.gain\.setValueAtTime\(peak \* voice\.raspDepth/);
+});
+
 test('next start cue waits for the whole end cue', async () => {
   const audio = await freshAudio();
   audio.patchAudioPrefs({ endCue: 'buzzer' });

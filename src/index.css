@@ -13839,6 +13839,7 @@ html.lesson-cover-open body {
 
 .notes__time {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
   width: 100%;
@@ -13855,10 +13856,13 @@ html.lesson-cover-open body {
 }
 
 .notes__field-bar .notes__time {
-  flex: 1 1 14rem;
-  width: auto;
-  justify-content: flex-end;
-  margin-left: auto;
+  /* Own row so NOTES does not squeeze the minus / value / plus. */
+  flex: 1 1 100%;
+  width: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-left: 0;
+  gap: 0.45rem 0.65rem;
 }
 
 .notes__field-bar .notes__time input {
@@ -13875,13 +13879,21 @@ html.lesson-cover-open body {
   padding: 0.45rem 0.75rem;
 }
 
+.notes__time .wheel-value-row {
+  flex: 1 1 13.5rem;
+  min-width: min(100%, 13.5rem);
+  max-width: 100%;
+  margin: 0;
+  grid-template-columns: 56px minmax(5.5rem, 1fr) 56px;
+}
+
 .notes__time .wheel-value {
-  width: auto;
+  width: 100%;
   flex: 0 0 auto;
   min-width: 5.5rem;
-  max-width: 9.5rem;
+  max-width: none;
   min-height: 48px;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0.2rem 0.75rem;
   font-size: 1.2rem;
   letter-spacing: 0;
