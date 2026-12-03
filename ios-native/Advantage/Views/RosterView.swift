@@ -29,7 +29,7 @@ struct RosterView: View {
                         }
                         .padding(.vertical, 8)
                     }
-                    .listRowBackground(Theme.bg2)
+                    .listRowBackground(Theme.surfaceTop)
                 } else {
                     Section {
                         ForEach(filtered) { c in
@@ -42,7 +42,7 @@ struct RosterView: View {
                     } header: {
                         Text("\(data.roster.count) names")
                     }
-                    .listRowBackground(Theme.bg2)
+                    .listRowBackground(Theme.surfaceTop)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -116,6 +116,8 @@ struct CompetitorEditor: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.navy)
             .navigationTitle(isNew ? "Add name" : "Edit name")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -168,6 +170,8 @@ struct NamePicker: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.navy)
             .navigationTitle("Pick a name")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

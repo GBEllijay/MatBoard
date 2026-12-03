@@ -193,7 +193,7 @@ extension View {
             ToolbarItem(placement: .principal) { HomeLogoButton() }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.bg.opacity(0.92), for: .navigationBar)
+        .toolbarBackground(Theme.navy.opacity(0.94), for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
     }
 }

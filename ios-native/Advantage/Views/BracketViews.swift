@@ -243,12 +243,13 @@ struct BracketDetailView: View {
                 let p = t.podium
                 VStack(alignment: .leading, spacing: 4) {
                     if let f = p.first { Label("1st  \(f.name)", systemImage: "trophy.fill").foregroundStyle(Theme.logoYellow) }
-                    if let s = p.second { Label("2nd  \(s.name)", systemImage: "medal.fill").foregroundStyle(Color(hex: 0xC0C6D0)) }
-                    ForEach(p.third) { e in Label("3rd  \(e.name)", systemImage: "medal.fill").foregroundStyle(Color(hex: 0xCD7F32)) }
+                    if let s = p.second { Label("2nd  \(s.name)", systemImage: "medal.fill").foregroundStyle(Theme.medalSilver) }
+                    ForEach(p.third) { e in Label("3rd  \(e.name)", systemImage: "medal.fill").foregroundStyle(Theme.medalBronze) }
                 }
                 .font(.headline)
                 .padding(14)
-                .background(Theme.bg2, in: RoundedRectangle(cornerRadius: 16))
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
             } else {
                 Text("Tap a bout to run it on the scoreboard or pick the winner.")
                     .font(.footnote)
@@ -282,11 +283,12 @@ struct BracketDetailView: View {
         Button { if b.a != nil && b.b != nil { selected = b } } label: {
             VStack(spacing: 0) {
                 line(t.entrant(b.a), won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil)
-                Divider().background(Color.white.opacity(0.2))
+                Divider().background(Theme.lineSoft)
                 line(t.entrant(b.b), won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil)
             }
-            .background(Theme.bg2, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(b.isReady ? Theme.logoYellow : Color.white.opacity(0.14), lineWidth: b.isReady ? 2 : 1))
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(b.isReady ? Theme.cyan : Theme.lineSoft, lineWidth: b.isReady ? 2 : 1))
+            .shadow(color: b.isReady ? Theme.cyan.opacity(0.25) : .clear, radius: 8)
             .padding(.vertical, 6)
         }
         .buttonStyle(.plain)

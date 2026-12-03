@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct AdvantageApp: App {
@@ -6,6 +7,15 @@ struct AdvantageApp: App {
     @StateObject private var data = AppData()
     @StateObject private var router = Router()
     @StateObject private var hub = TimerHub()
+
+    init() {
+        // 2036 segmented pickers (sound choices): cyan-blue selection, light ink.
+        let seg = UISegmentedControl.appearance()
+        seg.selectedSegmentTintColor = UIColor(Theme.blue)
+        seg.backgroundColor = UIColor(Theme.navy2)
+        seg.setTitleTextAttributes([.foregroundColor: UIColor(Theme.ink)], for: .normal)
+        seg.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -15,7 +25,7 @@ struct AdvantageApp: App {
                 .environmentObject(router)
                 .environmentObject(hub)
                 .preferredColorScheme(.dark)
-                .tint(Theme.logoYellow)
+                .tint(Theme.cyan)
                 .onAppear { Cues.preload() }
                 #if DEBUG
                 .onAppear {

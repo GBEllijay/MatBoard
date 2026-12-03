@@ -30,7 +30,7 @@ final class TimerHub: ObservableObject {
     }
 }
 
-/// "Timer running" banner on every other screen. Taps back to the timer. Existing colors only.
+/// "Timer running" banner on every other screen. Taps back to the timer. 2036 tokens only.
 struct TimerPill: View {
     @ObservedObject var clock: RoundClock
     let onTap: () -> Void
@@ -51,8 +51,9 @@ struct TimerPill: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(minHeight: Theme.minTap)
-                .background(Theme.bg2, in: Capsule())
-                .overlay(Capsule().stroke(Theme.logoYellow.opacity(0.6), lineWidth: 1))
+                .background(Theme.ghostFill, in: Capsule())
+                .overlay(Capsule().stroke(Theme.cyan.opacity(0.6), lineWidth: 1))
+                .themeShadow(Theme.Glow.primary)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 16)

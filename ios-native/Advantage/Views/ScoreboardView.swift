@@ -176,8 +176,9 @@ struct ScoreboardView: View {
     private var clockPanel: some View {
         VStack(spacing: 10) {
             Text(clock.display)
-                .font(.system(size: wide ? 120 : 96, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundStyle(clock.isOver ? Theme.padPen : .white)
+                .font(Theme.Font.digits(wide ? Theme.Size.matchClockWide : Theme.Size.matchClock))
+                .foregroundStyle(clock.isOver ? Theme.padPen : Theme.digitInk)
+                .themeShadow(Theme.Glow.digits)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .accessibilityLabel("Match clock \(clock.display)")
@@ -197,14 +198,16 @@ struct ScoreboardView: View {
         }
         .padding(wide ? 22 : 16)
         .frame(maxWidth: .infinity)
-        .background(Theme.boardField, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .themeShadow(Theme.Glow.card)
     }
 
     private func lane(_ corner: Corner) -> some View {
         let isA = corner == .a
         let side = score[corner]
         let bg = isA ? Theme.boardBlue : Theme.boardLight
-        let ink = isA ? Color.white : Theme.boardInk
+        let ink = isA ? Theme.digitInk : Theme.boardInk
         return VStack(spacing: 10) {
             Button { if link == nil { picking = corner } } label: {
                 HStack(spacing: 8) {
@@ -243,12 +246,13 @@ struct ScoreboardView: View {
                     } label: {
                         Text(subtract ? minusLabel(action) : action.label)
                             .font((wide ? Font.title3 : Font.headline).weight(.heavy))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Theme.digitInk)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .frame(maxWidth: .infinity, minHeight: wide ? 64 : 52)
                             .frame(maxHeight: wide ? .infinity : nil)
-                            .background(color(action).opacity(subtract ? 0.6 : 1), in: RoundedRectangle(cornerRadius: 10))
+                            .background(color(action).opacity(subtract ? 0.6 : 1), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous).stroke(Color.white.opacity(subtract ? 0.5 : 0.18), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(subtract ? "Remove" : "Add") \(action.hint) for \(isA ? nameA : nameB)")
@@ -259,7 +263,9 @@ struct ScoreboardView: View {
         }
         .padding(wide ? 18 : 14)
         .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil, alignment: .top)
-        .background(bg, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .background(bg, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(isA ? Theme.cyan.opacity(0.55) : Theme.blue.opacity(0.35), lineWidth: 1))
+        .themeShadow(Theme.Glow.card)
     }
 
     private func minusLabel(_ a: ScoreAction) -> String {
@@ -285,11 +291,11 @@ struct ScoreboardView: View {
         if wide {
             // On iPad the box grows with the lane; the number scales to the box.
             GeometryReader { geo in
-                let size = min(max(big ? 54 : 38, geo.size.height * (big ? 0.52 : 0.46)), geo.size.width * 0.8)
+                let size = min(max(big ? Theme.Size.points : Theme.Size.pointsSmall, geo.size.height * (big ? 0.52 : 0.46)), geo.size.width * 0.8)
                 VStack(spacing: 2) {
                     Text(value)
-                        .font(.system(size: size, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.white)
+                        .font(Theme.Font.digits(size))
+                        .foregroundStyle(Theme.digitInk)
                         .minimumScaleFactor(0.4)
                         .lineLimit(1)
                     Text(label)
@@ -297,7 +303,7 @@ struct ScoreboardView: View {
                         .foregroundStyle(.white.opacity(0.9))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(color, in: RoundedRectangle(cornerRadius: 12))
+                .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
             .frame(maxWidth: .infinity, minHeight: big ? 110 : 90)
@@ -306,8 +312,8 @@ struct ScoreboardView: View {
         } else {
             VStack(spacing: 0) {
                 Text(value)
-                    .font(.system(size: big ? 54 : 38, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .font(Theme.Font.digits(big ? Theme.Size.points : Theme.Size.pointsSmall))
+                    .foregroundStyle(Theme.digitInk)
                     .minimumScaleFactor(0.5)
                 Text(label)
                     .font(.caption.weight(.heavy))
@@ -315,7 +321,7 @@ struct ScoreboardView: View {
             }
             .frame(maxWidth: .infinity, minHeight: big ? 92 : 76)
             .frame(maxWidth: big ? .infinity : 90)
-            .background(color, in: RoundedRectangle(cornerRadius: 12))
+            .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
             .accessibilityElement(children: .combine)
         }
     }
@@ -324,11 +330,14 @@ struct ScoreboardView: View {
         VStack(spacing: 10) {
             AdaptiveRow(spacing: 10) {
                 Toggle(isOn: $subtract) {
-                    Text("Correct a score").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    HStack(spacing: 5) {
+                        Image(systemName: subtract ? "minus.circle.fill" : "plusminus.circle")
+                            .imageScale(.medium)
+                        Text("Correct a score")
+                    }
                 }
-                .toggleStyle(.button)
-                .tint(Theme.padPen)
-                .frame(minHeight: Theme.minTap)
+                .toggleStyle(CorrectToggleStyle())
+                .accessibilityLabel("Correct a score")
                 Button {
                     score.undo()
                 } label: {
@@ -345,13 +354,14 @@ struct ScoreboardView: View {
             }
             Text("Gym TV: open TV board, then use Screen Mirroring or an HDMI adapter.")
                 .font(.footnote)
-                .foregroundStyle(Theme.ink.opacity(0.85))
+                .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
             Button("New match") {
                 score = ScoreState()
                 clock.reset()
             }
             .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.accent)
             .frame(minHeight: Theme.minTap)
         }
     }
@@ -417,6 +427,8 @@ struct FinishMatchSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.navy)
             .navigationTitle("Finish match")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -449,27 +461,24 @@ struct TVBoard: View {
         GeometryReader { geo in
             let unit = min(geo.size.width, geo.size.height * 1.6) / 20
             VStack(spacing: unit * 0.3) {
-                row(nameA, beltA, score.a, Theme.boardBlue, .white, unit)
+                row(nameA, beltA, score.a, Theme.boardBlue, Theme.digitInk, unit)
                 row(nameB, beltB, score.b, Theme.boardLight, Theme.boardInk, unit)
                 HStack {
                     Button("Done") { dismiss() }
-                        .font(.headline)
-                        .foregroundStyle(.white.opacity(0.7))
-                        .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
+                        .buttonStyle(TVChipButtonStyle())
                     Spacer()
                     Text(clock.display)
-                        .font(.system(size: unit * 3.2, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundStyle(clock.isOver ? Theme.padPen : .white)
+                        .font(Theme.Font.digits(unit * Theme.TV.clock))
+                        .foregroundStyle(clock.isOver ? Theme.padPen : Theme.digitInk)
+                        .themeShadow(Theme.Glow.digits)
                     Spacer()
                     Button(clock.running ? "Pause" : "Start") { clock.toggle() }
-                        .font(.headline)
-                        .foregroundStyle(.white.opacity(0.7))
-                        .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
+                        .buttonStyle(TVChipButtonStyle())
                 }
             }
             .padding(unit * 0.4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.boardField)
+            .background(TVBackdrop())
         }
         .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
@@ -482,27 +491,62 @@ struct TVBoard: View {
             HStack(spacing: unit * 0.3) {
                 BeltChip(belt: belt).scaleEffect(1.6)
                 Text(name)
-                    .font(.system(size: unit * 1.5, weight: .heavy))
+                    .font(Theme.Font.tvLabel(unit * Theme.TV.name))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            pad("\(s.points)", Theme.padPoints, unit * 2.6, unit * 4)
-            pad("\(s.advantages)", Theme.padAdv, unit * 1.6, unit * 2.4)
-            pad("\(s.penalties)", Theme.padPen, unit * 1.6, unit * 2.4)
+            pad("\(s.points)", Theme.padPoints, unit * Theme.TV.points, unit * Theme.TV.pointsWidth)
+            pad("\(s.advantages)", Theme.padAdv, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
+            pad("\(s.penalties)", Theme.padPen, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
         }
         .padding(unit * 0.3)
         .frame(maxHeight: .infinity)
-        .background(bg, in: RoundedRectangle(cornerRadius: unit * 0.5))
+        .background(bg, in: RoundedRectangle(cornerRadius: unit * 0.5, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: unit * 0.5, style: .continuous).stroke(Theme.lineSoft, lineWidth: 1))
     }
 
     private func pad(_ v: String, _ c: Color, _ size: CGFloat, _ width: CGFloat) -> some View {
         Text(v)
-            .font(.system(size: size, weight: .heavy, design: .rounded).monospacedDigit())
-            .foregroundStyle(.white)
+            .font(Theme.Font.digits(size))
+            .foregroundStyle(Theme.digitInk)
             .frame(width: width)
             .frame(maxHeight: .infinity)
-            .background(c, in: RoundedRectangle(cornerRadius: 10))
+            .background(c, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
+    }
+}
+
+/// "Correct a score" as a real 2036 button: ghost when off, penalty red with white ink when on.
+struct CorrectToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
+        return Button { configuration.isOn.toggle() } label: {
+            configuration.label
+                .font(.subheadline.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(configuration.isOn ? Color.white : Theme.ink)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .padding(.horizontal, 8)
+                .background {
+                    if configuration.isOn { shape.fill(Theme.padPen) } else { shape.fill(Theme.ghostFill) }
+                }
+                .overlay(shape.stroke(configuration.isOn ? Color.white.opacity(0.6) : Theme.cyan.opacity(0.55), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(configuration.isOn ? [.isSelected] : [])
+    }
+}
+
+/// Full-screen TV backdrop: deep navy with the two soft 2036 corner glows. No pure black.
+struct TVBackdrop: View {
+    var body: some View {
+        ZStack {
+            Theme.navy
+            RadialGradient(colors: [Theme.Mat.glowCyan, .clear], center: .topLeading, startRadius: 0, endRadius: 900)
+            RadialGradient(colors: [Theme.Mat.glowBlue.opacity(0.6), .clear], center: .topTrailing, startRadius: 0, endRadius: 900)
+        }
+        .ignoresSafeArea()
     }
 }
