@@ -6,6 +6,7 @@ struct UnlockView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var router: Router
     @State private var showRedeem = false
+    @State private var bannerDismissed = false
 
     var body: some View {
         MatScreen {
@@ -31,6 +32,17 @@ struct UnlockView: View {
 
                     if store.isUnlocked {
                         unlockedCard
+                        if SubscriberSwitch.purchaseOptions(for: store.access).showSwitchCard {
+                            switchCard
+                        }
+                        if let reminder = store.cancelReminder, !bannerDismissed {
+                            CancelMonthlyBanner(
+                                reminder: reminder,
+                                monthlyPrice: monthlyPrice,
+                                onCancel: { store.showManageSubscriptions = true },
+                                onDismiss: { bannerDismissed = true }
+                            )
+                        }
                     } else {
                         features
                         buyButtons
@@ -121,6 +133,33 @@ struct UnlockView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Monthly subscribers: buy the one-time unlock. Apple cannot swap the plans, so they cancel the monthly one afterward.
+    private var switchCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Ready to own it forever?")
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(Theme.ink)
+            Button {
+                Task { await buy(store.unlockProduct) }
+            } label: {
+                HStack {
+                    if store.purchasingID == ProductIDs.unlock { ProgressView().tint(Theme.darkInk) }
+                    Text("Pay")
+                    PricePill(text: unlockPrice)
+                }
+            }
+            .buttonStyle(YellowBarButtonStyle())
+            .disabled(store.purchasingID != nil)
+            .accessibilityLabel("Ready to own it forever? Pay \(unlockPrice)")
+            .accessibilityHint("One-time purchase")
+            Text("One-time purchase. You'll cancel the monthly plan in one tap afterward and keep access either way. Months already paid don't count toward it.")
+                .font(.footnote)
+                .foregroundStyle(Theme.ink.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .advCard()
     }
 
     private var unlockedCard: some View {

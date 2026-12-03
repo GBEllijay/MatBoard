@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var store: Store
     @EnvironmentObject var router: Router
+    @State private var onScreen = false
 
     var body: some View {
         MatScreen {
@@ -61,6 +62,15 @@ struct HomeView: View {
                         .padding(.top, 4)
                     }
 
+                    if store.homeBannerVisible, let reminder = store.cancelReminder {
+                        CancelMonthlyBanner(
+                            reminder: reminder,
+                            monthlyPrice: store.monthlyProduct?.displayPrice ?? "$1.99",
+                            onCancel: { store.showManageSubscriptions = true },
+                            onDismiss: { store.dismissHomeBanner() }
+                        )
+                    }
+
                     footer
                 }
                 .padding(.horizontal, 20)
@@ -71,6 +81,15 @@ struct HomeView: View {
             .scrollIndicators(.visible)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            onScreen = true
+            store.showHomeBannerIfDue()
+        }
+        .onDisappear { onScreen = false }
+        // Entitlements can arrive just after launch. Only count it as shown if Home is on screen.
+        .onChange(of: store.cancelReminder) { _, _ in
+            if onScreen { store.showHomeBannerIfDue() }
+        }
     }
 
     private func go(_ route: Route) {
