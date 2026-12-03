@@ -27,7 +27,7 @@ final class Store: ObservableObject {
     private var updates: Task<Void, Never>?
     private var statusUpdates: Task<Void, Never>?
     private var homeBannerHandledThisLaunch = false
-    private static let homeReminderKey = "switch.homeReminderLastShown"
+    static let homeReminderKey = "switch.homeReminderLastShown"
 
     var isUnlocked: Bool {
         if Self.screenshotUnlocked { return true }

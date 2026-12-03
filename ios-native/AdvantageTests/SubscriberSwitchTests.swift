@@ -8,6 +8,16 @@ final class SubscriberSwitchTests: XCTestCase {
     private var future: Date { now.addingTimeInterval(20 * 86_400) }
     private var past: Date { now.addingTimeInterval(-86_400) }
 
+    override func setUp() {
+        super.setUp()
+        UserDefaults.standard.removeObject(forKey: Store.homeReminderKey)
+    }
+
+    override func tearDown() {
+        UserDefaults.standard.removeObject(forKey: Store.homeReminderKey)
+        super.tearDown()
+    }
+
     // MARK: Access precedence
 
     func testLifetimeTakesPrecedenceOverMonthly() {
