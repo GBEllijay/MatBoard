@@ -429,7 +429,7 @@ test('an older backup splits a clear division and weight class and keeps an uncl
 test('selfie follows its switch; new backups and progress PDFs never include the gym logo', async () => {
   const selfie = 'data:image/jpeg;base64,AAAA';
   const logo = 'data:image/png;base64,BBBB';
-  const report = setStudentProfile(blankStudentReport(3), { displayName: 'Ada', gymName: 'GB Ellijay' }, 4);
+  const report = setStudentProfile(blankStudentReport(3), { displayName: 'Ada', gymName: 'Summit Jiu-Jitsu' }, 4);
   const base = {
     report,
     assessment: { entries: [] as [] },
@@ -468,14 +468,14 @@ test('selfie follows its switch; new backups and progress PDFs never include the
   assert.equal(JSON.parse(on.json).gymLogo, undefined);
   assert.equal(pdfToText(on.progressPdf).includes('/Selfie Do'), true);
   assert.equal(pdfToText(on.progressPdf).includes('/GymLogo'), false);
-  assert.equal(pdfIncludes(on.progressPdf, 'GB Ellijay'), true);
+  assert.equal(pdfIncludes(on.progressPdf, 'Summit Jiu-Jitsu'), true);
   const adultPhoto = headerMark(on.progressPdf, 'Selfie');
   assert.equal(adultPhoto.x + adultPhoto.w, 596);
   assert.equal(adultPhoto.y + adultPhoto.h, 778);
   assert.ok(adultPhoto.clipped);
 
   const kidsReport = setBeltMode(
-    setStudentProfile(blankStudentReport(5), { displayName: 'Sam', gymName: 'GB Ellijay' }, 6),
+    setStudentProfile(blankStudentReport(5), { displayName: 'Sam', gymName: 'Summit Jiu-Jitsu' }, 6),
     'kids',
     7,
   );
@@ -487,7 +487,7 @@ test('selfie follows its switch; new backups and progress PDFs never include the
   assert.equal(kids.file.portrait, undefined);
   assert.equal(kids.file.gymLogo, undefined);
   assert.equal(pdfIncludes(kids.progressPdf, 'Sam'), true);
-  assert.equal(pdfIncludes(kids.progressPdf, 'GB Ellijay'), true);
+  assert.equal(pdfIncludes(kids.progressPdf, 'Summit Jiu-Jitsu'), true);
   assert.equal(pdfToText(kids.progressPdf).includes('/Selfie'), false);
   assert.equal(pdfToText(kids.progressPdf).includes('/GymLogo'), false);
 
@@ -536,7 +536,7 @@ test('selfie follows its switch; new backups and progress PDFs never include the
 test('a profile photo rides in a backup only with the switch, and merge does not replace one already here', async () => {
   const selfie = 'data:image/jpeg;base64,AAAA';
   const other = 'data:image/jpeg;base64,BBBB';
-  const report = setStudentProfile(blankStudentReport(3), { displayName: 'Ada', gymName: 'GB Ellijay' }, 4);
+  const report = setStudentProfile(blankStudentReport(3), { displayName: 'Ada', gymName: 'Summit Jiu-Jitsu' }, 4);
   const base = {
     report,
     assessment: { entries: [] as [] },
@@ -712,7 +712,7 @@ test('personal goal dismissals travel in a backup for this student only', () => 
 });
 
 test('a newer empty phone keeps a backup name, gym, start date, explicit toggles, rank, and injury', async () => {
-  let saved = setStudentProfile(blankStudentReport(10), { displayName: 'Alex', gymName: 'GB Ellijay', startedOn: '2014-03-01' }, 11);
+  let saved = setStudentProfile(blankStudentReport(10), { displayName: 'Alex', gymName: 'Summit Jiu-Jitsu', startedOn: '2014-03-01' }, 11);
   saved = setRankBelt(saved, 'purple', 12);
   saved = setTechniquePolicy(saved, 'straightAnkleLock', true, 13);
   saved = setTechniquePolicy(saved, 'wristLocks', false, 14);
@@ -751,7 +751,7 @@ test('a newer empty phone keeps a backup name, gym, start date, explicit toggles
     recordStamp: false,
   });
   assert.match(built.json, /"displayName":"Alex"/);
-  assert.match(built.json, /"gymName":"GB Ellijay"/);
+  assert.match(built.json, /"gymName":"Summit Jiu-Jitsu"/);
   assert.match(built.json, /"startedOn":"2014-03-01"/);
   assert.match(built.json, /"wristLocks":false/);
   assert.match(built.json, /Left ankle/);
@@ -769,7 +769,7 @@ test('a newer empty phone keeps a backup name, gym, start date, explicit toggles
   assert.ok(fresh.updatedAt > parsed.file.report.updatedAt);
   const merged = mergeStudentReports(fresh, parsed.file.report);
   assert.equal(merged.profile.displayName, 'Alex');
-  assert.equal(merged.profile.gymName, 'GB Ellijay');
+  assert.equal(merged.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(merged.profile.startedOn, '2014-03-01');
   assert.equal(merged.profile.belt, 'purple');
   assert.equal(merged.profile.techniquePolicy?.heelHooks, false);
@@ -789,7 +789,7 @@ test('a newer empty phone keeps a backup name, gym, start date, explicit toggles
   assert.equal(afterMerge.journal.some((entry) => entry.notes === undefined && entry.body.includes('stays') || entry.body.includes('stays')), true);
   assert.equal(afterMerge.journal.some((entry) => entry.injury?.area === 'Left ankle'), true);
   const refreshed = loadStudentReport(phone);
-  assert.equal(refreshed.profile.gymName, 'GB Ellijay');
+  assert.equal(refreshed.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(phone.getItem('advantage.studentUnlocked'), null);
   assert.equal(phone.getItem('advantage.entitlement.token'), null);
 
@@ -798,7 +798,7 @@ test('a newer empty phone keeps a backup name, gym, start date, explicit toggles
   applyBackupToMemory(replacePhone, parsed.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
   const replaced = loadStudentReport(replacePhone);
   assert.equal(replaced.profile.displayName, 'Alex');
-  assert.equal(replaced.profile.gymName, 'GB Ellijay');
+  assert.equal(replaced.profile.gymName, 'Summit Jiu-Jitsu');
   assert.equal(replaced.journal.some((entry) => entry.body.includes('stays')), false);
   assert.equal(replaced.profile.techniquePolicy?.competition, false);
 

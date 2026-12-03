@@ -76,7 +76,7 @@ function draw(image: QrImage, r: ScanRegion): QrImage {
 }
 
 const url = academyPathwayUrl(
-  academyPathway({ provider: 'googleDrive', folderId: 'academyFolder123', folderName: 'GB Ellijay', gymName: 'GB Ellijay' })!,
+  academyPathway({ provider: 'googleDrive', folderId: 'academyFolder123', folderName: 'Summit Jiu-Jitsu', gymName: 'Summit Jiu-Jitsu' })!,
   'https://advantagebjjtimer.com',
 );
 
@@ -125,10 +125,10 @@ test('feedback: looking, still looking, got it, then the page result wins; error
   assert.deepEqual(scanFeedback('slow'), { role: 'status', tone: 'info', text: SCAN_SLOW });
   assert.deepEqual(scanFeedback('got'), { role: 'status', tone: 'info', text: SCAN_GOT });
   assert.deepEqual(scanFeedback('got', { kind: 'pending', text: '' }), { role: 'status', tone: 'info', text: SCAN_CHECKING });
-  assert.deepEqual(scanFeedback('got', { kind: 'ok', text: 'Connected to GB Ellijay.' }), {
+  assert.deepEqual(scanFeedback('got', { kind: 'ok', text: 'Connected to Summit Jiu-Jitsu.' }), {
     role: 'status',
     tone: 'ok',
-    text: 'Connected to GB Ellijay.',
+    text: 'Connected to Summit Jiu-Jitsu.',
   });
   assert.equal(scanFeedback('got', { kind: 'error', text: 'Nope' })?.role, 'alert');
   assert.equal(scanFeedback('looking', null, 'The camera did not open.')?.tone, 'error');

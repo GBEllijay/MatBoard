@@ -13,7 +13,7 @@ function rankFile(stripes: number) {
     profile: {
       id: 'student-local',
       displayName: 'Ada',
-      gymName: 'GB Ellijay',
+      gymName: 'Summit Jiu-Jitsu',
       belt: 'blue',
       startedOn: '2008-01-01',
       licenseSource: '',

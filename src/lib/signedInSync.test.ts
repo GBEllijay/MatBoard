@@ -53,7 +53,7 @@ function student(profileId: string, updatedAt: number, cards: StoredIndexCard[])
 test('an empty remote uploads local academy and student work', () => {
   const localAcademy = academy({
     updatedAt: 100,
-    name: 'Gracie Barra Ellijay',
+    name: 'Summit Jiu-Jitsu',
     profile: { ...emptyGymProfile(), founders: 'Carlos and Helio', lineage: 'GB lineage' },
   });
   const localStudent = student(DEFAULT_STUDENT_PROFILE_ID, 100, [card('Monkey King', 'custom:monkey-king')]);
@@ -61,7 +61,7 @@ test('an empty remote uploads local academy and student work', () => {
   const academyPick = mergeAcademy(localAcademy, null);
   assert.equal(academyPick.source, 'local');
   assert.equal(academyPick.shouldUpload, true);
-  assert.equal(academyPick.winner?.name, 'Gracie Barra Ellijay');
+  assert.equal(academyPick.winner?.name, 'Summit Jiu-Jitsu');
 
   const studentPick = mergeStudent(localStudent, null);
   assert.equal(studentPick.source, 'local');
@@ -73,7 +73,7 @@ test('an empty remote uploads local academy and student work', () => {
   const againstEmpty = mergeAcademy(localAcademy, emptyRemote);
   assert.equal(againstEmpty.source, 'local');
   assert.equal(againstEmpty.shouldUpload, true);
-  assert.equal(againstEmpty.winner?.name, 'Gracie Barra Ellijay');
+  assert.equal(againstEmpty.winner?.name, 'Summit Jiu-Jitsu');
 });
 
 test('a newer remote document wins', () => {
@@ -241,7 +241,7 @@ test('profile basics (belt and start date) survive a collect and apply round tri
 
 test('a newer student document without basics does not erase stored basics', () => {
   const stored = student(DEFAULT_STUDENT_PROFILE_ID, 100, [card('Monkey King', 'custom:monkey-king')]);
-  stored.basics = { displayName: 'Alex', gymName: 'Gracie Barra Ellijay', belt: 'blue', startedOn: '2020-01-15' };
+  stored.basics = { displayName: 'Alex', gymName: 'Summit Jiu-Jitsu', belt: 'blue', startedOn: '2020-01-15' };
   const incoming = student(DEFAULT_STUDENT_PROFILE_ID, 200, [card('Drop seoi', 'custom:drop-seoi')]);
   const pick = mergeStudent(incoming, stored);
   assert.equal(pick.source, 'local');

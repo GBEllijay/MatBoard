@@ -23,7 +23,7 @@ const memory = () => {
 };
 
 test('instructor name prefers a saved name, then a seat name, then the student profile, and never the academy', () => {
-  const academy = 'Gracie Barra Ellijay';
+  const academy = 'Summit Jiu-Jitsu';
   assert.deepEqual(
     resolveInstructorName({
       savedName: 'Maya Costa',
@@ -62,7 +62,7 @@ test('instructor name prefers a saved name, then a seat name, then the student p
   );
   assert.deepEqual(
     resolveInstructorName({
-      studentName: '  gracie barra ellijay  ',
+      studentName: '  summit jiu-jitsu  ',
       academyName: academy,
     }),
     { name: INSTRUCTOR_NAME_PLACEHOLDER, placeholder: true },
@@ -74,10 +74,10 @@ test('instructor name prefers a saved name, then a seat name, then the student p
 });
 
 test('a seat instructor name is used when present and is not the academy name', () => {
-  assert.equal(seatInstructorName({ name: 'Ava Shaw' }, 'Gracie Barra Ellijay'), 'Ava Shaw');
-  assert.equal(seatInstructorName({ displayName: 'Ava Shaw' }, 'Gracie Barra Ellijay'), 'Ava Shaw');
-  assert.equal(seatInstructorName({ name: 'Gracie Barra Ellijay' }, 'Gracie Barra Ellijay'), '');
-  assert.equal(seatInstructorName({ email: 'ava@gym.test' } as { email: string }, 'Gracie Barra Ellijay'), '');
+  assert.equal(seatInstructorName({ name: 'Ava Shaw' }, 'Summit Jiu-Jitsu'), 'Ava Shaw');
+  assert.equal(seatInstructorName({ displayName: 'Ava Shaw' }, 'Summit Jiu-Jitsu'), 'Ava Shaw');
+  assert.equal(seatInstructorName({ name: 'Summit Jiu-Jitsu' }, 'Summit Jiu-Jitsu'), '');
+  assert.equal(seatInstructorName({ email: 'ava@gym.test' } as { email: string }, 'Summit Jiu-Jitsu'), '');
 });
 
 test('saved instructor profile reloads per seat and does not write the gym name key', () => {

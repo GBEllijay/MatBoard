@@ -45,8 +45,8 @@ test('film a move, connections, backup, and print stay beside the link library',
   const pathway = academyPathway({
     provider: 'googleDrive',
     folderId: 'academyFolder123',
-    folderName: 'GB Ellijay',
-    gymName: 'GB Ellijay',
+    folderName: 'Summit Jiu-Jitsu',
+    gymName: 'Summit Jiu-Jitsu',
   });
   const academyUrl = academyPathwayUrl(pathway!, 'http://127.0.0.1:5174');
   await photo.setInputFiles({
@@ -120,7 +120,7 @@ test('Pro shows an academy pathway when a drive folder is connected', async ({ p
     localStorage.setItem('advantage.proUnlocked', '1');
     localStorage.setItem(
       'matboard.pro.googleDriveFolder.v1',
-      JSON.stringify({ folderId: 'academyFolder123', folderName: 'GB Ellijay', email: 'coach@gym.test' }),
+      JSON.stringify({ folderId: 'academyFolder123', folderName: 'Summit Jiu-Jitsu', email: 'coach@gym.test' }),
     );
   });
   await page.setViewportSize({ width: 1280, height: 900 });

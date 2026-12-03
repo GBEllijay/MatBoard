@@ -19,7 +19,7 @@ Read-only scan: `git grep -n -i carlos origin/main` (whole repo; package-lock ex
 In-app user-visible: **4 lines** (MatchController 459 & 470, KidsScoreboardSwitcher 153, Tournament 274). Docs-visible: 2 README lines. Plus the public asset URL.
 `CarlosCheer.tsx:69` image has `alt=""` (decorative) — no name in alt text. Cheer bubble text is "Bom trabalho!", "Congratulations, Coach!" etc. — no name.
 
-**"Gracie":** no mascot references. All 17 `gracie` hits are the gym name "Gracie Barra Ellijay" (card maker line, e2e schedule titles) or negative-assert tests that keep "Gracie Barra" OUT of copy. Not part of this rename.
+**"Gracie":** no mascot references. Remaining `gracie` hits are historical instructor names (for example Carlos Gracie and Helio Gracie) or negative-assert tests that keep academy brand names out of product copy. Not part of this rename.
 
 ## 2. Rename notes / gotchas
 
