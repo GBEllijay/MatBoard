@@ -67,7 +67,7 @@ This repo is a static Vite app.
 - Build command: `npm run build`
 - Output directory: `dist`
 - SPA fallback: `public/_redirects` contains `/*    /index.html   200` and is copied into `dist` on build.
-- Purchase API: `functions/` is a Cloudflare Pages Functions directory. `public/_routes.json` limits those functions to `/api/*` so the rest of the site stays static. White routes stay open in this build; the purchase record is what a later check can read.
+- Purchase API and host gate: `functions/` is a Cloudflare Pages Functions directory. `public/_routes.json` includes `/*` so the alpha/public host-gate middleware can run on HTML, assets, and APIs (not only `/api/*`). On the public host, scoreboard and App Store routes are still served as static files after the middleware allows them.
 
 ## Advantage White purchase (Stripe test mode)
 

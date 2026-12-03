@@ -19,3 +19,7 @@ This move does not affect the iPhone app. Its data stays on the device.
 ## Search engines
 
 The alpha host sends `X-Robots-Tag: noindex, nofollow` on every response, serves a `robots.txt` that disallows everything, and is not listed in the public sitemap.
+
+## Pages routing
+
+`public/_routes.json` includes `/*` so the edge middleware in `functions/_middleware.ts` sees every request, including HTML, `robots.txt`, `sitemap.xml`, and assets. A narrower include list (`/api/*`, `/paid/*`, `/c/*`) would leave page routes as static files, and the gate would not run. Paid chunks under `/paid/*` still go through their existing Function after the host gate.
