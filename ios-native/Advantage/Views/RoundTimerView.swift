@@ -49,6 +49,18 @@ final class RoundClock: ObservableObject {
         ScreenAwake.set(false)
     }
 
+    #if DEBUG
+    /// Simulator screenshots only: jump to an elapsed time without starting the clock.
+    func seekForScreenshot(elapsed: TimeInterval) {
+        elapsedBefore = max(0, elapsed)
+        startedAt = nil
+        running = false
+        lastPhase = nil
+        warned = false
+        snapshot = RoundSchedule.snapshot(config: config, elapsed: elapsedBefore)
+    }
+    #endif
+
     /// Jump to the start of the next phase.
     func skip() {
         guard let boundary = RoundSchedule.nextBoundary(config: config, elapsed: elapsed) else { return }
@@ -62,8 +74,8 @@ final class RoundClock: ObservableObject {
         if s.phase != lastPhase {
             if lastPhase != nil || running {
                 switch s.phase {
-                case .work: Cues.start()
-                case .rest, .done: Cues.end()
+                case .work: Cues.roundStart()
+                case .rest, .done: Cues.roundEnd()
                 case .prep: break
                 }
             }
@@ -103,6 +115,7 @@ struct RoundTimerView: View {
                     face
                     controls
                     settings
+                    soundSettings
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
@@ -115,6 +128,9 @@ struct RoundTimerView: View {
         .onReceive(ticker) { _ in if clock.running { clock.tick() } }
         .onDisappear { ScreenAwake.set(false) }
         .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock) }
+        #if DEBUG
+        .onAppear { applyScreenshotLaunchArgs() }
+        #endif
     }
 
     private var phaseColor: Color {
@@ -199,6 +215,36 @@ struct RoundTimerView: View {
         .disabled(clock.hasStarted)
     }
 
+    @AppStorage(CuePrefs.endKey) private var endCueRaw = EndCue.buzzer.rawValue
+    @AppStorage(CuePrefs.startKey) private var startCueRaw = StartCue.combate.rawValue
+
+    /// Sound choices. They apply to the scoreboard too (it uses the End sound). Not locked while the clock runs.
+    private var soundSettings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel(text: "Sounds")
+            Text("Round start").foregroundStyle(Theme.ink)
+            Picker("Round start", selection: Binding(
+                get: { StartCue(rawValue: startCueRaw) ?? .combate },
+                set: { startCueRaw = $0.rawValue; Cues.previewStart($0) }
+            )) {
+                ForEach(StartCue.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text("Round and match end").foregroundStyle(Theme.ink)
+            Picker("Round and match end", selection: Binding(
+                get: { EndCue(rawValue: endCueRaw) ?? .buzzer },
+                set: { endCueRaw = $0.rawValue; Cues.previewEnd($0) }
+            )) {
+                ForEach(EndCue.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text("The scoreboard uses the same end sound.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .advCard()
+    }
+
     private var countStepper: some View {
         Stepper(value: Binding(get: { clock.config.rounds }, set: { v in update { $0.rounds = v } }), in: 1...30) {
             HStack {
@@ -228,6 +274,26 @@ struct RoundTimerView: View {
         clock.reset()
         data.timer = c
     }
+
+    #if DEBUG
+    @State private var didApplyLaunchArgs = false
+
+    /// Debug-only screenshot hooks: -autoStartTimer, -timerElapsed <seconds>, -openTVTimer.
+    private func applyScreenshotLaunchArgs() {
+        guard !didApplyLaunchArgs else { return }
+        didApplyLaunchArgs = true
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-timerElapsed"), i + 1 < args.count, let e = TimeInterval(args[i + 1]) {
+            clock.seekForScreenshot(elapsed: e)
+        }
+        if args.contains("-autoStartTimer") {
+            clock.start()
+        }
+        if args.contains("-openTVTimer") {
+            showTV = true
+        }
+    }
+    #endif
 }
 
 /// Full-screen timer for the gym TV.

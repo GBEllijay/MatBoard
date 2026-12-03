@@ -14,6 +14,7 @@ struct AdvantageApp: App {
                 .environmentObject(router)
                 .preferredColorScheme(.dark)
                 .tint(Theme.logoYellow)
+                .onAppear { Cues.preload() }
                 #if DEBUG
                 .onAppear {
                     // Debug-only: -openScreen bracket opens the first saved bracket's tree.

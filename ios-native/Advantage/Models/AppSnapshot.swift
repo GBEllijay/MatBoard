@@ -11,6 +11,9 @@ struct AppSnapshot: Codable, Equatable, Sendable {
     var tournaments: [Tournament] = []
     var timer: TimerConfig = TimerConfig()
     var matchSeconds: Int = 300
+    /// Sound choices (raw values of EndCue / StartCue). Optional so older backups still import.
+    var endCue: String?
+    var startCue: String?
 
     static func decode(_ data: Data) throws -> AppSnapshot {
         let decoder = JSONDecoder()

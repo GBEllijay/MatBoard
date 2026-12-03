@@ -27,7 +27,8 @@ final class AppData: ObservableObject {
     }
 
     var snapshot: AppSnapshot {
-        AppSnapshot(roster: roster, tournaments: tournaments, timer: timer, matchSeconds: matchSeconds)
+        AppSnapshot(roster: roster, tournaments: tournaments, timer: timer, matchSeconds: matchSeconds,
+                    endCue: CuePrefs.endCue.rawValue, startCue: CuePrefs.startCue.rawValue)
     }
 
     func apply(_ s: AppSnapshot) {
@@ -36,6 +37,8 @@ final class AppData: ObservableObject {
         tournaments = s.tournaments
         timer = s.timer
         matchSeconds = s.matchSeconds
+        if let e = s.endCue.flatMap(EndCue.init(rawValue:)) { CuePrefs.endCue = e }
+        if let c = s.startCue.flatMap(StartCue.init(rawValue:)) { CuePrefs.startCue = c }
         loading = false
         saveNow()
     }

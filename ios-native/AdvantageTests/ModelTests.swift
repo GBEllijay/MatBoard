@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Advantage
 
@@ -66,6 +67,44 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(back.timer, snap.timer)
         XCTAssertEqual(back.matchSeconds, 420)
         XCTAssertThrowsError(try AppSnapshot.decode(Data("{\"format\":\"other\",\"version\":1,\"roster\":[],\"tournaments\":[],\"timer\":{\"roundSeconds\":1,\"restSeconds\":1,\"rounds\":1,\"prepSeconds\":0,\"warningSeconds\":0},\"matchSeconds\":1}".utf8)))
+    }
+
+    func testCueFilesShipAndLoad() throws {
+        for sound in CueSound.allCases {
+            let url = try XCTUnwrap(Cues.url(for: sound), "\(sound.rawValue) is not in the app bundle")
+            let player = try AVAudioPlayer(contentsOf: url)
+            XCTAssertGreaterThan(player.duration, 0.3, sound.rawValue)
+        }
+    }
+
+    func testCueChoicesMapToFilesAndDefaultLikeWebsite() {
+        UserDefaults.standard.removeObject(forKey: CuePrefs.endKey)
+        UserDefaults.standard.removeObject(forKey: CuePrefs.startKey)
+        XCTAssertEqual(CuePrefs.endCue, .buzzer)
+        XCTAssertEqual(CuePrefs.startCue, .combate)
+        XCTAssertEqual(Cues.sound(forEnd: .buzzer, match: false), .endBuzzerRound)
+        XCTAssertEqual(Cues.sound(forEnd: .buzzer, match: true), .endBuzzerMatch)
+        XCTAssertEqual(Cues.sound(forEnd: .bell, match: false), .endBellRound)
+        XCTAssertEqual(Cues.sound(forEnd: .bell, match: true), .endBellMatch)
+        XCTAssertEqual(Cues.sound(forEnd: .parou, match: true), .parou)
+        XCTAssertEqual(Cues.sound(forStart: .beep), .startBeep)
+        XCTAssertEqual(Cues.sound(forStart: .combate), .combate)
+        CuePrefs.endCue = .bell
+        XCTAssertEqual(CuePrefs.endCue, .bell)
+        UserDefaults.standard.set("nonsense", forKey: CuePrefs.endKey)
+        XCTAssertEqual(CuePrefs.endCue, .buzzer)
+        UserDefaults.standard.removeObject(forKey: CuePrefs.endKey)
+    }
+
+    func testSoundChoicesTravelInBackupAndOldBackupsStillImport() throws {
+        let snap = AppSnapshot(endCue: "parou", startCue: "beep")
+        let back = try AppSnapshot.decode(try snap.encoded())
+        XCTAssertEqual(back.endCue, "parou")
+        XCTAssertEqual(back.startCue, "beep")
+        let old = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":0},"matchSeconds":300}"#
+        let s = try AppSnapshot.decode(Data(old.utf8))
+        XCTAssertNil(s.endCue)
+        XCTAssertNil(s.startCue)
     }
 
     func testSkipLandsExactlyOnPhaseBoundary() {
