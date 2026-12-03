@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { AccountLink } from '../components/AccountLink';
 import { AlphaTesterLink } from '../components/AlphaTesterLink';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
@@ -22,6 +23,7 @@ import { StorefrontBuyButton, StorefrontHero } from './StorefrontHero';
 import './storefront.css';
 
 export function StorefrontPage() {
+  const alpha = useAlphaTesterAccess();
   return (
     <main className="home home--store">
       <div className="sf-scroll">
@@ -112,8 +114,12 @@ export function StorefrontPage() {
             </div>
             <p>
               {SITE_OWNER_LINE}
-              <br />
-              {SITE_ALPHA_LINE}
+              {alpha ? (
+                <>
+                  <br />
+                  {SITE_ALPHA_LINE}
+                </>
+              ) : null}
             </p>
           </div>
           <div className="sf-footer-side">

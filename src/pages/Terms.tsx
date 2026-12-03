@@ -114,9 +114,11 @@ export function TermsPage() {
           </>
         )}
         <p>
-          {alpha
-            ? 'Purchases made on our website are processed by Stripe. Purchases made in the Apple App Store or Google Play are processed by Apple or Google, and refunds for those purchases are handled under Apple’s or Google’s refund rules. Advantage App, LLC does not receive or store your full card number. Prices may change in the future, but a change does not affect a purchase you’ve already completed.'
-            : 'Purchases made on our website are processed by Stripe. Purchases made in the Apple App Store are processed by Apple, and refunds for those purchases are handled under Apple’s refund rules. Advantage App, LLC does not receive or store your full card number. Prices may change in the future, but a change does not affect a purchase you’ve already completed.'}
+          Purchases made on our website are processed by Stripe. Purchases made in the Apple App
+          Store or Google Play are processed by Apple or Google, and refunds for those purchases are
+          handled under Apple’s or Google’s refund rules. Advantage App, LLC does not receive or
+          store your full card number. Prices may change in the future, but a change does not affect a purchase
+          you’ve already completed.
         </p>
         <p>
           We may offer promotional or discount codes at our discretion, to some or all customers.

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
 import {
@@ -12,10 +13,11 @@ export function SiteFooter({
   hideAccount = false,
   alphaTesters = false,
 }: { hideAccount?: boolean; alphaTesters?: boolean } = {}) {
+  const alpha = useAlphaTesterAccess();
   return (
     <footer className="site-footer">
       <p>{SITE_OWNER_LINE}</p>
-      <p>{SITE_ALPHA_LINE}</p>
+      {alpha ? <p>{SITE_ALPHA_LINE}</p> : null}
       <p>
         {SITE_FEEDBACK_LEAD}{' '}
         <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>

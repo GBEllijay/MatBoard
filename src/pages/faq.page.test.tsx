@@ -152,10 +152,12 @@ test('signed-out /terms and /privacy drop the Student, Instructor and Pro conten
   ] as const) {
     const page = mount(node);
     const text = page.host.textContent ?? '';
-    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|Google Play|academy/i, name);
+    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
     assert.match(text, /Advantage App, LLC/, name);
     assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
     assert.match(text, /Last updated: December 3, 2026/, name);
+    assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
+    assert.doesNotMatch(text, /alpha code|alpha-request|alpha-access|Alpha Requests/i, name);
     assert.equal(robotsMeta(), 'noindex, nofollow', name);
     // Headings count up with no gaps.
     const numbers = [...page.host.querySelectorAll('h3')].map((h) => Number(/^(\d+)\./.exec(h.textContent ?? '')?.[1]));
@@ -179,10 +181,11 @@ test('signed-out Terms keep the Scoreboard price and limit the refund promise to
   assert.doesNotMatch(text, /interoperate with Google/);
   assert.doesNotMatch(text, /CLOUD-DEPENDENT FEATURES/);
   assert.doesNotMatch(text, /your cloud accounts/);
+  assert.match(text, /Apple App Store or Google Play/);
   unmount(page);
 });
 
-test('signed-out Privacy uses “users,” drops drafts and local media choices, and has no Google Play', () => {
+test('signed-out Privacy uses “users,” drops drafts, media choices, and alpha-request wording, and keeps Google Play', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   const page = mount(<PrivacyPage />);
@@ -191,7 +194,13 @@ test('signed-out Privacy uses “users,” drops drafts and local media choices,
   assert.doesNotMatch(text, /gym owners, coaches, staff, and other users/);
   assert.doesNotMatch(text, /drafts/);
   assert.doesNotMatch(text, /local media choices/);
-  assert.doesNotMatch(text, /Google Play/);
+  assert.match(text, /Apple App Store or Google Play/);
+  assert.match(text, /3\. Payments/);
+  assert.doesNotMatch(text, /Payments and Alpha Requests/);
+  assert.doesNotMatch(text, /Purchase and alpha-request information/);
+  assert.match(text, /Purchase information, as described in section 3/);
+  assert.doesNotMatch(text, /alpha code|alpha-access|request an alpha/i);
+  assert.doesNotMatch(text, /This app is still in Alpha Testing/);
   unmount(page);
 });
 
@@ -211,6 +220,7 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   assert.match(termsText, /5\. Your Cloud Storage Account/);
   assert.match(termsText, /17\. Practical Benchmarks/);
   assert.match(termsText, /18\. Contact/);
+  assert.match(termsText, /This app is still in Alpha Testing/);
   assert.doesNotMatch(termsText, /81 Ward Lane/);
   assert.equal(robotsMeta(), 'noindex, nofollow');
   unmount(terms);
@@ -222,6 +232,11 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   assert.match(privacyText, /2\. Cloud Storage and Your Files/);
   assert.match(privacyText, /to enable Instructor Edition, Pro, and related features/);
   assert.match(privacyText, /12\. Contact/);
+  assert.match(privacyText, /Payments and Alpha Requests/);
+  assert.match(privacyText, /If you email us for an alpha code/);
+  assert.match(privacyText, /to reply to alpha-access requests/);
+  assert.match(privacyText, /email you send us to request an alpha code/);
+  assert.match(privacyText, /This app is still in Alpha Testing/);
   assert.doesNotMatch(privacyText, /81 Ward Lane/);
   unmount(privacy);
   close();
