@@ -27,11 +27,22 @@ struct BracketListView: View {
                             .padding(.top, 8)
                     }
                     ForEach(data.tournaments) { t in
-                        Button { router.open(.bracket(t.id)) } label: { card(t) }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button(role: .destructive) { deleting = t } label: { Label("Delete bracket", systemImage: "trash") }
+                        ZStack(alignment: .topTrailing) {
+                            Button { router.open(.bracket(t.id)) } label: { card(t) }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button(role: .destructive) { deleting = t } label: { Label("Delete bracket", systemImage: "trash") }
+                                }
+                            // The visible way to delete (the long-press menu stays too). It asks first.
+                            Button { deleting = t } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(Theme.muted)
+                                    .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
                             }
+                            .padding(.top, 6)
+                            .padding(.trailing, 6)
+                            .accessibilityLabel("Delete bracket \(t.name)")
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -71,6 +82,7 @@ struct BracketListView: View {
     private func card(_ t: Tournament) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(t.name).font(.title3.weight(.heavy)).foregroundStyle(Theme.ink)
+                .padding(.trailing, Theme.minTap - 4)
             Text(t.division).font(.subheadline.weight(.bold)).foregroundStyle(Theme.gold2)
             ViewThatFits(in: .horizontal) {
                 HStack { cardFacts(t, stacked: false) }

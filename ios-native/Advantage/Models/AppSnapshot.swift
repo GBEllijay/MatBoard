@@ -14,6 +14,8 @@ struct AppSnapshot: Codable, Equatable, Sendable {
     /// Sound choices (raw values of EndCue / StartCue). Optional so older backups still import.
     var endCue: String?
     var startCue: String?
+    /// "Keep screen awake during rounds". Optional so older backups still import (the current choice stays).
+    var keepScreenAwake: Bool?
 
     static func decode(_ data: Data) throws -> AppSnapshot {
         let decoder = JSONDecoder()

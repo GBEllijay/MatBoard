@@ -57,12 +57,12 @@ final class RoughSpotTests: XCTestCase {
 
     func testBackupFileCarriesEverySetting() throws {
         // If you add a user-data feature, add it to AppSnapshot, to this list, and to AppData.apply.
-        var snap = AppSnapshot(roster: [Competitor(name: "Ana")], endCue: "bell", startCue: "beep")
+        var snap = AppSnapshot(roster: [Competitor(name: "Ana")], endCue: "bell", startCue: "beep", keepScreenAwake: false)
         snap.matchSeconds = 420
         snap.timer = TimerConfig(roundSeconds: 240, restSeconds: 45, rounds: 3, prepSeconds: 5, warningSeconds: 20)
         let data = try snap.encoded()
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let expected: Set<String> = ["format", "version", "roster", "tournaments", "timer", "matchSeconds", "endCue", "startCue"]
+        let expected: Set<String> = ["format", "version", "roster", "tournaments", "timer", "matchSeconds", "endCue", "startCue", "keepScreenAwake"]
         XCTAssertEqual(Set(json.keys), expected, "The backup keys changed. Make sure the new data is restored on import too.")
         let timer = try XCTUnwrap(json["timer"] as? [String: Any])
         XCTAssertEqual(Set(timer.keys), ["roundSeconds", "restSeconds", "rounds", "prepSeconds", "warningSeconds"])
@@ -72,6 +72,12 @@ final class RoughSpotTests: XCTestCase {
         XCTAssertEqual(back.roster.first?.name, "Ana")
         XCTAssertEqual(back.endCue, "bell")
         XCTAssertEqual(back.startCue, "beep")
+        XCTAssertEqual(back.keepScreenAwake, false)
+    }
+
+    func testOldBackupsWithoutTheAwakeSettingStillImport() throws {
+        let old = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":0},"matchSeconds":300}"#
+        XCTAssertNil(try AppSnapshot.decode(Data(old.utf8)).keepScreenAwake)
     }
 
     // MARK: Nothing from other editions

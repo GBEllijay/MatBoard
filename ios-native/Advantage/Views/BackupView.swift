@@ -16,7 +16,7 @@ struct BackupView: View {
                 VStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Your data stays on this iPhone").font(.headline).foregroundStyle(Theme.ink)
-                        Text("Names, brackets, timer and match settings, and your sound choices are saved only on this device. Export a backup file to the Files app or AirDrop it, and import it on a new device.")
+                        Text("Names, brackets, timer and match settings, your sound choices, and the keep-screen-awake setting are saved only on this device. Export a backup file to the Files app or AirDrop it, and import it on a new device.")
                             .foregroundStyle(Theme.ink.opacity(0.88))
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(data.roster.count) names · \(data.tournaments.count) brackets")

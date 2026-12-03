@@ -5,6 +5,7 @@ struct AdvantageApp: App {
     @StateObject private var store = Store()
     @StateObject private var data = AppData()
     @StateObject private var router = Router()
+    @StateObject private var hub = TimerHub()
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +13,7 @@ struct AdvantageApp: App {
                 .environmentObject(store)
                 .environmentObject(data)
                 .environmentObject(router)
+                .environmentObject(hub)
                 .preferredColorScheme(.dark)
                 .tint(Theme.logoYellow)
                 .onAppear { Cues.preload() }

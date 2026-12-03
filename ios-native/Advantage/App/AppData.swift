@@ -10,6 +10,8 @@ final class AppData: ObservableObject {
     @Published var tournaments: [Tournament] = [] { didSet { scheduleSave() } }
     @Published var timer: TimerConfig = TimerConfig() { didSet { scheduleSave() } }
     @Published var matchSeconds: Int = 300 { didSet { scheduleSave() } }
+    /// "Keep screen awake during rounds". On by default. Saved, and part of the backup.
+    @Published var keepScreenAwake: Bool = true { didSet { ScreenAwake.setting = keepScreenAwake; scheduleSave() } }
 
     private var loading = false
     private var saveTask: Task<Void, Never>?
@@ -28,7 +30,8 @@ final class AppData: ObservableObject {
 
     var snapshot: AppSnapshot {
         AppSnapshot(roster: roster, tournaments: tournaments, timer: timer, matchSeconds: matchSeconds,
-                    endCue: CuePrefs.endCue.rawValue, startCue: CuePrefs.startCue.rawValue)
+                    endCue: CuePrefs.endCue.rawValue, startCue: CuePrefs.startCue.rawValue,
+                    keepScreenAwake: keepScreenAwake)
     }
 
     func apply(_ s: AppSnapshot) {
@@ -39,6 +42,7 @@ final class AppData: ObservableObject {
         matchSeconds = s.matchSeconds
         if let e = s.endCue.flatMap(EndCue.init(rawValue:)) { CuePrefs.endCue = e }
         if let c = s.startCue.flatMap(StartCue.init(rawValue:)) { CuePrefs.startCue = c }
+        if let k = s.keepScreenAwake { keepScreenAwake = k }
         loading = false
         saveNow()
     }
@@ -50,6 +54,7 @@ final class AppData: ObservableObject {
         tournaments = s.tournaments
         timer = s.timer
         matchSeconds = s.matchSeconds
+        keepScreenAwake = s.keepScreenAwake ?? true
         loading = false
     }
 

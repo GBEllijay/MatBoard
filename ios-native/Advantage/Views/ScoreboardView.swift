@@ -26,14 +26,14 @@ final class MatchClock: ObservableObject {
         running = true
         finishedCueSent = false
         Cues.matchStart()
-        ScreenAwake.set(true)
+        ScreenAwake.set(true, owner: "match")
     }
 
     func pause() {
         tick()
         running = false
         endsAt = nil
-        ScreenAwake.set(false)
+        ScreenAwake.set(false, owner: "match")
     }
 
     func reset(to seconds: Int? = nil) {
@@ -41,7 +41,7 @@ final class MatchClock: ObservableObject {
         running = false
         endsAt = nil
         remaining = Double(length)
-        ScreenAwake.set(false)
+        ScreenAwake.set(false, owner: "match")
     }
 
     func tick() {
@@ -50,7 +50,7 @@ final class MatchClock: ObservableObject {
         if remaining <= 0 {
             running = false
             self.endsAt = nil
-            ScreenAwake.set(false)
+            ScreenAwake.set(false, owner: "match")
             if !finishedCueSent { finishedCueSent = true; Cues.matchEnd() }
         }
     }
@@ -73,6 +73,10 @@ struct ScoreboardView: View {
     @State private var showTV = false
     @State private var showLength = false
     @State private var loadedLink = false
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// iPad full screen and big windows: the two competitors sit side by side.
+    private var wide: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
@@ -97,13 +101,20 @@ struct ScoreboardView: View {
                             .foregroundStyle(Theme.gold2)
                     }
                     clockPanel
-                    lane(.a)
-                    lane(.b)
+                    if wide {
+                        HStack(alignment: .top, spacing: 14) {
+                            lane(.a)
+                            lane(.b)
+                        }
+                    } else {
+                        lane(.a)
+                        lane(.b)
+                    }
                     actions
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
-                .frame(maxWidth: 720)
+                .frame(maxWidth: wide ? 1200 : 720)
                 .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.visible)
@@ -111,7 +122,7 @@ struct ScoreboardView: View {
         .navigationTitle("Scoreboard")
         .onReceive(ticker) { _ in clock.tick() }
         .onAppear(perform: loadLink)
-        .onDisappear { ScreenAwake.set(false) }
+        .onDisappear { ScreenAwake.set(false, owner: "match") }
         .sheet(item: $picking) { corner in
             NamePicker { c in
                 if corner == .a { nameA = c.name; beltA = c.belt } else { nameB = c.name; beltB = c.belt }
