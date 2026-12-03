@@ -434,19 +434,27 @@ function scheduleOsc(
   const peak = Math.max(0.0001, voice.gain * volume);
   envelope(amp.gain, start, voice.duration, peak, voice.attack ?? 0.012, voice.release ?? 0.06);
 
+  osc.connect(filter);
+  // Rasp is amplitude modulation of the envelope, not a constant-depth add
+  // onto the gain param. The old path used `peak * raspDepth` for the whole
+  // voice, so once the fade dropped below that depth the 23 Hz LFO drove
+  // gain bipolar and the tail re-bloomed every ~43 ms (the tinny warble).
   if (voice.raspHz && voice.raspDepth) {
+    const am = audio.createGain();
+    am.gain.setValueAtTime(1, start);
     const lfo = audio.createOscillator();
     const lfoGain = audio.createGain();
     lfo.frequency.setValueAtTime(voice.raspHz, start);
-    lfoGain.gain.setValueAtTime(peak * voice.raspDepth, start);
+    lfoGain.gain.setValueAtTime(voice.raspDepth, start);
     lfo.connect(lfoGain);
-    lfoGain.connect(amp.gain);
+    lfoGain.connect(am.gain);
     lfo.start(start);
     lfo.stop(start + voice.duration + 0.03);
+    filter.connect(am);
+    am.connect(amp);
+  } else {
+    filter.connect(amp);
   }
-
-  osc.connect(filter);
-  filter.connect(amp);
   amp.connect(bus);
   osc.start(start);
   osc.stop(start + voice.duration + 0.03);
@@ -579,10 +587,16 @@ export function playWarningCue(): void {
   playCue(warningCueVoices(), [40, 40, 40, 40, 80]);
 }
 
-/** Original electric square-wave buzzer, boosted: open filter + 2-4 kHz presence. */
+/**
+ * Original electric square-wave buzzer, boosted: open filter + 2-4 kHz presence.
+ * Lengths are 0.20s shorter than the old 1.15s / 1.55s body (which rendered at
+ * ~1.20s / ~1.60s). The cut removes the warbly tail, and a 15 ms fade replaces
+ * the old 120 ms release so the body stays loud until the new end — the same
+ * trim as the native app (1.00s round, 1.40s match).
+ */
 function classicBuzzerVoices(duration: number): Voice[] {
   const body = duration;
-  const tail = 0.12;
+  const tail = 0.015;
   const rasp = { raspHz: 23, raspDepth: 0.18 };
   return [
     { kind: 'noise', duration: 0.05, gain: 0.3, attack: 0.002, release: 0.03, filterType: 'bandpass', filterFreq: 2600, filterQ: 1.2 },
@@ -620,7 +634,7 @@ function boxingBellVoices(strikes: number): Voice[] {
 
 /** Seconds of sound for each synthesized end cue (training / match), used for follow-up timing. */
 export const BUZZER_LENGTH_S: Record<BuzzerSound, { training: number; match: number }> = {
-  buzzer: { training: 1.15, match: 1.55 },
+  buzzer: { training: 1.0, match: 1.4 },
   bell: { training: 1.7, match: 2.3 },
 };
 
