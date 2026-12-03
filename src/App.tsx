@@ -44,6 +44,7 @@ import { studentEditionEntitled, studentPurchaseReturn } from './lib/studentEdit
 import { consumeUnlockQueryNow } from './lib/proUnlock';
 import { captureHalfOffQuery, consumeHalfOffQueryNow } from './lib/halfOff';
 import { preservesAppHomeQuery } from './lib/submenuNav';
+import { isPublicSiteInBrowser } from './lib/siteHosts';
 import { WHITE_BUY_PATH } from './lib/whitePurchase';
 import { whiteHubAllowed, whiteLiveToolsAllowed } from './lib/whiteUnlock';
 import { StudentEditionPage } from './pages/StudentEdition';
@@ -464,6 +465,9 @@ function InviteDoor({ children }: { children: ReactNode }) {
 /** Owner-code and `?student=1` links keep the edition picker. A bare `/` is always the public storefront. */
 function PublicHomeRoute() {
   const [params] = useSearchParams();
+  if (isPublicSiteInBrowser()) {
+    return <StorefrontPage />;
+  }
   if (preservesAppHomeQuery(params)) {
     const search = params.toString();
     return <Navigate to={search ? `${PRODUCTS_PATH}?${search}` : PRODUCTS_PATH} replace />;

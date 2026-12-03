@@ -8,6 +8,9 @@ import { emailHint, recordPurchase } from './purchaseRecords.ts';
 import { API_PRODUCT_COACH, API_PRODUCT_ID, API_PRODUCT_MEDIA, API_PRODUCT_PRO, API_PRODUCT_STUDENT } from './routes.ts';
 import { appVersionOf } from '../lib/appCapability.ts';
 import { issueToken } from './tokenIssue.ts';
+import { siteFaceFromRequest } from '../lib/siteHosts.ts';
+import { ALPHA_CODE_UNAVAILABLE } from './alphaLoginPage.ts';
+import { alphaSessionCookieFor, grantsOpenAlpha } from './alphaSession.ts';
 import {
   CAP_STORE_ERROR,
   CODE_SETUP_ERROR,
@@ -34,8 +37,10 @@ const JSON_HEADERS = {
   'cache-control': 'no-store',
 };
 
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+function json(status: number, body: unknown, cookies?: string | string[]): Response {
+  const headers = new Headers(JSON_HEADERS);
+  for (const cookie of Array.isArray(cookies) ? cookies : cookies ? [cookies] : []) headers.append('set-cookie', cookie);
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
 function genericFailure(): Response {
@@ -208,12 +213,26 @@ export async function handleCodeRedeem(
       services.keyId,
     );
   }
-  return json(200, {
+  const bodyOut: Record<string, unknown> = {
     ok: true,
     grants: listed,
     expiresAt,
     source: 'code',
     ...(accountId ? { accountId } : {}),
     ...(token ? { token, deviceId } : {}),
-  });
+  };
+  const ownerTier = record.kind === 'owner' ? 'owner' : undefined;
+  if (token && grantsOpenAlpha(listed, ownerTier)) {
+    const alpha = await alphaSessionCookieFor(
+      { ENTITLEMENT_SIGNING_KEY: services.signingKey, ENTITLEMENT_KEY_ID: services.keyId },
+      { sub: accountId || deviceId, now: now() },
+    );
+    if (alpha) {
+      bodyOut.alphaSession = true;
+      return json(200, bodyOut, alpha);
+    }
+  } else if (siteFaceFromRequest(request) === 'alpha') {
+    return json(403, { ok: false, error: ALPHA_CODE_UNAVAILABLE, alphaSession: false });
+  }
+  return json(200, bodyOut);
 }

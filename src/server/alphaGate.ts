@@ -1,0 +1,243 @@
+/**
+ * Host-based edge gate for Cloudflare Pages.
+ *
+ * alpha.advantagebjjtimer.com: every request without a valid adv_alpha cookie
+ * gets a bare sign-in page (or 401 for non-GET), never the app shell.
+ * advantagebjjtimer.com: only the scoreboard / App Store / legal public face.
+ */
+import {
+  ALPHA_SITE_ORIGIN,
+  PREVIEW_HOST_QUERY,
+  editionSiteOrigin,
+  isPreviewPagesHost,
+  parsePreviewHostOverride,
+  previewHostCookie,
+  siteFaceFromRequest,
+  type SiteFace,
+} from '../lib/siteHosts.ts';
+import { alphaLoginPageResponse, safeNextPath } from './alphaLoginPage.ts';
+import { verifyAlphaSession, type AlphaSessionEnv } from './alphaSession.ts';
+
+export const ROBOTS_NOINDEX = 'noindex, nofollow';
+export const ALPHA_ROBOTS_TXT = `User-agent: *
+Disallow: /
+`;
+
+export const ALPHA_SIGNIN_UNAVAILABLE = "That sign-in can't open this site.";
+
+const NOINDEX_HEADERS = {
+  'x-robots-tag': ROBOTS_NOINDEX,
+  'cache-control': 'no-store',
+} as const;
+
+/** APIs the bare login form (and password restore) may call with no session. */
+const ALPHA_OPEN_API = new Set([
+  '/api/login/signin',
+  '/api/login/code',
+  '/api/login/invite',
+  '/api/codes/redeem',
+  '/api/restore/request',
+  '/api/restore/verify',
+]);
+
+/** Stripe must always reach the webhook, on every host. */
+export function isStripeWebhookPath(pathname: string): boolean {
+  return pathname === '/api/stripe/webhook' || pathname === '/api/stripe/webhook/';
+}
+
+function normalizePath(pathname: string): string {
+  if (pathname.length > 1 && pathname.endsWith('/')) return pathname.slice(0, -1);
+  return pathname || '/';
+}
+
+/**
+ * Paths allowed on the public scoreboard host. Everything else is a 404, except
+ * a short list of already-issued invite/QR links which redirect to the alpha host.
+ */
+export function isPublicAllowedPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  if (path === '/') return true;
+
+  const exact = new Set([
+    '/white',
+    '/white/roster',
+    '/white/bracket-roster',
+    '/white/brackets',
+    '/buy',
+    '/match',
+    '/match/control',
+    '/training',
+    '/training/control',
+    '/lite',
+    '/restore',
+    '/terms',
+    '/privacy',
+    '/faq',
+    '/half-off',
+    '/editions/white',
+    '/app-store',
+    '/app-store/terms',
+    '/app-store/privacy',
+    '/app-store/faq',
+    '/app-store/support',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/version.json',
+    '/manifest.webmanifest',
+    '/sw.js',
+    '/favicon.ico',
+    '/favicon.png',
+    '/favicon.svg',
+    '/apple-touch-icon.png',
+    '/advantage-icon.png',
+    '/advantage-penalty-icon.png',
+    '/belt-weave.png',
+    '/card-logo.png',
+    '/card-logo.webp',
+    '/home-mat-tatami.png',
+    '/half-off-card.png',
+    '/icon-192.png',
+    '/icon-512.png',
+  ]);
+  if (exact.has(path)) return true;
+
+  const prefixes = [
+    '/app-store/',
+    '/assets/',
+    '/sounds/',
+    '/fonts/',
+    '/storefront/',
+    '/homepage/',
+    '/branding/',
+    '/workbox-',
+    '/api/checkout',
+    '/api/checkout-confirm',
+    '/api/restore/',
+    '/api/config',
+    '/api/token/refresh',
+    '/api/entitlement',
+    '/api/login/',
+    '/api/stripe/webhook',
+  ];
+  return prefixes.some((prefix) => path === prefix.replace(/\/$/, '') || path.startsWith(prefix));
+}
+
+/** Existing short links and invites already printed or emailed on the public host. */
+export function isPublicInviteRedirectPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  if (path === '/c' || path.startsWith('/c/')) return true;
+  if (path === '/join/student') return true;
+  if (path === '/account' ) return true; // seat invite and code entry live here historically
+  return false;
+}
+
+export function publicBlockedRedirectLocation(request: Request): string {
+  const url = new URL(request.url);
+  if (isPreviewPagesHost(url.hostname)) {
+    url.searchParams.set(PREVIEW_HOST_QUERY, 'alpha');
+    return url.toString();
+  }
+  const origin = editionSiteOrigin(request.url) || ALPHA_SITE_ORIGIN;
+  return `${origin}${url.pathname}${url.search}`;
+}
+
+function isAlphaOpenApi(method: string, pathname: string): boolean {
+  if (method !== 'POST') return false;
+  return ALPHA_OPEN_API.has(normalizePath(pathname));
+}
+
+function withNoindex(response: Response, extra?: HeadersInit): Response {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(NOINDEX_HEADERS)) {
+    if (!headers.has(key)) headers.set(key, value);
+  }
+  if (extra) new Headers(extra).forEach((value, key) => headers.append(key, value));
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+export type HostGateEnv = AlphaSessionEnv & {
+  ASSETS?: { fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> };
+};
+
+export type HostGateNext = () => Promise<Response>;
+
+function previewOverrideRedirect(request: Request): Response | null {
+  const url = new URL(request.url);
+  if (!isPreviewPagesHost(url.hostname)) return null;
+  const value = parsePreviewHostOverride(url.searchParams.get(PREVIEW_HOST_QUERY));
+  if (!value) return null;
+  url.searchParams.delete(PREVIEW_HOST_QUERY);
+  const headers = new Headers({
+    location: url.toString(),
+    'set-cookie': previewHostCookie(value),
+    ...NOINDEX_HEADERS,
+  });
+  return new Response(null, { status: 302, headers });
+}
+
+export async function handleHostGate(
+  request: Request,
+  env: HostGateEnv,
+  next: HostGateNext,
+  now: Date = new Date(),
+): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname;
+
+  if (isStripeWebhookPath(path)) return next();
+
+  const previewRedirect = previewOverrideRedirect(request);
+  if (previewRedirect) return previewRedirect;
+
+  const face: SiteFace = siteFaceFromRequest(request);
+
+  if (face === 'alpha') {
+    if (normalizePath(path) === '/robots.txt') {
+      return new Response(ALPHA_ROBOTS_TXT, {
+        status: 200,
+        headers: { 'content-type': 'text/plain; charset=utf-8', ...NOINDEX_HEADERS },
+      });
+    }
+    if (normalizePath(path) === '/sitemap.xml') {
+      return new Response('Not found', { status: 404, headers: NOINDEX_HEADERS });
+    }
+
+    const session = await verifyAlphaSession(request, env, now);
+    if (session) {
+      const response = await next();
+      return withNoindex(response);
+    }
+
+    if (isAlphaOpenApi(request.method, path)) {
+      const response = await next();
+      return withNoindex(response);
+    }
+
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const nextPath = path === '/' && !url.search ? '/' : `${path}${url.search}`;
+      return alphaLoginPageResponse({ next: safeNextPath(nextPath) });
+    }
+    return new Response('Unauthorized', { status: 401, headers: NOINDEX_HEADERS });
+  }
+
+  if (face === 'public') {
+    if (isPublicAllowedPath(path)) {
+      return next();
+    }
+    if (isPublicInviteRedirectPath(path)) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: publicBlockedRedirectLocation(request), 'cache-control': 'no-store' },
+      });
+    }
+    return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  }
+
+  // Previews without an override, localhost, and other hosts: no gate yet.
+  // Pages previews still send noindex so the temporary URL is not indexed.
+  if (isPreviewPagesHost(url.hostname)) {
+    const response = await next();
+    return withNoindex(response);
+  }
+  return next();
+}

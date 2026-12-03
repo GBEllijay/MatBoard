@@ -56,6 +56,13 @@ import { handleStudentLicenseClaim, readStudentInviteCode } from './studentLicen
 import { STUDENT_LICENSE_SOURCE_PREFIX } from '../lib/studentLicensePool.ts';
 import { OWNER_INSTRUCTOR_ID } from '../lib/instructorIdentity.ts';
 import { APP_VERSION_HEADER } from '../lib/appCapability.ts';
+import { siteFaceFromRequest } from '../lib/siteHosts.ts';
+import {
+  alphaSessionCookieFor,
+  clearedAlphaSessionCookie,
+  loginPayloadOpensAlpha,
+} from './alphaSession.ts';
+import { ALPHA_SIGNIN_UNAVAILABLE } from './alphaLoginPage.ts';
 
 export const LOGIN_COOKIE = 'adv_session';
 export const LOGIN_COOKIE_PATH = '/api/login';
@@ -110,6 +117,7 @@ export function clearedCookie(): string[] {
   return [
     `${LOGIN_COOKIE}=; Path=${LOGIN_COOKIE_PATH}; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
     `${LOGIN_HINT_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`,
+    clearedAlphaSessionCookie(),
   ];
 }
 
@@ -431,7 +439,17 @@ async function signInResponse(
     sessionExpiresAt: session.expiresAt,
     device: { deviceId: cleanDevice(input.body.deviceId), publicJwk: input.body.publicJwk },
   });
-  return json(200, payload, sessionCookie(session.token, SESSION_DAYS * 24 * 60 * 60));
+  const cookies = sessionCookie(session.token, SESSION_DAYS * 24 * 60 * 60);
+  if (loginPayloadOpensAlpha(payload)) {
+    const alpha = await alphaSessionCookieFor(env, { sub: input.emailHash, now: input.now });
+    if (alpha) {
+      cookies.push(alpha);
+      (payload as { alphaSession?: boolean }).alphaSession = true;
+    }
+  } else if (siteFaceFromRequest(input.request) === 'alpha') {
+    return json(403, { ok: false, error: ALPHA_SIGNIN_UNAVAILABLE, alphaSession: false });
+  }
+  return json(200, payload, cookies);
 }
 
 async function failCount(db: D1Database, bucket: string, nowMs: number): Promise<number> {
@@ -814,7 +832,15 @@ export async function handleLoginMe(
     device: request.method === 'POST' ? { deviceId: cleanDevice(body.deviceId), publicJwk: body.publicJwk } : undefined,
     fetchImpl,
   });
-  return json(200, payload, sessionCookie(readSessionCookie(request), SESSION_DAYS * 24 * 60 * 60));
+  const meCookies = sessionCookie(readSessionCookie(request), SESSION_DAYS * 24 * 60 * 60);
+  if (loginPayloadOpensAlpha(payload)) {
+    const alpha = await alphaSessionCookieFor(env, { sub: row.emailHash ?? 'alpha', now: stamp });
+    if (alpha) {
+      meCookies.push(alpha);
+      (payload as { alphaSession?: boolean }).alphaSession = true;
+    }
+  }
+  return json(200, payload, meCookies);
 }
 
 export async function handleLoginSignOut(

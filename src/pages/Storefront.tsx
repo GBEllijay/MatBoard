@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
+import { isPublicSiteInBrowser } from '../lib/siteHosts';
 import { AccountLink } from '../components/AccountLink';
 import { AlphaTesterLink } from '../components/AlphaTesterLink';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
@@ -127,7 +128,7 @@ export function StorefrontPage() {
               <FooterFeedback />
             </p>
             <nav className="sf-footer-links" aria-label="Footer">
-              <AlphaTesterLink />
+              {isPublicSiteInBrowser() ? null : <AlphaTesterLink />}
               <Link to="/privacy">Privacy Policy</Link>
               <Link to="/terms">Terms of Service</Link>
             </nav>

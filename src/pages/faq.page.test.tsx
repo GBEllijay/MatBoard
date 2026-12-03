@@ -32,14 +32,22 @@ installGlobal('CustomEvent', view.CustomEvent);
 installGlobal('StorageEvent', view.StorageEvent);
 installGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 
-/** A signed-in alpha tester: the Student door is open on this browser. */
+function setWindowUrl(url: string) {
+  const happy = (dom as unknown as { happyDOM?: { setURL?: (value: string) => void } }).happyDOM;
+  if (happy?.setURL) happy.setURL(url);
+  else view.location.href = url;
+}
+
+/** A signed-in alpha tester on the alpha host: the Student door is open on this browser. */
 function openAlphaDoor(): () => void {
+  setWindowUrl('https://alpha.advantagebjjtimer.com/faq');
   setEntitlementReadyForTests(true);
   setEntitlementConfigForTests({ signing: false, keys: [], legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
   setStudentEditionUnlocked(true);
   return () => {
     setStudentEditionUnlocked(false);
     clearEntitlementToken();
+    setWindowUrl('http://localhost/faq');
   };
 }
 

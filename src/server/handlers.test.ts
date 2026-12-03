@@ -154,16 +154,16 @@ test('Coach checkout is a one-time hosted session', async () => {
     assert.equal(fields.get('allow_promotion_codes'), 'true');
     assert.equal(
       fields.get('success_url'),
-      'https://advantagebjjtimer.com/buy/coach?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      'https://alpha.advantagebjjtimer.com/buy/coach?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     );
-    assert.equal(fields.get('cancel_url'), 'https://advantagebjjtimer.com/buy/coach?checkout=cancel');
+    assert.equal(fields.get('cancel_url'), 'https://alpha.advantagebjjtimer.com/buy/coach?checkout=cancel');
     return new Response(
       JSON.stringify({ id: 'cs_test_coach', url: 'https://checkout.stripe.com/c/pay/cs_test_coach' }),
       { status: 200 },
     );
   };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach' }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach' }),
     {
       ...env,
       STRIPE_SUCCESS_URL: 'https://advantagebjjtimer.com/buy?checkout=success&session_id={CHECKOUT_SESSION_ID}',
@@ -194,16 +194,16 @@ test('Pro checkout is the one-time price only until Advantage Cloud is checked',
     assert.equal(fields.get('subscription_data[metadata][product]'), null);
     assert.equal(
       fields.get('success_url'),
-      'https://advantagebjjtimer.com/buy/pro?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      'https://alpha.advantagebjjtimer.com/buy/pro?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     );
-    assert.equal(fields.get('cancel_url'), 'https://advantagebjjtimer.com/buy/pro?checkout=cancel');
+    assert.equal(fields.get('cancel_url'), 'https://alpha.advantagebjjtimer.com/buy/pro?checkout=cancel');
     return new Response(
       JSON.stringify({ id: 'cs_test_pro', url: 'https://checkout.stripe.com/c/pay/cs_test_pro' }),
       { status: 200 },
     );
   };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'Pro' }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'Pro' }),
     env,
     fetchImpl,
   );
@@ -212,7 +212,7 @@ test('Pro checkout is the one-time price only until Advantage Cloud is checked',
 
 test('Coach checkout names the missing Price id', async () => {
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach' }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach' }),
     { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white' },
   );
   assert.equal(response.status, 503);
@@ -232,7 +232,7 @@ test('Advantage Cloud without STRIPE_PRICE_PRO_MONTHLY makes no charge', async (
     return new Response('no', { status: 500 });
   };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'pro', cloud: true }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'pro', cloud: true }),
     { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_PRO: 'price_pro' },
     fetchImpl,
   );
@@ -267,7 +267,7 @@ test('checked Advantage Cloud sends the one-time price and STRIPE_PRICE_PRO_MONT
     });
   };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach', cloud: true }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach', cloud: true }),
     env,
     fetchImpl,
   );
@@ -442,7 +442,7 @@ test('half off discounts White, Student, Coach, and Pro without changing prices'
       return fetchImpl(input, init);
     };
     const response = await handleCheckout(
-      jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: item.product, halfOff: true }),
+      jsonRequest(item.product === 'white' ? 'https://advantagebjjtimer.com/api/checkout' : 'https://alpha.advantagebjjtimer.com/api/checkout', { product: item.product, halfOff: true }),
       env,
       priced,
     );
@@ -681,16 +681,16 @@ test('Student checkout is a one-time hosted session', async () => {
     assert.equal(fields.get('allow_promotion_codes'), 'true');
     assert.equal(
       fields.get('success_url'),
-      'https://advantagebjjtimer.com/buy/student?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      'https://alpha.advantagebjjtimer.com/buy/student?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     );
-    assert.equal(fields.get('cancel_url'), 'https://advantagebjjtimer.com/buy/student?checkout=cancel');
+    assert.equal(fields.get('cancel_url'), 'https://alpha.advantagebjjtimer.com/buy/student?checkout=cancel');
     return new Response(
       JSON.stringify({ id: 'cs_test_student', url: 'https://checkout.stripe.com/c/pay/cs_test_student' }),
       { status: 200 },
     );
   };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'Student' }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'Student' }),
     {
       ...env,
       STRIPE_SUCCESS_URL: 'https://advantagebjjtimer.com/buy?checkout=success&session_id={CHECKOUT_SESSION_ID}',
@@ -705,7 +705,7 @@ test('Student checkout is a one-time hosted session', async () => {
 
 test('Student checkout names the missing Price id', async () => {
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'student' }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'student' }),
     { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white' },
   );
   assert.equal(response.status, 503);
@@ -802,7 +802,7 @@ const mediaCloudEnv: StripeRuntimeEnv = {
 test('Media Cloud checkout accepts the $2.99 monthly price', async () => {
   const sessions = { count: 0 };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'media', cloud: true }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'media', cloud: true }),
     mediaCloudEnv,
     mediaCloudFetch(299, sessions),
   );
@@ -814,7 +814,7 @@ for (const wrong of [599, 199, 2999]) {
   test(`Media Cloud checkout refuses a ${wrong}-cent monthly price and makes no charge`, async () => {
     const sessions = { count: 0 };
     const response = await handleCheckout(
-      jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'media', cloud: true }),
+      jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'media', cloud: true }),
       mediaCloudEnv,
       mediaCloudFetch(wrong, sessions),
     );
@@ -829,7 +829,7 @@ test('Media Cloud without STRIPE_PRICE_MEDIA_CLOUD_MONTHLY never falls back to t
   const sessions = { count: 0 };
   const { STRIPE_PRICE_MEDIA_CLOUD_MONTHLY: _unset, ...noMediaCloud } = mediaCloudEnv;
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'media', cloud: true }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'media', cloud: true }),
     noMediaCloud,
     mediaCloudFetch(599, sessions),
   );
@@ -855,7 +855,7 @@ test('Instructor Cloud checkout still refuses a $2.99 monthly price', async () =
     return new Response('no', { status: 500 });
   };
   const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach', cloud: true }),
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach', cloud: true }),
     env,
     fetchImpl,
   );

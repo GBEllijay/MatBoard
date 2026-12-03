@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
+import { isPublicSiteInBrowser } from '../lib/siteHosts';
 import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
 import {
@@ -24,7 +25,7 @@ export function SiteFooter({
       </p>
       <nav className="site-footer__legal" aria-label="Help and legal">
         {hideAccount ? null : <Link to="/account">Account</Link>}
-        {alphaTesters ? <AlphaTesterLink /> : null}
+        {alphaTesters && !isPublicSiteInBrowser() ? <AlphaTesterLink /> : null}
         <Link to="/faq">FAQ</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/terms">Terms of Service</Link>
