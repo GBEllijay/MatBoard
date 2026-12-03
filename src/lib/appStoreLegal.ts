@@ -12,6 +12,25 @@ export const APP_STORE_LEGAL_PATHS = [
   APP_STORE_SUPPORT_PATH,
 ] as const;
 
+export const APP_STORE_SITE_ORIGIN = 'https://advantagebjjtimer.com';
+
+/** Public App Store legal pages that should be indexable after counsel approval. */
+export const APP_STORE_PUBLISHED_TITLES = {
+  [APP_STORE_TERMS_PATH]: 'Advantage BJJ Scoreboard: Terms of Use',
+  [APP_STORE_PRIVACY_PATH]: 'Advantage BJJ Scoreboard: Privacy Policy',
+  [APP_STORE_FAQ_PATH]: 'Advantage BJJ Scoreboard: FAQ',
+} as const;
+
+export type PublishedAppStoreLegalPath = keyof typeof APP_STORE_PUBLISHED_TITLES;
+
+export function isPublishedAppStoreLegalPath(path: string): path is PublishedAppStoreLegalPath {
+  return path === APP_STORE_TERMS_PATH || path === APP_STORE_PRIVACY_PATH || path === APP_STORE_FAQ_PATH;
+}
+
+export function appStoreLegalCanonical(path: PublishedAppStoreLegalPath): string {
+  return `${APP_STORE_SITE_ORIGIN}${path}`;
+}
+
 export function isAppStoreLegalPath(pathname: string): boolean {
   return pathname === '/app-store' || pathname.startsWith('/app-store/');
 }

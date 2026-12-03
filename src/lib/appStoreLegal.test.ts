@@ -9,7 +9,9 @@ import {
   APP_STORE_LEGAL_PATHS,
   APP_STORE_NOTICE_ADDRESS,
   APP_STORE_PRIVACY_PATH,
+  APP_STORE_PUBLISHED_TITLES,
   APP_STORE_SIGNATORY,
+  APP_STORE_SITE_ORIGIN,
   APP_STORE_SUPPORT_EMAIL,
   APP_STORE_SUPPORT_PATH,
   APP_STORE_SUPPORT_URL,
@@ -17,7 +19,9 @@ import {
   APP_STORE_UPDATED,
   APP_STORE_DRAFT_NOTICE,
   allAppStoreLegalText,
+  appStoreLegalCanonical,
   isAppStoreLegalPath,
+  isPublishedAppStoreLegalPath,
   splitTrailingPunctuation,
 } from './appStoreLegal.ts';
 
@@ -146,13 +150,62 @@ test('HeaderAccount and App chrome stay off the app-store legal routes', () => {
   assert.match(app, /path="\/app-store\/support"/);
 });
 
-test('draft pages request noindex and use the draft support email from the attorney draft', () => {
+function parseHeaders(raw: string): { path: string; headers: Record<string, string> }[] {
+  const blocks: { path: string; headers: Record<string, string> }[] = [];
+  let current: { path: string; headers: Record<string, string> } | null = null;
+  for (const line of raw.split(/\n/)) {
+    if (!line || line.startsWith('#')) continue;
+    if (!line.startsWith(' ') && !line.startsWith('\t')) {
+      current = { path: line.trim(), headers: {} };
+      blocks.push(current);
+      continue;
+    }
+    if (!current) continue;
+    const idx = line.indexOf(':');
+    if (idx === -1) continue;
+    current.headers[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+  }
+  return blocks;
+}
+
+test('published App Store legal pages are indexable; Support stays noindex', () => {
+  assert.equal(APP_STORE_SUPPORT_EMAIL, 'advantageappllc@gmail.com');
   const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
   assert.match(page, /noindex, nofollow/);
-  assert.equal(APP_STORE_SUPPORT_EMAIL, 'advantageappllc@gmail.com');
-  const headers = readFileSync(join(root, 'public/_headers'), 'utf8');
-  assert.match(headers, /\/app-store\/\*/);
-  assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
+  assert.match(page, /Advantage BJJ Scoreboard \(Draft\)/);
+  assert.match(page, /APP_STORE_DRAFT_NOTICE/);
+  assert.match(page, /rel.*canonical|canonical/);
+  assert.match(page, /isPublishedAppStoreLegalPath/);
+
+  const blocks = parseHeaders(readFileSync(join(root, 'public/_headers'), 'utf8'));
+  const byPath = Object.fromEntries(blocks.map((block) => [block.path, block.headers]));
+  assert.equal(byPath['/app-store/*']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/terms']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/privacy']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/faq']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/support']?.['X-Robots-Tag'], 'noindex, nofollow');
+  assert.equal(byPath['/app-store']?.['X-Robots-Tag'], 'noindex, nofollow');
+  assert.ok(byPath['/app-store/*']?.['Cache-Control']);
+});
+
+test('sitemap lists the published App Store legal pages and robots.txt allows them', () => {
+  const sitemap = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
+  for (const path of [APP_STORE_TERMS_PATH, APP_STORE_PRIVACY_PATH, APP_STORE_FAQ_PATH]) {
+    assert.match(sitemap, new RegExp(`${APP_STORE_SITE_ORIGIN}${path}`.replaceAll('/', '\\/')));
+  }
+  assert.doesNotMatch(sitemap, /\/app-store\/support/);
+  assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/terms(?:<|\s|$)/);
+  assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/privacy(?:<|\s|$)/);
+  assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/faq(?:<|\s|$)/);
+
+  const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8');
+  assert.match(robots, /Sitemap:\s*https:\/\/advantagebjjtimer\.com\/sitemap\.xml/);
+  assert.match(robots, /Allow:\s*\/app-store\/terms/);
+  assert.match(robots, /Allow:\s*\/app-store\/privacy/);
+  assert.match(robots, /Allow:\s*\/app-store\/faq/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/app-store\/terms/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/app-store\/privacy/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/app-store\/faq/);
 });
 
 test('auto-linked URLs drop trailing sentence punctuation from the href', () => {
@@ -184,9 +237,17 @@ test('support URL, notice address, and signatory are single filled-in constants'
   assert.doesNotMatch(copy, /Pending attorney review \(Pending attorney review\)/);
 });
 
-test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and draft chrome stays', () => {
+test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and published titles are set', () => {
   assert.equal(APP_STORE_UPDATED, 'December 3, 2026');
   assert.match(APP_STORE_DRAFT_NOTICE, /^Draft, pending attorney review/);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_TERMS_PATH), true);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_PRIVACY_PATH), true);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_FAQ_PATH), true);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_SUPPORT_PATH), false);
+  assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_TERMS_PATH], 'Advantage BJJ Scoreboard: Terms of Use');
+  assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_PRIVACY_PATH], 'Advantage BJJ Scoreboard: Privacy Policy');
+  assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_FAQ_PATH], 'Advantage BJJ Scoreboard: FAQ');
+  assert.equal(appStoreLegalCanonical(APP_STORE_TERMS_PATH), 'https://advantagebjjtimer.com/app-store/terms');
   const copy = allAppStoreLegalText();
   assert.match(copy, /Buying the one-time purchase does not cancel an active monthly subscription/);
   assert.match(copy, /offers a button that opens Apple/);
@@ -207,7 +268,6 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
     }
   }
   const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
-  assert.match(page, /noindex, nofollow/);
-  assert.match(page, /Advantage BJJ Scoreboard \(Draft\)/);
-  assert.match(page, /APP_STORE_DRAFT_NOTICE/);
+  assert.match(page, /appStoreLegalCanonical/);
+  assert.match(page, /published \? null/);
 });
