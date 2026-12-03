@@ -7,7 +7,7 @@ struct TimerConfig: Codable, Equatable, Sendable {
     /// Get-ready countdown before round one.
     var prepSeconds: Int = 10
     /// Warning cue this many seconds before a round ends. 0 is off.
-    var warningSeconds: Int = 30
+    var warningSeconds: Int = 10
 }
 
 enum TimerPhase: Equatable, Sendable {
@@ -55,6 +55,33 @@ enum RoundSchedule {
             }
         }
         return TimerSnapshot(phase: .done, remaining: 0, phaseLength: 0)
+    }
+
+    /// Exact running time (seconds) at which the current phase ends, or nil once done.
+    /// Skip must land here, not on `elapsed + remaining`: `remaining` is rounded up, so that
+    /// overshoots the boundary and the next phase (rest -> round, round -> rest) starts up to
+    /// 1s already used instead of at its full length.
+    static func nextBoundary(config: TimerConfig, elapsed: TimeInterval) -> TimeInterval? {
+        let e = max(0, elapsed)
+        let rounds = max(1, config.rounds)
+        let work = Double(max(1, config.roundSeconds))
+        let rest = Double(max(0, config.restSeconds))
+        let prep = Double(max(0, config.prepSeconds))
+        var end = 0.0
+        if prep > 0 {
+            end += prep
+            if e < end { return end }
+        }
+        for r in 1...rounds {
+            end += work
+            if e < end { return end }
+            if r == rounds { break }
+            if rest > 0 {
+                end += rest
+                if e < end { return end }
+            }
+        }
+        return nil
     }
 
     static func totalSeconds(_ config: TimerConfig) -> Int {

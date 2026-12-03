@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Advantage
 
@@ -68,6 +69,67 @@ final class ModelTests: XCTestCase {
         XCTAssertThrowsError(try AppSnapshot.decode(Data("{\"format\":\"other\",\"version\":1,\"roster\":[],\"tournaments\":[],\"timer\":{\"roundSeconds\":1,\"restSeconds\":1,\"rounds\":1,\"prepSeconds\":0,\"warningSeconds\":0},\"matchSeconds\":1}".utf8)))
     }
 
+    func testCueFilesShipAndLoad() throws {
+        for sound in CueSound.allCases {
+            let url = try XCTUnwrap(Cues.url(for: sound), "\(sound.rawValue) is not in the app bundle")
+            let player = try AVAudioPlayer(contentsOf: url)
+            XCTAssertGreaterThan(player.duration, 0.3, sound.rawValue)
+        }
+    }
+
+    func testCueChoicesMapToFilesAndDefaultLikeWebsite() {
+        UserDefaults.standard.removeObject(forKey: CuePrefs.endKey)
+        UserDefaults.standard.removeObject(forKey: CuePrefs.startKey)
+        XCTAssertEqual(CuePrefs.endCue, .buzzer)
+        XCTAssertEqual(CuePrefs.startCue, .combate)
+        XCTAssertEqual(Cues.sound(forEnd: .buzzer, match: false), .endBuzzerRound)
+        XCTAssertEqual(Cues.sound(forEnd: .buzzer, match: true), .endBuzzerMatch)
+        XCTAssertEqual(Cues.sound(forEnd: .bell, match: false), .endBellRound)
+        XCTAssertEqual(Cues.sound(forEnd: .bell, match: true), .endBellMatch)
+        XCTAssertEqual(Cues.sound(forEnd: .parou, match: true), .parou)
+        XCTAssertEqual(Cues.sound(forStart: .beep), .startBeep)
+        XCTAssertEqual(Cues.sound(forStart: .combate), .combate)
+        CuePrefs.endCue = .bell
+        XCTAssertEqual(CuePrefs.endCue, .bell)
+        UserDefaults.standard.set("nonsense", forKey: CuePrefs.endKey)
+        XCTAssertEqual(CuePrefs.endCue, .buzzer)
+        UserDefaults.standard.removeObject(forKey: CuePrefs.endKey)
+    }
+
+    func testSoundChoicesTravelInBackupAndOldBackupsStillImport() throws {
+        let snap = AppSnapshot(endCue: "parou", startCue: "beep")
+        let back = try AppSnapshot.decode(try snap.encoded())
+        XCTAssertEqual(back.endCue, "parou")
+        XCTAssertEqual(back.startCue, "beep")
+        let old = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":0},"matchSeconds":300}"#
+        let s = try AppSnapshot.decode(Data(old.utf8))
+        XCTAssertNil(s.endCue)
+        XCTAssertNil(s.startCue)
+    }
+
+    func testSkipLandsExactlyOnPhaseBoundary() {
+        let c = TimerConfig(roundSeconds: 60, restSeconds: 10, rounds: 2, prepSeconds: 5, warningSeconds: 0)
+        // prep ends at 5, round 1 at 65, rest at 75, round 2 (and total) at 135
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 0), 5)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 30.3), 65)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 65), 75)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 66.4), 75)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: c, elapsed: 75), 135)
+        XCTAssertNil(RoundSchedule.nextBoundary(config: c, elapsed: 135))
+        // Skipping from mid-rest must give round 2 its full length (the old code started it ~0.6s used).
+        let b = RoundSchedule.nextBoundary(config: c, elapsed: 66.4)!
+        let s = RoundSchedule.snapshot(config: c, elapsed: b)
+        XCTAssertEqual(s.phase, .work(round: 2))
+        XCTAssertEqual(s.remaining, 60)
+        // Old behaviour for comparison: elapsed + rounded-up remaining overshoots.
+        let old = 66.4 + Double(RoundSchedule.snapshot(config: c, elapsed: 66.4).remaining)
+        XCTAssertGreaterThan(old, b)
+        // No rest configured: round 1 boundary rolls straight into round 2.
+        let nr = TimerConfig(roundSeconds: 60, restSeconds: 0, rounds: 2, prepSeconds: 0, warningSeconds: 0)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: nr, elapsed: 59.5), 60)
+        XCTAssertEqual(RoundSchedule.nextBoundary(config: nr, elapsed: 60), 120)
+    }
+
     func testRoundSchedule() {
         let c = TimerConfig(roundSeconds: 60, restSeconds: 10, rounds: 2, prepSeconds: 5, warningSeconds: 0)
         XCTAssertEqual(RoundSchedule.snapshot(config: c, elapsed: 0).phase, .prep)
@@ -76,6 +138,15 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(RoundSchedule.snapshot(config: c, elapsed: 75).phase, .work(round: 2))
         XCTAssertEqual(RoundSchedule.snapshot(config: c, elapsed: 135).phase, .done)
         XCTAssertEqual(RoundSchedule.totalSeconds(c), 135)
+    }
+
+    func testWarningDefaultIsTenSecondsAndSavedChoiceIsKept() throws {
+        XCTAssertEqual(TimerConfig().warningSeconds, 10)
+        // A backup that already stored 30 keeps 30; only the default for new configs changes.
+        let saved = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":30},"matchSeconds":300}"#
+        let decoded = try AppSnapshot.decode(Data(saved.utf8))
+        XCTAssertEqual(decoded.timer.warningSeconds, 30)
+        XCTAssertEqual(AppSnapshot().timer.warningSeconds, 10)
     }
 
     func testProductIDs() {

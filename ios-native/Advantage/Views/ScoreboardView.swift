@@ -25,7 +25,7 @@ final class MatchClock: ObservableObject {
         endsAt = Date().addingTimeInterval(remaining)
         running = true
         finishedCueSent = false
-        Cues.start()
+        Cues.matchStart()
         ScreenAwake.set(true)
     }
 
@@ -51,7 +51,7 @@ final class MatchClock: ObservableObject {
             running = false
             self.endsAt = nil
             ScreenAwake.set(false)
-            if !finishedCueSent { finishedCueSent = true; Cues.end() }
+            if !finishedCueSent { finishedCueSent = true; Cues.matchEnd() }
         }
     }
 }
