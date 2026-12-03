@@ -8,6 +8,11 @@
 
 # Paid screen code. The Function sets the real response headers after the
 # token check. This stops a shared public cache from keeping a copy.
+# App Store-only legal draft. Keep this noindex until counsel approves publication.
+/app-store/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /paid/*
   Cache-Control: private, no-store
   X-Content-Type-Options: nosniff
