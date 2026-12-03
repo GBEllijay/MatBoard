@@ -22,41 +22,37 @@ struct RoundTimerContent: View {
 
     var body: some View {
         MatScreen {
-            ScrollView {
-                VStack(spacing: 16) {
-                    if wide {
-                        HStack(alignment: .top, spacing: 20) {
-                            face
-                            VStack(spacing: 16) {
-                                controls
-                                settings
-                                soundSettings
-                                screenSettings
+            if wide {
+                // iPad: the clock grows to fill the screen. Large text still scrolls.
+                FillScroll { size in
+                    wideBody(size)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                }
+            } else {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        if sideways {
+                            // Sideways: the clock and its buttons share the short screen, so Start is never below the fold.
+                            HStack(alignment: .center, spacing: 16) {
+                                face
+                                controls.frame(maxWidth: 360)
                             }
-                            .frame(maxWidth: 480)
-                        }
-                    } else if sideways {
-                        // Sideways: the clock and its buttons share the short screen, so Start is never below the fold.
-                        HStack(alignment: .center, spacing: 16) {
+                        } else {
                             face
-                            controls.frame(maxWidth: 360)
+                            controls
                         }
-                    } else {
-                        face
-                        controls
-                    }
-                    if !wide {
                         settings
                         soundSettings
                         screenSettings
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: 720)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
-                .frame(maxWidth: wide ? 1200 : 720)
-                .frame(maxWidth: .infinity)
+                .scrollIndicators(.visible)
             }
-            .scrollIndicators(.visible)
         }
         .navigationTitle("Rounds")
         .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock) }
@@ -66,6 +62,35 @@ struct RoundTimerContent: View {
             #if DEBUG
             applyScreenshotLaunchArgs()
             #endif
+        }
+    }
+
+    @ViewBuilder
+    private func wideBody(_ size: CGSize) -> some View {
+        let landscape = size.width >= size.height
+        if landscape {
+            HStack(alignment: .center, spacing: 20) {
+                face
+                VStack(spacing: 16) {
+                    controls
+                    settings
+                    soundSettings
+                    screenSettings
+                }
+                .frame(maxWidth: min(520, size.width * 0.45))
+            }
+        } else {
+            // Portrait iPad: a large clock on top, settings below, so both use the height.
+            VStack(spacing: 16) {
+                face
+                    .frame(maxHeight: max(360, size.height * 0.45))
+                VStack(spacing: 16) {
+                    controls
+                    settings
+                    soundSettings
+                    screenSettings
+                }
+            }
         }
     }
 
@@ -87,20 +112,20 @@ struct RoundTimerContent: View {
     private var face: some View {
         VStack(spacing: 8) {
             Text(clock.snapshot.phase.title)
-                .font(.title.weight(.heavy))
+                .font((wide ? Font.largeTitle : Font.title).weight(.heavy))
                 .foregroundStyle(phaseColor)
             ZStack {
-                Circle().stroke(Color.white.opacity(0.12), lineWidth: 14)
+                Circle().stroke(Color.white.opacity(0.12), lineWidth: wide ? 22 : 14)
                 Circle()
                     .trim(from: 0, to: progress)
-                    .stroke(phaseColor, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .stroke(phaseColor, style: StrokeStyle(lineWidth: wide ? 22 : 14, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 0.2), value: progress)
                 VStack(spacing: 4) {
                     Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
-                        .font(.system(size: 84, weight: .heavy, design: .rounded).monospacedDigit())
+                        .font(.system(size: wide ? 200 : 84, weight: .heavy, design: .rounded).monospacedDigit())
                         .foregroundStyle(.white)
-                        .minimumScaleFactor(0.5)
+                        .minimumScaleFactor(0.3)
                         .lineLimit(1)
                     Text("\(clock.config.rounds) rounds · \(clockString(clock.config.roundSeconds)) work · \(clockString(clock.config.restSeconds)) rest")
                         .font(.footnote.weight(.semibold))
@@ -108,11 +133,11 @@ struct RoundTimerContent: View {
                 }
                 .padding(28)
             }
-            .frame(maxWidth: wide ? 520 : (sideways ? 210 : 340))
+            .frame(maxWidth: wide ? .infinity : (sideways ? 210 : 340))
             .aspectRatio(1, contentMode: .fit)
         }
-        .padding(18)
-        .frame(maxWidth: .infinity)
+        .padding(wide ? 24 : 18)
+        .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil)
         .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -278,6 +303,7 @@ struct TVTimer: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
         }
+        .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
         .statusBarHidden()
     }

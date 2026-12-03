@@ -250,3 +250,20 @@ struct LegalLinks: View {
         Link("Privacy Policy", destination: ProductIDs.privacyURL).frame(minHeight: Theme.minTap)
     }
 }
+
+/// Fills a large iPad screen, and still scrolls when the content is taller than the screen (large text).
+struct FillScroll<Content: View>: View {
+    @ViewBuilder var content: (CGSize) -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                content(geo.size)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: geo.size.height)
+            }
+            .scrollIndicators(.visible)
+        }
+    }
+}
+
