@@ -67,6 +67,7 @@ import {
 } from '../../lib/studentTools';
 import { COACH_FILE_LABEL } from '../../lib/studentHubMenu';
 import { readCoachOverlay } from '../../lib/coachSync';
+import { useAlphaTesterAccess } from '../../hooks/useAlphaTesterAccess';
 import { StudentMarks, useScrollToHash, useStudentFile, useStudentPath } from './chrome';
 
 export function BeltPage() {
@@ -449,10 +450,14 @@ function OpenGoals({
 
 function BenchmarkDisclaimer() {
   const to = useStudentPath();
+  // The Practical Benchmarks terms show only to a signed-in alpha tester, so the sample
+  // demo shows the disclaimer without a link to a section it would not find.
+  const alpha = useAlphaTesterAccess();
   return (
     <aside className="belt-disclaimer" role="note" aria-label="Benchmark guidelines">
       <p>
-        {BENCHMARK_DISCLAIMER_MEDIUM} <Link to={to('/terms#practical-benchmarks')}>Terms of Service</Link>
+        {BENCHMARK_DISCLAIMER_MEDIUM}
+        {alpha ? <> <Link to={to('/terms#practical-benchmarks')}>Terms of Service</Link></> : null}
       </p>
     </aside>
   );

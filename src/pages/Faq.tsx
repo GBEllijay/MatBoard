@@ -1,10 +1,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
+import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SiteFooter } from '../components/SiteFooter';
 import {
   FAQ_ALL,
   FAQ_ENTRIES,
+  FAQ_PUBLIC_ENTRIES,
   faqHref,
   filterFaq,
   faqCategories,
@@ -17,11 +20,31 @@ import './faq.css';
 const WELCOME =
   'Welcome. If you already train, start with the belt you wear now. A full promotion history is optional, and a small number of logged hours is not your lifetime on the mat.';
 
+const EMPTY_ALL = 'No questions match that. Try mat hours, backup, rank, or academy.';
+const EMPTY_PUBLIC = 'No questions match that. Try restore or scoreboard.';
+
+/**
+ * Public /faq. Signed-out visitors see only the two scoreboard answers. The full
+ * Student, Instructor and Pro FAQ shows only to a signed-in alpha tester. The same
+ * answers stay inside Student Edition at /student/faq (StudentFaqPage).
+ */
 export function FaqPage() {
+  const alpha = useAlphaTesterAccess();
+  useNoindexMeta();
   return (
     <main className="faq-page">
-      <HomeMark to={PRODUCTS_PATH} />
-      <FaqBoard to={(path) => faqHref(path, true)} />
+      <HomeMark to={alpha ? PRODUCTS_PATH : '/'} />
+      {alpha ? (
+        <FaqBoard to={(path) => faqHref(path, true)} />
+      ) : (
+        <FaqBoard
+          to={(path) => path}
+          entries={FAQ_PUBLIC_ENTRIES}
+          lead={null}
+          openByDefault={[]}
+          emptyText={EMPTY_PUBLIC}
+        />
+      )}
       <SiteFooter />
     </main>
   );
@@ -38,22 +61,34 @@ export function StudentFaqPage() {
   );
 }
 
-export function FaqBoard({ to }: { to: (path: string) => string }) {
+export function FaqBoard({
+  to,
+  entries = FAQ_ENTRIES,
+  lead = WELCOME,
+  openByDefault = ['start-with-your-belt'],
+  emptyText = EMPTY_ALL,
+}: {
+  to: (path: string) => string;
+  entries?: readonly FaqEntry[];
+  lead?: string | null;
+  openByDefault?: readonly string[];
+  emptyText?: string;
+}) {
   const { hash } = useLocation();
   const searchId = useId();
   const listId = useId();
-  const categories = useMemo(() => faqCategories(), []);
+  const categories = useMemo(() => faqCategories(entries), [entries]);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(FAQ_ALL);
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(['start-with-your-belt']));
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(openByDefault));
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
-  const visible = useMemo(() => filterFaq(FAQ_ENTRIES, query, category), [query, category]);
+  const visible = useMemo(() => filterFaq(entries, query, category), [entries, query, category]);
 
   useEffect(() => {
     if (!query.trim()) return;
-    const matches = filterFaq(FAQ_ENTRIES, query, category);
+    const matches = filterFaq(entries, query, category);
     if (matches.length > 0 && matches.length <= 4) setOpen(new Set(matches.map((entry) => entry.id)));
-  }, [query, category]);
+  }, [entries, query, category]);
 
   useEffect(() => {
     const id = hash.startsWith('#') ? decodeHash(hash.slice(1)) : '';
@@ -82,7 +117,7 @@ export function FaqBoard({ to }: { to: (path: string) => string }) {
       <header>
         <p className="faq__kicker">Advantage</p>
         <h1>FAQ</h1>
-        <p className="faq__lead">{WELCOME}</p>
+        {lead ? <p className="faq__lead">{lead}</p> : null}
       </header>
       <div className="faq__tools">
         <label className="faq__search" htmlFor={searchId}>
@@ -123,7 +158,7 @@ export function FaqBoard({ to }: { to: (path: string) => string }) {
       </div>
       {visible.length === 0 ? (
         <p className="faq__empty" role="status">
-          No questions match that. Try mat hours, backup, rank, or academy.
+          {emptyText}
         </p>
       ) : (
         <div id={listId}>

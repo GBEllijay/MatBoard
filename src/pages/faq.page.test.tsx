@@ -8,6 +8,10 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { FaqPage } from './Faq.tsx';
+import { PrivacyPage } from './Privacy.tsx';
+import { TermsPage } from './Terms.tsx';
+import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
+import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
 
 const dom = new Window({ url: 'http://localhost/faq' });
 const view = dom as unknown as Window & typeof globalThis;
@@ -23,7 +27,21 @@ installGlobal('document', view.document);
 installGlobal('localStorage', view.localStorage);
 installGlobal('navigator', view.navigator);
 installGlobal('HTMLElement', view.HTMLElement);
+installGlobal('Event', view.Event);
+installGlobal('CustomEvent', view.CustomEvent);
+installGlobal('StorageEvent', view.StorageEvent);
 installGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+/** A signed-in alpha tester: the Student door is open on this browser. */
+function openAlphaDoor(): () => void {
+  setEntitlementReadyForTests(true);
+  setEntitlementConfigForTests({ signing: false, keys: [], legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
+  setStudentEditionUnlocked(true);
+  return () => {
+    setStudentEditionUnlocked(false);
+    clearEntitlementToken();
+  };
+}
 
 function mount(node: ReactNode): { root: Root; host: HTMLElement } {
   const host = document.createElement('div');
@@ -41,6 +59,7 @@ function unmount(mounted: { root: Root; host: HTMLElement }) {
 }
 
 test('search expands a short match and Escape clears the box', () => {
+  const close = openAlphaDoor();
   const page = mount(<FaqPage />);
   const input = page.host.querySelector('input[type="search"]') as HTMLInputElement;
   assert.ok(input);
@@ -65,9 +84,11 @@ test('search expands a short match and Escape clears the box', () => {
   });
   assert.equal(input.value, '');
   unmount(page);
+  close();
 });
 
 test('a question toggles with the button and arrows move focus', () => {
+  const close = openAlphaDoor();
   const page = mount(<FaqPage />);
   const buttons = [...page.host.querySelectorAll('button.faq__q')] as HTMLButtonElement[];
   assert.ok(buttons.length > 4);
@@ -88,4 +109,86 @@ test('a question toggles with the button and arrows move focus', () => {
   });
   assert.equal(document.activeElement, buttons[0]);
   unmount(page);
+  close();
+});
+
+const EDITION_WORDS = /student|instructor|\bpro\b|academy|journal|benchmark|belt|coach|cloud|google|onedrive|alpha|media console/i;
+
+function robotsMeta(): string | null {
+  return document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null;
+}
+
+test('signed-out /faq shows only the two scoreboard answers, no edition wording, and noindex', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  const page = mount(<FaqPage />);
+  const text = page.host.querySelector('.faq')?.textContent ?? '';
+  const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
+  assert.deepEqual(questions, ['What does Advantage BJJ Scoreboard open?', 'How do I restore a purchase?']);
+  const body = text.replace(/Advantage BJJ Scoreboard|Advantage App|Privacy Policy|Terms of Service/g, '');
+  assert.doesNotMatch(body.replace(/Restore a purchase/g, ''), EDITION_WORDS);
+  assert.equal(page.host.querySelector('a[href*="student"]'), null);
+  assert.equal(robotsMeta(), 'noindex, nofollow');
+  unmount(page);
+  assert.equal(robotsMeta(), null);
+});
+
+test('signed-in alpha tester sees the full FAQ on /faq', () => {
+  const close = openAlphaDoor();
+  const page = mount(<FaqPage />);
+  assert.ok(page.host.querySelectorAll('button.faq__q').length > 10);
+  assert.match(page.host.textContent ?? '', /Student Edition/);
+  assert.equal(robotsMeta(), 'noindex, nofollow');
+  unmount(page);
+  close();
+});
+
+test('signed-out /terms and /privacy drop the Student, Instructor and Pro content and are noindex', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  for (const [name, node] of [
+    ['terms', <TermsPage />],
+    ['privacy', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    const text = page.host.textContent ?? '';
+    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
+    assert.match(text, /Advantage App, LLC/, name);
+    assert.equal(robotsMeta(), 'noindex, nofollow', name);
+    // Headings count up with no gaps.
+    const numbers = [...page.host.querySelectorAll('h3')].map((h) => Number(/^(\d+)\./.exec(h.textContent ?? '')?.[1]));
+    assert.deepEqual(numbers, numbers.map((_, i) => i + 1), name);
+    unmount(page);
+  }
+});
+
+test('signed-out Terms keep the Scoreboard price and the first two refund paragraphs', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  const page = mount(<TermsPage />);
+  const text = page.host.textContent ?? '';
+  assert.match(text, /Advantage BJJ Scoreboard costs \$19\.99 as a one-time purchase/);
+  assert.match(text, /If Advantage does not work as intended, we will refund your purchase/);
+  assert.doesNotMatch(text, /A refund is not available when the app itself is working/);
+  unmount(page);
+});
+
+test('signed-in alpha tester sees every Terms and Privacy section as before', () => {
+  const close = openAlphaDoor();
+  const terms = mount(<TermsPage />);
+  const termsText = terms.host.textContent ?? '';
+  assert.match(termsText, /Advantage Pro costs \$99\.99/);
+  assert.match(termsText, /4\. Alpha Access/);
+  assert.match(termsText, /5\. Your Cloud Storage Account/);
+  assert.match(termsText, /17\. Practical Benchmarks/);
+  assert.match(termsText, /18\. Contact/);
+  assert.equal(robotsMeta(), 'noindex, nofollow');
+  unmount(terms);
+  const privacy = mount(<PrivacyPage />);
+  const privacyText = privacy.host.textContent ?? '';
+  assert.match(privacyText, /2\. Cloud Storage and Your Files/);
+  assert.match(privacyText, /to enable Instructor Edition, Pro, and related features/);
+  assert.match(privacyText, /12\. Contact/);
+  unmount(privacy);
+  close();
 });

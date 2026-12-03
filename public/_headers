@@ -13,6 +13,22 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache, no-store, must-revalidate
 
+# Legal and FAQ pages carry alpha-only edition content for signed-in testers.
+# Keep them out of search engines. Do NOT block them in robots.txt: a crawler that
+# cannot fetch the page never sees this header.
+/terms
+  X-Robots-Tag: noindex, nofollow
+/terms/
+  X-Robots-Tag: noindex, nofollow
+/privacy
+  X-Robots-Tag: noindex, nofollow
+/privacy/
+  X-Robots-Tag: noindex, nofollow
+/faq
+  X-Robots-Tag: noindex, nofollow
+/faq/
+  X-Robots-Tag: noindex, nofollow
+
 /paid/*
   Cache-Control: private, no-store
   X-Content-Type-Options: nosniff
