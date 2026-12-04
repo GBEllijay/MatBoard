@@ -1,6 +1,7 @@
 import { FolderBatchError, type FolderSaveProgress } from './folderBatch.ts';
 import { shrinkPhotoForStore } from './imageShrink.ts';
 import { PHOTO_PICKER_ACCEPT, VIDEO_PICKER_ACCEPT } from './mediaPicker.ts';
+import { EVENTS_PICKER_ACCEPT, isPdfMime, pdfPageLabelOf } from './pdfPages.ts';
 import { assertOriginRoom, isStorageQuotaError, StorageQuotaError } from './storageQuota.ts';
 
 export {
@@ -100,7 +101,7 @@ export const FOLDERS = [
     itemNounPlural: 'photos',
     addLabel: 'Add photos',
     videoAddLabel: '',
-    accept: 'image/*',
+    accept: EVENTS_PICKER_ACCEPT,
     mimePrefix: 'image/',
     labelPrefix: 'Event',
     emptyCopy:
@@ -158,6 +159,13 @@ export type StoredPhoto = PlaylistItem & {
   techniqueClipId: string;
   /** Loop timer in seconds from that technique slot. 0 uses the slideshow timer. */
   loopSec: number;
+  /**
+   * Set when this row is a file in the gym's Advantage Cloud folder, not a copy on this device.
+   * The blob is empty; the page reads the bytes from Cloud when it needs them.
+   */
+  cloudPath?: string;
+  /** Cloud Events: the event this photo is grouped under. */
+  cloudEventId?: string;
 };
 
 export const DEFAULT_SHUFFLE = false;
@@ -328,7 +336,8 @@ export function isVideoItem(item: StoredPhoto): boolean {
 }
 
 export function isPlayableItem(item: StoredPhoto): boolean {
-  return isImageItem(item) || isVideoItem(item);
+  // A Cloud Events PDF plays as one slide per page (the console renders the pages).
+  return isImageItem(item) || isVideoItem(item) || (item.folderId === 'events' && isPdfMime(item.mime));
 }
 
 export function mediaKind(item: StoredPhoto): 'image' | 'video' | null {
@@ -517,7 +526,7 @@ async function saveFolderMedia(
       mime: stored.mime,
       addedAt: Date.now(),
       blob: stored.blob,
-      label: `${video ? 'Video' : folder.labelPrefix} ${video ? videoCount : photoCount}`,
+      label: pdfPageLabelOf(file) ?? `${video ? 'Video' : folder.labelPrefix} ${video ? videoCount : photoCount}`,
       folderId,
       sortOrder: nextOrder,
       playEnabled: true,

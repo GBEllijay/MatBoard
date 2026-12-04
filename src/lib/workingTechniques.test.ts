@@ -210,3 +210,64 @@ test('a broken working list does not drop the journal', () => {
   assert.equal(readWorkingGraph(parsed.value.working)?.nodes.length, 1);
   assert.equal(readWorkingGraph(parsed.value.working)?.edges.length, 0);
 });
+
+function trailTitles(frame: NonNullable<ReturnType<typeof treeFrom>>): string[] {
+  const titles: string[] = [];
+  let at: typeof frame | undefined = frame;
+  while (at) {
+    titles.push(at.node.title);
+    at = at.steps[0]?.next;
+  }
+  return titles;
+}
+
+test('a 12-step working trail walks in full, exports in a student packet, and a 13th step is truncated', () => {
+  let graph = emptyWorkingGraph();
+  const ids: string[] = [];
+  for (let i = 0; i <= 12; i += 1) {
+    const added = adoptWorkingNode(graph, { title: `Move ${i}`, now: i + 1, id: `n${i}` });
+    graph = added.graph;
+    ids.push(added.node.id);
+  }
+  for (let i = 0; i < 12; i += 1) {
+    const linked = connectWorkingNodes(graph, { fromId: ids[i], toId: ids[i + 1], relation: 'follow', id: `e${i}` });
+    assert.equal(linked.ok, true);
+    if (!linked.ok) return;
+    graph = linked.graph;
+  }
+
+  const frame = treeFrom(graph, ids[0]);
+  assert.ok(frame);
+  const expected = Array.from({ length: 13 }, (_, i) => `Move ${i}`);
+  assert.deepEqual(trailTitles(frame!), expected);
+  assert.equal(frame?.truncated, false);
+  const tip = trailTitles(frame!).length;
+  assert.equal(tip, 13);
+  let at = frame;
+  while (at?.steps[0]) at = at.steps[0].next;
+  assert.equal(at?.node.title, 'Move 12');
+  assert.equal(at?.truncated, true);
+  assert.equal(at?.steps.length, 0);
+
+  const extra = adoptWorkingNode(graph, { title: 'Move 13', now: 14, id: 'n13' });
+  graph = extra.graph;
+  const linked = connectWorkingNodes(graph, { fromId: 'n12', toId: 'n13', relation: 'follow', id: 'e12' });
+  assert.equal(linked.ok, true);
+  if (!linked.ok) return;
+  graph = linked.graph;
+  const capped = treeFrom(graph, ids[0]);
+  assert.ok(capped);
+  assert.deepEqual(trailTitles(capped!), expected);
+  assert.equal(capped ? trailTitles(capped).includes('Move 13') : true, false);
+
+  const report = { ...blankStudentReport(1), working: graph };
+  const parsed = parseProgressPacket(exportProgressPacket(report));
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok || parsed.value.kind !== 'student-progress-report') return;
+  const restored = readWorkingGraph(parsed.value.working);
+  assert.ok(restored);
+  assert.equal(restored?.nodes.length, 14);
+  const again = treeFrom(restored!, ids[0]);
+  assert.deepEqual(trailTitles(again!), expected);
+  assert.equal(again ? trailTitles(again).includes('Move 13') : true, false);
+});

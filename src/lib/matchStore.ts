@@ -13,6 +13,7 @@ import {
   parseDqDisappointed,
   type DqDisappointedPrefs,
 } from './dqDisappointed';
+import { easterEggsFromSync, parseEasterEggs } from './easterEggs';
 import { clamp, minutesToMs, secondsToMs } from './format';
 import { canonicalRoundValue } from './matchRound';
 import { DEFAULT_SCOREBOARD_SKIN, parseScoreboardSkin, type StoredScoreboardSkin } from './scoreboardSkin';
@@ -22,11 +23,12 @@ import {
   getAudioPrefs,
   isAudioRunning,
   parseEndCue,
+  playManualStartSound,
   playSelectedEndCue,
-  playStartCue,
   playWarningCue,
   type EndCue,
 } from './audio';
+import { isFirstStart } from './startSoundPolicy';
 import { endCueClaimId, playOnceAcrossTabs } from './matchCueOnce';
 import {
   autoPointsOutcome,
@@ -35,13 +37,19 @@ import {
   type MatchOutcome,
   type Side,
 } from './outcomes';
+import { defaultCompetitorName, resolvedCompetitorName } from './competitorName';
+import { applyPenaltyDelta, penaltyLadderFor } from './ibjjfPenalties';
+import { getKidsScoreboard, kidsSkinFromSearch } from './kidsScoreboard';
 import {
+  clearMatchResult,
   isBracketMatchId,
   rememberEmptyBoutNames,
   sanitizeBoutPoints,
   scoreboardSideToBracket,
   setMatchOutcome,
 } from './tournamentStore';
+
+export { defaultCompetitorName, resolvedCompetitorName } from './competitorName';
 
 export type { MatchOutcome, Side };
 export type ScoreKind = 'points' | 'advantages' | 'disadvantages';
@@ -94,6 +102,8 @@ export type MatchState = {
   grandmaster: GrandmasterCelebrationPrefs;
   /** Optional one-shot reaction when a DQ is recorded. Off until the controller turns it on. */
   dqDisappointed: DqDisappointedPrefs;
+  /** The one Easter egg toggle: advantage-win celebration and DQ reaction (see easterEggs.ts). Off until the controller turns it on. */
+  easterEggs: boolean;
   /** Last Win (Submission / Points / Decision) or DQ (Technical / Medical). Survives reload; flash does not. */
   outcome: MatchOutcome | null;
   /** Brief center splash; not restored after reload. */
@@ -103,7 +113,7 @@ export type MatchState = {
 
 export type MatchAction =
   | { type: 'replace'; state: MatchState }
-  | { type: 'bump'; side: Side; kind: ScoreKind; delta: number }
+  | { type: 'bump'; side: Side; kind: ScoreKind; delta: number; kidsRules?: boolean }
   | { type: 'toggleClock' }
   | { type: 'resetClock' }
   | { type: 'adjustClock'; deltaMs: number }
@@ -121,6 +131,7 @@ export type MatchAction =
   | { type: 'setSkin'; value: StoredScoreboardSkin }
   | { type: 'setGrandmaster'; value: Partial<GrandmasterCelebrationPrefs> }
   | { type: 'setDqDisappointed'; value: Partial<DqDisappointedPrefs> }
+  | { type: 'setEasterEggs'; value: boolean }
   | { type: 'setOutcomeFlash'; value: OutcomeFlash | null }
   | {
       type: 'loadBracketBout';
@@ -172,6 +183,14 @@ function defaultCompetitor(name: string): Competitor {
   return { name, gym: '', rank: '', points: 0, advantages: 0, disadvantages: 0 };
 }
 
+function applyCompetitorName(side: Side, competitor: Competitor, value: string): Competitor {
+  const name = resolvedCompetitorName(side, value);
+  if (!value.trim()) {
+    return { ...competitor, name, rank: '', gym: '' };
+  }
+  return { ...competitor, name };
+}
+
 /** Saved match length snaps to the 15-second wheel. A full clock follows the snapped length. */
 export function normalizeMatchClock(
   durationMs: unknown,
@@ -209,6 +228,7 @@ export function defaultMatch(): MatchState {
     skin: DEFAULT_SCOREBOARD_SKIN,
     grandmaster: { ...DEFAULT_GRANDMASTER_PREFS },
     dqDisappointed: { ...DEFAULT_DQ_DISAPPOINTED },
+    easterEggs: false,
     outcome: null,
     outcomeFlash: null,
     revision: 1,
@@ -229,16 +249,24 @@ function loadState(): MatchState {
     const next: MatchState = {
       ...base,
       ...parsed,
-      blue: {
-        ...base.blue,
-        ...parsed.blue,
-        rank: typeof parsed.blue?.rank === 'string' ? parsed.blue.rank : '',
-      },
-      white: {
-        ...base.white,
-        ...parsed.white,
-        rank: typeof parsed.white?.rank === 'string' ? parsed.white.rank : '',
-      },
+      blue: applyCompetitorName(
+        'blue',
+        {
+          ...base.blue,
+          ...parsed.blue,
+          rank: typeof parsed.blue?.rank === 'string' ? parsed.blue.rank : '',
+        },
+        typeof parsed.blue?.name === 'string' ? parsed.blue.name : defaultCompetitorName('blue'),
+      ),
+      white: applyCompetitorName(
+        'white',
+        {
+          ...base.white,
+          ...parsed.white,
+          rank: typeof parsed.white?.rank === 'string' ? parsed.white.rank : '',
+        },
+        typeof parsed.white?.name === 'string' ? parsed.white.name : defaultCompetitorName('white'),
+      ),
       startBeep: parsed.startBeep === true,
       warningBeep: parsed.warningBeep === true,
       warned: Boolean(parsed.warned),
@@ -256,6 +284,7 @@ function loadState(): MatchState {
         [LEGACY_GRANDMASTER_PREFS_KEY]: legacyCheer,
       }),
       dqDisappointed: parseDqDisappointed(parsed.dqDisappointed),
+      easterEggs: parseEasterEggs(parsed as Record<string, unknown>),
       outcome: parseMatchOutcome(parsed.outcome),
       outcomeFlash: null,
       revision: Number(parsed.revision ?? 1),
@@ -291,6 +320,8 @@ function clone(s: MatchState): MatchState {
             [LEGACY_GRANDMASTER_PREFS_KEY]: legacyCheer,
           }),
     dqDisappointed: dqDisappointedFromSync(state.dqDisappointed, incoming.dqDisappointed),
+    // A peer with no flag keeps the local toggle; one that still carries the old DQ box ON turns it on.
+    easterEggs: easterEggsFromSync(state.easterEggs, incoming),
   };
   delete (next as { padHeaders?: unknown }).padHeaders;
   delete (next as Record<string, unknown>)[LEGACY_GRANDMASTER_PREFS_KEY];
@@ -372,19 +403,34 @@ function maybeAutoAnnounce(current: MatchState): MatchState {
 
 function maybeWriteAutoBracket(prev: MatchState, next: MatchState): void {
   if (applyingRemote || isPresentationReceiver()) return;
+  if (!isBracketMatchId(next.bracketMatchId)) return;
   const outcome = next.outcome;
-  if (!outcome || outcome.source !== 'auto' || outcome.call !== 'win') return;
+  if (!outcome) {
+    if (
+      prev.bracketMatchId === next.bracketMatchId &&
+      prev.outcome?.source === 'auto' &&
+      prev.outcome.call === 'dq'
+    ) {
+      clearMatchResult(next.bracketMatchId);
+    }
+    return;
+  }
+  if (outcome.source !== 'auto') return;
   if (prev.outcome?.at === outcome.at && prev.outcome.side === outcome.side && prev.outcome.call === outcome.call) {
     return;
   }
-  if (!isBracketMatchId(next.bracketMatchId)) return;
   rememberEmptyBoutNames(next.bracketMatchId, { a: next.blue.name, b: next.white.name });
-  const winnerPoints = outcome.side === 'blue' ? next.blue.points : next.white.points;
-  const loserPoints = outcome.side === 'blue' ? next.white.points : next.blue.points;
+  const winnerIsBlue = outcome.call === 'win' ? outcome.side === 'blue' : outcome.side !== 'blue';
+  const winnerPoints = winnerIsBlue ? next.blue.points : next.white.points;
+  const loserPoints = winnerIsBlue ? next.white.points : next.blue.points;
+  const stored =
+    outcome.call === 'win'
+      ? ({ call: 'win', method: outcome.method, scoreReason: outcome.scoreReason } as const)
+      : ({ call: 'dq', reason: outcome.reason } as const);
   setMatchOutcome(
     next.bracketMatchId,
     scoreboardSideToBracket(outcome.side),
-    { call: 'win', method: outcome.method, scoreReason: outcome.scoreReason },
+    stored,
     { toggle: false, points: sanitizeBoutPoints(winnerPoints, loserPoints) },
   );
 }
@@ -394,10 +440,68 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
     case 'replace':
       return clone(action.state);
     case 'bump': {
+      if (action.kind !== 'disadvantages') {
+        const competitor = { ...current[action.side] };
+        const max = LIMITS[action.kind];
+        competitor[action.kind] = clamp(competitor[action.kind] + action.delta, 0, max);
+        return bumpRevision({ ...current, [action.side]: competitor });
+      }
+      const otherSide: Side = action.side === 'blue' ? 'white' : 'blue';
       const competitor = { ...current[action.side] };
-      const max = LIMITS[action.kind];
-      competitor[action.kind] = clamp(competitor[action.kind] + action.delta, 0, max);
-      return bumpRevision({ ...current, [action.side]: competitor });
+      const opponent = { ...current[otherSide] };
+      const urlKids =
+        typeof window !== 'undefined'
+          ? Boolean(kidsSkinFromSearch(new URLSearchParams(window.location.search)))
+          : false;
+      const kidsBracketActive = Boolean(current.bracketMatchId && getKidsScoreboard().enabled);
+      const ladder = penaltyLadderFor({
+        kidsRules: action.kidsRules ?? urlKids,
+        division: current.division,
+        skin: current.skin,
+        kidsBracketActive,
+      });
+      const step = applyPenaltyDelta({
+        ladder,
+        currentPenalties: competitor.disadvantages,
+        opponentPoints: opponent.points,
+        opponentAdvantages: opponent.advantages,
+        delta: action.delta,
+        maxPoints: LIMITS.points,
+        maxAdvantages: LIMITS.advantages,
+      });
+      competitor.disadvantages = step.penalties;
+      opponent.points = step.opponentPoints;
+      opponent.advantages = step.opponentAdvantages;
+      let nextState: MatchState = {
+        ...current,
+        [action.side]: competitor,
+        [otherSide]: opponent,
+      };
+      if (step.triggerDq && !current.outcome) {
+        const at = Date.now();
+        nextState = {
+          ...nextState,
+          running: false,
+          remainingMs: remainingNow(current),
+          startedAt: null,
+          outcome: {
+            side: action.side,
+            call: 'dq',
+            reason: 'technical',
+            source: 'auto',
+            at,
+          },
+          outcomeFlash: { kind: 'dq', side: action.side, at },
+        };
+      } else if (
+        step.clearAutoDq &&
+        current.outcome?.source === 'auto' &&
+        current.outcome.call === 'dq' &&
+        current.outcome.side === action.side
+      ) {
+        nextState = withoutOutcome(nextState);
+      }
+      return bumpRevision(nextState);
     }
     case 'toggleClock': {
       if (current.running) {
@@ -479,11 +583,10 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
       return bumpRevision({ ...current, [action.field]: value });
     }
     case 'setCompetitor': {
-      const competitor = { ...current[action.side], [action.field]: action.value };
-      if (action.field === 'name' && !action.value.trim()) {
-        competitor.rank = '';
-        competitor.gym = '';
-      }
+      const competitor =
+        action.field === 'name'
+          ? applyCompetitorName(action.side, current[action.side], action.value)
+          : { ...current[action.side], [action.field]: action.value };
       return bumpRevision({
         ...current,
         [action.side]: competitor,
@@ -547,6 +650,9 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
       }
       return bumpRevision({ ...current, dqDisappointed });
     }
+    case 'setEasterEggs':
+      if (current.easterEggs === action.value) return current;
+      return bumpRevision({ ...current, easterEggs: action.value });
     case 'setOutcomeFlash':
       return bumpRevision({ ...current, outcomeFlash: action.value });
     case 'loadBracketBout':
@@ -605,7 +711,7 @@ export function subscribeMatch(fn: () => void): () => void {
 function maybeMatchCues(prev: MatchState, next: MatchState): void {
   if (!prev.running && next.running && next.startBeep && startedRevision !== next.revision) {
     startedRevision = next.revision;
-    playStartCue();
+    playManualStartSound(isFirstStart(next.remainingMs, next.durationMs));
   }
   if (!prev.warned && next.warned && next.warningBeep && warnedRevision !== next.revision) {
     warnedRevision = next.revision;

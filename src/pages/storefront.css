@@ -174,10 +174,16 @@
 .home.home--store .sf-nav-links {
   display: flex;
   justify-content: center;
+  flex-wrap: nowrap;
   gap: 28px;
   font-size: 14px;
   font-weight: 600;
   color: var(--sf-muted);
+  white-space: nowrap;
+}
+
+.home.home--store .sf-nav-links a {
+  white-space: nowrap;
 }
 
 .home.home--store .sf-nav-links a:hover {
@@ -394,30 +400,8 @@
   flex-shrink: 0;
 }
 
-.home.home--store .sf-buy {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--cta-bg);
-  color: var(--cta-ink);
-  font-weight: 800;
-  font-size: 17px;
-  padding: 16px 26px;
-  border-radius: 12px;
-  box-shadow: var(--cta-shadow);
-}
-
-@media (hover: hover) {
-  .home.home--store .sf-buy:hover {
-    background: #f4f7fb;
-    color: var(--cta-ink);
-  }
-}
-
-.home.home--store .sf-buy:focus-visible {
-  outline: 3px solid var(--cta-focus);
-  outline-offset: 3px;
-}
+/* Legacy locator class on the homepage buy button. Visual paint lives on
+   .sfh-buy in storefrontHero.css (option E: brand yellow #f6c000). */
 
 .home.home--store .sf-fine {
   font-size: 13px;
@@ -936,9 +920,17 @@
 
 .home.home--store .sf-footer-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
   justify-content: flex-end;
   margin-top: 6px;
+  align-items: center;
+}
+
+.home.home--store .sf-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 @media (max-width: 600px) {
@@ -1219,5 +1211,133 @@
   .home.home--store .sf-meta {
     margin-left: auto;
     max-width: 100%;
+  }
+}
+
+
+/* Homepage CTAs and feature cards that open /white. */
+.home.home--store .sf-nav-links a,
+.home.home--store .sf-alpha,
+.home.home--store a.sf-points,
+.home.home--store a.sf-between-copy,
+.home.home--store .sf-figure-hit {
+  text-decoration: none;
+  color: inherit;
+}
+
+.home.home--store .sf-figure-hit {
+  display: block;
+  color: inherit;
+}
+
+.home.home--store .sf-figure-hit .sf-caption {
+  display: flex;
+}
+
+@media (max-width: 600px) {
+  .home.home--store .sf-nav-links {
+    gap: 8px;
+    font-size: 12px;
+    padding-inline: 8px 4.75rem;
+  }
+}
+
+
+/* Mock tournament card under the Round timer section. No belt ladder after it.
+   A tighter footer gap replaces the old 96px/64px margin that sat after the ladder.
+   Desktop zigzags with Scoreboard (card left, picture right) after Round timer
+   (picture left, card right). Phone stacks the picture first, like the other sections. */
+.home.home--store .sf-between--brackets {
+  grid-template-columns: 5fr 7fr;
+  margin-bottom: 0;
+}
+
+.home.home--store .sf-wrap + .sf-footer {
+  margin-top: 48px;
+}
+
+@media (max-width: 900px) {
+  .home.home--store .sf-between--brackets {
+    grid-template-columns: 1fr;
+    margin-bottom: 0;
+  }
+
+  .home.home--store .sf-between--brackets .sf-figure {
+    order: -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .home.home--store .sf-wrap + .sf-footer {
+    margin-top: 40px;
+  }
+}
+
+/* Closing "Win. Buy Advantage." card. Mirrors the hero "Win by Advantage" title:
+   large tight Inter, dark rounded woodcut card on the mat. The card is not a link;
+   the option E button under it is the /buy target. */
+.home.home--store .sf-win-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 48px;
+  padding: 28px 24px 24px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.64);
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.home.home--store .sf-win-buy h2 {
+  font-size: clamp(40px, 9vw, 76px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin: 0;
+}
+
+.home.home--store .sf-win-buy-product {
+  white-space: nowrap;
+}
+
+.home.home--store .sf-win-buy-logo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-top: 18px;
+}
+
+.home.home--store .sf-bottom-buy {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+@media (max-width: 600px) {
+  .home.home--store .sf-win-buy {
+    margin-top: 40px;
+    padding: 22px 18px 20px;
+  }
+
+  .home.home--store .sf-win-buy h2 {
+    font-size: clamp(32px, 10vw, 76px);
+  }
+
+  /* Force the break after "Win." so "Buy Advantage." stays together. */
+  .home.home--store .sf-win-buy-kicker {
+    display: block;
+  }
+
+  .home.home--store .sf-win-buy-logo {
+    width: 80px;
+    height: 80px;
+    margin-top: 14px;
+  }
+
+  .home.home--store .sf-bottom-buy {
+    margin-top: 22px;
   }
 }

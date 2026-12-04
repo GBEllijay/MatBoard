@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { COACH_HOME_DESCRIPTION, PRO_HOME_LINES, STUDENT_HOME_DESCRIPTION } from './productNames.ts';
 import { ALPHA_REQUEST_SUBJECT, alphaRequestMailto, SITE_FEEDBACK_EMAIL } from './siteFooter.ts';
@@ -6,6 +7,11 @@ import {
   STOREFRONT_ALPHA_NOTE,
   STOREFRONT_BUY_LABEL,
   STOREFRONT_BUY_PATH,
+  STOREFRONT_HERO_BUY_LABEL,
+  STOREFRONT_HERO_BUY_TEXT,
+  STOREFRONT_WIN_BUY_KICKER,
+  STOREFRONT_WIN_BUY_LABEL,
+  STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_COMING_SOON,
   STOREFRONT_HERO,
   STOREFRONT_NAV,
@@ -15,21 +21,31 @@ import {
   STOREFRONT_PROGRESS_EYEBROW,
   STOREFRONT_PROGRESS_HEADING,
   STOREFRONT_STEPS,
+  STOREFRONT_BRACKETS,
   STOREFRONT_TIMER,
   STOREFRONT_WOODBLOCKS,
 } from './storefront.ts';
 import { WHITE_BUY_PATH, WHITE_PRICE_LABEL } from './whitePurchase.ts';
 
 test('storefront sells White once and sends Buy Now to the existing checkout', () => {
-  assert.equal(STOREFRONT_PRICE_LABEL, '$9.99');
+  assert.equal(STOREFRONT_PRICE_LABEL, '$19.99');
   assert.equal(STOREFRONT_PRICE_LABEL, WHITE_PRICE_LABEL);
   assert.equal(STOREFRONT_BUY_PATH, '/buy');
   assert.equal(STOREFRONT_BUY_PATH, WHITE_BUY_PATH);
-  assert.equal(STOREFRONT_BUY_LABEL, 'Buy Advantage White — $9.99');
+  assert.equal(STOREFRONT_BUY_LABEL, 'Buy Advantage BJJ Scoreboard — $19.99');
+  assert.equal(STOREFRONT_HERO_BUY_TEXT, 'Buy Advantage');
+  assert.equal(STOREFRONT_HERO_BUY_LABEL, 'Buy Advantage $19.99');
+  assert.equal(STOREFRONT_WIN_BUY_KICKER, 'Win.');
+  assert.equal(STOREFRONT_WIN_BUY_PRODUCT, 'Buy Advantage.');
+  assert.equal(STOREFRONT_WIN_BUY_LABEL, 'Win. Buy Advantage.');
   assert.equal(STOREFRONT_HERO.title, 'Win by Advantage.');
   assert.equal(STOREFRONT_HERO.clock, '05:00');
-  assert.equal(STOREFRONT_HERO.leadBeforeBreak, "Your Gym's Scoreboard, Round Timer, and Academy Enhancement Software.");
+  assert.equal(STOREFRONT_HERO.leadBeforeBreak, 'Your Scoreboard, Round Timer and Mock Tournament Software.');
   assert.equal(STOREFRONT_HERO.leadAfterBreak, 'Cast to your TV from your phone or PC.');
+  assert.equal(
+    `${STOREFRONT_HERO.leadBeforeBreak} ${STOREFRONT_HERO.leadAfterBreak}`,
+    'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.',
+  );
 });
 
 test('Pass 2 sections use the approved copy and woodblocks', () => {
@@ -38,7 +54,15 @@ test('Pass 2 sections use the approved copy and woodblocks', () => {
   assert.equal(STOREFRONT_ALPHA_NOTE, 'Student, Instructor Edition and Pro are in alpha testing.');
   assert.deepEqual(
     STOREFRONT_NAV.map((item) => item.label),
-    ['Scoreboard', 'Round timer'],
+    ['Scoreboard', 'Round timer', 'Brackets'],
+  );
+  assert.deepEqual(
+    STOREFRONT_NAV.map((item) => item.href),
+    ['/white#scoreboard', '/white#round-timer', '/white#brackets'],
+  );
+  assert.equal(
+    STOREFRONT_NAV.some((item) => /mock tournament/i.test(item.label)),
+    false,
   );
   assert.equal(
     STOREFRONT_NAV.some((item) => /belt progression/i.test(item.label)),
@@ -50,6 +74,11 @@ test('Pass 2 sections use the approved copy and woodblocks', () => {
   );
   assert.equal(STOREFRONT_TIMER.title, 'Round timer');
   assert.match(STOREFRONT_TIMER.body, /Music in another app keeps playing/);
+  assert.equal(STOREFRONT_BRACKETS.eyebrow, 'Brackets');
+  assert.equal(STOREFRONT_BRACKETS.title, 'Mock tournament');
+  assert.match(STOREFRONT_BRACKETS.body, /Build a bracket from your roster/);
+  assert.match(STOREFRONT_BRACKETS.body, /mock tournaments/);
+  assert.doesNotMatch(STOREFRONT_BRACKETS.body, /official|sanctioned|IBJJF|franchise/i);
   assert.equal(STOREFRONT_WOODBLOCKS.scoreboard.webp, '/homepage/woodblock-scoreboard.webp');
   assert.equal(STOREFRONT_WOODBLOCKS.scoreboard.jpg, '/homepage/woodblock-scoreboard.jpg');
   assert.equal(STOREFRONT_WOODBLOCKS.scoreboard.width, 1280);
@@ -58,8 +87,14 @@ test('Pass 2 sections use the approved copy and woodblocks', () => {
   assert.equal(STOREFRONT_WOODBLOCKS.timer.webp, '/homepage/woodblock-timer.webp');
   assert.equal(STOREFRONT_WOODBLOCKS.timer.jpg, '/homepage/woodblock-timer.jpg');
   assert.match(STOREFRONT_WOODBLOCKS.timer.alt, /Advantage round timer runs on the wall TV/);
+  assert.equal(STOREFRONT_WOODBLOCKS.brackets.webp, '/homepage/woodblock-brackets.webp');
+  assert.equal(STOREFRONT_WOODBLOCKS.brackets.jpg, '/homepage/woodblock-brackets.jpg');
+  assert.equal(STOREFRONT_WOODBLOCKS.brackets.width, 1280);
+  assert.equal(STOREFRONT_WOODBLOCKS.brackets.height, 720);
+  assert.match(STOREFRONT_WOODBLOCKS.brackets.alt, /Advantage bracket runs on the wall TV/);
   assert.doesNotMatch(STOREFRONT_WOODBLOCKS.scoreboard.jpg, /hero-still|hero-poster/);
   assert.doesNotMatch(STOREFRONT_WOODBLOCKS.timer.jpg, /hero-still|hero-poster/);
+  assert.doesNotMatch(STOREFRONT_WOODBLOCKS.brackets.jpg, /hero-still|hero-poster/);
 });
 
 test('the three owner CTAs open the pre-Pass-2 picker and nothing else', () => {
@@ -105,7 +140,7 @@ test('coming soon stays Student, Coach, Pro and does not sell Coach or Pro', () 
   assert.equal(STOREFRONT_COMING_SOON[0]?.blurb, 'A personal BJJ training journal.');
   assert.equal(
     STOREFRONT_COMING_SOON[1]?.blurb,
-    'Daily lesson plans, training videos and a technique tree. Includes White.',
+    'Daily lesson plans, training videos and a technique tree. Includes Advantage BJJ Scoreboard.',
   );
   assert.match(STOREFRONT_COMING_SOON[2]?.blurb ?? '', /shared drive/);
   assert.match(STOREFRONT_COMING_SOON[2]?.blurb ?? '', /Includes Instructor Edition/);
@@ -114,7 +149,7 @@ test('coming soon stays Student, Coach, Pro and does not sell Coach or Pro', () 
   assert.equal(STOREFRONT_COMING_SOON[2]?.status, 'This product is in alpha');
   assert.equal(STOREFRONT_COMING_SOON.some((item) => item.forSale), false);
   assert.match(STUDENT_HOME_DESCRIPTION, /rank and stripes/);
-  assert.match(COACH_HOME_DESCRIPTION, /everything in Media, Student and White/);
+  assert.match(COACH_HOME_DESCRIPTION, /everything in Media, Student and Advantage BJJ Scoreboard/);
   assert.match(PRO_HOME_LINES.join(' '), /Includes all Advantage products\./);
   assert.notEqual(STOREFRONT_COMING_SOON[0]?.blurb, STUDENT_HOME_DESCRIPTION);
 });
@@ -126,3 +161,154 @@ test('alpha requests keep the existing inbox and the prefilled subject', () => {
   assert.equal(href, `mailto:${SITE_FEEDBACK_EMAIL}?subject=${encodeURIComponent(ALPHA_REQUEST_SUBJECT)}`);
   assert.equal(href.startsWith('mailto:advantageappllc@gmail.com?subject='), true);
 });
+
+test('phone-width storefront nav keeps Scoreboard, Round timer, and Brackets on one line', () => {
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.match(css, /\.home\.home--store \.sf-nav-links \{[^}]*flex-wrap:\s*nowrap/s);
+  assert.match(css, /\.home\.home--store \.sf-nav-links a \{[^}]*white-space:\s*nowrap/s);
+  assert.match(css, /@media \(max-width: 600px\) \{\s*\.home\.home--store \.sf-nav-links \{[^}]*gap:\s*8px/s);
+});
+
+test('the homepage footer has an Advantage Pro Alpha Test link and a 44px tap target', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  assert.match(page, /<AlphaTesterLink \/>/);
+  assert.doesNotMatch(page, /Open the app|sf-edition-entry|Alpha testers/);
+  assert.match(page, /to="\/privacy">Privacy Policy</);
+  assert.match(page, /to="\/terms">Terms of Service</);
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.match(css, /\.home\.home--store \.sf-footer-links a \{[^}]*min-height:\s*44px/s);
+});
+
+test('the homepage hero has a plain Coming soon to the App Store line, not a badge or link', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  assert.match(hero, /<p className="sfh-appstore">Coming soon to the App Store<\/p>/);
+  assert.doesNotMatch(hero, /apps\.apple\.com|App Store badge|Download on the App Store/i);
+  const around = hero.slice(hero.indexOf('sfh-appstore') - 80, hero.indexOf('sfh-appstore') + 80);
+  assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
+});
+
+test('the homepage hero has no Open my apps button, and no Open the app band under the hero', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
+  const pageCss = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.doesNotMatch(hero, /Open my apps/);
+  assert.doesNotMatch(hero, /useHasSavedAdvantageAccess/);
+  assert.doesNotMatch(css, /\.sfh-apps\b/);
+  assert.doesNotMatch(hero, /STOREFRONT_OPEN_APP|PRODUCTS_PATH/);
+  assert.doesNotMatch(page, /sf-edition-entry|STOREFRONT_OPEN_APP|Open the app|Alpha testers/);
+  assert.doesNotMatch(pageCss, /sf-edition-entry/);
+  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-band"/);
+  assert.match(page, /<AlphaTesterLink \/>/);
+});
+
+test('the homepage hero has no Student Edition or other edition CTAs, and no See how it works link', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(hero, /See how it works/);
+  assert.doesNotMatch(hero, /href="#scoreboard"/);
+  assert.doesNotMatch(hero, /Open Student Edition|studentUnlocked|Advantage Pro|Instructor Edition/);
+  assert.doesNotMatch(page, /useStudentEditionUnlocked|Open Student Edition|Instructor Edition|Advantage Pro/);
+});
+
+test('the homepage hero buy button uses the price constant and opens /buy', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
+  const pageCss = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.match(hero, /to=\{STOREFRONT_BUY_PATH\}/);
+  assert.match(hero, /STOREFRONT_HERO_BUY_TEXT/);
+  assert.match(hero, /STOREFRONT_PRICE_LABEL/);
+  assert.match(hero, /sfh-buy-label/);
+  assert.match(hero, /sfh-buy-price/);
+  assert.doesNotMatch(hero, /sfh-chev/);
+  assert.doesNotMatch(hero, /Click here/);
+  assert.doesNotMatch(hero, /to="\/white"/);
+  assert.match(hero, /className="sf-buy sfh-buy"/);
+  assert.doesNotMatch(hero, /StorefrontBuyBlock|sfh-top-buy/);
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*margin-top:\s*24px/s);
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*align-items:\s*stretch/s);
+  assert.match(css, /\.sfh--e \.sfh-cta \.sfh-buy \{[^}]*width:\s*100%/s);
+  // On phone the unpacked mats hero keeps the buy button and fine print with the lead, before the boards.
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*order:\s*4/s);
+  assert.match(css, /\.sfh--e \.sfh-stage \{[^}]*order:\s*5/s);
+  assert.match(css, /\.sfh--e \.sfh-text \{[^}]*padding:\s*32px 36px 36px/s);
+  assert.doesNotMatch(pageCss, /\.sf-bottom-buy \.sfh-buy \{[^}]*width:\s*100%/s);
+  // The default mats hero keeps the button inside the left text card, under the body copy.
+  const textCard = hero.indexOf("variant === 'e'");
+  const eText = hero.indexOf('className="sfh-text"', textCard);
+  const eCta = hero.indexOf('<Cta />', eText);
+  const eTextClose = hero.indexOf('</div>', eText);
+  assert.ok(textCard > -1 && eText > textCard && eCta > eText && eCta < eTextClose, 'default hero buy button sits inside the text card');
+  assert.match(css, /--buy-gold:\s*#f6c000/);
+  assert.match(css, /\.sfh-buy-price \{[^}]*background:\s*#fff/s);
+  assert.match(css, /\.sfh-buy-price \{[^}]*color:\s*var\(--logo-blue\)/s);
+  assert.match(css, /outline:\s*3px solid #f4ecd8/);
+  assert.doesNotMatch(pageCss, /\.home\.home--store \.sf-buy \{[^}]*background:/s);
+});
+
+test('homepage feature sections zigzag card and picture, and stack the picture first on a phone', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  const board = page.slice(page.indexOf('id="scoreboard"'), page.indexOf('id="round-timer"'));
+  const timer = page.slice(page.indexOf('id="round-timer"'), page.indexOf('id="brackets"'));
+  const brackets = page.slice(page.indexOf('id="brackets"'), page.indexOf('className="sf-win-buy"'));
+  assert.ok(
+    board.indexOf('className="sf-points"') < board.indexOf('STOREFRONT_WOODBLOCKS.scoreboard'),
+    'Scoreboard: card left, picture right',
+  );
+  assert.ok(
+    timer.indexOf('STOREFRONT_WOODBLOCKS.timer') < timer.indexOf('className="sf-between-copy"'),
+    'Round timer: picture left, card right',
+  );
+  assert.ok(
+    brackets.indexOf('className="sf-between-copy"') < brackets.indexOf('STOREFRONT_WOODBLOCKS.brackets'),
+    'Mock tournament: card left, picture right, matching Scoreboard',
+  );
+  assert.match(css, /\.home\.home--store \.sf-pair \{[^}]*grid-template-columns:\s*5fr 7fr/s);
+  assert.match(css, /\.home\.home--store \.sf-between \{[^}]*grid-template-columns:\s*7fr 5fr/s);
+  assert.match(css, /\.home\.home--store \.sf-between--brackets \{[^}]*grid-template-columns:\s*5fr 7fr/s);
+  assert.doesNotMatch(css, /sf-between--brackets \.sf-between-copy \{[^}]*grid-column/s);
+  assert.match(css, /\.home\.home--store \.sf-pair \.sf-figure \{[^}]*order:\s*-1/s);
+  assert.match(css, /\.home\.home--store \.sf-between--brackets \.sf-figure \{[^}]*order:\s*-1/s);
+  const woodblock = page.slice(page.indexOf('function Woodblock'), page.indexOf('function FooterFeedback'));
+  assert.ok(woodblock.indexOf('<img') < woodblock.indexOf('shot.caption'), 'caption stays under the picture');
+});
+
+test('the homepage closing card says Win. Buy Advantage. and is not a /buy link', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  const brackets = page.indexOf('id="brackets"');
+  const winBuy = page.indexOf('className="sf-win-buy"');
+  const bottomBuy = page.indexOf('className="sf-wrap sf-bottom-buy"');
+  const footer = page.indexOf('className="sf-footer"');
+  assert.ok(brackets > -1 && winBuy > brackets && winBuy < footer, 'card sits below Mock tournament and above the footer');
+  assert.ok(bottomBuy > winBuy && bottomBuy < footer, 'buy button sits below the card and above the footer');
+  assert.match(page, /className="sf-win-buy"/);
+  assert.doesNotMatch(page, /to=\{STOREFRONT_BUY_PATH\}/);
+  assert.doesNotMatch(page, /aria-label=\{STOREFRONT_WIN_BUY_LABEL\}/);
+  assert.match(page, /className="sf-win-buy-kicker"/);
+  assert.match(page, /className="sf-win-buy-product"/);
+  assert.match(page, /STOREFRONT_WIN_BUY_KICKER/);
+  assert.match(page, /STOREFRONT_WIN_BUY_PRODUCT/);
+  assert.match(page, /className="sf-win-buy-logo"/);
+  assert.match(page, /src="\/advantage-icon\.png"/);
+  assert.match(page, /<StorefrontBuyButton \/>/);
+  assert.match(css, /\.home\.home--store \.sf-win-buy \{/);
+  assert.match(css, /\.sf-win-buy-logo/);
+  assert.match(css, /\.sf-win-buy-product \{[^}]*white-space:\s*nowrap/s);
+  assert.match(css, /\.sf-win-buy-kicker \{[^}]*display:\s*block/s);
+  assert.match(css, /\.sf-bottom-buy/);
+});
+
+test('the White buy page has clearly marked App Store and Google Play placeholders', () => {
+  const page = readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8');
+  assert.match(page, /TODO: Replace these placeholder store actions/);
+  assert.match(page, /aria-label="App Store, coming soon"/);
+  assert.match(page, /aria-label="Google Play, coming soon"/);
+  assert.match(page, /App Store · Coming soon/);
+  assert.match(page, /Google Play · Coming soon/);
+  assert.match(page, /href="#"/);
+  assert.match(page, /event\.preventDefault\(\)/);
+  assert.doesNotMatch(page, /apps\.apple\.com|play\.google\.com/i);
+});
+

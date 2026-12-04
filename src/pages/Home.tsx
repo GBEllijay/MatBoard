@@ -52,17 +52,24 @@ import {
   PRO_PRICE_LINE,
   STUDENT_ALPHA_ACCESS_NOTE,
   STUDENT_PRICE_LINE,
-  WHITE_ALPHA_ACCESS_NOTE,
 } from '../lib/productPrices';
-import { WHITE_PRICE_LABEL } from '../lib/whitePurchase';
+import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
+import { formatUsdFromCents } from '../lib/whitePurchase';
 import { whiteEntryPath } from '../lib/whiteUnlock';
 import { TIER_BUY_PATHS } from '../lib/tierBuyPages';
+import {
+  ALPHA_TESTER_EMAIL_REQUEST_LABEL,
+  ALPHA_TESTER_ENTER_CODE_LABEL,
+  PRO_NOT_FOR_SALE_YET,
+  alphaTesterRequestMailto,
+} from '../lib/alphaTesterNav';
 
 export function HomePage() {
   const door = useSeatDoor();
   const proUnlocked = door.proUnlocked;
   const access = entitlementSnapshot();
   const whiteUnlocked = useWhiteUnlocked();
+  const whitePricing = useWhitePublicPricing();
   const coachUnlocked = useCoachUnlocked();
   const studentUnlocked = useStudentEditionUnlocked();
   const seat = useCurrentSeat();
@@ -104,7 +111,7 @@ export function HomePage() {
   return (
     <main className="home home--ladder">
       <div className="home__inner">
-        {/* Top-left goes back one page (Home on a direct visit). Center logo is Home. */}
+        {/* Top-left goes back one page (public home on a direct visit). Center logo is the public home. */}
         <HistoryBackMark fallback="/" />
         <HomeMark to="/" motto={HOME_MOTTO} tagline="BJJ scoreboard, round timer, and gym tools." />
 
@@ -118,29 +125,28 @@ export function HomePage() {
         <nav className="home__modes" aria-label="Products">
           {whiteUnlocked ? (
             <article className="mode-card mode-card--white">
-              <Link className="mode-card__hit" to={whiteEntryPath(true)} tabIndex={-1} aria-label="Open White" />
+              <Link className="mode-card__hit" to={whiteEntryPath(true)} tabIndex={-1} aria-label="Open Advantage BJJ Scoreboard" />
               <BeltRail kind="white" />
-              <strong>Advantage White</strong>
+              <strong>Advantage BJJ Scoreboard</strong>
               <HomeDescription text={WHITE_HOME_DESCRIPTION} />
               <span className="mode-card__actions">
                 <Link className="btn btn--white" to={whiteEntryPath(true)}>
-                  Open White
+                  Open Advantage BJJ Scoreboard
                 </Link>
               </span>
             </article>
           ) : (
             <article className="mode-card mode-card--white">
-              <Link className="mode-card__hit" to={whiteEntryPath(false)} aria-label="Advantage White" />
+              <Link className="mode-card__hit" to={whiteEntryPath(false)} aria-label="Advantage BJJ Scoreboard" />
               <BeltRail kind="white" />
-              <strong>Advantage White</strong>
+              <strong>Advantage BJJ Scoreboard</strong>
               <HomeDescription text={WHITE_HOME_DESCRIPTION} />
               <span className="mode-card__actions">
                 <Link className="btn btn--white" to={whiteEntryPath(false)}>
-                  {`Buy — ${WHITE_PRICE_LABEL}`}
+                  {`Buy — ${formatUsdFromCents(whitePricing.activePriceCents)}`}
                 </Link>
                 <LearnMoreLink tier="white" />
               </span>
-              <AlphaAccessNote note={WHITE_ALPHA_ACCESS_NOTE} />
             </article>
           )}
 
@@ -214,9 +220,15 @@ export function HomePage() {
               <Link className="mode-card__hit" to={TIER_BUY_PATHS.pro} aria-label={`Advantage Pro, ${ALPHA_PRODUCT_STATUS}`} />
               <ProHomeCopy cloudLine={!seated} />
               {tiles.proPrice ? <p className="mode-card__price">{PRO_PRICE_LINE}</p> : null}
+              <p className="mode-card__not-for-sale">{PRO_NOT_FOR_SALE_YET}</p>
               <AlphaAccessNote note={EDITION_ALPHA_NOTE} display={EDITION_EMAIL_DISPLAY} />
               <div className="mode-card__actions">
-                <LearnMoreLink tier="pro" />
+                <Link className="btn btn--white" to={TIER_BUY_PATHS.pro}>
+                  {ALPHA_TESTER_ENTER_CODE_LABEL}
+                </Link>
+                <a className="btn btn--white" href={alphaTesterRequestMailto()}>
+                  {ALPHA_TESTER_EMAIL_REQUEST_LABEL}
+                </a>
               </div>
             </article>
           )}

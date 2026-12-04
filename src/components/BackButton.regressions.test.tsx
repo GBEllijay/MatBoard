@@ -137,7 +137,7 @@ test('HistoryBackMark keeps aria-label Back and the same fallback link', () => {
 test('App mounts HeaderAccount and skips the storefront and the TV display', () => {
   assert.match(app, /import \{ HeaderAccount \} from '\.\/components\/HeaderAccount'/);
   assert.match(app, /<HeaderAccount \/>/);
-  assert.match(header, /HIDDEN_PATHS = new Set\(\['\/', '\/match'\]\)/);
+  assert.match(header, /HIDDEN_PATHS = new Set\(\[[^\]]*'\/'[^\]]*'\/match'[^\]]*'\/training'[^\]]*'\/white'/);
   assert.match(header, /readLoginHint/);
   assert.match(header, /LOGIN_EVENT/);
   assert.match(header, /aria-label=\{hint \? 'Account' : 'Sign in'\}/);
@@ -180,6 +180,90 @@ test('HeaderAccount is hidden on the storefront and shows Sign in on other pages
   assert.match(link?.textContent ?? '', /Sign in/);
   mounted.root.unmount();
   mounted.host.remove();
+});
+
+test('HeaderAccount is hidden on /white and still shows on other app pages', () => {
+  const white = mount(<HeaderAccount />, '/white');
+  assert.equal(white.host.querySelector('.header-account'), null);
+  white.root.unmount();
+  white.host.remove();
+
+  for (const path of ['/white/roster', '/white/bracket-roster', '/white/brackets']) {
+    const sub = mount(<HeaderAccount />, path);
+    assert.equal(sub.host.querySelector('.header-account'), null, `Sign in should be hidden on ${path}`);
+    sub.root.unmount();
+    sub.host.remove();
+  }
+
+  const products = mount(<HeaderAccount />, '/products');
+  assert.ok(products.host.querySelector('a.header-account'));
+  products.root.unmount();
+  products.host.remove();
+});
+
+test('HeaderAccount is hidden on White scoreboard and timer controllers so it cannot cover Display or Cast', () => {
+  for (const path of ['/match/control?from=white', '/training/control?from=white']) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.equal(mounted.host.querySelector('.header-account'), null, `Sign in should be hidden on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
+
+  // Owner, Nov 28 2026: the pill sat on the Display chip of the Pro controller too. Every origin hides it
+  // on the play screens, and the bracket page; menus keep it.
+  for (const path of [
+    '/match/control?from=suite',
+    '/match/control',
+    '/match/control?from=suite&kids=dinos',
+    '/training/control?from=suite',
+    '/training/control',
+    '/tournament?from=suite',
+    '/tournament',
+  ]) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.equal(mounted.host.querySelector('.header-account'), null, `Sign in should be hidden on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
+
+  const menu = mount(<HeaderAccount />, '/suite?from=suite');
+  assert.ok(menu.host.querySelector('a.header-account'), 'Sign in stays on the Pro menu');
+  menu.root.unmount();
+  menu.host.remove();
+});
+
+test('HeaderAccount is hidden on Media Console playback and stays on the Pro menu and schedule editor', () => {
+  const screensaver = readFileSync('src/pages/Screensaver.tsx', 'utf8');
+  assert.match(screensaver, /<PlayExitMark /);
+  assert.match(header, /'\/slideshow'/);
+  assert.match(header, /'\/screensaver'/);
+  assert.doesNotMatch(header, /HIDDEN_PATHS = new Set\(\[[^\]]*\'\/schedule\'/);
+  assert.doesNotMatch(header, /HIDDEN_PATHS = new Set\(\[[^\]]*\'\/pro\'/);
+
+  for (const path of [
+    '/slideshow',
+    '/slideshow?folder=gallery',
+    '/slideshow?folder=events',
+    '/slideshow?folder=shop',
+    '/slideshow?folder=schedule',
+    '/screensaver',
+    '/gallery',
+    '/events',
+    '/proshop',
+    '/pro-shop',
+  ]) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.equal(mounted.host.querySelector('.header-account'), null, `Account should be hidden on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
+
+  for (const path of ['/pro', '/schedule', '/products']) {
+    const mounted = mount(<HeaderAccount />, path);
+    assert.ok(mounted.host.querySelector('a.header-account'), `Account stays on ${path}`);
+    mounted.root.unmount();
+    mounted.host.remove();
+  }
 });
 
 test('the products page keeps mid-page Account and Sign out, and gets the pinned header too', () => {

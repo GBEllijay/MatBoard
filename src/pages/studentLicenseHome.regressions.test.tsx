@@ -121,7 +121,7 @@ test('/products: a claimed Student license opens White and Student, and keeps hi
   await claim();
   const page = await mount('/products', <HomePage />);
   const text = page.host.textContent ?? '';
-  assert.match(text, /Open White/);
+  assert.match(text, /Open Advantage BJJ Scoreboard/);
   assert.match(text, /Open Student Edition/);
   assert.doesNotMatch(text, /Buy — /);
   assert.equal(hrefs(page.host, '.mode-card--white a.mode-card__hit').every((href) => href === '/white'), true);
@@ -137,27 +137,27 @@ test('/products: a claimed Student license opens White and Student, and keeps hi
   assert.ok(hrefs(page.host, '.mode-card--media a').some((href) => href === TIER_BUY_PATHS.media || href === '/editions/media'));
   assert.ok(hrefs(page.host, '.mode-card--coach a').some((href) => href === TIER_BUY_PATHS.instructor));
   assert.ok(hrefs(page.host, '.mode-card--pro a').some((href) => href === TIER_BUY_PATHS.pro));
+  assert.equal(hrefs(page.host, '.mode-card--pro a').some((href) => href === '/buy/pro'), false);
+  assert.match(text, /Not for sale yet — alpha testers only/);
+  assert.match(text, /Enter an alpha code/);
+  assert.match(text, /Email a request/);
   assert.match(text, /Learn more about Media Edition|Learn more about Instructor Edition|Learn more about Advantage Pro/);
   page.done();
 });
 
-test('homepage: a claimed Student license opens White and Student tiles, and keeps higher-tier buy / learn-more links', async () => {
+test('homepage: a claimed Student license still opens /buy from the hero buy button, with no belt ladder', async () => {
   await claim();
   const page = await mount('/', <StorefrontPage />);
-  const whiteHit = page.host.querySelector('.sf-step--white .sf-step__hit, .sf-step--white a.sf-step__hit') as HTMLAnchorElement | null;
-  const studentHit = page.host.querySelector('.sf-step--student .sf-step__hit, a.sf-step--student') as HTMLAnchorElement | null;
-  const instructorHit = page.host.querySelector('.sf-step--coach .sf-step__hit, a.sf-step--coach') as HTMLAnchorElement | null;
   const hero = hrefs(page.host, '.sfh-buy, .sf-buy');
-  const studentOpen = hrefs(page.host, 'a.sf-open, .sfh-more');
-  assert.equal(whiteHit?.getAttribute('href') ?? (page.host.querySelector('.sf-step--white') as HTMLAnchorElement | null)?.getAttribute('href'), '/white');
-  assert.equal(studentHit?.getAttribute('href'), '/student');
-  assert.equal(instructorHit?.getAttribute('href'), TIER_BUY_PATHS.instructor);
-  assert.ok(hero.includes('/white'));
-  assert.equal(hero.includes('/buy'), false);
-  assert.ok(studentOpen.includes('/student'));
-  const learn = [...page.host.querySelectorAll('a.sf-learn')].map((node) => node.getAttribute('href') ?? '');
-  assert.ok(learn.some((href) => href === TIER_BUY_PATHS.instructor || href === TIER_BUY_PATHS.pro));
-  assert.equal(learn.includes('/buy'), false);
-  assert.equal(learn.includes(TIER_BUY_PATHS.student), false);
+  assert.equal(page.host.querySelector('.sf-step, #progression'), null);
+  assert.ok(hero.includes('/buy'));
+  assert.equal(hero.includes('/white'), false);
+  assert.doesNotMatch(page.host.textContent ?? '', /Open Student Edition/);
+  assert.equal(
+    [...page.host.querySelectorAll('a')].some((link) => link.textContent?.includes('See how it works')),
+    false,
+  );
+  const brackets = hrefs(page.host, '#brackets a, a[href*="/white/brackets"]');
+  assert.ok(brackets.some((href) => href.includes('/white/brackets')));
   page.done();
 });

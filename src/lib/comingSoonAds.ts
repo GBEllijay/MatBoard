@@ -41,7 +41,7 @@ export const INSTRUCTOR_EDITION_LEAD =
   "Tools and templates for instructors. Plan today's class with a downloadable Daily Lesson Plan and loop training videos.";
 
 /** Instructor Edition sits above Media on the ladder. */
-export const INSTRUCTOR_EDITION_INCLUDES = 'Includes everything in Media, Student and White.';
+export const INSTRUCTOR_EDITION_INCLUDES = 'Includes everything in Media, Student and Advantage BJJ Scoreboard.';
 
 /** First Instructor feature: the Daily Lesson Plan, with its download and Drive save. */
 export const INSTRUCTOR_LESSON_PLAN_BODY =
@@ -116,7 +116,7 @@ export const COMING_SOON_ADS: Record<SoonProduct, ComingSoonAdCopy> = {
       },
       {
         title: 'Tournament Software',
-        body: 'Brackets up to 64 competitors, with bracket skins and the Competition class template. Brackets save on this device.',
+        body: 'The Competition class template and check-in from the Student Roster, on the same 64-competitor boards as Advantage BJJ Scoreboard. Brackets save on this device.',
       },
     ],
     dismiss: 'Got it',
@@ -125,7 +125,7 @@ export const COMING_SOON_ADS: Record<SoonProduct, ComingSoonAdCopy> = {
     title: 'Advantage Pro',
     kicker: COMING_SOON_LABEL,
     lead: PRO_LADDER_DETAIL,
-    includes: 'Includes everything in Instructor Edition, Media, Student and White.',
+    includes: 'Includes everything in Instructor Edition, Media, Student and Advantage BJJ Scoreboard.',
     features: [
       {
         title: MEDIA_CONSOLE_NAME,

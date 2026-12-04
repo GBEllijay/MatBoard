@@ -247,6 +247,19 @@ export function ScoutingPage() {
             <p className="archive-kicker">{editing ? 'Edit' : 'New card'}</p>
             <p className="ink__label">{editing ? 'Edit opponent' : 'Add an opponent'}</p>
             <p className="archive-help">Name and belt start the card.</p>
+            {sampleQuery && !editing ? (
+              <div className="student-games" role="group" aria-label="Opponent template">
+                <button type="button" className="student-choice is-on" aria-pressed="true">
+                  Quick: 8 faces
+                </button>
+                <Link
+                  className="student-choice"
+                  to={`/preview/opponent-d8-template${draft.name.trim() ? `?name=${encodeURIComponent(draft.name.trim())}` : ''}`}
+                >
+                  Full: copy my D8
+                </Link>
+              </div>
+            ) : null}
             <div className="student-games" role="group" aria-label="Opponent class">
               {(['weight', 'open'] as const).map((group) => (
                 <button
@@ -423,6 +436,14 @@ function ScoutList({
                 <Link className="ink-btn ink-btn--small" to={crystal}>
                   Open in D8 assessment
                 </Link>
+                {sampleQuery ? (
+                  <Link
+                    className="ink-btn ink-btn--small"
+                    to={`/preview/opponent-d8-template?start=full&name=${encodeURIComponent(card.name)}`}
+                  >
+                    Copy my D8 as template
+                  </Link>
+                ) : null}
               </div>
               {confirming === card.id ? (
                 <div className="student-confirm" role="group" aria-label={`Remove ${card.name}`}>

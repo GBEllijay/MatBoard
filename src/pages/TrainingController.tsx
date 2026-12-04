@@ -7,13 +7,15 @@ import { useTrainingClock } from '../hooks/useTrainingClock';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
+import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
+import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
 import { unlockAudio } from '../lib/audio';
 import { formatMmSs } from '../lib/format';
 import { fullscreenSupported, requestPageFullscreen } from '../lib/fullscreen';
 import { ROUNDS_FULLSCREEN_STATE, readRoundsDeviceEnv, roundsChipAction, roundsDisplayPath } from '../lib/roundsFullscreen';
 import { trainingUsesAdvantageSkin, visibleTrainingSkin, whiteTimerControllerClass } from '../lib/trainingSkin';
-import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock } from '../lib/trainingStore';
+import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockActionLabel } from '../lib/trainingStore';
 
 function openRoundsWindow(fromSuite: boolean): void {
   window.open(roundsDisplayPath(fromSuite), 'matboard-rounds', 'popup,noopener,noreferrer,width=1280,height=720');
@@ -22,7 +24,10 @@ function openRoundsWindow(fromSuite: boolean): void {
 /** Fat-thumb remote for the rounds timer. The gym TV stays on /training. */
 export function TrainingControllerPage() {
   const training = useTrainingState();
-  const skin = visibleTrainingSkin(useTrainingSkin(), usePolishedSkinsUnlocked(), useWhiteBaseSkins());
+  const polishedOpen = usePolishedSkinsUnlocked();
+  const whiteBase = useWhiteBaseSkins();
+  const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
+  const skin = visibleTrainingSkin(useTrainingSkin(), polishedOpen, whiteBase, whiteProductOpen);
   const whiteSurface = whiteTimerControllerClass(skin);
   const suite = useSuiteOrigin();
   const navigate = useNavigate();
@@ -85,6 +90,7 @@ export function TrainingControllerPage() {
         >
           {training.phase === 'work' ? 'Work' : 'Break'} · {roundLabel}
         </HoldButton>
+        <p className="clock-field-label">Round time</p>
         <HoldButton
           className="clock-btn clock-btn--control"
           dataHold="timer"
@@ -96,7 +102,7 @@ export function TrainingControllerPage() {
         </HoldButton>
         <div className="training-control__actions">
           <button type="button" className="btn" onClick={toggleClock}>
-            {training.running ? 'Pause' : 'Start'}
+            {trainingClockActionLabel(training)}
           </button>
         </div>
       </section>

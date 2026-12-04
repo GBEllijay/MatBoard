@@ -7,6 +7,7 @@ import { installStudentMockGuard } from './lib/studentDemo';
 import { installStudentProfileScope } from './lib/studentProfiles';
 import { initSignedInSync } from './lib/signedInSync';
 import { initMatchSync } from './lib/matchStore';
+import { initTrainingSync } from './lib/trainingStore';
 import { settleOneDriveRedirect } from './lib/oneDriveAuth';
 import { initRankingSync } from './lib/rankingStore';
 import { initRosterSync } from './lib/rosterStore';
@@ -14,6 +15,7 @@ import { initScheduleSync } from './lib/scheduleStore';
 import { initTournamentSync } from './lib/tournamentStore';
 import { setPlaybackAudioSession, watchInstalledPersistence } from './lib/offlineShell';
 import './index.css';
+import './skins/whiteSkins.css';
 
 installStudentMockGuard();
 // After the demo guard, so ?student=1 still overlays the default profile
@@ -25,6 +27,7 @@ void import('./lib/profileBackupBoot')
   .then((mod) => mod.startProfileBackup())
   .catch(() => undefined);
 initMatchSync();
+initTrainingSync();
 initTournamentSync();
 initRosterSync();
 initRankingSync();

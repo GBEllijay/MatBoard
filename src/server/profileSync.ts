@@ -7,8 +7,14 @@
  *   accounts/{accountId}/account-sync/academy-profile.json   (no license yet)
  *   accounts/{accountId}/account-sync/profiles.json
  *   accounts/{accountId}/account-sync/profiles/{profileId}/student.json
+ *   accounts/{accountId}/account-sync/technique-tree.json   (coach's own trees)
+ *   groups/{licenseId}/account-sync/class-schedule.json      (owner's Class Schedule)
+ *   accounts/{accountId}/account-sync/class-schedule.json    (no license yet)
  *
- * No D1 migration. Last write wins per document by updatedAt. An empty
+ * No D1 migration. Last write wins per document by updatedAt, except the
+ * Technique Tree doc, which is merged per tree and per link (see
+ * techniqueTreeSync.ts). The tree doc is per account only; it is never put in
+ * a student doc, so nothing flows from an instructor to a student. An empty
  * incoming document never overwrites a document that already has data.
  * Only the academy owner can read or write the academy profile, so every
  * owner device on that license shares it. Student docs are per account and
@@ -29,6 +35,20 @@ import {
   type StudentSyncDoc,
   type StudentSyncRank,
 } from '../lib/signedInSyncDocs.ts';
+import {
+  mergeTreeDocs,
+  sameTreeContent,
+  sanitizeTreeSyncDoc,
+  treeSyncDocIsEmpty,
+  TREE_SYNC_MAX_BYTES,
+  type TreeSyncDoc,
+} from '../lib/techniqueTreeSync.ts';
+import {
+  sanitizeScheduleSyncDoc,
+  scheduleSyncDocIsEmpty,
+  SCHEDULE_SYNC_MAX_BYTES,
+  type ScheduleSyncDoc,
+} from '../lib/scheduleSyncDoc.ts';
 import { LOGIN_UNAVAILABLE, readLoginSession, type LoginEnv } from './loginAccount.ts';
 import type { InboxBucket } from './studentInbox.ts';
 
@@ -36,7 +56,8 @@ export const ACCOUNT_SYNC_PATH = '/api/login/sync';
 export const ACADEMY_SYNC_MAX_BYTES = 700_000;
 export const STUDENT_SYNC_MAX_BYTES = 1_500_000;
 export const PROFILES_SYNC_MAX_BYTES = 80_000;
-export const SYNC_BODY_MAX_CHARS = 1_000_000;
+export const SYNC_BODY_MAX_CHARS = 2_500_000;
+export { TREE_SYNC_MAX_BYTES };
 const LOGO_MAX_CHARS = 350_000;
 const DEFAULT_STUDENT_PROFILE_ID = 'default';
 const PROFILE_ID_RE = /^p[a-z0-9]{10,20}$/;
@@ -104,6 +125,27 @@ function sanitizeIndexCards(raw: unknown): StudentSyncDoc['indexCards'] {
         const title = typeof video.title === 'string' ? video.title.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
         card.video = { title, href };
       }
+    }
+    if (typeof row.notes === 'string') {
+      const notes = row.notes.replace(/\r\n?/g, '\n').trim().slice(0, 1000);
+      if (notes) card.notes = notes;
+    }
+    if (Array.isArray(row.links)) {
+      const links: { to: string; relation: 'leads' | 'defense'; name?: string }[] = [];
+      const seenLinks = new Set<string>();
+      for (const raw of row.links) {
+        if (!raw || typeof raw !== 'object') continue;
+        const link = raw as Record<string, unknown>;
+        const to = typeof link.to === 'string' ? link.to.trim() : '';
+        const relation = link.relation === 'leads' || link.relation === 'defense' ? link.relation : null;
+        if (!to || to.length > 80 || to === id || !relation || seenLinks.has(`${relation}:${to}`)) continue;
+        const name = typeof link.name === 'string' ? link.name.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
+        if (to.startsWith('gl.') && !name) continue;
+        seenLinks.add(`${relation}:${to}`);
+        links.push(name ? { to, relation, name } : { to, relation });
+        if (links.length >= 24) break;
+      }
+      if (links.length) card.links = links;
     }
     cards.push(card);
     if (cards.length >= 400) break;
@@ -180,9 +222,20 @@ function academyKeyFor(licenseId: string | null, accountId: string): string | nu
   return id ? `accounts/${id}/account-sync/academy-profile.json` : null;
 }
 
+/** The owner's Class Schedule sits beside the academy profile, so the same owner devices share it. */
+function scheduleKeyFor(licenseId: string | null, accountId: string): string | null {
+  const academy = academyKeyFor(licenseId, accountId);
+  return academy ? academy.replace(/academy-profile\.json$/, 'class-schedule.json') : null;
+}
+
 function profilesKey(accountId: string): string | null {
   const id = safeSegment(accountId, 90);
   return id ? `accounts/${id}/account-sync/profiles.json` : null;
+}
+
+function treeKey(accountId: string): string | null {
+  const id = safeSegment(accountId, 90);
+  return id ? `accounts/${id}/account-sync/technique-tree.json` : null;
 }
 
 function studentKey(accountId: string, profileId: string): string | null {
@@ -425,6 +478,19 @@ export async function handleProfileSync(
       academy = sanitizeAcademyDoc(await readJson(bucket, academyKey));
     }
 
+    const scheduleKey = scheduleKeyFor(resolved.licenseId, accountId);
+    let schedule: ScheduleSyncDoc | null = null;
+    if (resolved.canWriteAcademy && scheduleKey) {
+      const stored = sanitizeScheduleSyncDoc(await readJson(bucket, scheduleKey));
+      const incoming = body.schedule ? sanitizeScheduleSyncDoc(body.schedule) : null;
+      const next = incoming ? pickStored(incoming, stored, scheduleSyncDocIsEmpty, (doc) => doc.updatedAt) : stored;
+      if (incoming && next === incoming) {
+        const failed = await writeJson(bucket, scheduleKey, next, SCHEDULE_SYNC_MAX_BYTES);
+        if (failed) return failed;
+      }
+      schedule = next;
+    }
+
     let student: StudentSyncDoc | null = null;
     if (body.student) {
       const incoming = sanitizeStudentDoc(body.student, profileId);
@@ -458,6 +524,20 @@ export async function handleProfileSync(
       profiles = sanitizeProfilesDoc(await readJson(bucket, pKey));
     }
 
+    const tKey = treeKey(accountId);
+    let tree: TreeSyncDoc | null = tKey ? sanitizeTreeSyncDoc(await readJson(bucket, tKey)) : null;
+    if (tKey && body.tree) {
+      const incoming = sanitizeTreeSyncDoc(body.tree);
+      if (incoming && !treeSyncDocIsEmpty(incoming)) {
+        const merged = mergeTreeDocs(tree, incoming);
+        if (!sameTreeContent(merged, tree)) {
+          const failed = await writeJson(bucket, tKey, merged, TREE_SYNC_MAX_BYTES);
+          if (failed) return failed;
+        }
+        tree = merged;
+      }
+    }
+
     if (body.academy && !resolved.canWriteAcademy) {
       // The student D8 still saves. The academy profile is owner-only.
     }
@@ -470,6 +550,8 @@ export async function handleProfileSync(
       academy,
       student,
       profiles,
+      tree,
+      schedule,
     });
   }
 
@@ -482,6 +564,11 @@ export async function handleProfileSync(
   const academy = resolved.canWriteAcademy && academyKey ? sanitizeAcademyDoc(await readJson(bucket, academyKey)) : null;
   const student = sanitizeStudentDoc(await readJson(bucket, sKey), profileId);
   const profiles = sanitizeProfilesDoc(await readJson(bucket, pKey));
+  const tKey = treeKey(accountId);
+  const tree = tKey ? sanitizeTreeSyncDoc(await readJson(bucket, tKey)) : null;
+  const scheduleKey = scheduleKeyFor(resolved.licenseId, accountId);
+  const schedule =
+    resolved.canWriteAcademy && scheduleKey ? sanitizeScheduleSyncDoc(await readJson(bucket, scheduleKey)) : null;
 
   return json(200, {
     ok: true,
@@ -491,5 +578,7 @@ export async function handleProfileSync(
     academy,
     student,
     profiles,
+    tree,
+    schedule,
   });
 }

@@ -1,3 +1,5 @@
+import { parseStartSoundWhen, startSoundKind, type StartSoundWhen } from './startSoundPolicy.ts';
+
 const STORAGE_KEY = 'matboard.audio.v1';
 
 export type EndCue = 'buzzer' | 'bell' | 'parou';
@@ -18,6 +20,8 @@ export type AudioPrefs = {
   startCue: StartCue;
   /** Drive the limiter harder for loud rooms (denser, slightly grittier). */
   extraLoud: boolean;
+  /** "first" is Round Start Only on (default). "every" plays the chosen cue on each begin. */
+  startSoundWhen: StartSoundWhen;
 };
 
 /** The three end-cue buttons on the Timer and Scoreboard settings. */
@@ -25,6 +29,18 @@ export const END_CUE_OPTIONS: { id: EndCue; label: string }[] = [
   { id: 'buzzer', label: 'Buzzer' },
   { id: 'bell', label: 'Bell' },
   { id: 'parou', label: 'PAROU! ("STOP!")' },
+];
+
+/** Beep and Combate buttons, shared by the match and round-timer start rows. */
+export const START_CUE_OPTIONS: { id: StartCue; label: string }[] = [
+  { id: 'beep', label: 'Beep' },
+  { id: 'combate', label: 'COMBATE! ("FIGHT!")' },
+];
+
+/** Match start cue row. None is the old Start beep checkbox off. */
+export const MATCH_START_CUE_OPTIONS: { id: 'none' | StartCue; label: string }[] = [
+  { id: 'none', label: 'None' },
+  ...START_CUE_OPTIONS,
 ];
 
 /**
@@ -57,6 +73,7 @@ const DEFAULT_PREFS: AudioPrefs = {
   endCue: 'buzzer',
   startCue: 'combate',
   extraLoud: false,
+  startSoundWhen: 'first',
 };
 
 /** Old default slider position. Saved prefs still sitting on it move to full once. */
@@ -81,6 +98,7 @@ function loadPrefs(): AudioPrefs {
       endCue: migrateEndCue(parsed.endCue, parsed.buzzerSound),
       startCue: parseStartCue(parsed.startCue),
       extraLoud: parsed.extraLoud === true,
+      startSoundWhen: parseStartSoundWhen(parsed.startSoundWhen),
     };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -135,6 +153,7 @@ export function patchAudioPrefs(partial: Partial<AudioPrefs>): void {
     endCue: parseEndCue(partial.endCue ?? prefs.endCue),
     startCue: parseStartCue(partial.startCue ?? prefs.startCue),
     extraLoud: partial.extraLoud ?? prefs.extraLoud,
+    startSoundWhen: parseStartSoundWhen(partial.startSoundWhen ?? prefs.startSoundWhen),
   };
   persist();
 }
@@ -415,19 +434,27 @@ function scheduleOsc(
   const peak = Math.max(0.0001, voice.gain * volume);
   envelope(amp.gain, start, voice.duration, peak, voice.attack ?? 0.012, voice.release ?? 0.06);
 
+  osc.connect(filter);
+  // Rasp is amplitude modulation of the envelope, not a constant-depth add
+  // onto the gain param. The old path used `peak * raspDepth` for the whole
+  // voice, so once the fade dropped below that depth the 23 Hz LFO drove
+  // gain bipolar and the tail re-bloomed every ~43 ms (the tinny warble).
   if (voice.raspHz && voice.raspDepth) {
+    const am = audio.createGain();
+    am.gain.setValueAtTime(1, start);
     const lfo = audio.createOscillator();
     const lfoGain = audio.createGain();
     lfo.frequency.setValueAtTime(voice.raspHz, start);
-    lfoGain.gain.setValueAtTime(peak * voice.raspDepth, start);
+    lfoGain.gain.setValueAtTime(voice.raspDepth, start);
     lfo.connect(lfoGain);
-    lfoGain.connect(amp.gain);
+    lfoGain.connect(am.gain);
     lfo.start(start);
     lfo.stop(start + voice.duration + 0.03);
+    filter.connect(am);
+    am.connect(amp);
+  } else {
+    filter.connect(amp);
   }
-
-  osc.connect(filter);
-  filter.connect(amp);
   amp.connect(bus);
   osc.start(start);
   osc.stop(start + voice.duration + 0.03);
@@ -491,10 +518,57 @@ export function playStartCue(): void {
   playCue(startCueVoices(), [18, 30, 18]);
 }
 
+/**
+ * One short resume beep. The old start cue used four oscillators (two overlapping
+ * notes), which logged as a doubled beep. This is a single note, two voices for
+ * phone speakers, started together.
+ */
+export function resumeCueVoices(): Voice[] {
+  return [
+    { freq: 1568, duration: 0.12, type: 'triangle', gain: 0.32, attack: 0.004, release: 0.04, filterFreq: 6000 },
+    { freq: 3136, duration: 0.12, type: 'square', gain: 0.22, attack: 0.004, release: 0.04, filterFreq: 6000 },
+  ];
+}
+
+export function playResumeCue(): void {
+  playCue(resumeCueVoices(), [18]);
+}
+
+let lastManualStartAt = 0;
+const MANUAL_START_GAP_MS = 80;
+
+function manualStartTooSoon(): boolean {
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - lastManualStartAt < MANUAL_START_GAP_MS) return true;
+  lastManualStartAt = now;
+  return false;
+}
+
 /** Round timer start. Combate uses the same mute, volume, and extra-loud bus as Parou. */
 export function playTrainingStart(): void {
   if (prefs.startCue === 'beep') playStartCue();
   else playBeginCue();
+}
+
+/**
+ * Manual begin on the scoreboard or the round timer. The chosen start cue
+ * plays at full time, or on every start when Round Start Only is off. A
+ * short low beep plays on later resumes when Round Start Only is on.
+ * Rest/break periods never play Combate. Mute, volume, and extra-loud
+ * apply through the shared cue bus.
+ */
+export function playManualStartSound(firstStart: boolean, options?: { rest?: boolean }): void {
+  if (manualStartTooSoon()) return;
+  const kind = startSoundKind({
+    startCue: prefs.startCue,
+    when: prefs.startSoundWhen,
+    firstStart,
+    rest: options?.rest === true,
+  });
+  if (kind === 'none') return;
+  if (kind === 'combate') playBeginCue();
+  else if (kind === 'beep') playStartCue();
+  else playResumeCue();
 }
 
 /**
@@ -513,10 +587,16 @@ export function playWarningCue(): void {
   playCue(warningCueVoices(), [40, 40, 40, 40, 80]);
 }
 
-/** Original electric square-wave buzzer, boosted: open filter + 2-4 kHz presence. */
+/**
+ * Original electric square-wave buzzer, boosted: open filter + 2-4 kHz presence.
+ * Lengths are 0.20s shorter than the old 1.15s / 1.55s body (which rendered at
+ * ~1.20s / ~1.60s). The cut removes the warbly tail, and a 15 ms fade replaces
+ * the old 120 ms release so the body stays loud until the new end — the same
+ * trim as the native app (1.00s round, 1.40s match).
+ */
 function classicBuzzerVoices(duration: number): Voice[] {
   const body = duration;
-  const tail = 0.12;
+  const tail = 0.015;
   const rasp = { raspHz: 23, raspDepth: 0.18 };
   return [
     { kind: 'noise', duration: 0.05, gain: 0.3, attack: 0.002, release: 0.03, filterType: 'bandpass', filterFreq: 2600, filterQ: 1.2 },
@@ -554,7 +634,7 @@ function boxingBellVoices(strikes: number): Voice[] {
 
 /** Seconds of sound for each synthesized end cue (training / match), used for follow-up timing. */
 export const BUZZER_LENGTH_S: Record<BuzzerSound, { training: number; match: number }> = {
-  buzzer: { training: 1.15, match: 1.55 },
+  buzzer: { training: 1.0, match: 1.4 },
   bell: { training: 1.7, match: 2.3 },
 };
 

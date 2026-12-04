@@ -27,8 +27,10 @@ let urlSeq = 0;
 URL.createObjectURL = () => `blob:test-${(urlSeq += 1)}`;
 URL.revokeObjectURL = () => undefined;
 
-const { CloudGallerySection, CLOUD_GALLERY_EMPTY } = await import('./CloudGallerySection.tsx');
+const { CloudGallerySection, CLOUD_GALLERY_EMPTY, thumbnailBatch } = await import('./CloudGallerySection.tsx');
 const { CloudVideoCleanup, CLOUD_CLEANUP_TITLE } = await import('./CloudVideoCleanup.tsx');
+const { MediaFolderTiles, mediaTileCount } = await import('./MediaFolderTiles.tsx');
+const { MediaFolderGrid, viewerCount } = await import('./MediaFolderGrid.tsx');
 const { advantageCloudLaneStore, listApprovedCloudMedia, CLOUD_GALLERY_READ_ERROR } = await import('../lib/advantageCloudLanes.ts');
 const { CLOUD_CLEANUP_EMPTY } = await import('../lib/cloudVideoCleanup.ts');
 const { cloudCopyLine, copyFilesToCloudGallery } = await import('../lib/galleryCloudCopy.ts');
@@ -116,10 +118,11 @@ test('Cloud shows four folders to tap instead of every image; Gallery opens and 
   assert.ok(host.querySelector('[data-cloud-gallery]'));
   assert.match(host.textContent ?? '', /Advantage Cloud/);
   const folderIds = [...host.querySelectorAll('[data-cloud-folder-open]')].map((node) => node.getAttribute('data-cloud-folder-open'));
-  assert.deepEqual(folderIds, ['gallery', 'pro-shop', 'events', 'schedule']);
+  // The Schedule upload folder never fed the TV, so it shows only while it still holds files.
+  assert.deepEqual(folderIds, ['gallery', 'pro-shop', 'events']);
   assert.deepEqual(
     [...host.querySelectorAll('.cloud-folders__label')].map((node) => node.textContent),
-    ['Gallery', 'Pro Shop', 'Events', 'Schedule'],
+    ['Gallery', 'Pro Shop', 'Events'],
   );
   assert.doesNotMatch(host.textContent ?? '', /Class photos/);
   // Folder view: no tiles and no thumbnails until a folder is opened.
@@ -474,4 +477,109 @@ test('Review Inbox: pending rows from all four folders; only the owner can decid
     // Instructors seat: not for Gallery, Pro Shop, Events, Schedule. Daily videos keep their old rule.
     assert.equal(canDecideCloudRow(item, { kind: 'seat', preset: 'instructors' }), item.source === 'daily-video', item.path);
   }
+});
+
+test('Events folder: image files show thumbnails (never a PDF tile), and the slideshow caption has no file name', async () => {
+  const { itemOfForTest } = await import('../lib/advantageCloudFolders.ts');
+  const names = ['00-Title.png', '1000017087-jsw3yr.png', 'KIM-Fitness.png'];
+  const items = names.map((name) => itemOfForTest('events', { name, path: `events/${name}`, size: 10, mime: 'application/octet-stream', kind: 'file' })!);
+  assert.deepEqual(items.map((item) => [item.kind, item.mime]), names.map(() => ['photo', 'image/png']));
+  const opened: string[] = [];
+  const { root, host } = mount(<CloudGallerySection load={folders({ events: items })} store={fakeStore(opened)} initialFolder="events" />);
+  await flush();
+  const tiles = [...host.querySelectorAll('[data-cloud-folder="events"] [data-cloud-gallery-item]')];
+  assert.equal(tiles.length, 3);
+  for (const tile of tiles) {
+    assert.ok(tile.querySelector('img'), 'a real thumbnail');
+    assert.doesNotMatch(tile.querySelector('.cloud-gallery__glyph')?.textContent ?? '', /PDF/);
+  }
+  assert.equal(opened.length, 3);
+
+  await act(async () => (tiles[0].querySelector('button.cloud-gallery__open') as HTMLButtonElement).click());
+  await flush();
+  const player = host.querySelector('.cloud-gallery__player') as HTMLElement;
+  assert.ok(player.querySelector('img'));
+  const count = player.querySelector('[data-cloud-slide-count]');
+  assert.equal(count?.textContent?.replace(/\s+/g, ' ').trim(), '1 of 3');
+  assert.doesNotMatch(player.querySelector('.cloud-gallery__controls')?.textContent ?? '', /\.png|00-Title/);
+  act(() => root.unmount());
+});
+
+test('thumbnails: all of a small Events folder, but a Gallery of 6 MB phone photos stays near the old 24', () => {
+  const item = (i: number, size: number) => ({
+    provider: 'advantage-cloud' as const,
+    source: 'gallery' as const,
+    lane: 'approved' as const,
+    folder: 'events' as const,
+    path: `events/p${i}.png`,
+    name: `p${i}.png`,
+    dateKey: '',
+    mime: 'image/png',
+    size,
+    kind: 'photo' as const,
+  });
+  const small = Array.from({ length: 13 }, (_, i) => item(i, 300_000));
+  assert.equal(thumbnailBatch(small, {}).length, 13);
+  const big = Array.from({ length: 89 }, (_, i) => item(i, 6_500_000));
+  const batch = thumbnailBatch(big, {});
+  assert.ok(batch.length >= 20 && batch.length <= 24, `got ${batch.length}`);
+  // One huge photo still gets its thumbnail, and a photo that already has one is skipped.
+  assert.equal(thumbnailBatch([item(0, 400_000_000)], {}).length, 1);
+  assert.equal(thumbnailBatch(small, { 'events/p0.png': 'blob:x' }).length, 12);
+});
+
+test('Media screen: four folder tiles with a count, a Play on TV switch, and Add; tapping opens that folder', async () => {
+  const opened: string[] = [];
+  const played: string[] = [];
+  const added: string[] = [];
+  const tiles = (['gallery', 'schedule', 'shop', 'events'] as const).map((id, index) => ({
+    id,
+    label: ['Gallery', 'Schedule', 'Pro Shop', 'Events'][index]!,
+    count: [4, 0, 1, null][index] as number | null,
+    noun: ['item', 'class', 'card', 'photo'][index]!,
+    nounPlural: ['items', 'classes', 'cards', 'photos'][index]!,
+    playOn: index !== 2,
+    onPlay: (on: boolean) => played.push(`${id}:${on}`),
+    addLabel: 'Add',
+    onAdd: () => added.push(id),
+  }));
+  const { root, host } = mount(<MediaFolderTiles tiles={tiles} onOpen={(id) => opened.push(id)} />);
+  assert.deepEqual([...host.querySelectorAll('[data-media-tile]')].map((node) => node.getAttribute('data-media-tile')), ['gallery', 'schedule', 'shop', 'events']);
+  assert.deepEqual([...host.querySelectorAll('[data-media-tile-count]')].map((node) => node.textContent), ['4 items', '0 classes', '1 card', '…']);
+  const shopSwitch = host.querySelector('[data-media-tile="shop"] input[type="checkbox"]') as HTMLInputElement;
+  assert.equal(shopSwitch.checked, false);
+  await act(async () => shopSwitch.click());
+  assert.deepEqual(played, ['shop:true']);
+  await act(async () => (host.querySelector('[data-media-tile="events"] [data-media-tile-add]') as HTMLButtonElement).click());
+  assert.deepEqual(added, ['events']);
+  await act(async () => (host.querySelector('[data-media-tile-open="gallery"]') as HTMLButtonElement).click());
+  assert.deepEqual(opened, ['gallery']);
+  assert.equal(mediaTileCount({ count: 1, noun: 'card', nounPlural: 'cards' }), '1 card');
+  act(() => root.unmount());
+});
+
+test('Media folder grid: thumbnails, one Delete per item, and a viewer that shows only N of M', async () => {
+  const removed: string[] = [];
+  const items = [
+    { id: 'a', name: 'IMG_0001.jpg', mime: 'image/jpeg', label: 'Fictional open mat' },
+    { id: 'b', name: 'IMG_0002.jpg', mime: 'image/jpeg', label: '' },
+  ];
+  const { root, host } = mount(
+    <MediaFolderGrid
+      items={items as never}
+      thumbById={{ a: 'blob:a', b: 'blob:b' }}
+      onRemove={async (id: string) => void removed.push(id)}
+      emptyCopy="Nothing here yet."
+    />,
+  );
+  assert.equal(host.querySelectorAll('[data-media-grid-item]').length, 2);
+  await act(async () => (host.querySelectorAll('[data-media-delete]')[1] as HTMLButtonElement).click());
+  assert.deepEqual(removed, ['b']);
+  await act(async () => (host.querySelector('[data-media-grid-item] .cloud-gallery__open') as HTMLButtonElement).click());
+  const viewer = host.querySelector('[data-media-viewer]');
+  assert.ok(viewer);
+  assert.equal(host.querySelector('[data-media-viewer-count]')?.textContent, '1 of 2');
+  assert.doesNotMatch(viewer.textContent ?? '', /IMG_000/);
+  assert.equal(viewerCount(1, 2), '2 of 2');
+  act(() => root.unmount());
 });

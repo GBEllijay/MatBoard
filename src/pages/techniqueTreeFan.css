@@ -1,0 +1,184 @@
+/* Sibling branches side by side: a swipe carousel on a phone, columns on a wide screen. */
+.tree-fan {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 0.6rem;
+}
+
+.tree-fan__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.tree-fan__count {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--logo-yellow, #fcc000);
+  white-space: nowrap;
+}
+
+.tree-fan__hint {
+  font-weight: 500;
+  color: rgba(244, 251, 255, 0.7);
+}
+
+.tree-fan__arrow {
+  flex: 0 0 auto;
+  width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 192, 0, 0.35);
+  background: rgba(8, 10, 16, 0.55);
+  color: var(--logo-yellow, #fcc000);
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tree-fan__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tree-fan__dots {
+  display: flex;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* The dot is small; the button around it is a 44px target. */
+.tree-fan__dot {
+  position: relative;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tree-fan__dot::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: rgba(244, 251, 255, 0.35);
+}
+
+.tree-fan__dot.is-on::before {
+  background: var(--logo-yellow, #fcc000);
+  box-shadow: 0 0 0 3px rgba(252, 192, 0, 0.28);
+}
+
+.tree-fan__arrow:focus-visible,
+.tree-fan__dot:focus-visible,
+.tree-fan__scroller:focus-visible {
+  outline: 3px solid #9fdff0;
+  outline-offset: 2px;
+}
+
+.tree-fan__scroller {
+  overflow-x: auto;
+  /* Nested steps under a branch live in this column; hidden Y clipped taller sibling cards. */
+  overflow-y: auto;
+  min-width: 0;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  padding-bottom: 0.4rem;
+}
+
+.tree-fan__content {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+.tree-fan__lines {
+  display: block;
+  height: 44px;
+  pointer-events: none;
+}
+
+.tree-fan__line {
+  fill: none;
+  stroke: rgba(252, 192, 0, 0.62);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.tree-fan__line.is-on {
+  stroke: var(--logo-yellow, #fcc000);
+  stroke-width: 3;
+}
+
+.tree-fan__knob {
+  fill: var(--logo-yellow, #fcc000);
+}
+
+.tree-fan__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+/* Phone: each card is narrower than the screen so the next one peeks in. */
+.tree-fan__slide {
+  flex: 0 0 min(84vw, 21rem);
+  width: min(84vw, 21rem);
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-margin-left: 0;
+}
+
+/* A fan inside a branch: its cards are narrower so they still fit inside that branch with a peek. */
+.tree-fan__slide .tree-fan__slide {
+  flex-basis: min(68vw, 18rem);
+  width: min(68vw, 18rem);
+}
+
+/* Wide screen: real columns. */
+@media (min-width: 760px) {
+  .tree-fan__slide {
+    flex-basis: 22rem;
+    width: 22rem;
+  }
+
+  .tree-fan__slide .tree-fan__slide {
+    flex-basis: 20rem;
+    width: 20rem;
+  }
+
+  .tree-fan__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-fan__scroller {
+    scroll-behavior: auto;
+  }
+}
+
+/* Cards in a column keep the phone's two-up buttons even on a wide screen. */
+.tree-fan__slide .tree-node__actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+.tree-fan__slide .tree-node__delete {
+  grid-column: 1 / -1;
+  min-width: 0;
+}

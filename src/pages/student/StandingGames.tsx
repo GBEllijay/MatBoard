@@ -54,6 +54,24 @@ export function gameIsUnsaved(draft: CompetitionGame, saved: CompetitionGame): b
   return !sameCompetitionGame(draft, saved);
 }
 
+export type GameSaveState = 'unsaved' | 'saved' | 'empty';
+
+/**
+ * Badge state for one game. "Saved" only shows when the file really holds text for it.
+ * A game with nothing typed and nothing saved reads "Not saved yet", not "Saved".
+ */
+export function gameSaveState(draft: CompetitionGame, saved: CompetitionGame): GameSaveState {
+  if (gameIsUnsaved(draft, saved)) return 'unsaved';
+  const hasContent = saved.techniques.trim() !== '' || saved.notes.trim() !== '';
+  return hasContent ? 'saved' : 'empty';
+}
+
+const GAME_STATE_LABEL: Record<GameSaveState, string> = {
+  unsaved: 'Unsaved',
+  saved: 'Saved',
+  empty: 'Not saved yet',
+};
+
 /**
  * Saving one game updates only that game.
  * A draft that still differs from the file stays. A draft the file just caught
@@ -191,19 +209,25 @@ export function StandingGames({
         <p className="student-quiet">Each game saves on its own. Unsaved notes stay on this device if you leave.</p>
       )}
       {visible.map((tag) => {
-        const dirty = gameIsUnsaved(showing[tag], saved[tag]);
-        const state = dirty ? 'unsaved' : 'saved';
+        const state = gameSaveState(showing[tag], saved[tag]);
+        const dirty = state === 'unsaved';
         return (
           <fieldset key={tag} className="standing-game" aria-label={`${gameLetter(tag)} game`}>
             <div className="standing-game__bar">
               <h3 className="standing-game__name">{gameLetter(tag)} game</h3>
               <p
-                className={dirty ? 'standing-game__state standing-game__state--unsaved' : 'standing-game__state'}
+                className={
+                  dirty
+                    ? 'standing-game__state standing-game__state--unsaved'
+                    : state === 'empty'
+                      ? 'standing-game__state standing-game__state--empty'
+                      : 'standing-game__state'
+                }
                 role="status"
                 aria-live="polite"
-                aria-label={`${gameLetter(tag)} game ${state}`}
+                aria-label={`${gameLetter(tag)} game ${state === 'empty' ? 'not saved yet' : state}`}
               >
-                {dirty ? 'Unsaved' : 'Saved'}
+                {GAME_STATE_LABEL[state]}
               </p>
             </div>
             <label>

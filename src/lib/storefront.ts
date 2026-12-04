@@ -14,21 +14,33 @@ export const STOREFRONT_BUY_PATH = WHITE_BUY_PATH;
 export const STOREFRONT_PRICE_LABEL = WHITE_PRICE_LABEL;
 
 /** Yellow hero button. Checkout stays on the existing buy page. */
-export const STOREFRONT_BUY_LABEL = `Buy Advantage White — ${STOREFRONT_PRICE_LABEL}`;
+export const STOREFRONT_BUY_LABEL = `Buy Advantage BJJ Scoreboard — ${STOREFRONT_PRICE_LABEL}`;
+
+/** Public homepage hero buy-button wording, without the price chip. */
+export const STOREFRONT_HERO_BUY_TEXT = 'Buy Advantage';
+
+/** Public homepage hero buy button. Uses the White / Student one-time list price. */
+export const STOREFRONT_HERO_BUY_LABEL = `${STOREFRONT_HERO_BUY_TEXT} ${STOREFRONT_PRICE_LABEL}`;
+
+/** Homepage closing card, below Mock tournament and above the footer. */
+export const STOREFRONT_WIN_BUY_KICKER = 'Win.';
+export const STOREFRONT_WIN_BUY_PRODUCT = 'Buy Advantage.';
+export const STOREFRONT_WIN_BUY_LABEL = `${STOREFRONT_WIN_BUY_KICKER} ${STOREFRONT_WIN_BUY_PRODUCT}`;
 
 export const STOREFRONT_HERO = {
   title: 'Win by Advantage.',
-  leadBeforeBreak: "Your Gym's Scoreboard, Round Timer, and Academy Enhancement Software.",
+  leadBeforeBreak: 'Your Scoreboard, Round Timer and Mock Tournament Software.',
   leadAfterBreak: 'Cast to your TV from your phone or PC.',
   sub: 'Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.',
   fine: 'One-time purchase. Yours to keep.',
   clock: '05:00',
 } as const;
 
-/** In-page nav. No Belt progression link. */
+/** Top nav. Opens the White hub (or a card on it). No Belt progression link. */
 export const STOREFRONT_NAV = [
-  { href: '#scoreboard', label: 'Scoreboard' },
-  { href: '#round-timer', label: 'Round timer' },
+  { href: '/white#scoreboard', label: 'Scoreboard' },
+  { href: '/white#round-timer', label: 'Round timer' },
+  { href: '/white#brackets', label: 'Brackets' },
 ] as const;
 
 export const STOREFRONT_POINTS = [
@@ -68,12 +80,27 @@ export const STOREFRONT_WOODBLOCKS = {
     caption: 'Round timer between rounds',
     detail: 'Work, rest, next round.',
   },
+  brackets: {
+    webp: '/homepage/woodblock-brackets.webp',
+    jpg: '/homepage/woodblock-brackets.jpg',
+    width: 1280,
+    height: 720,
+    alt: 'Woodblock-style illustration of a gym tournament on the mats while the Advantage bracket runs on the wall TV',
+    caption: 'Mock tournament on the gym TV',
+    detail: 'From the roster to the champion.',
+  },
 } as const;
 
 export const STOREFRONT_TIMER = {
   eyebrow: 'Between rounds',
   title: 'Round timer',
   body: 'Set the rounds and keep the clock on the display. Music in another app keeps playing while you train.',
+} as const;
+
+export const STOREFRONT_BRACKETS = {
+  eyebrow: 'Brackets',
+  title: 'Mock tournament',
+  body: 'Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.',
 } as const;
 
 export const STOREFRONT_PROGRESS_EYEBROW = 'Progression';
@@ -114,7 +141,7 @@ export const STOREFRONT_STEPS: readonly StorefrontStep[] = [
     id: 'white',
     rank: '01',
     rankLabel: 'WHITE',
-    title: 'Advantage White',
+    title: 'Advantage BJJ Scoreboard',
     blurb: 'BJJ scoreboard and round timer.',
     price: `${STOREFRONT_PRICE_LABEL} one-time`,
     cardPrice: `${STOREFRONT_PRICE_LABEL} one-time`,
@@ -139,7 +166,7 @@ export const STOREFRONT_STEPS: readonly StorefrontStep[] = [
     rank: '03',
     rankLabel: 'INSTRUCTOR',
     title: 'Advantage Instructor Edition',
-    blurb: 'Daily lesson plans, training videos and a technique tree. Includes White.',
+    blurb: 'Daily lesson plans, training videos and a technique tree. Includes Advantage BJJ Scoreboard.',
     price: COACH_PRICE_LINE,
     cardPrice: COACH_PRICE_LINE,
     to: PRODUCTS_PATH,

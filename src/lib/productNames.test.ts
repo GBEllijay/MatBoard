@@ -113,12 +113,12 @@ test('Home ladder details keep White meaning and a plain Pro subtitle', () => {
   );
   assert.equal(
     COACH_HOME_DESCRIPTION,
-    'Downloadable daily lesson plans, training videos, and a technique tree. Includes everything in Media, Student and White.',
+    'Downloadable daily lesson plans, training videos, and a technique tree. Includes everything in Media, Student and Advantage BJJ Scoreboard.',
   );
   assert.doesNotMatch(WHITE_HOME_DESCRIPTION, /White —/);
   assert.match(COACH_HOME_DESCRIPTION, /^Downloadable daily lesson plans/);
   assert.match(COACH_HOME_DESCRIPTION, /technique tree/);
-  assert.match(COACH_HOME_DESCRIPTION, /everything in Media, Student and White/);
+  assert.match(COACH_HOME_DESCRIPTION, /everything in Media, Student and Advantage BJJ Scoreboard/);
   assert.doesNotMatch(WHITE_HOME_DESCRIPTION, /student/i);
   assert.doesNotMatch(COACH_HOME_DESCRIPTION, /competitor roster/i);
   assert.equal(STUDENT_EDITION_NAME, 'Advantage – Student Edition');
@@ -364,6 +364,8 @@ test('Suite origin stays on Suite links and leaves other paths alone', () => {
   assert.equal(withHubFrom('/match?bout=sf-0', 'suite'), '/match?bout=sf-0&from=suite');
   assert.equal(withHubFrom('/tournament', 'unlimited'), '/tournament?from=unlimited');
   assert.equal(withHubFrom('/match?bout=sf-0&kids=ocean', 'unlimited'), '/match?bout=sf-0&kids=ocean&from=unlimited');
+  assert.equal(withHubFrom('/white/brackets', 'white'), '/white/brackets?from=white');
+  assert.equal(withHubFrom('/match?bout=sf-0', 'white'), '/match?bout=sf-0&from=white');
 });
 
 test('Tournament Software is the bracket for every competition-suite door; Mock Tournament is retired', () => {
@@ -417,6 +419,8 @@ test('Pro unlock includes Coach tools and Coach-only unlock still stands alone',
   assert.equal(isPlainCoachTournament('suite', false), false);
   assert.equal(isPlainCoachTournament('coach', false), true);
   assert.equal(isPlainCoachTournament(null, false), true);
+  assert.equal(isPlainCoachTournament('white', false), false);
+  assert.equal(isPlainCoachTournament('white', true), false);
 });
 
 test('Footer states ownership, alpha testing, and the feedback email only', () => {

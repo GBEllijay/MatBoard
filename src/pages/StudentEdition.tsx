@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { bodyScanHref, isBodyZone, STATUS_LABEL, zoneFromText, zoneLabel } from '../lib/bodyScan';
 import './student/bodyScan.css';
 import { StudentHome } from './student/StudentHome';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { LeatherSpine } from '../components/LeatherSpine';
 import { SiteFooter } from '../components/SiteFooter';
@@ -43,17 +43,19 @@ import { ScoutingPage } from './student/ScoutingPage';
 import { JournalCardVideos } from './student/JournalCardVideos';
 import { VideoLibraryPage } from './student/VideoLibraryPage';
 import { WeightPage } from './student/WeightPage';
+import { CrossTrainingPage } from './student/CrossTraining';
 import { CoachUpdateInbox } from '../components/CoachUpdateInbox';
 import { StudentToast } from '../components/StudentToast';
 import { GymLogoPrompt } from '../components/GymLogoPrompt';
 import { StudentMarks, useScrollToHash, useStudentFile, useStudentPath } from './student/chrome';
-import { studentScreen } from '../lib/studentHubMenu';
+import { isPromotionHistoryRest, studentScreen } from '../lib/studentHubMenu';
 import { BackupMenu, ClearStudentMenu } from './student/BackupMenu';
 import { CoachMenu, CompeteMenu, ProgressMenu, StudentHub, TrainingMenu } from './student/StudentMenus';
 import { SharePage } from './student/SharePage';
 import { AcademyConnectPage, ConnectionsPage } from './student/ConnectionsPage';
 import { FundamentalsPage } from './student/FundamentalsPage';
 import { WorkingTechniquesPage } from './student/WorkingTechniques';
+import { StudentTreePage } from './student/StudentTree';
 import { PrintReportPage } from './student/PrintReportPage';
 import { ProfilePage } from './student/ProfilePage';
 import {
@@ -80,6 +82,7 @@ import './student/progressPages.css';
 import './student/beltWeave.css';
 import './student/journalPages.css';
 import './student/advantageJournal.css';
+import './student/competeNavy.css';
 import { StudentFaqPage } from './Faq';
 import { ProfileReportPage } from './student/ProfileReport';
 import { StudentLicenseClaimPage } from './student/StudentLicenseClaim';
@@ -198,7 +201,14 @@ export function StudentEditionPage() {
   );
 }
 
+function PromotionHistoryRedirect() {
+  const [params] = useSearchParams();
+  const search = params.toString();
+  return <Navigate to={`/student/rank${search ? `?${search}` : ''}#belt-ladder`} replace />;
+}
+
 function studentScreenNode(rest: string) {
+  if (isPromotionHistoryRest(rest)) return <PromotionHistoryRedirect />;
   switch (studentScreen(rest)) {
     case 'journal':
       return <JournalToday />;
@@ -210,6 +220,8 @@ function studentScreenNode(rest: string) {
       return <FundamentalsPage />;
     case 'working':
       return <WorkingTechniquesPage />;
+    case 'tree':
+      return <StudentTreePage />;
     case 'calendar':
       return <CalendarPage />;
     case 'calendar-day':
@@ -230,6 +242,8 @@ function studentScreenNode(rest: string) {
       return <CompetitorPage />;
     case 'weight':
       return <WeightPage />;
+    case 'cross-training':
+      return <CrossTrainingPage />;
     case 'results':
       return <ResultsPage />;
     case 'videos':
@@ -305,7 +319,7 @@ function StudentDemoBanner() {
       </div>
       {ask ? (
         <div className="student-demo-exit" role="dialog" aria-label="Save the demo before leaving">
-          <p>Save a copy before you leave the demo? A purchase that includes Student Edition can use the copy saved on this device. White does not open Student Edition.</p>
+          <p>Save a copy before you leave the demo? A purchase that includes Student Edition can use the copy saved on this device. Advantage BJJ Scoreboard does not open Student Edition.</p>
           <button type="button" onClick={download}>
             Download backup
           </button>

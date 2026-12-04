@@ -26,7 +26,7 @@ const TIMER_SKINS = [
   ['themed', 'Advantage'],
   ['kids-arcade', 'Kids Arcade'],
   ['kids-sticker', 'Kids Sticker'],
-  ['keynote', 'Keynote'],
+  ['stage', 'Stage'],
   ['heavy-metal', 'Heavy Metal'],
   ['brasil', 'Brasil'],
   ['calcadao', 'Calçadão'],
@@ -37,6 +37,9 @@ const TIMER_SKINS = [
   ['creature-anime', 'Creature Anime'],
   ['idol-hunters', 'Idol Hunters'],
   ['shinobi-anime', 'Shinobi Anime'],
+  ['dungeon-quest', 'Dungeon Quest'],
+  ['mech-battle', 'Mech Battle'],
+  ['arcade-fighter', 'Arcade Fighter'],
 ] as const;
 
 /** [stored id, picker label, suite board]. Old School and Quick Result live on the suite board. */
@@ -46,7 +49,7 @@ const BOARD_SKINS = [
   ['QUICK_RESULT', 'Quick Result', true],
   ['KIDS_ARCADE', 'Kids Arcade', false],
   ['KIDS_STICKER', 'Kids Sticker', false],
-  ['KEYNOTE', 'Keynote', false],
+  ['STAGE', 'Stage', false],
   ['HEAVY_METAL', 'Heavy Metal', false],
   ['BRASIL', 'Brasil', false],
   ['WOODBLOCK', 'Woodblock', false],
@@ -56,6 +59,9 @@ const BOARD_SKINS = [
   ['CREATURE_ANIME', 'Creature Anime', false],
   ['IDOL_HUNTERS', 'Idol Hunters', false],
   ['SHINOBI_ANIME', 'Shinobi Anime', false],
+  ['DUNGEON_QUEST', 'Dungeon Quest', false],
+  ['MECH_BATTLE', 'Mech Battle', false],
+  ['ARCADE_FIGHTER', 'Arcade Fighter', false],
 ] as const;
 
 function trainingState() {
@@ -371,7 +377,7 @@ for (const [vpName, viewport] of VIEWPORTS) {
 
     test(`scoreboard controller · ${label} · ${vpName}: pick the skin, +1/−1 for both athletes, clock, nudges, resets, presets, sounds`, async ({ browser }) => {
       const page = await phone(browser, viewport, {
-        'matboard.match.v1': JSON.stringify(matchState(skin === 'MOCK_TOURNAMENT' ? 'KEYNOTE' : 'MOCK_TOURNAMENT')),
+        'matboard.match.v1': JSON.stringify(matchState(skin === 'MOCK_TOURNAMENT' ? 'STAGE' : 'MOCK_TOURNAMENT')),
       });
       await page.goto(`/match/control${q}`);
       await page.getByRole('button', { name: /^Skins, / }).first().click();

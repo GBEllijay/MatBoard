@@ -2,6 +2,7 @@ import { CAMERA_HREF, CAMERA_PATH, cameraWindowOpen } from './lib/pdCamera';
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { HeaderAccount } from './components/HeaderAccount';
+import { PreviewWhiteBadge } from './components/PreviewWhiteBadge';
 import { InviteHandoffAccept } from './components/InviteHandoffAccept';
 import { OneDriveConnectResume } from './components/OneDriveConnectResume';
 import { SeatSessionChrome, useCurrentSeat } from './components/SeatSessionBar';
@@ -49,16 +50,20 @@ import { StudentEditionPage } from './pages/StudentEdition';
 import { StudentJoinPage } from './pages/student/StudentLicenseClaim';
 import { IndexCardProvider } from './indexCards/IndexCardHost';
 import { Journal2036Page } from './preview/journal2036/Journal2036Page';
+import { BRACKET_SKINS_PREVIEW_PATH, BracketSkinSamplePage, BracketSkinsGalleryPage } from './preview/bracketSkins/BracketSkinsPreview';
 import { AssessmentRadarPreviewPage } from './preview/assessmentRadar/AssessmentRadarPreview';
 import { AssessmentSpherePreview } from './preview/assessmentSphere/AssessmentSpherePreview';
 import { TERM_CARD_PATH, TermCardPreviewPage } from './preview/termCard/TermCardPreview';
 import { INDEX_CARD_PATH, IndexCardPreviewPage } from './preview/indexCard/IndexCardPreview';
 import { CRYSTAL_PREVIEW_PATH, CrystallineSweepsPreview } from './preview/crystallineSweeps/CrystallineSweepsPreview';
 import { D8_SUBFACTORS_PATH, D8SubfactorsPreview } from './preview/d8Subfactors/D8SubfactorsPreview';
+import { OPPONENT_D8_PATH, OpponentD8TemplatePreview } from './preview/opponentD8/OpponentD8TemplatePreview';
+import { D8_BRANCHES_PATH, D8BranchesPreview } from './preview/crystallineSweeps/D8BranchesPreview';
 import { D8_GRID_PREVIEW_PATH, D8GridPreview } from './indexCards/D8GridPreview';
 import { BACK_BUTTON_LAYOUT_PREVIEW_PATH, BACK_BUTTON_PREVIEW_PATH, BackButtonLayoutPreviewPage, BackButtonPreviewPage } from './preview/backButton/BackButtonPreview';
 import { InstructorProfilePreviewPage } from './preview/instructorProfile/InstructorProfilePreview';
 import { InstructorSheetPreviewPage } from './preview/instructorSheet/InstructorSheetPreview';
+import { ClassCalendarPreviewPage, CLASS_CALENDAR_PREVIEW_PATH } from './preview/classCalendar/ClassCalendarPreview';
 import { ConnectCoachPreviewPage } from './preview/proHome/ConnectCoachPreview';
 import { InstructorCardsPreviewPage } from './preview/proHome/InstructorCardsPreview';
 import { ProHomePreviewPage } from './preview/proHome/ProHomePreview';
@@ -70,6 +75,7 @@ import { Future2036Page } from './preview/ancestryScope/Future2036';
 import { StudentAncestryPreview } from './preview/studentRecord/StudentAncestryPreview';
 import { StudentHoursPreview } from './preview/studentRecord/StudentHoursPreview';
 import { CoachPage } from './pages/Coach';
+import { InstructorBackupPage, ProBackupPage } from './pages/EditionBackup';
 import { CoachingToolsPage } from './pages/CoachingTools';
 import { CompetitionCurriculumPage } from './pages/CompetitionCurriculum';
 import { HalfOffPage } from './pages/HalfOff';
@@ -82,7 +88,9 @@ import { HomePage } from './pages/Home';
 import { ProPlusCloudPage } from './pages/ProPlusCloud';
 import { StorefrontPage } from './pages/Storefront';
 import { FaqPage } from './pages/Faq';
+import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreSupportPage, AppStoreTermsPage } from './pages/AppStoreLegal';
 import { CompactLineageCard, ExpandedLineageLine } from './preview/ownerLineage/OwnerLineageViews';
+import { ACADEMY_IDENTITY_PATH, AcademyIdentityPreview } from './preview/academyIdentity/AcademyIdentityPreview';
 import { PrivacyPage } from './pages/Privacy';
 import { InstructorCollaborationPage } from './pages/InstructorCollaboration';
 import { MatchControllerPage } from './pages/MatchController';
@@ -106,6 +114,7 @@ import { TechniqueCloudPreview } from './preview/techniqueCloud/TechniqueCloudPr
 import { VideoLibraryPreview } from './preview/techniqueCloud/VideoLibraryPreview';
 import { TechniquesPage } from './pages/Techniques';
 import { TermsPage } from './pages/Terms';
+import { isAppStoreLegalPath } from './lib/appStoreLegal';
 import { RankingsPage } from './pages/Rankings';
 import { TournamentPage } from './pages/Tournament';
 import { TournamentSuitePage } from './pages/TournamentSuite';
@@ -136,6 +145,7 @@ import { InAppBrowserHint } from './components/InAppBrowserHint';
 import { PrivateBrowsingBanner } from './components/PrivateBrowsingBanner';
 import { WhitePage } from './pages/White';
 import { WhiteRosterPage } from './pages/WhiteRoster';
+import { BracketRosterPage } from './pages/BracketRoster';
 
 consumeUnlockQueryNow();
 consumeCoachUnlockQueryNow();
@@ -397,6 +407,15 @@ function CoachRoute({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** Public `?sample=1` shows the fictional tree and saves nothing. The live coach tree stays behind the door. */
+function CoachTechniqueTreePage() {
+  const [params] = useSearchParams();
+  const sample = params.get('sample') === '1';
+  const page = <TechniqueTreePage mode="coach" sample={sample} />;
+  if (sample) return page;
+  return <CoachRoute>{page}</CoachRoute>;
+}
+
 /**
  * A live invite is its own door. A signed seat invite goes to the account invite screen
  * (the account page itself always renders, so it never shows a blank page). A legacy
@@ -409,6 +428,7 @@ function InviteDoor({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const token = searchParams.get('invite');
+  if (isAppStoreLegalPath(pathname)) return children;
   const onAccount = pathname === ACCOUNT_PATH;
   const signedInvite = Boolean(token && !onAccount && isSignedSeatInvite(token));
   const peek = token && !onAccount && !signedInvite ? peekInstructorInvite(token) : null;
@@ -442,7 +462,7 @@ function InviteDoor({ children }: { children: ReactNode }) {
   return children;
 }
 
-/** Owner-code and `?student=1` links keep the edition picker. A bare `/` is the storefront. */
+/** Owner-code and `?student=1` links keep the edition picker. A bare `/` is always the public storefront. */
 function PublicHomeRoute() {
   const [params] = useSearchParams();
   if (preservesAppHomeQuery(params)) {
@@ -462,6 +482,8 @@ export default function App() {
   useKeepFocusedFieldVisible();
   useProUnlocked();
   useCoachUnlocked();
+  const { pathname } = useLocation();
+  const appStoreLegal = isAppStoreLegalPath(pathname);
   const [halfOffParams] = useSearchParams();
   useEffect(() => {
     captureHalfOffQuery(halfOffParams);
@@ -469,12 +491,17 @@ export default function App() {
 
   return (
     <IndexCardProvider>
-    <HeaderAccount />
-    <SeatSessionChrome />
-    <InAppBrowserHint />
-    <PrivateBrowsingBanner />
-    <LegacyAccessNotice />
-    <PaymentGraceBanner />
+    {appStoreLegal ? null : (
+      <>
+        <HeaderAccount />
+        <PreviewWhiteBadge />
+        <SeatSessionChrome />
+        <InAppBrowserHint />
+        <PrivateBrowsingBanner />
+        <LegacyAccessNotice />
+        <PaymentGraceBanner />
+      </>
+    )}
     <InviteDoor>
     <Routes>
       <Route path="/" element={<PublicHomeRoute />} />
@@ -543,6 +570,22 @@ export default function App() {
           </WhiteHubRoute>
         }
       />
+      <Route
+        path="/white/bracket-roster"
+        element={
+          <WhiteHubRoute>
+            <BracketRosterPage />
+          </WhiteHubRoute>
+        }
+      />
+      <Route
+        path="/white/brackets"
+        element={
+          <WhiteLiveRoute>
+            <TournamentPage />
+          </WhiteLiveRoute>
+        }
+      />
       <Route path="/lite" element={<Navigate to="/white" replace />} />
       <Route
         path="/match"
@@ -585,10 +628,26 @@ export default function App() {
         }
       />
       <Route
+        path="/coach/backup"
+        element={
+          <CoachRoute>
+            <InstructorBackupPage />
+          </CoachRoute>
+        }
+      />
+      <Route
         path="/pro"
         element={
           <ProConsoleRoute>
             <PaidProPage />
+          </ProConsoleRoute>
+        }
+      />
+      <Route
+        path="/pro/backup"
+        element={
+          <ProConsoleRoute>
+            <ProBackupPage />
           </ProConsoleRoute>
         }
       />
@@ -728,14 +787,7 @@ export default function App() {
           </CoachRoute>
         }
       />
-      <Route
-        path="/technique-tree"
-        element={
-          <CoachRoute>
-            <TechniqueTreePage />
-          </CoachRoute>
-        }
-      />
+      <Route path="/technique-tree" element={<CoachTechniqueTreePage />} />
       <Route
         path="/notes"
         element={
@@ -792,6 +844,9 @@ export default function App() {
         }
       />
       <Route path="/preview/journal-2036" element={<Journal2036Page />} />
+      {/* Bracket skins review. Pages previews and local dev only. Fictional names stay in memory. */}
+      <Route path={BRACKET_SKINS_PREVIEW_PATH} element={<BracketSkinsGalleryPage />} />
+      <Route path={`${BRACKET_SKINS_PREVIEW_PATH}/:slug`} element={<BracketSkinSamplePage />} />
       {/* Owner previews. Direct links only. They do not write a student record. */}
       <Route path="/preview/assessment-radar" element={<AssessmentRadarPreviewPage />} />
       <Route path="/preview/assessment-sphere" element={<AssessmentSpherePreview />} />
@@ -803,6 +858,9 @@ export default function App() {
       <Route path={CRYSTAL_PREVIEW_PATH} element={<CrystallineSweepsPreview />} />
       {/* Isolated sub-factor diamond. Direct link only. It does not write a check-in. */}
       <Route path={D8_SUBFACTORS_PATH} element={<D8SubfactorsPreview />} />
+      <Route path={OPPONENT_D8_PATH} element={<OpponentD8TemplatePreview />} />
+      {/* Inside technique-tree branches on the D8. Direct link only. Example data stays in memory. */}
+      <Route path={D8_BRANCHES_PATH} element={<D8BranchesPreview />} />
       <Route path={D8_GRID_PREVIEW_PATH} element={<D8GridPreview />} />
       <Route path={BACK_BUTTON_PREVIEW_PATH} element={<BackButtonPreviewPage />} />
       <Route path={BACK_BUTTON_LAYOUT_PREVIEW_PATH} element={<BackButtonLayoutPreviewPage />} />
@@ -815,12 +873,14 @@ export default function App() {
       <Route path="/preview/video-library" element={<VideoLibraryPreview />} />
       {/* Public owner preview. The live working tree stays at /student/working. */}
       <Route path="/preview/personal-graph" element={<PersonalGraphPreviewPage />} />
+      <Route path={ACADEMY_IDENTITY_PATH} element={<AcademyIdentityPreview />} />
       <Route path="/preview/lineage-card" element={<CompactLineageCard />} />
       <Route path="/preview/lineage-line" element={<ExpandedLineageLine />} />
       {/* Isolated instructor-sheet concept. Not in edition menus, and it does not write a profile. */}
       <Route path="/preview/instructor-profile" element={<InstructorProfilePreviewPage />} />
       {/* Isolated instructor character sheet. Fills the gap between the student profile and the owner identity card. Nothing is saved. */}
       <Route path="/preview/instructor-sheet" element={<InstructorSheetPreviewPage />} />
+      <Route path={CLASS_CALENDAR_PREVIEW_PATH} element={<ClassCalendarPreviewPage />} />
       {/* Isolated Pro hub preview. Live /pro is unchanged. */}
       <Route path="/preview/pro-home" element={<ProHomePreviewPage />} />
       {/* Isolated White hub. Live /white and /match stay on their current paths. */}
@@ -848,9 +908,13 @@ export default function App() {
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
+      <Route path="/app-store/terms" element={<AppStoreTermsPage />} />
+      <Route path="/app-store/privacy" element={<AppStorePrivacyPage />} />
+      <Route path="/app-store/faq" element={<AppStoreFaqPage />} />
+      <Route path="/app-store/support" element={<AppStoreSupportPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-    <OneDriveConnectResume />
+    {appStoreLegal ? null : <OneDriveConnectResume />}
     </InviteDoor>
     </IndexCardProvider>
   );

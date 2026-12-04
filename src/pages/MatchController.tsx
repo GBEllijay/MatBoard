@@ -5,6 +5,7 @@ import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { ScoreboardSkinSwitcher } from '../components/ScoreboardSkinSwitcher';
 import { Sheet } from '../components/Sheet';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
+import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { RankChip } from '../components/RankChip';
 import { RosterNameField } from '../components/RosterNameField';
@@ -20,7 +21,10 @@ import {
 } from '../lib/grandmasterCelebration';
 import { unlockAudio } from '../lib/audio';
 import { EndCueControls } from '../components/EndCueControls';
-import { declareMatchOutcome, scoreboardPath, visibleOutcomeBanner } from '../lib/bracketBout';
+import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
+import { StartCueControls } from '../components/StartCueControls';
+import { easterEggHelperText } from '../lib/easterEggs';
+import { declareMatchOutcome, isLeftoverLinkedBout, scoreboardPath, visibleOutcomeBanner } from '../lib/bracketBout';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { openDisplayWindow, openOrCastDisplay } from '../lib/cast';
 import { formatMmSs } from '../lib/format';
@@ -29,6 +33,7 @@ import { durationOptions, MATCH_LENGTH_RANGE } from '../lib/timeWheel';
 import { WheelPicker } from '../components/WheelPicker';
 import { competitorFocus, displayFocusId, parseDisplayFocus } from '../lib/matchFocus';
 import {
+  defaultCompetitorName,
   dispatchMatch,
   expireMatchClock,
   remainingCapMs,
@@ -52,6 +57,7 @@ export function MatchControllerPage() {
   const remaining = remainingNow(match);
   const focusParam = searchParams.get('focus');
   const linkedId = board.linkedId;
+  const leftoverLinked = isLeftoverLinkedBout(linkedId, searchParams.get('bout'));
   const plainWhite = board.plainWhite;
   const skin = board.skinFor(match.skin);
   const flashing = Boolean(match.outcomeFlash);
@@ -97,6 +103,7 @@ export function MatchControllerPage() {
       const mode = await openOrCastDisplay({
         fromSuite: suite.fromSuite,
         fromUnlimited: suite.fromUnlimited,
+        fromWhite: suite.fromWhite,
         whiteBoard: board.whiteBoard,
         kidsSkin: board.kidsSkin,
       });
@@ -113,6 +120,7 @@ export function MatchControllerPage() {
   return (
     <main className={`controller ${scoreboardSkinClass(skin)}${board.kidsSkin ? ` ${kidsBoardClass(board.kidsSkin)}` : ''}${suite.fromSuite ? ' origin-suite' : ''}`}>
       <PlayExitMark to={suite.homePath} />
+      {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
       <Chrome
         right={
           <>
@@ -128,6 +136,7 @@ export function MatchControllerPage() {
                 openDisplayWindow({
                   fromSuite: suite.fromSuite,
                   fromUnlimited: suite.fromUnlimited,
+                  fromWhite: suite.fromWhite,
                   whiteBoard: board.whiteBoard,
                   kidsSkin: board.kidsSkin,
                 })
@@ -142,7 +151,7 @@ export function MatchControllerPage() {
         }
       />
 
-      {!board.kidsSkin && !plainWhite && !board.polishedOpen && !board.whiteBaseSkins ? (
+      {!board.kidsSkin && !plainWhite && !board.skinsOpen ? (
         <section className="kids-switch-panel" aria-label="Scoreboard skin">
           <p className="cue-preview-label">Scoreboard skin</p>
           <ScoreboardSkinSwitcher skin={match.skin} />
@@ -150,6 +159,7 @@ export function MatchControllerPage() {
       ) : null}
 
       <section className="controller__clock">
+        <p className="clock-field-label">Round time</p>
         <button
           type="button"
           className="clock-btn clock-btn--control"
@@ -162,23 +172,37 @@ export function MatchControllerPage() {
         </button>
         <div className="clock-seconds" role="group" aria-label="Adjust remaining time">
           <SecondStep
+            deltaMs={-60_000}
+            label="Subtract one minute"
+            disabled={remaining <= 0}
+          >
+            −1m
+          </SecondStep>
+          <SecondStep
             deltaMs={-1_000}
             label="Subtract one second"
             disabled={remaining <= 0}
           >
-            −
+            −1s
           </SecondStep>
           <SecondStep
             deltaMs={1_000}
             label="Add one second"
             disabled={remaining >= remainingCapMs(match.durationMs)}
           >
-            +
+            +1s
+          </SecondStep>
+          <SecondStep
+            deltaMs={60_000}
+            label="Add one minute"
+            disabled={remaining >= remainingCapMs(match.durationMs)}
+          >
+            +1m
           </SecondStep>
         </div>
         <div className="controller__clock-actions">
           <button type="button" className="btn" onClick={() => dispatchMatch({ type: 'toggleClock' })}>
-            {match.running ? 'Pause' : remaining <= 0 ? 'Restart' : 'Start'}
+            {match.running ? 'Pause' : remaining <= 0 ? 'Restart' : remaining < match.durationMs ? 'Resume' : 'Start'}
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => dispatchMatch({ type: 'resetClock' })}>
             Reset clock
@@ -236,14 +260,8 @@ export function MatchControllerPage() {
 
         <fieldset>
           <legend>Match sounds</legend>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={match.startBeep}
-              onChange={(e) => dispatchMatch({ type: 'setStartBeep', value: e.target.checked })}
-            />
-            Start beep
-          </label>
+          <StartCueControls startBeep={match.startBeep} />
+          <RoundStartOnlyToggle />
           <label className="toggle">
             <input
               type="checkbox"
@@ -261,7 +279,7 @@ export function MatchControllerPage() {
             Match end sound
           </label>
           <EndCueControls label="Match end cue" value={match.endCue} />
-          {board.polishedOpen || board.whiteBaseSkins ? <ScoreboardSkinPicker appearance="stack" /> : null}
+          {board.skinsOpen ? <ScoreboardSkinPicker appearance="stack" /> : null}
         </fieldset>
         <label className="toggle">
           <input
@@ -274,22 +292,20 @@ export function MatchControllerPage() {
         {board.showGrandmaster ? (
           <div className="reaction-settings">
             <GrandmasterControls prefs={match.grandmaster} />
-            <fieldset className="grandmaster-controls">
-              <legend>DQ reaction</legend>
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  checked={match.dqDisappointed.enabled}
-                  onChange={(e) =>
-                    dispatchMatch({ type: 'setDqDisappointed', value: { enabled: e.target.checked } })
-                  }
-                />
-                Show on the scoreboard
-              </label>
-              <p className="cast-note">Plays once on the scoreboard when a competitor is disqualified.</p>
-            </fieldset>
           </div>
         ) : null}
+        <fieldset className="grandmaster-controls">
+          <legend>Easter egg</legend>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={match.easterEggs}
+              onChange={(e) => dispatchMatch({ type: 'setEasterEggs', value: e.target.checked })}
+            />
+            Easter egg
+          </label>
+          <p className="cast-note">{easterEggHelperText(board.showGrandmaster)}</p>
+        </fieldset>
         {castNote ? <p className="cast-note">{castNote}</p> : null}
       </section>
 
@@ -554,7 +570,7 @@ function CompetitorPad({
   focusCalls?: boolean;
   banner: { kind: 'win' | 'dq'; text: string } | null;
   reason: string | null;
-  /** White Live Bout uses the on-phone match-name list. Suite and linked bouts keep the Competitor Roster. */
+  /** White Live Bout uses the Bracket Roster. Suite and linked bouts keep the Competitor Roster. */
   names: 'white' | 'competitor';
   onWin: () => void;
   onDq: () => void;
@@ -573,6 +589,7 @@ function CompetitorPad({
             value={name}
             ariaLabel={`${title} name`}
             names={names}
+            defaultName={defaultCompetitorName(side)}
             onChange={(value) => dispatchMatch({ type: 'setCompetitor', side, field: 'name', value })}
             onPrefill={(prefill) => {
               dispatchMatch({ type: 'setCompetitor', side, field: 'name', value: prefill.name });

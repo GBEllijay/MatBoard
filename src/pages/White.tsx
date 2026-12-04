@@ -1,38 +1,39 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { BeltHeader } from '../components/BeltHeader';
 import { HomeMark } from '../components/HomeMark';
-import { FaqLink } from '../components/FaqLink';
 import { InstructionsButton } from '../components/InstructionsButton';
 import { LiveBoutCard } from '../components/LiveBoutCard';
 import { RoundsCard } from '../components/RoundsCard';
-import { WhiteRosterCard } from '../components/WhiteRosterCard';
-import { EditionLadder } from '../components/EditionLadder';
-import { WhiteUpgradePrompt } from '../components/WhiteUpgradePrompt';
+import { BracketsCard } from '../components/BracketsCard';
+import { BracketRosterCard } from '../components/BracketRosterCard';
 import { SiteFooter } from '../components/SiteFooter';
 import { PRODUCTS_PATH } from '../lib/productNames';
+import { isPreviewWhiteUnlocked } from '../lib/previewWhiteBypass';
 import { lockWhite } from '../lib/whiteUnlock';
+import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
+import { whiteBuyCtaLabel } from '../lib/whitePurchase';
+
+export const WHITE_HUB_TOOLS_LINE = 'BJJ Scoreboard, Round Timer & Mock Tournament Software';
+export const WHITE_HUB_CAST_LINE =
+  'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.';
 
 export function WhitePage() {
   const navigate = useNavigate();
+  const whitePricing = useWhitePublicPricing();
   return (
     <main className="home home--white">
       <div className="home__inner">
         <HomeMark to={PRODUCTS_PATH} />
 
-        <nav className="home__modes" aria-label="Advantage White">
-          <BeltHeader
-            kind="white"
-            title="Advantage - White"
-            blurb="BJJ Scoreboard and Round Timer. Customizable Live Matches and Rounds"
-          />
+        <nav className="home__modes" aria-label="Advantage BJJ Scoreboard">
+          <h2 className="home__tools-line">{WHITE_HUB_TOOLS_LINE}</h2>
           <LiveBoutCard />
           <RoundsCard />
-          <WhiteRosterCard />
-          <WhiteUpgradePrompt />
-          <EditionLadder page="white" />
+          <BracketsCard />
+          <BracketRosterCard />
         </nav>
 
         <div className="home__hints">
+          <p className="home__cast-line">{WHITE_HUB_CAST_LINE}</p>
           <InstructionsButton controlsId="white-instructions">
             <p className="home__hint">Install Advantage as an app from your browser menu.</p>
             <p className="home__hint">
@@ -44,34 +45,45 @@ export function WhitePage() {
               screen or computer.
             </p>
             <p className="home__hint">
-              Match names stay on this device. Pick a saved name and belt from the scoreboard.
+              You can type a competitor name on the scoreboard, or pick one from your Bracket
+              Roster.
             </p>
           </InstructionsButton>
-          <FaqLink />
-          <p className="home__soon">
-            <Link className="home__text-btn" to="/buy">
-              Buy Advantage White — $9.99
-            </Link>
-          </p>
-          <p className="home__soon">
-            Advantage White is on for this browser.{' '}
-            <Link className="home__text-btn" to={PRODUCTS_PATH}>
-              All products
-            </Link>
-            {' · '}
-            <button
-              type="button"
-              className="home__text-btn"
-              onClick={() => {
-                lockWhite();
-                navigate(PRODUCTS_PATH);
-              }}
-            >
-              Lock White
-            </button>
-          </p>
+          {isPreviewWhiteUnlocked() ? (
+            <p className="home__soon">
+              Advantage BJJ Scoreboard is on for this preview.{' '}
+              <Link className="home__text-btn" to={PRODUCTS_PATH}>
+                All products
+              </Link>
+            </p>
+          ) : (
+            <>
+              <p className="home__soon">
+                <Link className="home__text-btn" to="/buy">
+                  {whiteBuyCtaLabel(whitePricing.activePriceCents)}
+                </Link>
+              </p>
+              <p className="home__soon">
+                Advantage BJJ Scoreboard is on for this browser.{' '}
+                <Link className="home__text-btn" to={PRODUCTS_PATH}>
+                  All products
+                </Link>
+                {' · '}
+                <button
+                  type="button"
+                  className="home__text-btn"
+                  onClick={() => {
+                    lockWhite();
+                    navigate(PRODUCTS_PATH);
+                  }}
+                >
+                  Lock Advantage BJJ Scoreboard
+                </button>
+              </p>
+            </>
+          )}
         </div>
-        <SiteFooter />
+        <SiteFooter hideAccount alphaTesters />
       </div>
     </main>
   );

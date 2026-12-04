@@ -13,6 +13,7 @@ import {
   OLD_SCHOOL_FLAP_PLACES,
   coachLinkedWhiteBoard,
   flapDigits,
+  scoreboardUsesFlapCards,
   isCoachWhiteBoardSearch,
   isPlainWhiteScoreboard,
   parseScoreboardSkin,
@@ -31,21 +32,27 @@ test('Mock-Tournament Skin is the default Match scoreboard', () => {
   assert.equal(scoreboardSkinClass(), 'scoreboard-skin--mock-tournament');
   assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.MOCK_TOURNAMENT), 'scoreboard-skin--mock-tournament');
   assert.deepEqual(Object.keys(SCOREBOARD_SKIN).sort(), [
+    'ARCADE_FIGHTER',
     'BRASIL',
+    'CLEAN_MAT_BROADCAST',
     'CREATURE_ANIME',
+    'DUNGEON_QUEST',
     'HEAVY_METAL',
+    'HIGH_CONTRAST_DAYLIGHT',
     'IDOL_HUNTERS',
-    'KEYNOTE',
     'KIDS',
     'KIDS_ARCADE',
     'KIDS_STICKER',
     'LIGHT',
+    'MECH_BATTLE',
     'MOCK_TOURNAMENT',
     'OLD_SCHOOL',
     'PSYCHEDELIC',
     'QUICK_RESULT',
     'REGGAE',
     'SHINOBI_ANIME',
+    'SPLIT_FLAP_PRO',
+    'STAGE',
     'VISIONARY',
     'WOODBLOCK',
   ]);
@@ -53,7 +60,14 @@ test('Mock-Tournament Skin is the default Match scoreboard', () => {
   assert.equal(QUICK_RESULT_SKIN_NAME, 'Quick Result');
   assert.deepEqual(
     SELECTABLE_SCOREBOARD_SKINS.map((skin) => skin.label),
-    ['Mock-Tournament', 'Old School', 'Quick Result'],
+    [
+      'Mock-Tournament',
+      'Old School',
+      'Quick Result',
+      'Clean Mat Broadcast',
+      'Split-Flap Pro',
+      'High-Contrast Daylight',
+    ],
   );
   assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.OLD_SCHOOL), 'scoreboard-skin--old-school');
   assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.QUICK_RESULT), 'scoreboard-skin--mock-tournament');
@@ -61,6 +75,8 @@ test('Mock-Tournament Skin is the default Match scoreboard', () => {
   assert.equal(parseScoreboardSkin('QUICK_RESULT'), SCOREBOARD_SKIN.QUICK_RESULT);
   assert.equal(parseScoreboardSkin('LIGHT'), SCOREBOARD_SKIN.MOCK_TOURNAMENT);
   assert.equal(parseScoreboardSkin(undefined), SCOREBOARD_SKIN.MOCK_TOURNAMENT);
+  assert.equal(parseScoreboardSkin('STAGE'), SCOREBOARD_SKIN.STAGE);
+  assert.equal(parseScoreboardSkin('KEYNOTE'), SCOREBOARD_SKIN.STAGE);
   assert.deepEqual(flapDigits(4, 2), ['0', '4']);
   assert.deepEqual(flapDigits(12, 2), ['1', '2']);
   assert.deepEqual(flapDigits(3, 1), ['3']);
@@ -121,6 +137,10 @@ test('Basic Coach bracket bouts use the White board; Coach Unlimited keeps the s
     withMatchOrigin('/match?bout=sf-0&kids=dinos', { fromSuite: true, fromUnlimited: true, whiteBoard: false }),
     '/match?bout=sf-0&kids=dinos&from=suite',
   );
+  assert.equal(
+    withMatchOrigin('/match?bout=sf-0', { fromSuite: false, fromWhite: true, whiteBoard: true }),
+    '/match?bout=sf-0&from=white&board=white',
+  );
 });
 
 test('Mock-Tournament eyedrop colors are the stylesheet tokens', () => {
@@ -154,6 +174,24 @@ test('Mock-Tournament eyedrop colors are the stylesheet tokens', () => {
   assert.match(tv, /--flap-ring-w:\s*min\(94%,\s*100cqh\)/);
 });
 
+test('Mock-Tournament display digits are centered in the score tiles', () => {
+  const css = fs.readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+  const start = css.indexOf('Mock-Tournament (and Quick Result, which shares this class): raise and');
+  assert.ok(start >= 0, 'Mock-Tournament tile layout block exists');
+  const block = css.slice(start, start + 4800);
+  assert.match(block, /\.scoreboard-skin--mock-tournament\.display:not\(\.display--polished\) \.score/);
+  assert.match(block, /justify-content:\s*center/);
+  assert.match(block, /position:\s*absolute/);
+  assert.match(block, /font-size:\s*clamp\(3\.4rem,\s*8\.8vw,\s*8\.4rem\)/);
+  assert.match(block, /\.bout-call/);
+  assert.match(block, /body:has\(\.preview-white-badge\) main\.display/);
+  assert.match(block, /padding-bottom:\s*calc\(2\.7rem \+ var\(--safe-b, 0px\)\)/);
+  assert.match(block, /#root:has\(main\.display\)/);
+  assert.match(block, /#root:has\(main\.display\) \.buy__status/);
+  assert.match(block, /flex-direction:\s*column/);
+  assert.match(block, /body:has\(\.sheet\) \.preview-white-badge/);
+});
+
 test('Old School phone landscape fills the panel with the portrait Adv/Pen headers', () => {
   const css = fs.readFileSync(new URL('../index.css', import.meta.url), 'utf8');
   const query =
@@ -179,7 +217,23 @@ test('a custom scoreboard skin keeps the Mock-Tournament board and the saved id'
   assert.equal(parseScoreboardSkin('custom:nope'), SCOREBOARD_SKIN.MOCK_TOURNAMENT);
   assert.equal(scoreboardSkinClass(id), 'scoreboard-skin--mock-tournament scoreboard-skin--custom');
   assert.equal(visibleScoreboardSkin(id, false, false, false, true, false), id);
-  assert.equal(visibleScoreboardSkin(id, false, false, false, false, true), SCOREBOARD_SKIN.MOCK_TOURNAMENT);
+  assert.equal(visibleScoreboardSkin(id, false, false, false, false, true), id);
+  assert.equal(visibleScoreboardSkin(id, false, false, false, false, false, true), id);
   assert.equal(visibleScoreboardSkin(id, false, false, false, false, false), SCOREBOARD_SKIN.MOCK_TOURNAMENT);
   assert.equal(parseScoreboardSkin(SCOREBOARD_SKIN.OLD_SCHOOL), SCOREBOARD_SKIN.OLD_SCHOOL);
+});
+
+test('New White scoreboard skins register classes, flap behavior, and CSS tokens', () => {
+  assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.CLEAN_MAT_BROADCAST), 'scoreboard-skin--clean-mat-broadcast');
+  assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.SPLIT_FLAP_PRO), 'scoreboard-skin--split-flap-pro');
+  assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.HIGH_CONTRAST_DAYLIGHT), 'scoreboard-skin--high-contrast-daylight');
+  assert.equal(scoreboardUsesFlapCards(SCOREBOARD_SKIN.OLD_SCHOOL), true);
+  assert.equal(scoreboardUsesFlapCards(SCOREBOARD_SKIN.SPLIT_FLAP_PRO), true);
+  assert.equal(scoreboardUsesFlapCards(SCOREBOARD_SKIN.CLEAN_MAT_BROADCAST), false);
+  const css = fs.readFileSync(new URL('../skins/whiteSkins.css', import.meta.url), 'utf8');
+  assert.match(css, /\.scoreboard-skin--clean-mat-broadcast/);
+  assert.match(css, /\.scoreboard-skin--split-flap-pro/);
+  assert.match(css, /\.scoreboard-skin--high-contrast-daylight/);
+  assert.match(css, /\.scoreboard-skin--old-school\.display \.flap__rings/);
+  assert.match(css, /\.flap__rings--split-flap/);
 });

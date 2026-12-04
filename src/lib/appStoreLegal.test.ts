@@ -1,0 +1,273 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import {
+  APP_STORE_DOCS,
+  APP_STORE_FAQ_PATH,
+  APP_STORE_LEGAL_PATHS,
+  APP_STORE_NOTICE_ADDRESS,
+  APP_STORE_PRIVACY_PATH,
+  APP_STORE_PUBLISHED_TITLES,
+  APP_STORE_SIGNATORY,
+  APP_STORE_SITE_ORIGIN,
+  APP_STORE_SUPPORT_EMAIL,
+  APP_STORE_SUPPORT_PATH,
+  APP_STORE_SUPPORT_URL,
+  APP_STORE_TERMS_PATH,
+  APP_STORE_UPDATED,
+  APP_STORE_DRAFT_NOTICE,
+  allAppStoreLegalText,
+  appStoreLegalCanonical,
+  isAppStoreLegalPath,
+  isPublishedAppStoreLegalPath,
+  splitTrailingPunctuation,
+} from './appStoreLegal.ts';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const legalSrc = [
+  'src/lib/appStoreLegal.ts',
+  'src/pages/AppStoreLegal.tsx',
+  'src/pages/appStoreLegal.css',
+].map((file) => ({ file, text: readFileSync(join(root, file), 'utf8') }));
+
+const BANNED_PHRASES: { name: string; pattern: RegExp }[] = [
+  { name: 'Student', pattern: /\bStudent\b/i },
+  { name: 'Instructor', pattern: /\bInstructor\b/i },
+  { name: 'Pro Cloud', pattern: /\bPro Cloud\b/i },
+  { name: 'Pro Edition', pattern: /\bPro Edition\b/i },
+  { name: 'Pro Shop', pattern: /\bPro Shop\b/i },
+  { name: 'standalone Pro', pattern: /\bPro\b/ },
+  { name: 'Media Console', pattern: /\bMedia Console\b/i },
+  { name: 'Media Edition', pattern: /\bMedia Edition\b/i },
+  { name: 'Coach Edition', pattern: /\bCoach Edition\b/i },
+  { name: 'Coach Unlimited', pattern: /\bCoach Unlimited\b/i },
+  { name: 'capital Coach product', pattern: /\bCoach\b/ },
+  { name: 'Stripe', pattern: /\bStripe\b/i },
+  { name: 'Google Drive', pattern: /\bGoogle Drive\b/i },
+  { name: 'OneDrive', pattern: /\bOneDrive\b/i },
+  { name: 'iCloud', pattern: /\biCloud\b/i },
+  { name: 'Cloud', pattern: /\bCloud\b/ },
+  { name: 'cloud storage', pattern: /\bcloud storage\b/i },
+  { name: 'Drive', pattern: /\bDrive\b/ },
+  { name: 'website purchase', pattern: /\bwebsite purchases?\b/i },
+  { name: 'Gracie Barra', pattern: /Gracie Barra/i },
+  { name: 'affiliation disclaimer', pattern: /\baffiliat/i },
+  { name: 'endorsed-by disclaimer', pattern: /\bendorsed by\b/i },
+  { name: 'sponsored-by disclaimer', pattern: /\bsponsored by\b/i },
+];
+
+function hitsIn(text: string): string[] {
+  return BANNED_PHRASES.filter(({ pattern }) => pattern.test(text)).map(({ name }) => name);
+}
+
+test('app-store legal paths are standalone and detected', () => {
+  assert.deepEqual([...APP_STORE_LEGAL_PATHS], [
+    APP_STORE_TERMS_PATH,
+    APP_STORE_PRIVACY_PATH,
+    APP_STORE_FAQ_PATH,
+    APP_STORE_SUPPORT_PATH,
+  ]);
+  for (const path of APP_STORE_LEGAL_PATHS) {
+    assert.equal(isAppStoreLegalPath(path), true);
+  }
+  assert.equal(isAppStoreLegalPath('/terms'), false);
+  assert.equal(isAppStoreLegalPath('/privacy'), false);
+  assert.equal(isAppStoreLegalPath('/faq'), false);
+  assert.equal(isAppStoreLegalPath('/account'), false);
+});
+
+test('app-store legal copy does not use banned product or billing names', () => {
+  const copy = allAppStoreLegalText();
+  assert.equal(hitsIn(copy).join(', '), '');
+  for (const { file, text } of legalSrc) {
+    assert.equal(hitsIn(text).join(', ') || '', '', file);
+  }
+});
+
+test('app-store legal pages only link to other app-store pages, mailto, or Apple', () => {
+  const allowed = new RegExp(
+    String.raw`^(mailto:${APP_STORE_SUPPORT_EMAIL.replaceAll('.', '\\.')}|https://apps\.apple\.com/|https://reportaproblem\.apple\.com/?|https://support\.apple\.com/?|https://www\.apple\.com/legal/|https://advantagebjjtimer\.com/app-store/|/app-store/)`,
+  );
+  const hrefs = new Set<string>();
+  const plain = allAppStoreLegalText();
+  for (const match of plain.matchAll(/https:\/\/[^\s)]+/g)) {
+    hrefs.add(match[0].replace(/[.,;]+$/, ''));
+  }
+  hrefs.add(`mailto:${APP_STORE_SUPPORT_EMAIL}`);
+  for (const doc of APP_STORE_DOCS) {
+    for (const related of doc.related) hrefs.add(related.to);
+  }
+  const unexpected = [...hrefs].filter((href) => {
+    if (APP_STORE_LEGAL_PATHS.includes(href as (typeof APP_STORE_LEGAL_PATHS)[number])) return false;
+    return !allowed.test(href);
+  });
+  assert.deepEqual(unexpected, []);
+});
+
+test('the rest of the site does not link to /app-store pages', () => {
+  const skip = new Set([
+    'src/lib/appStoreLegal.ts',
+    'src/lib/appStoreLegal.test.ts',
+    'src/pages/AppStoreLegal.tsx',
+    'src/pages/appStoreLegal.css',
+    'src/App.tsx',
+  ]);
+  const hits: string[] = [];
+
+  function walk(dir: string, rel = '') {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue;
+      const nextRel = rel ? `${rel}/${entry.name}` : entry.name;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full, nextRel);
+        continue;
+      }
+      if (!/\.(tsx?|jsx?|mjs|css|html|md)$/.test(entry.name)) continue;
+      if (skip.has(nextRel)) continue;
+      const text = readFileSync(full, 'utf8');
+      if (text.includes('/app-store/')) hits.push(nextRel);
+    }
+  }
+
+  walk(join(root, 'src'), 'src');
+  walk(join(root, 'public'), 'public');
+  assert.deepEqual(hits, []);
+});
+
+test('HeaderAccount and App chrome stay off the app-store legal routes', () => {
+  const header = readFileSync(join(root, 'src/components/HeaderAccount.tsx'), 'utf8');
+  assert.match(header, /isAppStoreLegalPath|startsWith\('\/app-store'\)/);
+  const app = readFileSync(join(root, 'src/App.tsx'), 'utf8');
+  assert.match(app, /isAppStoreLegalPath/);
+  assert.match(app, /AppStoreTermsPage/);
+  assert.match(app, /AppStoreSupportPage/);
+  assert.match(app, /path="\/app-store\/terms"/);
+  assert.match(app, /path="\/app-store\/privacy"/);
+  assert.match(app, /path="\/app-store\/faq"/);
+  assert.match(app, /path="\/app-store\/support"/);
+});
+
+function parseHeaders(raw: string): { path: string; headers: Record<string, string> }[] {
+  const blocks: { path: string; headers: Record<string, string> }[] = [];
+  let current: { path: string; headers: Record<string, string> } | null = null;
+  for (const line of raw.split(/\n/)) {
+    if (!line || line.startsWith('#')) continue;
+    if (!line.startsWith(' ') && !line.startsWith('\t')) {
+      current = { path: line.trim(), headers: {} };
+      blocks.push(current);
+      continue;
+    }
+    if (!current) continue;
+    const idx = line.indexOf(':');
+    if (idx === -1) continue;
+    current.headers[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+  }
+  return blocks;
+}
+
+test('published App Store legal pages are indexable; Support stays noindex', () => {
+  assert.equal(APP_STORE_SUPPORT_EMAIL, 'advantageappllc@gmail.com');
+  const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
+  assert.match(page, /noindex, nofollow/);
+  assert.match(page, /Advantage BJJ Scoreboard \(Draft\)/);
+  assert.match(page, /APP_STORE_DRAFT_NOTICE/);
+  assert.match(page, /rel.*canonical|canonical/);
+  assert.match(page, /isPublishedAppStoreLegalPath/);
+
+  const blocks = parseHeaders(readFileSync(join(root, 'public/_headers'), 'utf8'));
+  const byPath = Object.fromEntries(blocks.map((block) => [block.path, block.headers]));
+  assert.equal(byPath['/app-store/*']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/terms']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/privacy']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/faq']?.['X-Robots-Tag'], undefined);
+  assert.equal(byPath['/app-store/support']?.['X-Robots-Tag'], 'noindex, nofollow');
+  assert.equal(byPath['/app-store']?.['X-Robots-Tag'], 'noindex, nofollow');
+  assert.ok(byPath['/app-store/*']?.['Cache-Control']);
+});
+
+test('sitemap lists the published App Store legal pages and robots.txt allows them', () => {
+  const sitemap = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
+  for (const path of [APP_STORE_TERMS_PATH, APP_STORE_PRIVACY_PATH, APP_STORE_FAQ_PATH]) {
+    assert.match(sitemap, new RegExp(`${APP_STORE_SITE_ORIGIN}${path}`.replaceAll('/', '\\/')));
+  }
+  assert.doesNotMatch(sitemap, /\/app-store\/support/);
+  assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/terms(?:<|\s|$)/);
+  assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/privacy(?:<|\s|$)/);
+  assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/faq(?:<|\s|$)/);
+
+  const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8');
+  assert.match(robots, /Sitemap:\s*https:\/\/advantagebjjtimer\.com\/sitemap\.xml/);
+  assert.match(robots, /Allow:\s*\/app-store\/terms/);
+  assert.match(robots, /Allow:\s*\/app-store\/privacy/);
+  assert.match(robots, /Allow:\s*\/app-store\/faq/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/app-store\/terms/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/app-store\/privacy/);
+  assert.doesNotMatch(robots, /Disallow:\s*\/app-store\/faq/);
+});
+
+test('auto-linked URLs drop trailing sentence punctuation from the href', () => {
+  assert.deepEqual(splitTrailingPunctuation('https://apps.apple.com/account/subscriptions.'), {
+    href: 'https://apps.apple.com/account/subscriptions',
+    tail: '.',
+  });
+  assert.deepEqual(splitTrailingPunctuation('https://support.apple.com.'), {
+    href: 'https://support.apple.com',
+    tail: '.',
+  });
+  assert.deepEqual(splitTrailingPunctuation('https://advantagebjjtimer.com/app-store/privacy.'), {
+    href: 'https://advantagebjjtimer.com/app-store/privacy',
+    tail: '.',
+  });
+  assert.deepEqual(splitTrailingPunctuation('https://advantagebjjtimer.com/app-store/terms'), {
+    href: 'https://advantagebjjtimer.com/app-store/terms',
+    tail: '',
+  });
+});
+
+test('support URL, notice address, and signatory are single filled-in constants', () => {
+  assert.equal(APP_STORE_SUPPORT_URL, 'https://advantagebjjtimer.com/app-store/support');
+  assert.equal(APP_STORE_SUPPORT_PATH, '/app-store/support');
+  assert.equal(APP_STORE_NOTICE_ADDRESS, '81 Ward Lane, STE 7, Ellijay, GA 30540');
+  assert.equal(APP_STORE_SIGNATORY, 'Justin Guise, Advantage App, LLC');
+  const copy = allAppStoreLegalText();
+  assert.match(copy, /We typically respond within a few business days/);
+  assert.doesNotMatch(copy, /Pending attorney review \(Pending attorney review\)/);
+});
+
+test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and published titles are set', () => {
+  assert.equal(APP_STORE_UPDATED, 'December 3, 2026');
+  assert.match(APP_STORE_DRAFT_NOTICE, /^Draft, pending attorney review/);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_TERMS_PATH), true);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_PRIVACY_PATH), true);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_FAQ_PATH), true);
+  assert.equal(isPublishedAppStoreLegalPath(APP_STORE_SUPPORT_PATH), false);
+  assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_TERMS_PATH], 'Advantage BJJ Scoreboard: Terms of Use');
+  assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_PRIVACY_PATH], 'Advantage BJJ Scoreboard: Privacy Policy');
+  assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_FAQ_PATH], 'Advantage BJJ Scoreboard: FAQ');
+  assert.equal(appStoreLegalCanonical(APP_STORE_TERMS_PATH), 'https://advantagebjjtimer.com/app-store/terms');
+  const copy = allAppStoreLegalText();
+  assert.match(copy, /Buying the one-time purchase does not cancel an active monthly subscription/);
+  assert.match(copy, /offers a button that opens Apple/);
+  assert.match(
+    copy,
+    /Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,
+  );
+  assert.match(
+    copy,
+    /The App is rated 4\+ on the App Store\. We do not create accounts or collect personal information on our servers, including from children/,
+  );
+  assert.doesNotMatch(copy, /Additional wording about children, parental consent, and any age rating is pending attorney review/);
+  for (const doc of APP_STORE_DOCS) {
+    for (const section of doc.sections) {
+      for (const block of section.blocks) {
+        assert.notEqual(block.type, 'pending', `${doc.title} ${section.heading}`);
+      }
+    }
+  }
+  const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
+  assert.match(page, /appStoreLegalCanonical/);
+  assert.match(page, /published \? null/);
+});

@@ -21,7 +21,7 @@ export type PolishedSkinModule = {
 const LOADERS: Record<PolishedTimerSlug, () => Promise<PolishedSkinModule>> = {
   'kids-arcade': () => import('./kids-arcade.ts'),
   'kids-sticker': () => import('./kids-sticker.ts'),
-  keynote: () => import('./keynote.ts'),
+  stage: () => import('./stage.ts'),
   'heavy-metal': () => import('./heavy-metal.ts'),
   brasil: () => import('./brasil.ts'),
   woodblock: () => import('./woodblock.ts'),
@@ -32,6 +32,9 @@ const LOADERS: Record<PolishedTimerSlug, () => Promise<PolishedSkinModule>> = {
   'creature-anime': () => import('./creature-anime.ts'),
   'idol-hunters': () => import('./idol-hunters.ts'),
   'shinobi-anime': () => import('./shinobi-anime.ts'),
+  'dungeon-quest': () => import('./dungeon-quest.ts'),
+  'mech-battle': () => import('./mech-battle.ts'),
+  'arcade-fighter': () => import('./arcade-fighter.ts'),
 };
 
 const cache = new Map<PolishedTimerSlug, PolishedSkinModule>();

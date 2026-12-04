@@ -7,6 +7,10 @@ export const TECHNIQUE_TREE_LABEL = 'Technique Tree';
 export const TECHNIQUE_TREE_LEAD =
   'Trees stay on this device. Start from a base position, then add a branch or a defense.';
 
+/** Student Edition wording for the same tree page. */
+export const TECHNIQUE_TREE_STUDENT_LEAD =
+  'Your pathways stay on this device. Add a chain like Closed guard > Scissor sweep > Mount, then branch from any step.';
+
 export const TECHNIQUE_TREE_CAP_NOTE =
   'This device holds 20 Technique Trees. Delete one to add another.';
 

@@ -1,15 +1,41 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { WHITE_BOARD_FROM } from '../lib/productNames';
 import { ACCOUNT_PATH, LOGIN_EVENT, readLoginHint } from '../lib/emailLogin';
 import { accountButtonBlocked } from '../lib/optionsReopenGuard';
 import { isSheetLayerOpen, subscribeSheetLayer } from '../lib/sheetLayer';
+import { isAppStoreLegalPath } from '../lib/appStoreLegal';
 
 /**
  * Paths that already have a top-right Sign in / Account control, or are a TV display.
+ * The match and round timer controllers and the bracket page are play screens with their own
+ * chips in the top-right corner (Display, Cast, Fullscreen), and the floating pill used to sit
+ * on top of them once the page scrolled. Account stays on the home, products and menu pages.
  * The round timer (/training) is the TV display like /match: its top-right corner
  * belongs to Fullscreen and the Training options Close.
+ * /white has no account control: the floating Account button was covering the
+ * Round timer Controller button, and account is not needed on this page.
+ * Media Console playback (/slideshow, /screensaver, and the folder aliases that
+ * open them) keeps the top-left Back button and hides Account: the TV is showing
+ * Gallery, Events, Schedule, or Pro Shop, and the account chip is not needed there.
+ * The Media Console options sheet already hides it; this covers playback after
+ * the sheet closes. The /schedule editor and /pro menu keep the account control.
  */
-const HIDDEN_PATHS = new Set(['/', '/match', '/training']);
+const HIDDEN_PATHS = new Set([
+  '/',
+  '/match',
+  '/match/control',
+  '/training',
+  '/training/control',
+  '/tournament',
+  '/white',
+  '/slideshow',
+  '/screensaver',
+  '/gallery',
+  '/events',
+  '/proshop',
+  '/pro-shop',
+]);
 
 /**
  * Top-right account control for app pages.
@@ -18,6 +44,10 @@ const HIDDEN_PATHS = new Set(['/', '/match', '/training']);
  */
 export function HeaderAccount() {
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const fromWhite = searchParams.get('from') === WHITE_BOARD_FROM;
+  const whiteController =
+    fromWhite && (pathname === '/match/control' || pathname === '/training/control');
   const [hint, setHint] = useState(() => readLoginHint());
   useEffect(() => {
     const update = () => setHint(readLoginHint());
@@ -30,7 +60,7 @@ export function HeaderAccount() {
   }, []);
   // Any open sheet owns the top-right corner (its Close). Do not rely on CSS :has() alone.
   const sheetOpen = useSyncExternalStore(subscribeSheetLayer, isSheetLayerOpen, () => false);
-  if (HIDDEN_PATHS.has(pathname) || sheetOpen) return null;
+  if (HIDDEN_PATHS.has(pathname) || pathname.startsWith('/white/') || isAppStoreLegalPath(pathname) || whiteController || sheetOpen) return null;
   return (
     <Link
       className="header-account"
