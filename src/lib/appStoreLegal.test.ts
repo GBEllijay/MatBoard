@@ -17,7 +17,6 @@ import {
   APP_STORE_SUPPORT_URL,
   APP_STORE_TERMS_PATH,
   APP_STORE_UPDATED,
-  APP_STORE_DRAFT_NOTICE,
   allAppStoreLegalText,
   appStoreLegalCanonical,
   isAppStoreLegalPath,
@@ -172,8 +171,10 @@ test('published App Store legal pages are indexable; Support stays noindex', () 
   assert.equal(APP_STORE_SUPPORT_EMAIL, 'advantageappllc@gmail.com');
   const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
   assert.match(page, /noindex, nofollow/);
-  assert.match(page, /Advantage BJJ Scoreboard \(Draft\)/);
-  assert.match(page, /APP_STORE_DRAFT_NOTICE/);
+  assert.doesNotMatch(page, /Advantage BJJ Scoreboard \(Draft\)/);
+  assert.doesNotMatch(page, /APP_STORE_DRAFT_NOTICE/);
+  assert.doesNotMatch(page, /Pending attorney review/);
+  assert.doesNotMatch(page, /app-store-legal__draft/);
   assert.match(page, /rel.*canonical|canonical/);
   assert.match(page, /isPublishedAppStoreLegalPath/);
 
@@ -239,7 +240,6 @@ test('support URL, notice address, and signatory are single filled-in constants'
 
 test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and published titles are set', () => {
   assert.equal(APP_STORE_UPDATED, 'December 4, 2026');
-  assert.match(APP_STORE_DRAFT_NOTICE, /^Draft, pending attorney review/);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_TERMS_PATH), true);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_PRIVACY_PATH), true);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_FAQ_PATH), true);
@@ -249,6 +249,9 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_FAQ_PATH], 'Advantage BJJ Scoreboard: FAQ');
   assert.equal(appStoreLegalCanonical(APP_STORE_TERMS_PATH), 'https://advantagebjjtimer.com/app-store/terms');
   const copy = allAppStoreLegalText();
+  assert.doesNotMatch(copy, /Draft, pending attorney review/);
+  assert.doesNotMatch(copy, /This wording is not final and is not legal advice/);
+  assert.doesNotMatch(copy, /Pending attorney review/);
   assert.match(copy, /Buying the one-time purchase does not cancel an active monthly subscription/);
   assert.match(copy, /Promotional and Discounted Access/);
   assert.match(copy, /Codes are redeemed through Apple/);
@@ -274,5 +277,6 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   }
   const page = readFileSync(join(root, 'src/pages/AppStoreLegal.tsx'), 'utf8');
   assert.match(page, /appStoreLegalCanonical/);
-  assert.match(page, /published \? null/);
+  assert.doesNotMatch(page, /published \? null/);
+  assert.doesNotMatch(page, /app-store-legal__draft/);
 });

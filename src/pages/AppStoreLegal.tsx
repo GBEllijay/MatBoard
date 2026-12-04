@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import {
   APP_STORE_DOCS,
-  APP_STORE_DRAFT_NOTICE,
   APP_STORE_FAQ,
   APP_STORE_PRIVACY,
   APP_STORE_PUBLISHED_TITLES,
@@ -26,7 +25,7 @@ function useAppStoreLegalMeta(doc: LegalDoc) {
   const published = isPublishedAppStoreLegalPath(path);
   const pageTitle = isPublishedAppStoreLegalPath(path)
     ? APP_STORE_PUBLISHED_TITLES[path]
-    : `${doc.title} — Advantage BJJ Scoreboard (Draft)`;
+    : `${doc.title} — Advantage BJJ Scoreboard`;
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -89,31 +88,21 @@ function Block({ block }: { block: LegalBlock }) {
       </ul>
     );
   }
+  // No current doc uses pending blocks. If one appears, show the text only, with no review banner.
   if (block.type === 'pending') {
-    return (
-      <p className="app-store-legal__pending">
-        <span className="app-store-legal__pending-label">Pending attorney review. </span>
-        {linkify(block.text)}
-      </p>
-    );
+    return <p>{linkify(block.text)}</p>;
   }
   return <p>{linkify(block.text)}</p>;
 }
 
 function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
   useAppStoreLegalMeta(doc);
-  const published = isPublishedAppStoreLegalPath(doc.path);
 
   return (
     <main className="home home--legal app-store-legal">
       <div className="home__inner">
         <HomeMark tagline={doc.kicker} />
         <article className="legal">
-          {published ? null : (
-            <p className="app-store-legal__draft" role="status">
-              {APP_STORE_DRAFT_NOTICE}
-            </p>
-          )}
           <header className="legal__header">
             <h2>{doc.title}</h2>
             <p className="legal__updated">Last updated: {APP_STORE_UPDATED}</p>

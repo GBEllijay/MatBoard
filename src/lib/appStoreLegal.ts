@@ -14,7 +14,7 @@ export const APP_STORE_LEGAL_PATHS = [
 
 export const APP_STORE_SITE_ORIGIN = 'https://advantagebjjtimer.com';
 
-/** Public App Store legal pages that should be indexable after counsel approval. */
+/** Public App Store legal pages that should be indexable. */
 export const APP_STORE_PUBLISHED_TITLES = {
   [APP_STORE_TERMS_PATH]: 'Advantage BJJ Scoreboard: Terms of Use',
   [APP_STORE_PRIVACY_PATH]: 'Advantage BJJ Scoreboard: Privacy Policy',
@@ -35,15 +35,12 @@ export function isAppStoreLegalPath(pathname: string): boolean {
   return pathname === '/app-store' || pathname.startsWith('/app-store/');
 }
 
-/** Current website support inbox, as named in the November 30, 2026 App Store terms draft. Still pending attorney confirmation. */
+/** Current website support inbox for the iPhone app. */
 export const APP_STORE_SUPPORT_EMAIL = 'advantageappllc@gmail.com';
 
 export const APP_STORE_SUPPORT_URL = 'https://advantagebjjtimer.com/app-store/support';
 export const APP_STORE_NOTICE_ADDRESS = '81 Ward Lane, STE 7, Ellijay, GA 30540';
 export const APP_STORE_SIGNATORY = 'Justin Guise, Advantage App, LLC';
-
-export const APP_STORE_DRAFT_NOTICE =
-  'Draft, pending attorney review. This wording is not final and is not legal advice. Do not treat it as the published Terms or Privacy Policy.';
 
 export const APP_STORE_UPDATED = 'December 4, 2026';
 
@@ -832,7 +829,7 @@ function blockText(block: LegalBlock): string {
 }
 
 export function legalDocPlainText(doc: LegalDoc): string {
-  const parts = [doc.title, doc.kicker, APP_STORE_DRAFT_NOTICE, APP_STORE_UPDATED];
+  const parts = [doc.title, doc.kicker, APP_STORE_UPDATED];
   for (const section of doc.sections) {
     parts.push(section.heading);
     for (const block of section.blocks) parts.push(blockText(block));
@@ -851,7 +848,6 @@ export function splitTrailingPunctuation(token: string): { href: string; tail: s
 
 export function allAppStoreLegalText(): string {
   return [
-    APP_STORE_DRAFT_NOTICE,
     APP_STORE_UPDATED,
     APP_STORE_SUPPORT_EMAIL,
     ...APP_STORE_DOCS.map(legalDocPlainText),
