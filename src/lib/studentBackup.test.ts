@@ -33,6 +33,13 @@ import {
 } from './studentBackup.ts';
 import { backupStampLabel, readStudentBackupStamp } from './studentBackupStamp.ts';
 import { emptyRankPhotoStore } from './rankPhotos.ts';
+import {
+  CROSS_TRAINING_KEY,
+  addCrossSession,
+  emptyCrossTraining,
+  loadCrossTraining,
+  writeCrossTraining,
+} from './crossTraining.ts';
 import { pdfToText, textToPdf } from './simplePdf.ts';
 import { setBeltMode } from './beltBook.ts';
 import { dismissGoalPrompt } from './studentTools.ts';
@@ -512,7 +519,7 @@ test('selfie follows its switch; new backups and progress PDFs never include the
   writeStudentGymLogo(existing, storage);
   applyBackupToMemory(storage, oldBackup.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
   assert.equal(readProfilePortrait(storage), selfie);
-  assert.equal(readStudentGymLogo(storage), existing, 'restore does not overwrite a logo already on this phone');
+  assert.equal(readStudentGymLogo(storage), existing, 'restore does not overwrite a logo already on this device');
 
   const empty = memory();
   applyBackupToMemory(empty, oldBackup.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
@@ -560,7 +567,7 @@ test('a profile photo rides in a backup only with the switch, and merge does not
   const restored = memory();
   const merged = applyBackupToMemory(restored, parsed.file, 'merge', { rank: emptyRankPhotoStore(), bracket: {} });
   assert.equal(readProfilePortrait(restored), selfie);
-  assert.match(merged.note, /Saved on this phone/);
+  assert.match(merged.note, /Saved on this device/);
   assert.doesNotMatch(merged.note, /Cloud/);
 
   applyBackupToMemory(restored, { ...parsed.file, portrait: other }, 'merge', { rank: emptyRankPhotoStore(), bracket: {} });
@@ -815,3 +822,97 @@ test('a newer empty phone keeps a backup name, gym, start date, explicit toggles
   assert.equal(oldParsed.file.report.profile.techniquePolicy, undefined);
   assert.equal(oldParsed.file.report.profile.displayName, 'Old');
 });
+
+test('cross-training log survives a backup round trip, including merge and replace', async () => {
+  let log = addCrossSession(emptyCrossTraining(), { category: 'strength', date: '2026-11-25', minutes: 60, effort: 4, note: 'Squats' }, 1);
+  log = addCrossSession(log, { category: 'running', date: '2026-11-23', minutes: 30 }, 2);
+  const built = await buildStudentBackup({
+    report: blankStudentReport(10),
+    assessment: { entries: [] },
+    scouting: [],
+    rankPhotos: emptyRankPhotoStore(),
+    bracketPhotos: {},
+    shelf: { plan: null, feedback: null },
+    films: [],
+    crossTraining: log,
+    includeVideos: false,
+    now: new Date('2026-11-28T12:00:00Z'),
+  });
+  assert.match(built.json, /"crossTraining"/);
+  assert.match(built.json, /Squats/);
+  assert.equal(built.json.includes('"demo"'), false, 'demo flags are not written into a backup');
+  assert.match(built.csv, /Cross-training/);
+  assert.match(built.csv, /Squats/);
+  assert.match(built.csv, /strength/);
+
+  const parsed = parseStudentBackup(built.json);
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.file.crossTraining.sessions.length, 2);
+  assert.equal(parsed.file.crossTraining.sessions.find((row) => row.note === 'Squats')?.minutes, 60);
+  assert.equal(parsed.file.crossTraining.sessions.find((row) => row.note === 'Squats')?.demo, undefined);
+
+  const emptyPhone = memory();
+  applyBackupToMemory(emptyPhone, parsed.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  const restored = loadCrossTraining(emptyPhone);
+  assert.equal(restored.sessions.length, 2);
+  assert.deepEqual(
+    restored.sessions.map((row) => [row.category, row.date, row.minutes, row.effort, row.note]).sort(),
+    log.sessions.map((row) => [row.category, row.date, row.minutes, row.effort, row.note]).sort(),
+  );
+
+  // Merge keeps a session that exists only on this phone, adds the incoming ones, and lets the backup win on the same id.
+  const phone = memory();
+  let onPhone = addCrossSession(emptyCrossTraining(), { category: 'swimming', date: '2026-11-20', minutes: 40, note: 'only on this device' }, 9);
+  const shared = log.sessions[0];
+  onPhone = { version: 1, sessions: [...onPhone.sessions, { ...shared, minutes: 15, note: 'stale on this phone' }] };
+  writeCrossTraining(phone, onPhone);
+  applyBackupToMemory(phone, parsed.file, 'merge', { rank: emptyRankPhotoStore(), bracket: {} });
+  const merged = loadCrossTraining(phone);
+  assert.equal(merged.sessions.some((row) => row.note === 'only on this device'), true);
+  assert.equal(merged.sessions.find((row) => row.id === shared.id)?.minutes, shared.minutes, 'the backup wins on a shared id');
+  assert.equal(merged.sessions.find((row) => row.id === shared.id)?.note, shared.note);
+  assert.equal(merged.sessions.length, 3);
+
+  applyBackupToMemory(phone, parsed.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  const replaced = loadCrossTraining(phone);
+  assert.equal(replaced.sessions.length, 2);
+  assert.equal(replaced.sessions.some((row) => row.note === 'only on this device'), false);
+});
+
+test('an older backup that omitted cross-training still imports', async () => {
+  const built = await buildStudentBackup({
+    report: setStudentProfile(blankStudentReport(3), { displayName: 'Old', gymName: 'Old gym', startedOn: '2010-01-01' }, 4),
+    assessment: { entries: [] },
+    scouting: [],
+    rankPhotos: emptyRankPhotoStore(),
+    bracketPhotos: {},
+    shelf: { plan: null, feedback: null },
+    films: [],
+    includeVideos: false,
+    now: new Date('2026-01-01T00:00:00Z'),
+  });
+  const raw = JSON.parse(built.json) as { crossTraining?: unknown };
+  assert.ok(raw.crossTraining, 'new backups always include the field');
+  delete raw.crossTraining;
+  assert.equal('crossTraining' in raw, false);
+
+  const older = parseStudentBackup(JSON.stringify(raw));
+  assert.equal(older.ok, true);
+  if (!older.ok) return;
+  assert.deepEqual(older.file.crossTraining, emptyCrossTraining());
+
+  const emptyPhone = memory();
+  applyBackupToMemory(emptyPhone, older.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(emptyPhone).sessions.length, 0);
+  assert.equal(emptyPhone.getItem(CROSS_TRAINING_KEY), JSON.stringify(emptyCrossTraining()));
+
+  const phone = memory();
+  writeCrossTraining(phone, addCrossSession(emptyCrossTraining(), { category: 'cardio', date: '2026-11-25', minutes: 25, note: 'keep me' }, 1));
+  applyBackupToMemory(phone, older.file, 'merge', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(phone).sessions[0]?.note, 'keep me', 'merge of an old backup leaves the log already on this phone');
+
+  applyBackupToMemory(phone, older.file, 'replace', { rank: emptyRankPhotoStore(), bracket: {} });
+  assert.equal(loadCrossTraining(phone).sessions.length, 0, 'replace uses the backup, which had no log');
+});
+

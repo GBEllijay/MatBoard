@@ -1,20 +1,79 @@
-/** Mock Tournament look. Bright is the locked Coach-demo default. */
+import { POLISHED_TIMER_SKINS, isPolishedTimerSlug, resolvePolishedTimerSlug, type PolishedTimerSlug } from './polishedSkins.ts';
 
-export type BracketTheme = 'bright' | 'dark';
+/** Mock Tournament look. Stored id stays "bright"; the user-facing name is Advantage. This is the locked Coach-demo default. */
+
+export const BRACKET_THEMES = ['bright', 'dark', 'podium'] as const;
+
+export type BaseBracketTheme = (typeof BRACKET_THEMES)[number];
+
+/**
+ * Every polished skin ships three screens: scoreboard, round timer, and bracket (owner policy).
+ * The bracket stores the skin's slug, so the same id names all three screens.
+ */
+export type BracketSkinTheme = PolishedTimerSlug;
+
+/**
+ * Competition bracket skins (owner decision, 1 Dec 2026): three bracket-only looks drawn on the live
+ * Advantage tree. Arena is the default. Stored ids carry a comp- prefix so they never collide with the
+ * older White "podium" theme (Podium & Mat Strip).
+ */
+export const COMPETITION_BRACKET_SKINS = ['comp-arena', 'comp-podium', 'comp-mat'] as const;
+
+export type CompetitionBracketSkin = (typeof COMPETITION_BRACKET_SKINS)[number];
+
+export type BracketTheme = BaseBracketTheme | BracketSkinTheme | CompetitionBracketSkin;
+
+/** Bracket skins in the round timer's picker order (Calçadão right after Brasil). */
+export const BRACKET_SKIN_THEMES: readonly BracketSkinTheme[] = POLISHED_TIMER_SKINS.map((skin) => skin.slug);
+
+export function isBracketSkinTheme(value: unknown): value is BracketSkinTheme {
+  return isPolishedTimerSlug(value);
+}
 
 export const BRACKET_THEME_KEY = 'matboard.bracketTheme.v1';
-export const DEFAULT_BRACKET_THEME: BracketTheme = 'bright';
+/** What a browser with nothing saved paints: Arena. */
+export const DEFAULT_BRACKET_THEME: BracketTheme = 'comp-arena';
+/** Advantage (stored as bright). The locked Coach-demo look, and the fallback when a skin is not allowed. */
+export const ADVANTAGE_BRACKET_THEME: BracketTheme = 'bright';
+
+export function isCompetitionBracketSkin(value: unknown): value is CompetitionBracketSkin {
+  return typeof value === 'string' && (COMPETITION_BRACKET_SKINS as readonly string[]).includes(value);
+}
+
+/** White-only bracket skin, listed with Advantage and Dark when White base skins are open. */
+export const WHITE_BRACKET_THEME: BracketTheme = 'podium';
+
+export const BRACKET_THEME_LABELS: Record<BracketTheme, string> = {
+  bright: 'Advantage',
+  dark: 'Dark',
+  podium: 'Podium & Mat Strip',
+  'comp-arena': 'Arena',
+  'comp-podium': 'Championship Podium',
+  'comp-mat': 'Competition Mat',
+  ...(Object.fromEntries(POLISHED_TIMER_SKINS.map((skin) => [skin.slug, skin.label])) as Record<BracketSkinTheme, string>),
+};
 
 const listeners = new Set<() => void>();
 
-function isTheme(value: string | null): value is BracketTheme {
-  return value === 'bright' || value === 'dark';
+export function isBracketTheme(value: string | null): value is BracketTheme {
+  return value === 'bright' || value === 'dark' || value === 'podium' || isCompetitionBracketSkin(value) || isBracketSkinTheme(value);
 }
 
 function readTheme(): BracketTheme {
   try {
     const raw = localStorage.getItem(BRACKET_THEME_KEY);
-    return isTheme(raw) ? raw : DEFAULT_BRACKET_THEME;
+    const resolved = resolvePolishedTimerSlug(raw);
+    if (resolved) {
+      if (raw !== resolved) {
+        try {
+          localStorage.setItem(BRACKET_THEME_KEY, resolved);
+        } catch {
+          /* ignore quota / private mode */
+        }
+      }
+      return resolved;
+    }
+    return isBracketTheme(raw) ? raw : DEFAULT_BRACKET_THEME;
   } catch {
     return DEFAULT_BRACKET_THEME;
   }
@@ -42,6 +101,45 @@ export function subscribeBracketTheme(fn: () => void): () => void {
 
 export function setBracketTheme(theme: BracketTheme): void {
   writeTheme(theme);
+}
+
+/** Same door as White timer and scoreboard skins: White with no higher tier. */
+export function podiumThemeOpen(whiteBaseSkins: boolean): boolean {
+  return whiteBaseSkins;
+}
+
+/**
+ * Themes the picker lists. Podium is gated like other White skins.
+ * The polished bracket skins follow the scoreboard and timer skins: Media Edition and above only.
+ */
+export function bracketThemeOptions(
+  whiteBaseSkins: boolean,
+  polishedSkins = false,
+  competitionSkins = false,
+): readonly BracketTheme[] {
+  const base: readonly BracketTheme[] = podiumThemeOpen(whiteBaseSkins) ? BRACKET_THEMES : (['bright', 'dark'] as const);
+  return [
+    ...base,
+    ...(competitionSkins ? COMPETITION_BRACKET_SKINS : []),
+    ...(polishedSkins ? BRACKET_SKIN_THEMES : []),
+  ];
+}
+
+/**
+ * Paint Advantage (stored as bright) when the Coach demo hides skins, when Podium is stored but not allowed,
+ * when a polished skin is stored on a browser below Media Edition, or when a Competition skin meets the White board.
+ */
+export function visibleBracketTheme(
+  theme: BracketTheme,
+  options: { plainCoach?: boolean; whiteBaseSkins?: boolean; polishedSkins?: boolean; competitionSkins?: boolean } = {},
+): BracketTheme {
+  if (options.plainCoach) return ADVANTAGE_BRACKET_THEME;
+  if (theme === WHITE_BRACKET_THEME && !podiumThemeOpen(options.whiteBaseSkins ?? false)) {
+    return ADVANTAGE_BRACKET_THEME;
+  }
+  if (isBracketSkinTheme(theme) && !options.polishedSkins) return ADVANTAGE_BRACKET_THEME;
+  if (isCompetitionBracketSkin(theme) && !(options.competitionSkins ?? true)) return ADVANTAGE_BRACKET_THEME;
+  return theme;
 }
 
 if (typeof window !== 'undefined') {

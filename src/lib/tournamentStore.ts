@@ -14,14 +14,17 @@ export type { BoutOutcome, DqReason, WinMethod };
 /** Default board size. Coach mock and a fresh Pro board both start here. */
 export const TOURNAMENT_SIZE = 16 as const;
 export const MIN_COMPETITORS = 2;
-/** Coach / Mock Tournament cap. */
+/** Retired practice-bracket cap. Kept for older saves and copy checks. */
 export const COACH_MAX_COMPETITORS = 16;
-/** Pro In-House Tournament Management Suite cap. */
+/** Full Tournament Software cap (Instructor Edition, Pro, seats). */
 export const PRO_MAX_COMPETITORS = 64;
 /** Storage ceiling. Coach UI passes COACH_MAX_COMPETITORS when it changes size. */
 export const MAX_COMPETITORS = PRO_MAX_COMPETITORS;
 export const SIZE_PRESETS = [2, 3, 4, 5, 7, 8, 16] as const;
 export const PRO_SIZE_PRESETS = [2, 3, 4, 5, 7, 8, 16, 32, 64] as const;
+/** Advantage White mock tournament uses the engine maximum (64) and the same size chips as Pro. */
+export const WHITE_SIZE_PRESETS = PRO_SIZE_PRESETS;
+export const WHITE_MAX_COMPETITORS = PRO_MAX_COMPETITORS;
 export const BRACKET_NAME_MAX = 80;
 /** Header on the bracket. A new board starts here. Blank is a real saved value. */
 export const DEFAULT_BRACKET_HEADLINE = 'Tournament';
@@ -135,15 +138,15 @@ export const PHASE2_BOUT_LINK = {
 } as const;
 
 /**
- * Owner cloud sync of named brackets is intentionally out of this version.
- * Coach mock stays at 16. Pro suite boards save up to 64 on this device.
- * Cloud sync of those named division brackets comes later.
+ * Cloud sync of named brackets is intentionally out of this version, for every tier.
+ * Instructor Edition, Pro, seats, and Advantage BJJ Scoreboard save up to the engine maximum (64) on this device (localStorage).
+ * There is no bracket upload path to the academy or Advantage Cloud yet.
  */
 export const OWNER_BRACKET_CLOUD = {
   status: 'planned' as const,
   coachSaves: 'local-only',
   ownerSaves: 'local-only',
-  next: 'cloud sync of named brackets; Pro already saves up to 64 locally',
+  next: 'cloud sync of named brackets; Instructor Edition and Pro already save up to 64 locally',
 };
 
 export function scoreboardSideToBracket(side: Side): MatchSide {
@@ -169,12 +172,17 @@ const listeners = new Set<() => void>();
 let library: TournamentLibrary = loadLibrary();
 let bracketSeq = 0;
 
-export function maxCompetitors(proUnlocked: boolean): number {
-  return proUnlocked ? PRO_MAX_COMPETITORS : COACH_MAX_COMPETITORS;
+/**
+ * Bracket cap. `competitionSuite` is competitionSuiteOpen (Instructor Edition, Pro,
+ * or a live seat), which all get the full 64. The 16 cap is the retired practice board.
+ */
+export function maxCompetitors(competitionSuite: boolean): number {
+  return competitionSuite ? PRO_MAX_COMPETITORS : COACH_MAX_COMPETITORS;
 }
 
-export function sizePresets(proUnlocked: boolean): readonly number[] {
-  return proUnlocked ? PRO_SIZE_PRESETS : SIZE_PRESETS;
+/** Size chips. The full suite (Instructor Edition, Pro, seats) gets 32 and 64 too. */
+export function sizePresets(competitionSuite: boolean): readonly number[] {
+  return competitionSuite ? PRO_SIZE_PRESETS : SIZE_PRESETS;
 }
 
 export function clampCompetitorCount(value: number, max = PRO_MAX_COMPETITORS): number {
@@ -337,17 +345,22 @@ export function firstRoundLabel(count: number): string {
   return ROUND_LABEL[firstRoundPrefix(treeSizeFor(count))];
 }
 
-export function bracketRoundLine(current: TournamentState): string {
+export function bracketRoundLine(
+  current: TournamentState,
+  options?: { includePlacement?: boolean },
+): string {
   const n = clampCompetitorCount(current.size);
   const people = `${n} competitor${n === 1 ? '' : 's'}`;
   const style = placementOf(current);
-  const label = placementLabel(style);
-  if (isThreePersonBracket(current)) return `${label} · 3-person · ${people}`;
-  const round = firstRoundLabel(n);
-  const byes = byeCountFor(n, style);
-  const prefix = `${label} · `;
-  if (!byes) return `${prefix}${round} · ${people}`;
-  return `${prefix}${round} · ${people} · ${byes} ${byes === 1 ? 'bye' : 'byes'}`;
+  const body = (() => {
+    if (isThreePersonBracket(current)) return `3-person · ${people}`;
+    const round = firstRoundLabel(n);
+    const byes = byeCountFor(n, style);
+    if (!byes) return `${round} · ${people}`;
+    return `${round} · ${people} · ${byes} ${byes === 1 ? 'bye' : 'byes'}`;
+  })();
+  if (options?.includePlacement === false) return body;
+  return `${placementLabel(style)} · ${body}`;
 }
 
 export function firstRoundSlots(tree: TreeSize): SlotId[] {
@@ -927,10 +940,11 @@ export function applyCheckedInBracket(
   current: TournamentState,
   names: readonly string[],
   max = PRO_MAX_COMPETITORS,
+  sizeHint?: number,
 ): TournamentState {
   const filled = names.map((name) => name.trim()).filter(Boolean);
   if (!filled.length) return current;
-  const size = clampCompetitorCount(filled.length, max);
+  const size = clampCompetitorCount(sizeHint ?? filled.length, max);
   const next = defaultTournament(size);
   next.placement = placementOf(current);
   next.title = current.title;
@@ -950,13 +964,17 @@ export function peekCheckedInFillUndo(): { placed: number } | null {
  * Replace the open draw with these seed names and remember the previous board
  * for one Undo. Does not read or write the roster or check-in flags.
  */
-export function fillCheckedInBracket(names: readonly string[], max = PRO_MAX_COMPETITORS): number {
+export function fillCheckedInBracket(
+  names: readonly string[],
+  max = PRO_MAX_COMPETITORS,
+  sizeHint?: number,
+): number {
   const filled = names.map((name) => name.trim()).filter(Boolean);
   if (!filled.length) return 0;
   const previous = structuredClone(getTournament());
   let placed = 0;
   patchActive((board) => {
-    const next = applyCheckedInBracket(board, filled, max);
+    const next = applyCheckedInBracket(board, filled, max, sizeHint);
     placed = seedSlots(next).filter((id) => slotName(next, id).trim()).length;
     return next;
   });
@@ -1102,3 +1120,35 @@ export function bracketHasContent(current: TournamentState): boolean {
   if (Object.values(current.entries).some((name) => name.trim())) return true;
   return Object.keys(current.results).length > 0;
 }
+
+/**
+ * Pick the next unplayed, non-bye match in round order.
+ * Prefers `preferredMatchId` if valid and unplayed, then matches where both
+ * competitors are already populated, then any unplayed non-bye match, and
+ * finally `final-0` when the bracket is finished.
+ */
+export function nextPlayableMatchId(
+  current: TournamentState,
+  preferredMatchId?: BracketMatchId | null,
+): BracketMatchId | null {
+  const ids = matchIdsForSize(current.size);
+  if (!ids.length) return null;
+  if (
+    preferredMatchId &&
+    ids.includes(preferredMatchId) &&
+    !current.results[preferredMatchId] &&
+    !matchHasBye(current, preferredMatchId)
+  ) {
+    return preferredMatchId;
+  }
+  const unplayed = ids.filter((id) => !current.results[id] && !matchHasBye(current, id));
+  const ready = unplayed.find(
+    (id) =>
+      slotName(current, slotId(id, 'a')).trim().length > 0 &&
+      slotName(current, slotId(id, 'b')).trim().length > 0,
+  );
+  if (ready) return ready;
+  if (unplayed.length) return unplayed[0];
+  return 'final-0';
+}
+

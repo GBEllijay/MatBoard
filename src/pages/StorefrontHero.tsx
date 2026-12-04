@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { STOREFRONT_BUY_LABEL, STOREFRONT_BUY_PATH, STOREFRONT_HERO } from '../lib/storefront';
+import { STOREFRONT_BUY_PATH, STOREFRONT_HERO, STOREFRONT_HERO_BUY_TEXT, STOREFRONT_PRICE_LABEL } from '../lib/storefront';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
 
@@ -9,7 +9,7 @@ const ROUND_TIMER = { src: '/storefront/round-timer.png', width: 1280, height: 7
 const ROUND_TIMER_LIVE = { src: '/storefront/round-timer-live.png', width: 1280, height: 720 };
 /** Real Tournament brackets screen (8 seeded names, quarterfinals called). C's card behind the board. */
 const BRACKETS_LIVE = { src: '/storefront/brackets-live.png', width: 1280, height: 720 };
-/** Real Student Edition journal page with a filled-in class. C's card furthest back. */
+/** Real journal page with a filled-in class. C's card furthest back. */
 const JOURNAL_LIVE = { src: '/storefront/journal-live.png', width: 960, height: 720 };
 
 /** A static app card in C's stack. Decorative: the scoreboard stays the subject. */
@@ -23,11 +23,18 @@ function Card({ shot, className }: { shot: typeof SCOREBOARD; className: string 
 
 function Brand() {
   return (
-    <Link className="sfh-brand" to="/" aria-label="Advantage home">
-      <img src="/advantage-icon.png" alt="" width={120} height={120} draggable={false} />
-      <span>Advantage</span>
-    </Link>
+    <>
+      <Link className="sfh-brand" to="/" aria-label="Advantage home">
+        <img src="/advantage-icon.png" alt="" width={120} height={120} draggable={false} />
+        <span>Advantage</span>
+      </Link>
+      <p className="sfh-appstore">Coming soon to the App Store</p>
+    </>
   );
+}
+
+function HeroTop() {
+  return <Brand />;
 }
 
 /** B v2: headline in open space, the one-line lead, no duplicate paragraph. */
@@ -54,35 +61,20 @@ function Copy() {
   );
 }
 
-function Cta({ unlocked, studentUnlocked = false }: { unlocked: boolean; studentUnlocked?: boolean }) {
+export function StorefrontBuyButton() {
+  return (
+    <Link className="sf-buy sfh-buy" to={STOREFRONT_BUY_PATH}>
+      <span className="sfh-buy-label">{STOREFRONT_HERO_BUY_TEXT}</span>
+      <span className="sfh-buy-price">{STOREFRONT_PRICE_LABEL}</span>
+    </Link>
+  );
+}
+
+function Cta() {
   return (
     <div className="sfh-cta">
-      {unlocked ? (
-        <Link className="sf-buy sfh-buy" to="/white">
-          <span>Open White</span>
-          <svg className="sfh-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      ) : (
-        <Link className="sf-buy sfh-buy" to={STOREFRONT_BUY_PATH}>
-          <span>{STOREFRONT_BUY_LABEL}</span>
-          <svg className="sfh-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      )}
+      <StorefrontBuyButton />
       <p className="sfh-fine">{STOREFRONT_HERO.fine}</p>
-      <div className="sfh-links">
-        <a className="sfh-more" href="#scoreboard">
-          See how it works ↓
-        </a>
-        {studentUnlocked ? (
-          <Link className="sf-open sfh-more" to="/student">
-            Open Student Edition
-          </Link>
-        ) : null}
-      </div>
     </div>
   );
 }
@@ -95,7 +87,7 @@ function Shot({ shot, alt, className = '' }: { shot: typeof SCOREBOARD; alt: str
   );
 }
 
-export function StorefrontHero({ unlocked, studentUnlocked = false }: { unlocked: boolean; studentUnlocked?: boolean }) {
+export function StorefrontHero() {
   const [params] = useSearchParams();
   const variant = heroVariantOf(params.get('hero'));
 
@@ -105,9 +97,9 @@ export function StorefrontHero({ unlocked, studentUnlocked = false }: { unlocked
       {variant === 'a' ? (
         <div className="sfh-inner">
           <div className="sfh-text">
-            <Brand />
+            <HeroTop />
             <Copy />
-            <Cta unlocked={unlocked} studentUnlocked={studentUnlocked} />
+            <Cta />
           </div>
           <div className="sfh-stage">
             <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" />
@@ -116,7 +108,7 @@ export function StorefrontHero({ unlocked, studentUnlocked = false }: { unlocked
       ) : null}
       {variant === 'b' ? (
         <div className="sfh-inner">
-          <Brand />
+          <HeroTop />
           <div className="sfh-stage">
             <figure className="sfh-frame sfh-frame--caption">
               <img
@@ -132,15 +124,15 @@ export function StorefrontHero({ unlocked, studentUnlocked = false }: { unlocked
             </figure>
             <div className="sfh-floor" aria-hidden="true" />
           </div>
-          <Cta unlocked={unlocked} studentUnlocked={studentUnlocked} />
+          <Cta />
         </div>
       ) : null}
       {variant === 'c' ? (
         <div className="sfh-inner">
           <div className="sfh-text">
-            <Brand />
+            <HeroTop />
             <Copy />
-            <Cta unlocked={unlocked} studentUnlocked={studentUnlocked} />
+            <Cta />
           </div>
           <div className="sfh-stage">
             <Card shot={JOURNAL_LIVE} className="sfh-card--journal" />
@@ -156,7 +148,7 @@ export function StorefrontHero({ unlocked, studentUnlocked = false }: { unlocked
       ) : null}
       {variant === 'd' ? (
         <div className="sfh-inner">
-          <Brand />
+          <HeroTop />
           <div className="sfh-stage">
             <div className="sfh-halo" aria-hidden="true" />
             <div className="sfh-board">
@@ -174,16 +166,16 @@ export function StorefrontHero({ unlocked, studentUnlocked = false }: { unlocked
           </div>
           <div className="sfh-after">
             <RevealCopy />
-            <Cta unlocked={unlocked} studentUnlocked={studentUnlocked} />
+            <Cta />
           </div>
         </div>
       ) : null}
       {variant === 'e' ? (
         <div className="sfh-inner">
           <div className="sfh-text">
-            <Brand />
+            <HeroTop />
             <Copy />
-            <Cta unlocked={unlocked} studentUnlocked={studentUnlocked} />
+            <Cta />
           </div>
           <div className="sfh-stage">
             <div className="sfh-block">

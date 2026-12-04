@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
 import { FullscreenChip } from '../components/FullscreenChip';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
 import { OutcomeSplash } from '../components/OutcomeSplash';
 import { TvTip } from '../components/TvTip';
 import { RankChip } from '../components/RankChip';
 import { DqDisappointedPopup } from '../components/DqDisappointedPopup';
+import { AdvantageWinEgg } from '../components/AdvantageWinEgg';
 import { GrandmasterCheer, grandmasterIdFromLocation } from '../components/GrandmasterCheer';
 import { PolishedScoreboard } from '../components/PolishedScoreboard';
 import { metalBoardPhase } from '../skins/polished/heavyMetal';
@@ -21,19 +23,22 @@ import { useVisibleViewportHeight } from '../hooks/useVisibleViewportHeight';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { useMatchState } from '../hooks/useStores';
 import { unlockAudio } from '../lib/audio';
-import { controllerPath, declareMatchOutcome } from '../lib/bracketBout';
+import { controllerPath, declareMatchOutcome, isLeftoverLinkedBout } from '../lib/bracketBout';
 import { roundDisplay } from '../lib/roundDisplay';
 import { competitorFocus, type DisplayFocus } from '../lib/matchFocus';
 import { dispatchMatch, expireMatchClock, remainingNow, type Side } from '../lib/matchStore';
 import { needsRefDecision } from '../lib/outcomes';
+import { lastOptionsClosedAt, optionsReopenBlocked } from '../lib/optionsReopenGuard';
 import { formatMmSs } from '../lib/format';
 import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
 import { grandmasterCheerKey, grandmasterMatchComplete, matchGrandmasterView } from '../lib/grandmasterCelebration';
 import { resolveGrandmasterId } from '../lib/grandmasters';
+import { advantageEggDemoFromSearch, advantageEggShouldPlay, advantageEggStamp } from '../lib/advantageWinEgg';
+import { easterEggActive } from '../lib/easterEggs';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { customSkinRecordId, isCustomSkinId } from '../lib/customSkin';
 import { polishedSkinById } from '../lib/polishedSkins';
-import { SCOREBOARD_SKIN, scoreboardSkinClass } from '../lib/scoreboardSkin';
+import { SCOREBOARD_SKIN, scoreboardSkinClass, scoreboardUsesFlapCards } from '../lib/scoreboardSkin';
 
 export function MatchDisplayPage() {
   const match = useMatchState();
@@ -41,9 +46,11 @@ export function MatchDisplayPage() {
   const remaining = remainingNow(match);
   const fs = usePlayFullscreen();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const board = useMatchBoard();
   const suite = board.suite;
   const linkedId = board.linkedId;
+  const leftoverLinked = isLeftoverLinkedBout(linkedId, searchParams.get('bout'));
   const refNeeded = needsRefDecision({ ...match, remainingMs: remaining });
   const endedWithoutWinner = remaining <= 0 && !match.running && !match.outcome;
   const splash = match.outcomeFlash && match.outcome ? match.outcome : null;
@@ -82,6 +89,8 @@ export function MatchDisplayPage() {
     if (target.closest('a, button, .score, .tv-tip, .display__chrome, .display-splash')) return;
     // Landscape / fullscreen / TV: leave empty taps for play chrome (F, idle cursor). Portrait phone can open Controller.
     if (fs.active || fs.landscape || fs.tvStation) return;
+    // The tap that just closed a Win/DQ sheet must not open the Controller.
+    if (optionsReopenBlocked(lastOptionsClosedAt(), Date.now())) return;
     openController(endedWithoutWinner ? 'outcome' : undefined);
   };
 
@@ -89,7 +98,8 @@ export function MatchDisplayPage() {
   const clockStatus = match.running ? 'Running' : remaining <= 0 ? 'Ended' : 'Paused';
   const clockStatusAction = match.running ? 'Pause match clock' : remaining <= 0 ? 'Restart match clock' : 'Start match clock';
   const skin = board.skinFor(match.skin);
-  const flap = skin === SCOREBOARD_SKIN.OLD_SCHOOL;
+  const flap = scoreboardUsesFlapCards(skin);
+  const flapVariant: 'old-school' | 'split-flap' = skin === SCOREBOARD_SKIN.SPLIT_FLAP_PRO ? 'split-flap' : 'old-school';
   const boardCalls = skin === SCOREBOARD_SKIN.QUICK_RESULT;
   /** A custom skin is the Mock-Tournament board with the uploaded picture behind it. */
   const customRecordId = isCustomSkinId(skin) ? customSkinRecordId(skin) : null;
@@ -121,9 +131,11 @@ export function MatchDisplayPage() {
   }, [forcedMaster, cheerKey, masterId, match.grandmaster.cheerKey, match.grandmaster.masterId]);
 
   const dqAt = match.outcome?.call === 'dq' ? match.outcome.at : null;
+  // The DQ reaction is one of the Easter eggs: it follows the single Easter egg toggle.
+  const dqEgg = easterEggActive(match.easterEggs, 'dq-reaction', board.showGrandmaster);
   const dqReady =
-    board.showGrandmaster &&
-    dqDisappointedShouldPlay({ prefs: match.dqDisappointed, outcome: match.outcome });
+    dqEgg &&
+    dqDisappointedShouldPlay({ prefs: { ...match.dqDisappointed, enabled: true }, outcome: match.outcome });
   const [dqLocalAt, setDqLocalAt] = useState<number | null>(null);
   useEffect(() => {
     if (!dqReady || dqAt == null || dqLocalAt === dqAt) return;
@@ -131,7 +143,7 @@ export function MatchDisplayPage() {
     dispatchMatch({ type: 'setDqDisappointed', value: { playedAt: dqAt } });
   }, [dqReady, dqAt, dqLocalAt]);
   const finishDq = useCallback(() => setDqLocalAt(null), []);
-  const showDq = dqLocalAt != null && dqAt === dqLocalAt && match.dqDisappointed.enabled;
+  const showDq = dqLocalAt != null && dqAt === dqLocalAt && dqEgg;
 
   const clockControl = (
     <button type="button" className="clock-btn" onClick={toggleClock} aria-label="Start or pause match clock">
@@ -147,7 +159,7 @@ export function MatchDisplayPage() {
       Referee decision
     </button>
   ) : (
-    <button type="button" className="display__clock-hint" onClick={toggleClock} aria-label={clockStatusAction}>
+    <button type="button" className={`display__clock-hint${clockStatus === 'Paused' ? ' display__clock-hint--paused' : ''}`} onClick={toggleClock} aria-label={clockStatusAction}>
       {clockStatus}
     </button>
   );
@@ -168,6 +180,7 @@ export function MatchDisplayPage() {
           <div className="display__skin-scrim" data-custom-skin-scrim="" aria-hidden="true" />
         </>
       ) : null}
+      {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
       <div className="display__chrome">
         <div className="display__chrome-start">
           {linkedId ? null : (
@@ -301,6 +314,7 @@ export function MatchDisplayPage() {
             fallbackName="Competitor 1"
             linked={Boolean(linkedId)}
             flap={flap}
+            flapVariant={flapVariant}
             onOpenController={openController}
             calls={
               boardCalls
@@ -314,8 +328,8 @@ export function MatchDisplayPage() {
             }
           />
 
-          <section className={`display__mid${flap ? ' display__mid--stack' : ''}`}>
-            {flap ? clockControl : null}
+          <section className={`display__mid${skin === SCOREBOARD_SKIN.OLD_SCHOOL ? ' display__mid--stack' : ''}`}>
+            {skin === SCOREBOARD_SKIN.OLD_SCHOOL ? clockControl : null}
             <div className="display__meta">
               {roundLine ? (
                 <ControllerFocusLink focus="round" label="Edit round on Controller" onOpen={openController}>
@@ -324,7 +338,7 @@ export function MatchDisplayPage() {
               ) : null}
               <ClassLine division={match.division} weight={match.weight} onOpen={openController} />
             </div>
-            {flap ? null : clockControl}
+            {skin === SCOREBOARD_SKIN.OLD_SCHOOL ? null : clockControl}
             {statusControl}
           </section>
 
@@ -339,6 +353,7 @@ export function MatchDisplayPage() {
             fallbackName="Competitor 2"
             linked={Boolean(linkedId)}
             flap={flap}
+            flapVariant={flapVariant}
             onOpenController={openController}
             calls={
               boardCalls
@@ -380,6 +395,19 @@ export function MatchDisplayPage() {
       {grandmaster.show && masterId ? (
         <GrandmasterCheer lines={grandmaster.lines} masterId={forcedMaster ?? masterId} board />
       ) : null}
+      {/* Easter egg (controller toggle, off by default, independent of the grandmaster cheer toggle): tied points, won on advantages. Adults and kids. Steps aside only while that cheer is actually on screen. */}
+      <AdvantageWinEgg
+        active={advantageEggShouldPlay({
+          enabled: easterEggActive(match.easterEggs, 'advantage-win', board.showGrandmaster),
+          outcome: match.outcome,
+          blue: match.blue,
+          white: match.white,
+          masterCheerShowing: Boolean(grandmaster.show && masterId),
+        })}
+        stamp={advantageEggStamp(match.outcome)}
+        outcomeAt={match.outcome?.at ?? null}
+        demo={advantageEggDemoFromSearch(searchParams.toString())}
+      />
       {showDq && match.outcome?.call === 'dq' ? (
         <DqDisappointedPopup key={dqLocalAt} side={match.outcome.side} onFinished={finishDq} />
       ) : null}
@@ -398,6 +426,7 @@ function CompetitorBand({
   fallbackName,
   linked,
   flap,
+  flapVariant = 'old-school',
   onOpenController,
   calls,
 }: {
@@ -411,6 +440,7 @@ function CompetitorBand({
   fallbackName: string;
   linked: boolean;
   flap: boolean;
+  flapVariant?: 'old-school' | 'split-flap';
   onOpenController: (focus?: DisplayFocus) => void;
   calls?: {
     disabled: boolean;
@@ -455,9 +485,9 @@ function CompetitorBand({
         ) : null}
       </div>
       <div className="bout__scores">
-        <ScoreBox side={side} kind="points" value={points} flap={flap} />
-        <ScoreBox side={side} kind="advantages" value={advantages} flap={flap} />
-        <ScoreBox side={side} kind="disadvantages" value={disadvantages} flap={flap} />
+        <ScoreBox side={side} kind="points" value={points} flap={flap} flapVariant={flapVariant} />
+        <ScoreBox side={side} kind="advantages" value={advantages} flap={flap} flapVariant={flapVariant} />
+        <ScoreBox side={side} kind="disadvantages" value={disadvantages} flap={flap} flapVariant={flapVariant} />
       </div>
     </section>
   );

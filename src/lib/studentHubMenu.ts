@@ -15,6 +15,11 @@ import {
 import type { StudentProgressReport } from './progress/types.ts';
 import { ASSESSMENT_FORM_AREAS } from './studentAssessment.ts';
 import { studentDemoRequested } from './studentDemo.ts';
+import { PRODUCTS_PATH } from './productNames.ts';
+
+/** Cross-training and conditioning log. `from` says which page opened it, so Back returns there. */
+export const CROSS_TRAINING_PATH = '/student/cross-training';
+const CROSS_TRAINING_PATH_TRAINING = `${CROSS_TRAINING_PATH}?from=training`;
 
 export const TRAINING_GROUP_LABEL = 'Training & Journal';
 export const RANK_GROUP_LABEL = 'Rank & Progress';
@@ -50,6 +55,7 @@ export const TRAINING_LINKS: readonly MenuLink[] = [
   { label: 'Calendar', note: 'Classes, open mats, and tournaments', to: '/student/calendar' },
   { label: 'Video Library', note: 'Technique and drill links', to: '/student/videos' },
   { label: "Techniques I'm working on", note: 'Same techniques as the tree', to: '/student/working' },
+  { label: 'Cross-training', note: 'Strength, cardio, mobility. Not mat hours', to: CROSS_TRAINING_PATH_TRAINING },
 ];
 
 /** Kept empty. Film a move stays on Video Library. Roll results stay on Results. */
@@ -63,6 +69,11 @@ export const PROFILE_LINK: MenuLink = {
 const RANK_LINK: MenuLink = { label: 'My rank', note: 'Belt and stripes', to: '/student/rank' };
 const BELT_LINK: MenuLink = { label: 'Belt progress', note: 'Practical benchmarks and personal goals', to: '/student/rubric' };
 const FUNDAMENTALS_LINK: MenuLink = { label: 'Fundamentals', note: 'Levels', to: '/student/fundamentals' };
+const TREE_LINK: MenuLink = {
+  label: 'Technique tree',
+  note: 'Build pathways step by step',
+  to: '/student/tree?from=progress',
+};
 const ASSESSMENT_LINK: MenuLink = {
   label: 'Self-assessment',
   note: 'How you are doing',
@@ -71,7 +82,7 @@ const ASSESSMENT_LINK: MenuLink = {
 
 /** The rank menu is this order on every belt, so the stripe row reads 1 through 4. */
 export function progressLinks(_belt = 'white'): MenuLink[] {
-  return [FUNDAMENTALS_LINK, BELT_LINK, RANK_LINK, ASSESSMENT_LINK];
+  return [FUNDAMENTALS_LINK, BELT_LINK, RANK_LINK, ASSESSMENT_LINK, TREE_LINK];
 }
 
 export const COMPETE_LINKS: readonly MenuLink[] = [
@@ -159,6 +170,8 @@ const PAGE_PARENT: Record<string, string> = {
   '/student/calendar': '/student/training',
   '/student/videos': '/student/training',
   '/student/working': '/student/training',
+  '/student/cross-training': '/student/training',
+  '/student/tree': '/student/profile',
   '/student/profile': '/student/progress',
   '/student/rank': '/student/progress',
   '/student/rubric': '/student/progress',
@@ -194,6 +207,7 @@ const SELF_ASSESSMENT_FROM: Record<string, string> = {
   rank: '/student/rank',
   profile: '/student/profile',
   hub: '/student',
+  'cross-training': '/student/cross-training',
 };
 
 export function isSelfAssessmentHash(id: string): boolean {
@@ -223,8 +237,82 @@ export function legacyCompetitorAssessmentPath(search: string, hash: string): st
   return `/student/self-assessment?${params.toString()}#${encodeURIComponent(id)}`;
 }
 
+/**
+ * Pages that open My profile. A bare /student/profile keeps Rank & Progress,
+ * which is the menu that lists it. The first-run setup redirect and the home
+ * character sheet say where they came from, so Back returns there.
+ */
+const PROFILE_FROM: Record<string, string> = {
+  progress: '/student/progress',
+  hub: '/student',
+};
+
+/** `?from=picker` on a profile page: the edition chooser opened Student Edition, which sent a new student straight to setup. */
+export const PROFILE_FROM_PICKER = 'picker';
+
+/** Pages that open the Technique Tree. Back is the one page that opened it; no `from` means the profile card. */
+const TREE_FROM: Record<string, string> = {
+  profile: '/student/profile',
+  home: '/student',
+  progress: '/student/progress',
+  working: '/student/working',
+  assessment: '/student/self-assessment',
+};
+
+export type StudentTreeFrom = 'profile' | 'home' | 'progress' | 'working' | 'assessment';
+
+/** True for Student Edition routes, including the hub at /student. */
+export function isStudentEditionPath(pathname: string): boolean {
+  return pathname === '/student' || pathname.startsWith('/student/');
+}
+
+/** Which `from=` Back should use when a Student Edition page opens the tree. */
+export function studentTreeFromPath(pathname: string, search = ''): StudentTreeFrom {
+  if (pathname === '/student' || pathname === '/student/') return 'home';
+  if (pathname.startsWith('/student/self-assessment')) return 'assessment';
+  if (pathname.startsWith('/student/progress')) return 'progress';
+  if (pathname.startsWith('/student/working')) return 'working';
+  if (pathname === '/student/tree' || pathname.startsWith('/student/tree/')) {
+    const query = search.startsWith('?') ? search.slice(1) : search;
+    const from = new URLSearchParams(query).get('from');
+    if (from && from in TREE_FROM) return from as StudentTreeFrom;
+    return 'profile';
+  }
+  return 'profile';
+}
+
+/** Technique Tree link from the profile card, the character sheet, or Rank & Progress. */
+export function studentTreePath(from: StudentTreeFrom, hash = ''): string {
+  return `/student/tree?from=${from}${hash}`;
+}
+
+/** Pages that open Cross-training. Back is the one page that opened it; no `from` means Training & Journal. */
+const CROSS_TRAINING_FROM: Record<string, string> = {
+  home: '/student',
+  profile: '/student/profile',
+  progress: '/student/progress',
+  training: '/student/training',
+  weight: '/student/weight',
+  assessment: '/student/self-assessment',
+  calendar: '/student/calendar',
+};
+
 export function studentPageBack(path: string, preview: string, from: string | null): string {
+  if (path === CROSS_TRAINING_PATH) {
+    const returned = from ? CROSS_TRAINING_FROM[from] : undefined;
+    return `${returned ?? '/student/training'}${preview}`;
+  }
+  if (path === '/student/weight' && from === 'cross-training') return `${CROSS_TRAINING_PATH}${preview}`;
+  if (path === '/student/tree') {
+    const returned = from ? TREE_FROM[from] : undefined;
+    return `${returned ?? '/student/profile'}${preview}`;
+  }
   if (path === '/student/backup/clear') return `/student/backup${preview}`;
+  if (path === '/student/profile' && from) {
+    if (from === PROFILE_FROM_PICKER) return preview ? `${PRODUCTS_PATH}${preview}` : PRODUCTS_PATH;
+    const returned = PROFILE_FROM[from];
+    if (returned) return `${returned}${preview}`;
+  }
   if (path === '/student/self-assessment') {
     const returned = from ? SELF_ASSESSMENT_FROM[from] : undefined;
     if (returned) return `${returned}${preview}`;
@@ -261,12 +349,19 @@ export type StudentScreen =
   | 'results'
   | 'videos'
   | 'working'
+  | 'tree'
+  | 'cross-training'
   | 'connections'
   | 'academy'
   | 'print-progress'
   | 'print-assessment'
   | 'scouting'
   | 'faq';
+
+/** Old promotion-history addresses that now open the belt strip on My rank. */
+export function isPromotionHistoryRest(rest: string): boolean {
+  return rest === 'history' || rest === 'promotion-history' || rest === 'rank/history' || rest === 'progress/history';
+}
 
 /** Which screen a /student path renders. Unknown paths stay on the hub. */
 export function studentScreen(rest: string): StudentScreen {
@@ -294,6 +389,8 @@ export function studentScreen(rest: string): StudentScreen {
     case 'results':
     case 'videos':
     case 'working':
+    case 'tree':
+    case 'cross-training':
     case 'connections':
     case 'academy':
     case 'scouting':

@@ -30,10 +30,10 @@ export function CoachPage() {
 
         <InviteAccept />
         <GymCoachPulse />
-        <nav className="home__modes" aria-label="Advantage Coach">
+        <nav className="home__modes" aria-label="Advantage Instructor Edition">
           <BeltHeader
             kind="brown"
-            title="Advantage - Coach"
+            title="Advantage - Instructor Edition"
             blurb={BASIC_COACH_BELT_LINES.join('\n')}
           />
           {tools.map((tool) => (
@@ -43,6 +43,11 @@ export function CoachPage() {
             </Link>
           ))}
         </nav>
+        <p className="home__soon coach-backup-entry">
+          <Link className="btn btn--ghost" to="/coach/backup" data-backup-entry="instructor">
+            Download backup / Restore from backup
+          </Link>
+        </p>
 
         <EditionLadder page="instructor" />
         <div className="home__hints">
@@ -50,9 +55,9 @@ export function CoachPage() {
             <p className="home__hint">Install Advantage as an app from your browser menu.</p>
             <p className="home__hint">
               Gym TV: open this site on a computer plugged into the TV, then fullscreen Display,
-              Rounds, Daily Training Videos, or Mock Tournament. Press F for fullscreen. Daily
-              Lesson Plan, Daily Training Videos, Technique Tree, Student Roster, and Mock
-              Tournament stay on this phone.
+              Rounds, Daily Training Videos, or Tournament Software. Press F for fullscreen. Daily
+              Lesson Plan, Daily Training Videos, Technique Tree, Student Roster, and saved
+              brackets stay on this device.
             </p>
             <p className="home__hint">
               Control from your phone. Cast the scoreboard to your TV, or open Display on a second
@@ -69,7 +74,7 @@ export function CoachPage() {
           )}
           {ownerOpen ? (
             <p className="home__soon">
-              Advantage Coach is on for this browser.{' '}
+              Advantage Instructor Edition is on for this browser.{' '}
               <Link className="home__text-btn" to={PRODUCTS_PATH}>
                 All products
               </Link>
@@ -82,7 +87,7 @@ export function CoachPage() {
                   navigate(PRODUCTS_PATH);
                 }}
               >
-                Lock Coach
+                Lock Instructor Edition
               </button>
             </p>
           ) : null}

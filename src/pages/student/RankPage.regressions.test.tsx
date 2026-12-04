@@ -324,12 +324,12 @@ test('belt date, lineage, belt photo, and promotion history stay in place', asyn
     await typeControl(labeled('Stripe 1 date') as HTMLInputElement, '2026-03-01');
     await click(buttonNamed('Blue'));
     assert.equal(document.querySelector('[aria-label="Stripe 1 details"]'), null);
-    const history = document.querySelector('[aria-label="Promotion history"]');
-    const row = history?.querySelector('.rank-history');
-    assert.equal(row?.querySelector('.rank-history__label')?.textContent, 'White');
-    assert.equal(row?.querySelector('.rank-history__date')?.textContent, '2026-02-01');
-    assert.match(row?.querySelector('.rank-history__stripes')?.textContent ?? '', /stripe/);
-    assert.notEqual(row?.querySelector('.rank-history__label'), row?.querySelector('.rank-history__date'));
+    const row = labeled('White promotion details');
+    assert.equal(row.querySelector('.rank-history__label')?.textContent, 'White');
+    assert.equal(row.querySelector('.rank-history__date')?.textContent, '2026-02-01');
+    assert.match(row.querySelector('.rank-history__stripes')?.textContent ?? '', /stripe/);
+    assert.notEqual(row.querySelector('.rank-history__label'), row.querySelector('.rank-history__date'));
+    assert.equal(document.querySelector('[aria-label="Promotion history"]'), null);
     assert.equal(buttonNamed('Blue').getAttribute('aria-pressed'), 'true');
     assert.equal((labeled('Date of this belt') as HTMLInputElement).value, '');
     assert.ok(document.querySelector('[aria-label="Add Blue photo"]'));
@@ -354,9 +354,11 @@ test('belt date, lineage, belt photo, and promotion history stay in place', asyn
     await typeControl(labeled('Instructor 1') as HTMLInputElement, 'Coach Ana', 'blur');
     assert.equal((labeled('Instructor 1') as HTMLInputElement).value, 'Coach Ana');
 
+    await click(labeled('White promotion details'));
     await click(labeled('Remove White history'));
     await click(labeled('Confirm remove White history'));
-    assert.doesNotMatch(document.querySelector('[aria-label="Promotion history"]')?.textContent ?? '', /2026-02-01/);
+    assert.equal(document.querySelector('[aria-label="White promotion details"]'), null);
+    assert.doesNotMatch(document.querySelector('[aria-label="Belt ladder"]')?.textContent ?? '', /2026-02-01/);
     assert.ok(document.querySelector('a[href="/student/rubric?student=1"]'));
   } finally {
     unmount(mounted);
@@ -506,7 +508,7 @@ test('adult belts stay put when the student switches to kids and back', async ()
     await click(buttonNamed('Kids'));
     assert.equal(buttonNamed('Adult').getAttribute('aria-pressed'), 'true');
     assert.equal(labeled('Stripe 1').getAttribute('aria-pressed'), 'true');
-    assert.match(document.body.textContent ?? '', /Your adult belts stay on this phone/);
+    assert.match(document.body.textContent ?? '', /Your adult belts stay on this device/);
     await click(buttonNamed('Stay'));
     assert.equal(labeled('1st degree').getAttribute('aria-pressed'), 'true');
     await click(buttonNamed('Kids'));
@@ -700,7 +702,55 @@ test('The grandmaster congratulates a blue-belt graduation once, and not a white
   }
 });
 
-test('a kids profile shows her photo on this phone, and reports stay off until a parent turns that on', async () => {
+test('a green/black 16-year-old gets the Blue cheer when they start at blue on My rank', async () => {
+  let report = setBeltMode(blankStudentReport(40), 'kids', 41);
+  report = setBirthYear(report, new Date().getFullYear() - 16, 42);
+  report = setKidsBelt(report, 'green-black', 43);
+  saveStudentReport(localStorage, report);
+  const mounted = mount(<RankPage />);
+  try {
+    await click(buttonNamed('Start at blue'));
+    assert.equal(buttonNamed('Blue').getAttribute('aria-pressed'), 'true');
+    const cheer = document.querySelector('.kids-grandmaster');
+    assert.ok(cheer instanceof HTMLElement);
+    assert.match(cheer.textContent ?? '', /Congratulations, Coach!/);
+    assert.match(cheer.textContent ?? '', /The blue belt is yours\./);
+  } finally {
+    unmount(mounted);
+  }
+});
+
+test('switching to adult and tapping Blue also cheers once; adult White to Blue and a Blue re-tap do not', async () => {
+  let report = setBeltMode(blankStudentReport(40), 'kids', 41);
+  report = setKidsBelt(report, 'green-black', 42);
+  saveStudentReport(localStorage, report);
+  const fromKids = mount(<RankPage />);
+  try {
+    await click(buttonNamed('Adult'));
+    await click(buttonNamed('Switch'));
+    await click(buttonNamed('Blue'));
+    assert.equal(buttonNamed('Blue').getAttribute('aria-pressed'), 'true');
+    assert.match(document.querySelector('.kids-grandmaster')?.textContent ?? '', /Congratulations, Coach!/);
+    await click(buttonNamed('Got it'));
+    assert.equal(document.querySelector('.kids-grandmaster'), null);
+    await click(buttonNamed('Blue'));
+    assert.equal(document.querySelector('.kids-grandmaster'), null);
+  } finally {
+    unmount(fromKids);
+  }
+
+  saveStudentReport(localStorage, blankStudentReport(50));
+  const adult = mount(<RankPage />);
+  try {
+    await click(buttonNamed('Blue'));
+    assert.equal(buttonNamed('Blue').getAttribute('aria-pressed'), 'true');
+    assert.equal(document.querySelector('.kids-grandmaster'), null);
+  } finally {
+    unmount(adult);
+  }
+});
+
+test('a kids profile shows her photo on this device, and reports stay off until a parent turns that on', async () => {
   const report = setBeltMode(blankStudentReport(50), 'kids', 51);
   report.profile.gymName = 'North Gym';
   saveStudentReport(localStorage, report);
@@ -1414,7 +1464,7 @@ test('Terms contain the Practical Benchmarks section', () => {
       BENCHMARK_DISCLAIMER_MEDIUM,
       'Advantage does not set requirements. Your federation and your instructor decide all actual promotion requirements.',
     );
-    assert.match(document.body.textContent ?? '', /Last updated: October 27, 2026/);
+    assert.match(document.body.textContent ?? '', /Last updated: November 23, 2026/);
   } finally {
     unmount(page);
   }

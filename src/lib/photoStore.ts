@@ -1,6 +1,7 @@
 import { FolderBatchError, type FolderSaveProgress } from './folderBatch.ts';
 import { shrinkPhotoForStore } from './imageShrink.ts';
 import { PHOTO_PICKER_ACCEPT, VIDEO_PICKER_ACCEPT } from './mediaPicker.ts';
+import { EVENTS_PICKER_ACCEPT, isPdfMime, pdfPageLabelOf } from './pdfPages.ts';
 import { assertOriginRoom, isStorageQuotaError, StorageQuotaError } from './storageQuota.ts';
 
 export {
@@ -70,7 +71,7 @@ export const FOLDERS = [
     mimePrefix: 'image/',
     labelPrefix: 'Photo',
     emptyCopy:
-      'No media yet. Add photos opens Take photo or Pick from gallery on this phone. Pick from Google Photos uses the connected library, including albums. Pick from Google Drive is an extra source. Photos and clips stay on this device. Tap the left preview to include or skip an item. Hold the grip, then drag — or tap Up / Down.',
+      'No media yet. Add photos opens Take photo or Pick from gallery on this device. Pick from Google Photos uses the connected library, including albums. Pick from Google Drive is an extra source. Photos and clips stay on this device. Tap the left preview to include or skip an item. Hold the grip, then drag — or tap Up / Down.',
     orderHint:
       'Tap the left preview to play or skip that photo or video. Checked / bright = On. Top item plays first when In order is on. Hold the grip, then drag — or tap Up / Down. Videos play all the way through; photos use the slide interval. Clips are muted by default so gym music can keep playing.',
   },
@@ -100,11 +101,11 @@ export const FOLDERS = [
     itemNounPlural: 'photos',
     addLabel: 'Add photos',
     videoAddLabel: '',
-    accept: 'image/*',
+    accept: EVENTS_PICKER_ACCEPT,
     mimePrefix: 'image/',
     labelPrefix: 'Event',
     emptyCopy:
-      'No event photos yet. Add photos opens Take photo or Pick from gallery on this phone. Pick from Google Photos uses the connected library. Pick from Google Drive is an extra source. Name the photo, then paste a registration, brackets, or ticket link. The TV puts a QR beside the photo. Photos stay on this device.',
+      'No event photos yet. Add photos opens Take photo or Pick from gallery on this device. Pick from Google Photos uses the connected library. Pick from Google Drive is an extra source. Name the photo, then paste a registration, brackets, or ticket link. The TV puts a QR beside the photo. Photos stay on this device.',
     orderHint:
       'Tap the left preview to play or skip that photo. Checked / bright = On. Top photo plays first when In order is on. Hold the grip, then drag — or tap Up / Down. Add a QR link under the name. Add QR for another code beside the same photo.',
   },
@@ -158,6 +159,13 @@ export type StoredPhoto = PlaylistItem & {
   techniqueClipId: string;
   /** Loop timer in seconds from that technique slot. 0 uses the slideshow timer. */
   loopSec: number;
+  /**
+   * Set when this row is a file in the gym's Advantage Cloud folder, not a copy on this device.
+   * The blob is empty; the page reads the bytes from Cloud when it needs them.
+   */
+  cloudPath?: string;
+  /** Cloud Events: the event this photo is grouped under. */
+  cloudEventId?: string;
 };
 
 export const DEFAULT_SHUFFLE = false;
@@ -328,7 +336,8 @@ export function isVideoItem(item: StoredPhoto): boolean {
 }
 
 export function isPlayableItem(item: StoredPhoto): boolean {
-  return isImageItem(item) || isVideoItem(item);
+  // A Cloud Events PDF plays as one slide per page (the console renders the pages).
+  return isImageItem(item) || isVideoItem(item) || (item.folderId === 'events' && isPdfMime(item.mime));
 }
 
 export function mediaKind(item: StoredPhoto): 'image' | 'video' | null {
@@ -517,7 +526,7 @@ async function saveFolderMedia(
       mime: stored.mime,
       addedAt: Date.now(),
       blob: stored.blob,
-      label: `${video ? 'Video' : folder.labelPrefix} ${video ? videoCount : photoCount}`,
+      label: pdfPageLabelOf(file) ?? `${video ? 'Video' : folder.labelPrefix} ${video ? videoCount : photoCount}`,
       folderId,
       sortOrder: nextOrder,
       playEnabled: true,

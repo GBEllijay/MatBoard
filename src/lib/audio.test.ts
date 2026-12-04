@@ -32,6 +32,7 @@ test('fresh device: full volume, Buzzer end cue, extra loud off', async () => {
   assert.equal(prefs.startCue, 'combate');
   assert.equal(prefs.muted, false);
   assert.equal(prefs.vibrate, true);
+  assert.equal(prefs.startSoundWhen, 'first');
 });
 
 test('saved prefs on the old 80% default move to 100% once; other volumes are kept', async () => {
@@ -89,7 +90,23 @@ test('a missing start sound becomes Combate, and a saved Beep stays Beep', async
   assert.equal(saved.volume, 0.4);
   const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
   assert.match(src, /export function playTrainingStart\(\): void \{\s*if \(prefs\.startCue === 'beep'\) playStartCue\(\);\s*else playBeginCue\(\);/s);
+  assert.match(src, /export function playManualStartSound\(firstStart: boolean, options\?: \{ rest\?: boolean \}\): void \{\s*if \(manualStartTooSoon\(\)\) return;\s*const kind = startSoundKind\(\{/s);
+  assert.match(src, /if \(kind === 'none'\) return;\s*if \(kind === 'combate'\) playBeginCue\(\);\s*else if \(kind === 'beep'\) playStartCue\(\);\s*else playResumeCue\(\);/s);
   assert.match(src, /function startRecorded\(buffer: AudioBuffer, gain: number\): void \{\s*const audio = getContext\(\);\s*if \(masterGain\(\) <= 0\) return;\s*const bus = getMaster\(\);/s);
+});
+
+test('startSoundWhen defaults to first start only and is remembered per device', async () => {
+  assert.equal((await freshAudio()).getAudioPrefs().startSoundWhen, 'first');
+  assert.equal((await freshAudio({ startCue: 'beep' })).getAudioPrefs().startSoundWhen, 'first');
+  assert.equal((await freshAudio({ startSoundWhen: 'every' })).getAudioPrefs().startSoundWhen, 'every');
+  assert.equal((await freshAudio({ startSoundWhen: 'nope' })).getAudioPrefs().startSoundWhen, 'first');
+  const audio = await freshAudio();
+  audio.patchAudioPrefs({ startSoundWhen: 'every' });
+  assert.equal(JSON.parse(store.get(KEY)!).startSoundWhen, 'every');
+  audio.patchAudioPrefs({ startCue: 'beep', volume: 0.4 });
+  assert.equal(audio.getAudioPrefs().startSoundWhen, 'every');
+  const again = (await import(`./audio.ts?when=${n}`)) as typeof import('./audio.ts');
+  assert.equal(again.getAudioPrefs().startSoundWhen, 'every');
 });
 
 test('three end cue buttons: Buzzer, Bell, Parou', async () => {
@@ -100,6 +117,25 @@ test('three end cue buttons: Buzzer, Bell, Parou', async () => {
       ['buzzer', 'Buzzer'],
       ['bell', 'Bell'],
       ['parou', 'PAROU! ("STOP!")'],
+    ],
+  );
+});
+
+test('start cue buttons: Beep and COMBATE! ("FIGHT!"), plus None on the match row', async () => {
+  const audio = await freshAudio();
+  assert.deepEqual(
+    audio.START_CUE_OPTIONS.map((o) => [o.id, o.label]),
+    [
+      ['beep', 'Beep'],
+      ['combate', 'COMBATE! ("FIGHT!")'],
+    ],
+  );
+  assert.deepEqual(
+    audio.MATCH_START_CUE_OPTIONS.map((o) => [o.id, o.label]),
+    [
+      ['none', 'None'],
+      ['beep', 'Beep'],
+      ['combate', 'COMBATE! ("FIGHT!")'],
     ],
   );
 });
@@ -140,6 +176,38 @@ test('start and 10s cues now reach the phone band; old sines were all under 1.6 
   assert.equal(new Set(audio.warningCueVoices().map((v) => v.delay ?? 0)).size, 3);
 });
 
+test('the resume beep is one short note, not the four-oscillator start phrase', async () => {
+  const audio = await freshAudio();
+  const voices = audio.resumeCueVoices();
+  assert.equal(voices.length, 2);
+  assert.ok(voices.every((v) => !('delay' in v) || !v.delay));
+  const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
+  assert.match(src, /else playResumeCue\(\);/);
+});
+
+test('the end-of-round buzzer is 0.20s shorter with a 15ms fade; bell is unchanged', async () => {
+  const audio = await freshAudio();
+  assert.equal(audio.BUZZER_LENGTH_S.buzzer.training, 1.0);
+  assert.equal(audio.BUZZER_LENGTH_S.buzzer.match, 1.4);
+  assert.equal(audio.BUZZER_LENGTH_S.bell.training, 1.7);
+  assert.equal(audio.BUZZER_LENGTH_S.bell.match, 2.3);
+  for (const kind of ['training', 'match'] as const) {
+    const expected = audio.BUZZER_LENGTH_S.buzzer[kind];
+    const voices = audio.buzzerVoices('buzzer', kind);
+    const body = voices.filter((v) => v.kind !== 'noise');
+    assert.ok(body.length > 0, `${kind} buzzer has oscillator voices`);
+    for (const v of body) {
+      assert.equal(v.duration, expected, `${kind} buzzer body is ${expected}s`);
+      assert.equal(v.release, 0.015, `${kind} buzzer uses a 15ms fade`);
+    }
+  }
+  const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
+  // Rasp must ride the envelope (AM of 1 ± depth), not a constant add of peak*depth.
+  assert.match(src, /lfoGain\.gain\.setValueAtTime\(voice\.raspDepth, start\)/);
+  assert.match(src, /lfoGain\.connect\(am\.gain\)/);
+  assert.doesNotMatch(src, /lfoGain\.gain\.setValueAtTime\(peak \* voice\.raspDepth/);
+});
+
 test('next start cue waits for the whole end cue', async () => {
   const audio = await freshAudio();
   audio.patchAudioPrefs({ endCue: 'buzzer' });
@@ -172,14 +240,19 @@ test('one shared end cue + Extra loud control on the Timer and the Scoreboard', 
   const timer = readFileSync(new URL('../components/TrainingOptions.tsx', import.meta.url), 'utf8');
   assert.match(timer, /<EndCueControls label="Training end cue" value=\{audio\.endCue\} \/>/);
   assert.doesNotMatch(timer, /begin |Buzzer sound|BUZZER_SOUND_OPTIONS|Preview cues/);
-  for (const needle of ['aria-label="Training start sound"', 'Beep', 'Combate', 'Mute', 'Volume', 'Vibrate', '10-second warning']) {
+  assert.match(timer, /START_CUE_OPTIONS\.map/);
+  assert.match(timer, /<RoundStartOnlyToggle \/>/);
+  for (const needle of ['aria-label="Training start sound"', 'Mute', 'Volume', 'Vibrate', '10-second warning']) {
     assert.ok(timer.includes(needle), needle);
   }
 
   const board = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
   assert.match(board, /<EndCueControls label="Match end cue" value=\{match\.endCue\} \/>/);
+  assert.match(board, /<StartCueControls startBeep=\{match\.startBeep\} \/>/);
+  assert.match(board, /<RoundStartOnlyToggle \/>/);
   assert.doesNotMatch(board, /Preview match cues|playBeginCue/);
-  for (const needle of ['Match end sound', '10-second warning', 'Start beep']) {
+  for (const needle of ['Match end sound', '10-second warning']) {
     assert.ok(board.includes(needle), needle);
   }
+  assert.doesNotMatch(board, /Start beep|When to play Combate|First start only/);
 });

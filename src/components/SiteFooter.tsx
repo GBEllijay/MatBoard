@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
 import {
   SITE_ALPHA_LINE,
@@ -7,7 +8,10 @@ import {
   SITE_OWNER_LINE,
 } from '../lib/siteFooter';
 
-export function SiteFooter() {
+export function SiteFooter({
+  hideAccount = false,
+  alphaTesters = false,
+}: { hideAccount?: boolean; alphaTesters?: boolean } = {}) {
   return (
     <footer className="site-footer">
       <p>{SITE_OWNER_LINE}</p>
@@ -17,6 +21,8 @@ export function SiteFooter() {
         <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>
       </p>
       <nav className="site-footer__legal" aria-label="Help and legal">
+        {hideAccount ? null : <Link to="/account">Account</Link>}
+        {alphaTesters ? <AlphaTesterLink /> : null}
         <Link to="/faq">FAQ</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/terms">Terms of Service</Link>

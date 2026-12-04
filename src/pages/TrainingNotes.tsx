@@ -15,11 +15,14 @@ import { CoachPlanExport } from '../components/CoachPlanExport';
 import { CollaborationGate, useCurrentSeat } from '../components/SeatSessionBar';
 import { AdvantageCloudPanel } from '../components/AdvantageCloudMedia';
 import { ClassTimeField } from '../components/ClassTimeField';
+import { LessonGlossaryCard, LessonGlossaryLink } from '../components/LessonGlossaryCard';
+import { lessonGlossaryHref } from '../lib/lessonGlossary';
 import { ExpectedDurationField } from '../components/ExpectedDurationField';
 import { LessonSectionVideo } from '../components/LessonSectionVideo';
 import { OpenMyDrive } from '../components/OpenMyDrive';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { useCoachPageSwipe } from '../hooks/useCoachSwipe';
+import { useCoachUnlocked } from '../hooks/useCoachUnlocked';
 import { useProUnlocked } from '../hooks/useProUnlocked';
 import { useToolboxParent } from '../hooks/useToolboxParent';
 import {
@@ -78,8 +81,8 @@ import {
 } from '../lib/driveHandoff';
 import {
   DISTRIBUTE_BUTTON,
-  DISTRIBUTE_DONE,
-  DISTRIBUTE_LEAD,
+  distributeDone,
+  distributeLead,
   flushLessonDriveDraft,
   getDriveNotice,
   lessonPlanForDrive,
@@ -90,12 +93,18 @@ import {
   subscribeDriveNotice,
 } from '../lib/lessonDrive';
 import {
+  CLOUD_DAILY_OPEN_ERROR,
   CLOUD_MEDIA_EVENT,
   cloudUploadSelected,
+  fetchCloudDailyVideoBlob,
   fetchCloudLessonPlan,
+  listApprovedCloudDailyVideos,
+  readCloudBearer,
+  readCloudMediaHome,
   resetMyCloudLessonPlan,
   saveCloudLessonTemplate,
   scheduleCloudLessonSave,
+  type CloudFileRow,
   type CloudLessonPlanRead,
 } from '../lib/advantageCloudMedia';
 import { decideLessonOpen, readLessonSource, writeLessonSource, type LessonPlanSource } from '../lib/lessonPlanCopies';
@@ -133,7 +142,7 @@ import {
 } from '../lib/lessonTemplates';
 import { ADD_REPLAY_LABEL, MAX_REPLAYS, replayHeading } from '../lib/replayAnalysis';
 import { ReplayAnalysisCard } from '../components/ReplayAnalysisCard';
-import { COACH_BOARD_FROM, INSTRUCTOR_COACH_ENTRY, UNLIMITED_LESSON_VALUE, carryHubFrom } from '../lib/productNames';
+import { COACH_BOARD_FROM, INSTRUCTOR_COACH_ENTRY, UNLIMITED_LESSON_VALUE, carryHubFrom, competitionSuiteOpen } from '../lib/productNames';
 import { classHistoryHref } from '../lib/submenuNav';
 import { useSubmenuBack } from '../hooks/useSubmenuBack';
 import { listPhotos } from '../lib/photoStore';
@@ -208,6 +217,11 @@ type DriveTodayState = {
   groups: DriveVideoGroup[];
 };
 
+type CloudTodayState = {
+  status: 'skipped' | 'loading' | 'ready' | 'error' | 'needs-sign-in';
+  videos: CloudFileRow[];
+};
+
 const idleDriveNotice = { phase: 'idle' as const, text: '' };
 
 function clipUrlForRef(ref: PlanVideoRef, videos: TodayVideos | null): string | undefined {
@@ -250,6 +264,7 @@ export function TrainingNotesPage() {
   const proUnlocked = useProUnlocked();
   const [searchParams, setSearchParams] = useSearchParams();
   const seat = useCurrentSeat();
+  const coachUnlocked = useCoachUnlocked();
   const lessonMenu = seatMenuAllowed(seat, 'dailyLessonPlanAccess');
   const lessonCloud = menuCloudSharing(proUnlocked, seat, lessonMenu);
   /**
@@ -294,6 +309,7 @@ export function TrainingNotesPage() {
     groups: [],
   });
   const [driveTick, setDriveTick] = useState(0);
+  const [cloudToday, setCloudToday] = useState<CloudTodayState>({ status: 'skipped', videos: [] });
   // The board load is async. Until it finishes, `videos` can still be the previous day.
   // Adopting that board would stamp the wrong clips onto the plan just opened.
   const dayVideos = videos?.dateKey === viewKey ? videos : null;
@@ -429,6 +445,35 @@ export function TrainingNotesPage() {
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [viewKey, unlimitedPlan, driveTick]);
+
+  useEffect(() => {
+    if (!unlimitedPlan) {
+      setCloudToday({ status: 'skipped', videos: [] });
+      return;
+    }
+    const selected = readCloudMediaHome(typeof localStorage === 'undefined' ? null : localStorage) === 'advantage-cloud';
+    const token = readCloudBearer();
+    if (!selected || !token) {
+      setCloudToday({ status: selected && !token ? 'needs-sign-in' : 'skipped', videos: [] });
+      return;
+    }
+    let cancelled = false;
+    setCloudToday((current) => ({ ...current, status: 'loading' }));
+    const load = () => {
+      void listApprovedCloudDailyVideos({ dateKey: viewKey }).then((result) => {
+        if (!cancelled) setCloudToday(result);
+      });
+    };
+    load();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [viewKey, unlimitedPlan, lessonCloudTick]);
 
   useEffect(() => {
     if (!plan.id || searchParams.get('class') === plan.id) return;
@@ -697,6 +742,9 @@ export function TrainingNotesPage() {
     setConfirmPlanId(null);
   };
 
+  /** Glossary links from this lesson keep the page's hub query, like the Technique Tree link. */
+  const glossaryHref = (cardId?: string | null) => carryHubFrom(lessonGlossaryHref(cardId), searchParams.toString());
+
   const patchTechnique = (id: string, patch: Partial<TechniqueBlock>) => {
     commit({
       ...plan,
@@ -704,7 +752,11 @@ export function TrainingNotesPage() {
     });
   };
 
-  const competitionAllowed = proUnlocked || unlimitedPlan;
+  /**
+   * Competition class template. Instructor Edition includes the competition suite
+   * (owner, 14 Nov 2026), so it opens on the Coach-tools door: Instructor, Pro, or a seat.
+   */
+  const competitionAllowed = competitionSuiteOpen(proUnlocked, coachUnlocked, seat !== null) || unlimitedPlan;
   const showCompetition = activeLessonTemplate(plan) === 'competition' && competitionAllowed;
   const orderedBlocks = lessonBlocks(plan);
   const atMax = orderedBlocks.filter((block) => block.kind === 'technique').length >= MAX_TECHNIQUES;
@@ -771,15 +823,20 @@ export function TrainingNotesPage() {
 
   const galleryCount = galleryToday.status === 'ready' ? galleryToday.videos.length : 0;
   const driveCount = driveToday.status === 'ready' ? driveToday.videos.length : 0;
+  const cloudCount = cloudToday.status === 'ready' ? cloudToday.videos.length : 0;
+  const cloudOn = cloudToday.status === 'ready' || cloudToday.status === 'loading' || cloudUploadSelected();
   const galleryCopy = todayDownloadCopy({
     galleryStatus: galleryToday.status,
     galleryCount,
     driveStatus: driveToday.status,
     driveCount,
+    cloudStatus: cloudToday.status,
+    cloudCount,
     dayLabel: viewKey === todayKey ? 'today' : planDayTitle(viewKey, todayKey),
   });
-  const canDownloadToday = galleryCount + driveCount > 0;
-  const downloadBusy = galleryToday.status === 'loading' || driveToday.status === 'loading';
+  const canDownloadToday = galleryCount + driveCount + cloudCount > 0;
+  const downloadBusy =
+    galleryToday.status === 'loading' || driveToday.status === 'loading' || cloudToday.status === 'loading';
 
   const renameDriveClip = async (fileId: string, name: string) => {
     const silent = await requestDriveToken('silent');
@@ -797,11 +854,25 @@ export function TrainingNotesPage() {
       await downloadGalleryVideos(galleryToday.videos);
       index = galleryToday.videos.length;
     }
+    if (cloudCount) {
+      for (const video of cloudToday.videos) {
+        const blob = await fetchCloudDailyVideoBlob({ path: video.path });
+        if (!blob) {
+          setDownloadNote(CLOUD_DAILY_OPEN_ERROR);
+          continue;
+        }
+        saveBlobDownload(galleryVideoDownloadName(video.name, video.mime, index), blob);
+        index += 1;
+      }
+    }
     if (!driveCount) return;
+    const alreadySaved = cloudCount
+      ? 'The gallery and Advantage Cloud copies already saved.'
+      : 'The gallery copies already saved.';
     try {
       const token = await requestDriveToken('silent');
       if (!token) {
-        setDownloadNote('Sign in to Google Drive again to download those videos. The gallery copies already saved.');
+        setDownloadNote(`Sign in to Google Drive again to download those videos. ${alreadySaved}`);
         return;
       }
       for (const video of driveToday.videos) {
@@ -813,7 +884,7 @@ export function TrainingNotesPage() {
       setDownloadNote(
         reason instanceof Error
           ? reason.message
-          : 'A Google Drive video could not be downloaded. Gallery copies already saved stay on this phone.',
+          : `A Google Drive video could not be downloaded. ${alreadySaved}`,
       );
     }
   };
@@ -869,6 +940,9 @@ export function TrainingNotesPage() {
     ? orderedBlocks.findIndex((block, index) => blockKey(block, index) === focusAsideKey)
     : -1;
   const summaryBlock = asideIndex >= 0 ? orderedBlocks[asideIndex] : resolvedStep ? focusBlocks[resolvedStep.blockIndex] : null;
+  /** The drill on the stage, so its glossary card shows under the notes (match only; add it from Details). */
+  const summaryTech =
+    summaryBlock?.kind === 'technique' ? plan.techniques.find((item) => item.id === summaryBlock.id) : undefined;
   const summaryCopy = summaryBlock ? lessonBlockCopy(plan, summaryBlock) : { title: '', notes: '', expected: '', water: false };
   const summaryOrdinals = summaryBlock
     ? {
@@ -927,6 +1001,7 @@ export function TrainingNotesPage() {
             readOnly={!editingToday}
             onChange={(patch) => patchTechnique(tech.id, patch)}
             media={sectionMedia({ role: 'technique', index: techniqueOrdinal - 1 }, heading, tech, { treeOnly: true })}
+            glossaryHref={glossaryHref}
           />
           {tools}
         </>
@@ -1032,7 +1107,7 @@ export function TrainingNotesPage() {
             </div>
           </div>
         ) : null}
-        {!competitionAllowed ? <p className="notes__when">Competition class is included with Coach Unlimited and Pro.</p> : null}
+        {!competitionAllowed ? <p className="notes__when">Competition class is included with Instructor Edition and Pro.</p> : null}
         {showCompetition ? (
           <>
             <CompetitionCurriculumPage embedded />
@@ -1269,6 +1344,16 @@ export function TrainingNotesPage() {
             nextDisabled={!resolvedStep || stepCursor >= videoSteps.length - 1}
             summaryTitle={summaryTitle}
             summaryText={summaryCopy.notes}
+            summaryExtra={summaryTech ? (
+              <LessonGlossaryCard
+                techId={`summary-${summaryTech.id}`}
+                title={summaryTech.title}
+                glossaryCardId={summaryTech.glossaryCardId}
+                readOnly
+                hrefFor={glossaryHref}
+                onConnect={() => undefined}
+              />
+            ) : null}
             hide={<LessonScreenHide />}
             tabs={[
               { id: 'plan', label: 'Plan', panel: planPanel },
@@ -1351,6 +1436,7 @@ export function TrainingNotesPage() {
                         onChange={(event) => commit({ ...plan, lessonTitle: event.target.value })}
                       />
                     </label>
+                    <LessonGlossaryLink to={glossaryHref()} />
                     <ClassTimeField
                       id="notes-class-time"
                       value={plan.classTime}
@@ -1461,7 +1547,7 @@ export function TrainingNotesPage() {
           </div>
         ) : null}
         {!competitionAllowed ? (
-          <p className="notes__when">Competition class is included with Coach Unlimited and Pro.</p>
+          <p className="notes__when">Competition class is included with Instructor Edition and Pro.</p>
         ) : null}
         {unlimitedPlan ? null : <OpenMyDrive />}
         {unlimitedPlan && !showDownload ? <OpenMyDrive /> : null}
@@ -1628,7 +1714,7 @@ export function TrainingNotesPage() {
                 {downloadNote}
               </p>
             ) : null}
-            {galleryToday.videos.length || driveToday.groups.length ? (
+            {galleryToday.videos.length || driveToday.groups.length || cloudToday.videos.length ? (
               <DriveVideoFolders
                 selectedDate={viewKey}
                 groups={driveToday.groups}
@@ -1636,6 +1722,10 @@ export function TrainingNotesPage() {
                   id: video.id,
                   label: video.label,
                   addedAt: video.addedAt,
+                }))}
+                cloud={cloudToday.videos.map((video) => ({
+                  id: video.path,
+                  label: video.name,
                 }))}
                 onRename={renameDriveClip}
               />
@@ -1848,6 +1938,7 @@ export function TrainingNotesPage() {
               />
             </label>
           </div>
+          <LessonGlossaryLink to={glossaryHref()} />
           <ClassTimeField
             id="notes-class-time"
             value={plan.classTime}
@@ -1918,6 +2009,7 @@ export function TrainingNotesPage() {
                   readOnly={!editingToday}
                   onChange={(patch) => patchTechnique(tech.id, patch)}
                   media={sectionMedia({ role: 'technique', index: techniqueOrdinal - 1 }, heading, tech)}
+                  glossaryHref={glossaryHref}
                 />
               ) : null}
               {block.kind === 'game' && game ? (
@@ -2110,7 +2202,7 @@ export function TrainingNotesPage() {
         {showDistribute && editingToday ? (
           <>
             <aside className="notes__distribute" aria-label="Instructor distribution">
-              <p>{DISTRIBUTE_LEAD}</p>
+              <p>{distributeLead(cloudOn)}</p>
               <button
                 type="button"
                 className="btn btn--ghost notes__distribute-btn"
@@ -2126,7 +2218,7 @@ export function TrainingNotesPage() {
                         ? mediaRefsFromVideoPlan(dayVideos.plan)
                         : [],
                   });
-                  setDistributeNote(revision ? DISTRIBUTE_DONE : DISTRIBUTE_LEAD);
+                  setDistributeNote(revision ? distributeDone(cloudOn) : distributeLead(cloudOn));
                 }}
               >
                 {DISTRIBUTE_BUTTON}
@@ -2215,12 +2307,15 @@ function TechniqueBlockView({
   readOnly,
   onChange,
   media,
+  glossaryHref,
 }: {
   index: number;
   tech: TechniqueBlock;
   readOnly: boolean;
   onChange: (patch: Partial<TechniqueBlock>) => void;
   media?: ReactNode;
+  /** Builds a link into the glossary (keeps the page's hub query). */
+  glossaryHref?: (cardId?: string | null) => string;
 }) {
   const number = index + 1;
   const titleId = `notes-tech-${tech.id}`;
@@ -2253,6 +2348,14 @@ function TechniqueBlockView({
             onChange={(event) => onChange({ title: event.target.value })}
           />
         </label>
+        <LessonGlossaryCard
+          techId={tech.id}
+          title={tech.title}
+          glossaryCardId={tech.glossaryCardId}
+          readOnly={readOnly}
+          hrefFor={glossaryHref}
+          onConnect={(glossaryCardId) => onChange({ glossaryCardId })}
+        />
         <div className="notes__field">
           <div className="notes__field-bar">
             <label htmlFor={notesId}>Notes</label>

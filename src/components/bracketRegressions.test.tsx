@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Window } from 'happy-dom';
@@ -9,10 +10,19 @@ import { RosterNameField } from './RosterNameField.tsx';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TournamentPage } from '../pages/Tournament.tsx';
 import { openBracketBout } from '../lib/bracketBout.ts';
+import { BRACKET_CLEAN_KEY, setBracketClean } from '../lib/bracketCleanMode.ts';
 import { setBracketTheme } from '../lib/bracketTheme.ts';
+import { setWhiteUnlocked, lockWhite } from '../lib/whiteUnlock.ts';
 import { KIDS_SKINS, kidsBracketScoring, kidsSkinButtonSuppressed, setKidsEnabled, setKidsSkin } from '../lib/kidsScoreboard.ts';
 import { PRO_UNLOCK_STORAGE_KEY } from '../lib/proUnlock.ts';
 import { addStudent, getRoster, resetRoster } from '../lib/rosterStore.ts';
+import { dispatchMatch, getMatch } from '../lib/matchStore.ts';
+import {
+  addBracketRosterEntry,
+  clearBracketRoster,
+  resetBracketRosterForTests,
+  seedWhiteBracketFromRoster,
+} from '../lib/bracketRosterStore.ts';
 import {
   DEFAULT_BRACKET_HEADLINE,
   fillSeedNames,
@@ -24,6 +34,9 @@ import {
   setTournamentTitle,
   slotName,
   STORAGE_KEY,
+  renameActiveBracket,
+  getLibrary,
+  switchBracket,
 } from '../lib/tournamentStore.ts';
 
 const dom = new Window({ url: 'http://localhost/tournament?from=suite' });
@@ -308,7 +321,7 @@ test('Skin opens the thumbnail picker when a linked bout has no result', async (
     />,
   );
   try {
-    const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Skin');
+    const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Skins');
     assert.ok(button);
     assert.equal(button.disabled, false);
     assert.equal(button.getAttribute('aria-expanded'), 'false');
@@ -320,7 +333,7 @@ test('Skin opens the thumbnail picker when a linked bout has no result', async (
     assert.ok(picker, 'Skin picker opens');
     assert.equal(picker.getAttribute('role'), 'dialog');
     assert.equal(button.getAttribute('aria-expanded'), 'true');
-    assert.equal(picker.querySelectorAll('.kids-skin__thumb').length, 6);
+    assert.equal(picker.querySelectorAll('.kids-skin__grid .kids-skin__thumb').length, 6);
   } finally {
     unmount(mounted);
   }
@@ -393,7 +406,7 @@ test('Skin stays enabled after Score and Back to bracket', { timeout: 8000 }, as
   );
   try {
     const skin = () =>
-      [...document.querySelectorAll('button')].find((el) => (el.getAttribute('aria-label') || '').startsWith('Skin'));
+      [...document.querySelectorAll('button')].find((el) => (el.getAttribute('aria-label') || '').startsWith('Skins'));
     assert.equal(skin()?.disabled, false, 'Skin starts enabled');
     const score = document.querySelector('button.t-score');
     assert.ok(score instanceof HTMLElement, 'semifinal Score button');
@@ -470,7 +483,7 @@ test('Coach Unlimited Score keeps the Skin picker on Back to bracket', async () 
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
     const skin = [...document.querySelectorAll('button')].find((el) =>
-      (el.getAttribute('aria-label') || '').startsWith('Skin'),
+      (el.getAttribute('aria-label') || '').startsWith('Skins'),
     );
     assert.ok(skin, 'Skin is back on the Coach Unlimited bracket');
     assert.equal(skin.disabled, false);
@@ -569,8 +582,9 @@ test('one tap sets bracket size, and kids connector pairs stay on an eight-perso
   }
 });
 
-test('the kids Skin picker stays on Pro and Coach Unlimited, and off plain Coach', async () => {
-  localStorage.setItem(PRO_UNLOCK_STORAGE_KEY, '1');
+test('the kids Skin picker opens on Pro, Coach Unlimited, and Instructor Edition boards', async () => {
+  // Owner, 14 Nov 2026: Instructor Edition (coach unlock, no Pro) gets the full suite and its skins.
+  localStorage.removeItem(PRO_UNLOCK_STORAGE_KEY);
   localStorage.setItem('advantage.coachUnlocked', '1');
   resetTournament();
   setKidsEnabled(true);
@@ -578,23 +592,21 @@ test('the kids Skin picker stays on Pro and Coach Unlimited, and off plain Coach
 
   const coach = mount(<TournamentPage />, '/tournament?from=coach');
   try {
-    const skin = [...coach.host.querySelectorAll('button')].find((button) =>
-      (button.getAttribute('aria-label') || '').startsWith('Skin'),
-    );
-    assert.equal(skin, undefined);
-    assert.equal(coach.host.querySelector('main')?.classList.contains('tournament--kids'), false);
+    assert.equal(coach.host.querySelector('main')?.classList.contains('tournament--kids-dinos'), true);
+    assert.match(coach.host.querySelector('h1')?.textContent ?? '', /Tournament Software/);
   } finally {
     unmount(coach);
   }
+  localStorage.setItem(PRO_UNLOCK_STORAGE_KEY, '1');
 
-  for (const entry of ['/tournament?from=suite', '/tournament?from=unlimited'] as const) {
+  for (const entry of ['/tournament?from=suite', '/tournament?from=unlimited', '/tournament?from=coach'] as const) {
     setKidsEnabled(true);
     setKidsSkin('dinos');
     const board = mount(<TournamentPage />, entry);
     try {
       assert.equal(board.host.querySelector('main')?.classList.contains('tournament--kids-dinos'), true);
       const skin = [...board.host.querySelectorAll('button')].find((button) =>
-        (button.getAttribute('aria-label') || '').startsWith('Skin'),
+        (button.getAttribute('aria-label') || '').startsWith('Skins'),
       );
       assert.ok(skin, `Skin on ${entry}`);
       assert.equal(skin.disabled, false);
@@ -602,8 +614,8 @@ test('the kids Skin picker stays on Pro and Coach Unlimited, and off plain Coach
         skin.click();
       });
       await settle();
-      assert.equal(document.querySelectorAll('.kids-skin__thumb').length, 6);
-      const ocean = [...document.querySelectorAll('.kids-skin__thumb')].find(
+      assert.equal(document.querySelectorAll('.kids-skin__grid .kids-skin__thumb').length, 6);
+      const ocean = [...document.querySelectorAll('.kids-skin__grid .kids-skin__thumb')].find(
         (button) => button.textContent?.includes('Ocean'),
       );
       assert.ok(ocean instanceof HTMLElement);
@@ -676,11 +688,11 @@ test('bracket controls sit under the board and each one still clicks', async () 
     assert.ok(center instanceof HTMLElement);
     assert.ok(center.querySelector('[aria-label="Division or class name"]') instanceof HTMLInputElement);
     assert.ok(center.querySelector('.tournament__roundline'));
-    const skinButton = [...tools.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skin');
+    const skinButton = [...tools.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
     assert.ok(skinButton);
     assert.ok(
       center.compareDocumentPosition(skinButton) & Node.DOCUMENT_POSITION_FOLLOWING,
-      'seed line sits above Skin',
+      'seed line sits above Skins',
     );
     assert.equal(tools.getAttribute('aria-label'), 'Bracket controls');
     assert.ok(
@@ -690,9 +702,12 @@ test('bracket controls sit under the board and each one still clicks', async () 
 
     const control = (label: string) =>
       [...tools.querySelectorAll('button')].find((button) => button.textContent?.trim() === label);
-    for (const label of ['Skin', 'Bright', 'Dark', '16', 'Edit names', 'Fill from check-in', 'Undo last result', 'Reset']) {
+    for (const label of ['Skins', '16', 'Edit names', 'Fill from check-in', 'Undo last result', 'Reset']) {
       assert.ok(control(label), `${label} is under the bracket`);
     }
+    assert.equal(control('Bright'), undefined, 'Bright left the bar');
+    assert.equal(control('Dark'), undefined, 'Dark left the bar');
+    assert.equal(control('Advantage'), undefined, 'Advantage is in Skins, not on the bar');
     const save = tools.querySelector('.tournament__save-btn');
     assert.ok(save instanceof HTMLButtonElement, 'Save is under the bracket');
     assert.equal(save.disabled, false);
@@ -714,9 +729,15 @@ test('bracket controls sit under the board and each one still clicks', async () 
       assert.equal(document.querySelector('.sheet'), null);
     };
 
-    await click(control('Dark')!);
+    const themeBtn = (label: string) =>
+      [...document.querySelectorAll('.kids-skin__themes button')].find((button) => button.textContent?.trim() === label);
+    await click(control('Skins')!);
+    assert.ok(themeBtn('Advantage'), 'Advantage is in the Skins menu');
+    assert.ok(themeBtn('Dark'), 'Dark is in the Skins menu');
+    await click(themeBtn('Dark')!);
     assert.equal(main?.classList.contains('tournament--dark'), true);
-    await click(control('Bright')!);
+    await click(control('Skins')!);
+    await click(themeBtn('Advantage')!);
     assert.equal(main?.classList.contains('tournament--bright'), true);
 
     await click(control('16')!);
@@ -745,9 +766,9 @@ test('bracket controls sit under the board and each one still clicks', async () 
     await closeSheet();
     assert.equal(slotName(getTournament(), 'r16-0-a'), 'Ada Cruz');
 
-    await click(control('Skin')!);
-    assert.ok(document.querySelector('.kids-skin__picker'), 'Skin picker opens from under the bracket');
-    assert.equal(document.querySelectorAll('.kids-skin__thumb').length, 6);
+    await click(control('Skins')!);
+    assert.ok(document.querySelector('.kids-skin__picker'), 'Skins picker opens from under the bracket');
+    assert.equal(document.querySelectorAll('.kids-skin__grid .kids-skin__thumb').length, 6);
 
     await click(fullscreen);
     assert.equal(fullscreenCalls, 1);
@@ -884,7 +905,8 @@ test('the bracket title is editable on every skin and never shows the skin name'
     assert.equal(input.value, DEFAULT_BRACKET_HEADLINE);
     assert.equal(coach.host.querySelector('.tournament__tools .tournament__roundline') instanceof HTMLElement, true);
     assert.equal(coach.host.querySelector('.tournament__bar .tournament__roundline'), null);
-    assert.equal([...coach.host.querySelectorAll('button')].some((button) => button.textContent?.trim() === 'Skin'), false);
+    // Instructor Edition gets the full suite, so the from=coach board keeps the Skin button too.
+    assert.equal([...coach.host.querySelectorAll('button')].some((button) => button.textContent?.trim() === 'Skins'), true);
   } finally {
     unmount(coach);
     resetTournament();
@@ -901,7 +923,7 @@ test('Skin stays shut while a sheet is open and still opens again after it close
     />,
   );
   try {
-    const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Skin');
+    const button = [...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Skins');
     assert.ok(button);
     assert.equal(button.disabled, true);
     button.click();
@@ -910,4 +932,400 @@ test('Skin stays shut while a sheet is open and still opens again after it close
   } finally {
     unmount(mounted);
   }
+});
+
+test('TV Clean toggle, Current match jump, and phone/TV CSS contracts hold', async () => {
+  localStorage.clear();
+  resetTournament();
+  setBracketTheme('bright');
+  setBracketClean(false);
+  setCompetitorCount(8);
+  fillSeedNames(['Alex', 'Blair', 'Casey', 'Drew', 'Eli', 'Finn', 'Gabe', 'Hugo']);
+  setMatchOutcome('qf-0', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('qf-1', 'b', { call: 'win', method: 'points' });
+  setMatchOutcome('qf-2', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('qf-3', 'b', { call: 'win', method: 'points' });
+  setMatchOutcome('sf-0', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('sf-1', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('final-0', 'a', { call: 'win', method: 'points' });
+
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const main = mounted.host.querySelector('main.tournament');
+    assert.ok(main);
+    // Headline sits in .tournament__bar above .tournament__board so Back never covers seed #1
+    assert.ok(mounted.host.querySelector('.tournament__bar .bracket-headline'));
+    assert.equal(mounted.host.querySelector('.tournament__board .bracket-headline'), null);
+    // .tournament__tools is a direct child of main.tournament outside the zoomed board
+    assert.ok(mounted.host.querySelector('main.tournament > .tournament__tools'));
+    assert.equal(mounted.host.querySelector('.tournament__board .tournament__tools'), null);
+
+    const cleanBtn = [...mounted.host.querySelectorAll('button')].find(
+      (b) => b.getAttribute('role') === 'switch' && /TV Clean/i.test(b.textContent ?? ''),
+    );
+    assert.ok(cleanBtn, 'TV Clean switch renders');
+    assert.equal(cleanBtn.getAttribute('aria-checked'), 'false');
+    cleanBtn.click();
+    await settle();
+    assert.equal(main.classList.contains('tournament--clean'), true);
+    assert.equal(localStorage.getItem(BRACKET_CLEAN_KEY), '1');
+
+
+    const jumpBtn = [...mounted.host.querySelectorAll('button')].find(
+      (b) => /Current match/i.test(b.textContent ?? ''),
+    );
+    assert.ok(jumpBtn, 'Current match jump button renders');
+  } finally {
+    unmount(mounted);
+    resetTournament();
+    setBracketClean(false);
+    setBracketTheme('bright');
+  }
+
+  const css = readFileSync('src/pages/tournamentBoard.css', 'utf8');
+  assert.match(css, /\.tournament__bar[\s\S]*padding:[^;]*calc\(4\.5rem/);
+  assert.match(css, /\.tournament\.tournament--clean\s+\.t-slot__marks/);
+  assert.match(css, /@media\s*\(max-width:\s*720px\)[\s\S]*\.tournament__actions[\s\S]*overflow-x:\s*auto/);
+});
+
+test('Podium & Mat Strip registers as a White-gated theme with mat edges, gold finals, and a podium', async () => {
+  localStorage.clear();
+  resetTournament();
+  setWhiteUnlocked(true);
+  setBracketTheme('bright');
+  setBracketClean(false);
+  setCompetitorCount(8);
+  fillSeedNames(['Alex Rivera', 'Blair Costa', 'Casey Nguyen', 'Drew Patel', 'Eli Nakamura', 'Finn Alvarez', 'Gabe Moreau', 'Hugo Bennett']);
+  setMatchOutcome('qf-0', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('qf-1', 'b', { call: 'win', method: 'points' });
+  setMatchOutcome('qf-2', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('qf-3', 'b', { call: 'win', method: 'points' });
+  setMatchOutcome('sf-0', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('sf-1', 'a', { call: 'win', method: 'points' });
+  setMatchOutcome('final-0', 'a', { call: 'win', method: 'points' });
+
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const skins = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
+    assert.ok(skins, 'Skins button is on the White bar');
+    skins.click();
+    await settle();
+    const podiumChip = [...mounted.host.querySelectorAll('.kids-skin__themes button')].find(
+      (button) => button.textContent?.trim() === 'Podium & Mat Strip',
+    );
+    assert.ok(podiumChip, 'Podium & Mat Strip is listed in Skins for White');
+    podiumChip.click();
+    await settle();
+    const main = mounted.host.querySelector('main.tournament');
+    assert.ok(main);
+    assert.equal(main.classList.contains('tournament--podium'), true);
+    assert.equal(mounted.host.querySelectorAll('.mat-edge').length, 4);
+    assert.ok(mounted.host.querySelector('.podium-banner'));
+    assert.match(mounted.host.querySelector('.podium-banner__step--1st')?.textContent ?? '', /1st/);
+    assert.match(mounted.host.querySelector('.podium-banner__step--2nd')?.textContent ?? '', /2nd/);
+    assert.match(mounted.host.querySelector('.podium-banner__step--3rd')?.textContent ?? '', /3rd/);
+    assert.ok(mounted.host.querySelector('.podium-banner__step--3rd .podium-banner__names--pair'));
+    const finals = mounted.host.querySelector('.t-match--final');
+    assert.ok(finals);
+    assert.match(finals.textContent ?? '', /Finals/i);
+    assert.ok(finals.querySelector('.t-slot--won'));
+    assert.ok(finals.querySelector('.t-slot--lost'));
+  } finally {
+    unmount(mounted);
+    resetTournament();
+    setBracketTheme('bright');
+    setBracketClean(false);
+    lockWhite();
+  }
+
+  localStorage.clear();
+  resetTournament();
+  lockWhite();
+  setBracketTheme('podium');
+  const closed = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const skins = [...closed.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
+    assert.ok(skins, 'Skins stays on the bar when Podium is gated off');
+    skins.click();
+    await settle();
+    const labels = [...closed.host.querySelectorAll('.kids-skin__themes button')].map((button) => button.textContent?.trim());
+    assert.equal(labels.includes('Podium & Mat Strip'), false);
+    assert.equal(labels.includes('Advantage'), true);
+    assert.equal(labels.includes('Dark'), true);
+    assert.equal(labels.includes('Bright'), false);
+    assert.equal(closed.host.querySelector('main.tournament')?.classList.contains('tournament--bright'), true);
+    assert.equal(closed.host.querySelector('main.tournament')?.classList.contains('tournament--podium'), false);
+  } finally {
+    unmount(closed);
+    resetTournament();
+    setBracketTheme('bright');
+  }
+
+  const css = readFileSync('src/pages/tournamentPodium.css', 'utf8');
+  assert.match(css, /\.tournament--podium \.t-match--final/);
+  assert.match(css, /border:\s*2px solid var\(--champ-yellow\)/);
+  assert.match(css, /--mat-edge-green:\s*#0f8a45/);
+  assert.match(css, /--mat-edge-yellow:\s*#ffe34a/);
+  assert.match(css, /--champ-yellow:\s*#ffe34a/);
+  assert.match(css, /--champ-card:\s*#071a14/);
+  assert.match(css, /\.podium-banner__step--1st[^{]*\{[^}]*height:\s*6\.75rem/);
+  assert.match(css, /\.podium-banner__step--2nd[^{]*\{[^}]*height:\s*5\.15rem/);
+  assert.match(css, /\.podium-banner__step--3rd[^{]*\{[^}]*height:\s*4\.15rem/);
+  assert.match(css, /\.podium-banner__names--pair/);
+  assert.match(css, /\.t-match--final \.t-slot--won/);
+  assert.doesNotMatch(css, /\.t-match--final[^{]*\{[^}]*var\(--logo-yellow\)/);
+  assert.doesNotMatch(css, /#b08948|#d4a574|#c4921c|#1f1a12|#16130f/);
+  const boardCss = readFileSync('src/pages/tournamentBoard.css', 'utf8');
+  assert.match(boardCss, /tournament--podium \.bracket/);
+});
+
+test('the White bar drops Seeded and keeps Advantage and Dark inside Skins', async () => {
+  localStorage.clear();
+  resetTournament();
+  setCompetitorCount(16);
+  setWhiteUnlocked(true);
+  setBracketTheme('bright');
+  setKidsEnabled(false);
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const line = mounted.host.querySelector('.tournament__roundline')?.textContent?.trim();
+    assert.equal(line, 'Round of 16 · 16 competitors');
+    assert.equal(line?.includes('Seeded'), false);
+    assert.equal(mounted.host.querySelector('.tournament__theme'), null);
+    const skins = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
+    assert.ok(skins);
+    await act(async () => {
+      skins.click();
+    });
+    await settle();
+    const themes = [...mounted.host.querySelectorAll('.kids-skin__themes button')].map((button) => button.textContent?.trim());
+    assert.deepEqual(themes, ['Advantage', 'Dark', 'Podium & Mat Strip']);
+    assert.equal(mounted.host.querySelectorAll('.kids-skin__grid .kids-skin__thumb').length, 6);
+  } finally {
+    unmount(mounted);
+    resetTournament();
+    setBracketTheme('bright');
+    lockWhite();
+  }
+});
+
+test('White size chips include 32 and 64, and the custom range goes to 64', async () => {
+  localStorage.clear();
+  resetTournament();
+  setCompetitorCount(16);
+  setWhiteUnlocked(true);
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const sizeChip = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === '16');
+    assert.ok(sizeChip);
+    await act(async () => {
+      sizeChip.click();
+    });
+    await settle();
+    const sheet = document.querySelector('.sheet');
+    assert.ok(sheet);
+    assert.match(sheet.textContent ?? '', /Brackets hold up to 64 competitors/);
+    assert.match(sheet.textContent ?? '', /Custom 2–64/);
+    assert.doesNotMatch(sheet.textContent ?? '', /Placement|Lineup|Seeded is the default/);
+    const chips = [...sheet.querySelectorAll('.tournament__size-presets [class*="chip"]')].map((button) => button.textContent?.trim());
+    // Size chips match Pro presets, including 32 and 64, not 36. Seeded and Lineup stay hidden.
+    assert.ok(chips.includes('32'));
+    assert.ok(chips.includes('64'));
+    assert.equal(chips.includes('36'), false);
+    assert.equal(chips.includes('Seeded'), false);
+    assert.equal(chips.includes('Lineup'), false);
+  } finally {
+    unmount(mounted);
+    resetTournament();
+    lockWhite();
+  }
+});
+
+test('saved bracket warns before size change or paste overwrites and offers Make a new one instead', async () => {
+  localStorage.clear();
+  resetTournament();
+  setWhiteUnlocked(true);
+  setCompetitorCount(4);
+  fillSeedNames(['Ana', 'Bea', 'Cam', 'Dee']);
+  renameActiveBracket('Saturday Open');
+  const savedId = getLibrary().activeId;
+
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const sizeChip = [...mounted.host.querySelectorAll('button')].find((b) => b.textContent?.trim() === '4');
+    assert.ok(sizeChip);
+    await act(async () => {
+      sizeChip.click();
+    });
+    await settle();
+    const eightBtn = [...document.querySelectorAll('.sheet .tournament__size-presets button')].find(
+      (b) => b.textContent?.trim() === '8',
+    ) as HTMLButtonElement | undefined;
+    assert.ok(eightBtn);
+    await act(async () => {
+      eightBtn.click();
+    });
+    await settle();
+
+    const alertText = document.querySelector('.sheet [role="alert"]')?.textContent ?? '';
+    assert.match(alertText, /Saturday Open/);
+    assert.match(alertText, /Changing size to 8/);
+    const makeNewBtn = [...document.querySelectorAll('.sheet [role="alert"] button')].find(
+      (b) => b.textContent?.trim() === 'Make a new one instead',
+    ) as HTMLButtonElement | undefined;
+    assert.ok(makeNewBtn);
+    await act(async () => {
+      makeNewBtn.click();
+    });
+    await settle();
+
+    assert.notEqual(getLibrary().activeId, savedId);
+    assert.equal(getTournament().size, 8);
+    const savedRow = getLibrary().saved.find((item) => item.id === savedId);
+    assert.equal(savedRow?.name, 'Saturday Open');
+    assert.equal(savedRow?.board.size, 4);
+    assert.equal(savedRow ? slotName(savedRow.board, seedSlots(savedRow.board)[0]) : undefined, 'Ana');
+
+    // Switch back to saved bracket and verify Edit names -> Fill bracket also warns & offers Make a new one instead
+    await act(async () => {
+      switchBracket(savedId);
+    });
+    await settle();
+    assert.equal(getLibrary().activeId, savedId);
+
+    const editNamesBtn = [...mounted.host.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Edit names',
+    ) as HTMLButtonElement | undefined;
+    assert.ok(editNamesBtn);
+    await act(async () => {
+      editNamesBtn.click();
+    });
+    await settle();
+    const textarea = document.querySelector('.sheet--names textarea') as HTMLTextAreaElement | null;
+    assert.ok(textarea);
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+      setter?.call(textarea, 'Eli, Finn, Gus, Hal');
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      reactProps(textarea)?.onChange?.({
+        target: textarea,
+        currentTarget: textarea,
+        nativeEvent: new Event('input'),
+      } as never);
+    });
+    await settle();
+    const fillBtn = [...document.querySelectorAll('.sheet--names button')].find(
+      (b) => b.textContent?.trim() === 'Fill bracket',
+    ) as HTMLButtonElement | undefined;
+    assert.ok(fillBtn);
+    await act(async () => {
+      fillBtn.click();
+    });
+    await settle();
+    const pasteAlert = document.querySelector('.sheet--names [role="alert"]')?.textContent ?? '';
+    assert.match(pasteAlert, /Saturday Open/);
+    const makeNewPaste = [...document.querySelectorAll('.sheet--names [role="alert"] button')].find(
+      (b) => b.textContent?.trim() === 'Make a new one instead',
+    ) as HTMLButtonElement | undefined;
+    assert.ok(makeNewPaste);
+    await act(async () => {
+      makeNewPaste.click();
+    });
+    await settle();
+    assert.notEqual(getLibrary().activeId, savedId);
+    assert.equal(slotName(getTournament(), seedSlots(getTournament())[0]), 'Eli');
+    const savedAfter = getLibrary().saved.find((item) => item.id === savedId);
+    assert.equal(savedAfter ? slotName(savedAfter.board, seedSlots(savedAfter.board)[0]) : undefined, 'Ana');
+  } finally {
+    unmount(mounted);
+    resetTournament();
+    lockWhite();
+  }
+});
+
+test('adult Bracket Roster fill resets stale kids mode so adult brackets default to Advantage', () => {
+  localStorage.clear();
+  resetTournament();
+  resetBracketRosterForTests();
+  clearBracketRoster();
+  setKidsEnabled(true);
+  setKidsSkin('dinos');
+
+  addBracketRosterEntry({ name: 'Alex Rivera', gym: 'QA Gym', weight: '170', division: 'Adult Blue Belt', age: '26', rank: 'Blue' });
+  addBracketRosterEntry({ name: 'Omar Hassan', gym: 'QA Gym', weight: '170', division: 'Adult Blue Belt', age: '28', rank: 'Blue' });
+
+  const placed = seedWhiteBracketFromRoster(8);
+  assert.equal(placed, 2);
+  assert.equal(slotName(getTournament(), 'qf-0-a'), 'Alex Rivera');
+  assert.equal(
+    (localStorage.getItem('matboard.kidsScoreboard.v1') ?? '').includes('"enabled":false'),
+    true,
+  );
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('matchStore penalty bump applies IBJJF adult and kids ladders, auto-DQ, and undo reversal', () => {
+  localStorage.clear();
+  resetTournament();
+  fillSeedNames(['Alex', 'Ben', 'Cam', 'Dan', 'Eli', 'Finn', 'Gus', 'Hal']);
+
+  dispatchMatch({
+    type: 'loadBracketBout',
+    matchId: 'qf-0',
+    blueName: 'Alex',
+    whiteName: 'Ben',
+    blueGym: '',
+    whiteGym: '',
+    round: 'Quarterfinal',
+    division: 'Adult Blue Belt',
+  });
+
+  // Adult: 1st marked, 2nd +1 adv, 3rd +2 pts, 4th DQ
+  dispatchMatch({ type: 'bump', side: 'blue', kind: 'disadvantages', delta: 1 });
+  dispatchMatch({ type: 'bump', side: 'blue', kind: 'disadvantages', delta: 1 });
+  dispatchMatch({ type: 'bump', side: 'blue', kind: 'disadvantages', delta: 1 });
+  assert.equal(getMatch().blue.disadvantages, 3);
+  assert.equal(getMatch().white.advantages, 1);
+  assert.equal(getMatch().white.points, 2);
+  assert.equal(getMatch().outcome, null);
+
+  dispatchMatch({ type: 'bump', side: 'blue', kind: 'disadvantages', delta: 1 });
+  assert.equal(getMatch().blue.disadvantages, 4);
+  assert.equal(getMatch().outcome?.call, 'dq');
+  assert.equal(getMatch().outcome?.side, 'blue');
+  assert.equal(getTournament().results['qf-0']?.call, 'dq');
+  assert.equal(getTournament().results['qf-0']?.winnerSide, 'b');
+
+  // Undo 4 -> 3 reverses DQ on match and linked bracket
+  dispatchMatch({ type: 'bump', side: 'blue', kind: 'disadvantages', delta: -1 });
+  assert.equal(getMatch().blue.disadvantages, 3);
+  assert.equal(getMatch().outcome, null);
+  assert.equal(getTournament().results['qf-0'], undefined);
+
+  // Kids: 1st marked, 2nd +1 adv, 3rd/4th/5th +2 pts each, 6th DQ
+  dispatchMatch({ type: 'resetScores' });
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Kids 2 Grey' });
+  for (let i = 0; i < 5; i += 1) {
+    dispatchMatch({ type: 'bump', side: 'white', kind: 'disadvantages', delta: 1 });
+  }
+  assert.equal(getMatch().white.disadvantages, 5);
+  assert.equal(getMatch().blue.advantages, 1);
+  assert.equal(getMatch().blue.points, 6);
+  assert.equal(getMatch().outcome, null);
+
+  dispatchMatch({ type: 'bump', side: 'white', kind: 'disadvantages', delta: 1 });
+  assert.equal(getMatch().white.disadvantages, 6);
+  assert.equal(getMatch().outcome?.call, 'dq');
+  assert.equal(getMatch().outcome?.side, 'white');
+  assert.equal(getTournament().results['qf-0']?.call, 'dq');
+  assert.equal(getTournament().results['qf-0']?.winnerSide, 'a');
+
+  resetTournament();
 });

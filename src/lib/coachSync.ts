@@ -32,6 +32,7 @@ import {
   type UpdateLedger,
 } from './coachRankUpdate.ts';
 import type { HandoffFolder } from './driveHandoff.ts';
+import { stripCoachToStudentRank } from './studentOwnedRank.ts';
 import { base64UrlToBytes } from './entitlementToken.ts';
 import { exportProgressPacket, parseProgressPacket, progressHandoffFileName } from './progress/format.ts';
 import { SYNC_ASSESSMENT_AREA_IDS } from './progress/syncPackets.ts';
@@ -47,11 +48,13 @@ import {
   type CoachGymLogoPacket,
   type CoachNote,
   type CoachNotePacket,
+  type ClassRecapPacket,
   type StudentProgressReport,
 } from './progress/types.ts';
 import type { Student } from './rosterStore.ts';
 import { receiveGymLogo } from './studentGymMark.ts';
 import { holdForParent, parentGateOn } from './parentGate.ts';
+import { applyClassRecapToJournal, classRecapSentence, isClassRecapPacket } from './classRecap.ts';
 import { deliverRankUpdate, type InboxDelivery } from './studentInboxClient.ts';
 
 export const SYNC_PACKET_KINDS = [...COACH_INBOX_KINDS, 'coach-gym-logo-update'] as const;
@@ -438,7 +441,7 @@ export function appendCoachNoteToJournal(
  */
 export function acceptCoachSyncUpdate(
   report: StudentProgressReport,
-  packet: CoachBeltProgressPacket | CoachAssessmentPacket | CoachNotePacket,
+  packet: CoachBeltProgressPacket | CoachAssessmentPacket | CoachNotePacket | ClassRecapPacket,
   ledger: UpdateLedger,
   overlay: CoachOverlay,
   now = Date.now(),
@@ -448,6 +451,15 @@ export function acceptCoachSyncUpdate(
   }
   let next: CoachOverlay;
   let nextReport = report;
+  if (isClassRecapPacket(packet)) {
+    nextReport = applyClassRecapToJournal(report, packet, now);
+    return {
+      report: nextReport,
+      ledger: { ...ledger, accepted: [...ledger.accepted, packet.updateId].slice(-LEDGER_MAX) },
+      overlay,
+      applied: true,
+    };
+  }
   if (packet.kind === 'coach-note-update') {
     nextReport = appendCoachNoteToJournal(report, packet, now);
     const entry: CoachOverlayNote = {
@@ -508,9 +520,12 @@ const STATUS_LABEL: Record<CoachBenchmarkStatus, string> = {
   ready: 'Ready',
 };
 
-export function coachSyncSentence(packet: CoachBeltProgressPacket | CoachAssessmentPacket | CoachNotePacket): string {
+export function coachSyncSentence(packet: CoachBeltProgressPacket | CoachAssessmentPacket | CoachNotePacket | ClassRecapPacket): string {
   if (packet.kind === 'coach-note-update') {
     return `Coach note for your journal on ${coachNoteDay(packet)}. Accept adds it under your own entry; your words stay as written.`;
+  }
+  if (packet.kind === 'class-recap-update') {
+    return classRecapSentence(packet);
   }
   if (packet.kind === 'coach-belt-progress-update') {
     const ready = packet.beltProgress.benchmarks.filter((mark) => mark.coachStatus === 'ready').length;
@@ -635,7 +650,7 @@ export async function deliverSyncPacket(
 ): Promise<SyncDelivery | { mode: 'folder'; name: string }> {
   if (gate !== 'send') return { mode: 'blocked', gate, reason: SYNC_GATE_COPY[gate] };
   // Sign with this gym's ids so a student who left can refuse it.
-  packet = stampGymIds(packet, options.gymIds);
+  packet = stripCoachToStudentRank(stampGymIds(packet, options.gymIds));
   const delivery = await (options.deliver ?? ((item: SyncPacket) => deliverRankUpdate(item)))(packet);
   if (delivery.mode === 'cloud' || !options.folder) return delivery;
   // Cloud is off or lapsed: try the gym's own Drive / OneDrive folder before a download.

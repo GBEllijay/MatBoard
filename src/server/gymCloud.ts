@@ -5,6 +5,7 @@
  * Slideshow bytes for an approved photo still use functions/api/gym/media.ts.
  */
 
+import { applyCloudIndexPatch, cloudIndexKey, isCloudIndexFolder, normalizeCloudIndex, type CloudIndexFolder, type CloudMediaIndex } from '../lib/cloudMediaIndex.ts';
 import {
   CLOUD_CHUNK_BYTES,
   CLOUD_DAILY_DROP_ONLY,
@@ -17,6 +18,7 @@ import {
   cloudFullMessage,
   cloudListPrefix,
   cloudMaxUploadBytes,
+  cloudGalleryLibraryOpen,
   cloudMediaAccess,
   cloudReplayUpload,
   approvedReplayPath,
@@ -40,6 +42,15 @@ import {
   parseDailyVideoMarkerPath,
   galleryCloudPath,
   galleryDecisionAllowed,
+  cloudFolderApprovalAllowed,
+  cloudFolderDeleteAllowed,
+  sideFolderApprovedPath,
+  isCloudSideFolder,
+  parseSideFolderCloudPath,
+  sideFolderCloudPath,
+  sideFolderMimeAllowed,
+  CLOUD_SIDE_FOLDERS,
+  type CloudSideFolder,
   galleryDecisionPath,
   galleryUploadLane,
   parseGalleryCloudPath,
@@ -58,7 +69,7 @@ import {
   type CloudFileRow,
   type CloudMediaPurpose,
 } from '../lib/advantageCloudMedia.ts';
-import { isCloudFingerprint, sha256Hex } from '../lib/cloudFingerprint.ts';
+import { FINGERPRINT_FULL_MAX_BYTES, isCloudFingerprint, sha256Hex } from '../lib/cloudFingerprint.ts';
 import {
   instructorLessonAccess,
   instructorLessonPath,
@@ -69,7 +80,7 @@ import {
   parseInstructorLessonPath,
   templateLessonPath,
 } from '../lib/lessonPlanCopies.ts';
-import { laneFromMarkers, mediaKindOf, sortForGallery, type ApprovalLane, type ApprovalSource } from '../lib/approvalLanes.ts';
+import { cloudMimeOf, laneFromMarkers, mediaKindOf, sortForGallery, type ApprovalLane, type ApprovalSource } from '../lib/approvalLanes.ts';
 import {
   DEFAULT_VIDEO_CLEANUP_DAYS,
   MEDIA_DELETE_BATCH_MAX,
@@ -86,6 +97,7 @@ import type { D1Database } from './d1.ts';
 import { cloudAccessForLicense } from './cloudSubscription.ts';
 import { grantsForLicense } from './purchaseRecords.ts';
 import { signingMaterial } from './tokenIssue.ts';
+import { readInviteSelection, seatFeatures } from './inviteSelections.ts';
 
 export type R2HttpMetadata = { contentType?: string };
 
@@ -105,6 +117,9 @@ export type GymMediaObject = {
   httpMetadata?: R2HttpMetadata;
 };
 
+/** Ask R2 to return each listed object's Content-Type. */
+export const LIST_WITH_TYPES: ('httpMetadata' | 'customMetadata')[] = ['httpMetadata'];
+
 export type GymMediaBucket = {
   head(key: string): Promise<{ size: number; httpMetadata?: R2HttpMetadata } | null>;
   /** `range` reads part of an object, so a large approval copy never holds the whole file. */
@@ -112,7 +127,11 @@ export type GymMediaBucket = {
   put(key: string, value: ArrayBuffer | Uint8Array, options?: { httpMetadata?: R2HttpMetadata }): Promise<unknown>;
   /** One key, or up to 1,000 keys, matching R2's batch delete. */
   delete(keys: string | string[]): Promise<void>;
-  list(options?: { prefix?: string; cursor?: string; limit?: number }): Promise<{
+  /**
+   * R2 leaves `httpMetadata` (the Content-Type) off listed objects unless it is asked for with `include`.
+   * Every list that reads a type passes `LIST_WITH_TYPES`.
+   */
+  list(options?: { prefix?: string; cursor?: string; limit?: number; include?: ('httpMetadata' | 'customMetadata')[] }): Promise<{
     objects: { key: string; size: number; httpMetadata?: R2HttpMetadata }[];
     truncated: boolean;
     cursor?: string;
@@ -147,6 +166,11 @@ export type GymCloudActor = {
   replayUpload: ReplayCloudUpload;
   /** Program director: upload to today's daily videos only. */
   dailyDrop: boolean;
+  /**
+   * May read the gym's display gallery (approved photos and approved daily videos)
+   * even when `read` is false. Does not grant upload, approve, or delete.
+   */
+  galleryRead: boolean;
   /** This license has Advantage Cloud (Pro Plus Cloud). Used by the gym roster function. */
   plusCloud: boolean;
 };
@@ -250,22 +274,35 @@ async function actorForClaims(env: GymCloudEnv, claims: EntitlementClaims, now: 
       return json(403, { ok: false, error: 'This seat is not active.' });
     }
   }
-  const access = cloudMediaAccess({
-    plusCloud,
-    kind: seat ? 'seat' : 'owner',
-    preset: claims.preset ?? null,
-  });
+  const kind = seat ? 'seat' as const : 'owner' as const;
+  const preset = claims.preset ?? null;
+  const access = cloudMediaAccess({ plusCloud, kind, preset });
+  const galleryUpload = seat ? await seatGalleryUpload(env, claims.sid ?? '') : undefined;
   return {
     licenseId,
-    kind: seat ? 'seat' : 'owner',
-    preset: claims.preset ?? null,
+    kind,
+    preset,
     read: access.read,
     upload: access.upload,
     seatId: seat ? claims.sid ?? '' : '',
-    replayUpload: cloudReplayUpload({ plusCloud, kind: seat ? 'seat' : 'owner', preset: claims.preset ?? null }),
-    dailyDrop: cloudDailyVideoDrop({ plusCloud, kind: seat ? 'seat' : 'owner', preset: claims.preset ?? null }),
+    replayUpload: cloudReplayUpload({ plusCloud, kind, preset }),
+    dailyDrop: cloudDailyVideoDrop({ plusCloud, kind, preset }),
+    galleryRead: cloudGalleryLibraryOpen({ plusCloud, kind, preset, galleryUpload }),
     plusCloud,
   };
+}
+
+/** Stored seat switches when present, otherwise the preset's Gallery upload factory switch. */
+async function seatGalleryUpload(env: GymCloudEnv, seatId: string): Promise<boolean | undefined> {
+  const db = env.ENTITLEMENTS_DB;
+  if (db && seatId) {
+    const selection = await readInviteSelection(db, 'seat', seatId);
+    if (selection) {
+      const flag = seatFeatures(selection).features.galleryUpload;
+      if (typeof flag === 'boolean') return flag;
+    }
+  }
+  return undefined;
 }
 
 async function bytesUnder(bucket: GymMediaBucket, prefix: string): Promise<number> {
@@ -296,10 +333,19 @@ export async function roomFor(bucket: GymMediaBucket, key: string, size: number,
   return { ok: next <= cap, used };
 }
 
-/** Dedup markers: groups/{licenseId}/hashes/{fingerprint}.json -> { path }. */
-function fingerprintKey(licenseId: string, fingerprint: string): string | null {
+/**
+ * Dedup markers: groups/{licenseId}/hashes/{fingerprint}.json -> { path }.
+ * Pro Shop, Events, and Schedule keep their own markers (hashes/{folder}/{fingerprint}.json),
+ * so one photo can sit in Gallery and in Events without either blocking the other.
+ */
+function fingerprintKey(licenseId: string, fingerprint: string, scope = ''): string | null {
   if (!isCloudFingerprint(fingerprint)) return null;
-  return `groups/${licenseId}/hashes/${fingerprint}.json`;
+  return `groups/${licenseId}/hashes/${scope ? `${scope}/` : ''}${fingerprint}.json`;
+}
+
+/** The side folder a path belongs to (its own dedup scope), or '' for Gallery and daily videos. */
+function dedupScope(relative: string): string {
+  return parseSideFolderCloudPath(relative)?.folder ?? '';
 }
 
 /** Reverse index: groups/{licenseId}/hashes/paths/{path}.json -> { fingerprint }, so a delete finds its marker. */
@@ -331,7 +377,7 @@ export async function fingerprintKeysForDelete(bucket: GymMediaBucket, licenseId
       const reverseKey = fingerprintPathKey(licenseId, relative);
       const fingerprint = await readJsonField(bucket, reverseKey, 'fingerprint');
       if (!fingerprint) return (await bucket.head(reverseKey)) ? [reverseKey] : [];
-      const markerKey = fingerprintKey(licenseId, fingerprint);
+      const markerKey = fingerprintKey(licenseId, fingerprint, dedupScope(relative));
       if (!markerKey) return [reverseKey];
       const recorded = await readJsonField(bucket, markerKey, 'path');
       return recorded && deleted.has(recorded) ? [reverseKey, markerKey] : [reverseKey];
@@ -347,7 +393,7 @@ async function deleteMediaKeys(bucket: GymMediaBucket, licenseId: string, keys: 
 }
 
 function dedupPath(relative: string): boolean {
-  return isDailyVideoCloudPath(relative) || parseGalleryCloudPath(relative) !== null;
+  return isDailyVideoCloudPath(relative) || parseGalleryCloudPath(relative) !== null || parseSideFolderCloudPath(relative) !== null;
 }
 
 /**
@@ -359,11 +405,13 @@ export async function findCloudDuplicate(
   bucket: GymMediaBucket,
   licenseId: string,
   fingerprint: string,
+  scope = '',
+  size = 0,
 ): Promise<{ path: string; lane?: 'pending' | 'approved' } | null> {
-  const markerKey = fingerprintKey(licenseId, fingerprint);
+  const markerKey = fingerprintKey(licenseId, fingerprint, scope);
   if (!markerKey) return null;
   const marker = await bucket.get(markerKey);
-  if (!marker) return null;
+  if (!marker) return scope && size > 0 ? backfillSideFolderDuplicate(bucket, licenseId, fingerprint, scope, size) : null;
   let recorded = '';
   try {
     const parsed = JSON.parse(await new Response(marker.body).text()) as { path?: unknown };
@@ -371,13 +419,15 @@ export async function findCloudDuplicate(
   } catch {
     return null;
   }
-  if (!dedupPath(recorded)) return null;
+  if (!dedupPath(recorded) || dedupScope(recorded) !== scope) return null;
   const candidates = [recorded];
-  const approved = galleryDecisionPath(recorded, 'approved');
+  const approved = galleryDecisionPath(recorded, 'approved') ?? sideFolderApprovedPath(recorded);
   if (approved) candidates.push(approved);
   for (const path of candidates) {
     const key = cloudObjectKey(licenseId, path);
     if (!key || !(await bucket.head(key))) continue;
+    const side = parseSideFolderCloudPath(path);
+    if (side) return { path, lane: side.lane };
     const gallery = parseGalleryCloudPath(path);
     if (gallery) {
       if (gallery.lane === 'rejected') continue;
@@ -392,11 +442,50 @@ export async function findCloudDuplicate(
   return null;
 }
 
+/** The most same-size files one upload check reads back to fingerprint. */
+const BACKFILL_READS_MAX = 8;
+
+/**
+ * Files in a Pro Shop, Events, or Schedule folder that were uploaded before side folders recorded
+ * fingerprints have no marker, so a repeat of one would slip through. Look at this folder's files
+ * of exactly the same size, fingerprint them now (small files only: the page hashes every byte),
+ * record what is found, and report a match. Reads at most a few files, once per upload start.
+ */
+async function backfillSideFolderDuplicate(
+  bucket: GymMediaBucket,
+  licenseId: string,
+  fingerprint: string,
+  scope: string,
+  size: number,
+): Promise<{ path: string; lane?: 'pending' | 'approved' } | null> {
+  if (!fingerprint.startsWith('v1-full-') || size > FINGERPRINT_FULL_MAX_BYTES) return null;
+  const base = `groups/${licenseId}/`;
+  let reads = 0;
+  let match: { path: string; lane: 'pending' | 'approved' } | null = null;
+  for (const prefix of [`${base}${scope}/`, `${base}${scope}/pending/`]) {
+    const listed = await bucket.list({ prefix, limit: 1000 });
+    for (const object of listed.objects) {
+      if (object.size !== size || reads >= BACKFILL_READS_MAX) continue;
+      const path = relativePath(licenseId, object.key);
+      const parsed = parseSideFolderCloudPath(path);
+      if (!parsed || parsed.folder !== scope) continue;
+      if (await bucket.head(fingerprintPathKey(licenseId, path))) continue;
+      const stored = await bucket.get(object.key);
+      if (!stored) continue;
+      reads += 1;
+      const print = `v1-full-${await sha256Hex(new Uint8Array(await new Response(stored.body).arrayBuffer()))}`;
+      await recordFingerprint(bucket, object.key, print, size);
+      if (print === fingerprint && !match) match = { path, lane: parsed.lane };
+    }
+  }
+  return match;
+}
+
 async function recordFingerprint(bucket: GymMediaBucket, key: string, fingerprint: string, size: number): Promise<void> {
   const prefix = licensePrefixOf(key);
   const licenseId = prefix.slice('groups/'.length, -1);
   const relative = key.slice(prefix.length);
-  const markerKey = fingerprintKey(licenseId, fingerprint);
+  const markerKey = fingerprintKey(licenseId, fingerprint, dedupScope(relative));
   if (!markerKey || !dedupPath(relative)) return;
   const at = new Date().toISOString();
   await bucket.put(markerKey, new TextEncoder().encode(JSON.stringify({ path: relative, size, at })), {
@@ -416,9 +505,10 @@ export function streamFrom(bytes: Uint8Array): ReadableStream {
   });
 }
 
-function fileResponse(object: GymMediaObject): Response {
+/** The file as the browser should read it. A missing or generic stored type falls back to the file name's extension. */
+function fileResponse(object: GymMediaObject, name = ''): Response {
   const headers = new Headers();
-  headers.set('content-type', object.httpMetadata?.contentType || 'application/octet-stream');
+  headers.set('content-type', cloudMimeOf(object.httpMetadata?.contentType, name));
   headers.set('content-length', String(object.size));
   headers.set('cache-control', 'private, no-store');
   headers.set('vary', 'authorization');
@@ -447,7 +537,7 @@ async function listFiles(
   const mediaKeyPrefix = `groups/${actor.licenseId}/${prefix.media}`;
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix: mediaKeyPrefix, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: mediaKeyPrefix, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const relative = object.key.startsWith(`groups/${actor.licenseId}/`)
         ? object.key.slice(`groups/${actor.licenseId}/`.length)
@@ -460,7 +550,7 @@ async function listFiles(
         name: relative.split('/').pop() ?? relative,
         path: relative,
         size: object.size,
-        mime: object.httpMetadata?.contentType || 'application/octet-stream',
+        mime: purpose === 'daily-video' ? object.httpMetadata?.contentType || 'application/octet-stream' : cloudMimeOf(object.httpMetadata?.contentType, relative),
         ...(lane ? { lane } : {}),
       });
     }
@@ -502,7 +592,7 @@ async function dailyLaneSets(bucket: GymMediaBucket, licenseId: string, dateKey:
     let cursor: string | undefined;
     const prefix = `${base}pending/daily/${lane}/${dateKey ? `${dateKey}/` : ''}`;
     for (let page = 0; page < 20; page += 1) {
-      const listed = await bucket.list({ prefix, cursor, limit: 1000 });
+      const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix, cursor, limit: 1000 });
       for (const object of listed.objects) {
         const parsed = parseDailyVideoMarkerPath(object.key.slice(base.length));
         if (parsed && parsed.lane === lane) sets[lane].add(parsed.videoPath);
@@ -606,7 +696,7 @@ async function listApprovedMedia(bucket: GymMediaBucket, actor: Actor): Promise<
   const base = `groups/${actor.licenseId}/`;
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix: `${base}videos/daily/`, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: `${base}videos/daily/`, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const relative = relativePath(actor.licenseId, object.key);
       if (!isDailyVideoCloudPath(relative) || laneOfDaily(lanes, relative) !== 'approved') continue;
@@ -626,7 +716,7 @@ async function listDailyReview(bucket: GymMediaBucket, actor: Actor): Promise<(C
   const rows: (CloudFileRow & { dateKey: string; lane: 'pending' })[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix: `${base}pending/daily/pending/`, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: `${base}pending/daily/pending/`, cursor, limit: 1000 });
     for (const marker of listed.objects) {
       const parsed = parseDailyVideoMarkerPath(marker.key.slice(base.length));
       if (!parsed || parsed.lane !== 'pending') continue;
@@ -657,7 +747,7 @@ async function listGallery(
   const mediaKeyPrefix = `groups/${actor.licenseId}/gallery/${lane}/${dateKey ? `${dateKey}/` : ''}`;
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix: mediaKeyPrefix, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: mediaKeyPrefix, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const relative = relativePath(actor.licenseId, object.key);
       const parsed = parseGalleryCloudPath(relative);
@@ -667,13 +757,74 @@ async function listGallery(
         name: parsed.name,
         path: relative,
         size: object.size,
-        mime: object.httpMetadata?.contentType || 'application/octet-stream',
+        mime: cloudMimeOf(object.httpMetadata?.contentType, parsed.name),
       });
     }
     if (!listed.truncated || !listed.cursor) break;
     cursor = listed.cursor;
   }
   return files;
+}
+
+export type CloudFolderRow = CloudFileRow & {
+  folder: 'gallery' | CloudSideFolder;
+  dateKey: string;
+  kind: 'photo' | 'video' | 'file';
+};
+
+/** Gallery for the folder view and the TV slideshow: approved Gallery files only. Daily videos stay out. */
+async function listGalleryFolder(bucket: GymMediaBucket, actor: Actor): Promise<CloudFolderRow[]> {
+  const rows: CloudFolderRow[] = [];
+  for (const file of await listGallery(bucket, actor, 'approved', '')) {
+    const parsed = parseGalleryCloudPath(file.path);
+    if (!parsed) continue;
+    rows.push({ ...file, folder: 'gallery', dateKey: parsed.dateKey, kind: mediaKindOf(file.mime, file.name) });
+  }
+  return sortForGallery(rows).slice(0, APPROVED_MEDIA_LIMIT);
+}
+
+async function listSideFolder(bucket: GymMediaBucket, actor: Actor, folder: CloudSideFolder): Promise<CloudFolderRow[]> {
+  const rows: CloudFolderRow[] = [];
+  const prefix = `groups/${actor.licenseId}/${folder}/`;
+  let cursor: string | undefined;
+  for (let page = 0; page < 20; page += 1) {
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix, cursor, limit: 1000 });
+    for (const object of listed.objects) {
+      const relative = relativePath(actor.licenseId, object.key);
+      const parsed = parseSideFolderCloudPath(relative);
+      // Pending uploads ({folder}/pending/) stay out until the owner approves them.
+      if (!parsed || parsed.folder !== folder || parsed.lane !== 'approved') continue;
+      const mime = cloudMimeOf(object.httpMetadata?.contentType, parsed.name);
+      const kind = mime.startsWith('image/') ? 'photo' : mime.startsWith('video/') ? 'video' : 'file';
+      rows.push({ name: parsed.name, path: relative, size: object.size, mime, folder, dateKey: '', kind });
+    }
+    if (!listed.truncated || !listed.cursor) break;
+    cursor = listed.cursor;
+  }
+  return rows.sort((a, b) => a.name.localeCompare(b.name)).slice(0, APPROVED_MEDIA_LIMIT);
+}
+
+/** Pro Shop, Events, and Schedule uploads waiting for the owner. */
+async function listSideFolderPending(bucket: GymMediaBucket, actor: Actor): Promise<CloudFolderRow[]> {
+  const rows: CloudFolderRow[] = [];
+  for (const folder of CLOUD_SIDE_FOLDERS) {
+    const prefix = `groups/${actor.licenseId}/${folder}/pending/`;
+    let cursor: string | undefined;
+    for (let page = 0; page < 20; page += 1) {
+      const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix, cursor, limit: 1000 });
+      for (const object of listed.objects) {
+        const relative = relativePath(actor.licenseId, object.key);
+        const parsed = parseSideFolderCloudPath(relative);
+        if (!parsed || parsed.lane !== 'pending') continue;
+        const mime = cloudMimeOf(object.httpMetadata?.contentType, parsed.name);
+        const kind = mime.startsWith('image/') ? 'photo' : mime.startsWith('video/') ? 'video' : 'file';
+        rows.push({ name: parsed.name, path: relative, size: object.size, mime, folder, dateKey: '', kind });
+      }
+      if (!listed.truncated || !listed.cursor) break;
+      cursor = listed.cursor;
+    }
+  }
+  return rows;
 }
 
 async function listInstructor(
@@ -689,7 +840,7 @@ async function listInstructor(
     : `groups/${actor.licenseId}/instructors/`;
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix: mediaKeyPrefix, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: mediaKeyPrefix, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const relative = relativePath(actor.licenseId, object.key);
       const parsed = parseInstructorCloudPath(relative);
@@ -719,6 +870,8 @@ type StartBody = {
   key?: string;
   keys?: unknown;
   studentId?: string;
+  /** `cloud-folder` uploads: pro-shop, events, or schedule. */
+  folder?: string;
   uploadId?: string;
   id?: string;
   parts?: { partNumber?: number; etag?: string }[];
@@ -728,6 +881,8 @@ type StartBody = {
   fingerprint?: string;
   /** Lesson plan JSON: `mine` (default) or `template` (owner / Coach). */
   planTarget?: string;
+  /** `media-index`: field-level changes to one folder's details (src/lib/cloudMediaIndex.ts). */
+  patch?: unknown;
 };
 
 function isPurpose(value: string): value is CloudMediaPurpose {
@@ -739,7 +894,8 @@ function isPurpose(value: string): value is CloudMediaPurpose {
     value === 'gallery' ||
     value === 'instructor-video' ||
     value === 'instructor-photo' ||
-    value === 'from-instructor'
+    value === 'from-instructor' ||
+    value === 'cloud-folder'
   );
 }
 
@@ -810,6 +966,9 @@ async function refuseDailyWrite(env: GymCloudEnv, actor: Actor, key: string): Pr
   return null;
 }
 
+export const CLOUD_FOLDER_WRITE_REFUSED = 'This seat cannot open the Advantage Cloud folders.';
+export const CLOUD_FOLDER_APPROVE_REFUSED = 'Only the owner can approve or reject Gallery, Pro Shop, Events, and Schedule uploads.';
+
 const LESSON_TEMPLATE_REFUSED = 'Only the owner or a Coach seat can update the gym template. Your edits save to your own plan.';
 
 async function readLessonJson(bucket: GymMediaBucket, key: string | null): Promise<{ exists: boolean; plan: unknown | null }> {
@@ -831,6 +990,15 @@ async function refuseFolderWrite(env: GymCloudEnv, actor: Actor, key: string): P
   const daily = await refuseDailyWrite(env, actor, key);
   if (daily) return daily;
   const relative = relativePath(actor.licenseId, key);
+  // Gallery, Pro Shop, Events, Schedule: anyone who can open the folders, in the lane the owner's switch sets.
+  const side = parseSideFolderCloudPath(relative);
+  if ((side || parseGalleryCloudPath(relative)) && !cloudFolderAccess(actor)) {
+    return json(403, { ok: false, error: CLOUD_FOLDER_WRITE_REFUSED });
+  }
+  if (side) {
+    const lane = galleryUploadLane({ kind: actor.kind, preset: actor.preset, approvalRequired: await licenseGalleryApprovalRequired(env, actor.licenseId) });
+    if (side.lane !== lane) return json(403, { ok: false, error: CLOUD_ROLE_MESSAGE });
+  }
   // The gym template is never overwritten by an instructor's edit. Only the owner or a Coach seat replaces it.
   if (isTemplateLessonPath(relative) && !lessonTemplateWriteAllowed(actor)) {
     return json(403, { ok: false, error: LESSON_TEMPLATE_REFUSED });
@@ -853,6 +1021,78 @@ async function refuseFolderWrite(env: GymCloudEnv, actor: Actor, key: string): P
     return json(403, { ok: false, error: CLOUD_ROLE_MESSAGE });
   }
   return null;
+}
+
+/**
+ * Anyone who can open the Cloud folders may upload to them: the owner, and every
+ * seat with Cloud read or Media Gallery access. The lane (pending or approved)
+ * comes from galleryUploadLane, never from the client.
+ */
+function cloudFolderAccess(actor: Actor): boolean {
+  return actor.read || actor.galleryRead;
+}
+
+/** Gallery, Pro Shop, and Events details: the small JSON beside the files. */
+async function readMediaIndex(bucket: GymMediaBucket, licenseId: string, folder: CloudIndexFolder): Promise<CloudMediaIndex> {
+  const key = cloudIndexKey(licenseId, folder);
+  const object = key ? await bucket.get(key) : null;
+  if (!object) return normalizeCloudIndex(folder, null);
+  try {
+    return normalizeCloudIndex(folder, JSON.parse(await new Response(object.body).text()) as unknown);
+  } catch {
+    return normalizeCloudIndex(folder, null);
+  }
+}
+
+/** The details folder a deleted file belongs to: Gallery (any lane), Pro Shop, or Events. */
+function indexFolderOfPath(path: string): CloudIndexFolder | null {
+  if (parseGalleryCloudPath(path)) return 'gallery';
+  const side = parseSideFolderCloudPath(path);
+  return side && isCloudIndexFolder(side.folder) ? side.folder : null;
+}
+
+/**
+ * After a delete: drop the files from their folder's details (items, events, and the
+ * one-time-send pointers that named them). A folder with nothing to drop is not rewritten.
+ */
+export async function dropFromMediaIndexes(bucket: GymMediaBucket, licenseId: string, paths: readonly string[], now: Date): Promise<void> {
+  const byFolder = new Map<CloudIndexFolder, string[]>();
+  for (const path of paths) {
+    const folder = indexFolderOfPath(path);
+    if (folder) byFolder.set(folder, [...(byFolder.get(folder) ?? []), path]);
+  }
+  for (const [folder, gone] of byFolder) {
+    const key = cloudIndexKey(licenseId, folder);
+    if (!key || !(await bucket.head(key))) continue;
+    const current = await readMediaIndex(bucket, licenseId, folder);
+    const named = gone.filter(
+      (path) => path in current.items || current.events.some((event) => event.items.includes(path)) || Object.values(current.migrated).includes(path),
+    );
+    if (!named.length) continue;
+    const merged = applyCloudIndexPatch(current, { items: Object.fromEntries(named.map((path) => [path, null])) }, now);
+    if (!merged.ok) continue;
+    for (const [mark, path] of Object.entries(merged.index.migrated)) if (named.includes(path)) delete merged.index.migrated[mark];
+    await bucket.put(key, new TextEncoder().encode(JSON.stringify(merged.index)), { httpMetadata: { contentType: 'application/json' } });
+  }
+}
+
+/**
+ * Who may change names, buy links, QR links, order, and events: anyone whose
+ * upload goes live. The owner always; a seat only while the approval switch is off.
+ * A seat whose uploads wait for the owner cannot change what is already showing.
+ */
+async function mediaIndexEditAllowed(env: GymCloudEnv, actor: Actor): Promise<boolean> {
+  if (!cloudFolderAccess(actor)) return false;
+  if (actor.kind === 'owner') return true;
+  const approvalRequired = await licenseGalleryApprovalRequired(env, actor.licenseId);
+  return galleryUploadLane({ kind: actor.kind, preset: actor.preset, approvalRequired }) === 'approved';
+}
+
+export const MEDIA_INDEX_EDIT_REFUSED = 'Approval is on. Only the owner can change names, links, and events in these folders.';
+
+/** A Gallery, Pro Shop, Events, or Schedule key. */
+function isCloudFolderPath(relative: string): boolean {
+  return parseGalleryCloudPath(relative) !== null || parseSideFolderCloudPath(relative) !== null;
 }
 
 /** A pending-only seat may only write under its own pending prefix. */
@@ -882,7 +1122,7 @@ async function listPending(bucket: GymMediaBucket, actor: Actor): Promise<Pendin
   const rows: PendingReplayRow[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const path = object.key.slice(base.length);
       const parsed = parsePendingReplayPath(path);
@@ -901,9 +1141,31 @@ async function listPending(bucket: GymMediaBucket, actor: Actor): Promise<Pendin
   return rows;
 }
 
+/**
+ * The type stored for an upload. What the page sent wins. A missing or generic type on a
+ * Gallery or folder upload comes from the file extension (a phone or Drive that sends none),
+ * so a photo is never stored as `video/mp4` and an Android `.heic` is not refused for lack of a type.
+ */
+export function uploadMimeOf(claimed: string, fileName: string, purpose: CloudMediaPurpose): string {
+  if (purpose === 'lesson') return safeCloudMime(claimed, 'application/json');
+  const safe = safeCloudMime(claimed, '');
+  if (purpose === 'gallery' || purpose === 'cloud-folder') {
+    const named = cloudMimeOf(safe, fileName);
+    return named === 'application/octet-stream' && !safe ? 'video/mp4' : named;
+  }
+  return safe || 'video/mp4';
+}
+
+/** The single-PUT version: the Content-Type header, or the stored key's extension when the header is generic. */
+export function putMimeOf(header: string, relative: string): string {
+  const safe = safeCloudMime(header, 'application/octet-stream');
+  return parseGalleryCloudPath(relative) || parseSideFolderCloudPath(relative) ? cloudMimeOf(safe, relative) : safe;
+}
+
 function mimeAllowed(purpose: CloudMediaPurpose, mime: string): boolean {
   if (purpose === 'lesson') return mime === 'application/json';
   if (purpose === 'gallery') return mime.startsWith('image/') || mime.startsWith('video/');
+  if (purpose === 'cloud-folder') return sideFolderMimeAllowed(mime);
   if (purpose === 'instructor-photo') return mime.startsWith('image/');
   if (purpose === 'instructor-video') return mime.startsWith('video/') || mime === 'application/octet-stream';
   if (purpose === 'from-instructor') {
@@ -926,7 +1188,7 @@ async function countCustomSkins(bucket: GymMediaBucket, licenseId: string): Prom
   let cursor: string | undefined;
   const prefix = `groups/${licenseId}/skins/`;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix, cursor, limit: 1000 });
     for (const object of listed.objects) {
       if (isCustomSkinImagePath(relativePath(licenseId, object.key))) count += 1;
     }
@@ -941,7 +1203,7 @@ async function listCustomSkins(bucket: GymMediaBucket, licenseId: string): Promi
   let cursor: string | undefined;
   const prefix = `groups/${licenseId}/skins/`;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const relative = relativePath(licenseId, object.key);
       const id = isCustomSkinImagePath(relative) ? customSkinIdFromPath(relative) : null;
@@ -976,13 +1238,17 @@ async function listCustomSkins(bucket: GymMediaBucket, licenseId: string): Promi
 }
 
 /** A class photo or daily video the owner (or an Instructors seat) may delete. */
-export function deletableCloudMediaPath(path: string): { source: 'gallery' | 'daily-video'; dateKey: string; name: string } | null {
+export function deletableCloudMediaPath(
+  path: string,
+): { source: 'gallery' | 'daily-video' | 'cloud-folder'; dateKey: string; name: string } | null {
   if (isDailyVideoCloudPath(path)) {
     const parts = path.split('/');
     return { source: 'daily-video', dateKey: parts[2] ?? '', name: parts[3] ?? '' };
   }
   const gallery = parseGalleryCloudPath(path);
   if (gallery) return { source: 'gallery', dateKey: gallery.dateKey, name: gallery.name };
+  const side = parseSideFolderCloudPath(path);
+  if (side) return { source: 'cloud-folder', dateKey: '', name: side.name };
   return null;
 }
 
@@ -1002,6 +1268,10 @@ export function companionKeysForDelete(licenseId: string, path: string): string[
     add(cloudObjectKey(licenseId, path));
     add(dailyVideoMarkerKey(licenseId, path, 'pending'));
     add(dailyVideoMarkerKey(licenseId, path, 'rejected'));
+    return keys;
+  }
+  if (parsed.source === 'cloud-folder') {
+    add(cloudObjectKey(licenseId, path));
     return keys;
   }
   for (const lane of ['pending', 'approved', 'rejected'] as const) {
@@ -1046,7 +1316,7 @@ async function listOldVideos(bucket: GymMediaBucket, actor: Actor, cutoff: strin
   const lanes = await dailyLaneSets(bucket, actor.licenseId, '');
   let cursor: string | undefined;
   for (let page = 0; page < 20; page += 1) {
-    const listed = await bucket.list({ prefix: `${base}videos/daily/`, cursor, limit: 1000 });
+    const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: `${base}videos/daily/`, cursor, limit: 1000 });
     for (const object of listed.objects) {
       const relative = object.key.startsWith(base) ? object.key.slice(base.length) : '';
       if (!isDailyVideoCloudPath(relative) || !cloudObjectKey(actor.licenseId, relative)) continue;
@@ -1072,7 +1342,7 @@ async function listOldVideos(bucket: GymMediaBucket, actor: Actor, cutoff: strin
   for (const folder of ['approved', 'rejected'] as const) {
     cursor = undefined;
     for (let page = 0; page < 20; page += 1) {
-      const listed = await bucket.list({ prefix: `${base}gallery/${folder}/`, cursor, limit: 1000 });
+      const listed = await bucket.list({ include: LIST_WITH_TYPES, prefix: `${base}gallery/${folder}/`, cursor, limit: 1000 });
       for (const object of listed.objects) {
         const relative = object.key.startsWith(base) ? object.key.slice(base.length) : '';
         const parsed = parseGalleryCloudPath(relative);
@@ -1114,33 +1384,34 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
   if (request.method === 'GET') {
     const op = url.searchParams.get('op') ?? 'status';
     if (op === 'status') {
-      if (!actor.read) {
-        const pendingReplay = actor.replayUpload === 'pending';
-        if (!actor.dailyDrop && !pendingReplay) return json(200, { ok: true, cloud: false });
-        // Upload-only lanes. No usage numbers, no list, no files.
+      if (actor.read || actor.galleryRead) {
+        const [licenseUsedBytes, galleryApprovalRequired] = await Promise.all([
+          bytesUnder(bucket, `groups/${actor.licenseId}/`),
+          licenseGalleryApprovalRequired(env, actor.licenseId),
+        ]);
         return json(200, {
           ok: true,
-          cloud: false,
-          ...(pendingReplay ? { replayUpload: 'pending' as const } : {}),
-          ...(actor.dailyDrop ? { dailyVideoDrop: true, dailyVideoPlay: true, maxUploadBytes: maxUpload } : {}),
+          cloud: true,
+          canUpload: actor.upload,
+          replayUpload: actor.replayUpload,
+          galleryApprovalRequired,
+          licenseUsedBytes,
+          // Older builds still read this field. The quota is per license now.
+          bucketUsedBytes: licenseUsedBytes,
+          capBytes: cap,
+          softLimitBytes: cloudSoftLimitBytes(cap),
+          maxUploadBytes: maxUpload,
+          ...(actor.dailyDrop ? { dailyVideoDrop: true, dailyVideoPlay: true } : {}),
         });
       }
-      const [licenseUsedBytes, galleryApprovalRequired] = await Promise.all([
-        bytesUnder(bucket, `groups/${actor.licenseId}/`),
-        licenseGalleryApprovalRequired(env, actor.licenseId),
-      ]);
+      const pendingReplay = actor.replayUpload === 'pending';
+      if (!actor.dailyDrop && !pendingReplay) return json(200, { ok: true, cloud: false });
+      // Upload-only lanes. No usage numbers, no list, no files.
       return json(200, {
         ok: true,
-        cloud: true,
-        canUpload: actor.upload,
-        replayUpload: actor.replayUpload,
-        galleryApprovalRequired,
-        licenseUsedBytes,
-        // Older builds still read this field. The quota is per license now.
-        bucketUsedBytes: licenseUsedBytes,
-        capBytes: cap,
-        softLimitBytes: cloudSoftLimitBytes(cap),
-        maxUploadBytes: maxUpload,
+        cloud: false,
+        ...(pendingReplay ? { replayUpload: 'pending' as const } : {}),
+        ...(actor.dailyDrop ? { dailyVideoDrop: true, dailyVideoPlay: true, maxUploadBytes: maxUpload } : {}),
       });
     }
     if (op === 'gallery-approval') {
@@ -1158,7 +1429,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       if (!key || !allowed || !parsePendingReplayPath(path)) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
       const object = await bucket.get(key);
       if (!object) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
-      return fileResponse(object);
+      return fileResponse(object, path);
     }
     if (op === 'list' && url.searchParams.get('purpose') === 'instructor') {
       const kind = url.searchParams.get('kind') === 'photos' ? 'photos' : 'videos';
@@ -1205,7 +1476,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       const key = cloudObjectKey(actor.licenseId, path);
       const object = key ? await bucket.get(key) : null;
       if (!object) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
-      return fileResponse(object);
+      return fileResponse(object, path);
     }
     if (op === 'file') {
       const path = url.searchParams.get('path') ?? '';
@@ -1220,12 +1491,43 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
         if (!key) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
         const object = await bucket.get(key);
         if (!object) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
-        return fileResponse(object);
+        return fileResponse(object, path);
       }
+    }
+    // Names, buy links, QR links, order, and events for Gallery, Pro Shop, and Events.
+    if (op === 'media-index') {
+      if (!cloudFolderAccess(actor)) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
+      const folder = url.searchParams.get('folder') ?? '';
+      if (!isCloudIndexFolder(folder)) return json(400, { ok: false, error: 'Choose Gallery, Pro Shop, or Events.' });
+      const [index, canEdit] = await Promise.all([readMediaIndex(bucket, actor.licenseId, folder), mediaIndexEditAllowed(env, actor)]);
+      return json(200, { ok: true, folder, index, canEdit });
+    }
+    // Advantage Cloud folders: Gallery (approved only, plays on the TV), Pro Shop, Events, Schedule.
+    // Same readers as the display gallery. canUpload / canDelete only report what start, put, and delete enforce.
+    if (op === 'list' && url.searchParams.get('purpose') === 'folder') {
+      if (!cloudFolderAccess(actor)) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
+      const folder = url.searchParams.get('folder') ?? '';
+      if (folder !== 'gallery' && !isCloudSideFolder(folder)) return json(400, { ok: false, error: 'Choose a folder.' });
+      const approvalRequired = await licenseGalleryApprovalRequired(env, actor.licenseId);
+      const uploadLane = galleryUploadLane({ kind: actor.kind, preset: actor.preset, approvalRequired });
+      return json(200, {
+        ok: true,
+        folder,
+        canUpload: true,
+        uploadLane,
+        canDelete: actor.read && cloudFolderDeleteAllowed({ kind: actor.kind, preset: actor.preset }),
+        canApprove: cloudFolderApprovalAllowed({ kind: actor.kind }),
+        items: folder === 'gallery' ? await listGalleryFolder(bucket, actor) : await listSideFolder(bucket, actor, folder),
+      });
+    }
+    // Pro Shop, Events, Schedule uploads waiting for the owner (Review Inbox). Same readers as gallery pending.
+    if (op === 'list' && url.searchParams.get('purpose') === 'folder-pending') {
+      if (!actor.read) return json(403, { ok: false, error: CLOUD_ROLE_MESSAGE });
+      return json(200, { ok: true, files: await listSideFolderPending(bucket, actor) });
     }
     // The display gallery: approved class photos and approved daily videos, every day.
     if (op === 'list' && url.searchParams.get('purpose') === 'approved-media') {
-      if (!actor.read && !actor.dailyDrop) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
+      if (!actor.read && !actor.galleryRead) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
       return json(200, { ok: true, items: await listApprovedMedia(bucket, actor) });
     }
     if (op === 'list' && url.searchParams.get('purpose') === 'daily-review') {
@@ -1251,7 +1553,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       return json(200, { ok: true, days, cutoff, ...listed, licenseUsedBytes, capBytes: cap, softLimitBytes: cloudSoftLimitBytes(cap) });
     }
     // Program director Camera window: list and play today's videos only. Lessons, skins, and other paths stay closed.
-    if (!actor.read && actor.dailyDrop && (op === 'list' || op === 'file')) {
+    if (!actor.read && (actor.dailyDrop || actor.galleryRead) && (op === 'list' || op === 'file')) {
       if (op === 'list') {
         if ((url.searchParams.get('purpose') ?? 'daily-video') !== 'daily-video') {
           return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
@@ -1262,15 +1564,16 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       }
       const path = url.searchParams.get('path') ?? '';
       // Approved daily videos and approved class photos. Pending work stays closed.
-      const approvedGallery = parseGalleryCloudPath(path)?.lane === 'approved';
-      const key = isDailyVideoCloudPath(path) || approvedGallery ? cloudObjectKey(actor.licenseId, path) : null;
+      const approvedGallery =
+        actor.galleryRead && (parseGalleryCloudPath(path)?.lane === 'approved' || parseSideFolderCloudPath(path)?.lane === 'approved');
+      const key = (actor.dailyDrop && isDailyVideoCloudPath(path)) || approvedGallery ? cloudObjectKey(actor.licenseId, path) : null;
       if (!key) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
       if (!approvedGallery && (await dailyVideoLane(bucket, actor.licenseId, path)) !== 'approved') {
         return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
       }
       const object = await bucket.get(key);
       if (!object) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
-      return fileResponse(object);
+      return fileResponse(object, path);
     }
     if (!actor.read) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
     if (op === 'list' && url.searchParams.get('purpose') === 'gallery') {
@@ -1305,7 +1608,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       }
       const object = await bucket.get(key);
       if (!object) return json(404, { ok: false, error: 'That file is not in Advantage Cloud.' });
-      return fileResponse(object);
+      return fileResponse(object, path);
     }
     if (op === 'skins') {
       return json(200, { ok: true, skins: await listCustomSkins(bucket, actor.licenseId) });
@@ -1315,7 +1618,8 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
 
   /** Assistant coach / program director: replay clips and pictures only, and only as pending. */
   const pendingOnly = !actor.upload && actor.replayUpload === 'pending';
-  if (!actor.upload && !actor.dailyDrop && !pendingOnly) {
+  const folderUploader = cloudFolderAccess(actor);
+  if (!actor.upload && !actor.dailyDrop && !pendingOnly && !folderUploader) {
     return json(403, { ok: false, error: actor.read ? CLOUD_ROLE_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE });
   }
   /**
@@ -1326,8 +1630,10 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
   const dropRefused = () => json(403, { ok: false, error: CLOUD_DAILY_DROP_ONLY });
   const isDropKey = (key: string) => actor.dailyDrop && isDailyVideoCloudPath(relativePath(actor.licenseId, key));
   const isOwnPendingKey = (key: string) => pendingOnly && ownPendingKey(actor, key);
+  // Gallery, Pro Shop, Events, Schedule keys. refuseFolderWrite still checks the lane.
+  const isFolderKey = (key: string) => folderUploader && isCloudFolderPath(relativePath(actor.licenseId, key));
   const laneRefused = (key: string) =>
-    !dropOnly || isDropKey(key) || isOwnPendingKey(key)
+    !dropOnly || isDropKey(key) || isOwnPendingKey(key) || isFolderKey(key)
       ? null
       : pendingOnly && !actor.dailyDrop
         ? json(403, { ok: false, error: CLOUD_ROLE_MESSAGE })
@@ -1359,8 +1665,14 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
     }
     if (bytes.byteLength > maxUpload) return json(413, { ok: false, error: cloudTooLargeMessage(maxUpload) });
     const relative = relativePath(actor.licenseId, key);
-    const mime = safeCloudMime(request.headers.get('content-type') ?? '', 'application/octet-stream');
-    if (dropOnly && !isOwnPendingKey(key) && !mimeAllowed('daily-video', mime)) {
+    const mime = putMimeOf(request.headers.get('content-type') ?? '', relative);
+    if (parseGalleryCloudPath(relative) && !mimeAllowed('gallery', mime)) {
+      return json(400, { ok: false, error: 'Gallery files are photos or videos.' });
+    }
+    if (parseSideFolderCloudPath(relative) && !mimeAllowed('cloud-folder', mime)) {
+      return json(400, { ok: false, error: 'Folders take photos, videos, or PDFs.' });
+    }
+    if (dropOnly && !isOwnPendingKey(key) && !isFolderKey(key) && !mimeAllowed('daily-video', mime)) {
       return json(400, { ok: false, error: 'Daily videos are video files.' });
     }
     if (isCustomSkinImagePath(relative)) {
@@ -1435,10 +1747,30 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
   }
 
   if (body.action === 'gallery-approve' || body.action === 'gallery-reject') {
-    if (!galleryDecisionAllowed({ kind: actor.kind, preset: actor.preset })) {
-      return json(403, { ok: false, error: 'Only the owner or an Instructors seat can approve or reject.' });
+    // Gallery, Pro Shop, Events, Schedule: the license owner decides. Not an Instructors seat.
+    if (!cloudFolderApprovalAllowed({ kind: actor.kind })) {
+      return json(403, { ok: false, error: CLOUD_FOLDER_APPROVE_REFUSED });
     }
     const path = typeof body.key === 'string' ? body.key : '';
+    const sidePending = parseSideFolderCloudPath(path)?.lane === 'pending' ? cloudObjectKey(actor.licenseId, path) : null;
+    if (sidePending) {
+      const pendingObject = await bucket.head(sidePending);
+      if (!pendingObject) return json(404, { ok: false, error: 'That file is not waiting for approval.' });
+      if (body.action === 'gallery-reject') {
+        // Only the pending copy goes. An approved file with the same name stays.
+        await deleteMediaKeys(bucket, actor.licenseId, [sidePending]);
+        return json(200, { ok: true, lane: 'rejected', deleted: true, path });
+      }
+      const approvedPath = sideFolderApprovedPath(path);
+      const approvedKey = approvedPath ? cloudObjectKey(actor.licenseId, approvedPath) : null;
+      if (!approvedPath || !approvedKey) return json(400, { ok: false, error: 'That file is not waiting for approval.' });
+      const room = await roomFor(bucket, approvedKey, pendingObject.size, cap);
+      if (!room.ok) return json(409, { ok: false, error: cloudFullMessage(room.used, cap) });
+      const copied = await copyGymObject(bucket, sidePending, approvedKey, pendingObject.size, pendingObject.httpMetadata?.contentType || 'image/jpeg');
+      if (!copied) return json(500, { ok: false, error: 'That did not save. Try again.' });
+      await bucket.delete(sidePending);
+      return json(200, { ok: true, lane: 'approved', path: approvedPath });
+    }
     const sourceKey = parseGalleryCloudPath(path)?.lane === 'pending' ? cloudObjectKey(actor.licenseId, path) : null;
     if (!sourceKey) return json(400, { ok: false, error: 'That photo is not waiting for approval.' });
     const object = await bucket.head(sourceKey);
@@ -1459,6 +1791,21 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
     if (!copied) return json(500, { ok: false, error: 'That did not save. Try again.' });
     await bucket.delete(sourceKey);
     return json(200, { ok: true, lane: 'approved', path: targetPath });
+  }
+
+  if (body.action === 'media-index') {
+    const folder = (body as { folder?: unknown }).folder;
+    if (!isCloudIndexFolder(folder)) return json(400, { ok: false, error: 'Choose Gallery, Pro Shop, or Events.' });
+    if (!(await mediaIndexEditAllowed(env, actor))) {
+      return json(403, { ok: false, error: cloudFolderAccess(actor) ? MEDIA_INDEX_EDIT_REFUSED : CLOUD_FOLDER_WRITE_REFUSED });
+    }
+    const key = cloudIndexKey(actor.licenseId, folder);
+    if (!key) return json(400, { ok: false, error: 'That folder is not in this license.' });
+    const current = await readMediaIndex(bucket, actor.licenseId, folder);
+    const merged = applyCloudIndexPatch(current, body.patch, stamp);
+    if (!merged.ok) return json(400, { ok: false, error: merged.error });
+    await bucket.put(key, new TextEncoder().encode(JSON.stringify(merged.index)), { httpMetadata: { contentType: 'application/json' } });
+    return json(200, { ok: true, folder, index: merged.index });
   }
 
   if (body.action === 'daily-approve' || body.action === 'daily-reject') {
@@ -1506,6 +1853,8 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       }
     }
     await deleteMediaKeys(bucket, actor.licenseId, keys);
+    // Every delete path also drops the file's name, links, and event membership from the folder's details.
+    await dropFromMediaIndexes(bucket, actor.licenseId, paths, stamp);
     // Same per-gym measure as op=status (PR 517): everything under groups/{licenseId}/.
     const licenseUsedBytes = await bytesUnder(bucket, `groups/${actor.licenseId}/`);
     return json(200, {
@@ -1632,24 +1981,29 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
     const laneOk =
       (purpose === 'daily-video' && actor.dailyDrop) ||
       (purpose === 'replay-pending' && pendingOnly) ||
+      ((purpose === 'gallery' || purpose === 'cloud-folder') && folderUploader) ||
       (ownInstructor &&
         instructorFolderAccess({ kind: actor.kind, seatId: actor.seatId, targetSeatId: actor.seatId, mode: 'write' }));
     if (!laneOk) return actor.dailyDrop ? dropRefused() : json(403, { ok: false, error: CLOUD_ROLE_MESSAGE });
   }
   if (size > maxUpload) return json(413, { ok: false, error: cloudTooLargeMessage(maxUpload) });
-  const mime = safeCloudMime(typeof body.mime === 'string' ? body.mime : '', purpose === 'lesson' ? 'application/json' : 'video/mp4');
+  const mime = uploadMimeOf(typeof body.mime === 'string' ? body.mime : '', fileName, purpose);
   if (!mimeAllowed(purpose, mime)) {
     const error =
       purpose === 'daily-video'
         ? 'Daily videos are video files.'
         : purpose === 'gallery'
-          ? 'Class photos are photo or video files.'
-          : 'That file type cannot go in the lesson plan.';
+          ? 'Gallery files are photos or videos.'
+          : purpose === 'cloud-folder'
+            ? 'Folders take photos, videos, or PDFs.'
+            : 'That file type cannot go in the lesson plan.';
     return json(400, { ok: false, error });
   }
   // Already in this gym's Cloud: answer with the existing path and send no bytes.
-  if ((purpose === 'gallery' || purpose === 'daily-video') && isCloudFingerprint(body.fingerprint)) {
-    const duplicate = await findCloudDuplicate(bucket, actor.licenseId, body.fingerprint);
+  // Pro Shop, Events, and Schedule skip a repeat of the same file in the same folder too.
+  const dedupFolder = purpose === 'cloud-folder' && folderUploader && isCloudSideFolder(body.folder) ? body.folder : '';
+  if ((purpose === 'gallery' || purpose === 'daily-video' || dedupFolder) && isCloudFingerprint(body.fingerprint)) {
+    const duplicate = await findCloudDuplicate(bucket, actor.licenseId, body.fingerprint, dedupFolder, size);
     if (duplicate) return json(200, { ok: true, mode: 'duplicate', path: duplicate.path, ...(duplicate.lane ? { lane: duplicate.lane } : {}) });
   }
   if (purpose === 'replay-pending' && actor.replayUpload !== 'pending') {
@@ -1657,11 +2011,15 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
   }
   if (purpose === 'gallery') {
     const approvalRequired = await licenseGalleryApprovalRequired(env, actor.licenseId);
+    if (!folderUploader) return json(403, { ok: false, error: CLOUD_FOLDER_WRITE_REFUSED });
     const lane = galleryUploadLane({ kind: actor.kind, preset: actor.preset, approvalRequired });
-    if (!lane) return json(403, { ok: false, error: CLOUD_ROLE_MESSAGE });
     const galleryPath = galleryCloudPath(lane, dateKey, fileName);
     const galleryKey = galleryPath ? cloudObjectKey(actor.licenseId, galleryPath) : null;
     if (!galleryPath || !galleryKey) return json(400, { ok: false, error: 'That file name cannot be saved.' });
+    // A seat never replaces a photo that is already showing in Gallery. The owner can.
+    if (actor.kind !== 'owner' && lane === 'approved' && (await bucket.head(galleryKey))) {
+      return json(409, { ok: false, error: 'A file with that name is already in Gallery. Rename it and send again.' });
+    }
     const galleryRoom = await roomFor(bucket, galleryKey, size, cap);
     if (!galleryRoom.ok) return json(409, { ok: false, error: cloudFullMessage(galleryRoom.used, cap) });
     if (size > CLOUD_CHUNK_BYTES) {
@@ -1677,6 +2035,28 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       });
     }
     return json(200, { ok: true, mode: 'single', key: galleryKey, path: galleryPath, lane });
+  }
+  if (purpose === 'cloud-folder') {
+    if (!folderUploader) return json(403, { ok: false, error: CLOUD_FOLDER_WRITE_REFUSED });
+    const lane = galleryUploadLane({
+      kind: actor.kind,
+      preset: actor.preset,
+      approvalRequired: await licenseGalleryApprovalRequired(env, actor.licenseId),
+    });
+    const folderPath = sideFolderCloudPath(typeof body.folder === 'string' ? body.folder : '', fileName, lane);
+    const folderKey = folderPath ? cloudObjectKey(actor.licenseId, folderPath) : null;
+    if (!folderPath || !folderKey) return json(400, { ok: false, error: 'Choose Pro Shop, Events, or Schedule, and a file name.' });
+    // A seat never replaces a file that is already in the folder. The owner can.
+    if (actor.kind !== 'owner' && lane === 'approved' && (await bucket.head(folderKey))) {
+      return json(409, { ok: false, error: 'A file with that name is already in this folder. Rename it and send again.' });
+    }
+    const folderRoom = await roomFor(bucket, folderKey, size, cap);
+    if (!folderRoom.ok) return json(409, { ok: false, error: cloudFullMessage(folderRoom.used, cap) });
+    if (size > CLOUD_CHUNK_BYTES) {
+      const upload = await bucket.createMultipartUpload(folderKey, { httpMetadata: { contentType: mime } });
+      return json(200, { ok: true, mode: 'multipart', key: folderKey, path: folderPath, uploadId: upload.uploadId, partSize: CLOUD_CHUNK_BYTES, lane });
+    }
+    return json(200, { ok: true, mode: 'single', key: folderKey, path: folderPath, lane });
   }
   if (purpose === 'instructor-video' || purpose === 'instructor-photo') {
     const kind = purpose === 'instructor-video' ? 'videos' : 'photos';

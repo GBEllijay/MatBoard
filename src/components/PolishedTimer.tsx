@@ -3,7 +3,7 @@ import { HoldButton } from './HoldButton';
 import { usePolishedSkinModule, useViewportSize } from '../hooks/usePolishedSkins';
 import { formatMmSs, formatMss } from '../lib/format';
 import type { PolishedTimerSlug } from '../lib/polishedSkins';
-import { brasilRing, keynoteRing } from '../skins/polished/ring';
+import { brasilRing, stageRing } from '../skins/polished/ring';
 import { METAL_METER_SEGMENTS, metalMeterLit, metalPhaseParts, metalTimerTitle } from '../skins/polished/heavyMetal';
 import { isPosterSkin, posterSplitsNums, posterTimerTitle } from '../skins/polished/posterSkins';
 import { psychedelicTimerTitle, reggaeTimerTitle, timerNextLine, timerProgress, visionaryTimerTitle } from '../skins/polished/timerText';
@@ -18,6 +18,16 @@ function posterPhaseLine(phaseLine: string): ReactNode {
       <span className="phase-endless"> · ENDLESS</span>
     </>
   );
+}
+
+/** Dungeon and Mech use a short pill on a phone so it does not cover the title. */
+function timerPhaseText(slug: PolishedTimerSlug, phaseLine: string, width: number): ReactNode {
+  if ((slug === 'dungeon-quest' || slug === 'mech-battle') && width > 0 && width <= 820) {
+    const rest = /\bREST\b/i.test(phaseLine);
+    const round = /\b(\d+)\b/.exec(phaseLine);
+    return `R${round?.[1] ?? '1'} · ${rest ? 'REST' : 'WORK'}`;
+  }
+  return isPosterSkin(slug) ? posterPhaseLine(phaseLine) : phaseLine;
 }
 
 const STAR =
@@ -145,10 +155,10 @@ export function PolishedTimer({
       );
       break;
     }
-    case 'keynote':
+    case 'stage':
       inner = (
         <>
-          <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: keynoteRing(view.w, view.h, ringP, rest) }} />
+          <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: stageRing(view.w, view.h, ringP, rest) }} />
           {clockBtn(digits)}
           <div className="sub">{next.split(' · ').join('\u00a0\u00a0·\u00a0\u00a0')}</div>
         </>
@@ -249,7 +259,10 @@ export function PolishedTimer({
       break;
     case 'creature-anime':
     case 'idol-hunters':
-    case 'shinobi-anime': {
+    case 'shinobi-anime':
+    case 'dungeon-quest':
+    case 'mech-battle':
+    case 'arcade-fighter': {
       const title = posterTimerTitle(slug, rest, round);
       const titleText = posterSplitsNums(slug)
         ? title.split(/(\d+)/).map((part, index) =>
@@ -297,7 +310,7 @@ export function PolishedTimer({
   }
 
   return (
-    <div className={`skin-root skin-root--timer${isPosterSkin(slug) ? ' skin-root--poster' : ''}${mod ? '' : ' skin-root--loading'}`} data-skin={slug}>
+    <div className={`skin-root skin-root--timer${isPosterSkin(slug) ? ' skin-root--poster' : ''}${slug === 'arcade-fighter' ? ' skin-root--arcade' : ''}${mod ? '' : ' skin-root--loading'}`} data-skin={slug}>
       <div className={`tm${rest ? ' rest' : ''}${metalPaused ? ' is-paused' : ''}`} style={{ ['--p' as string]: p.toFixed(4) }}>
         {deco ? <div className="skin-deco" dangerouslySetInnerHTML={{ __html: deco }} /> : null}
         <img className="logo" src="/card-logo.png" alt="Advantage" />
@@ -313,10 +326,8 @@ export function PolishedTimer({
               <span className="phase-pill">{metalPhase.pill}</span>
               {metalPhase.sub ? <span className="endless">{metalPhase.sub}</span> : null}
             </>
-          ) : isPosterSkin(slug) ? (
-            posterPhaseLine(phaseLine)
           ) : (
-            phaseLine
+            timerPhaseText(slug, phaseLine, view.w)
           )}
         </HoldButton>
         {inner}

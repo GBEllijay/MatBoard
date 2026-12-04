@@ -1,12 +1,13 @@
+import { grantRowOpensPlusCloud, ownerCloudGrantOpen } from '../lib/advantageCloudMedia.ts';
 import { thumbprintJwk, verifyToken, type EntitlementClaims, type PublicJwk } from '../lib/entitlementToken.ts';
 import type { Door } from '../lib/entitlementToken.ts';
-import { accountEmail, accountEmailForLicense, ensureAccountForLicense, licenseForVerifiedEmail, primaryLicenseForAccount } from './accountId.ts';
+import { accountByEmail, accountEmail, accountEmailForLicense, ensureAccountForLicense, licenseForVerifiedEmail, primaryLicenseForAccount } from './accountId.ts';
 import { countExtraProfileSlots } from './profileSlots.ts';
-import { keyedHash, normalizeEmail } from './codeCrypto.ts';
+import { keyedHash, normalizeEmail, timingSafeEqual } from './codeCrypto.ts';
 import type { D1Database } from './d1.ts';
 import type { EmailSender } from './emailSender.ts';
 import { expandGrants, tierForGrants } from './grantMatrix.ts';
-import { isPerpetualOwnerAcademyGrant, OWNER_SESSION_SECONDS } from './ownerCloudProvision.ts';
+import { isPerpetualOwnerGrant, OWNER_SESSION_SECONDS } from './ownerCloudProvision.ts';
 import { RESTORE_FROM_ADDRESS } from './paywallDecisions.ts';
 import { clientIp } from './rateLimit.ts';
 import {
@@ -19,6 +20,7 @@ import {
 } from './purchaseRecords.ts';
 import { appVersionOf } from '../lib/appCapability.ts';
 import { cloudAccessForLicense } from './cloudSubscription.ts';
+import { openSeatForEmailHash } from './seats.ts';
 import { freeStudentRestoreShape } from './studentLicenses.ts';
 import { issueToken, signingMaterial } from './tokenIssue.ts';
 import { maskEmail } from '../lib/maskEmail.ts';
@@ -28,11 +30,17 @@ const JSON_HEADERS = {
   'cache-control': 'no-store',
 };
 
-export const RESTORE_GENERIC = "If that address has a purchase, we've emailed a code.";
+export const RESTORE_GENERIC = "If that address has a purchase or an instructor invite, we've emailed a code.";
 export const RESTORE_UNAVAILABLE = 'Restore is not available yet.';
 export const RESTORE_CODE_FAILURE = "That code didn't work.";
 export const RESTORE_SIGNED_IN = 'Check your email.';
 export const RESTORE_SESSION_INVALID = 'That session is not valid.';
+/**
+ * /api/restore/verify for an address whose only record is an open instructor seat. Only someone who
+ * typed the right emailed code sees this, so it reveals nothing to a stranger. The code is not spent.
+ */
+export const RESTORE_SEAT_USE_ACCOUNT =
+  "This email is on an instructor invite, not a purchase. Open Account, choose \"First time after buying, or forgot password\", and use the emailed code there to set your password and open your seat.";
 
 const HOUR = 60 * 60 * 1000;
 const EMAIL_LIMIT = 3;
@@ -55,13 +63,15 @@ function genericOk(challengeId: string): Response {
 }
 
 /** The code email. Code only: no link, so a mail scanner has nothing to open. */
-export function restoreEmailText(code: string): string {
+export function restoreEmailText(code: string, options: { seat?: boolean } = {}): string {
   return [
     'Your Advantage restore code:',
     '',
     code,
     '',
-    'Enter this code on the Advantage restore page. It expires in 15 minutes and works once.',
+    options.seat
+      ? 'This email has an instructor invite. On the Advantage Account page, choose "First time after buying, or forgot password", then enter this code with a new password. It expires in 15 minutes and works once.'
+      : 'Enter this code on the Advantage restore page. It expires in 15 minutes and works once.',
     '',
     `Sent from ${RESTORE_FROM_ADDRESS}. If you did not ask for this, you can ignore it.`,
   ].join('\n');
@@ -230,8 +240,12 @@ async function sendRestoreCode(input: {
   if (licenseId) {
     await ensureAccountForLicense(input.db, { licenseId, email: input.email, pepper: input.pepper, now: input.stamp });
   }
+  // An address that is only on an instructor seat invite (pending, or claimed on another device)
+  // gets a code too. The answer below is the same either way, so nobody learns which addresses
+  // are invited. The code only proves the mailbox; /api/login/code turns it into a password + seat.
+  const seat = licenseId ? null : await openSeatForEmailHash(input.db, emailKey, input.pepper, input.stamp);
   const challengeId = crypto.randomUUID();
-  if (licenseId) {
+  if (licenseId || seat) {
     const code = restoreCode();
     const codeHash = await keyedHash(code, input.pepper, 'restore');
     const expires = new Date(input.stamp.getTime() + CODE_TTL_MS).toISOString();
@@ -244,33 +258,26 @@ async function sendRestoreCode(input: {
     await input.sender.send({
       to: input.email,
       subject: 'Your Advantage restore code',
-      text: restoreEmailText(code),
+      text: restoreEmailText(code, { seat: !licenseId && Boolean(seat) }),
     });
   }
   if (input.generic) return genericOk(challengeId);
   return json(200, { ok: true, message: RESTORE_SIGNED_IN, challengeId });
 }
 
-export async function handleRestoreVerify(
-  request: Request,
-  env: RestoreEnv,
-  db: D1Database | null,
-  now: () => Date = () => new Date(),
-): Promise<Response> {
-  if (request.method !== 'POST') return json(405, { error: 'Method not allowed.' });
-  if (!db || !env.CODE_HASH_PEPPER?.trim()) return json(503, { ok: false, error: RESTORE_UNAVAILABLE });
-  const pepper = env.CODE_HASH_PEPPER.trim();
-  const raw = await request.text();
-  if (raw.length > 8_000) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
-  let body: { challengeId?: unknown; code?: unknown; deviceId?: unknown; publicJwk?: unknown } = {};
-  try {
-    body = JSON.parse(raw) as typeof body;
-  } catch {
-    return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
-  }
-  const challengeId = typeof body.challengeId === 'string' ? body.challengeId.trim() : '';
-  const code = typeof body.code === 'string' ? body.code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
-  if (!challengeId || !code) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+/**
+ * Checks a restore code without spending it: unknown, used, expired, or out-of-attempts challenges
+ * fail, and a wrong code counts one attempt. Returns the challenge's email hash when the code matches.
+ */
+export async function checkRestoreChallenge(
+  db: D1Database,
+  pepper: string,
+  challengeId: string,
+  rawCode: unknown,
+  now: Date,
+): Promise<{ id: string; emailHash: string } | null> {
+  const code = typeof rawCode === 'string' ? rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+  if (!challengeId || !code || !pepper) return null;
   const row = await db
     .prepare(
       `SELECT id, code_hash AS codeHash, email_hash AS emailHash, expires_at AS expiresAt, used_at AS usedAt, attempts
@@ -285,23 +292,60 @@ export async function handleRestoreVerify(
       usedAt: string | null;
       attempts: number;
     }>();
-  if (!row || row.usedAt || Number(row.attempts) >= MAX_ATTEMPTS) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
-  if (Date.parse(row.expiresAt) <= now().getTime()) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  if (!row || row.usedAt || Number(row.attempts) >= MAX_ATTEMPTS) return null;
+  if (Date.parse(row.expiresAt) <= now.getTime()) return null;
   const got = await keyedHash(code, pepper, 'restore');
   if (got !== row.codeHash) {
     await db.prepare(`UPDATE restore_challenges SET attempts = attempts + 1 WHERE id = ?`).bind(challengeId).run();
-    return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+    return null;
   }
+  return { id: row.id, emailHash: row.emailHash };
+}
+
+/** Spends a checked code. False when another request already spent it. */
+export async function consumeRestoreChallenge(db: D1Database, challengeId: string, now: Date): Promise<boolean> {
   const consumed = await db
     .prepare(`UPDATE restore_challenges SET used_at = ? WHERE id = ? AND used_at IS NULL`)
-    .bind(now().toISOString(), challengeId)
+    .bind(now.toISOString(), challengeId)
     .run();
-  if (consumed.meta.changes !== 1) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  return consumed.meta.changes === 1;
+}
 
-  const account = await db
+export async function handleRestoreVerify(
+  request: Request,
+  env: RestoreEnv,
+  db: D1Database | null,
+  now: () => Date = () => new Date(),
+): Promise<Response> {
+  if (request.method !== 'POST') return json(405, { error: 'Method not allowed.' });
+  if (!db || !env.CODE_HASH_PEPPER?.trim()) return json(503, { ok: false, error: RESTORE_UNAVAILABLE });
+  const pepper = env.CODE_HASH_PEPPER.trim();
+  const raw = await request.text();
+  if (raw.length > 8_000) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  let body: { challengeId?: unknown; code?: unknown; email?: unknown; deviceId?: unknown; publicJwk?: unknown } = {};
+  try {
+    body = JSON.parse(raw) as typeof body;
+  } catch {
+    return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  }
+  const challengeId = typeof body.challengeId === 'string' ? body.challengeId.trim() : '';
+  const row = await checkRestoreChallenge(db, pepper, challengeId, body.code, now());
+  if (!row) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  // Optional typed email. It has to be the address the code was sent to; then it lets an
+  // account saved with only a plain email (no email_hash) be found. Hash lookup comes first.
+  const typed = typeof body.email === 'string' ? normalizeEmail(body.email.trim().slice(0, 320)) : '';
+  if (typed) {
+    const typedHash = await keyedHash(typed, pepper, 'email');
+    if (!timingSafeEqual(typedHash, row.emailHash)) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  }
+  let account = await db
     .prepare(`SELECT id FROM accounts WHERE email_hash = ? LIMIT 1`)
     .bind(row.emailHash)
     .first<{ id: string }>();
+  if (!account && typed) {
+    const plain = await accountByEmail(db, typed, null);
+    if (plain) account = { id: plain.id };
+  }
   const fromAccount = account ? await primaryLicenseForAccount(db, account.id) : null;
   const identity = fromAccount
     ? null
@@ -310,12 +354,23 @@ export async function handleRestoreVerify(
         .bind(row.emailHash)
         .first<{ licenseId: string }>();
   const licenseId = fromAccount ?? identity?.licenseId ?? '';
-  if (!licenseId) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
-  const linked = await ensureAccountForLicense(db, { licenseId, pepper, now: now() });
+  if (!licenseId) {
+    // Seat-only address: the code is right, but this page restores purchases. Point to Account,
+    // which sets a password and opens the seat with the same kind of code. Not spent here.
+    if (await openSeatForEmailHash(db, row.emailHash, pepper, now())) {
+      return json(409, { ok: false, seatOnly: true, error: RESTORE_SEAT_USE_ACCOUNT });
+    }
+    await consumeRestoreChallenge(db, challengeId, now());
+    return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  }
+  if (!(await consumeRestoreChallenge(db, challengeId, now()))) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
+  const linked = await ensureAccountForLicense(db, { licenseId, ...(typed ? { email: typed } : {}), pepper, now: now() });
   const grants = await grantsForLicense(db, licenseId, now());
   const doors = expandGrants(doorsFromStored(grants)) as Door[];
   if (!doors.length) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
-  const ownerAcademy = grants.some((grant) => isPerpetualOwnerAcademyGrant(grant) && grant.product === 'advantage-pro');
+  const ownerAcademy = grants.some((grant) => isPerpetualOwnerGrant(grant) && grant.product === 'advantage-pro');
+  // Same rule as gymCloud.ts lookupPlusCloud and devicePass.ts summarizeLicense.
+  const plusCloudGrant = grants.some((grant) => grantRowOpensPlusCloud(grant) || ownerCloudGrantOpen(grant));
   const deviceId = typeof body.deviceId === 'string' && body.deviceId.trim() ? body.deviceId.trim().slice(0, 80) : crypto.randomUUID();
   const material = signingMaterial(env.ENTITLEMENT_SIGNING_KEY, env.ENTITLEMENT_KEY_ID);
   const accountId = linked?.accountId ?? account?.id ?? '';
@@ -347,7 +402,9 @@ export async function handleRestoreVerify(
   const studentClaim = ownerAcademy ? null : await freeStudentRestoreShape(db, licenseId, now(), env);
   // Cloud comes from the cloud grant on this license. A previous phone's token
   // is not part of this request, and its flags are not copied.
-  const cloud = studentClaim || ownerAcademy ? null : await cloudAccessForLicense(db, licenseId, now());
+  const cloud = studentClaim || ownerAcademy ? null : plusCloudGrant ? { entitled: true } : await cloudAccessForLicense(db, licenseId, now());
+  // A code Pro row restores as the code pass it was, so Plus Cloud stays open.
+  const passSrc = plusCloudGrant ? 'code' : pro ? 'stripe' : 'code';
   const subs = ownerAcademy
     ? undefined
     : studentClaim
@@ -360,8 +417,8 @@ export async function handleRestoreVerify(
   const token = await issueToken(env.ENTITLEMENT_SIGNING_KEY, {
     licenseId,
     grants: doors,
-    tier: ownerAcademy ? 'owner' : studentClaim ? 'student' : tierForGrants(doors, pro ? 'stripe' : 'code'),
-    src: ownerAcademy ? 'owner' : studentClaim ? 'free' : pro ? 'stripe' : 'code',
+    tier: ownerAcademy ? 'owner' : studentClaim ? 'student' : tierForGrants(doors, passSrc),
+    src: ownerAcademy ? 'owner' : studentClaim ? 'free' : passSrc,
     deviceId,
     now: now(),
     kind: ownerAcademy ? 'owner-test' : studentClaim ? 'onetime' : pro ? 'pro' : 'onetime',

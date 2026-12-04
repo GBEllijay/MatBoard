@@ -24,7 +24,7 @@ export const STUDENT_EDITION_HUB_TITLE = 'Advantage Student Edition';
 
 /** Home Coach card body. The only line under the Advantage Coach title. */
 export const COACH_HOME_DESCRIPTION =
-  'Downloadable daily lesson plans, training videos, and a technique tree. Includes everything in Media, Student and White.';
+  'Downloadable daily lesson plans, training videos, and a technique tree. Includes everything in Media, Student and Advantage BJJ Scoreboard.';
 
 /** /products title on the Coach card (brown belt). Display only: code kind, entitlement, routes and ids stay `coach`. */
 export const INSTRUCTOR_HOME_TITLE = 'Advantage Instructor Edition';
@@ -114,10 +114,16 @@ export const PRO_COMING_SOON_LINES = [
   'Assignable Instructor Licenses with Cross Platform Access to Updates, Shared Training Videos and More.',
 ] as const;
 
-/** Coach hub keeps practice framing; Owner Console uses real-event tooling. */
+/** Full bracket board. Instructor Edition, Pro, and invited seats all open it. */
+export const TOURNAMENT_SOFTWARE_NAME = 'Tournament Software';
+
+/**
+ * Retired practice-bracket name. Instructor Edition now opens the full
+ * Tournament Software (TOURNAMENT_SOFTWARE_NAME). Kept for older copy checks.
+ */
 export const MOCK_TOURNAMENT_NAME = 'Mock Tournament';
 
-/** Advantage Coach hub. Opens Competitor Management System and Mock Tournament. */
+/** Advantage Coach hub. Opens Competitor Management System and Tournament Software. */
 export const COMPETITION_MANAGEMENT_LABEL = 'Competition Team Management';
 
 /** Coach competition folder for bout competitors, roster CSV, and on-device rankings. */
@@ -145,6 +151,9 @@ export const COACH_BOARD_FROM = 'coach';
 
 /** Query flag for tools opened from Advantage Coach Unlimited. */
 export const UNLIMITED_FROM = 'unlimited';
+
+/** Query flag for tools opened from the Advantage White hub. */
+export const WHITE_BOARD_FROM = 'white';
 
 /** Daily Lesson Plan opened from the Coach hub. */
 export const COACH_NOTES_PATH = `/notes?from=${COACH_BOARD_FROM}`;
@@ -195,7 +204,7 @@ export const COACH_HUBS = [
   { title: 'Student Roster', to: STUDENT_ROSTER_PATH, belt: 'coach' as const },
   // Instructor Edition has no Pro door, so /suite is closed. This is the competitor list those users can still open.
   { title: COMPETITOR_ROSTER_LABEL, to: `/roster?from=${COACH_BOARD_FROM}`, belt: 'tournament' as const },
-  { title: MOCK_TOURNAMENT_NAME, to: `/tournament?from=${COACH_BOARD_FROM}`, belt: 'tournament' as const },
+  { title: TOURNAMENT_SOFTWARE_NAME, to: `/tournament?from=${COACH_BOARD_FROM}`, belt: 'tournament' as const },
 ] as const;
 
 /**
@@ -241,18 +250,33 @@ export function coachingToolsMenu(unlimited: boolean) {
  * Sunday review and Drive cards stay on the page, under this menu.
  * Competition Class Curriculum opens from the Daily Lesson Plan template picker.
  */
+/**
+ * Fourth Advantage Pro hub button and the heading on the page it opens.
+ * The Coming Soon ad keeps COMPETITION_MANAGEMENT_PRO_LABEL.
+ * Also the Instructor Edition tool card that opens the competition hub (COMPETITION_TOOL_PATH).
+ */
+export const TOURNAMENT_MANAGEMENT_PRO_LABEL = 'Competition and Tournament Management';
+
+/**
+ * Instructor Edition tool card for the competition suite. Opens the existing
+ * Competition Team Management hub (/competition, CoachRoute: Instructor, Pro, or a seat).
+ * `from=unlimited` sends Back to this page. /suite stays the Pro Console hub.
+ */
+export const COMPETITION_TOOL_PATH = '/competition?from=unlimited';
+
 export const COACH_UNLIMITED_TOOLS = [
   { title: TRAINING_NOTES_LABEL, to: UNLIMITED_LESSON_PATH, belt: 'brown' as const, stripes: 0 as const, clearBout: false as const },
   { title: 'Daily Training Videos', to: UNLIMITED_VIDEOS_PATH, belt: 'brown' as const, stripes: 1 as const, clearBout: false as const },
   { title: TECHNIQUE_TREE_LABEL, to: UNLIMITED_TREE_PATH, belt: 'brown' as const, stripes: 2 as const, clearBout: false as const },
   { title: STUDENT_ROSTER_LABEL, to: STUDENT_ROSTER_MENU_PATH, belt: 'brown' as const, stripes: 3 as const, clearBout: false as const },
+  { title: TOURNAMENT_MANAGEMENT_PRO_LABEL, to: COMPETITION_TOOL_PATH, belt: 'tournament' as const, clearBout: false as const },
   { title: 'Scoreboard', to: '/match/control?from=unlimited', belt: 'black' as const, clearBout: true as const },
   { title: 'Round Timer', to: '/training/control?from=unlimited', belt: 'black' as const, clearBout: false as const },
 ] as const;
 
 /**
  * Competition Team Management submenu.
- * CMS, then Mock Tournament, then two shortcuts into screens that already exist.
+ * CMS, then Tournament Software, then two shortcuts into screens that already exist.
  * Scoreboard opens the match controller (`/match/control`). With Coach unlocked,
  * that controller's name fields use the full Competitor Roster. It is not the
  * plain White display at `/match`. Round Timer opens the same White rounds
@@ -261,7 +285,7 @@ export const COACH_UNLIMITED_TOOLS = [
 export const COMPETITION_MENU = [
   { title: COMPETITOR_SYSTEM_NAME, to: '/competitors?from=competition', belt: 'tournament' as const },
   { title: COMPETITOR_ROSTER_LABEL, to: '/roster?from=competition', belt: 'tournament' as const },
-  { title: MOCK_TOURNAMENT_NAME, to: '/tournament', belt: 'tournament' as const },
+  { title: TOURNAMENT_SOFTWARE_NAME, to: '/tournament', belt: 'tournament' as const },
   { title: 'Scoreboard', to: '/match/control', belt: 'tournament' as const, clearBout: true as const },
   { title: 'Round Timer', to: '/training', belt: 'tournament' as const },
 ] as const;
@@ -277,16 +301,8 @@ export const COMPETITION_MENU_PRO: readonly {
   belt: 'tournament';
 }[] = [];
 
-export const TOURNAMENT_SOFTWARE_NAME = 'Tournament Software';
-
 /** Working title kept for longer appetite copy. Not the Pro hub button or Suite heading. */
 export const TOURNAMENT_SUITE_NAME = 'In-House Tournament Management Suite';
-
-/**
- * Fourth Advantage Pro hub button and the heading on the page it opens.
- * The Coming Soon ad keeps COMPETITION_MANAGEMENT_PRO_LABEL.
- */
-export const TOURNAMENT_MANAGEMENT_PRO_LABEL = 'Competition and Tournament Management';
 
 /**
  * Lead under that heading. Rankings stay on Competitor Management System.
@@ -337,17 +353,23 @@ export const ROUND_CONTROLLER_PATH = '/training/control';
 export const SUITE_FROM = 'suite';
 
 /**
- * Basic Coach Mock Tournament, including when Pro is also unlocked and the
- * board was opened from the Coach page. Suite brackets stay the Pro board.
+ * The retired plain practice bracket. Instructor Edition now gets the full
+ * Tournament Software, so the board is plain only when this browser has no
+ * competition suite door at all (see competitionSuiteOpen). The /tournament
+ * route already requires that door, so in practice this is false.
+ * Suite brackets are never plain.
  */
-export function isPlainCoachTournament(from: string | null, basicCoach: boolean): boolean {
-  if (from === SUITE_FROM) return false;
-  return from === COACH_BOARD_FROM || basicCoach;
+export function isPlainCoachTournament(from: string | null, competitionSuite: boolean): boolean {
+  if (from === SUITE_FROM || from === WHITE_BOARD_FROM) return false;
+  return !competitionSuite;
 }
 
-/** Keep `from=suite` or `from=unlimited` on links opened from that hub. Other callers stay unchanged. */
-export function withHubFrom(path: string, from: typeof SUITE_FROM | typeof UNLIMITED_FROM | null): string {
-  if (from !== SUITE_FROM && from !== UNLIMITED_FROM) return path;
+/** Keep `from=suite`, `from=unlimited`, or `from=white` on links opened from that hub. Other callers stay unchanged. */
+export function withHubFrom(
+  path: string,
+  from: typeof SUITE_FROM | typeof UNLIMITED_FROM | typeof WHITE_BOARD_FROM | null,
+): string {
+  if (from !== SUITE_FROM && from !== UNLIMITED_FROM && from !== WHITE_BOARD_FROM) return path;
   const hashAt = path.indexOf('#');
   const hash = hashAt >= 0 ? path.slice(hashAt) : '';
   const base = hashAt >= 0 ? path.slice(0, hashAt) : path;
@@ -444,7 +466,7 @@ export const MEDIA_EDITION_MENU: readonly SuiteMenuLink[] = [
 /** Bottom-of-page guidance on the Media Console manage screen. */
 export const MEDIA_CONSOLE_INSTRUCTIONS = [
   'Gold On means that folder plays on the TV.',
-  'Add photos still uses Google Photos or this phone. Google Drive is an extra source. Connect Google Photos to pick albums.',
+  'Add photos still uses Google Photos or this device. Google Drive is an extra source. Connect Google Photos to pick albums.',
   'Tap the left preview on a photo or video to include or skip it. Checked and bright is On. Dimmed is Off.',
   'Off items stay in the list and keep their order.',
   'One On clip loops alone. Several play in list order.',
@@ -478,7 +500,7 @@ export function parentToolboxPath(
 
 export function toolEyebrow(proUnlocked: boolean, coachUnlocked: boolean, seated = false): string {
   if (proUnlocked) return GYM_CONSOLE_NAME;
-  if (coachUnlocked || seated) return 'Advantage Coach';
+  if (coachUnlocked || seated) return 'Advantage Instructor Edition';
   return GYM_CONSOLE_NAME;
 }
 
@@ -492,7 +514,7 @@ export function techniquesPageEyebrow(
   coachUnlocked: boolean,
   seated = false,
 ): string {
-  if (seated) return 'Advantage Coach';
+  if (seated) return 'Advantage Instructor Edition';
   return toolEyebrow(proUnlocked, coachUnlocked, false);
 }
 
@@ -555,9 +577,9 @@ export function carryHubFrom(path: string, search: string): string {
   return `${pathname}${qs ? `?${qs}` : ''}${hash}`;
 }
 
-/** Owner Console label; Coach keeps Mock Tournament when Pro is off. */
-export function tournamentToolLabel(proUnlocked: boolean): string {
-  return proUnlocked ? TOURNAMENT_SOFTWARE_NAME : MOCK_TOURNAMENT_NAME;
+/** Bracket board title. Instructor Edition, Pro, and seats all get Tournament Software. */
+export function tournamentToolLabel(competitionSuite: boolean): string {
+  return competitionSuite ? TOURNAMENT_SOFTWARE_NAME : MOCK_TOURNAMENT_NAME;
 }
 
 /** Pro includes Coach tools. Coach-only unlock still opens them on its own. */
@@ -806,6 +828,21 @@ export function coachDoorOpen(
   seated: boolean,
 ): boolean {
   return coachToolsOpen(proUnlocked, coachUnlocked) || seated;
+}
+
+/**
+ * Competition and Tournament Management suite: full Tournament Software (64
+ * competitors, Pro size presets), bracket skins, the Competition lesson template,
+ * and linked-bout skins. Instructor Edition includes it (owner, 14 Nov 2026), so it
+ * opens on the same door as the Coach tools: Instructor, Pro, or a live seat.
+ * Display only. It does not open /suite, the Pro Console, or Lesson Cloud.
+ */
+export function competitionSuiteOpen(
+  proUnlocked: boolean,
+  coachUnlocked: boolean,
+  seated: boolean,
+): boolean {
+  return coachDoorOpen(proUnlocked, coachUnlocked, seated);
 }
 
 /**

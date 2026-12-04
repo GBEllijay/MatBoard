@@ -99,7 +99,7 @@ function cloudFetcher(env: GymCloudEnv): typeof fetch {
 
 test('the photo copy switches to Advantage Cloud only when Cloud is on', () => {
   assert.match(CLASS_PHOTO_PROMOTIONS_STAY, /Advantage does not host them/);
-  assert.match(CLASS_PHOTO_PROMOTIONS_SAVED_PHONE, /Saved on this phone/);
+  assert.match(CLASS_PHOTO_PROMOTIONS_SAVED_PHONE, /Saved on this device/);
   assert.equal(classPhotoStayCopy(false), CLASS_PHOTO_PROMOTIONS_STAY);
   assert.match(classPhotoStayCopy(true), /Uploaded to Advantage Cloud/);
   assert.match(CLASS_PHOTO_CLOUD_STAY, /Approved/);
@@ -138,13 +138,14 @@ test('an owner with Cloud on puts a daily photo in gallery/approved and does not
   assert.equal(galleryUploadLane({ kind: 'owner' }), 'approved');
   assert.equal(galleryUploadLane({ kind: 'seat', preset: 'coach' }), 'pending');
   assert.equal(galleryUploadLane({ kind: 'seat', preset: 'instructors' }), 'pending');
-  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'assistant-coach' }), null);
+  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'assistant-coach' }), 'pending');
+  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'program-director', approvalRequired: false }), 'approved');
   assert.equal(galleryUploadLane({ kind: 'owner', approvalRequired: false }), 'approved');
   assert.equal(galleryUploadLane({ kind: 'seat', preset: 'coach', approvalRequired: true }), 'pending');
   assert.equal(galleryUploadLane({ kind: 'seat', preset: 'coach', approvalRequired: false }), 'approved');
   assert.equal(galleryUploadLane({ kind: 'seat', preset: 'instructors', approvalRequired: false }), 'approved');
-  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'assistant-coach', approvalRequired: false }), null);
-  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'program-director', approvalRequired: false }), null);
+  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'assistant-coach', approvalRequired: false }), 'approved');
+  assert.equal(galleryUploadLane({ kind: 'seat', preset: 'program-director', approvalRequired: false }), 'approved');
   const secret = await signingSecret();
   const bucket = new MemoryBucket();
   const env: GymCloudEnv = { GYM_MEDIA: bucket, ENTITLEMENT_SIGNING_KEY: secret, ENTITLEMENT_KEY_ID: 'k1' };
@@ -178,7 +179,7 @@ test('an owner with Cloud on puts a daily photo in gallery/approved and does not
   assert.equal([...bucket.objects.keys()].some((key) => key.includes('/gallery/pending/')), false);
   assert.equal(
     classPhotoResultNote({ cloud: true, lane: 'approved', failed: false, needsDrive: false }),
-    'Uploaded to Advantage Cloud. Approved.',
+    'Uploaded to Advantage Cloud Gallery. Approved.',
   );
 });
 

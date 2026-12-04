@@ -1,13 +1,18 @@
 import { useAudioPrefs, useTrainingSkin, useTrainingState } from '../hooks/useStores';
-import { patchAudioPrefs, type StartCue } from '../lib/audio';
+import { patchAudioPrefs, START_CUE_OPTIONS } from '../lib/audio';
 import { EndCueControls } from './EndCueControls';
+import { RoundStartOnlyToggle } from './RoundStartOnlyToggle';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
+import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
+import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
+import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { setTrainingSkin, visibleTrainingSkin } from '../lib/trainingSkin';
 import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
 import { WheelPicker } from './WheelPicker';
 import { durationOptions, REST_RANGE, ROUND_COUNT_OPTIONS, ROUND_LENGTH_RANGE } from '../lib/timeWheel';
 import {
+  resetTrainingPeriod,
   resetTrainingSession,
   setBreakMs,
   setEndSound,
@@ -27,14 +32,18 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
   /** A locked polished pick shows as Classic, which is what the timer paints. White shows Mock-Tournament. */
   const polishedOpen = usePolishedSkinsUnlocked();
   const whiteBase = useWhiteBaseSkins();
-  const skin = visibleTrainingSkin(useTrainingSkin(), polishedOpen, whiteBase);
-  const picker = polishedOpen || whiteBase;
+  const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
+  const skin = visibleTrainingSkin(useTrainingSkin(), polishedOpen, whiteBase, whiteProductOpen);
+  const picker = polishedOpen || whiteProductOpen;
 
   return (
     <>
       <fieldset>
         <legend>Round length</legend>
         <WheelPicker label="Round length" value={training.workMs} options={WORK_OPTIONS} onChange={setWorkMs} />
+        <button type="button" className="btn btn--ghost training-reset-clock" onClick={() => resetTrainingPeriod()}>
+          Reset clock
+        </button>
       </fieldset>
 
       <fieldset>
@@ -82,21 +91,22 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
         </label>
         <div className="cue-preview">
           <p className="cue-preview-label">Training start sound</p>
-          <div className="presets presets--split" role="radiogroup" aria-label="Training start sound">
-            {(['beep', 'combate'] as const satisfies readonly StartCue[]).map((id) => (
+          <div className="presets presets--start-cue" role="radiogroup" aria-label="Training start sound">
+            {START_CUE_OPTIONS.map((option) => (
               <button
-                key={id}
+                key={option.id}
                 type="button"
                 role="radio"
-                aria-checked={audio.startCue === id}
-                className={`preset${audio.startCue === id ? ' preset--on' : ''}`}
-                onClick={() => patchAudioPrefs({ startCue: id })}
+                aria-checked={audio.startCue === option.id}
+                className={`preset${audio.startCue === option.id ? ' preset--on' : ''}`}
+                onClick={() => patchAudioPrefs({ startCue: option.id })}
               >
-                {id === 'beep' ? 'Beep' : 'Combate'}
+                {option.label}
               </button>
             ))}
           </div>
         </div>
+        <RoundStartOnlyToggle />
         <label className="toggle">
           <input
             type="checkbox"

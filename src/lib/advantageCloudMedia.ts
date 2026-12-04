@@ -42,7 +42,7 @@ export const CLOUD_CHUNK_BYTES = 8 * 1024 * 1024;
 
 export const CLOUD_SIGN_IN_MESSAGE = 'Sign in on this device to use Advantage Cloud.';
 export const CLOUD_ROLE_MESSAGE = 'Assistant coaches can play and download these files. A coach uploads them.';
-export const CLOUD_SAVED_MESSAGE = 'Saved to Advantage Cloud. This phone keeps a copy.';
+export const CLOUD_SAVED_MESSAGE = 'Saved to Advantage Cloud. This device keeps a copy.';
 export const CLOUD_SENT_FOR_APPROVAL =
   'Sent to Advantage Cloud for approval. It shows after the owner or an Instructors seat approves it in Review Inbox.';
 export const CLOUD_DAILY_DROP_ONLY =
@@ -63,7 +63,9 @@ export type CloudMediaPurpose =
   | 'gallery'
   | 'instructor-video'
   | 'instructor-photo'
-  | 'from-instructor';
+  | 'from-instructor'
+  /** Pro Shop, Events, or Schedule folder (`body.folder` picks which). Gallery keeps `gallery`. */
+  | 'cloud-folder';
 export type CloudMediaHome = 'device' | 'advantage-cloud';
 
 export type CloudAccess = { read: boolean; upload: boolean };
@@ -151,6 +153,7 @@ export function ownerCloudGrantOpen(row: { product: string; source: string }): b
 /**
  * Assistant coach can play and download. Coach and Instructors can upload.
  * The owner can upload. A program director does not use daily videos or lesson plans.
+ * Gallery upload (`galleryUpload`) does not change these write rules.
  */
 export function cloudMediaAccess(input: {
   plusCloud: boolean;
@@ -164,6 +167,24 @@ export function cloudMediaAccess(input: {
   if (preset === 'coach' || preset === 'instructors') return { read: true, upload: true };
   if (preset === 'assistant-coach') return { read: true, upload: false };
   return { read: true, upload: false };
+}
+
+/**
+ * Who may read the gym's display gallery (approved class photos and approved
+ * daily videos). A seat with the Gallery upload switch on gets this even when
+ * `cloudMediaAccess` still denies general Cloud reading and every write.
+ * When `galleryUpload` is omitted, the preset's factory switch is used.
+ */
+export function cloudGalleryLibraryOpen(input: {
+  plusCloud: boolean;
+  kind: 'owner' | 'seat';
+  preset?: string | null;
+  galleryUpload?: boolean;
+}): boolean {
+  if (!input.plusCloud) return false;
+  if (cloudMediaAccess(input).read) return true;
+  if (typeof input.galleryUpload === 'boolean') return input.galleryUpload;
+  return input.preset === 'program-director' || input.preset === 'instructors';
 }
 
 /**
@@ -267,6 +288,16 @@ const SKIN_IMAGE_KEY = /^skins\/[a-z0-9]{8,40}$/;
 const SKIN_META_KEY = /^skins\/[a-z0-9]{8,40}\.json$/;
 const GALLERY_KEY = /^gallery\/(pending|approved|rejected)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/;
 const INSTRUCTOR_FOLDER_KEY = /^instructors\/[A-Za-z0-9_-]{1,80}\/(videos|photos)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/;
+/**
+ * Pro Shop, Events, and Schedule folders in Advantage Cloud: `{folder}/{file}`.
+ * Same flat layout as the gym tree (`pro-shop/`, `events/`) in Drive and OneDrive.
+ * Gallery is not here: it keeps `gallery/{lane}/{date}/{file}`.
+ */
+export const CLOUD_SIDE_FOLDERS = ['pro-shop', 'events', 'schedule'] as const;
+export type CloudSideFolder = (typeof CLOUD_SIDE_FOLDERS)[number];
+const SIDE_FOLDER_KEY = /^(pro-shop|events|schedule)\/[A-Za-z0-9._-]{1,80}$/;
+/** A seat's upload waiting for the owner: `{folder}/pending/{file}`. The flat `{folder}/{file}` is approved. */
+const SIDE_FOLDER_PENDING_KEY = /^(pro-shop|events|schedule)\/pending\/[A-Za-z0-9._-]{1,80}$/;
 const FROM_INSTRUCTOR_KEY = /^students\/[A-Za-z0-9][A-Za-z0-9._-]{0,79}\/from-instructor\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/;
 
 /** Uploaded skins per license. The bytes still use the bucket cap below. */
@@ -302,6 +333,8 @@ export function cloudObjectKey(licenseId: string, relativePath: string): string 
     !PENDING_REPLAY_KEY.test(relativePath) &&
     !PENDING_STATUS_KEY.test(relativePath) &&
     !GALLERY_KEY.test(relativePath) &&
+    !SIDE_FOLDER_KEY.test(relativePath) &&
+    !SIDE_FOLDER_PENDING_KEY.test(relativePath) &&
     !INSTRUCTOR_FOLDER_KEY.test(relativePath) &&
     !FROM_INSTRUCTOR_KEY.test(relativePath)
   ) {
@@ -318,22 +351,30 @@ export function cloudObjectKey(licenseId: string, relativePath: string): string 
 export type GalleryCloudLane = 'pending' | 'approved' | 'rejected';
 
 /**
- * Owner photos go straight to approved. Coach and Instructors seats land in
- * pending when Cloud approval is on (the default), or approved when the owner
- * has turned that gym-wide setting off. The client cannot choose the lane.
- * Assistant coaches and program directors do not upload class photos.
+ * Owner uploads go straight to approved. Every seat that can open the Cloud
+ * folders (Instructors, Coach, Assistant Coach, Program Director, any seat with
+ * Media Gallery on) lands in pending while the owner's Cloud approval switch is
+ * on (the default), or approved when the owner has turned it off. The client
+ * cannot choose the lane. Whether the seat may open the folders at all is the
+ * server's actor check (`read` or `galleryRead`), not this function.
+ * Same rule for Gallery, Pro Shop, Events, and Schedule.
  */
 export function galleryUploadLane(input: {
   kind: 'owner' | 'seat';
   preset?: string | null;
-  /** License-level Cloud setting. Omit or true keeps today's pending-for-seats rule. */
+  /** License-level Cloud setting. Omit or true keeps the pending-for-seats rule. */
   approvalRequired?: boolean;
-}): 'pending' | 'approved' | null {
+}): 'pending' | 'approved' {
   if (input.kind === 'owner') return 'approved';
-  if (input.preset === 'coach' || input.preset === 'instructors') {
-    return input.approvalRequired === false ? 'approved' : 'pending';
-  }
-  return null;
+  return input.approvalRequired === false ? 'approved' : 'pending';
+}
+
+/**
+ * Who approves or rejects a pending Gallery, Pro Shop, Events, or Schedule file:
+ * the license owner only. Daily videos keep their own rule (galleryDecisionAllowed).
+ */
+export function cloudFolderApprovalAllowed(input: { kind: 'owner' | 'seat' }): boolean {
+  return input.kind === 'owner';
 }
 
 /** Owner, or an Instructors seat. A coach cannot approve their own upload. */
@@ -398,6 +439,51 @@ export function parseGalleryCloudPath(path: string): { lane: GalleryCloudLane; d
   const lane = match[1];
   if (lane !== 'pending' && lane !== 'approved' && lane !== 'rejected') return null;
   return { lane, dateKey: match[2], name: match[3] };
+}
+
+export function isCloudSideFolder(value: unknown): value is CloudSideFolder {
+  return typeof value === 'string' && (CLOUD_SIDE_FOLDERS as readonly string[]).includes(value);
+}
+
+/**
+ * Approved: `pro-shop/{file}`, `events/{file}`, `schedule/{file}` (every file
+ * uploaded before approval existed is here and counts as approved).
+ * Pending: `{folder}/pending/{file}`. Null for any other folder or a bad name.
+ */
+export function sideFolderCloudPath(folder: string, fileName: string, lane: 'approved' | 'pending' = 'approved'): string | null {
+  if (!isCloudSideFolder(folder)) return null;
+  const name = safePathSegment((fileName.split(/[/\\]/).pop() ?? '').trim(), 'file');
+  const path = lane === 'pending' ? `${folder}/pending/${name}` : `${folder}/${name}`;
+  return (lane === 'pending' ? SIDE_FOLDER_PENDING_KEY : SIDE_FOLDER_KEY).test(path) ? path : null;
+}
+
+export function parseSideFolderCloudPath(path: string): { folder: CloudSideFolder; name: string; lane: 'approved' | 'pending' } | null {
+  const pending = SIDE_FOLDER_PENDING_KEY.test(path);
+  if (!pending && !SIDE_FOLDER_KEY.test(path)) return null;
+  const parts = path.split('/');
+  const folder = parts[0];
+  if (!isCloudSideFolder(folder)) return null;
+  return { folder, name: parts[parts.length - 1], lane: pending ? 'pending' : 'approved' };
+}
+
+/** Pending `{folder}/pending/{file}` to its approved `{folder}/{file}`. */
+export function sideFolderApprovedPath(pendingPath: string): string | null {
+  const parsed = parseSideFolderCloudPath(pendingPath);
+  if (!parsed || parsed.lane !== 'pending') return null;
+  return sideFolderCloudPath(parsed.folder, parsed.name, 'approved');
+}
+
+/** Photos, videos, and PDFs (a printed schedule or flyer). */
+export function sideFolderMimeAllowed(mime: string): boolean {
+  return mime.startsWith('image/') || mime.startsWith('video/') || mime === 'application/pdf';
+}
+
+/**
+ * Who may delete from Gallery, Pro Shop, Events, and Schedule: the owner and an
+ * Instructors seat, the same rule as Cloud gallery delete before folders.
+ */
+export function cloudFolderDeleteAllowed(input: { kind: 'owner' | 'seat'; preset?: string | null }): boolean {
+  return galleryDecisionAllowed(input);
 }
 
 export function instructorCloudPath(
@@ -536,7 +622,8 @@ export function cloudRelativePath(input: {
     input.purpose === 'gallery' ||
     input.purpose === 'instructor-video' ||
     input.purpose === 'instructor-photo' ||
-    input.purpose === 'from-instructor'
+    input.purpose === 'from-instructor' ||
+    input.purpose === 'cloud-folder'
   ) {
     return { ok: false, error: CLOUD_ROLE_MESSAGE };
   }
@@ -751,7 +838,7 @@ export type CloudUploadResume = {
 
 type CloudFetcher = typeof fetch;
 
-function cloudUrl(path: string): string {
+export function cloudUrl(path: string): string {
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
   const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://advantagebjjtimer.com';
   return new URL(path, origin).toString();
@@ -805,6 +892,8 @@ export async function uploadAdvantageCloudFile(input: {
   /** Ignored for the object path. The server picks the lane from the license setting and the actor role. */
   lane?: 'pending' | 'approved';
   studentId?: string;
+  /** `cloud-folder` only: pro-shop, events, or schedule. */
+  folder?: CloudSideFolder;
   onProgress?: (sent: number, total: number) => void;
   /** Content fingerprint (cloudFingerprint.ts). The server skips a file this gym already has. */
   fingerprint?: string;
@@ -846,6 +935,7 @@ export async function uploadAdvantageCloudFile(input: {
           mime: input.mime,
           ...(input.lane ? { lane: input.lane } : {}),
           ...(input.studentId ? { studentId: input.studentId } : {}),
+          ...(input.folder ? { folder: input.folder } : {}),
           ...(input.fingerprint ? { fingerprint: input.fingerprint } : {}),
           ...(input.purpose === 'lesson' ? { planTarget: input.planTarget === 'template' ? 'template' : 'mine' } : {}),
         }),
@@ -1107,4 +1197,65 @@ export function setCloudReplayPending(pending: boolean): void {
 
 export function cloudReplayPendingSelected(): boolean {
   return replayPending;
+}
+
+export const CLOUD_DAILY_LIST_ERROR = 'Advantage Cloud could not be checked.';
+export const CLOUD_DAILY_SIGN_IN = 'Sign in on this device to download today\'s videos from Advantage Cloud.';
+export const CLOUD_DAILY_OPEN_ERROR = 'A video could not be opened from Advantage Cloud.';
+
+/** Approved daily videos only. Pending and rejected rows stay out. */
+export function isApprovedDailyCloudFile(row: Pick<CloudFileRow, 'path' | 'lane' | 'mime'>): boolean {
+  if (!isDailyVideoCloudPath(row.path)) return false;
+  if (row.lane && row.lane !== 'approved') return false;
+  const mime = (row.mime || '').toLowerCase();
+  return mime.startsWith('video/') || mime === 'application/octet-stream' || mime === '';
+}
+
+export type CloudDailyListResult =
+  | { status: 'needs-sign-in'; videos: CloudFileRow[] }
+  | { status: 'ready'; videos: CloudFileRow[] }
+  | { status: 'error'; videos: CloudFileRow[] };
+
+/** Today's approved daily videos for the lesson-plan download button. */
+export async function listApprovedCloudDailyVideos(input: {
+  dateKey: string;
+  token?: string;
+  fetcher?: CloudFetcher;
+}): Promise<CloudDailyListResult> {
+  const token = input.token ?? readCloudBearer();
+  if (!token || !isCalendarDateKey(input.dateKey)) return { status: 'needs-sign-in', videos: [] };
+  const fetcher = input.fetcher ?? fetch;
+  try {
+    const response = await fetcher(
+      cloudUrl(`/api/gym/cloud?op=list&purpose=daily-video&date=${encodeURIComponent(input.dateKey)}`),
+      { headers: { authorization: `Bearer ${token}` } },
+    );
+    if (response.status === 401 || response.status === 403) return { status: 'needs-sign-in', videos: [] };
+    if (!response.ok) return { status: 'error', videos: [] };
+    const body = (await response.json()) as { files?: CloudFileRow[] } | null;
+    const files = Array.isArray(body?.files) ? body.files : [];
+    return { status: 'ready', videos: files.filter(isApprovedDailyCloudFile) };
+  } catch {
+    return { status: 'error', videos: [] };
+  }
+}
+
+/** Bytes for one Cloud daily video. Null when the file cannot be opened. */
+export async function fetchCloudDailyVideoBlob(input: {
+  path: string;
+  token?: string;
+  fetcher?: CloudFetcher;
+}): Promise<Blob | null> {
+  const token = input.token ?? readCloudBearer();
+  if (!token || !input.path) return null;
+  const fetcher = input.fetcher ?? fetch;
+  try {
+    const response = await fetcher(cloudUrl(`/api/gym/cloud?op=file&path=${encodeURIComponent(input.path)}`), {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) return null;
+    return response.blob();
+  } catch {
+    return null;
+  }
 }

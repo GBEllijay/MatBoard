@@ -3,7 +3,10 @@ import test from 'node:test';
 import {
   DISTRIBUTE_BUTTON,
   DISTRIBUTE_DONE,
+  DISTRIBUTE_DONE_CLOUD,
   DISTRIBUTE_LEAD,
+  distributeDone,
+  distributeLead,
   LESSON_DRIVE_QUEUE_KEY,
   OWNER_DRIVE_BODY,
   OWNER_DRIVE_QUEUE,
@@ -145,6 +148,17 @@ test('Drive history keeps one draft per coach per day and drops file bytes', () 
   assert.match(DISTRIBUTE_LEAD, /optional/i);
   assert.equal(DISTRIBUTE_BUTTON, 'Upload for instructor distribution');
   assert.match(DISTRIBUTE_DONE, /not on Advantage/);
+  assert.equal(distributeLead(false), DISTRIBUTE_LEAD);
+  assert.equal(distributeDone(false), DISTRIBUTE_DONE);
+});
+
+test('distribution copy names Advantage Cloud when Cloud is on', () => {
+  assert.match(distributeLead(true), /Advantage Cloud for signed-in instructors/);
+  assert.equal(distributeDone(true), DISTRIBUTE_DONE_CLOUD);
+  assert.match(distributeDone(true), /Advantage Cloud/);
+  assert.match(distributeDone(true), /signed-in instructors/i);
+  assert.doesNotMatch(distributeLead(true), /not on Advantage|stay on this device/i);
+  assert.doesNotMatch(distributeDone(true), /not on Advantage|stay on this device/i);
 });
 
 test('slot media is an id and a name, and a Drive URL is refused', () => {
@@ -330,7 +344,7 @@ test('Daily Training copy is the Drive day-save handoff, including seated Pro in
   assert.equal(driveVideoProgressLabel(2, 3), 'Uploading 2 of 3 videos to Google Drive…');
   assert.match(
     drivePackageNotice({ lessonSaved: true, revisions: 1, uploaded: 0, failed: 1, unreachable: false }),
-    /Lesson text saved to Google Drive\. 1 video stays on this phone/,
+    /Lesson text saved to Google Drive\. 1 video stays on this device/,
   );
   assert.match(
     drivePackageNotice({ lessonSaved: true, revisions: 2, uploaded: 1, failed: 0, unreachable: false }),

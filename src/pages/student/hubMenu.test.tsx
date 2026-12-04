@@ -23,6 +23,7 @@ import {
   menuDestination,
 } from '../../lib/studentHubMenu.ts';
 import { DRIVE_BINDING_KEY } from '../../lib/googleDrive.ts';
+import { ProfilePage } from './ProfilePage.tsx';
 import { BackupMenu, ClearStudentMenu } from './BackupMenu.tsx';
 import { CoachMenu, CompeteMenu, ProgressMenu, StudentHub, TrainingMenu } from './StudentMenus.tsx';
 import {
@@ -30,7 +31,7 @@ import {
   EXISTING_PROFILES_HEADING,
   StudentProfileSwitcher,
 } from './StudentProfileSwitcher.tsx';
-import { ADD_PROFILE_LABEL, EXTRA_PROFILE_FIXTURE_KEY, readActiveStudentProfile, readStudentProfiles } from '../../lib/studentProfiles.ts';
+import { ADD_PROFILE_LABEL, ADD_PROFILE_NOTE, EXTRA_PROFILE_FIXTURE_KEY, readActiveStudentProfile, readStudentProfiles } from '../../lib/studentProfiles.ts';
 import { WhitePage } from '../White.tsx';
 
 const dom = new Window({ url: 'http://localhost/student?student=1' });
@@ -82,7 +83,7 @@ test('the hub is five groups and has no Menu card', () => {
   const labels = [...hub.host.querySelectorAll('a')].map((node) => node.getAttribute('aria-label') ?? '');
   assert.equal(labels.includes('Training & Journal'), true);
   assert.equal(labels.includes('My profile'), true);
-  assert.match(hub.host.querySelector('a[aria-label="My profile"]')?.getAttribute('href') ?? '', /\/student\/profile\?student=1$/);
+  assert.match(hub.host.querySelector('a[aria-label="My profile"]')?.getAttribute('href') ?? '', /\/student\/profile\?from=hub&student=1$/);
   assert.equal(text.includes('Pan Pacific'), false);
   assert.equal(text.includes('(mock)'), false);
   assert.equal(labels.includes('Rank & Progress'), true);
@@ -207,7 +208,7 @@ test('the hub profiles sheet lists existing profiles above the add button', () =
   localStorage.clear();
 });
 
-test('the hub header shows a profile photo that stays on this phone', () => {
+test('the hub header shows a profile photo that stays on this device', () => {
   const portrait = 'data:image/jpeg;base64,AAAA';
   localStorage.setItem('matboard.studentPortrait.v1', JSON.stringify({ version: 1, dataUrl: portrait }));
   const hub = mount(<StudentHub />, '/student?student=1');
@@ -353,6 +354,12 @@ test('Training & Journal has no Log today bar, and the journal links stay', () =
       label: "Techniques I'm working on",
       href: '/student/working?student=1',
       note: 'Same techniques as the tree',
+      leather: true,
+    },
+    {
+      label: 'Cross-training',
+      href: '/student/cross-training?from=training&student=1',
+      note: 'Strength, cardio, mobility. Not mat hours',
       leather: true,
     },
   ]);
@@ -687,14 +694,14 @@ test('Lock White uses the hub text button and leaves roster and journal in place
   localStorage.setItem('matboard.studentEdition.v1', '{"keep":"journal-belt-benchmark"}');
   localStorage.setItem(DRIVE_BINDING_KEY, '{"folderId":"keep-folder"}');
   const page = mount(<WhitePage />, '/white');
-  const lock = [...page.host.querySelectorAll('button')].find((node) => node.textContent?.trim() === 'Lock White');
+  const lock = [...page.host.querySelectorAll('button')].find((node) => node.textContent?.trim() === 'Lock Advantage BJJ Scoreboard');
   assert.ok(lock);
   assert.equal(lock.className, 'home__text-btn');
   const line = lock.closest('p');
-  assert.match(line?.textContent ?? '', /Advantage White is on for this browser/);
+  assert.match(line?.textContent ?? '', /Advantage BJJ Scoreboard is on for this browser/);
   assert.match(line?.textContent ?? '', /All products/);
   assert.equal(line?.querySelector('a')?.getAttribute('href'), '/products');
-  assert.match(page.host.textContent ?? '', /Buy Advantage White — \$9\.99/);
+  assert.match(page.host.textContent ?? '', /Buy Advantage BJJ Scoreboard — \$19\.99/);
   act(() => {
     lock.click();
   });
@@ -783,6 +790,52 @@ test('adding a second profile offers the $5.99 checkout unless the fixture is on
   assert.match(page.host.textContent ?? '', /Continue to checkout — \$5\.99/);
   assert.equal(page.host.querySelector('input[aria-label="Profile name"]'), null);
   assert.equal(readStudentProfiles(localStorage).profiles.length, 1);
+  unmount(page);
+  localStorage.clear();
+});
+
+test('profile page shows Rename and an Add photo button, with the file input visually hidden but labeled', () => {
+  localStorage.clear();
+  const page = mount(<StudentProfileSwitcher detail />, '/student/profile');
+  const photo = page.host.querySelector('label.s-profiles__photo');
+  assert.ok(photo);
+  assert.equal(photo?.textContent?.trim(), 'Add photo');
+  const input = photo?.querySelector('input[type="file"]');
+  assert.ok(input);
+  assert.equal(input?.className.includes('sr-only'), true);
+  assert.equal(input?.getAttribute('aria-label'), 'Portrait for My profile');
+  // No leftover "Portrait" text label above a raw file input.
+  assert.equal(page.host.textContent?.includes('Portrait'), false);
+  const rename = [...page.host.querySelectorAll('button')].find((node) => node.textContent?.trim() === 'Rename');
+  assert.ok(rename);
+  // The add bar keeps its function and price text.
+  const add = page.host.querySelector('[data-testid="student-profile-add"]');
+  assert.equal(add?.textContent, 'Add a profile — $5.99');
+  unmount(page);
+  localStorage.clear();
+});
+
+test('a set-up profile page keeps Rename in the box and moves Add a profile to the bottom', () => {
+  localStorage.clear();
+  const report = blankStudentReport(20);
+  report.profile.displayName = 'Sim Athlete';
+  saveStudentReport(localStorage, report);
+  const page = mount(<ProfilePage />, '/student/profile');
+  const box = page.host.querySelector('[data-testid="student-profile-switcher"]');
+  const foot = page.host.querySelector('[data-testid="student-profile-add-foot"]');
+  assert.ok(box);
+  assert.ok(foot);
+  assert.equal(box?.querySelector('[data-testid="student-profile-add"]'), null);
+  const add = foot?.querySelector('[data-testid="student-profile-add"]');
+  assert.equal(add?.textContent, 'Add a profile — $5.99');
+  assert.equal(foot?.querySelector('.s-profiles-afterthought__note')?.textContent, ADD_PROFILE_NOTE);
+  const rename = [...(box?.querySelectorAll('button') ?? [])].find((node) => node.textContent?.trim() === 'Rename');
+  assert.ok(rename);
+  act(() => {
+    (add as HTMLElement).click();
+  });
+  assert.match(page.host.textContent ?? '', /Continue to checkout — \$5\.99/);
+  assert.equal(foot?.querySelector('.s-profiles-afterthought__note'), null);
   unmount(page);
   localStorage.clear();
 });

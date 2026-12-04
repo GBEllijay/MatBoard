@@ -18,6 +18,7 @@ import {
   emptyTree,
   loadTechniqueArchive,
   loadTechniqueTree,
+  sanitizeArchive,
   removeNode,
   revealNode,
   renameTree,
@@ -303,4 +304,74 @@ test('the tree cap refuses another tree and leaves the saved ones alone', () => 
   const open = addTree(updateActive(archive, { ...activeTree(archive), root: null }));
   assert.equal(open.status, 'open');
   assert.equal(open.archive.trees.length, MAX_TREES);
+});
+
+function nestChain(titles: string[]): unknown {
+  const build = (names: string[], role: 'root' | 'branch'): Record<string, unknown> => ({
+    id: `node-${names[0].replace(/\s+/g, '-').toLowerCase()}`,
+    slotId: `slot-${names[0].replace(/\s+/g, '-').toLowerCase()}`,
+    kind: role,
+    title: names[0],
+    notes: '',
+    collapsed: false,
+    children: names.length > 1 ? [build(names.slice(1), 'branch')] : [],
+  });
+  return build(titles, 'root');
+}
+
+function titlesOf(node: { title: string; children: { title: string; children: unknown[] }[] } | null): string[] {
+  if (!node) return [];
+  return [node.title, ...node.children.flatMap((child) => titlesOf(child as typeof node))];
+}
+
+test('a 12-deep tree saves, loads, and survives archive backup without being trimmed', () => {
+  storage.clear();
+  const titles = Array.from({ length: MAX_TREE_DEPTH + 1 }, (_, i) => `Step ${i}`);
+  let doc = setRoot(emptyTree('Deep twelve'), titles[0], '');
+  let parentId = doc.root!.id;
+  for (const title of titles.slice(1)) {
+    const added = addChild(doc, parentId, 'branch');
+    assert.ok(added.id);
+    doc = updateNode(added.doc, added.id!, { title });
+    parentId = added.id!;
+  }
+  assert.equal(countNodes(doc.root), MAX_TREE_DEPTH + 1);
+  assert.equal(canAddChild(doc, parentId), false);
+  const saved = saveTechniqueTree(doc);
+  assert.equal(saved.saved, true);
+
+  const loaded = loadTechniqueTree();
+  assert.deepEqual(titlesOf(loaded.root), titles);
+  assert.equal(canAddChild(loaded, parentId), false);
+
+  const raw = JSON.parse(localStorage.getItem(TECHNIQUE_TREE_STORAGE_KEY) ?? '');
+  const backup = sanitizeArchive(raw);
+  assert.equal(backup.repaired, false);
+  assert.deepEqual(titlesOf(backup.archive.trees[0].root), titles);
+});
+
+test('an 8-deep tree saved on the old cap loads unchanged', () => {
+  storage.clear();
+  const titles = Array.from({ length: 9 }, (_, i) => `Legacy ${i}`);
+  const raw = {
+    version: 2,
+    activeId: 'legacy',
+    trees: [{ id: 'legacy', name: 'Legacy eight', root: nestChain(titles) }],
+  };
+  const backup = sanitizeArchive(raw);
+  assert.equal(backup.repaired, false);
+  assert.deepEqual(titlesOf(backup.archive.trees[0].root), titles);
+  assert.equal(countNodes(backup.archive.trees[0].root), 9);
+});
+
+test('a 13th step past the cap is dropped on load and marked repaired', () => {
+  const titles = Array.from({ length: MAX_TREE_DEPTH + 2 }, (_, i) => `Overflow ${i}`);
+  const backup = sanitizeArchive({
+    version: 2,
+    activeId: 'overflow',
+    trees: [{ id: 'overflow', name: 'Too deep', root: nestChain(titles) }],
+  });
+  assert.equal(backup.repaired, true);
+  assert.deepEqual(titlesOf(backup.archive.trees[0].root), titles.slice(0, MAX_TREE_DEPTH + 1));
+  assert.equal(countNodes(backup.archive.trees[0].root), MAX_TREE_DEPTH + 1);
 });

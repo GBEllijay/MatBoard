@@ -35,7 +35,7 @@ export const MEDIA_EDITION_PRICE_DETAIL = 'USD — one-time, when it launches';
 export const MEDIA_EDITION_LEAD = 'Scoreboard, round timer, and media console.';
 
 /** Same wording style as the other tiers' "Includes everything in …" line. */
-export const MEDIA_EDITION_INCLUDES = 'Includes everything in Advantage White.';
+export const MEDIA_EDITION_INCLUDES = 'Includes everything in Advantage BJJ Scoreboard.';
 
 export const MEDIA_EDITION_INCLUDED = [...WHITE_INCLUDED, MEDIA_CONSOLE_NAME] as const;
 
@@ -45,7 +45,7 @@ export type MediaEditionFeature = { title: string; body: string };
 export const MEDIA_EDITION_FEATURES: readonly MediaEditionFeature[] = [
   {
     title: 'Gallery',
-    body: 'Photos and videos loop fullscreen on the gym TV. Add them from this phone, from Google Photos (including albums), or from Google Drive.',
+    body: 'Photos and videos loop fullscreen on the gym TV. Add them from this device, from Google Photos (including albums), or from Google Drive.',
   },
   {
     title: 'Class Schedule',

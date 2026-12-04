@@ -1,13 +1,17 @@
 /**
  * The student sheet's D8. Tapping a term opens the shared index card.
  * Tapping a blank tile, or an empty pyramid slot, starts a new card on that face.
- * Zoom, pause, reset, and the factor buttons stay the stage's own controls.
+ * Zoom, pause, reset, and the face menu stay the stage's own controls.
  */
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { TopoStage } from '../preview/crystallineSweeps/TopoStage.tsx';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import type { D8Branch } from '../preview/crystallineSweeps/branches.ts';
+import { branchState } from '../lib/d8TreeLinks.ts';
+import { useTreeEdges } from './treeLinks.ts';
+import { activateTopoFace, TopoStage } from '../preview/crystallineSweeps/TopoStage.tsx';
 import { LIVE_ZOOM_MAX } from '../preview/crystallineSweeps/labels.ts';
 import { FACES } from '../preview/d8Subfactors/model.ts';
-import { FACE_GRID_MAX, buildSubfactorTopo, faceGridSize, faceSlots, faceTileCap, showOnDiamond } from '../preview/d8Subfactors/topoModel.ts';
+import { buildSubfactorTopo, faceGridSize, faceSlots, faceTileCap, showOnDiamond } from '../preview/d8Subfactors/topoModel.ts';
 import {
   INDEX_FACE_IDS,
   faceScoreExact,
@@ -24,8 +28,10 @@ import { additionsCsv, additionsForReview } from '../lib/glossaryAdditions.ts';
 import { IndexTermLink } from './IndexTermLink.tsx';
 import {
   catalogLines,
+  closeIndexCard,
   commitIndexCards,
   getIndexCardFile,
+  getOpenState,
   noteAddition,
   openTerm,
   startDraft,
@@ -39,18 +45,31 @@ import '../preview/d8Subfactors/d8Subfactors.css';
 import './liveD8.css';
 
 /**
- * Most cards one face can draw: a 5×5 split, 25 tiles.
- * Each face grows on its own: up to 9 cards is 3×3, 10–16 is 4×4, 17–25 is 5×5.
- * Past 25 the face stays 5×5 with its 25 strongest cards (rating, then newest),
- * shows "+N more", and every card stays in the list under the diamond.
- */
-export const D8_FACE_CAP = FACE_GRID_MAX * FACE_GRID_MAX;
-/**
  * The face list only replaces the face readout past this zoom. It sits above the
  * live zoom ceiling, so a deeper zoom keeps the readout, as it has since the clamp landed.
  */
 const LIVE_LIST_ZOOM = LIVE_ZOOM_MAX + 1;
 export const D8_STAGE_HEIGHT_KEY = 'matboard.student.d8StageHeight.v1';
+/** Branches on or off on the live D8, remembered on this device. Off until the student turns them on. */
+export const D8_BRANCHES_KEY = 'matboard.student.d8Branches.v1';
+
+function readFlag(key: string): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(key: string, on: boolean) {
+  try {
+    localStorage.setItem(key, on ? '1' : '0');
+  } catch {
+    /* private mode */
+  }
+}
+
+const NO_BRANCHES: readonly D8Branch[] = [];
 /** About 1.5× the old 420px stage. */
 export const D8_STAGE_DEFAULT = 630;
 export const D8_STAGE_MIN = 260;
@@ -120,7 +139,22 @@ export function SheetD8Thumb({ onExpand, baseline }: { onExpand: () => void; bas
   );
 }
 
+/** Always-on door to the Technique Tree, so the link does not vanish once branches exist. */
+function TreeDoor() {
+  const { pathname, search } = useLocation();
+  const from = pathname === '/student' ? 'home' : pathname === '/student/self-assessment' ? 'assessment' : 'profile';
+  const preview = new URLSearchParams(search).get('student') === '1' ? '&student=1' : '';
+  return (
+    <p className="d8-live-tree-door">
+      <Link to={`/student/tree?from=${from}${preview}#trees`} data-testid="d8-open-tree" onClick={() => closeIndexCard()}>
+        Technique tree · Build a pathway ›
+      </Link>
+    </p>
+  );
+}
+
 export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const cards = useShownCards(baseline);
   const model = useMesh(cards);
   const [focus, setFocus] = useState(-1);
@@ -134,6 +168,31 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
   const faceId = face && isLiveFace(face.id) ? face.id : null;
   const drilled = Boolean(faceId && zoom >= LIVE_LIST_ZOOM && !holdDiamond);
   const expanded = stageHeight >= d8StageMax() - 8;
+  const { edges } = useTreeEdges(cards);
+  const cardsKey = cards.map((card) => `${card.faceId}:${card.id}:${card.rating}:${card.tile}:${card.name}`).join('|');
+  const state = useMemo(() => branchState(model, cards, edges), [model, cardsKey, edges]);
+  const [showBranches, setShowBranches] = useState(() => readFlag(D8_BRANCHES_KEY));
+  const [xrayOnly, setXrayOnly] = useState(false);
+  const [chainPick, setChainPick] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const chains = state.kind === 'ready' ? state.chains : [];
+  const xrayMode = showBranches || xrayOnly;
+  const picked = chains[chainPick] ?? chains[0] ?? null;
+  const chain = playing && xrayMode && picked ? picked : null;
+  const branches = showBranches && state.kind === 'ready' ? state.branches : NO_BRANCHES;
+
+  useEffect(() => {
+    if (chainPick >= chains.length && chainPick !== 0) setChainPick(0);
+    if (!chains.length && playing) setPlaying(false);
+  }, [chains.length, chainPick, playing]);
+
+  const toggleBranches = () => {
+    setShowBranches((on) => {
+      writeFlag(D8_BRANCHES_KEY, !on);
+      if (on) setPlaying(false);
+      return !on;
+    });
+  };
 
   const rememberHeight = (next: number) => {
     const height = clampD8StageHeight(next);
@@ -154,8 +213,26 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
     setZoomCommand((command) => ({ zoom: 1, id: (command?.id ?? 0) + 1 }));
   };
 
+  const collapseFace = () => {
+    setFocus(-1);
+    setHoldDiamond(false);
+    setZoomCommand((command) => ({ zoom: 1, id: (command?.id ?? 0) + 1 }));
+  };
+
+  useEffect(() => {
+    if (!faceId) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || getOpenState()) return;
+      event.preventDefault();
+      collapseFace();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [faceId]);
+
   return (
     <div
+      ref={rootRef}
       className="d8-live d8sf"
       data-testid="live-d8"
       data-stage-height={stageHeight}
@@ -175,6 +252,7 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
         hue={1}
         fitZoom
         separateLabels
+        legend="select"
         zoomCommand={zoomCommand}
         onZoom={setZoom}
         onEmptyTile={(tileIndex) => {
@@ -182,9 +260,8 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
           if (tile && isLiveFace(tile.faceId)) startDraft(tile.faceId);
         }}
         onFocus={(index) => {
-          if (index < 0) {
-            setFocus(-1);
-            setHoldDiamond(false);
+          if (index < 0 || index === focus) {
+            collapseFace();
             return;
           }
           setFocus(index);
@@ -194,6 +271,10 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
           if (id) openTerm(id);
         }}
         onDrill={() => undefined}
+        branches={branches}
+        xray={xrayMode}
+        chain={chain}
+        onChainStop={() => setPlaying(false)}
       />
       <button
         type="button"
@@ -219,13 +300,69 @@ export function LiveD8({ baseline }: { baseline?: FaceBaseline | null } = {}) {
         <button type="button" data-testid="d8-fit" onClick={() => rememberHeight(expanded ? D8_STAGE_DEFAULT : d8StageMax())}>
           {expanded ? 'Fit' : 'Expand'}
         </button>
+        <button type="button" data-testid="d8-branches" aria-pressed={showBranches} onClick={toggleBranches}>
+          {showBranches ? 'Branches on' : 'Branches'}
+        </button>
+        <button
+          type="button"
+          data-testid="d8-xray"
+          aria-pressed={xrayMode}
+          disabled={showBranches}
+          title={showBranches ? 'X-ray stays on while branches show' : undefined}
+          onClick={() => setXrayOnly((on) => !on)}
+        >
+          {xrayMode ? 'X-ray on' : 'X-ray'}
+        </button>
+        {xrayMode && chains.length ? (
+          <button type="button" data-testid="d8-chain" aria-pressed={playing} onClick={() => setPlaying((on) => !on)}>
+            {playing ? 'Stop chain' : 'Follow the chain'}
+          </button>
+        ) : null}
       </div>
+      {xrayMode && chains.length ? (
+        <label className="d8-live-chain-pick">
+          <span className="d8sf-kicker">Chain</span>
+          <select
+            aria-label="Chain"
+            data-testid="d8-chain-pick"
+            value={String(Math.min(chainPick, chains.length - 1))}
+            onChange={(event) => {
+              setChainPick(Number(event.target.value));
+              setPlaying(true);
+            }}
+          >
+            {chains.map((row, index) => (
+              <option key={row.id} value={String(index)}>
+                {row.names.join(' → ')}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <TreeDoor />
+      {showBranches && state.kind !== 'ready' ? (
+        <div className="d8-live-branch-hint" data-testid="d8-branches-empty" role="status">
+          <p>{state.hint}</p>
+          <p className="gl-note">Build a chain in the Technique tree, or open a card and tap Add a connection.</p>
+        </div>
+      ) : null}
+      {showBranches && state.kind === 'ready' ? (
+        <p className="gl-note d8-live-branch-note" data-testid="d8-branches-note">
+          {`${state.branches.length} ${state.branches.length === 1 ? 'branch' : 'branches'} from your Technique Tree and card connections. Tap a line to see which moves it joins.`}
+        </p>
+      ) : null}
       {drilled && faceId ? (
         <FaceList faceId={faceId} cards={cards} onBack={goDiamond} />
       ) : face && faceId ? (
-        <FaceReadout faceId={faceId} label={face.label} cards={cards.filter((card) => card.faceId === faceId)} slots={faceSlots(model, focus)} unrated={unratedLineNote(baseline)} />
+        <FaceReadout faceId={faceId} label={face.label} cards={cards.filter((card) => card.faceId === faceId)} slots={faceSlots(model, focus)} unrated={unratedLineNote(baseline)} onCollapse={collapseFace} />
       ) : (
-        <FaceScores cards={cards} unrated={unratedLineNote(baseline)} />
+        <FaceScores
+          cards={cards}
+          unrated={unratedLineNote(baseline)}
+          onPickFace={(id) => {
+            if (rootRef.current) activateTopoFace(rootRef.current, id);
+          }}
+        />
       )}
     </div>
   );
@@ -235,7 +372,11 @@ function isLiveFace(id: string): id is IndexFaceId {
   return FACES.some((face) => face.id === id);
 }
 
-/** Rows on each face, in FACES order, from how many cards that face has. */
+/**
+ * Rows on each face, in FACES order, from how many cards that face has.
+ * Up to 9 cards is 3×3, 10–16 is 4×4, 17–25 is 5×5, then the face keeps
+ * subdividing (26–36 is 6×6, and so on). Every card is drawn as a triangle.
+ */
 export function d8FaceGrids(cards: readonly LiveCard[]): number[] {
   return FACES.map((face) => (isLiveFace(face.id) ? faceGridSize(cards.filter((card) => card.faceId === face.id).length) : faceGridSize(0)));
 }
@@ -245,7 +386,7 @@ function useMesh(cards: readonly LiveCard[]) {
   const gridKey = useRef('');
   const grids = d8FaceGrids(cards);
   const nextGridKey = grids.join(',');
-  // A face that crosses 9 or 16 cards gets a finer split. The mesh is rebuilt only then.
+  // A face that crosses a square (9, 16, 25, 36, …) gets a finer split. The mesh is rebuilt only then.
   if (!modelRef.current || gridKey.current !== nextGridKey) {
     modelRef.current = buildSubfactorTopo(FACES, () => null, (faceIndex) => grids[faceIndex] ?? faceGridSize(0));
     gridKey.current = nextGridKey;
@@ -274,29 +415,30 @@ function strongest(cards: readonly LiveCard[]): LiveCard[] {
     .slice(0, faceTileCap(cards.length));
 }
 
-function moreLabel(count: number): string | null {
-  const extra = count - D8_FACE_CAP;
-  return extra > 0 ? `+${extra} more` : null;
-}
-
-function FaceScores({ cards, unrated }: { cards: readonly LiveCard[]; unrated: string }) {
+function FaceScores({
+  cards,
+  unrated,
+  onPickFace,
+}: {
+  cards: readonly LiveCard[];
+  unrated: string;
+  onPickFace: (faceId: IndexFaceId) => void;
+}) {
   return (
     <div className="crystal-readout">
       <section aria-label="Eight faces">
         <h2>Eight faces</h2>
-        <p>Tap a face, or use the factor buttons. {`Each score is the average of every line. ${unrated}`}</p>
+        <p>Tap a face, or pick one from the menu. {`Each score is the average of every line. ${unrated}`}</p>
         <ul className="d8sf-face-scores">
           {FACES.map((face) => {
             if (!isLiveFace(face.id)) return null;
             const score = faceScoreExact(cards, face.id).toFixed(1);
-            const extra = moreLabel(cards.filter((card) => card.faceId === face.id).length);
             return (
               <li key={face.id}>
-                <button type="button" onClick={() => document.querySelector<HTMLButtonElement>(`[data-face-button="${face.id}"]`)?.click()}>
+                <button type="button" onClick={() => onPickFace(face.id)}>
                   <span>{face.label}</span>
                   <span>{score} / 5</span>
                 </button>
-                {extra ? <span>{extra}</span> : null}
               </li>
             );
           })}
@@ -394,31 +536,34 @@ function FaceReadout({
   cards,
   slots,
   unrated,
+  onCollapse,
 }: {
   faceId: IndexFaceId;
   label: string;
   cards: readonly LiveCard[];
   slots: ReturnType<typeof faceSlots>;
   unrated: string;
+  onCollapse: () => void;
 }) {
   const byId = new Map(cards.map((card) => [card.id, card]));
-  const extra = moreLabel(cards.length);
   return (
-    <div className="crystal-readout">
+    <div className="crystal-readout" data-testid="face-readout">
       <section aria-label={`${label} sub-factors`}>
-        <h2>{label}</h2>
+        <div className="d8-live-face-head">
+          <h2>
+            <button type="button" className="d8-live-face-title" data-testid="face-heading" aria-expanded="true" onClick={onCollapse}>
+              {label}
+            </button>
+          </h2>
+          <button type="button" data-testid="face-close" onClick={onCollapse}>
+            Close
+          </button>
+        </div>
         <p data-testid="face-score" aria-live="polite">
           {faceScoreLine(cards, faceId)}
         </p>
         <p>{`Average of every line on this face. ${unrated}`}</p>
-        {extra ? (
-          <p>
-            <span className="d8sf-badge" data-more={faceId}>
-              {extra}
-            </span>
-          </p>
-        ) : null}
-        <FacePyramid faceId={faceId} label={label} slots={slots} byId={byId} />
+        <FacePyramid label={label} slots={slots} byId={byId} />
         <CardList faceId={faceId} cards={cards} />
       </section>
     </div>
@@ -426,12 +571,10 @@ function FaceReadout({
 }
 
 function FacePyramid({
-  faceId,
   label,
   slots,
   byId,
 }: {
-  faceId: IndexFaceId;
   label: string;
   slots: ReturnType<typeof faceSlots>;
   byId: ReadonlyMap<string, LiveCard>;
@@ -444,33 +587,19 @@ function FacePyramid({
         {card ? (
           <IndexTermLink name={card.name} className="d8sf-term" />
         ) : (
-          <button
-            type="button"
-            className="d8sf-empty"
-            data-empty-slot={slot.tileIndex}
-            aria-label="Add"
-            onClick={(event) => {
-              event.stopPropagation();
-              startDraft(faceId);
-            }}
-          >
-            + Add
-          </button>
+          <span className="d8sf-empty d8sf-empty--blank" data-empty-slot={slot.tileIndex} />
         )}
       </div>
     );
   };
-  const onBlank = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) startDraft(faceId);
-  };
   if (grid <= 3) {
     return (
-      <div className="d8sf-pyramid" data-testid="face-pyramid" data-grid={grid} role="group" aria-label={`${label} slots`} onClick={onBlank}>
+      <div className="d8sf-pyramid" data-testid="face-pyramid" data-grid={grid} role="group" aria-label={`${label} slots`}>
         {slots.map((slot) => slotNode(slot, { left: `${slot.x}%`, top: `${slot.y}%` }))}
       </div>
     );
   }
-  // 4×4 and 5×5: one centered row per mesh row so names wrap instead of piling up.
+  // 4×4 and finer: one centered row per mesh row so names wrap instead of piling up.
   const rows = Array.from({ length: grid }, (_, row) =>
     slots.filter((slot) => slot.row === row).sort((left, right) => left.x - right.x || left.tileIndex - right.tileIndex),
   );
@@ -481,10 +610,9 @@ function FacePyramid({
       data-grid={grid}
       role="group"
       aria-label={`${label} slots`}
-      onClick={onBlank}
     >
       {rows.map((row, index) => (
-        <div key={index} className="d8-live-pyramid-row" data-row={index} onClick={onBlank}>
+        <div key={index} className="d8-live-pyramid-row" data-row={index}>
           {row.map((slot) => slotNode(slot))}
         </div>
       ))}

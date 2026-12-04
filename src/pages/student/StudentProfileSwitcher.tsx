@@ -6,6 +6,7 @@ import { forgetProfilePortraitMirror, portraitFromFile } from '../../lib/profile
 import { clearFilmBlobs } from '../../lib/studentFilm';
 import {
   ADD_PROFILE_LABEL,
+  ADD_PROFILE_NOTE,
   DEFAULT_STUDENT_PROFILE_ID,
   addStudentProfile,
   deleteStudentProfile,
@@ -65,7 +66,14 @@ export const ADD_ADDITIONAL_PROFILES_LABEL = 'Add additional profiles';
 export const EXISTING_PROFILES_HEADING = 'Existing profiles';
 
 /** Switch, add, rename, and delete family profiles on this phone. */
-export function StudentProfileSwitcher({ detail = false }: { detail?: boolean }) {
+export function StudentProfileSwitcher({
+  detail = false,
+  addAtBottom = false,
+}: {
+  detail?: boolean;
+  /** After the first profile is set up, the add control sits at the bottom of the profile page. */
+  addAtBottom?: boolean;
+}) {
   const [registry, setRegistry] = useState<StudentProfileRegistry>(() => readStudentProfiles(localStorage));
   const [panel, setPanel] = useState<'closed' | 'add' | 'pay' | 'rename' | 'delete'>('closed');
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -152,7 +160,7 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
           ? 'Enter a name.'
           : result.reason === 'portrait'
             ? 'That photo could not be used.'
-            : 'This phone cannot store another profile.',
+            : 'This device cannot store another profile.',
       );
       refresh();
       return;
@@ -239,7 +247,7 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
     </ul>
   );
 
-  const addOrForms = (
+  const addButtonAndForms = (
     <>
       {panel === 'closed' ? (
         <button type="button" className="s-profiles__add" data-testid="student-profile-add" onClick={openAdd}>
@@ -264,7 +272,7 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
       {panel === 'add' ? (
         <div className="s-profiles__panel" role="region" aria-label={ADD_PROFILE_LABEL}>
           <h3>{ADD_PROFILE_LABEL}</h3>
-          <p>Name the profile. A portrait is optional. It stays on this phone.</p>
+          <p>Name the profile. A portrait is optional. It stays on this device.</p>
           <label>
             Name
             <input
@@ -275,9 +283,10 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
               onChange={(event) => setName(event.target.value)}
             />
           </label>
-          <label>
-            Optional portrait
+          <label className="s-profiles__photo">
+            {portrait ? 'Change photo' : 'Add photo (optional)'}
             <input
+              className="sr-only"
               aria-label="Optional profile portrait"
               type="file"
               accept="image/*"
@@ -296,6 +305,11 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
           {error ? <p className="s-profiles__error" role="alert">{error}</p> : null}
         </div>
       ) : null}
+    </>
+  );
+
+  const renameDeleteForms = (
+    <>
       {panel === 'rename' ? (
         <form
           className="s-profiles__panel"
@@ -325,7 +339,7 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
         <div className="s-profiles__panel" role="alertdialog" aria-label={`Delete ${pendingDelete.name}`}>
           <h3>Delete {pendingDelete.name}?</h3>
           <p>
-            This removes {pendingDelete.name}&apos;s journal, check-ins, rank, and the rest of that profile from this phone.
+            This removes {pendingDelete.name}&apos;s journal, check-ins, rank, and the rest of that profile from this device.
             The first profile stays.
           </p>
           <div className="s-profiles__actions">
@@ -341,13 +355,30 @@ export function StudentProfileSwitcher({ detail = false }: { detail?: boolean })
     </>
   );
 
+  const addOrForms = (
+    <>
+      {addButtonAndForms}
+      {renameDeleteForms}
+    </>
+  );
+
+  const addFoot = (
+    <section className="s-profiles-afterthought" data-testid="student-profile-add-foot">
+      {addButtonAndForms}
+      {panel === 'closed' ? <p className="s-profiles-afterthought__note">{ADD_PROFILE_NOTE}</p> : null}
+    </section>
+  );
+
   if (detail) {
     return (
-      <section className="s-profiles" aria-label="Profiles" data-testid="student-profile-switcher">
-        <h2>Profiles</h2>
-        {profileList}
-        {addOrForms}
-      </section>
+      <>
+        <section className="s-profiles" aria-label="Profiles" data-testid="student-profile-switcher">
+          <h2>Profiles</h2>
+          {profileList}
+          {addAtBottom ? renameDeleteForms : addOrForms}
+        </section>
+        {addAtBottom ? addFoot : null}
+      </>
     );
   }
 
@@ -437,9 +468,18 @@ function ProfileRow({
           <button type="button" onClick={onRename}>
             Rename
           </button>
-          <label>
-            Portrait
-            <input aria-label={`Portrait for ${profile.name}`} type="file" accept="image/*" onChange={(event) => onPortrait(event.target.files?.[0])} />
+          <label className="s-profiles__photo">
+            {profile.portrait ? 'Change photo' : 'Add photo'}
+            <input
+              className="sr-only"
+              aria-label={`Portrait for ${profile.name}`}
+              type="file"
+              accept="image/*"
+              onChange={(event) => {
+                onPortrait(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
           </label>
         </div>
       ) : null}

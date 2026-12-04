@@ -6,6 +6,7 @@
  */
 
 import { asRecord } from './plainValue.ts';
+import { MAX_TREE_DEPTH } from './techniqueTreeStore.ts';
 import {
   PROGRESS_NAME_MAX,
   PROGRESS_NOTE_MAX,
@@ -19,7 +20,8 @@ import {
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 const MAX_NODES = 200;
 const MAX_EDGES = 400;
-const MAX_DEPTH = 8;
+/** Same cap as the Technique Tree: a trail can be walked this many steps past the root. */
+const MAX_DEPTH = MAX_TREE_DEPTH;
 const MAX_FRAMES = 48;
 
 export const WORKING_RELATIONS: readonly { id: WorkingRelation; label: string }[] = [

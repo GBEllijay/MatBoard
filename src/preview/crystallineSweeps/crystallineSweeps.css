@@ -447,18 +447,51 @@ button.topo-label-face,
 
 .topo-legend[data-legend='select'] {
   display: block;
+  width: 100%;
 }
 
 .topo-legend__select {
+  box-sizing: border-box;
   width: 100%;
-  max-width: 28rem;
+  max-width: 100%;
   min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(244, 240, 228, 0.45);
-  border-radius: 8px;
+  padding: 0.2rem 0.9rem;
+  border: 2px solid #1c140e;
+  border-radius: 999px;
   background: #f4f0e4;
   color: #1c140e;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.topo-branch-names {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 210, 122, 0.8);
+  border-radius: 8px;
+  background: rgba(7, 19, 36, 0.92);
+  color: #fff4d6;
+  font-size: 14px;
+  text-align: center;
+}
+
+.d8-branch-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.d8-branch-list li[aria-current='true'] {
+  color: #ffd27a;
+}
+
+.crystal-toggle select[data-chain-pick] {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
 }

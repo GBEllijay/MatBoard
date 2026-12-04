@@ -28,6 +28,7 @@ import { PDF_SELFIE_ID, reportHeaderArt } from './pdfRaster.ts';
 import { loadStudentReport, todayIso } from './studentEdition.ts';
 import { getFilmBlob, loadFilms, type StudentFilm } from './studentFilm.ts';
 import { loadScouting, type ScoutingCard } from './studentScouting.ts';
+import { loadCrossTraining, type CrossTrainingLog } from './crossTraining.ts';
 import { loadCoachShelf, type CoachShelf } from './studentTools.ts';
 import { copyFilesToStudentDrive, type DriveCopyFile } from './studentDriveCopy.ts';
 import { PACKET_MIME } from './packets/core.ts';
@@ -51,6 +52,7 @@ export type StudentExportSource = {
   bracketPhotos: Record<string, string>;
   shelf: CoachShelf;
   films: readonly StudentFilm[];
+  crossTraining?: CrossTrainingLog;
   blobs?: readonly BackupBlob[];
   marks?: BackupMarkImages;
 };
@@ -157,6 +159,7 @@ async function gatherFromThisPhone(includeVideos: boolean): Promise<StudentExpor
     bracketPhotos: loadBracketPhotos(),
     shelf: loadCoachShelf(localStorage),
     films,
+    crossTraining: loadCrossTraining(localStorage),
     blobs,
     marks: {
       includeSelfie: visibility.selfie,
@@ -197,7 +200,7 @@ export async function runStudentEditionExport(
     const file = exportFile(kind, built, names);
     download(file.name, file.bytes);
     const targets = connectedBackupTargets(storage);
-    const lead = kind === 'json' ? journalBackupConfirmation(file.name, options.includeVideos) : `Downloaded ${file.name} on this phone.`;
+    const lead = kind === 'json' ? journalBackupConfirmation(file.name, options.includeVideos) : `Downloaded ${file.name} on this device.`;
     if (!targets.length) {
       return { ok: true, filename: file.name, message: kind === 'json' ? `${lead} ${JSON_DRIVE_NOTE}` : lead };
     }

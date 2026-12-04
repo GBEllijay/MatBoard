@@ -13,8 +13,8 @@
  */
 
 import { isCustomSkinId } from './customSkin.ts';
-import { SUITE_FROM, UNLIMITED_FROM, withHubFrom } from './productNames.ts';
-import { POLISHED_SKINS, isPolishedSkinId, type PolishedSkinSlug } from './polishedSkins.ts';
+import { SUITE_FROM, UNLIMITED_FROM, WHITE_BOARD_FROM, withHubFrom } from './productNames.ts';
+import { POLISHED_SKINS, isPolishedSkinId, resolvePolishedSkinId, type PolishedSkinSlug } from './polishedSkins.ts';
 
 /**
  * Old School matches the owner's tabletop flip boards: large points cards,
@@ -32,10 +32,16 @@ export const SCOREBOARD_SKIN = {
   OLD_SCHOOL: 'OLD_SCHOOL',
   /** Tournament board with Win and DQ under each gym name. Pro skin picker only. */
   QUICK_RESULT: 'QUICK_RESULT',
+  /** Broadcast-TV navy & logo blue scoreboard with centered oversized clock. */
+  CLEAN_MAT_BROADCAST: 'CLEAN_MAT_BROADCAST',
+  /** Rebuilt Old School: matte split-flap tiles, wide name plates, chalk-white comp 2. */
+  SPLIT_FLAP_PRO: 'SPLIT_FLAP_PRO',
+  /** High-contrast cream/ink daylight board for sunlit gyms. */
+  HIGH_CONTRAST_DAYLIGHT: 'HIGH_CONTRAST_DAYLIGHT',
   /** Polished skins (polishedSkins.ts). Media Edition and above only. */
   KIDS_ARCADE: 'KIDS_ARCADE',
   KIDS_STICKER: 'KIDS_STICKER',
-  KEYNOTE: 'KEYNOTE',
+  STAGE: 'STAGE',
   HEAVY_METAL: 'HEAVY_METAL',
   BRASIL: 'BRASIL',
   WOODBLOCK: 'WOODBLOCK',
@@ -45,6 +51,9 @@ export const SCOREBOARD_SKIN = {
   CREATURE_ANIME: 'CREATURE_ANIME',
   IDOL_HUNTERS: 'IDOL_HUNTERS',
   SHINOBI_ANIME: 'SHINOBI_ANIME',
+  DUNGEON_QUEST: 'DUNGEON_QUEST',
+  MECH_BATTLE: 'MECH_BATTLE',
+  ARCADE_FIGHTER: 'ARCADE_FIGHTER',
 } as const;
 
 export type ScoreboardSkinId = (typeof SCOREBOARD_SKIN)[keyof typeof SCOREBOARD_SKIN];
@@ -63,11 +72,18 @@ export const OLD_SCHOOL_SKIN_NAME = 'Old School';
 /** Switcher label. Keep this exact. */
 export const QUICK_RESULT_SKIN_NAME = 'Quick Result';
 
+export const CLEAN_MAT_BROADCAST_SKIN_NAME = 'Clean Mat Broadcast';
+export const SPLIT_FLAP_PRO_SKIN_NAME = 'Split-Flap Pro';
+export const HIGH_CONTRAST_DAYLIGHT_SKIN_NAME = 'High-Contrast Daylight';
+
 /** Skins the controller can select. Reserved ids stay out of the switcher. White never shows this list. */
 export const SELECTABLE_SCOREBOARD_SKINS = [
   { id: SCOREBOARD_SKIN.MOCK_TOURNAMENT, label: 'Mock-Tournament' },
   { id: SCOREBOARD_SKIN.OLD_SCHOOL, label: OLD_SCHOOL_SKIN_NAME },
   { id: SCOREBOARD_SKIN.QUICK_RESULT, label: QUICK_RESULT_SKIN_NAME },
+  { id: SCOREBOARD_SKIN.CLEAN_MAT_BROADCAST, label: CLEAN_MAT_BROADCAST_SKIN_NAME },
+  { id: SCOREBOARD_SKIN.SPLIT_FLAP_PRO, label: SPLIT_FLAP_PRO_SKIN_NAME },
+  { id: SCOREBOARD_SKIN.HIGH_CONTRAST_DAYLIGHT, label: HIGH_CONTRAST_DAYLIGHT_SKIN_NAME },
 ] as const;
 
 /** Mock-Tournament colors. CSS tokens mirror these. Penalty is Pantone 200 so gym TVs keep a primary red. */
@@ -90,10 +106,13 @@ const SKIN_CLASS: Record<ScoreboardSkinId, string> = {
   [SCOREBOARD_SKIN.OLD_SCHOOL]: 'scoreboard-skin--old-school',
   /* Same painted board as Mock-Tournament. Win and DQ are the only addition. */
   [SCOREBOARD_SKIN.QUICK_RESULT]: 'scoreboard-skin--mock-tournament',
+  [SCOREBOARD_SKIN.CLEAN_MAT_BROADCAST]: 'scoreboard-skin--clean-mat-broadcast',
+  [SCOREBOARD_SKIN.SPLIT_FLAP_PRO]: 'scoreboard-skin--split-flap-pro',
+  [SCOREBOARD_SKIN.HIGH_CONTRAST_DAYLIGHT]: 'scoreboard-skin--high-contrast-daylight',
   /* Polished skins paint their own board on the display. The controller keeps the default look. */
   [SCOREBOARD_SKIN.KIDS_ARCADE]: 'scoreboard-skin--mock-tournament',
   [SCOREBOARD_SKIN.KIDS_STICKER]: 'scoreboard-skin--mock-tournament',
-  [SCOREBOARD_SKIN.KEYNOTE]: 'scoreboard-skin--mock-tournament',
+  [SCOREBOARD_SKIN.STAGE]: 'scoreboard-skin--mock-tournament',
   [SCOREBOARD_SKIN.HEAVY_METAL]: 'scoreboard-skin--mock-tournament',
   [SCOREBOARD_SKIN.BRASIL]: 'scoreboard-skin--mock-tournament',
   [SCOREBOARD_SKIN.WOODBLOCK]: 'scoreboard-skin--mock-tournament',
@@ -103,6 +122,9 @@ const SKIN_CLASS: Record<ScoreboardSkinId, string> = {
   [SCOREBOARD_SKIN.CREATURE_ANIME]: 'scoreboard-skin--mock-tournament',
   [SCOREBOARD_SKIN.IDOL_HUNTERS]: 'scoreboard-skin--mock-tournament',
   [SCOREBOARD_SKIN.SHINOBI_ANIME]: 'scoreboard-skin--mock-tournament',
+  [SCOREBOARD_SKIN.DUNGEON_QUEST]: 'scoreboard-skin--mock-tournament',
+  [SCOREBOARD_SKIN.MECH_BATTLE]: 'scoreboard-skin--mock-tournament',
+  [SCOREBOARD_SKIN.ARCADE_FIGHTER]: 'scoreboard-skin--mock-tournament',
 };
 
 /** Polished skins in picker order. Listed only for Media Edition and above. */
@@ -127,8 +149,8 @@ export function pickerBaseScoreboardSkins(plainWhite: boolean) {
 
 /**
  * Everything the Scoreboard Skin popup lists.
- * White (no higher tier): Mock-Tournament, Old School, and Quick Result. The polished
- * families are absent, not locked, on a plain Live Bout and on a suite board.
+ * Advantage BJJ Scoreboard (White route or White-only tier): the full selectable
+ * set plus the polished families.
  * Everyone else: the skins this board already offered, then the polished ones only
  * when this browser has Media Edition or above. Without it they are absent, not locked.
  */
@@ -136,9 +158,13 @@ export function scoreboardPickerSkins(
   plainWhite: boolean,
   polishedOpen: boolean,
   whiteBaseSkins = false,
+  whiteRoute = false,
 ): readonly { id: ScoreboardSkinId; label: string; slug?: PolishedSkinSlug }[] {
-  if (whiteBaseSkins) {
-    return SELECTABLE_SCOREBOARD_SKINS.map((skin) => ({ id: skin.id, label: skin.label }));
+  if (whiteBaseSkins || whiteRoute) {
+    return [
+      ...SELECTABLE_SCOREBOARD_SKINS.map((skin) => ({ id: skin.id, label: skin.label })),
+      ...POLISHED_SCOREBOARD_SKINS,
+    ];
   }
   return [
     ...pickerBaseScoreboardSkins(plainWhite).map((skin) => ({ id: skin.id, label: skin.label })),
@@ -154,7 +180,7 @@ export function isSelectableScoreboardSkin(value: unknown): value is ScoreboardS
 export function parseScoreboardSkin(value: unknown): StoredScoreboardSkin {
   if (isCustomSkinId(value)) return value;
   if (isSelectableScoreboardSkin(value)) return value;
-  return isPolishedSkinId(value) ? value : DEFAULT_SCOREBOARD_SKIN;
+  return resolvePolishedSkinId(value) ?? DEFAULT_SCOREBOARD_SKIN;
 }
 
 /**
@@ -206,10 +232,19 @@ export function withCoachWhiteBoard(path: string, whiteBoard: boolean): string {
 /** Suite or Coach Unlimited origin, and the basic-Coach White board, on scoreboard and controller links. */
 export function withMatchOrigin(
   path: string,
-  origin: { fromSuite: boolean; whiteBoard: boolean; fromUnlimited?: boolean },
+  origin: { fromSuite: boolean; whiteBoard: boolean; fromUnlimited?: boolean; fromWhite?: boolean },
 ): string {
-  const hub = origin.fromSuite ? SUITE_FROM : origin.fromUnlimited ? UNLIMITED_FROM : null;
-  return withCoachWhiteBoard(withHubFrom(path, hub), origin.whiteBoard && hub == null);
+  const hub = origin.fromSuite
+    ? SUITE_FROM
+    : origin.fromUnlimited
+      ? UNLIMITED_FROM
+      : origin.fromWhite
+        ? WHITE_BOARD_FROM
+        : null;
+  return withCoachWhiteBoard(
+    withHubFrom(path, hub),
+    origin.whiteBoard && hub !== SUITE_FROM && hub !== UNLIMITED_FROM,
+  );
 }
 
 /**
@@ -229,12 +264,10 @@ export function isPlainWhiteScoreboard(
 
 /**
  * Skin the White, Coach, or suite board should paint.
- * Advantage White (no higher tier) paints Mock-Tournament, Old School, or Quick Result
- * even on a plain Live Bout. A polished pick falls back to Mock-Tournament there.
- * Every other plain Live Bout stays on Mock-Tournament, including a stored Old School
- * or Quick Result pick.
- * A polished pick paints on any board when this browser has Media Edition or above
- * (`polishedOpen`). When it is locked here, the board falls back to the default.
+ * Advantage BJJ Scoreboard (White route or White-only tier) paints any selectable
+ * or polished pick, including on a plain Live Bout. A custom picture follows the
+ * same rule. Every other plain Live Bout stays on Mock-Tournament unless Media
+ * Edition or above has unlocked the polished families (`polishedOpen`).
  */
 export function visibleScoreboardSkin(
   skin: StoredScoreboardSkin,
@@ -243,10 +276,12 @@ export function visibleScoreboardSkin(
   coachWhiteBoard = false,
   polishedOpen = false,
   whiteBaseSkins = false,
+  whiteRoute = false,
 ): StoredScoreboardSkin {
-  if (isCustomSkinId(skin)) return polishedOpen ? skin : DEFAULT_SCOREBOARD_SKIN;
-  if (isPolishedSkinId(skin)) return polishedOpen ? skin : DEFAULT_SCOREBOARD_SKIN;
-  if (whiteBaseSkins && isSelectableScoreboardSkin(skin)) return skin;
+  const whiteBoard = whiteBaseSkins || whiteRoute;
+  if (isCustomSkinId(skin)) return polishedOpen || whiteBoard ? skin : DEFAULT_SCOREBOARD_SKIN;
+  if (isPolishedSkinId(skin)) return polishedOpen || whiteBoard ? skin : DEFAULT_SCOREBOARD_SKIN;
+  if (whiteBoard && isSelectableScoreboardSkin(skin)) return skin;
   return isPlainWhiteScoreboard(fromSuite, linkedBout, coachWhiteBoard) ? DEFAULT_SCOREBOARD_SKIN : skin;
 }
 
@@ -271,4 +306,9 @@ export function flapDigits(value: number, count: number): string[] {
   const width = count === 1 ? 1 : 2;
   const safe = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
   return String(safe).padStart(width, '0').slice(-width).split('');
+}
+
+/** True for skins that render mechanical flip-card digits (Old School and Split-Flap Pro). */
+export function scoreboardUsesFlapCards(skin: StoredScoreboardSkin): boolean {
+  return skin === SCOREBOARD_SKIN.OLD_SCHOOL || skin === SCOREBOARD_SKIN.SPLIT_FLAP_PRO;
 }

@@ -37,6 +37,8 @@ type Props = {
   onPickDrive?: () => void;
   /** Media Console. Opens the connected Google Photos library. */
   onPickPhotos?: () => void;
+  /** Replaces the Pick from gallery hint (Events adds PDFs). */
+  libraryHint?: string;
   /** Shown under the stay line, above the picks. Media Console uses it for where a video goes. */
   children?: ReactNode;
   onClose: () => void;
@@ -49,20 +51,20 @@ const COPY: Record<
   video: {
     capture: VIDEO_RECORD_LABEL,
     captureHint: 'Open the camera in video mode',
-    libraryHint: 'Choose an existing clip in Google Photos or on this phone',
+    libraryHint: 'Choose an existing clip in Google Photos or on this device',
     stay: 'Clips stay on this device. Nothing is uploaded.',
   },
   photo: {
     capture: PHOTO_CAPTURE_LABEL,
     captureHint: 'Open the camera in photo mode',
-    libraryHint: 'Choose a photo in Google Photos or on this phone',
+    libraryHint: 'Choose a photo in Google Photos or on this device',
     stay: 'Photos stay on this device. Nothing is uploaded.',
   },
   'photo-or-video': {
     capture: PHOTO_CAPTURE_LABEL,
     captureHint: 'Open the camera in photo mode',
-    libraryHint: 'Choose a photo or video in Google Photos or on this phone',
-    stay: 'Photos and clips stay on this phone. A copy goes in the gallery folder, not the instructor video folder.',
+    libraryHint: 'Choose a photo or video in Google Photos or on this device',
+    stay: 'Photos and clips stay on this device. A copy goes in the gallery folder, not the instructor video folder.',
   },
 };
 
@@ -79,6 +81,7 @@ export function MediaSourceSheet({
   captureInputId,
   recordInputId,
   libraryInputId,
+  libraryHint,
   stacked = false,
   stay,
   driveOpenLabel,
@@ -111,7 +114,7 @@ export function MediaSourceSheet({
         ) : null}
         <label htmlFor={libraryInputId} className="btn outcome-pick outcome-pick--library">
           <strong>{VIDEO_LIBRARY_LABEL}</strong>
-          <span>{copy.libraryHint}</span>
+          <span>{libraryHint ?? copy.libraryHint}</span>
         </label>
         {onPickPhotos ? (
           <button type="button" className="btn outcome-pick outcome-pick--library" onClick={onPickPhotos}>

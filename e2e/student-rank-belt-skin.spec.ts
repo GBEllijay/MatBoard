@@ -81,7 +81,8 @@ test('my rank and belt progress keep every control and match the arena skin', as
   const addInstructor = page.getByRole('button', { name: 'Add instructor', exact: true });
   await expect(addInstructor).toBeVisible();
   await expect(addInstructor).toHaveCSS('min-height', '56px');
-  await expect(page.getByRole('heading', { name: 'Promotion history', exact: true })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Belt ladder' })).toBeVisible();
+  await expect(page.getByText('Earlier promotions stay on this belt strip')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Belt progress', exact: true })).toHaveAttribute(
     'href',
     '/student/rubric?student=1',
@@ -89,7 +90,7 @@ test('my rank and belt progress keep every control and match the arena skin', as
 
   await page.getByLabel('Name', { exact: true }).fill('Ada Silva');
   await page.getByLabel('Name', { exact: true }).blur();
-  await expect(page.getByText('Saved on this phone.')).toBeVisible();
+  await expect(page.getByText('Saved on this device.')).toBeVisible();
   await page.getByRole('button', { name: 'Stripe 1', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Stripe 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -154,7 +155,7 @@ test('my rank and belt progress keep every control and match the arena skin', as
   await expect(page.getByLabel('Personal goal note')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add personal goal', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'From my coach' })).toBeVisible();
-  await expect(page.getByText('Nothing from your coach on this phone yet.')).toBeVisible();
+  await expect(page.getByText('Nothing from your coach on this device yet.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Mark Hold closed guard. met' }).click();
   await expect(page.getByRole('button', { name: 'Hold closed guard. met' })).toHaveAttribute('aria-pressed', 'true');

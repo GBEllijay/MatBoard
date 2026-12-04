@@ -32,7 +32,7 @@ const studentMenus = read('../pages/student/StudentMenus.tsx');
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
 test('every tier has a Learn more label and a description page', () => {
-  assert.equal(LEARN_MORE.white.label, 'Learn more about Advantage White');
+  assert.equal(LEARN_MORE.white.label, 'Learn more about Advantage BJJ Scoreboard');
   assert.equal(LEARN_MORE.white.to, '/buy');
   assert.equal(LEARN_MORE.student.label, 'Learn more about Student Edition');
   assert.equal(LEARN_MORE.student.to, '/editions/student');
@@ -50,7 +50,7 @@ test('ladder order, names, belts and prices match the owner brief', () => {
   assert.deepEqual(
     TIER_LADDER.map((t) => [t.id, t.belt, t.price]),
     [
-      ['white', 'white', '$9.99'],
+      ['white', 'white', '$19.99'],
       ['student', 'blue', '$19.99'],
       ['media', 'purple', '$29.99'],
       ['instructor', 'brown', '$49.99'],
@@ -129,17 +129,19 @@ test('Media page keeps the alpha line and can start Media checkout with optional
   assert.match(media, /to="\/restore"/);
 });
 
-test('Instructor and Pro public pages sell the one-time price with optional Cloud; Student checkout stays gated', () => {
+test('Instructor public page sells the one-time price with optional Cloud; Pro is not for sale; Student checkout stays gated', () => {
   assert.match(edition, /const studentOpen = tier === 'student' && studentEditionEntitled\(/);
-  assert.match(edition, /const sellTier = tier === 'instructor' \|\| tier === 'pro'/);
-  assert.match(edition, /product: tier === 'instructor' \? 'coach' : tier === 'pro' \? 'pro' : 'student'/);
+  assert.match(edition, /const sellTier = tier === 'instructor'/);
+  assert.doesNotMatch(edition, /const sellTier = tier === 'instructor' \|\| tier === 'pro'/);
+  assert.match(edition, /product: tier === 'instructor' \? 'coach' : 'student'/);
   assert.match(edition, /cloud: sellTier && includeCloud/);
+  assert.match(edition, /PRO_NOT_FOR_SALE_YET/);
   assert.match(edition, /<InstructorCloudCopy \/>/);
   assert.doesNotMatch(code(edition), /price_|STRIPE|stripe\.com/);
   assert.doesNotMatch(code(parts), /fetch\(WHITE_CHECKOUT_API/);
 });
 
-test('/products: locked Student, Instructor and Pro cards open their tier pages; Learn more is on every locked card only', () => {
+test('/products: locked Student, Instructor and Pro cards open their tier pages; Learn more stays on saleable locked cards', () => {
   assert.match(home, /aria-label=\{`Advantage Student Edition, \$\{ALPHA_PRODUCT_STATUS\}`\}/);
   assert.match(home, /to=\{TIER_BUY_PATHS\.instructor\}\s*aria-label=\{`\$\{INSTRUCTOR_HOME_TITLE\}, \$\{ALPHA_PRODUCT_STATUS\}`\}/);
   assert.match(home, /aria-label=\{`Advantage Pro, \$\{ALPHA_PRODUCT_STATUS\}`\}/);
@@ -147,8 +149,11 @@ test('/products: locked Student, Instructor and Pro cards open their tier pages;
   assert.equal(home.match(/<LearnMoreLink tier="student" \/>/g)?.length, 2);
   assert.equal(home.match(/<LearnMoreLink tier="media" \/>/g)?.length, 1);
   assert.equal(home.match(/<LearnMoreLink tier="instructor" \/>/g)?.length, 1);
-  assert.equal(home.match(/<LearnMoreLink tier="pro" \/>/g)?.length, 1);
+  assert.equal(home.match(/<LearnMoreLink tier="pro" \/>/g)?.length ?? 0, 0);
   assert.equal(home.match(/<LearnMoreLink tier="proCloud" \/>/g)?.length ?? 0, 0);
+  assert.match(home, /PRO_NOT_FOR_SALE_YET/);
+  assert.match(home, /ALPHA_TESTER_ENTER_CODE_LABEL/);
+  assert.doesNotMatch(home, /\/buy\/pro/);
   assert.match(home, /Try the demo/);
   assert.match(home, /Owner test unlock/);
   assert.doesNotMatch(home, /setSoon\(/);

@@ -30,7 +30,9 @@ import {
   matchHasBye,
   matchIdsForSize,
   maxCompetitors,
+  sizePresets,
   parseNameList,
+  nextPlayableMatchId,
   nextSlot,
   normalizeBoard,
   normalizeLibrary,
@@ -38,6 +40,8 @@ import {
   seedSlots,
   SIZE_PRESETS,
   PRO_SIZE_PRESETS,
+  WHITE_SIZE_PRESETS,
+  WHITE_MAX_COMPETITORS,
   applyPlacement,
   ibjjfSeedOrder,
   isThreePersonBracket,
@@ -99,6 +103,14 @@ describe('flexible bracket size', () => {
     assert.deepEqual(byeSlotIds(5, 'lineup'), ['qf-1-b', 'qf-2-b', 'qf-3-b']);
     assert.equal(firstRoundLabel(5), 'Quarterfinals');
     assert.match(bracketRoundLine(defaultTournament(5)), /Seeded · Quarterfinals · 5 competitors · 3 byes/);
+    assert.equal(
+      bracketRoundLine(defaultTournament(16), { includePlacement: false }),
+      'Round of 16 · 16 competitors',
+    );
+    assert.equal(
+      bracketRoundLine(defaultTournament(5), { includePlacement: false }),
+      'Quarterfinals · 5 competitors · 3 byes',
+    );
     assert.equal(TOURNAMENT_SIZE, 16);
     assert.equal(defaultTournament().size, 16);
     assert.equal(placementOf(defaultTournament()), 'ibjjf');
@@ -162,6 +174,15 @@ describe('flexible bracket size', () => {
     assert.equal(matchHasBye(board, 'qf-2'), false);
     board = applyMatchOutcome(board, 'qf-2', 'b', { call: 'win', method: 'points' }, { toggle: false });
     assert.equal(board.entries['sf-1-a'], 'Glen');
+  });
+
+  it('gives Instructor Edition the full 64-person board and Pro size presets', () => {
+    // maxCompetitors/sizePresets take competitionSuiteOpen, which is true for Instructor Edition.
+    const instructorSuite = true;
+    assert.equal(maxCompetitors(instructorSuite), 64);
+    assert.deepEqual([...sizePresets(instructorSuite)], [2, 3, 4, 5, 7, 8, 16, 32, 64]);
+    assert.equal(OWNER_BRACKET_CLOUD.coachSaves, 'local-only');
+    assert.equal(OWNER_BRACKET_CLOUD.ownerSaves, 'local-only');
   });
 
   it('lets Pro save a 64-person board and keeps Coach changes at 16', () => {
@@ -247,11 +268,21 @@ describe('3-person bracket', () => {
   it('is a size preset beside 2, 4, and 8, with no bye', () => {
     assert.deepEqual(SIZE_PRESETS, [2, 3, 4, 5, 7, 8, 16]);
     assert.deepEqual(PRO_SIZE_PRESETS, [2, 3, 4, 5, 7, 8, 16, 32, 64]);
+    assert.deepEqual(WHITE_SIZE_PRESETS, [2, 3, 4, 5, 7, 8, 16, 32, 64]);
+    assert.deepEqual([...WHITE_SIZE_PRESETS], [...PRO_SIZE_PRESETS]);
+    assert.equal(WHITE_MAX_COMPETITORS, 64);
+    assert.equal(treeSizeFor(36), 64);
+    assert.equal(treeSizeFor(64), 64);
+    assert.equal(clampCompetitorCount(80, WHITE_MAX_COMPETITORS), 64);
     assert.equal(isThreePersonBracket(defaultTournament(3)), true);
     assert.equal(treeSizeFor(3), 4);
     assert.equal(byeCountFor(3), 0);
     assert.deepEqual(byeSlotIds(3), []);
     assert.equal(bracketRoundLine(defaultTournament(3)), 'Seeded · 3-person · 3 competitors');
+    assert.equal(
+      bracketRoundLine(defaultTournament(3), { includePlacement: false }),
+      '3-person · 3 competitors',
+    );
     assert.equal(matchHasBye(defaultTournament(3), 'sf-0'), false);
     assert.equal(matchHasBye(defaultTournament(3), 'sf-1'), false);
   });
@@ -572,4 +603,20 @@ describe('clearing dependent later rounds', () => {
     assert.equal(board.entries['sf-0-a'], 'Blair');
     assert.equal(board.entries['sf-0-b'], 'Casey');
   });
+});
+
+describe('nextPlayableMatchId', () => {
+  const win = { call: 'win' as const, method: 'points' as const };
+  it('picks the preferred live match when unplayed, then walks to the next playable bout', () => {
+    let board = applySeedNames(defaultTournament(8), ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    assert.equal(nextPlayableMatchId(board, 'qf-2'), 'qf-2');
+    assert.equal(nextPlayableMatchId(board, null), 'qf-0');
+    board = applyMatchOutcome(board, 'qf-0', 'a', win, { toggle: false });
+    assert.equal(nextPlayableMatchId(board, 'qf-0'), 'qf-1');
+    board = applyMatchOutcome(board, 'qf-1', 'b', win, { toggle: false });
+    board = applyMatchOutcome(board, 'qf-2', 'a', win, { toggle: false });
+    board = applyMatchOutcome(board, 'qf-3', 'b', win, { toggle: false });
+    assert.equal(nextPlayableMatchId(board, null), 'sf-0');
+  });
+
 });

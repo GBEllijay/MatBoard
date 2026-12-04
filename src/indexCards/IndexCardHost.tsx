@@ -26,6 +26,7 @@ import {
 import { GLOSSARY_FACE_LABELS, glossaryTag, glossaryTerm, searchGlossary } from '../lib/glossary.ts';
 import { myMoveNames } from '../lib/glossaryAdditions.ts';
 import { FacePicker } from './FacePicker.tsx';
+import { CardNotes, CardTechniqueTree } from './CardTreeNotes.tsx';
 import type { AssessmentScore } from '../lib/studentAssessment.ts';
 import { loadFilms } from '../lib/studentFilm.ts';
 import { useStudentFile, useStudentPath } from '../pages/student/chrome.tsx';
@@ -91,7 +92,10 @@ export function IndexCardHost() {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') closeIndexCard();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeIndexCard();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -249,6 +253,8 @@ export function IndexCardHost() {
           </form>
         )}
         {card ? <CardIdentity card={card} /> : null}
+        {card ? <CardTechniqueTree card={card} cards={cards} /> : null}
+        {card ? <CardNotes card={card} /> : null}
         {card ? (
           <section className="d8sf-index-block" aria-label="Journal">
             <h3>Your journal</h3>
@@ -282,7 +288,7 @@ export function IndexCardHost() {
                     ) : (
                       <span>
                         {video.title}
-                        <span className="d8sf-kicker">On this phone</span>
+                        <span className="d8sf-kicker">On this device</span>
                       </span>
                     )}
                   </li>

@@ -4,6 +4,7 @@
  * An older student-journal-backup JSON still restores.
  */
 
+import { noteRestoredStudentData } from '../signedInSync.ts';
 import { BRACKET_PHOTO_KEY } from '../bracketPhoto.ts';
 import { COACH_FILE_SNAPSHOT_KEY, SHARE_WEIGHT_WITH_COACH_KEY } from '../coachProgressFile.ts';
 import { COACH_UPDATE_LEDGER_KEY } from '../coachRankUpdate.ts';
@@ -43,6 +44,7 @@ import {
   type StudentProfileRecord,
 } from '../studentProfiles.ts';
 import { loadScouting, type ScoutingCard } from '../studentScouting.ts';
+import { emptyCrossTraining, loadCrossTraining, type CrossTrainingLog } from '../crossTraining.ts';
 import { STUDENT_COMPETITOR_KEY } from '../studentCompetitorFlag.ts';
 import { loadCoachShelf, type CoachShelf } from '../studentTools.ts';
 import { STREAK_TARGET_KEY } from '../trainingStreak.ts';
@@ -53,6 +55,7 @@ import {
   type PacketPreview,
 } from './core.ts';
 import { describeDesignedPacket } from './stubs.ts';
+import { STUDENT_DEVICE_KEYS, STUDENT_REGISTRY_EXTRA_KEYS } from '../backup/registry.ts';
 import { stripPacketSecrets } from './secrets.ts';
 
 /** Unsaved A/B/C text. Defined on the standing-games page. Kept here so the packet does not import that page. */
@@ -77,7 +80,16 @@ export const STUDENT_PACKET_EXTRA_KEYS = [
   STUDENT_OUTBOX_KEY,
 ] as const;
 
-const EXTRA_KEYS = new Set<string>(STUDENT_PACKET_EXTRA_KEYS);
+/**
+ * Every extras key the packet writes and reads: the list above plus student keys
+ * registered in src/lib/backup/registry.ts. A new student key is added there.
+ */
+export const STUDENT_ALL_EXTRA_KEYS: readonly string[] = [
+  ...new Set<string>([...STUDENT_PACKET_EXTRA_KEYS, ...STUDENT_REGISTRY_EXTRA_KEYS]),
+];
+
+const EXTRA_KEYS = new Set<string>(STUDENT_ALL_EXTRA_KEYS);
+const ORIGINAL_EXTRA_KEYS = new Set<string>(STUDENT_PACKET_EXTRA_KEYS);
 
 export type StudentPacketScope = 'active' | 'all';
 
@@ -91,6 +103,7 @@ export type StudentBundle = {
   coachPlan: CoachShelf['plan'];
   coachFeedback: CoachShelf['feedback'];
   films: StudentFilm[];
+  crossTraining: CrossTrainingLog;
   filmFiles?: { id: string; base64: string }[];
   filmFilesOmitted?: { id: string; reason: string }[];
   indexCards: IndexCardFile;
@@ -175,7 +188,7 @@ function cleanExtra(raw: string): string | null {
 
 function readExtras(storage: MemoryStore): Record<string, string> | undefined {
   const extras: Record<string, string> = {};
-  for (const key of STUDENT_PACKET_EXTRA_KEYS) {
+  for (const key of STUDENT_ALL_EXTRA_KEYS) {
     const raw = storage.getItem(key);
     if (raw == null || raw === '') continue;
     const cleaned = cleanExtra(raw);
@@ -233,6 +246,7 @@ async function collectBundle(
     shelf: loadCoachShelf(scoped),
     films,
     blobs,
+    crossTraining: loadCrossTraining(scoped),
     includeVideos: input.includeVideos,
     now: input.now,
     recordStamp: false,
@@ -255,6 +269,7 @@ async function collectBundle(
     coachPlan: built.file.coachPlan,
     coachFeedback: built.file.coachFeedback,
     films: built.file.films,
+    crossTraining: built.file.crossTraining ?? emptyCrossTraining(),
     indexCards: loadIndexCards(scoped),
     csv: built.csv,
   };
@@ -300,6 +315,8 @@ export async function buildStudentPacket(input: {
     activeProfileId: active.id,
   };
   for (const bundle of bundles) sections[bundleSectionKey(bundle.profile.id)] = bundle;
+  const device = readDeviceKeys(input.storage);
+  if (device) sections.device = { keys: device };
   const built = await buildPacket({
     kind: 'student',
     createdAt: when.toISOString(),
@@ -341,6 +358,7 @@ export function prepareStudentBundles(packet: AdvantagePacket): { ok: true; bund
         coachPlan: row.coachPlan,
         coachFeedback: row.coachFeedback,
         films: row.films,
+        crossTraining: row.crossTraining,
         filmFiles: row.filmFiles,
         filmFilesOmitted: row.filmFilesOmitted,
         portrait: row.portrait,
@@ -376,9 +394,11 @@ export function describeStudentPacket(packet: AdvantagePacket, bundles: readonly
   for (const bundle of bundles) {
     const videos = bundle.file.filmFiles?.length ? `, ${bundle.file.filmFiles.length} video files` : '';
     lines.push(
-      `${bundle.profile.name}: ${bundle.file.report.journal.length} journal cards, ${bundle.file.assessment.entries.length} self-assessment check-ins, ${rankSummary(bundle.file.report)}, ${bundle.indexCards.cards.length} index cards, spreadsheet included${videos}.`,
+      `${bundle.profile.name}: ${bundle.file.report.journal.length} journal cards, ${bundle.file.assessment.entries.length} self-assessment check-ins, ${rankSummary(bundle.file.report)}, ${bundle.indexCards.cards.length} index cards, ${bundle.file.crossTraining.sessions.length} cross-training sessions, spreadsheet included${videos}.`,
     );
   }
+  const deviceLine = describeDeviceKeys(packet.sections.device);
+  if (deviceLine) lines.push(deviceLine);
   lines.push('Checksums verified. Nothing is written until you choose merge or replace.');
   return { title: 'Student packet', lines, restorable: true };
 }
@@ -389,8 +409,8 @@ function describeLegacy(file: StudentBackupFile): PacketPreview {
     title: 'Older journal backup',
     lines: [
       `Older journal backup (.json) for ${name}.`,
-      `${file.report.journal.length} journal cards, ${file.assessment.entries.length} self-assessment check-ins, ${rankSummary(file.report)}.`,
-      'Index cards from a student packet are not in this older file.',
+      `${file.report.journal.length} journal cards, ${file.assessment.entries.length} self-assessment check-ins, ${rankSummary(file.report)}, ${file.crossTraining.sessions.length} cross-training sessions.`,
+      'Index cards from a student packet are not in this older file. A backup made before the cross-training log existed still restores, with an empty log.',
       'Nothing is written until you choose merge or replace.',
     ],
     restorable: true,
@@ -411,6 +431,15 @@ export async function readRestoreChoice(
     };
   }
   if (parsed.packet.kind !== 'student') {
+    if (parsed.packet.sections.status !== 'designed' && (parsed.packet.kind === 'academy' || parsed.packet.kind === 'instructor')) {
+      return {
+        ok: false,
+        error:
+          parsed.packet.kind === 'academy'
+            ? 'That is an Advantage Pro backup. Restore it from Advantage Pro › Backup and restore.'
+            : 'That is an Instructor Edition backup. Restore it from Instructor Edition › Backup and restore.',
+      };
+    }
     return {
       ok: true,
       choice: {
@@ -446,14 +475,79 @@ function mergeIndexCards(local: IndexCardFile, incoming: IndexCardFile): IndexCa
 }
 
 function applyExtras(storage: MemoryStore, extras: Record<string, string>, mode: BackupApplyMode): void {
-  for (const key of STUDENT_PACKET_EXTRA_KEYS) {
+  for (const key of STUDENT_ALL_EXTRA_KEYS) {
     const value = extras[key];
     if (typeof value === 'string') {
       if (mode === 'replace' || storage.getItem(key) == null) storage.setItem(key, value);
       continue;
     }
-    if (mode === 'replace') storage.removeItem?.(key);
+    // Keys added through the registry are only removed when the file is newer than them:
+    // an older packet that never carried a key must not wipe it on Replace.
+    if (mode === 'replace' && ORIGINAL_EXTRA_KEYS.has(key)) storage.removeItem?.(key);
   }
+}
+
+const DEVICE_KEY_SET = new Set<string>(STUDENT_DEVICE_KEYS);
+
+function deviceMapFromUnknown(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const row = value as Record<string, unknown>;
+  return row.keys && typeof row.keys === 'object' && !Array.isArray(row.keys) ? row.keys : row;
+}
+
+function readDeviceKeys(storage: MemoryStore): Record<string, string> | undefined {
+  const keys: Record<string, string> = {};
+  for (const key of STUDENT_DEVICE_KEYS) {
+    const raw = storage.getItem(key);
+    if (raw == null || raw === '') continue;
+    const cleaned = cleanExtra(raw);
+    if (cleaned != null) keys[key] = cleaned;
+  }
+  return Object.keys(keys).length ? keys : undefined;
+}
+
+function keptDeviceKeys(value: unknown): Record<string, string> {
+  const src = deviceMapFromUnknown(value);
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return {};
+  const keys: Record<string, string> = {};
+  for (const [key, raw] of Object.entries(src as Record<string, unknown>)) {
+    if (!DEVICE_KEY_SET.has(key) || typeof raw !== 'string' || raw.length > 1_500_000) continue;
+    const cleaned = cleanExtra(raw);
+    if (cleaned != null) keys[key] = cleaned;
+  }
+  return keys;
+}
+
+function applyDeviceKeys(storage: MemoryStore, keys: Record<string, string>, mode: BackupApplyMode): void {
+  for (const key of STUDENT_DEVICE_KEYS) {
+    const value = keys[key];
+    if (typeof value === 'string') {
+      // Replace writes the file's value. Merge only fills a key that is missing on this phone.
+      // A file that never carried the key (older packets) must not wipe what is already here.
+      if (mode === 'replace' || storage.getItem(key) == null) storage.setItem(key, value);
+    }
+  }
+}
+
+function describeDeviceKeys(value: unknown): string | null {
+  const keys = keptDeviceKeys(value);
+  if (!Object.keys(keys).length) return null;
+  const treeRaw = keys['matboard.coach.techniqueTree.v1'];
+  let trees = 0;
+  if (treeRaw) {
+    try {
+      const parsed = JSON.parse(treeRaw) as { trees?: unknown };
+      if (Array.isArray(parsed.trees)) trees = parsed.trees.length;
+    } catch {
+      trees = 1;
+    }
+  }
+  const glossary = keys['matboard.coach.techniqueTree.glossaryBase.v1'] ? ' and glossary card links' : '';
+  if (trees > 0) {
+    return `Technique tree on this phone: ${trees} tree${trees === 1 ? '' : 's'}${glossary} (shared, not per profile).`;
+  }
+  if (glossary) return 'Glossary card links for the technique tree on this phone (shared, not per profile).';
+  return 'Shared technique-tree data on this phone.';
 }
 
 export function applyStudentRestore(
@@ -467,6 +561,7 @@ export function applyStudentRestore(
   }
   if (choice.source === 'legacy') {
     const applied = applyBackupToMemory(storage, choice.file, mode, photos);
+    noteRestoredStudentData(choice.file.profile?.id || readActiveStudentProfile(storage).id);
     return {
       note: applied.note,
       films: [{ profileId: choice.file.profile?.id || readActiveStudentProfile(storage).id, blobs: filmBlobsFromBackup(choice.file) }],
@@ -488,11 +583,13 @@ export function applyStudentRestore(
     notes.push(applied.note);
     films.push({ profileId: bundle.profile.id, blobs: filmBlobsFromBackup(bundle.file) });
   }
+  applyDeviceKeys(storage, keptDeviceKeys(choice.packet.sections.device), mode);
   if (mode === 'replace' && choice.packet.sections.scope === 'all') {
     const activeId = choice.packet.sections.activeProfileId;
     if (typeof activeId === 'string') switchStudentProfile(storage, activeId);
   }
-  if (choice.bundles.length === 1) return { note: notes[0] ?? 'Saved on this phone.', films };
+  noteRestoredStudentData(choice.bundles[0]?.profile.id);
+  if (choice.bundles.length === 1) return { note: notes[0] ?? 'Saved on this device.', films };
   const verb = mode === 'replace' ? 'replaced' : 'merged';
-  return { note: `The backup ${verb} ${choice.bundles.length} profiles on this phone. Saved on this phone.`, films };
+  return { note: `The backup ${verb} ${choice.bundles.length} profiles on this device. Saved on this device.`, films };
 }

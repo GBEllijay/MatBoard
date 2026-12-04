@@ -335,6 +335,74 @@ export function classesOnDay(classes: readonly WeeklyClassSlot[], day: Weekday):
   return sortClasses(classes.filter((row) => row.day === day));
 }
 
+/** One dated meeting of a weekly slot, or a dated special notice. */
+export type GymClassOccurrence = {
+  slotId: string;
+  date: string;
+  time: string;
+  title: string;
+  location: string;
+  subtitle: string;
+  kind: 'class' | 'special';
+  /** "6:00 AM Morning Gi" or the special title. */
+  label: string;
+  /** Owner-picked belt level for a weekly class. Specials and older callers leave it out. */
+  level?: ClassLevel;
+};
+
+export function weekdayOfIso(iso: string): Weekday | null {
+  if (!normalizeIsoDate(iso)) return null;
+  const [year, month, day] = iso.split('-').map(Number);
+  return weekdayFromJsDay(new Date(year, month - 1, day).getDay());
+}
+
+/** Weekly slots that fall on `iso`, plus specials pinned to that day. */
+export function occurrencesOnDate(
+  state: Pick<GymCalendarState, 'classes' | 'specials'>,
+  iso: string,
+): GymClassOccurrence[] {
+  const date = normalizeIsoDate(iso);
+  if (!date) return [];
+  const weekday = weekdayOfIso(date);
+  const out: GymClassOccurrence[] = [];
+  if (weekday) {
+    for (const slot of classesOnDay(state.classes, weekday)) {
+      const title = slot.title.trim() || 'Class';
+      out.push({
+        slotId: slot.id,
+        date,
+        time: slot.time,
+        title,
+        location: slot.location,
+        subtitle: slot.subtitle,
+        kind: 'class',
+        label: `${formatClassTime(slot.time)} ${title}`.trim(),
+        level: coerceClassLevel(slot.level) ?? 'none',
+      });
+    }
+  }
+  for (const special of state.specials) {
+    if (special.date !== date) continue;
+    const title = special.title.trim() || special.body.trim();
+    if (!title) continue;
+    out.push({
+      slotId: `special:${special.id}`,
+      date,
+      time: '',
+      title,
+      location: '',
+      subtitle: special.body.trim() === title ? '' : special.body.trim(),
+      kind: 'special',
+      label: title,
+    });
+  }
+  return out;
+}
+
+export function dateHasGymClass(state: Pick<GymCalendarState, 'classes' | 'specials'>, iso: string): boolean {
+  return occurrencesOnDate(state, iso).length > 0;
+}
+
 /** Days that actually have a class. Empty board falls back to Mon–Sun so the layout still reads. */
 export function boardWeekdays(classes: readonly WeeklyClassSlot[]): Weekday[] {
   const present = new Set(classes.map((row) => row.day));
@@ -611,6 +679,26 @@ export function createSpecialId(): string {
   return newId('special');
 }
 
+/**
+ * `level` is the saved field. Hand-made or older JSON files sometimes use
+ * another name for it, so read those too instead of dropping the belt level.
+ */
+const LEVEL_FIELD_ALIASES = ['level', 'classLevel', 'beltLevel', 'belt', 'difficulty'] as const;
+
+function rawClassLevel(row: Record<string, unknown>): unknown {
+  for (const key of LEVEL_FIELD_ALIASES) {
+    if (coerceClassLevel(row[key]) !== null) return row[key];
+  }
+  return row.level;
+}
+
+/** How many weekly classes carry each level. Used by import previews and the editor. */
+export function classLevelCounts(classes: readonly Pick<WeeklyClassSlot, 'level'>[]): Record<ClassLevel, number> {
+  const counts = Object.fromEntries(CLASS_LEVELS.map((id) => [id, 0])) as Record<ClassLevel, number>;
+  for (const row of classes) counts[coerceClassLevel(row.level) ?? 'none'] += 1;
+  return counts;
+}
+
 function normalizeClass(raw: unknown, fallbackId: string): WeeklyClassSlot | null {
   if (!raw || typeof raw !== 'object') return null;
   const row = raw as Record<string, unknown>;
@@ -621,7 +709,7 @@ function normalizeClass(raw: unknown, fallbackId: string): WeeklyClassSlot | nul
   const id = typeof row.id === 'string' && row.id.trim() ? row.id.trim() : fallbackId;
   const location = typeof row.location === 'string' ? row.location.trim() : '';
   const subtitle = typeof row.subtitle === 'string' ? row.subtitle.trim() : '';
-  const level = coerceClassLevel(row.level) ?? 'none';
+  const level = coerceClassLevel(rawClassLevel(row)) ?? 'none';
   return { id, kind: 'class', day: row.day, time, title, location, subtitle, level };
 }
 
@@ -667,5 +755,20 @@ export function normalizeGymCalendar(raw: unknown): GymCalendarState {
     castEnabled: parsed.castEnabled === false ? false : true,
     classes: sortClasses(classes),
     specials: sortSpecials(specials),
+  };
+}
+
+/** Public board only: weekly slots and specials. Logos stay local. Cast is off on the published copy. */
+export function scheduleForPublish(raw: GymCalendarState): GymCalendarState {
+  const clean = normalizeGymCalendar(raw);
+  return {
+    version: 1,
+    title: clean.title,
+    qrUrl: clean.qrUrl,
+    notes: clean.notes,
+    template: clean.template,
+    castEnabled: false,
+    classes: clean.classes,
+    specials: clean.specials,
   };
 }

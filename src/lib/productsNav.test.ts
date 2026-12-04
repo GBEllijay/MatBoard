@@ -51,11 +51,11 @@ test('/products cards follow the belt ladder order: White, Student, Media, Instr
     return i;
   };
   const order = [
-    at('<strong>Advantage White</strong>'),
+    at('<strong>Advantage BJJ Scoreboard</strong>'),
     at('<StudentHomeCard'),
     at('<MediaHomeCard open={mediaEditionDoorOpen(door)} />'),
     at('<strong>{INSTRUCTOR_HOME_TITLE}</strong>'),
-    at('<ProHomeCopy />'),
+    at('<ProHomeCopy '),
   ];
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });
@@ -127,7 +127,7 @@ test('Locked product cards have Learn more; unlocked cards show only their Open 
   assert.match(home, /<LearnMoreLink tier="media" \/>/);
   assert.match(home, /to=\{TIER_BUY_PATHS\.media\}/);
   assert.match(home, /Try the demo/);
-  assert.match(home, /Open White/);
+  assert.match(home, /Open Advantage BJJ Scoreboard/);
   assert.match(home, /Open Student Edition/);
   assert.match(home, /Open Media Edition/);
   assert.match(home, /Open Advantage Instructor Edition/);
@@ -135,7 +135,7 @@ test('Locked product cards have Learn more; unlocked cards show only their Open 
   assert.match(home, /PRO_PLUS_CLOUD_OPEN_LABEL/);
   assert.match(home, /COACH_UNLIMITED_PATH/);
   assert.match(home, /: '\/coach'/);
-  assert.match(home, /: 'Open Coach'/);
+  assert.match(home, /: 'Open Instructor Edition'/);
   const unlockedCoach = home.slice(home.indexOf('mode-card mode-card--coach">'), home.indexOf('mode-card mode-card--coach mode-card--locked'));
   assert.doesNotMatch(unlockedCoach, /LearnMoreLink/);
   const unlockedPro = home.slice(home.indexOf('mode-card mode-card--pro">'), home.indexOf('mode-card mode-card--pro mode-card--locked'));
@@ -143,7 +143,7 @@ test('Locked product cards have Learn more; unlocked cards show only their Open 
   const unlockedMedia = home.slice(home.indexOf('mode-card mode-card--media mode-card--feature'), home.indexOf('mode-card mode-card--media mode-card--locked'));
   assert.doesNotMatch(unlockedMedia, /LearnMoreLink/);
   const unlockedWhite = home.slice(home.indexOf('whiteUnlocked ? ('), home.indexOf(') : (', home.indexOf('whiteUnlocked ? (')));
-  assert.match(unlockedWhite, /Open White/);
+  assert.match(unlockedWhite, /Open Advantage BJJ Scoreboard/);
   assert.doesNotMatch(unlockedWhite, /LearnMoreLink/);
   const student = home.slice(home.indexOf('function StudentHomeCard'));
   const unlockedStudent = student.slice(student.indexOf('if (open)'), student.indexOf('mode-card--locked'));
