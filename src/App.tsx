@@ -142,6 +142,7 @@ import { MEDIA_EDITION_OLD_PATH, MEDIA_EDITION_PATH } from './lib/mediaEdition';
 import { RestoreAccessPage } from './pages/RestoreAccess';
 import { AccountPage } from './pages/Account';
 import { InAppBrowserHint } from './components/InAppBrowserHint';
+import { PrivateBrowsingBanner } from './components/PrivateBrowsingBanner';
 import { WhitePage } from './pages/White';
 import { WhiteRosterPage } from './pages/WhiteRoster';
 import { BracketRosterPage } from './pages/BracketRoster';
@@ -496,6 +497,7 @@ export default function App() {
         <PreviewWhiteBadge />
         <SeatSessionChrome />
         <InAppBrowserHint />
+        <PrivateBrowsingBanner />
         <LegacyAccessNotice />
         <PaymentGraceBanner />
       </>
