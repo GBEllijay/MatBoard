@@ -19,7 +19,7 @@ struct HelpView: View {
         FAQItem(q: "Can I change a result?", a: "Yes. Tap the bout again and pick the other winner. Later bouts that depended on it are cleared so they can be run again."),
         FAQItem(q: "Where are my names and brackets kept?", a: "Only on this iPhone. Nothing is sent to us or anyone else. Use Backup to save a copy to Files and import it on another device."),
         FAQItem(q: "I already paid. How do I get it back?", a: "Open Unlock and tap Restore Purchases, signed in with the same Apple Account you bought with."),
-        FAQItem(q: "How do I use an offer code?", a: "Open Unlock and tap Redeem an offer code."),
+        FAQItem(q: "How do I use an offer code?", a: "Open Unlock and tap Redeem an offer code. Codes are redeemed through Apple. A code may be free or discounted, is for you only, has no cash value, and may expire on the date shown with it. If a code discounts the monthly plan, it renews at the regular price unless you cancel in your Apple ID settings. The Terms of Use have the full rules."),
         FAQItem(q: "What is the difference between the two prices?", a: "The one-time unlock is yours for good. The monthly option renews each month until you cancel in Settings. Months paid on the subscription do not count toward the one-time unlock."),
     ]
 
