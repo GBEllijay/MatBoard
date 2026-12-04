@@ -62,7 +62,7 @@
          </BuildableReference>
       </BuildableProductRunnable>
       <StoreKitConfigurationFileReference
-         identifier = "../Advantage.storekit">
+         identifier = "../../Advantage.storekit">
       </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
