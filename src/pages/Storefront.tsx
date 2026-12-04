@@ -4,7 +4,6 @@ import { AlphaTesterLink } from '../components/AlphaTesterLink';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
 import {
-  SITE_ALPHA_LINE,
   SITE_FEEDBACK_EMAIL,
   SITE_FEEDBACK_LEAD,
   SITE_OWNER_LINE,
@@ -112,8 +111,6 @@ export function StorefrontPage() {
             </div>
             <p>
               {SITE_OWNER_LINE}
-              <br />
-              {SITE_ALPHA_LINE}
             </p>
           </div>
           <div className="sf-footer-side">
