@@ -238,7 +238,7 @@ test('support URL, notice address, and signatory are single filled-in constants'
 });
 
 test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and published titles are set', () => {
-  assert.equal(APP_STORE_UPDATED, 'December 3, 2026');
+  assert.equal(APP_STORE_UPDATED, 'December 4, 2026');
   assert.match(APP_STORE_DRAFT_NOTICE, /^Draft, pending attorney review/);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_TERMS_PATH), true);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_PRIVACY_PATH), true);
@@ -250,6 +250,11 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.equal(appStoreLegalCanonical(APP_STORE_TERMS_PATH), 'https://advantagebjjtimer.com/app-store/terms');
   const copy = allAppStoreLegalText();
   assert.match(copy, /Buying the one-time purchase does not cancel an active monthly subscription/);
+  assert.match(copy, /Promotional and Discounted Access/);
+  assert.match(copy, /Codes are redeemed through Apple/);
+  assert.match(copy, /We never give a code in exchange for, or on the condition of, an App Store rating or review/);
+  assert.match(copy, /How do I use a promotional or offer code\?/);
+
   assert.match(copy, /offers a button that opens Apple/);
   assert.match(
     copy,
