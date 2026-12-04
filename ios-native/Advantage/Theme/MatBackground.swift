@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// The website's tatami mat, drawn in code (no image).
+/// The tatami mat, drawn in code (no image), re-tinted to the 2036 navy with two soft corner glows.
 ///
 /// Measured from public/home-mat-tatami.png (one 720 x 960 tile): flat navy and
 /// steel-blue rectangles on a #0f1c2c seam colour, seams 10 px wide. The site
 /// tiles it at min(100vw, 24rem) wide, 4:3 tall, centred, repeating.
 struct MatBackground: View {
-    static let fill = Color(hex: 0x12243A)
-    static let seam = Color(hex: 0x0F1C2C)
+    static let fill = Theme.Mat.fill
+    static let seam = Theme.Mat.seam
 
     /// A rectangle in tile pixels (720 x 960), inclusive bounds.
     struct Panel {
@@ -17,10 +17,10 @@ struct MatBackground: View {
 
     static let tileW: CGFloat = 720
     static let tileH: CGFloat = 960
-    static let steel = Color(hex: 0x345C88)
-    static let steel2 = Color(hex: 0x305680)
-    static let navy = Color(hex: 0x162C48)
-    static let navy2 = Color(hex: 0x1C3656)
+    static let steel = Theme.Mat.steel
+    static let steel2 = Theme.Mat.steel2
+    static let navy = Theme.Mat.navy
+    static let navy2 = Theme.Mat.navy2
 
     static let panels: [Panel] = [
         Panel(x0: 5, y0: 5, x1: 234, y1: 474, color: steel),
@@ -62,6 +62,18 @@ struct MatBackground: View {
                 }
                 ty += h
             }
+        }
+        .overlay {
+            // 2036 preview background: cyan glow top-left, blue glow top-right.
+            GeometryReader { geo in
+                ZStack {
+                    RadialGradient(colors: [Theme.Mat.glowCyan, .clear], center: UnitPoint(x: 0, y: -0.1),
+                                   startRadius: 0, endRadius: max(geo.size.width, 400) * 0.9)
+                    RadialGradient(colors: [Theme.Mat.glowBlue, .clear], center: UnitPoint(x: 1, y: 0),
+                                   startRadius: 0, endRadius: max(geo.size.width, 400) * 0.85)
+                }
+            }
+            .allowsHitTesting(false)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)

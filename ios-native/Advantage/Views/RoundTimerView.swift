@@ -96,10 +96,10 @@ struct RoundTimerContent: View {
 
     private var phaseColor: Color {
         switch clock.snapshot.phase {
-        case .prep: return Theme.logoYellow
-        case .work: return Theme.padPoints
-        case .rest: return Color(hex: 0x3B82F6)
-        case .done: return Theme.padPen
+        case .prep: return Theme.phasePrep
+        case .work: return Theme.phaseWork
+        case .rest: return Theme.phaseRest
+        case .done: return Theme.phaseDone
         }
     }
 
@@ -115,16 +115,21 @@ struct RoundTimerContent: View {
                 .font((wide ? Font.largeTitle : Font.title).weight(.heavy))
                 .foregroundStyle(phaseColor)
             ZStack {
-                Circle().stroke(Color.white.opacity(0.12), lineWidth: wide ? 22 : 14)
+                Circle().stroke(Theme.track, lineWidth: wide ? Theme.Size.ringWidthWide : Theme.Size.ringWidth)
+                Circle()
+                    .stroke(Theme.lineSoft, lineWidth: 1)
+                    .padding(-(wide ? Theme.Size.ringWidthWide : Theme.Size.ringWidth) / 2 - 4)
                 Circle()
                     .trim(from: 0, to: progress)
-                    .stroke(phaseColor, style: StrokeStyle(lineWidth: wide ? 22 : 14, lineCap: .round))
+                    .stroke(phaseColor, style: StrokeStyle(lineWidth: wide ? Theme.Size.ringWidthWide : Theme.Size.ringWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
+                    .shadow(color: phaseColor.opacity(0.35), radius: 6)
                     .animation(.linear(duration: 0.2), value: progress)
                 VStack(spacing: 4) {
                     Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
-                        .font(.system(size: wide ? 200 : 84, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.white)
+                        .font(Theme.Font.digits(wide ? Theme.Size.timerClockWide : Theme.Size.timerClock))
+                        .foregroundStyle(Theme.digitInk)
+                        .themeShadow(Theme.Glow.digits)
                         .minimumScaleFactor(0.3)
                         .lineLimit(1)
                     Text("\(clock.config.rounds) rounds · \(clockString(clock.config.roundSeconds)) work · \(clockString(clock.config.restSeconds)) rest")
@@ -138,7 +143,9 @@ struct RoundTimerContent: View {
         }
         .padding(wide ? 24 : 18)
         .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil)
-        .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .themeShadow(Theme.Glow.card)
         .accessibilityElement(children: .combine)
     }
 
@@ -159,7 +166,7 @@ struct RoundTimerContent: View {
     }
 
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             SectionLabel(text: "Settings")
             stepper("Round length", value: clock.config.roundSeconds, step: 30, range: 30...1800) { v in update { $0.roundSeconds = v } }
             stepper("Rest", value: clock.config.restSeconds, step: 15, range: 0...600) { v in update { $0.restSeconds = v } }
@@ -183,7 +190,7 @@ struct RoundTimerContent: View {
     private var soundSettings: some View {
         VStack(alignment: .leading, spacing: 8) {
             SectionLabel(text: "Sounds")
-            Text("Round start").foregroundStyle(Theme.ink)
+            Text("Round start").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
             Picker("Round start", selection: Binding(
                 get: { StartCue(rawValue: startCueRaw) ?? .combate },
                 set: { startCueRaw = $0.rawValue; Cues.previewStart($0) }
@@ -191,7 +198,7 @@ struct RoundTimerContent: View {
                 ForEach(StartCue.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
-            Text("Round and match end").foregroundStyle(Theme.ink)
+            Text("Round and match end").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
             Picker("Round and match end", selection: Binding(
                 get: { EndCue(rawValue: endCueRaw) ?? .buzzer },
                 set: { endCueRaw = $0.rawValue; Cues.previewEnd($0) }
@@ -212,6 +219,7 @@ struct RoundTimerContent: View {
             Toggle(isOn: $data.keepScreenAwake) {
                 Text("Keep screen awake during rounds").foregroundStyle(Theme.ink)
             }
+            .tint(Theme.blue2)
             .frame(minHeight: Theme.minTap)
             Text("Stops the phone from locking while a round runs, so a mirrored TV does not go black. Sounds still play if the phone is locked.")
                 .font(.footnote)
@@ -221,25 +229,23 @@ struct RoundTimerContent: View {
     }
 
     private var countStepper: some View {
-        Stepper(value: Binding(get: { clock.config.rounds }, set: { v in update { $0.rounds = v } }), in: 1...30) {
-            HStack {
-                Text("Rounds").foregroundStyle(Theme.ink)
-                Spacer()
-                Text("\(clock.config.rounds)").font(.headline.monospacedDigit()).foregroundStyle(Theme.ink)
-            }
-        }
-        .frame(minHeight: Theme.minTap)
+        let v = clock.config.rounds
+        return ValueStepper(
+            label: "Rounds", value: "\(v)",
+            canDecrease: v > 1, canIncrease: v < 30,
+            decrease: { update { $0.rounds = max(1, v - 1) } },
+            increase: { update { $0.rounds = min(30, v + 1) } }
+        )
     }
 
+    /// Plus / minus row. Same steps and limits as the old system stepper (clamped to the range).
     private func stepper(_ label: String, value: Int, step: Int, range: ClosedRange<Int>, set: @escaping (Int) -> Void) -> some View {
-        Stepper(value: Binding(get: { value }, set: set), in: range, step: step) {
-            HStack {
-                Text(label).foregroundStyle(Theme.ink)
-                Spacer()
-                Text(value == 0 ? "Off" : clockString(value)).font(.headline.monospacedDigit()).foregroundStyle(Theme.ink)
-            }
-        }
-        .frame(minHeight: Theme.minTap)
+        ValueStepper(
+            label: label, value: value == 0 ? "Off" : clockString(value),
+            canDecrease: value > range.lowerBound, canIncrease: value < range.upperBound,
+            decrease: { set(max(range.lowerBound, value - step)) },
+            increase: { set(min(range.upperBound, value + step)) }
+        )
     }
 
     private func update(_ change: (inout TimerConfig) -> Void) {
@@ -280,40 +286,57 @@ struct TVTimer: View {
         GeometryReader { geo in
             let unit = min(geo.size.width, geo.size.height * 1.6) / 20
             VStack(spacing: unit * 0.2) {
-                Text(clock.snapshot.phase.title)
-                    .font(.system(size: unit * 1.8, weight: .heavy))
+                Text(clock.snapshot.phase.title.uppercased())
+                    .font(Theme.Font.tvLabel(unit * Theme.TV.timerPhase))
+                    .tracking(unit * 0.12)
                     .minimumScaleFactor(0.3)
                     .lineLimit(1)
                     .foregroundStyle(color)
                 Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
-                    .font(.system(size: unit * 7, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .font(Theme.Font.digits(unit * Theme.TV.timerClock))
+                    .foregroundStyle(Theme.digitInk)
+                    .themeShadow(Theme.Glow.digits)
                     .minimumScaleFactor(0.3)
                     .lineLimit(1)
+                // Phase progress bar in the phase color.
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Theme.track)
+                        Capsule().fill(color).frame(width: g.size.width * progress)
+                            .shadow(color: color.opacity(0.35), radius: 6)
+                    }
+                }
+                .frame(height: max(6, unit * 0.25))
+                .padding(.horizontal, unit)
                 HStack {
                     Button("Done") { dismiss() }
                     Spacer()
                     Button(clock.running ? "Pause" : "Start") { clock.toggle() }
                 }
-                .font(.headline)
-                .foregroundStyle(.white.opacity(0.7))
-                .frame(minHeight: Theme.minTap)
+                .buttonStyle(TVChipButtonStyle())
+                .padding(.top, unit * 0.3)
             }
             .padding(unit * 0.5)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black)
+            .background(TVBackdrop())
         }
         .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
         .statusBarHidden()
     }
 
+    private var progress: Double {
+        let s = clock.snapshot
+        guard s.phaseLength > 0 else { return 1 }
+        return min(1, max(0, 1 - Double(s.remaining) / Double(s.phaseLength)))
+    }
+
     private var color: Color {
         switch clock.snapshot.phase {
-        case .prep: return Theme.logoYellow
-        case .work: return Theme.padPoints
-        case .rest: return Color(hex: 0x3B82F6)
-        case .done: return Theme.padPen
+        case .prep: return Theme.phasePrep
+        case .work: return Theme.phaseWork
+        case .rest: return Theme.phaseRest
+        case .done: return Theme.phaseDone
         }
     }
 }

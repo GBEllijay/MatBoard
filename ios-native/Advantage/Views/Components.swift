@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Full-width belt header, like the site's .belt-header: cloth, a black rank bar, and a short tip.
+/// 2036 screen header: navy panel, cyan edge, tight headline, and a small belt end (rank bar and tip) on the right.
 struct BeltHeader: View {
     var title: String
     var blurb: String?
@@ -9,25 +9,23 @@ struct BeltHeader: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 0) {
                 Text(title)
-                    .font(.system(size: 26, weight: .heavy))
-                    .tracking(-0.6)
-                    .foregroundStyle(Theme.darkInk)
+                    .font(Theme.Font.header())
+                    .tracking(Theme.Tracking.header)
+                    .foregroundStyle(Theme.headline)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Rectangle().fill(Color(hex: 0x141414)).frame(width: 46)
-                Rectangle().fill(Color(hex: 0xF4F1EA)).frame(width: 16)
+                Rectangle().fill(Theme.beltRank).frame(width: 40)
+                    .overlay(Rectangle().fill(Theme.cyan.opacity(0.5)).frame(width: 1), alignment: .leading)
+                Rectangle().fill(Color(hex: Belt.white.cloth)).frame(width: 12)
             }
             .frame(minHeight: 76)
-            .background(
-                ZStack {
-                    Color(hex: 0xF4F1EA)
-                    WeaveLines().opacity(0.5)
-                }
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .shadow(color: .black.opacity(0.4), radius: 10, y: 6)
+            .background(Theme.surface)
+            .overlay(alignment: .leading) { Rectangle().fill(Theme.cyan).frame(width: 3) }
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
+            .themeShadow(Theme.Glow.card)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
 
@@ -46,7 +44,7 @@ struct WeaveLines: View {
         Canvas { ctx, size in
             var y: CGFloat = 0
             while y < size.height {
-                ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(Color(red: 48 / 255, green: 40 / 255, blue: 30 / 255).opacity(0.18)))
+                ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(Theme.weave))
                 y += 3
             }
         }
@@ -61,7 +59,7 @@ struct BeltRail: View {
     var body: some View {
         VStack(spacing: 0) {
             Rectangle().fill(Color(hex: belt.cloth))
-            Rectangle().fill(belt == .black ? Color(hex: 0xC8102E) : Color(hex: 0x141414)).frame(height: 22)
+            Rectangle().fill(belt == .black ? Theme.beltRankOnBlack : Theme.beltRank).frame(height: 22)
             Rectangle().fill(Color(hex: belt.cloth)).frame(height: 8)
         }
         .frame(width: 7)
@@ -85,9 +83,9 @@ struct ModeCard<Art: View>: View {
                     art()
                     HStack(alignment: .firstTextBaseline) {
                         Text(title)
-                            .font(.system(size: 28, weight: .bold))
-                            .tracking(-1)
-                            .foregroundStyle(Theme.ink)
+                            .font(Theme.Font.title())
+                            .tracking(Theme.Tracking.title)
+                            .foregroundStyle(Theme.headline)
                         Spacer()
                         if locked {
                             Image(systemName: "lock.fill")
@@ -95,9 +93,10 @@ struct ModeCard<Art: View>: View {
                                 .accessibilityLabel("Locked")
                         }
                     }
-                    Text(sub)
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(Theme.gold2)
+                    Text(sub.uppercased())
+                        .font(Theme.Font.kicker())
+                        .tracking(Theme.Tracking.kicker)
+                        .foregroundStyle(Theme.accent)
                     Text(detail)
                         .font(.subheadline)
                         .foregroundStyle(Theme.ink.opacity(0.86))
@@ -107,10 +106,10 @@ struct ModeCard<Art: View>: View {
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .background(Theme.bg2)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
-            .shadow(color: .black.opacity(0.46), radius: 21, y: 18)
+            .background(Theme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
+            .themeShadow(Theme.Glow.card)
         }
         .buttonStyle(.plain)
         .accessibilityHint(locked ? "Opens the unlock screen" : "Opens \(title)")
@@ -121,15 +120,16 @@ struct ModeCard<Art: View>: View {
 struct MiniBoard: View {
     var body: some View {
         HStack(spacing: 6) {
-            lane(Theme.boardBlue, ink: .white)
+            lane(Theme.boardBlue, ink: Theme.digitInk)
             Text("5:00")
-                .font(.system(size: 22, weight: .heavy, design: .rounded).monospacedDigit())
-                .foregroundStyle(.white)
+                .font(Theme.Font.digits(Theme.Size.miniBoardClock))
+                .foregroundStyle(Theme.digitInk)
                 .padding(.horizontal, 6)
             lane(Theme.boardLight, ink: Theme.boardInk)
         }
         .padding(8)
-        .background(Theme.boardField, in: RoundedRectangle(cornerRadius: 12))
+        .background(Theme.boardField, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).stroke(Theme.lineSoft, lineWidth: 1))
         .accessibilityHidden(true)
     }
 
@@ -141,25 +141,35 @@ struct MiniBoard: View {
         }
         .padding(5)
         .frame(maxWidth: .infinity)
-        .background(color, in: RoundedRectangle(cornerRadius: 8))
+        .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.tile))
     }
 
     private func pad(_ v: String, _ c: Color) -> some View {
         Text(v)
-            .font(.system(size: 15, weight: .heavy).monospacedDigit())
-            .foregroundStyle(.white)
+            .font(Theme.Font.digits(Theme.Size.miniBoardPad))
+            .foregroundStyle(Theme.digitInk)
             .frame(maxWidth: .infinity, minHeight: 26)
-            .background(c, in: RoundedRectangle(cornerRadius: 5))
+            .background(c, in: RoundedRectangle(cornerRadius: Theme.Radius.mini))
     }
 }
 
 struct MiniTimer: View {
     var body: some View {
         Text("5:00")
-            .font(.system(size: 40, weight: .heavy, design: .rounded).monospacedDigit())
-            .foregroundStyle(.white)
+            .font(Theme.Font.digits(Theme.Size.miniTimerClock))
+            .foregroundStyle(Theme.digitInk)
+            .themeShadow(Theme.Glow.digits)
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
+            .background(Theme.boardField, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+            .overlay(alignment: .bottomLeading) {
+                // Progress line, like the round timer ring (decorative).
+                GeometryReader { g in
+                    Capsule().fill(Theme.phaseWork)
+                        .frame(width: max(0, g.size.width - 28) * 0.62, height: 3)
+                        .offset(x: 14, y: g.size.height - 9)
+                }
+            }
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).stroke(Theme.lineSoft, lineWidth: 1))
             .accessibilityHidden(true)
     }
 }
@@ -176,8 +186,8 @@ struct MiniBracket: View {
     }
 
     private func slot(gold: Bool = false) -> some View {
-        RoundedRectangle(cornerRadius: 4)
-            .fill(gold ? Theme.logoYellow : Color.white.opacity(0.22))
+        RoundedRectangle(cornerRadius: Theme.Radius.slot)
+            .fill(gold ? Theme.logoYellow : Theme.slot)
             .frame(height: 10)
     }
 }
@@ -188,8 +198,8 @@ struct SectionLabel: View {
     var body: some View {
         Text(text.uppercased())
             .font(.caption.weight(.heavy))
-            .tracking(1.2)
-            .foregroundStyle(Theme.muted)
+            .tracking(Theme.Tracking.kicker * 0.7)
+            .foregroundStyle(Theme.accent)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -200,11 +210,11 @@ struct BeltChip: View {
     var body: some View {
         HStack(spacing: 0) {
             Rectangle().fill(Color(hex: belt.cloth)).frame(width: 16)
-            Rectangle().fill(belt == .black ? Color(hex: 0xC8102E) : Color(hex: 0x141414)).frame(width: 6)
+            Rectangle().fill(belt == .black ? Theme.beltRankOnBlack : Theme.beltRank).frame(width: 6)
         }
         .frame(height: 10)
-        .clipShape(RoundedRectangle(cornerRadius: 2))
-        .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.white.opacity(0.25), lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.chip))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.chip).stroke(Color.white.opacity(0.25), lineWidth: 0.5))
         .accessibilityLabel(belt.label)
     }
 }
@@ -267,3 +277,45 @@ struct FillScroll<Content: View>: View {
     }
 }
 
+
+/// Website-style score pad: a short tap adds one, a hold of 480ms subtracts one.
+/// A hold does not also count as a tap. Matches `useHoldPress` on the website (480ms).
+struct HoldToAdjustModifier: ViewModifier {
+    var onTap: () -> Void
+    var onHold: () -> Void
+    @State private var holdTask: Task<Void, Never>?
+    @State private var held = false
+    @State private var started = false
+
+    func body(content: Content) -> some View {
+        content
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !started else { return }
+                        started = true
+                        held = false
+                        holdTask?.cancel()
+                        holdTask = Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 480_000_000)
+                            guard !Task.isCancelled else { return }
+                            held = true
+                            onHold()
+                        }
+                    }
+                    .onEnded { _ in
+                        holdTask?.cancel()
+                        holdTask = nil
+                        if started && !held { onTap() }
+                        started = false
+                        held = false
+                    }
+            )
+    }
+}
+
+extension View {
+    func holdToAdjust(onTap: @escaping () -> Void, onHold: @escaping () -> Void) -> some View {
+        modifier(HoldToAdjustModifier(onTap: onTap, onHold: onHold))
+    }
+}

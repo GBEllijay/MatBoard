@@ -11,7 +11,7 @@ struct HelpView: View {
     @EnvironmentObject var router: Router
 
     private let items: [FAQItem] = [
-        FAQItem(q: "How do I score a match?", a: "Open Live Bout. Tap +2 for a takedown, sweep, or knee on belly, +3 for a guard pass, and +4 for mount or back control. Adv and Pen add an advantage or a penalty. Turn on Correct a score to take points away, or tap Undo."),
+        FAQItem(q: "How do I score a match?", a: "Open Live Bout. Tap Points, Adv, or Pen to add one, the same way as on the website. Hold a field to take one away; it never goes below zero. Tap Undo to reverse the last change."),
         FAQItem(q: "How is the winner decided?", a: "When you tap Finish match, the app suggests the leader: most points, then most advantages, then fewest penalties. You can always choose submission, referee decision, or disqualification instead."),
         FAQItem(q: "How do I show the board on the gym TV?", a: "Tap TV board on the scoreboard, or TV timer on Rounds. Then use Screen Mirroring to an Apple TV or AirPlay TV, or plug in a Lightning or USB-C to HDMI adapter."),
         FAQItem(q: "How does the round timer work?", a: "Set round length, rest, number of rounds, a get-ready countdown, and a warning before each round ends. Start runs every round and rest in order. The screen stays on while the timer runs."),

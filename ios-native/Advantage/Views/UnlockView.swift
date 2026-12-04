@@ -21,9 +21,9 @@ struct UnlockView: View {
 
                     VStack(spacing: 6) {
                         Text("Unlock Advantage")
-                            .font(.system(size: 34, weight: .heavy))
-                            .tracking(-1)
-                            .foregroundStyle(Theme.ink)
+                            .font(Theme.Font.display())
+                            .tracking(Theme.Tracking.display)
+                            .foregroundStyle(Theme.headline)
                         Text("BJJ Scoreboard, Round Timer, and Mock Tournament Software")
                             .font(.headline)
                             .foregroundStyle(Theme.gold2)
