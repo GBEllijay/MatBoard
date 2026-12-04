@@ -16,6 +16,39 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(s.a.penalties, 0)
     }
 
+    func testHoldToSubtractNeverBelowZero() {
+        var s = ScoreState()
+        s.bump(.points, on: .a, by: 1)
+        s.bump(.points, on: .a, by: 1)
+        XCTAssertEqual(s.a.points, 2)
+        s.bump(.points, on: .a, by: -1)
+        XCTAssertEqual(s.a.points, 1, "Hold subtracts one point")
+        s.bump(.points, on: .a, by: -1)
+        XCTAssertEqual(s.a.points, 0)
+        s.bump(.points, on: .a, by: -1)
+        XCTAssertEqual(s.a.points, 0, "Hold never takes a field below zero")
+        XCTAssertTrue(s.canUndo)
+
+        s.bump(.advantages, on: .b, by: 1)
+        XCTAssertEqual(s.b.advantages, 1)
+        s.bump(.advantages, on: .b, by: -1)
+        s.bump(.advantages, on: .b, by: -1)
+        XCTAssertEqual(s.b.advantages, 0)
+
+        s.bump(.penalties, on: .a, by: 1)
+        s.bump(.penalties, on: .a, by: 1)
+        XCTAssertEqual(s.a.penalties, 2)
+        s.bump(.penalties, on: .a, by: -1)
+        XCTAssertEqual(s.a.penalties, 1)
+        s.bump(.penalties, on: .a, by: -1)
+        s.bump(.penalties, on: .a, by: -1)
+        XCTAssertEqual(s.a.penalties, 0)
+
+        s.undo()
+        XCTAssertEqual(s.a.penalties, 1, "Undo restores the last successful hold")
+    }
+
+
     func testTieBreaks() {
         var s = ScoreState()
         s.apply(.advantage, to: .b)

@@ -67,10 +67,12 @@ enum Theme {
     static let boardInk = Color(hex: 0x071422)
     static let digitInk = Color.white
 
-    // MARK: Round timer phase colors (meaning kept, rest re-tinted to --j-blue-2)
+    // MARK: Round timer phase colors
 
     static let phasePrep = logoYellow
-    static let phaseWork = padPoints
+    /// Work phase: website --gold-2 (#f0c24b). Kept separate from padPoints (score green).
+    /// Gold text on navy is about 11:1. No label is drawn on a gold fill.
+    static let phaseWork = Color(hex: 0xF0C24B)
     static let phaseRest = blue2
     static let phaseDone = padPen
 

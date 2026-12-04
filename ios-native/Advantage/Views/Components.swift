@@ -277,3 +277,45 @@ struct FillScroll<Content: View>: View {
     }
 }
 
+
+/// Website-style score pad: a short tap adds one, a hold of 480ms subtracts one.
+/// A hold does not also count as a tap. Matches `useHoldPress` on the website (480ms).
+struct HoldToAdjustModifier: ViewModifier {
+    var onTap: () -> Void
+    var onHold: () -> Void
+    @State private var holdTask: Task<Void, Never>?
+    @State private var held = false
+    @State private var started = false
+
+    func body(content: Content) -> some View {
+        content
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !started else { return }
+                        started = true
+                        held = false
+                        holdTask?.cancel()
+                        holdTask = Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 480_000_000)
+                            guard !Task.isCancelled else { return }
+                            held = true
+                            onHold()
+                        }
+                    }
+                    .onEnded { _ in
+                        holdTask?.cancel()
+                        holdTask = nil
+                        if started && !held { onTap() }
+                        started = false
+                        held = false
+                    }
+            )
+    }
+}
+
+extension View {
+    func holdToAdjust(onTap: @escaping () -> Void, onHold: @escaping () -> Void) -> some View {
+        modifier(HoldToAdjustModifier(onTap: onTap, onHold: onHold))
+    }
+}

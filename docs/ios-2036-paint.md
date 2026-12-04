@@ -77,7 +77,7 @@ The owner said the app is not tied to the website's controller-page layouts, so 
 
 1. **Plus and minus time controls.** The system's stepper on Rounds settings (round length, rest, rounds, get ready, warning) is replaced by `ValueStepper` in `Theme.swift`: a large monospaced value between two 44-point round buttons. Steps and limits are the same (for example, round length still moves by 30 seconds between 30 and 1800).
 2. **Round timer face.** The old dim black panel is now a navy 2036 card with a cyan edge. The progress ring has a quiet hairline and a soft glow in the phase color.
-3. **"Correct a score".** It is now a real button (`CorrectToggleStyle`), ghost when off and penalty red with white ink when on, sitting in the same row as Undo. The label is forced to one line so it fits on iPhone 17.
+3. **"Correct a score"** was restyled as a real button in the first paint pass, then removed. Subtracting is now a hold on the score field, matching the website, so a second subtract control would have been redundant.
 4. **TV board and TV timer.** These are no longer a black screen with white text buttons. They use `TVBackdrop` (navy plus the two soft corner glows) and capsule `TVChipButtonStyle` controls. The TV timer also has a phase-colored progress bar.
 5. **Match clock panel.** The scoreboard clock sits on a navy surface card with a cyan edge, not a flat dark field.
 
@@ -135,7 +135,9 @@ Website, body scan, and Android remain out of scope.
 
 ## Follow-up: competitor card height
 
-On iPad, PR #653 let the two competitor cards grow to fill the screen. In portrait that stretched the score pads and +2/+3/+4 buttons into very tall columns. The cards now keep a natural height (score pads stay about 120/96 points on iPad). Extra height sits around the cards so the clock and the controls stay prominent. iPhone already used a compact hug-content layout, and that is unchanged.
+On iPad, PR #653 let the two competitor cards grow to fill the screen. In portrait that stretched the score pads and the old +2/+3/+4 buttons into very tall columns. The cards now keep a natural height (score pads stay about 120/96 points on iPad). Extra height sits around the cards so the clock and the controls stay prominent. iPhone already used a compact hug-content layout, and that is unchanged.
 
-The work-phase timer ring is still green (`Theme.phaseWork` = `Theme.padPoints` `#4AAF45`). That is the pre-paint iOS choice, not an Apple system color. The website's default Advantage timer uses gold (`--gold-2` `#f0c24b`) for the phase label and the hold ring. It has not been changed here, pending the owner's call.
+On 3 Dec 2026 the owner chose to switch the work-phase timer ring to the website gold. `Theme.phaseWork` is now `--gold-2` `#F0C24B`, and it is no longer tied to `Theme.padPoints` (the scoreboard points pads stay `#4AAF45`). The "Work" label, the timer ring, the TV timer phase color, and the decorative home mini-timer bar all use `phaseWork`. Gold text on navy (`#071422`) is about 11:1. No label is drawn on a gold fill.
+
+The same day the owner said the +2/+3/+4 buttons had never been signed off, cluttered the board, and should go. Scoring now matches the website: tap Points, Adv, or Pen to add one; hold a field for 480ms (the same delay as `useHoldPress` on the site) to subtract one. The model clamps at zero, so a hold on an empty field does nothing. Undo remains. The in-app FAQ was updated so it no longer describes the unapproved buttons or "Correct a score". `ModelTests.testHoldToSubtractNeverBelowZero` covers tap, hold, the zero floor, and undo on all three fields.
 

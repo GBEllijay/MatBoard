@@ -67,7 +67,6 @@ struct ScoreboardView: View {
     @State private var nameB = "Competitor 2"
     @State private var beltA: Belt = .white
     @State private var beltB: Belt = .white
-    @State private var subtract = false
     @State private var picking: Corner?
     @State private var showFinish = false
     @State private var showTV = false
@@ -233,33 +232,12 @@ struct ScoreboardView: View {
             .accessibilityHint(link == nil ? "Pick a saved name" : "")
 
             HStack(spacing: 8) {
-                totalBox("\(side.points)", "Points", Theme.padPoints, big: true)
-                totalBox("\(side.advantages)", "Adv", Theme.padAdv, big: false)
-                totalBox("\(side.penalties)", "Pen", Theme.padPen, big: false)
+                totalBox(side.points, .points, Theme.padPoints, big: true, corner: corner, name: isA ? nameA : nameB)
+                totalBox(side.advantages, .advantages, Theme.padAdv, big: false, corner: corner, name: isA ? nameA : nameB)
+                totalBox(side.penalties, .penalties, Theme.padPen, big: false, corner: corner, name: isA ? nameA : nameB)
             }
             .layoutPriority(1)
             // The score pads are a fixed-size touch grid; very large text would push the labels out of their boxes.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-
-            HStack(spacing: 6) {
-                ForEach(ScoreAction.allCases, id: \.self) { action in
-                    Button {
-                        score.apply(action, to: corner, delta: subtract ? -1 : 1)
-                        Cues.tap()
-                    } label: {
-                        Text(subtract ? minusLabel(action) : action.label)
-                            .font((wide ? Font.title3 : Font.headline).weight(.heavy))
-                            .foregroundStyle(Theme.digitInk)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(maxWidth: .infinity, minHeight: wide ? 64 : 52)
-                            .background(color(action).opacity(subtract ? 0.6 : 1), in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous).stroke(Color.white.opacity(subtract ? 0.5 : 0.18), lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(subtract ? "Remove" : "Add") \(action.hint) for \(isA ? nameA : nameB)")
-                }
-            }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(wide ? 18 : 14)
@@ -269,75 +247,63 @@ struct ScoreboardView: View {
         .themeShadow(Theme.Glow.card)
     }
 
-    private func minusLabel(_ a: ScoreAction) -> String {
-        switch a {
-        case .two: return "−2"
-        case .three: return "−3"
-        case .four: return "−4"
-        case .advantage: return "−Adv"
-        case .penalty: return "−Pen"
-        }
-    }
-
-    private func color(_ a: ScoreAction) -> Color {
-        switch a {
-        case .two, .three, .four: return Theme.padPoints
-        case .advantage: return Theme.padAdv
-        case .penalty: return Theme.padPen
-        }
-    }
-
     @ViewBuilder
-    private func totalBox(_ value: String, _ label: String, _ color: Color, big: Bool) -> some View {
-        if wide {
-            // On iPad the box grows with the lane; the number scales to the box.
-            GeometryReader { geo in
-                let size = min(max(big ? Theme.Size.points : Theme.Size.pointsSmall, geo.size.height * (big ? 0.52 : 0.46)), geo.size.width * 0.8)
-                VStack(spacing: 2) {
-                    Text(value)
-                        .font(Theme.Font.digits(size))
+    private func totalBox(_ value: Int, _ field: ScoreState.Field, _ color: Color, big: Bool, corner: Corner, name: String) -> some View {
+        let a11y = "\(field.label) \(value) for \(name). Tap to add, hold to subtract."
+        Group {
+            if wide {
+                // On iPad the box grows with the lane; the number scales to the box.
+                GeometryReader { geo in
+                    let size = min(max(big ? Theme.Size.points : Theme.Size.pointsSmall, geo.size.height * (big ? 0.52 : 0.46)), geo.size.width * 0.8)
+                    VStack(spacing: 2) {
+                        Text("\(value)")
+                            .font(Theme.Font.digits(size))
+                            .foregroundStyle(Theme.digitInk)
+                            .minimumScaleFactor(0.4)
+                            .lineLimit(1)
+                        Text(field.label)
+                            .font(.caption.weight(.heavy))
+                            .foregroundStyle(.white.opacity(0.9))
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
+                }
+                .frame(maxWidth: .infinity, minHeight: big ? 120 : 96, maxHeight: big ? 120 : 96)
+                .frame(maxWidth: big ? .infinity : 140)
+            } else {
+                VStack(spacing: 0) {
+                    Text("\(value)")
+                        .font(Theme.Font.digits(big ? Theme.Size.points : Theme.Size.pointsSmall))
                         .foregroundStyle(Theme.digitInk)
-                        .minimumScaleFactor(0.4)
-                        .lineLimit(1)
-                    Text(label)
+                        .minimumScaleFactor(0.5)
+                    Text(field.label)
                         .font(.caption.weight(.heavy))
                         .foregroundStyle(.white.opacity(0.9))
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, minHeight: big ? 92 : 76)
+                .frame(maxWidth: big ? .infinity : 90)
                 .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
-                .accessibilityElement(children: .combine)
             }
-            .frame(maxWidth: .infinity, minHeight: big ? 120 : 96, maxHeight: big ? 120 : 96)
-            .frame(maxWidth: big ? .infinity : 140)
-        } else {
-            VStack(spacing: 0) {
-                Text(value)
-                    .font(Theme.Font.digits(big ? Theme.Size.points : Theme.Size.pointsSmall))
-                    .foregroundStyle(Theme.digitInk)
-                    .minimumScaleFactor(0.5)
-                Text(label)
-                    .font(.caption.weight(.heavy))
-                    .foregroundStyle(.white.opacity(0.9))
-            }
-            .frame(maxWidth: .infinity, minHeight: big ? 92 : 76)
-            .frame(maxWidth: big ? .infinity : 90)
-            .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
-            .accessibilityElement(children: .combine)
         }
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y)
+        .accessibilityAddTraits(.isButton)
+        .holdToAdjust(
+            onTap: {
+                score.bump(field, on: corner, by: 1)
+                Cues.tap()
+            },
+            onHold: {
+                score.bump(field, on: corner, by: -1)
+                Cues.tap()
+            }
+        )
     }
 
     private var actions: some View {
         VStack(spacing: 10) {
             AdaptiveRow(spacing: 10) {
-                Toggle(isOn: $subtract) {
-                    HStack(spacing: 5) {
-                        Image(systemName: subtract ? "minus.circle.fill" : "plusminus.circle")
-                            .imageScale(.medium)
-                        Text("Correct a score")
-                    }
-                }
-                .toggleStyle(CorrectToggleStyle())
-                .accessibilityLabel("Correct a score")
                 Button {
                     score.undo()
                 } label: {
@@ -345,13 +311,11 @@ struct ScoreboardView: View {
                 }
                 .buttonStyle(GhostButtonStyle())
                 .disabled(!score.canUndo)
-            }
-            AdaptiveRow(spacing: 10) {
                 Button { showTV = true } label: { Label("TV board", systemImage: "tv") }
                     .buttonStyle(GhostButtonStyle())
-                Button("Finish match") { showFinish = true }
-                    .buttonStyle(PrimaryButtonStyle())
             }
+            Button("Finish match") { showFinish = true }
+                .buttonStyle(PrimaryButtonStyle())
             Text("Gym TV: open TV board, then use Screen Mirroring or an HDMI adapter.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
@@ -514,28 +478,6 @@ struct TVBoard: View {
             .frame(width: width)
             .frame(maxHeight: .infinity)
             .background(c, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-    }
-}
-
-/// "Correct a score" as a real 2036 button: ghost when off, penalty red with white ink when on.
-struct CorrectToggleStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
-        return Button { configuration.isOn.toggle() } label: {
-            configuration.label
-                .font(.subheadline.weight(.bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .foregroundStyle(configuration.isOn ? Color.white : Theme.ink)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .padding(.horizontal, 8)
-                .background {
-                    if configuration.isOn { shape.fill(Theme.padPen) } else { shape.fill(Theme.ghostFill) }
-                }
-                .overlay(shape.stroke(configuration.isOn ? Color.white.opacity(0.6) : Theme.cyan.opacity(0.55), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(configuration.isOn ? [.isSelected] : [])
     }
 }
 
