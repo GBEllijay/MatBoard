@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { rankSeatDoor } from './ownerPassRank.ts';
 import type { EntitlementClaims } from './entitlementToken.ts';
 import {
-  SITE_ALPHA_LINE,
   SITE_FEEDBACK_EMAIL,
   SITE_FEEDBACK_LEAD,
   SITE_OWNER_LINE,
@@ -423,13 +422,17 @@ test('Pro unlock includes Coach tools and Coach-only unlock still stands alone',
   assert.equal(isPlainCoachTournament('white', true), false);
 });
 
-test('Footer states ownership, alpha testing, and the feedback email only', () => {
-  const footer = [SITE_OWNER_LINE, SITE_ALPHA_LINE, SITE_FEEDBACK_LEAD, SITE_FEEDBACK_EMAIL].join('\n');
+test('Footer states ownership and the feedback email only, with no Alpha Testing line', () => {
+  const footer = [SITE_OWNER_LINE, SITE_FEEDBACK_LEAD, SITE_FEEDBACK_EMAIL].join('\n');
   assert.match(SITE_OWNER_LINE, /property of Advantage App, LLC/);
-  assert.match(SITE_ALPHA_LINE, /still in Alpha Testing/);
   assert.match(SITE_FEEDBACK_LEAD, /Feedback is appreciated and encouraged/);
   assert.equal(SITE_FEEDBACK_EMAIL, 'advantageappllc@gmail.com');
-  assert.doesNotMatch(footer, /trademark|patent|\bEIN\b|registered/i);
+  assert.doesNotMatch(footer, /still in Alpha Testing|trademark|patent|\bEIN\b|registered/i);
+  const siteFooter = readFileSync(new URL('../components/SiteFooter.tsx', import.meta.url), 'utf8');
+  const storefront = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(siteFooter, /SITE_ALPHA_LINE|still in Alpha Testing/);
+  assert.doesNotMatch(storefront, /SITE_ALPHA_LINE|still in Alpha Testing/);
+  assert.match(siteFooter, /<AlphaTesterLink \/>/);
 });
 
 test('Shared tools prefer Pro console, then Coach', () => {
