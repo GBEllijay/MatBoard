@@ -231,7 +231,7 @@ test('checkout stores the nonce hash and redeem rejects a mismatched nonce', asy
   const nonceHash = await sha256Hex(nonce);
   let sent = '';
   const checkout = await handleCheckout(
-    new Request('https://alpha.advantagebjjtimer.com/api/checkout', {
+    new Request('https://advantagebjjtimer.com/api/checkout', {
       method: 'POST',
       body: JSON.stringify({ product: 'coach', nonceHash }),
     }),

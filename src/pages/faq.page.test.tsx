@@ -126,9 +126,10 @@ function robotsMeta(): string | null {
   return document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null;
 }
 
-test('signed-out /faq shows only the two scoreboard answers, no edition wording, and noindex', () => {
+test('signed-out /faq on the public host shows only the two scoreboard answers and does not set noindex', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/faq');
   const page = mount(<FaqPage />);
   const text = page.host.querySelector('.faq')?.textContent ?? '';
   const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
@@ -136,9 +137,10 @@ test('signed-out /faq shows only the two scoreboard answers, no edition wording,
   const body = text.replace(/Advantage BJJ Scoreboard|Advantage App|Privacy Policy|Terms of Service/g, '');
   assert.doesNotMatch(body.replace(/Restore a purchase/g, ''), EDITION_WORDS);
   assert.equal(page.host.querySelector('a[href*="student"]'), null);
-  assert.equal(robotsMeta(), 'noindex, nofollow');
+  assert.equal(robotsMeta(), null);
   unmount(page);
   assert.equal(robotsMeta(), null);
+  setWindowUrl('http://localhost/faq');
 });
 
 test('signed-in alpha tester sees the full FAQ on /faq', () => {
@@ -151,9 +153,10 @@ test('signed-in alpha tester sees the full FAQ on /faq', () => {
   close();
 });
 
-test('signed-out /terms and /privacy drop the Student, Instructor and Pro content and are noindex', () => {
+test('signed-out /terms and /privacy on the public host drop the Student, Instructor and Pro content and are not noindex', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/terms');
   for (const [name, node] of [
     ['terms', <TermsPage />],
     ['privacy', <PrivacyPage />],
@@ -166,12 +169,13 @@ test('signed-out /terms and /privacy drop the Student, Instructor and Pro conten
     assert.match(text, /Last updated: December 3, 2026/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.doesNotMatch(text, /alpha code|alpha-request|alpha-access|Alpha Requests/i, name);
-    assert.equal(robotsMeta(), 'noindex, nofollow', name);
+    assert.equal(robotsMeta(), null, name);
     // Headings count up with no gaps.
     const numbers = [...page.host.querySelectorAll('h3')].map((h) => Number(/^(\d+)\./.exec(h.textContent ?? '')?.[1]));
     assert.deepEqual(numbers, numbers.map((_, i) => i + 1), name);
     unmount(page);
   }
+  setWindowUrl('http://localhost/faq');
 });
 
 test('signed-out Terms keep the Scoreboard price and limit the refund promise to Stripe purchases', () => {

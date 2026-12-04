@@ -41,8 +41,7 @@ const LIST: Record<string, number> = {
 };
 
 const NOW = new Date('2026-11-01T17:00:00.000Z');
-const PUBLIC_CHECKOUT = 'https://advantagebjjtimer.com/api/checkout';
-const ALPHA_CHECKOUT = 'https://alpha.advantagebjjtimer.com/api/checkout';
+const SITE = 'https://advantagebjjtimer.com/api/checkout';
 const MEIA_ID = 'promo_1UUSYNARhGonKqrOgkxlh3wo';
 
 type Calls = {
@@ -147,13 +146,8 @@ async function buy(
   assert.equal(response.status, 200, `webhook for ${tier}`);
 }
 
-function checkoutUrl(body: Record<string, unknown>): string {
-  const product = typeof body.product === 'string' ? body.product.trim().toLowerCase() : 'white';
-  return product && product !== 'white' ? ALPHA_CHECKOUT : PUBLIC_CHECKOUT;
-}
-
 function checkoutRequest(body: Record<string, unknown>): Request {
-  return new Request(checkoutUrl(body), {
+  return new Request(SITE, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -289,7 +283,7 @@ test('Media checkout is a one-time hosted session that grants Media', async () =
   assert.equal(session.get('line_items[1][price]'), null);
   assert.equal(session.get('metadata[product]'), 'advantage-media');
   assert.equal(session.get('allow_promotion_codes'), 'true');
-  assert.equal(session.get('success_url'), 'https://alpha.advantagebjjtimer.com/buy/media?checkout=success&session_id={CHECKOUT_SESSION_ID}');
+  assert.equal(session.get('success_url'), 'https://advantagebjjtimer.com/buy/media?checkout=success&session_id={CHECKOUT_SESSION_ID}');
 });
 
 test('webhook records Media with amount_total and mirrors an active D1 grant', async () => {

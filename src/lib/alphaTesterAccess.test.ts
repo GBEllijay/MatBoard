@@ -78,11 +78,10 @@ test('a Student unlock, a saved student code, or a live instructor seat is alpha
   assert.equal(hasAlphaTesterAccess(), true);
 });
 
-test('/terms, /privacy and /faq send noindex headers and are not blocked in robots.txt or listed in a sitemap', () => {
+test('/terms, /privacy and /faq do not send a public noindex header and are not blocked in robots.txt or listed in a sitemap', () => {
   const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
   for (const path of ['/terms', '/terms/', '/privacy', '/privacy/', '/faq', '/faq/']) {
-    const block = new RegExp(`^${path}\\n  X-Robots-Tag: noindex, nofollow$`, 'm');
-    assert.match(headers, block, path);
+    assert.doesNotMatch(headers, new RegExp(`^${path}\\n  X-Robots-Tag:`, 'm'), path);
   }
   // /app-store/* stays indexable. Only support and the /app-store index are noindex.
   assert.match(headers, /^\/app-store\/support\n  X-Robots-Tag: noindex, nofollow$/m);

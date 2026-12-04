@@ -1,9 +1,18 @@
 /**
  * Host-based edge gate for Cloudflare Pages.
  *
- * alpha.advantagebjjtimer.com: every request without a valid adv_alpha cookie
- * gets a bare sign-in page (or 401 for non-GET), never the app shell.
- * advantagebjjtimer.com: only the scoreboard / App Store / legal public face.
+ * alpha.advantagebjjtimer.com: every request that reaches this middleware
+ * without a valid adv_alpha cookie gets a bare sign-in page (or 401 for
+ * non-GET), never the app shell. Email and password, an access code, and
+ * invite or restore links can all open that host.
+ *
+ * advantagebjjtimer.com (and www): unchanged unless PUBLIC_HOST_GATE is on.
+ * Off is the default, so every page and API the live site serves today still
+ * gets through. On limits that host to the scoreboard allowlist.
+ *
+ * matboard.pages.dev is not this gate. It stays a full public site, matching
+ * the live host today. Gating that address is an owner TODO (see
+ * docs/alpha-subdomain.md).
  */
 import {
   ALPHA_SITE_ORIGIN,
@@ -22,6 +31,23 @@ export const ROBOTS_NOINDEX = 'noindex, nofollow';
 export const ALPHA_ROBOTS_TXT = `User-agent: *
 Disallow: /
 `;
+
+/**
+ * Public-host allowlist switch. Read from the Pages environment.
+ * Unset, blank, "0", "off", and "false" leave advantagebjjtimer.com alone.
+ * "on", "true", and "1" (any case) 404 edition routes and redirect
+ * already-issued invite links to the alpha host.
+ */
+export const PUBLIC_HOST_GATE_ENV = 'PUBLIC_HOST_GATE';
+
+export type PublicHostGateEnv = {
+  PUBLIC_HOST_GATE?: string;
+};
+
+export function isPublicHostGateEnabled(env: PublicHostGateEnv | null | undefined): boolean {
+  const raw = env?.PUBLIC_HOST_GATE?.trim().toLowerCase();
+  return raw === '1' || raw === 'true' || raw === 'on';
+}
 
 export const ALPHA_SIGNIN_UNAVAILABLE = "That sign-in can't open this site.";
 
@@ -155,7 +181,7 @@ function withNoindex(response: Response, extra?: HeadersInit): Response {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-export type HostGateEnv = AlphaSessionEnv & {
+export type HostGateEnv = AlphaSessionEnv & PublicHostGateEnv & {
   ASSETS?: { fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> };
 };
 
@@ -220,7 +246,7 @@ export async function handleHostGate(
     return new Response('Unauthorized', { status: 401, headers: NOINDEX_HEADERS });
   }
 
-  if (face === 'public') {
+  if (face === 'public' && isPublicHostGateEnabled(env)) {
     if (isPublicAllowedPath(path)) {
       return next();
     }

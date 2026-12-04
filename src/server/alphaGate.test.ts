@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import type { PrivateJwk } from '../lib/entitlementToken.ts';
 import {
   ALPHA_ROBOTS_TXT,
   handleHostGate,
   isPublicAllowedPath,
+  isPublicHostGateEnabled,
   isPublicInviteRedirectPath,
 } from './alphaGate.ts';
 import { alphaSessionCookieFor } from './alphaSession.ts';
@@ -34,16 +38,101 @@ test('the public allowlist keeps the scoreboard and App Store pages, and blocks 
   assert.equal(isPublicInviteRedirectPath('/products'), false);
 });
 
-test('the public host 404s edition pages, redirects invite links, and still serves the scoreboard', async () => {
+const LIVE_PAGES = [
+  '/',
+  '/student/faq',
+  '/coach',
+  '/pro',
+  '/editions/student',
+  '/tournament',
+  '/rankings',
+  '/products',
+  '/schedule',
+  '/screensaver',
+  '/preview/pro-home',
+  '/account',
+  '/join/student',
+  '/c/license/inviteid',
+  '/faq',
+  '/terms',
+  '/privacy',
+];
+
+const LIVE_APIS: Array<[string, string]> = [
+  ['POST', '/api/devices/revoke-others'],
+  ['POST', '/api/codes/redeem'],
+  ['POST', '/api/session/redeem'],
+  ['POST', '/api/billing/portal'],
+  ['GET', '/api/microsoft-client'],
+  ['POST', '/api/profile-backup'],
+];
+
+test('PUBLIC_HOST_GATE defaults off', () => {
+  assert.equal(isPublicHostGateEnabled(undefined), false);
+  assert.equal(isPublicHostGateEnabled({}), false);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: '' }), false);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: 'off' }), false);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: 'false' }), false);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: '0' }), false);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: 'on' }), true);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: 'TRUE' }), true);
+  assert.equal(isPublicHostGateEnabled({ PUBLIC_HOST_GATE: '1' }), true);
+});
+
+test('the public host with the gate off serves every live page and API, with no alpha redirect and no legal noindex', async () => {
   const settings = await env();
-  const allowed = await handleHostGate(
+  for (const path of LIVE_PAGES) {
+    const response = await handleHostGate(
+      new Request(`https://advantagebjjtimer.com${path}`),
+      settings,
+      passthrough('LIVE'),
+      NOW,
+    );
+    assert.equal(response.status, 200, path);
+    assert.equal(await response.text(), 'LIVE', path);
+    assert.equal(response.headers.get('location'), null, path);
+    if (path === '/faq' || path === '/terms' || path === '/privacy') {
+      assert.equal(response.headers.get('x-robots-tag'), null, path);
+    }
+  }
+  for (const [method, path] of LIVE_APIS) {
+    const response = await handleHostGate(
+      new Request(`https://www.advantagebjjtimer.com${path}`, { method }),
+      settings,
+      passthrough('API'),
+      NOW,
+    );
+    assert.equal(response.status, 200, path);
+    assert.equal(await response.text(), 'API', path);
+    assert.equal(response.headers.get('location'), null, path);
+  }
+});
+
+test('the public host ignores a preview override and still serves the page', async () => {
+  const settings = await env();
+  const response = await handleHostGate(
+    new Request('https://advantagebjjtimer.com/products?advantage-host=alpha', {
+      headers: { cookie: 'adv_preview_host=alpha' },
+    }),
+    settings,
+    passthrough('PRODUCTS'),
+    NOW,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'PRODUCTS');
+  assert.equal(response.headers.get('x-robots-tag'), null);
+});
+
+test('PUBLIC_HOST_GATE on restores the public allowlist without noindexing legal pages', async () => {
+  const settings = { ...(await env()), PUBLIC_HOST_GATE: 'on' };
+  const scoreboard = await handleHostGate(
     new Request('https://advantagebjjtimer.com/white'),
     settings,
     passthrough('SCOREBOARD'),
     NOW,
   );
-  assert.equal(allowed.status, 200);
-  assert.equal(await allowed.text(), 'SCOREBOARD');
+  assert.equal(scoreboard.status, 200);
+  assert.equal(await scoreboard.text(), 'SCOREBOARD');
 
   const blocked = await handleHostGate(
     new Request('https://advantagebjjtimer.com/products'),
@@ -62,19 +151,44 @@ test('the public host 404s edition pages, redirects invite links, and still serv
   );
   assert.equal(invite.status, 302);
   assert.equal(invite.headers.get('location'), 'https://alpha.advantagebjjtimer.com/c/license/inviteid');
+
+  for (const path of ['/faq', '/terms', '/privacy']) {
+    const legal = await handleHostGate(
+      new Request(`https://advantagebjjtimer.com${path}`),
+      settings,
+      passthrough('LEGAL'),
+      NOW,
+    );
+    assert.equal(legal.status, 200, path);
+    assert.equal(legal.headers.get('x-robots-tag'), null, path);
+  }
 });
 
-test('the public host ignores a preview override query or cookie', async () => {
+test('matboard.pages.dev matches the ungated public host and ignores the preview override', async () => {
   const settings = await env();
-  const response = await handleHostGate(
-    new Request('https://advantagebjjtimer.com/products?advantage-host=alpha', {
+  for (const path of ['/products', '/student/faq', '/coach', '/account', '/faq']) {
+    const response = await handleHostGate(
+      new Request(`https://matboard.pages.dev${path}`),
+      settings,
+      passthrough('PAGES'),
+      NOW,
+    );
+    assert.equal(response.status, 200, path);
+    assert.equal(await response.text(), 'PAGES', path);
+    assert.equal(response.headers.get('x-robots-tag'), null, path);
+    assert.equal(response.headers.get('location'), null, path);
+  }
+  const override = await handleHostGate(
+    new Request('https://matboard.pages.dev/products?advantage-host=alpha', {
       headers: { cookie: 'adv_preview_host=alpha' },
     }),
-    settings,
-    passthrough('SHOULD_NOT_SERVE'),
+    { ...settings, PUBLIC_HOST_GATE: 'on' },
+    passthrough('PAGES'),
     NOW,
   );
-  assert.equal(response.status, 404);
+  assert.equal(override.status, 200);
+  assert.equal(await override.text(), 'PAGES');
+  assert.equal(override.headers.get('x-robots-tag'), null);
 });
 
 test('the alpha host without a session serves a bare login page, never the app shell', async () => {
@@ -114,20 +228,23 @@ test('the alpha host serves a disallow-all robots.txt and hides the sitemap', as
   assert.equal(sitemap.status, 404);
 });
 
-test('the alpha host lets the login and redeem APIs through, and returns 401 for other POSTs', async () => {
+test('the alpha host lets email sign-in, access-code redeem, and invite restore through, and returns 401 for other POSTs', async () => {
   const settings = await env();
   let called = false;
-  const redeem = await handleHostGate(
-    new Request('https://alpha.advantagebjjtimer.com/api/codes/redeem', { method: 'POST', body: '{}' }),
-    settings,
-    async () => {
-      called = true;
-      return new Response('{"ok":true}', { status: 200 });
-    },
-    NOW,
-  );
-  assert.equal(called, true);
-  assert.equal(await redeem.text(), '{"ok":true}');
+  for (const path of ['/api/codes/redeem', '/api/login/code', '/api/login/signin', '/api/login/invite', '/api/restore/request', '/api/restore/verify']) {
+    called = false;
+    const open = await handleHostGate(
+      new Request(`https://alpha.advantagebjjtimer.com${path}`, { method: 'POST', body: '{}' }),
+      settings,
+      async () => {
+        called = true;
+        return new Response('{"ok":true}', { status: 200 });
+      },
+      NOW,
+    );
+    assert.equal(called, true, path);
+    assert.equal(await open.text(), '{"ok":true}', path);
+  }
 
   const blocked = await handleHostGate(
     new Request('https://alpha.advantagebjjtimer.com/api/gym/roster', { method: 'POST', body: '{}' }),
@@ -187,4 +304,77 @@ test('a Pages preview can opt into the alpha gate with ?advantage-host=alpha', a
   const html = await gated.text();
   assert.match(html, /<title>Sign in<\/title>/);
   assert.doesNotMatch(html, /APP_SHELL/);
+});
+
+/** Cloudflare Pages: `*` matches any number of path segments, including slashes. */
+function pagesRoutePattern(pattern: string): RegExp {
+  let body = '';
+  for (const char of pattern) {
+    body += char === '*' ? '.*' : char.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`^${body}$`);
+}
+
+function excludedByRoutes(pathname: string, exclude: readonly string[]): boolean {
+  return exclude.some((pattern) => pagesRoutePattern(pattern).test(pathname));
+}
+
+test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap do not', () => {
+  const routes = JSON.parse(readFileSync(new URL('../../public/_routes.json', import.meta.url), 'utf8')) as {
+    version: number;
+    include: string[];
+    exclude: string[];
+  };
+  assert.equal(routes.version, 1);
+  assert.deepEqual(routes.include, ['/*']);
+  assert.ok(routes.include.length + routes.exclude.length <= 100, 'Cloudflare allows 100 include and exclude rules');
+  assert.ok(routes.exclude.length > 0);
+
+  const mustRun = [
+    '/index.html',
+    '/half-off.html',
+    '/half-off',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/paid/pro-console.js',
+    '/paid/manifest.json',
+    '/paid/screen.css',
+    '/paid/art.png',
+    '/paid/art.webp',
+    '/student',
+    '/student/faq',
+    '/preview/pro-home',
+    '/faq',
+    '/terms',
+    '/privacy',
+    '/api/codes/redeem',
+  ];
+  for (const path of mustRun) {
+    assert.equal(excludedByRoutes(path, routes.exclude), false, path);
+  }
+
+  const publicRoot = fileURLToPath(new URL('../../public/', import.meta.url));
+  const staticPaths: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      if (name.startsWith('_')) continue;
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+        continue;
+      }
+      const rel = `/${relative(publicRoot, full).split('\\').join('/')}`;
+      if (rel.endsWith('.html') || rel === '/robots.txt' || rel === '/sitemap.xml') continue;
+      staticPaths.push(rel);
+    }
+  };
+  walk(publicRoot);
+  assert.ok(staticPaths.length > 20);
+  for (const path of staticPaths) {
+    assert.equal(excludedByRoutes(path, routes.exclude), true, path);
+  }
+
+  for (const built of ['/assets/index-abc.js', '/workbox-abc123.js', '/manifest.webmanifest', '/fonts/Inter-Regular.ttf', '/sounds/parou.mp3']) {
+    assert.equal(excludedByRoutes(built, routes.exclude), true, built);
+  }
 });

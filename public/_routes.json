@@ -1,7 +1,31 @@
 {
   "version": 1,
-  "include": [
-    "/*"
-  ],
-  "exclude": []
+  "include": ["/*"],
+  "exclude": [
+    "/assets/*",
+    "/sounds/*",
+    "/fonts/*",
+    "/storefront/*",
+    "/homepage/*",
+    "/samples/*",
+    "/branding/*",
+    "/instructor-binders/*",
+    "/preview/ancestry/*",
+    "/student/*.png",
+    "/workbox-*",
+    "/favicon*",
+    "/apple-touch-icon.png",
+    "/icon-*",
+    "/manifest.webmanifest",
+    "/advantage-icon.png",
+    "/advantage-penalty-icon.png",
+    "/belt-weave.png",
+    "/card-logo.png",
+    "/card-logo.webp",
+    "/coach-preview.png",
+    "/ctm-hub-still.png",
+    "/half-off-card.png",
+    "/home-mat-tatami.png",
+    "/pro-console-preview.png"
+  ]
 }

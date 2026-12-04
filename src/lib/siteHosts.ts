@@ -10,6 +10,11 @@
  * That query sets a preview-only cookie so the gate can be tried before DNS
  * for the alpha subdomain is in place. The override is ignored on the real
  * public and alpha hosts and on the production matboard.pages.dev alias.
+ *
+ * TODO (owner): matboard.pages.dev is intentionally ungated. It serves the
+ * full app, the same as advantagebjjtimer.com does today. Do not fold it
+ * into the public allowlist or the alpha wall until the owner chooses.
+ * Tradeoff is written up in docs/alpha-subdomain.md.
  */
 
 export const PUBLIC_SITE_HOST = 'advantagebjjtimer.com';

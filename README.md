@@ -67,7 +67,7 @@ This repo is a static Vite app.
 - Build command: `npm run build`
 - Output directory: `dist`
 - SPA fallback: `public/_redirects` contains `/*    /index.html   200` and is copied into `dist` on build.
-- Purchase API and host gate: `functions/` is a Cloudflare Pages Functions directory. `public/_routes.json` includes `/*` so the alpha/public host-gate middleware can run on HTML, assets, and APIs (not only `/api/*`). On the public host, scoreboard and App Store routes are still served as static files after the middleware allows them.
+- Purchase API and host gate: `functions/` is a Cloudflare Pages Functions directory. `public/_routes.json` includes `/*` and excludes static assets (`/assets/*`, images, fonts, sounds, and the other files listed there) so the alpha host gate still runs on HTML, `robots.txt`, `sitemap.xml`, and APIs, while those files stay static. `/paid/*` is not excluded. With `PUBLIC_HOST_GATE` unset, `advantagebjjtimer.com` is not filtered.
 
 ## Advantage White purchase (Stripe test mode)
 

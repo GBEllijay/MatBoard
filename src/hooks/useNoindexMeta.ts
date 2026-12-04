@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
+import { isPublicSiteInBrowser } from '../lib/siteHosts';
 
 export const NOINDEX_ROBOTS = 'noindex, nofollow';
 
 /**
- * Adds <meta name="robots" content="noindex, nofollow"> while the page is open.
- * The same pages also send X-Robots-Tag from public/_headers, which is what
- * crawlers see first, because this app is a single-page shell.
+ * Adds <meta name="robots" content="noindex, nofollow"> while the page is open,
+ * except on the public host. /faq, /terms, and /privacy stay indexable there.
+ * Alpha responses also send X-Robots-Tag from the edge gate.
  */
 export function useNoindexMeta(): void {
   useEffect(() => {
+    if (isPublicSiteInBrowser()) return;
     const existing = document.querySelector('meta[name="robots"]');
     const meta = existing ?? document.createElement('meta');
     const previous = existing ? meta.getAttribute('content') : null;
