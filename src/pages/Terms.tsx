@@ -4,6 +4,8 @@ import { LEGAL_CONTACT_ADDRESS, LegalContact, LegalPage } from '../components/Le
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
+import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
+import { TermsPageOnMain } from './termsOnMain';
 
 const PRACTICAL_BENCHMARKS_TERMS =
   'Advantage does not set requirements and does not include a list of Practical Benchmarks. A new belt starts with three editable starter prompts (black belt and up start with one blank card instead), which are seeds, not requirements, and the Practical Benchmarks feature is a place to keep the benchmarks you or your coach add. They are general guidance only, not an official curriculum, a promotion standard, or a replacement for instruction from a qualified coach. Every academy and coach sees things differently. Always review and adjust the benchmarks with your coach, who has the final say on your progress and promotions. For children, a parent or guardian is responsible for deciding what their child trains and when. Advantage App, LLC does not set, guarantee, or award belt promotions.';
@@ -19,6 +21,11 @@ function SupportEmail() {
  * order shown, so the public page has no gaps.
  */
 export function TermsPage() {
+  if (isPublicHostGateInBrowser() || isAlphaSiteInBrowser()) return <GatedTermsPage />;
+  return <TermsPageOnMain />;
+}
+
+function GatedTermsPage() {
   const { hash } = useLocation();
   const alpha = useAlphaTesterAccess();
   useNoindexMeta();

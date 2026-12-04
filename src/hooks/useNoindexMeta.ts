@@ -1,16 +1,16 @@
 import { useEffect } from 'react';
-import { isPublicSiteInBrowser } from '../lib/siteHosts';
+import { isAlphaSiteInBrowser } from '../lib/siteHosts';
 
 export const NOINDEX_ROBOTS = 'noindex, nofollow';
 
 /**
- * Adds <meta name="robots" content="noindex, nofollow"> while the page is open,
- * except on the public host. /faq, /terms, and /privacy stay indexable there.
+ * Adds <meta name="robots" content="noindex, nofollow"> on the alpha host.
+ * The public host does not get this tag, with the gate on or off.
  * Alpha responses also send X-Robots-Tag from the edge gate.
  */
 export function useNoindexMeta(): void {
   useEffect(() => {
-    if (isPublicSiteInBrowser()) return;
+    if (!isAlphaSiteInBrowser()) return;
     const existing = document.querySelector('meta[name="robots"]');
     const meta = existing ?? document.createElement('meta');
     const previous = existing ? meta.getAttribute('content') : null;

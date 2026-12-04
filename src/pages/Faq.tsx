@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
+import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { SiteFooter } from '../components/SiteFooter';
 import {
   FAQ_ALL,
@@ -30,13 +31,12 @@ const EMPTY_PUBLIC = 'No questions match that. Try restore or scoreboard.';
  */
 export function FaqPage() {
   const alpha = useAlphaTesterAccess();
+  const trim = isPublicHostGateInBrowser() || (isAlphaSiteInBrowser() && !alpha);
   useNoindexMeta();
   return (
     <main className="faq-page">
-      <HomeMark to={alpha ? PRODUCTS_PATH : '/'} />
-      {alpha ? (
-        <FaqBoard to={(path) => faqHref(path, true)} />
-      ) : (
+      <HomeMark to={trim ? '/' : PRODUCTS_PATH} />
+      {trim ? (
         <FaqBoard
           to={(path) => path}
           entries={FAQ_PUBLIC_ENTRIES}
@@ -44,6 +44,8 @@ export function FaqPage() {
           openByDefault={[]}
           emptyText={EMPTY_PUBLIC}
         />
+      ) : (
+        <FaqBoard to={(path) => faqHref(path, true)} />
       )}
       <SiteFooter />
     </main>

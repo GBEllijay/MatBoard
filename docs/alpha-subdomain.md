@@ -4,7 +4,9 @@
 
 The alpha host is blocked at the Cloudflare Pages edge. A request that reaches the middleware without a valid signed `adv_alpha` cookie gets a bare sign-in form, not the app. Sign in with email and password, an access code, or an invite / restore link. A Scoreboard (White) purchase alone does not open this host.
 
-`https://advantagebjjtimer.com` (and `www`) is not filtered unless `PUBLIC_HOST_GATE` is turned on. Leave that variable unset. Every page and API the live site serves today keeps working: no new 404s, and no redirects to alpha. `/faq`, `/terms`, and `/privacy` do not get an `X-Robots-Tag` on the public host.
+`https://advantagebjjtimer.com` (and `www`) is not filtered unless `PUBLIC_HOST_GATE` is turned on. Leave that variable unset. Every page and API the live site serves today keeps working, and the home page, `/buy`, `/faq`, `/terms`, `/privacy`, and the footer render the same copy as `main`, including “This app is still in Alpha Testing.” `/faq`, `/terms`, and `/privacy` do not get an `X-Robots-Tag` on the public host.
+
+Set `PUBLIC_HOST_GATE` to `on` and the public host also switches to the shorter FAQ, Terms, and Privacy, and hides that footer line and the Advantage Pro Alpha Test link. The edge sets an `adv_public_gate` cookie so the pages can tell. Unset the variable and that cookie is cleared.
 
 Set `PUBLIC_HOST_GATE` to `on` later if the public host should serve only the scoreboard / App Store allowlist. Edition routes then return 404, and `/c/*`, `/join/student`, and `/account` redirect to the same path on the alpha host. `off`, `false`, `0`, and a blank value are the same as unset.
 
@@ -42,4 +44,4 @@ The alpha host sends `X-Robots-Tag: noindex, nofollow` on every response the mid
 
 A wildcard matches every path segment, so the exclude list names root images one by one instead of `/*.png` and `/*.webp`. Those two patterns would also skip `/paid/*.png` and `/paid/*.webp`, and `/paid/*` must keep going through its Function.
 
-Static files in the exclude list do not run the middleware. On the alpha host they are reachable without the login cookie. The app shell and APIs are not.
+Static files in the exclude list do not run the middleware. Each of those directories has its own `404.html`, so a missing file such as `/sounds/nope.mp3` is a plain Not found page and not the app. A path with no file extension, such as `/assets/x`, is not excluded, so the alpha gate answers it. `/workbox-*.js` is not excluded for the same reason: the gate serves a real file and returns 404 when the file is missing. Neither response is the app shell. Real images, fonts, sounds, and hashed `/assets/*` files still load.

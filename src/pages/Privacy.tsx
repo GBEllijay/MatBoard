@@ -2,6 +2,8 @@ import { LEGAL_CONTACT_ADDRESS, LegalContact, LegalPage } from '../components/Le
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
+import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
+import { PrivacyPageOnMain } from './privacyOnMain';
 
 /**
  * Signed-out visitors get the public policy only. Everything about connected cloud
@@ -9,6 +11,11 @@ import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
  * signed-in alpha tester. Headings are numbered in the order shown.
  */
 export function PrivacyPage() {
+  if (isPublicHostGateInBrowser() || isAlphaSiteInBrowser()) return <GatedPrivacyPage />;
+  return <PrivacyPageOnMain />;
+}
+
+function GatedPrivacyPage() {
   const alpha = useAlphaTesterAccess();
   useNoindexMeta();
   let section = 0;

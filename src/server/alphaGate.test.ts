@@ -11,6 +11,7 @@ import {
   isPublicHostGateEnabled,
   isPublicInviteRedirectPath,
 } from './alphaGate.ts';
+import { PUBLIC_HOST_GATE_COOKIE } from '../lib/siteHosts.ts';
 import { alphaSessionCookieFor } from './alphaSession.ts';
 
 const NOW = new Date('2026-12-03T19:15:00.000Z');
@@ -343,14 +344,22 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
     '/paid/art.webp',
     '/student',
     '/student/faq',
+    '/student/leather-grain.png',
     '/preview/pro-home',
     '/faq',
     '/terms',
     '/privacy',
     '/api/codes/redeem',
+    '/assets/x',
+    '/workbox-nope.js',
+    '/sounds/nope',
+    '/fonts/nope',
   ];
   for (const path of mustRun) {
     assert.equal(excludedByRoutes(path, routes.exclude), false, path);
+  }
+  for (const path of ['/sounds/nope.mp3', '/fonts/nope.woff2', '/storefront/nope.png', '/branding/nope.png', '/assets/nope.js', '/homepage/nope.webp']) {
+    assert.equal(excludedByRoutes(path, routes.exclude), true, path);
   }
 
   const publicRoot = fileURLToPath(new URL('../../public/', import.meta.url));
@@ -365,6 +374,8 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
       }
       const rel = `/${relative(publicRoot, full).split('\\').join('/')}`;
       if (rel.endsWith('.html') || rel === '/robots.txt' || rel === '/sitemap.xml') continue;
+      // /student/* is the app. Those images go through the gate instead of an exclude.
+      if (rel.startsWith('/student/')) continue;
       staticPaths.push(rel);
     }
   };
@@ -374,7 +385,72 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
     assert.equal(excludedByRoutes(path, routes.exclude), true, path);
   }
 
-  for (const built of ['/assets/index-abc.js', '/workbox-abc123.js', '/manifest.webmanifest', '/fonts/Inter-Regular.ttf', '/sounds/parou.mp3']) {
+  for (const built of ['/assets/index-abc.js', '/manifest.webmanifest', '/fonts/Inter-Regular.ttf', '/sounds/parou.mp3']) {
     assert.equal(excludedByRoutes(built, routes.exclude), true, built);
   }
+  assert.equal(excludedByRoutes('/workbox-abc123.js', routes.exclude), false);
+
+  const notFound = readFileSync(new URL('../../public/assets/404.html', import.meta.url), 'utf8');
+  assert.match(notFound, /Not found/);
+  assert.doesNotMatch(notFound, /id="root"|\/assets\/|APP_SHELL/);
+  for (const dir of ['assets', 'sounds', 'fonts', 'storefront', 'homepage', 'branding', 'instructor-binders', 'preview/ancestry', 'samples']) {
+    const page = readFileSync(new URL(`../../public/${dir}/404.html`, import.meta.url), 'utf8');
+    assert.equal(page, notFound, dir);
+  }
+});
+
+test('a missing static file on the alpha host is not the app, and a real file still loads', async () => {
+  const settings = await env();
+  const assets = {
+    async fetch(input: RequestInfo | URL) {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith('/icon-192.png')) {
+        return new Response('PNG', { status: 200, headers: { 'content-type': 'image/png' } });
+      }
+      if (url.endsWith('/student/leather-grain.png')) {
+        return new Response('PNG', { status: 200, headers: { 'content-type': 'image/png' } });
+      }
+      return new Response('<!doctype html><div id="root">APP_SHELL</div>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      });
+    },
+  };
+  for (const path of ['/assets/x', '/sounds/nope', '/fonts/nope', '/storefront/missing', '/branding/missing']) {
+    const response = await handleHostGate(
+      new Request(`https://alpha.advantagebjjtimer.com${path}`),
+      { ...settings, ASSETS: assets },
+      passthrough('APP_SHELL'),
+      NOW,
+    );
+    const body = await response.text();
+    assert.doesNotMatch(body, /APP_SHELL|id="root"/, path);
+    assert.match(body, /Sign in|Not found/, path);
+  }
+  for (const path of ['/sounds/nope.mp3', '/fonts/nope.woff2', '/workbox-nope.js', '/storefront/nope.png', '/branding/nope.png', '/assets/nope.js']) {
+    const response = await handleHostGate(
+      new Request(`https://alpha.advantagebjjtimer.com${path}`),
+      { ...settings, ASSETS: assets },
+      passthrough('APP_SHELL'),
+      NOW,
+    );
+    assert.equal(response.status, 404, path);
+    assert.doesNotMatch(await response.text(), /APP_SHELL|id="root"/, path);
+  }
+  const icon = await handleHostGate(
+    new Request('https://alpha.advantagebjjtimer.com/icon-192.png'),
+    { ...settings, ASSETS: assets },
+    passthrough('APP_SHELL'),
+    NOW,
+  );
+  assert.equal(icon.status, 200);
+  assert.equal(await icon.text(), 'PNG');
+  const grain = await handleHostGate(
+    new Request('https://alpha.advantagebjjtimer.com/student/leather-grain.png'),
+    { ...settings, ASSETS: assets },
+    passthrough('APP_SHELL'),
+    NOW,
+  );
+  assert.equal(grain.status, 200);
+  assert.equal(await grain.text(), 'PNG');
 });

@@ -30,7 +30,7 @@ test('the White page has no edition ladder and an Advantage Pro Alpha Test foote
   const footer = source('../components/SiteFooter.tsx');
   assert.equal(page.includes('EditionLadder'), false);
   assert.match(page, /<SiteFooter hideAccount alphaTesters/);
-  assert.match(footer, /alphaTesters && !isPublicSiteInBrowser\(\) \? <AlphaTesterLink \/>/);
+  assert.match(footer, /alphaTesters && !trimPublic \? <AlphaTesterLink \/>/);
   assert.match(page, /whiteBuyCtaLabel\(whitePricing\.activePriceCents\)/);
   assert.match(page, /All products/);
   assert.match(page, /Lock Advantage BJJ Scoreboard/);

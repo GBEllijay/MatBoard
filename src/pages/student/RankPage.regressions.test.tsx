@@ -1479,14 +1479,20 @@ test('a signed-in alpha tester gets the Terms of Service link under the benchmar
 });
 
 test('Terms contain the Practical Benchmarks section for an alpha tester and not for the public', () => {
+  const happy = (dom as unknown as { happyDOM?: { setURL?: (value: string) => void } }).happyDOM;
+  happy?.setURL?.('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=1';
   const publicPage = mount(<TermsPage />, '/terms#practical-benchmarks');
   try {
     assert.equal(document.getElementById('practical-benchmarks'), null);
     assert.doesNotMatch(document.body.textContent ?? '', /Practical Benchmarks/);
   } finally {
     unmount(publicPage);
+    document.cookie = 'adv_public_gate=; Max-Age=0';
+    happy?.setURL?.('http://localhost/student/rank?student=1');
   }
   const close = openAlphaDoor();
+  happy?.setURL?.('https://alpha.advantagebjjtimer.com/terms');
   const page = mount(<TermsPage />, '/terms#practical-benchmarks');
   try {
     const section = document.getElementById('practical-benchmarks');
@@ -1504,6 +1510,7 @@ test('Terms contain the Practical Benchmarks section for an alpha tester and not
   } finally {
     unmount(page);
     close();
+    happy?.setURL?.('http://localhost/student/rank?student=1');
   }
 });
 

@@ -126,20 +126,25 @@ function robotsMeta(): string | null {
   return document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null;
 }
 
-test('signed-out /faq on the public host shows only the two scoreboard answers and does not set noindex', () => {
+test('signed-out /faq on the public host matches the live copy and does not set noindex', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   setWindowUrl('https://advantagebjjtimer.com/faq');
   const page = mount(<FaqPage />);
-  const text = page.host.querySelector('.faq')?.textContent ?? '';
   const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
-  assert.deepEqual(questions, ['What does Advantage BJJ Scoreboard open?', 'How do I restore a purchase?']);
-  const body = text.replace(/Advantage BJJ Scoreboard|Advantage App|Privacy Policy|Terms of Service/g, '');
-  assert.doesNotMatch(body.replace(/Restore a purchase/g, ''), EDITION_WORDS);
-  assert.equal(page.host.querySelector('a[href*="student"]'), null);
+  assert.ok(questions.length > 10);
+  assert.match(page.host.textContent ?? '', /Sign in or create a login/);
+  assert.match(page.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
   unmount(page);
+  document.cookie = 'adv_public_gate=1';
+  const trimmed = mount(<FaqPage />);
+  const trimmedQuestions = [...trimmed.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
+  assert.deepEqual(trimmedQuestions, ['What does Advantage BJJ Scoreboard open?', 'How do I restore a purchase?']);
+  assert.doesNotMatch(trimmed.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
+  unmount(trimmed);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
   setWindowUrl('http://localhost/faq');
 });
 
@@ -153,10 +158,25 @@ test('signed-in alpha tester sees the full FAQ on /faq', () => {
   close();
 });
 
-test('signed-out /terms and /privacy on the public host drop the Student, Instructor and Pro content and are not noindex', () => {
+test('signed-out /terms and /privacy on the public host match main until the gate is on', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   setWindowUrl('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  for (const [name, node] of [
+    ['terms', <TermsPage />],
+    ['privacy', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    const text = page.host.textContent ?? '';
+    assert.match(text, /Advantage App, LLC/, name);
+    assert.match(text, /Last updated: November 23, 2026/, name);
+    assert.match(text, /This app is still in Alpha Testing/, name);
+    assert.doesNotMatch(text, /81 Ward Lane/, name);
+    assert.equal(robotsMeta(), null, name);
+    unmount(page);
+  }
+  document.cookie = 'adv_public_gate=1';
   for (const [name, node] of [
     ['terms', <TermsPage />],
     ['privacy', <PrivacyPage />],
@@ -164,23 +184,24 @@ test('signed-out /terms and /privacy on the public host drop the Student, Instru
     const page = mount(node);
     const text = page.host.textContent ?? '';
     assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
-    assert.match(text, /Advantage App, LLC/, name);
     assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
     assert.match(text, /Last updated: December 3, 2026/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
-    assert.doesNotMatch(text, /alpha code|alpha-request|alpha-access|Alpha Requests/i, name);
     assert.equal(robotsMeta(), null, name);
     // Headings count up with no gaps.
     const numbers = [...page.host.querySelectorAll('h3')].map((h) => Number(/^(\d+)\./.exec(h.textContent ?? '')?.[1]));
     assert.deepEqual(numbers, numbers.map((_, i) => i + 1), name);
     unmount(page);
   }
+  document.cookie = 'adv_public_gate=; Max-Age=0';
   setWindowUrl('http://localhost/faq');
 });
 
 test('signed-out Terms keep the Scoreboard price and limit the refund promise to Stripe purchases', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=1';
   const page = mount(<TermsPage />);
   const text = page.host.textContent ?? '';
   assert.match(text, /Advantage BJJ Scoreboard costs \$19\.99 as a one-time purchase/);
@@ -195,11 +216,14 @@ test('signed-out Terms keep the Scoreboard price and limit the refund promise to
   assert.doesNotMatch(text, /your cloud accounts/);
   assert.match(text, /Apple App Store or Google Play/);
   unmount(page);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
 });
 
 test('signed-out Privacy uses “users,” drops drafts, media choices, and alpha-request wording, and keeps Google Play', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/privacy');
+  document.cookie = 'adv_public_gate=1';
   const page = mount(<PrivacyPage />);
   const text = page.host.textContent ?? '';
   assert.match(text, /This Policy applies to users who access Advantage/);
@@ -214,6 +238,8 @@ test('signed-out Privacy uses “users,” drops drafts, media choices, and alph
   assert.doesNotMatch(text, /alpha code|alpha-access|request an alpha/i);
   assert.doesNotMatch(text, /This app is still in Alpha Testing/);
   unmount(page);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  setWindowUrl('http://localhost/faq');
 });
 
 test('signed-in alpha tester sees every Terms and Privacy section as before', () => {

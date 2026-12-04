@@ -132,3 +132,30 @@ export function isPublicSiteInBrowser(
 ): boolean {
   return siteFaceInBrowser(hostname, cookie) === 'public';
 }
+
+/**
+ * Set on advantagebjjtimer.com only while PUBLIC_HOST_GATE is on.
+ * Absent means the public pages render the same copy as main.
+ */
+export const PUBLIC_HOST_GATE_COOKIE = 'adv_public_gate';
+
+export function publicHostGateCookie(enabled: boolean): string {
+  if (enabled) return `${PUBLIC_HOST_GATE_COOKIE}=1; Path=/; Secure; SameSite=Lax; Max-Age=2592000`;
+  return `${PUBLIC_HOST_GATE_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`;
+}
+
+export function hasPublicHostGateCookie(cookieHeader: string): boolean {
+  for (const part of cookieHeader.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name === PUBLIC_HOST_GATE_COOKIE && rest.join('=') === '1') return true;
+  }
+  return false;
+}
+
+/** True only on the public host when the edge has turned PUBLIC_HOST_GATE on. */
+export function isPublicHostGateInBrowser(
+  hostname: string = typeof window === 'undefined' ? '' : window.location.hostname,
+  cookie: string = typeof document === 'undefined' ? '' : document.cookie,
+): boolean {
+  return isPublicSiteInBrowser(hostname, cookie) && hasPublicHostGateCookie(cookie);
+}

@@ -18,9 +18,11 @@ import {
   ALPHA_SITE_ORIGIN,
   PREVIEW_HOST_QUERY,
   editionSiteOrigin,
+  hasPublicHostGateCookie,
   isPreviewPagesHost,
   parsePreviewHostOverride,
   previewHostCookie,
+  publicHostGateCookie,
   siteFaceFromRequest,
   type SiteFace,
 } from '../lib/siteHosts.ts';
@@ -172,6 +174,53 @@ function isAlphaOpenApi(method: string, pathname: string): boolean {
   return ALPHA_OPEN_API.has(normalizePath(pathname));
 }
 
+const STATIC_ASSET_EXT = /\.(js|mjs|css|map|png|webp|jpe?g|svg|gif|ico|webm|mp3|wav|ogg|woff2?|ttf|otf|txt|csv|webmanifest)$/i;
+
+/** A file the edge may serve without the app shell. HTML stays behind the login wall. */
+export function isStaticAssetPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  if (path.startsWith('/paid/') || path.endsWith('.html')) return false;
+  if (path === '/robots.txt' || path === '/sitemap.xml') return false;
+  if (path.startsWith('/workbox-')) return true;
+  return STATIC_ASSET_EXT.test(path);
+}
+
+function plainNotFound(): Response {
+  return new Response('Not found', {
+    status: 404,
+    headers: {
+      'content-type': 'text/plain; charset=utf-8',
+      ...NOINDEX_HEADERS,
+    },
+  });
+}
+
+function isHtmlResponse(response: Response): boolean {
+  return /text\/html/i.test(response.headers.get('content-type') ?? '');
+}
+
+/**
+ * Real static files pass through. A miss must not become index.html, which is
+ * the app shell and would skip the alpha login wall.
+ */
+async function fetchStaticOrNotFound(request: Request, env: HostGateEnv, next: HostGateNext): Promise<Response> {
+  const candidate = env.ASSETS ? await env.ASSETS.fetch(request) : await next();
+  if (candidate.ok && !isHtmlResponse(candidate)) return candidate;
+  return plainNotFound();
+}
+
+function withPublicGateCookie(response: Response, request: Request, enabled: boolean): Response {
+  const present = hasPublicHostGateCookie(request.headers.get('cookie') ?? '');
+  if (!enabled && !present) return response;
+  const headers = new Headers(response.headers);
+  headers.append('set-cookie', publicHostGateCookie(enabled));
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function withNoindex(response: Response, extra?: HeadersInit): Response {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(NOINDEX_HEADERS)) {
@@ -229,6 +278,9 @@ export async function handleHostGate(
     }
 
     const session = await verifyAlphaSession(request, env, now);
+    if (isStaticAssetPath(path)) {
+      return withNoindex(await fetchStaticOrNotFound(request, env, next));
+    }
     if (session) {
       const response = await next();
       return withNoindex(response);
@@ -246,17 +298,24 @@ export async function handleHostGate(
     return new Response('Unauthorized', { status: 401, headers: NOINDEX_HEADERS });
   }
 
-  if (face === 'public' && isPublicHostGateEnabled(env)) {
-    if (isPublicAllowedPath(path)) {
-      return next();
-    }
-    if (isPublicInviteRedirectPath(path)) {
-      return new Response(null, {
+  if (face === 'public') {
+    const enabled = isPublicHostGateEnabled(env);
+    let response: Response;
+    if (isStaticAssetPath(path)) {
+      response = await fetchStaticOrNotFound(request, env, next);
+    } else if (!enabled) {
+      response = await next();
+    } else if (isPublicAllowedPath(path)) {
+      response = await next();
+    } else if (isPublicInviteRedirectPath(path)) {
+      response = new Response(null, {
         status: 302,
         headers: { location: publicBlockedRedirectLocation(request), 'cache-control': 'no-store' },
       });
+    } else {
+      response = new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
     }
-    return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+    return withPublicGateCookie(response, request, enabled);
   }
 
   // Previews without an override, localhost, and other hosts: no gate yet.
