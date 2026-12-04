@@ -45,7 +45,7 @@ export const APP_STORE_SIGNATORY = 'Justin Guise, Advantage App, LLC';
 export const APP_STORE_DRAFT_NOTICE =
   'Draft, pending attorney review. This wording is not final and is not legal advice. Do not treat it as the published Terms or Privacy Policy.';
 
-export const APP_STORE_UPDATED = 'December 3, 2026';
+export const APP_STORE_UPDATED = 'December 4, 2026';
 
 export const APP_STORE_PRODUCT_FULL =
   'Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software';
@@ -180,7 +180,7 @@ export const APP_STORE_TERMS: LegalDoc = {
         },
         {
           type: 'p',
-          text: "There is no free trial, introductory offer, or free version of the App. The scoreboard, round timer, brackets, and Bracket Roster all require one of the two purchases above.",
+          text: "The App does not include a built-in free trial or a free version. The scoreboard, round timer, brackets, and Bracket Roster all require one of the two purchases above, unless you redeem a promotional code as described in section 8.",
         },
         {
           type: 'p',
@@ -233,7 +233,44 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "8. Restore Purchases",
+      heading: "8. Promotional and Discounted Access",
+      blocks: [
+        {
+          type: 'p',
+          text: "From time to time, Advantage App, LLC may offer promotional codes that give free or discounted access to in-app purchases in the App, such as the one-time unlock or the monthly subscription (for example, a free unlock or a half-off price).",
+        },
+        {
+          type: 'p',
+          text: "Our discretion. We decide whether, when, and to whom to issue codes, and what each code offers. No one is entitled to receive a code, and giving a code to one person does not mean we will give one to anyone else.",
+        },
+        {
+          type: 'p',
+          text: "Personal use only. Each code is for the person it was given to. Codes may not be sold, traded, transferred, or posted for others to use. Unless we say otherwise with a particular code, a code cannot be combined with another promotional code.",
+        },
+        {
+          type: 'p',
+          text: "No cash value. Codes have no cash value and cannot be exchanged for cash, credit, or a refund, in whole or in part.",
+        },
+        {
+          type: 'p',
+          text: "Expiration. A code may expire on the date shown with the code. An expired code cannot be redeemed.",
+        },
+        {
+          type: 'p',
+          text: "Redemption through Apple. Codes are redeemed through Apple, and Apple handles the transaction. Redemption is subject to Apple's terms for offer codes, including any limits Apple sets on how many times a person may redeem an offer. If a code gives a discount on the monthly subscription, the subscription renews at the regular price when the discounted period ends unless you cancel before then in your Apple ID settings.",
+        },
+        {
+          type: 'p',
+          text: "Misuse. We may refuse to honor, or may cancel, any code that we reasonably believe was obtained or used through fraud, resale, or a breach of these Terms of Use. This section does not allow us to take back an in-app purchase that was properly redeemed.",
+        },
+        {
+          type: 'p',
+          text: "No reviews required. We never give a code in exchange for, or on the condition of, an App Store rating or review of any kind, positive or negative. Whether you rate or review the App is entirely up to you and has no effect on whether you receive a code.",
+        },
+      ],
+    },
+    {
+      heading: "9. Restore Purchases",
       blocks: [
         {
           type: 'p',
@@ -242,7 +279,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "9. Refunds",
+      heading: "10. Refunds",
       blocks: [
         {
           type: 'p',
@@ -255,7 +292,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "10. Acceptable use",
+      heading: "11. Acceptable use",
       blocks: [
         {
           type: 'p',
@@ -268,7 +305,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "11. Ownership and intellectual property",
+      heading: "12. Ownership and intellectual property",
       blocks: [
         {
           type: 'p',
@@ -281,7 +318,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "12. Privacy",
+      heading: "13. Privacy",
       blocks: [
         {
           type: 'p',
@@ -294,7 +331,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "13. Disclaimer of warranties",
+      heading: "14. Disclaimer of warranties",
       blocks: [
         {
           type: 'p',
@@ -311,7 +348,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "14. Limitation of liability",
+      heading: "15. Limitation of liability",
       blocks: [
         {
           type: 'p',
@@ -328,7 +365,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "15. Indemnity",
+      heading: "16. Indemnity",
       blocks: [
         {
           type: 'p',
@@ -337,7 +374,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "16. Suspension and termination",
+      heading: "17. Suspension and termination",
       blocks: [
         {
           type: 'p',
@@ -350,7 +387,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "17. Changes",
+      heading: "18. Changes",
       blocks: [
         {
           type: 'p',
@@ -359,7 +396,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "18. Governing law",
+      heading: "19. Governing law",
       blocks: [
         {
           type: 'p',
@@ -368,7 +405,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "19. Miscellaneous",
+      heading: "20. Miscellaneous",
       blocks: [
         {
           type: 'p',
@@ -385,7 +422,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       ],
     },
     {
-      heading: "20. Contact",
+      heading: "21. Contact",
       blocks: [
         {
           type: 'p',
@@ -633,12 +670,21 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "No. There is no free trial, introductory offer, or free version. The App is available only as the US $19.99 one-time purchase or the US $1.99 monthly subscription, through Apple in-app purchase.",
+          text: "The App does not include a built-in free trial or a free version. Paid access is the US $19.99 one-time purchase or the US $1.99 monthly subscription, through Apple in-app purchase, unless you redeem a promotional code as described in the Terms of Use.",
         },
       ],
     },
     {
-      heading: "11. Can I share the app with my family?",
+      heading: "11. How do I use a promotional or offer code?",
+      blocks: [
+        {
+          type: 'p',
+          text: "Open Unlock and tap Redeem an offer code. Codes are redeemed through Apple. A code may give free or discounted access, is for you only and may not be sold or transferred, has no cash value, and may expire on the date shown with it. If a code discounts the monthly subscription, the subscription renews at the regular price when the discounted period ends unless you cancel before then in your Apple ID settings. We never give a code in exchange for an App Store rating or review. The full rules are in the Promotional and Discounted Access section of the Terms of Use.",
+        },
+      ],
+    },
+    {
+      heading: "12. Can I share the app with my family?",
       blocks: [
         {
           type: 'p',
@@ -647,7 +693,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "12. What is the App Store age rating?",
+      heading: "13. What is the App Store age rating?",
       blocks: [
         {
           type: 'p',
@@ -656,7 +702,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "13. Where are my competitor lists stored?",
+      heading: "14. Where are my competitor lists stored?",
       blocks: [
         {
           type: 'p',
@@ -665,7 +711,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "14. Where can I read the Terms and the Privacy Policy?",
+      heading: "15. Where can I read the Terms and the Privacy Policy?",
       blocks: [
         {
           type: 'p',
@@ -674,7 +720,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "15. How do I get help?",
+      heading: "16. How do I get help?",
       blocks: [
         {
           type: 'p',
