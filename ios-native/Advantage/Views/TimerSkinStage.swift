@@ -44,8 +44,11 @@ struct TimerSkinStage: View {
     var onClock: () -> Void
     var onPhase: () -> Void
     var onBackground: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulseOn = false
 
     private var paint: SkinPaint { SkinCatalog.paint(skinID) }
+    private var pulse: Bool { urgent && !reduceMotion && pulseOn }
     /// Red in work and in rest. Amber would be the website's gold-paint bug.
     private var led: Color { Color(hex: SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: resting)) }
 
@@ -84,6 +87,19 @@ struct TimerSkinStage: View {
             }
         }
         .ignoresSafeArea()
+        .onAppear { startPulseIfNeeded() }
+        .onChange(of: urgent) { _, _ in startPulseIfNeeded() }
+    }
+
+    private func startPulseIfNeeded() {
+        guard urgent, !reduceMotion else {
+            pulseOn = false
+            return
+        }
+        pulseOn = false
+        withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
+            pulseOn = true
+        }
     }
 
     @ViewBuilder private var ground: some View {
@@ -93,7 +109,12 @@ struct TimerSkinStage: View {
             }
             switch skinID {
             case "LED_GYM_WALL":
-                RadialGradient(colors: [Color(hex: 0x12151C), Color(hex: 0x05070A)], center: .center, startRadius: 20, endRadius: 780)
+                RadialGradient(
+                    colors: resting
+                        ? [Color(hex: 0x1F1406), Color(hex: 0x090603)]
+                        : [Color(hex: 0x12151C), Color(hex: 0x05070A)],
+                    center: .center, startRadius: 20, endRadius: 780
+                )
             case "TRUE_FLIP_INTERVAL":
                 LinearGradient(colors: resting ? [Color(hex: 0x0B2217), Color(hex: 0x05110B)] : [Color(hex: 0x11151D), Color(hex: 0x07090D)], startPoint: .top, endPoint: .bottom)
             case "WORK_REST_TATAMI":
@@ -126,7 +147,10 @@ struct TimerSkinStage: View {
     }
 
     private func phasePill(landscape: Bool) -> some View {
-        let ink = skinID == "LED_GYM_WALL" ? led : (resting ? paint.rest : paint.work)
+        let ledPill = skinID == "LED_GYM_WALL"
+        let ink = ledPill ? (resting ? Color(hex: 0xFBBF24) : Color(hex: SkinCatalog.ledWorkPhaseHex)) : (resting ? paint.rest : paint.work)
+        let fill = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.18) : Color(hex: 0xFF3B30).opacity(0.16)) : ink.opacity(0.16)
+        let edge = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.65) : Color(hex: 0xFF3B30).opacity(0.6)) : ink.opacity(0.9)
         return Text(phaseLine)
             .font(skinID == "heavy-metal" ? Font.custom("PirataOne-Regular", size: landscape ? 26 : 22) : .system(size: landscape ? 22 : 18, weight: .heavy))
             .tracking(landscape ? 1.4 : 1.1)
@@ -136,8 +160,10 @@ struct TimerSkinStage: View {
             .minimumScaleFactor(0.6)
             .padding(.horizontal, landscape ? 28 : 18)
             .padding(.vertical, 10)
-            .background(Capsule().fill(ink.opacity(skinID == "LED_GYM_WALL" ? 0.14 : 0.16)))
-            .overlay(Capsule().stroke(ink.opacity(0.9), lineWidth: 2))
+            .background(Capsule().fill(fill))
+            .overlay(Capsule().stroke(edge, lineWidth: 2))
+            .opacity(pulse ? 0.65 : 1)
+            .animation(pulse ? .easeInOut(duration: 1).repeatForever(autoreverses: true) : .default, value: pulse)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("Full screen")
     }
@@ -171,11 +197,22 @@ struct TimerSkinStage: View {
         .padding(.vertical, landscape ? 16 : 14)
         .frame(maxWidth: .infinity)
         .background(Color(hex: 0x050608), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color(hex: 0x262C38), lineWidth: 4))
-        .shadow(color: .black.opacity(0.75), radius: 18, y: 12)
-        .shadow(color: led.opacity(urgent ? 0.75 : 0.28), radius: urgent ? 36 : 18)
-        .scaleEffect(urgent ? 1.012 : 1)
-        .animation(urgent ? .easeInOut(duration: 1).repeatForever(autoreverses: true) : .default, value: urgent)
+        .overlay {
+            // inset 0 0 40px rgba(0,0,0,.9) from .training__clock
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(Color.black.opacity(0.9), lineWidth: 36)
+                .blur(radius: 16)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .allowsHitTesting(false)
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(Color(hex: SkinCatalog.ledHousingBorderHex(resting: resting, finalTen: urgent)), lineWidth: 4)
+        )
+        .shadow(color: .black.opacity(0.7), radius: 25, y: 20)
+        .shadow(color: (urgent ? Color(hex: 0xFF3B30) : led).opacity(urgent ? 0.55 : (resting ? 0.2 : 0.18)), radius: urgent ? 32 : 22)
+        .scaleEffect(pulse ? 1.018 : 1)
+        .animation(pulse ? .easeInOut(duration: 1).repeatForever(autoreverses: true) : .default, value: pulse)
         .accessibilityLabel(time)
     }
 
@@ -251,14 +288,18 @@ struct TimerSkinStage: View {
     }
 
     private var progressBar: some View {
-        let fill = skinID == "LED_GYM_WALL" ? led : (resting ? paint.rest : paint.work)
+        let colors: [Color] = skinID == "LED_GYM_WALL"
+            ? (resting ? [Color(hex: 0xD97706), Color(hex: 0xFBBF24)] : [Color(hex: 0xEF4444), Color(hex: 0xFF3B30)])
+            : [resting ? paint.rest : paint.work]
+        let glow = colors.last ?? paint.work
         return VStack {
             Spacer()
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Color.white.opacity(0.10)
-                    fill.frame(width: max(0, g.size.width * progress))
-                        .shadow(color: fill.opacity(0.65), radius: 8)
+                    LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
+                        .frame(width: max(0, g.size.width * progress))
+                        .shadow(color: glow.opacity(0.65), radius: 8)
                 }
             }
             .frame(height: 7)

@@ -142,13 +142,30 @@ enum SkinCatalog {
         paints[id] ?? paints[defaultBracket]!
     }
 
-    /// LED Gym Wall Clock is a red gym readout in work and in rest.
-    /// The website's amber break is a gold-paint bug, not the skin.
-    static let ledReadoutHex: UInt32 = 0xFF3B30
+    /// LED work digits. `whiteSkins.css` `.training--wt-led` color.
+    static let ledWorkHex: UInt32 = 0xFF3B30
+    /// LED rest digits. `.training--wt-led.training--break` color.
+    static let ledRestHex: UInt32 = 0xFBBF24
+    /// Work header ink. `.training--wt-led .training__phase` color.
+    static let ledWorkPhaseHex: UInt32 = 0xFF5B52
+    /// Rest housing border. `.training--wt-led.training--break .training__clock` border-color.
+    static let ledRestBorderHex: UInt32 = 0x4A3414
+    /// Work housing border, and the non-break default.
+    static let ledWorkBorderHex: UInt32 = 0x262C38
+
+    /// The website timer is work or break only (`trainingStore.ts`). It has no prep class.
+    /// Get Ready is not `.training--break`, so it keeps the work red.
+    static var ledPrepInkHex: UInt32 { ledWorkHex }
 
     static func timerInkHex(id: String, resting: Bool) -> UInt32 {
-        if id == "LED_GYM_WALL" { return ledReadoutHex }
+        if id == "LED_GYM_WALL" { return resting ? ledRestHex : ledWorkHex }
         return resting ? 0xFBBF24 : 0xF5F1E8
+    }
+
+    /// Final 10 seconds forces the housing border back to red (`.training--final-10`).
+    static func ledHousingBorderHex(resting: Bool, finalTen: Bool) -> UInt32 {
+        if finalTen { return ledWorkHex }
+        return resting ? ledRestBorderHex : ledWorkBorderHex
     }
 
     /// PostScript name of the OFL face bundled for this timer, when it has one.

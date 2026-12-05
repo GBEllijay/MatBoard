@@ -79,10 +79,13 @@ final class SkinCatalogTests: XCTestCase {
         XCTAssertFalse(AdvantageEgg.kidsBeltToBlue(from: .white, to: .blue))
     }
 
-    func testLedGymWallClockStaysRedInWorkAndRest() {
-        XCTAssertEqual(SkinCatalog.ledReadoutHex, 0xFF3B30)
+    func testLedGymWallClockIsRedInWorkAndAmberInRest() {
         XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: false), 0xFF3B30)
-        XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: true), 0xFF3B30)
+        XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: true), 0xFBBF24)
+        XCTAssertEqual(SkinCatalog.ledPrepInkHex, 0xFF3B30)
+        XCTAssertEqual(SkinCatalog.ledHousingBorderHex(resting: false, finalTen: false), 0x262C38)
+        XCTAssertEqual(SkinCatalog.ledHousingBorderHex(resting: true, finalTen: false), 0x4A3414)
+        XCTAssertEqual(SkinCatalog.ledHousingBorderHex(resting: true, finalTen: true), 0xFF3B30)
         XCTAssertEqual(LedGlyph.lit("1"), [false, true, true, false, false, false, false])
         XCTAssertEqual(LedGlyph.lit("8")?.filter { $0 }.count, 7)
         XCTAssertEqual(LedGlyph.lit("0")?.filter { $0 }.count, 6)
