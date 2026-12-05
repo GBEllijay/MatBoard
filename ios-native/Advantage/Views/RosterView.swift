@@ -286,6 +286,7 @@ struct CompetitorEditor: View {
     let onSave: (Competitor) -> Void
     let onDelete: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmRemove = false
 
     var body: some View {
         NavigationStack {
@@ -328,9 +329,13 @@ struct CompetitorEditor: View {
                 field("Age") { lineField("Age", $competitor.age) }
                 field("Note") { lineField("Note", $competitor.note) }
                 if !isNew {
-                    Button("Delete name", role: .destructive) {
-                        onDelete()
-                        dismiss()
+                    Button(confirmRemove ? "Confirm remove" : "Remove", role: confirmRemove ? .destructive : nil) {
+                        if confirmRemove {
+                            onDelete()
+                            dismiss()
+                        } else {
+                            confirmRemove = true
+                        }
                     }
                     .frame(minHeight: Theme.minTap)
                 }

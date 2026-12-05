@@ -44,15 +44,17 @@ struct AdvantageApp: App {
 
 
 #if DEBUG
-/// Debug screenshot hook: `-forceLandscape` or `-forcePortrait` asks the window to rotate.
-/// Production builds ignore these flags, and the app's allowed orientations are unchanged.
+/// Debug screenshot hook. `-orientation landscape` (and the older `-forceLandscape`)
+/// rotates the window. `-orientation portrait` and `-forcePortrait` do the reverse.
+/// Production builds ignore these flags. iPad still allows all four orientations.
 enum ScreenshotOrientation {
     static func apply() {
         let args = ProcessInfo.processInfo.arguments
+        let asked = flag("-orientation", args)
         let mask: UIInterfaceOrientationMask
-        if args.contains("-forceLandscape") {
+        if asked == "landscape" || args.contains("-forceLandscape") {
             mask = .landscapeRight
-        } else if args.contains("-forcePortrait") {
+        } else if asked == "portrait" || args.contains("-forcePortrait") {
             mask = .portrait
         } else {
             return
@@ -69,6 +71,11 @@ enum ScreenshotOrientation {
         applyOnce()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: applyOnce)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: applyOnce)
+    }
+
+    private static func flag(_ name: String, _ args: [String]) -> String? {
+        guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+        return args[i + 1]
     }
 }
 #endif

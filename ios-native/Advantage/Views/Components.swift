@@ -307,4 +307,69 @@ extension View {
     func holdToAdjust(onTap: @escaping () -> Void, onHold: @escaping () -> Void) -> some View {
         modifier(HoldToAdjustModifier(onTap: onTap, onHold: onHold))
     }
+
+    /// Website `useTimedHold`: a press of 500ms or less is the tap, a 3 second hold
+    /// completes, and letting go between those does nothing. The ring is `HoldRing`.
+    func timedHold(onTap: @escaping () -> Void, onHold: @escaping () -> Void) -> some View {
+        modifier(TimedHoldModifier(onTap: onTap, onHold: onHold))
+    }
+}
+
+/// Three-second press. Matches `HOLD_MS` (3000) and `HOLD_TAP_MS` (500) in `src/lib/holdDuration.ts`.
+struct TimedHoldModifier: ViewModifier {
+    var onTap: () -> Void
+    var onHold: () -> Void
+    @State private var progress: Double = 0
+    @State private var started: Date?
+    @State private var finished = false
+    @State private var pump: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if progress > 0 {
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 88, height: 88)
+                        .allowsHitTesting(false)
+                        .accessibilityLabel("Hold progress")
+                }
+            }
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard started == nil else { return }
+                        let began = Date()
+                        started = began
+                        finished = false
+                        progress = 0
+                        pump?.cancel()
+                        pump = Task { @MainActor in
+                            while !Task.isCancelled {
+                                try? await Task.sleep(nanoseconds: 50_000_000)
+                                guard let started else { return }
+                                let elapsed = Date().timeIntervalSince(started)
+                                progress = min(1, elapsed / 3)
+                                if elapsed >= 3, !finished {
+                                    finished = true
+                                    onHold()
+                                    return
+                                }
+                            }
+                        }
+                    }
+                    .onEnded { _ in
+                        pump?.cancel()
+                        pump = nil
+                        let elapsed = started.map { Date().timeIntervalSince($0) } ?? 0
+                        let didFinish = finished
+                        started = nil
+                        finished = false
+                        progress = 0
+                        if !didFinish, elapsed <= 0.5 { onTap() }
+                    }
+            )
+    }
 }

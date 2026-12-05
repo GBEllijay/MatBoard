@@ -27,47 +27,68 @@ struct DesignedBoard: View {
     var onCall: (Corner, WinMethod) -> Void
     /// Tap the match clock. The tournament board uses the digits as Start and Pause.
     var onClock: () -> Void = {}
-
-    private var paint: SkinPaint { SkinCatalog.paint(skinID) }
-    private var frame: BoardFrame { BoardCatalog.frame(skinID) }
+    /// Empty board tap. On the website that opens the controller.
+    var onBackground: () -> Void = {}
+    /// Quick Result Win or DQ. The bool is true for DQ.
+    var onOutcome: (Corner, Bool) -> Void = { _, _ in }
 
     var body: some View {
-        framed
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-    }
-
-    @ViewBuilder private var framed: some View {
-        switch frame {
-        case .mock:
-            MockBoard(skinID: skinID, paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                      status: status, calls: BoardCatalog.family(skinID) == .quickResult, interactive: interactive,
-                      onBump: onBump, onName: onName, onCall: onCall, onClock: onClock)
-        case .flaps:
-            FlapBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                      split: false, interactive: interactive, onBump: onBump, onName: onName)
-        case .splitFlap:
-            FlapBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                      split: true, interactive: interactive, onBump: onBump, onName: onName)
-        case .broadcast:
-            BroadcastBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                           interactive: interactive, onBump: onBump, onName: onName)
-        case .daylight:
-            DaylightBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                          interactive: interactive, onBump: onBump, onName: onName)
-        case .metal, .sticker, .woodblock, .brasil, .arcadeFighter:
-            PosterBoard(skinID: skinID, paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                        mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
-        case .poster:
-            PosterBoard(skinID: skinID, paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                        mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
-        case .kidsWallpaper:
-            KidsWallpaperBoard(skinID: skinID, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                               showMascot: showMascot, interactive: interactive, onBump: onBump, onName: onName)
-        case .arcadeKids, .stage, .reggae, .psychedelic, .visionary:
-            StandardPolishedBoard(skinID: skinID, frame: frame, paint: paint, blue: blue, white: white,
-                                  clock: clock, clockOver: clockOver, mat: mat, division: division, status: status,
-                                  interactive: interactive, onBump: onBump, onName: onName)
-        }
+        SkinBoardView(
+            skinID: skinID,
+            role: "scoreboard",
+            text: { field in
+                switch field.role {
+                case "blue.name": return blue.name
+                case "blue.gym": return blue.gym
+                case "blue.points": return "\(blue.points)"
+                case "blue.advantages": return "\(blue.advantages)"
+                case "blue.penalties": return "\(blue.penalties)"
+                case "white.name": return white.name
+                case "white.gym": return white.gym
+                case "white.points": return "\(white.points)"
+                case "white.advantages": return "\(white.advantages)"
+                case "white.penalties": return "\(white.penalties)"
+                case "clock": return clock
+                case "status": return status
+                case "round": return mat
+                case "division": return division
+                default: return ""
+                }
+            },
+            onTap: { field in
+                guard interactive else { return }
+                switch field.role {
+                case "blue.points": onBump(.a, .points, 1)
+                case "blue.advantages": onBump(.a, .advantages, 1)
+                case "blue.penalties": onBump(.a, .penalties, 1)
+                case "white.points": onBump(.b, .points, 1)
+                case "white.advantages": onBump(.b, .advantages, 1)
+                case "white.penalties": onBump(.b, .penalties, 1)
+                case "blue.name": onName(.a)
+                case "white.name": onName(.b)
+                case "clock", "status": onClock()
+                case "blue.win": onOutcome(.a, false)
+                case "white.win": onOutcome(.b, false)
+                case "blue.dq": onOutcome(.a, true)
+                case "white.dq": onOutcome(.b, true)
+                default: onBackground()
+                }
+            },
+            onHold: { field in
+                guard interactive else { return }
+                switch field.role {
+                case "blue.points": onBump(.a, .points, -1)
+                case "blue.advantages": onBump(.a, .advantages, -1)
+                case "blue.penalties": onBump(.a, .penalties, -1)
+                case "white.points": onBump(.b, .points, -1)
+                case "white.advantages": onBump(.b, .advantages, -1)
+                case "white.penalties": onBump(.b, .penalties, -1)
+                default: break
+                }
+            },
+            onBackground: { if interactive { onBackground() } }
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 }
 

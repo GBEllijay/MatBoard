@@ -204,6 +204,11 @@ final class AppData: ObservableObject {
         tournaments.removeAll { $0.id == id }
     }
 
+    func undoResult(tournamentID: UUID, boutID: UUID) {
+        guard let t = tournament(tournamentID) else { return }
+        update(BracketBuilder.undo(t, boutID: boutID))
+    }
+
     func recordResult(tournamentID: UUID, boutID: UUID, winner: UUID, method: WinMethod?, score: String?) {
         guard let t = tournament(tournamentID) else { return }
         update(BracketBuilder.record(t, boutID: boutID, winner: winner, method: method, score: score))

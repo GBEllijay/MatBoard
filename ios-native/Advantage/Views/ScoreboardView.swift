@@ -56,6 +56,11 @@ final class MatchClock: ObservableObject {
     }
 }
 
+private struct OutcomeAsk: Equatable {
+    var corner: Corner
+    var dq: Bool
+}
+
 struct ScoreboardView: View {
     let link: BoutLink?
 
@@ -76,6 +81,7 @@ struct ScoreboardView: View {
     @State private var pendingLeave: (() -> Void)?
     @State private var dqSide: Corner?
     @State private var showLength = false
+    @State private var outcomeAsk: OutcomeAsk?
     @State private var loadedLink = false
 
     private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
@@ -197,8 +203,25 @@ struct ScoreboardView: View {
             onCall: { corner, method in
                 finish(MatchResult(winner: corner, method: method))
             },
-            onClock: { clock.toggle() }
+            onClock: { clock.toggle() },
+            onBackground: { showFinish = true },
+            onOutcome: { corner, dq in outcomeAsk = OutcomeAsk(corner: corner, dq: dq) }
         )
+        .onKeyPress(characters: CharacterSet(charactersIn: "fF")) { _ in
+            showTV = true
+            return .handled
+        }
+        .confirmationDialog(outcomeAsk?.dq == true ? "DQ" : "Win", isPresented: outcomePresented, titleVisibility: .visible) {
+            if outcomeAsk?.dq == true {
+                Button("Technical") { finishAsked(.disqualification) }
+                Button("Medical") { finishAsked(.disqualification) }
+            } else {
+                Button("Submission") { finishAsked(.submission) }
+                Button("Points") { finishAsked(.points) }
+                Button("Decision") { finishAsked(.decision) }
+            }
+            Button("Cancel", role: .cancel) { outcomeAsk = nil }
+        }
     }
 
     /// Website `/match` chrome at phone width: Home, Skins, and the board. Scoring stays on the tiles.
@@ -222,6 +245,16 @@ struct ScoreboardView: View {
             .frame(minHeight: 32)
             .background(Color.black.opacity(0.45), in: Capsule())
             .buttonStyle(.plain)
+    }
+
+    private var outcomePresented: Binding<Bool> {
+        Binding(get: { outcomeAsk != nil }, set: { if !$0 { outcomeAsk = nil } })
+    }
+
+    private func finishAsked(_ method: WinMethod) {
+        guard let ask = outcomeAsk else { return }
+        outcomeAsk = nil
+        finish(MatchResult(winner: ask.corner, method: method))
     }
 
     private func athlete(_ corner: Corner) -> BoardAthlete {

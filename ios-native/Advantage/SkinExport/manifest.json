@@ -1,0 +1,64 @@
+{
+  "exported": 1080,
+  "sizes": [
+    {
+      "id": "se",
+      "idiom": "phone",
+      "w": 375,
+      "h": 667,
+      "dpr": 3
+    },
+    {
+      "id": "phone",
+      "idiom": "phone",
+      "w": 402,
+      "h": 874,
+      "dpr": 3
+    },
+    {
+      "id": "max",
+      "idiom": "phone",
+      "w": 440,
+      "h": 956,
+      "dpr": 3
+    },
+    {
+      "id": "mini",
+      "idiom": "pad",
+      "w": 744,
+      "h": 1133,
+      "dpr": 2
+    },
+    {
+      "id": "air",
+      "idiom": "pad",
+      "w": 820,
+      "h": 1180,
+      "dpr": 2
+    },
+    {
+      "id": "pro",
+      "idiom": "pad",
+      "w": 1032,
+      "h": 1376,
+      "dpr": 2
+    }
+  ],
+  "failures": [
+    {
+      "id": "comp-arena",
+      "role": "bracket",
+      "reason": "The website has no Arena / comp-arena theme."
+    },
+    {
+      "id": "comp-podium",
+      "role": "bracket",
+      "reason": "The website has no Championship Podium / comp-podium theme."
+    },
+    {
+      "id": "comp-mat",
+      "role": "bracket",
+      "reason": "The website has no Competition Mat / comp-mat theme."
+    }
+  ]
+}

@@ -29,8 +29,14 @@ struct RoundTimerContent: View {
             logo: data.timerLogoImage,
             onClock: { clock.toggle() },
             onPhase: { fullscreen.toggle() },
-            onBackground: { showOptions = true }
+            onBackground: { showOptions = true },
+            onClockHold: { clock.resetPeriod() },
+            onPhaseHold: { clock.reset() }
         )
+        .onKeyPress(characters: CharacterSet(charactersIn: "fF")) { _ in
+            fullscreen.toggle()
+            return .handled
+        }
         .statusBarHidden(fullscreen)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -147,7 +153,7 @@ struct RoundTimerContent: View {
         VStack(alignment: .leading, spacing: 12) {
             fieldset("Round length") {
                 stepRow(BoardCatalog.formatMss(clock.config.roundSeconds), minus: { stepRound(-15) }, plus: { stepRound(15) })
-                Button("Reset clock") { clock.reset() }
+                Button("Reset clock") { clock.resetPeriod() }
                     .buttonStyle(GhostButtonStyle())
             }
             fieldset("Break") {

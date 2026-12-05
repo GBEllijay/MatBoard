@@ -141,6 +141,26 @@ enum BracketBuilder {
         return t
     }
 
+    /// Take back one result and the seat it filled in the next round.
+    static func undo(_ tournament: Tournament, boutID: UUID) -> Tournament {
+        var t = tournament
+        guard let i = t.bouts.firstIndex(where: { $0.id == boutID }) else { return t }
+        let winner = t.bouts[i].winner
+        let bout = t.bouts[i]
+        t.bouts[i].winner = nil
+        t.bouts[i].method = nil
+        t.bouts[i].score = nil
+        let nextRound = bout.round + 1
+        guard let winner, nextRound < t.roundCount,
+              let n = t.bouts.firstIndex(where: { $0.round == nextRound && $0.slot == bout.slot / 2 }) else { return t }
+        let isTop = bout.slot % 2 == 0
+        let filled = isTop ? t.bouts[n].a == winner : t.bouts[n].b == winner
+        guard filled else { return t }
+        if isTop { t.bouts[n].a = nil } else { t.bouts[n].b = nil }
+        if t.bouts[n].winner != nil { t = clearForward(t, from: n) }
+        return t
+    }
+
     /// Record (or change) a result and push the winner forward. Clears later results that depended on the old winner.
     static func record(_ tournament: Tournament, boutID: UUID, winner: UUID, method: WinMethod?, score: String?) -> Tournament {
         var t = tournament

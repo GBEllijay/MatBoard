@@ -1,4 +1,13 @@
 import SwiftUI
+import UIKit
+
+private struct BracketResultAsk: Identifiable {
+    var id: String { "\(boutID)-\(winnerID)-\(dq)" }
+    var boutID: UUID
+    var winnerID: UUID
+    var name: String
+    var dq: Bool
+}
 
 struct BracketListView: View {
     @EnvironmentObject var data: AppData
@@ -178,6 +187,7 @@ struct BracketDetailView: View {
     @State private var selected: Bout?
     @State private var champCheer = false
     @State private var tvClean = false
+    @State private var resultAsk: BracketResultAsk?
 
     // Column width and bout height are worked out from the screen so the
     // whole tree fits the phone width when it can; big brackets still scroll.
@@ -188,17 +198,30 @@ struct BracketDetailView: View {
 
     var body: some View {
         ZStack {
-            if BoardCatalog.isKids(data.bracketSkin), let wall = BoardCatalog.wallpaper(data.bracketSkin) {
-                Image(wall).resizable().scaledToFill().ignoresSafeArea()
-            } else {
-                SkinFill(paint: paint)
+            GeometryReader { geo in
+                let orientation = geo.size.width > geo.size.height ? "landscape" : "portrait"
+                let idiom = UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "phone"
+                let size = SkinExport.sizeClass(idiom: idiom, view: geo.size)
+                if let name = SkinExport.layout(id: data.bracketSkin, role: "bracket", size: size.id, orientation: orientation)?.background {
+                    Image(name).resizable().scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                } else if BoardCatalog.isKids(data.bracketSkin), let wall = BoardCatalog.wallpaper(data.bracketSkin) {
+                    Image(wall).resizable().scaledToFill()
+                } else {
+                    SkinFill(paint: paint)
+                }
             }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
             if let t = data.tournament(tournamentID) {
                 GeometryReader { geo in
                     let fitted = BracketFit.columnWidth(rounds: t.roundCount, width: geo.size.width, spacing: columnSpacing)
                     let scrolls = !BracketFit.fitsWithoutScrolling(rounds: t.roundCount, width: geo.size.width, spacing: columnSpacing)
                     Group {
-                        if geo.size.width < 700 {
+                        if SkinExport.layout(id: data.bracketSkin, role: "bracket", size: SkinExport.sizeClass(idiom: UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "phone", view: geo.size).id, orientation: geo.size.width > geo.size.height ? "landscape" : "portrait") != nil {
+                            exportedBoard(t)
+                        } else if geo.size.width < 700 {
                             phoneRounds(t)
                         } else {
                             ScrollView(scrolls ? [.horizontal, .vertical] : [.vertical]) {
@@ -238,6 +261,17 @@ struct BracketDetailView: View {
                 ) { champCheer = false }
             }
         }
+        .confirmationDialog(resultAsk?.dq == true ? "\(resultAsk?.name ?? "") DQ" : "\(resultAsk?.name ?? "") win", isPresented: resultPresented, titleVisibility: .visible) {
+            if resultAsk?.dq == true {
+                Button("Technical") { commitAsk(score: "technical") }
+                Button("Medical") { commitAsk(score: "medical") }
+            } else {
+                Button("Submission") { commitAsk(method: .submission) }
+                Button("Points") { commitAsk(method: .points) }
+                Button("Decision") { commitAsk(method: .decision) }
+            }
+            Button("Cancel", role: .cancel) { resultAsk = nil }
+        }
         .sheet(item: $selected) { bout in
             if let t = data.tournament(tournamentID) {
                 BoutSheet(tournament: t, bout: bout) { winner in
@@ -250,6 +284,90 @@ struct BracketDetailView: View {
         }
     }
 
+    private var resultPresented: Binding<Bool> {
+        Binding(get: { resultAsk != nil }, set: { if !$0 { resultAsk = nil } })
+    }
+
+    private func commitAsk(method: WinMethod = .disqualification, score: String? = nil) {
+        guard let ask = resultAsk else { return }
+        resultAsk = nil
+        let picked = ask.dq ? .disqualification : method
+        data.recordResult(tournamentID: tournamentID, boutID: ask.boutID, winner: ask.winnerID, method: picked, score: score)
+    }
+
+    /// The website capture for this idiom and orientation, with live names on the measured slots.
+    private func exportedBoard(_ t: Tournament) -> some View {
+        VStack(spacing: 0) {
+            SkinBoardView(
+                skinID: data.bracketSkin,
+                role: "bracket",
+                text: { field in bracketText(t, field) },
+                onTap: { field in bracketTap(t, field) }
+            )
+            Text("Round of \(bracketSize(t)) · \(t.entrants.count) competitors | \(t.division.isEmpty ? "Division or class" : t.division)")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.white.opacity(0.85))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
+            HStack(spacing: 6) {
+                SkinTray(ids: SkinCatalog.bracketPickerIDs, role: .bracket, selection: $data.bracketSkin, unlocked: store.isUnlocked)
+                phoneBar("TV Clean") { tvClean.toggle() }
+                phoneBar("Undo") {
+                    if let bout = t.bouts.last(where: { $0.winner != nil }) {
+                        data.undoResult(tournamentID: t.id, boutID: bout.id)
+                    }
+                }
+                phoneBar("Edit names") { router.open(.roster) }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .background(Color.black.opacity(0.35))
+        }
+    }
+
+    private func bracketText(_ t: Tournament, _ field: SkinField) -> String {
+        guard field.role == "bracket.name", let match = field.matchId, let bout = bout(t, matchId: match) else { return "" }
+        let id = field.side == "b" ? bout.b : bout.a
+        return t.entrant(id)?.name ?? ""
+    }
+
+    private func bracketTap(_ t: Tournament, _ field: SkinField) {
+        guard let match = field.matchId, let bout = bout(t, matchId: match) else { return }
+        if field.role == "bracket.score" {
+            selected = bout
+            return
+        }
+        let entrant = field.side == "b" ? bout.b : bout.a
+        let other = field.side == "b" ? bout.a : bout.b
+        guard let entrant, let other else { return }
+        let dq = field.role == "bracket.dq"
+        let winner = dq ? other : entrant
+        let name = t.entrant(dq ? entrant : winner)?.name ?? ""
+        resultAsk = BracketResultAsk(boutID: bout.id, winnerID: winner, name: name, dq: dq)
+    }
+
+    private func bout(_ t: Tournament, matchId: String) -> Bout? {
+        t.bouts.first { websiteMatchID(t, round: $0.round, slot: $0.slot) == matchId }
+    }
+
+    private func websiteMatchID(_ t: Tournament, round: Int, slot: Int) -> String {
+        let count = max(t.entrants.count, 2)
+        let size = count <= 2 ? 2 : count <= 4 ? 4 : count <= 8 ? 8 : count <= 16 ? 16 : count <= 32 ? 32 : 64
+        let prefixes: [String]
+        switch size {
+        case 2: prefixes = ["final"]
+        case 4: prefixes = ["sf", "final"]
+        case 8: prefixes = ["qf", "sf", "final"]
+        case 16: prefixes = ["r16", "qf", "sf", "final"]
+        case 32: prefixes = ["r32", "r16", "qf", "sf", "final"]
+        default: prefixes = ["r64", "r32", "r16", "qf", "sf", "final"]
+        }
+        guard round < prefixes.count else { return "" }
+        return "\(prefixes[round])-\(slot)"
+    }
+
     private func layout(_ t: Tournament, size: CGSize) {
         let firstRound = CGFloat(max(t.bouts(inRound: 0).count, 1))
         let room = size.height - 190
@@ -258,6 +376,7 @@ struct BracketDetailView: View {
 
     /// Phone `/white/brackets`: rounds stacked full width, Win and DQ on each name, Score under the pair.
     private func phoneRounds(_ t: Tournament) -> some View {
+        ScrollViewReader { proxy in
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -275,6 +394,7 @@ struct BracketDetailView: View {
                             .foregroundStyle(paint.muted)
                         ForEach(t.bouts(inRound: round)) { bout in
                             phoneBout(t, bout)
+                                .id(bout.id)
                         }
                     }
                 }
@@ -290,7 +410,13 @@ struct BracketDetailView: View {
             HStack(spacing: 6) {
                 SkinTray(ids: SkinCatalog.bracketPickerIDs, role: .bracket, selection: $data.bracketSkin, unlocked: store.isUnlocked)
                 phoneBar("TV Clean") { tvClean.toggle() }
-                phoneBar("Current match") {}
+                phoneBar("Current match") {
+                    if let id = currentMatchID(t) {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            proxy.scrollTo(id, anchor: .center)
+                        }
+                    }
+                }
                 phoneBar("\(bracketSize(t))") {}
                 phoneBar("Save") {}
                 phoneBar("Edit names") { router.open(.roster) }
@@ -299,6 +425,17 @@ struct BracketDetailView: View {
             .padding(.vertical, 8)
             .background(Color.black.opacity(0.35))
         }
+        }
+    }
+
+    /// Website `jumpToCurrentMatch`: the live unfinished bout, otherwise `nextPlayableMatchId`.
+    private func currentMatchID(_ t: Tournament) -> UUID? {
+        for round in 0..<t.roundCount {
+            if let bout = t.bouts(inRound: round).first(where: { $0.isReady && !$0.isBye }) {
+                return bout.id
+            }
+        }
+        return t.bouts.last?.id
     }
 
     private func bracketSize(_ t: Tournament) -> Int {
@@ -347,7 +484,7 @@ struct BracketDetailView: View {
             Spacer(minLength: 4)
             if !tvClean, let entrantID, let otherID {
                 Button("WIN") {
-                    data.recordResult(tournamentID: t.id, boutID: bout.id, winner: entrantID, method: .points, score: nil)
+                    resultAsk = BracketResultAsk(boutID: bout.id, winnerID: entrantID, name: name, dq: false)
                 }
                 .font(.caption2.weight(.heavy))
                 .foregroundStyle(Color(hex: 0x102048))
@@ -355,7 +492,7 @@ struct BracketDetailView: View {
                 .background(Color.white, in: Circle())
                 .overlay(Circle().stroke(Color(hex: 0x102048).opacity(0.2), lineWidth: 1))
                 Button("DQ") {
-                    data.recordResult(tournamentID: t.id, boutID: bout.id, winner: otherID, method: .disqualification, score: nil)
+                    resultAsk = BracketResultAsk(boutID: bout.id, winnerID: otherID, name: name, dq: true)
                 }
                 .font(.caption2.weight(.heavy))
                 .foregroundStyle(Color(hex: 0x102048))

@@ -65,6 +65,24 @@ final class RoundClock: ObservableObject {
         onKeepAlive(false)
     }
 
+    /// Website `resetTrainingPeriod`: the period on screen goes back to its full length. The round stays.
+    func resetPeriod() {
+        let nowElapsed = elapsed
+        running = false
+        startedAt = nil
+        let snap = RoundSchedule.snapshot(config: config, elapsed: nowElapsed)
+        guard snap.phase != .done, let end = RoundSchedule.nextBoundary(config: config, elapsed: nowElapsed) else {
+            reset()
+            return
+        }
+        elapsedBefore = max(0, end - Double(snap.phaseLength))
+        warned = false
+        lastPhase = snap.phase
+        snapshot = RoundSchedule.snapshot(config: config, elapsed: elapsedBefore)
+        ScreenAwake.set(false, owner: Self.awakeOwner)
+        onKeepAlive(false)
+    }
+
     func reset() {
         running = false
         startedAt = nil

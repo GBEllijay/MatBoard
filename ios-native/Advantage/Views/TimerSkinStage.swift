@@ -77,6 +77,10 @@ struct TimerSkinStage: View {
     var onClock: () -> Void
     var onPhase: () -> Void
     var onBackground: () -> Void
+    /// Hold the clock 3 seconds. Website `resetTrainingPeriod`.
+    var onClockHold: () -> Void = {}
+    /// Hold the phase line 3 seconds. Website `resetTrainingSession`.
+    var onPhaseHold: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulseOn = false
 
@@ -86,67 +90,29 @@ struct TimerSkinStage: View {
     private var led: Color { Color(hex: SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: resting)) }
 
     var body: some View {
-        GeometryReader { geo in
-            let landscape = geo.size.width > geo.size.height
-            ZStack {
-                ground
-                    .contentShape(Rectangle())
-                    .onTapGesture(perform: onBackground)
-                if skinID == "WORK_REST_TATAMI" {
-                    VStack {
-                        tatamiGlow
-                        Spacer()
-                        tatamiGlow
-                    }
-                    .allowsHitTesting(false)
-                }
-                if let logo {
-                    VStack {
-                        HStack {
-                            Image(uiImage: logo)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 56, height: 56)
-                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                .padding(.leading, 72)
-                                .padding(.top, 8)
-                            Spacer()
-                        }
-                        Spacer()
-                    }
-                    .allowsHitTesting(false)
-                }
-                VStack(spacing: landscape ? 12 : 22) {
-                    phasePill(landscape: landscape)
-                        .onTapGesture(perform: onPhase)
-                    clock(in: geo.size, landscape: landscape)
-                        .onTapGesture(perform: onClock)
-                }
-                .padding(.horizontal, RoundClockFit.sideInset(landscape: landscape))
-                .padding(.top, landscape ? 44 : 72)
-                if showsProgress { progressBar }
-                if skinID == "LED_GYM_WALL" {
-                    VStack {
-                        Spacer()
-                        Rectangle()
-                            .fill(resting ? Color(hex: 0xFBBF24) : Color(hex: 0xFF3B30))
-                            .frame(height: 6)
-                            .shadow(color: resting ? Color(hex: 0xFBBF24) : Color(hex: 0xFF3B30), radius: 10)
-                    }
-                    .allowsHitTesting(false)
-                }
-                if skinID == "WORK_REST_TATAMI" {
-                    VStack {
-                        Spacer()
-                        Rectangle().fill(resting ? Color(hex: 0x22C55E) : Color(hex: 0x004EBA)).frame(height: 8)
-                    }
-                    .allowsHitTesting(false)
-                }
-            }
-        }
+        SkinBoardView(
+            skinID: skinID,
+            role: "timer",
+            phase: resting ? "break" : "work",
+            digits: skinID == "LED_GYM_WALL" ? .led : (skinID == "TRUE_FLIP_INTERVAL" ? .flip : .text),
+            digitColor: led,
+            text: { field in
+                if field.role == "clock" { return time }
+                if field.role == "phase" { return phaseLine }
+                return ""
+            },
+            onTap: { field in
+                if field.role == "clock" { onClock() }
+                else if field.role == "phase" { onPhase() }
+                else { onBackground() }
+            },
+            onHold: { field in
+                if field.role == "clock" { onClockHold() }
+                else if field.role == "phase" { onPhaseHold() }
+            },
+            onBackground: onBackground
+        )
         .ignoresSafeArea()
-        .onAppear { startPulseIfNeeded() }
-        .onChange(of: urgent) { _, _ in startPulseIfNeeded() }
     }
 
     private func startPulseIfNeeded() {
