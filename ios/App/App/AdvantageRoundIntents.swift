@@ -65,6 +65,8 @@ public class AdvantageRoundCommandsPlugin: CAPPlugin, CAPBridgedPlugin {
 
 @available(iOS 16.0, *)
 public struct StartRoundIntent: AppIntent {
+    public init() {}
+
     public static var title: LocalizedStringResource = "Start round"
     public static var description = IntentDescription("Starts the round timer.")
     public static var openAppWhenRun: Bool = true
@@ -80,6 +82,8 @@ public struct StartRoundIntent: AppIntent {
 
 @available(iOS 16.0, *)
 public struct PauseRoundIntent: AppIntent {
+    public init() {}
+
     public static var title: LocalizedStringResource = "Pause round"
     public static var description = IntentDescription("Pauses the round timer.")
     public static var openAppWhenRun: Bool = true
@@ -95,6 +99,8 @@ public struct PauseRoundIntent: AppIntent {
 
 @available(iOS 16.0, *)
 public struct ResumeRoundIntent: AppIntent {
+    public init() {}
+
     public static var title: LocalizedStringResource = "Resume round"
     public static var description = IntentDescription("Resumes the round timer.")
     public static var openAppWhenRun: Bool = true
@@ -110,6 +116,8 @@ public struct ResumeRoundIntent: AppIntent {
 
 @available(iOS 16.0, *)
 public struct ResetRoundIntent: AppIntent {
+    public init() {}
+
     public static var title: LocalizedStringResource = "Reset round"
     public static var description = IntentDescription("Resets the round on screen and pauses.")
     public static var openAppWhenRun: Bool = true
