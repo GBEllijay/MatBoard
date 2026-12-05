@@ -22,6 +22,14 @@ The Mac mini Xcode build must replicate what was built for the web. If something
 
 Skins, iOS, and build agents follow this file. The same rule is in `AGENTS.md`, `CLAUDE.md`, and `.cursor/rules/ios-source-of-truth.mdc`.
 
+## Replicate the website's hard work
+
+Standing rule from the owner, 4 December 2026, 10:29 PM EST. The iPhone app must replicate the hard work done on the website as closely as possible: the designed look, the custom UI, the animations, and the easter eggs. It is never a simplified or Apple-native version of the website.
+
+## Release gate: no Apple movement until the build is ready
+
+Standing rule from the owner, 4 December 2026, 10:29 PM EST. No App Store submission, TestFlight upload, or other release step with Apple happens until someone has checked that the build (1) looks as good as the website design and (2) is positioned to make money: the in-app purchases work, the paywall and unlock flow are correct, and the paid features are shown well. If the build falls short on either, pause, report the gaps, and fix them before you submit or upload.
+
 ## Website source files
 
 Paths below are the website in this repo. Match these files. Do not redraw a screen from memory, and do not drop a feature because this list does not name it. Anything else on the website is in scope: find its source under `src/` and replicate that.
