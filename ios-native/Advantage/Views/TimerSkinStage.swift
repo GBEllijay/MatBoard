@@ -31,6 +31,35 @@ enum LedGlyph {
     ]
 }
 
+/// Fits a row of clock digits inside the screen with the same inset on both sides.
+enum RoundClockFit {
+    static let portraitSide: CGFloat = 16
+    static let landscapeSide: CGFloat = 20
+
+    static func sideInset(landscape: Bool) -> CGFloat { landscape ? landscapeSide : portraitSide }
+
+    /// LED digit height so four segments, the colon, the gaps, and the housing padding stay inside `width`.
+    static func ledDigitHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
+        let housingPad: CGFloat = landscape ? 22 : 14
+        let gap: CGFloat = landscape ? 10 : 6
+        let available = max(0, width - sideInset(landscape: landscape) * 2 - housingPad * 2)
+        let aspectSum = (64 / 112) * 4 + 0.09
+        let fromWidth = max(0, (available - gap * 4) / aspectSum)
+        let fromHeight = landscape ? height * 0.62 : height * 0.32
+        return min(fromWidth, fromHeight)
+    }
+
+    /// Flip-card height with the same width budget. The colon is 0.32 of the card height.
+    static func flipCardHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
+        let gap: CGFloat = landscape ? 12 : 8
+        let available = max(0, width - sideInset(landscape: landscape) * 2)
+        let aspectSum = 0.72 * 4 + 0.32
+        let fromWidth = max(0, (available - gap * 4) / aspectSum)
+        let fromHeight = landscape ? height * 0.58 : height * 0.30
+        return min(fromWidth, fromHeight)
+    }
+}
+
 /// The round timer, edge to edge. The clock is the screen. Options open from a tap on the ground.
 struct TimerSkinStage: View {
     var skinID: String
@@ -81,7 +110,7 @@ struct TimerSkinStage: View {
                     clock(in: geo.size, landscape: landscape)
                         .onTapGesture(perform: onClock)
                 }
-                .padding(.horizontal, landscape ? 20 : 16)
+                .padding(.horizontal, RoundClockFit.sideInset(landscape: landscape))
                 .padding(.top, landscape ? 44 : 72)
                 progressBar
             }
@@ -182,7 +211,7 @@ struct TimerSkinStage: View {
     }
 
     private func ledHousing(in size: CGSize, landscape: Bool) -> some View {
-        let digitH = min(landscape ? size.height * 0.62 : size.height * 0.32, size.width * 0.38)
+        let digitH = RoundClockFit.ledDigitHeight(width: size.width, height: size.height, landscape: landscape)
         return HStack(spacing: landscape ? 10 : 6) {
             ForEach(Array(time.enumerated()), id: \.offset) { _, ch in
                 if ch == ":" {
@@ -227,14 +256,14 @@ struct TimerSkinStage: View {
     }
 
     private func flipRow(in size: CGSize, landscape: Bool) -> some View {
-        let cardH = min(landscape ? size.height * 0.58 : size.height * 0.30, size.width * 0.36)
+        let cardH = RoundClockFit.flipCardHeight(width: size.width, height: size.height, landscape: landscape)
         return HStack(spacing: landscape ? 12 : 8) {
             ForEach(Array(time.enumerated()), id: \.offset) { _, ch in
                 if ch == ":" {
                     Text(":")
                         .font(.system(size: cardH * 0.55, weight: .black))
                         .foregroundStyle(Color(hex: 0xF5F1E8))
-                        .frame(height: cardH)
+                        .frame(width: cardH * 0.32, height: cardH)
                 } else {
                     FlipDigitCard(character: ch, rest: resting)
                         .frame(width: cardH * 0.72, height: cardH)
@@ -259,6 +288,7 @@ struct TimerSkinStage: View {
             )
             .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).stroke(resting ? Color(hex: 0x86EFAC).opacity(0.45) : Color.white.opacity(0.16), lineWidth: 2))
             .shadow(color: .black.opacity(0.45), radius: 22, y: 14)
+            .frame(maxWidth: .infinity)
             .accessibilityLabel(time)
     }
 
@@ -281,6 +311,7 @@ struct TimerSkinStage: View {
                 .minimumScaleFactor(0.35)
                 .lineLimit(1)
                 .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
         .frame(height: landscape ? size.height * 0.62 : size.height * 0.38)
