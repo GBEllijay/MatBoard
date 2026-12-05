@@ -9,7 +9,7 @@ import { AdvantagePurchases, IOS_WHITE_UNLOCK_PRODUCT_ID } from './purchases';
 const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software';
 const INCLUDED = ['Tournament Style BJJ Scoreboard', 'Fully Customizable Round Timer'] as const;
 const FEATURES = [
-  'Installs on Phone or Desktop from your browser — Add to Home Screen or Install.',
+  'Runs on this iPhone or iPad.',
   'Easily cast the scoreboard or timer to a TV or monitor.',
   'Keep a music app playing while you train.',
 ] as const;
@@ -104,7 +104,7 @@ export function IosBuyPage() {
           </ul>
           {unlocked ? (
             <p className="home__soon">
-              Advantage BJJ Scoreboard is on for this browser.{' '}
+              Advantage BJJ Scoreboard is unlocked on this device.{' '}
               <Link className="home__text-btn" to="/white">
                 Open
               </Link>

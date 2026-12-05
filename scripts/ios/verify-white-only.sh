@@ -56,7 +56,12 @@ for dirpath, _, names in os.walk(root):
             line = text[:match.start()].count('\n') + 1
             hits.append(f'{rel}:{line}: {label}: {match.group(0)}')
 
-required = ['index.html', os.path.join('fonts', 'Inter-Regular.ttf'), os.path.join('fonts', 'Inter-Bold.ttf')]
+required = [
+    'index.html',
+    os.path.join('fonts', 'Inter-Regular.ttf'),
+    os.path.join('fonts', 'Inter-Bold.ttf'),
+    os.path.join('samples', 'bracket-roster-sample.csv'),
+]
 for relative in required:
     if not os.path.isfile(os.path.join(root, relative)):
         hits.append(f'missing {relative}')
