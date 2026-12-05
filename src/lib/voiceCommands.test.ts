@@ -1,0 +1,378 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { isIncluded } from './backup/registry.ts';
+import { BACKUP_REGISTRY } from './backup/registry.ts';
+import { readIosWhiteBuild } from './iosWhiteBuild.ts';
+import { createVoiceListenController, type VoiceRecognition, type VoiceResultEvent } from './voiceListen.ts';
+import {
+  VOICE_AUTO_OFF_MS,
+  VOICE_COMMANDS_KEY,
+  VOICE_COMMANDS_PRIVACY,
+  VOICE_COMMANDS_SWITCH_COPY,
+  VOICE_WAKE_WORD,
+  nextVoiceSwitchState,
+  parseVoiceCommand,
+  readVoiceCommandsEnabled,
+  voiceCommandsOffered,
+  voiceShouldListen,
+  voiceShouldRestart,
+  voiceTimerAction,
+  writeVoiceCommandsEnabled,
+} from './voiceCommands.ts';
+
+const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('wake word plus a command, and a bare Advantage does nothing', () => {
+  assert.equal(VOICE_WAKE_WORD, 'Advantage');
+  assert.equal(parseVoiceCommand('advantage'), null);
+  assert.equal(parseVoiceCommand('Advantage'), null);
+  assert.equal(parseVoiceCommand('Advantage!'), null);
+  assert.equal(parseVoiceCommand('advantage.'), null);
+  assert.equal(parseVoiceCommand('he scored an advantage'), null);
+  assert.equal(parseVoiceCommand('advantageous start'), null);
+  assert.equal(parseVoiceCommand('start'), null);
+  assert.equal(parseVoiceCommand('next round'), null);
+  assert.equal(parseVoiceCommand('advantage please start'), null);
+  assert.equal(parseVoiceCommand('advantage next'), null);
+
+  assert.equal(parseVoiceCommand('advantage start'), 'start');
+  assert.equal(parseVoiceCommand('Advantage, start'), 'start');
+  assert.equal(parseVoiceCommand('ADVANTAGE! START.'), 'start');
+  assert.equal(parseVoiceCommand('  advantage,   start  '), 'start');
+  assert.equal(parseVoiceCommand('advantage stop'), 'stop');
+  assert.equal(parseVoiceCommand('Advantage, pause'), 'pause');
+  assert.equal(parseVoiceCommand('advantage resume'), 'resume');
+  assert.equal(parseVoiceCommand('ADVANTAGE RESET'), 'reset');
+  assert.equal(parseVoiceCommand('advantage next round'), 'next round');
+  assert.equal(parseVoiceCommand('Advantage, next round!'), 'next round');
+  assert.equal(parseVoiceCommand('advantage   next    round.'), 'next round');
+  assert.equal(parseVoiceCommand('advantage start the clock'), 'start');
+  assert.equal(parseVoiceCommand('advantage start advantage pause'), 'pause');
+});
+
+test('the wake phrase is one constant, ready to become Advantage Timer', () => {
+  assert.equal(parseVoiceCommand('advantage timer', 'Advantage Timer'), null);
+  assert.equal(parseVoiceCommand('advantage start', 'Advantage Timer'), null);
+  assert.equal(parseVoiceCommand('Advantage Timer, start'), null);
+  assert.equal(parseVoiceCommand('Advantage Timer, start', 'Advantage Timer'), 'start');
+  assert.equal(parseVoiceCommand('advantage timer next round', 'Advantage Timer'), 'next round');
+});
+
+test('listening stops when the page is hidden and after 60 minutes', () => {
+  assert.equal(VOICE_AUTO_OFF_MS, 60 * 60 * 1000);
+  const armedAt = 1_000;
+  assert.equal(
+    voiceShouldListen({ enabled: true, armedAt, visible: true, now: armedAt + 1_000 }),
+    true,
+  );
+  assert.equal(
+    voiceShouldListen({ enabled: true, armedAt, visible: false, now: armedAt + 1_000 }),
+    false,
+    'hidden',
+  );
+  assert.equal(
+    voiceShouldListen({ enabled: false, armedAt, visible: true, now: armedAt + 1_000 }),
+    false,
+  );
+  assert.equal(
+    voiceShouldListen({ enabled: true, armedAt: null, visible: true, now: armedAt }),
+    false,
+    'page load does not arm',
+  );
+  assert.equal(
+    voiceShouldListen({ enabled: true, armedAt, visible: true, now: armedAt + VOICE_AUTO_OFF_MS - 1 }),
+    true,
+  );
+  assert.equal(
+    voiceShouldListen({ enabled: true, armedAt, visible: true, now: armedAt + VOICE_AUTO_OFF_MS }),
+    false,
+    'auto-off',
+  );
+  assert.equal(voiceShouldRestart(true), true);
+  assert.equal(voiceShouldRestart(false), false);
+});
+
+class FakeRecognition implements VoiceRecognition {
+  lang = '';
+  continuous = false;
+  interimResults = true;
+  maxAlternatives = 0;
+  onresult: ((event: VoiceResultEvent) => void) | null = null;
+  onend: (() => void) | null = null;
+  onerror: ((event: { error?: string }) => void) | null = null;
+  started = 0;
+  stopped = 0;
+  start(): void {
+    this.started += 1;
+  }
+  stop(): void {
+    this.stopped += 1;
+  }
+  fireEnd(): void {
+    this.onend?.();
+  }
+  fireResult(transcript: string, index = 0, isFinal = true): void {
+    const results = Array.from({ length: index + 1 }, () => ({ isFinal: true as boolean, 0: { transcript: '' } }));
+    results[index] = { isFinal, 0: { transcript } };
+    this.onresult?.({ resultIndex: index, results });
+  }
+  fireError(error: string): void {
+    this.onerror?.({ error });
+  }
+}
+
+test('recognition stops on hide, restarts after silence only while still listening, and auto-off ends it', () => {
+  let now = 5_000;
+  let visible = true;
+  const made: FakeRecognition[] = [];
+  const commands: string[] = [];
+  let blocked = 0;
+  const controller = createVoiceListenController({
+    now: () => now,
+    visible: () => visible,
+    createRecognition: () => {
+      const fake = new FakeRecognition();
+      made.push(fake);
+      return fake;
+    },
+    onCommand: (command) => commands.push(command),
+    onListening: () => undefined,
+    onBlocked: () => {
+      blocked += 1;
+    },
+  });
+
+  assert.equal(controller.isListening(), false);
+  controller.sync();
+  assert.equal(made.length, 0, 'does not start before a tap');
+
+  controller.arm(now);
+  assert.equal(controller.isListening(), true);
+  assert.equal(made.length, 1);
+  assert.equal(made[0].started, 1);
+  assert.equal(made[0].continuous, true);
+  assert.equal(made[0].interimResults, false);
+  assert.equal(made[0].lang, 'en-US');
+
+  made[0].fireResult('Advantage');
+  made[0].fireResult('advantageous start', 1);
+  made[0].fireResult('Advantage, start', 2, false);
+  assert.deepEqual(commands, []);
+  made[0].fireResult('Advantage, start!', 3);
+  made[0].fireResult('advantage next round', 4);
+  assert.deepEqual(commands, ['start', 'next round']);
+
+  made[0].fireEnd();
+  assert.equal(made.length, 2, 'silence restarts while the switch is on and the page is visible');
+  assert.equal(controller.isListening(), true);
+
+  visible = false;
+  controller.sync();
+  assert.equal(controller.isListening(), false);
+  assert.equal(made[1].stopped, 1);
+  made[1].fireEnd();
+  assert.equal(made.length, 2, 'hidden does not restart');
+
+  visible = true;
+  controller.sync();
+  assert.equal(made.length, 3);
+  assert.equal(controller.isListening(), true);
+
+  now += VOICE_AUTO_OFF_MS;
+  controller.sync();
+  assert.equal(controller.isListening(), false);
+  assert.equal(made[2].stopped, 1);
+  made[2].fireEnd();
+  assert.equal(made.length, 3, 'auto-off does not restart');
+
+  controller.arm(now);
+  assert.equal(made.length, 4);
+  made[3].fireError('not-allowed');
+  made[3].fireEnd();
+  assert.equal(blocked, 1);
+  assert.equal(made.length, 4, 'a denied microphone does not restart');
+  assert.equal(controller.isListening(), false);
+
+  controller.disarm();
+  controller.arm(now);
+  const current = made.length;
+  controller.disarm();
+  made[made.length - 1].fireEnd();
+  assert.equal(made.length, current, 'switch off does not restart');
+});
+
+test('the switch tap arms a saved-on preference without turning it off', () => {
+  assert.deepEqual(nextVoiceSwitchState({ enabled: false, armed: false }), {
+    enabled: true,
+    armed: true,
+    listen: true,
+  });
+  assert.deepEqual(nextVoiceSwitchState({ enabled: true, armed: false }), {
+    enabled: true,
+    armed: true,
+    listen: true,
+  });
+  assert.deepEqual(nextVoiceSwitchState({ enabled: true, armed: true }), {
+    enabled: false,
+    armed: false,
+    listen: false,
+  });
+});
+
+test('spoken commands map onto the timer buttons', () => {
+  assert.equal(voiceTimerAction('start', { running: false }), 'start');
+  assert.equal(voiceTimerAction('resume', { running: false }), 'start');
+  assert.equal(voiceTimerAction('start', { running: true }), 'none');
+  assert.equal(voiceTimerAction('resume', { running: true }), 'none');
+  assert.equal(voiceTimerAction('pause', { running: true }), 'pause');
+  assert.equal(voiceTimerAction('stop', { running: true }), 'pause');
+  assert.equal(voiceTimerAction('pause', { running: false }), 'none');
+  assert.equal(voiceTimerAction('stop', { running: false }), 'none');
+  assert.equal(voiceTimerAction('reset', { running: true }), 'reset');
+  assert.equal(voiceTimerAction('next round', { running: false }), 'next-round');
+});
+
+test('voice commands stay hidden without SpeechRecognition and in the iOS White build', () => {
+  assert.equal(readIosWhiteBuild(), false);
+  const Chrome = function SpeechRecognition() {};
+  assert.equal(voiceCommandsOffered({ SpeechRecognition: Chrome }, false), true);
+  assert.equal(voiceCommandsOffered({ webkitSpeechRecognition: Chrome }, false), true);
+  assert.equal(voiceCommandsOffered({}, false), false);
+  assert.equal(voiceCommandsOffered(null, false), false);
+  assert.equal(voiceCommandsOffered({ SpeechRecognition: Chrome }, true), false);
+});
+
+test('the switch preference round-trips and the copy names the browser', () => {
+  const mem = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => mem.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      mem.set(key, value);
+    },
+    removeItem: (key: string) => {
+      mem.delete(key);
+    },
+  };
+  assert.equal(readVoiceCommandsEnabled(storage), false);
+  writeVoiceCommandsEnabled(storage, true);
+  assert.equal(storage.getItem(VOICE_COMMANDS_KEY), '1');
+  assert.equal(readVoiceCommandsEnabled(storage), true);
+  writeVoiceCommandsEnabled(storage, false);
+  assert.equal(readVoiceCommandsEnabled(storage), false);
+  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage, start/);
+  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage, next round/);
+  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Google or Microsoft/);
+  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage never records or stores audio/);
+  assert.match(VOICE_COMMANDS_PRIVACY, /Advantage never records or stores audio/);
+  assert.match(VOICE_COMMANDS_PRIVACY, /Google or Microsoft/);
+});
+
+test('the preference is in the Pro backup, and the timer pages mount the session', () => {
+  const entry = BACKUP_REGISTRY.find((row) => row.key === VOICE_COMMANDS_KEY);
+  assert.ok(entry && isIncluded(entry));
+  if (!entry || !isIncluded(entry)) return;
+  assert.equal(entry.edition, 'academy');
+  assert.equal(entry.section, 'settings');
+
+  const options = read('../components/TrainingOptions.tsx');
+  const toggle = read('../components/VoiceCommandsToggle.tsx');
+  const training = read('../pages/Training.tsx');
+  const controller = read('../pages/TrainingController.tsx');
+  const session = read('./voiceSession.ts');
+  const listen = read('./voiceListen.ts');
+  assert.match(options, /<VoiceCommandsField \/>/);
+  assert.match(toggle, /voiceCommandsOffered\(\)/);
+  assert.match(toggle, /Voice commands/);
+  assert.match(training, /useVoiceSession\(\)/);
+  assert.match(controller, /useVoiceSession\(\)/);
+  assert.match(session, /toggleTrainingClock\(\)/);
+  assert.match(session, /pauseTrainingClock\(\)/);
+  assert.match(session, /resetTrainingPeriod\(\)/);
+  assert.match(session, /advanceTrainingPeriod\(\)/);
+  assert.match(read('./trainingStore.ts'), /export function advanceTrainingPeriod/);
+  assert.doesNotMatch(listen, /localStorage|fetch\(|sendBeacon|XMLHttpRequest/);
+  assert.match(read('../pages/privacyOnMain.tsx'), /VOICE_COMMANDS_PRIVACY/);
+  assert.match(read('../pages/Privacy.tsx'), /VOICE_COMMANDS_PRIVACY/);
+});
+
+function memoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+  };
+}
+
+test('a saved switch does not start listening, and commands drive the clock', async () => {
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: memoryStorage(),
+    configurable: true,
+  });
+  localStorage.setItem(VOICE_COMMANDS_KEY, '1');
+  const session = await import('./voiceSession.ts');
+  const store = await import('./trainingStore.ts');
+  assert.equal(session.getVoiceUi().enabled, true);
+  assert.equal(session.getVoiceUi().armed, false);
+  assert.equal(session.getVoiceUi().listening, false);
+  const release = session.retainVoiceSession();
+  assert.equal(session.getVoiceUi().listening, false, 'mount does not start the microphone');
+  release();
+  await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
+
+  store.setStartSound(false);
+  store.setWarningSound(false);
+  store.setEndSound(false);
+  store.resetTrainingSession();
+  const workMs = store.getTraining().workMs;
+
+  session.dispatchVoiceCommand('pause');
+  await flush();
+  assert.equal(store.getTraining().running, false);
+
+  session.dispatchVoiceCommand('start');
+  await flush();
+  assert.equal(store.getTraining().running, true);
+
+  session.dispatchVoiceCommand('start');
+  await flush();
+  assert.equal(store.getTraining().running, true, 'start does not pause');
+
+  session.dispatchVoiceCommand('pause');
+  await flush();
+  assert.equal(store.getTraining().running, false);
+
+  session.dispatchVoiceCommand('resume');
+  await flush();
+  assert.equal(store.getTraining().running, true);
+
+  session.dispatchVoiceCommand('stop');
+  await flush();
+  assert.equal(store.getTraining().running, false);
+
+  store.resetTrainingSession();
+  session.dispatchVoiceCommand('next round');
+  await flush();
+  const afterNext = store.getTraining();
+  assert.equal(afterNext.phase, 'break');
+  assert.equal(afterNext.currentRound, 1);
+  assert.equal(afterNext.running, true);
+
+  session.dispatchVoiceCommand('reset');
+  await flush();
+  const afterReset = store.getTraining();
+  assert.equal(afterReset.running, false);
+  assert.equal(afterReset.remainingMs, afterReset.phase === 'break' ? afterReset.breakMs : workMs);
+});
+
+function flush(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}

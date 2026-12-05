@@ -121,6 +121,7 @@ export const BACKUP_REGISTRY: readonly RegistryEntry[] = [
   { key: 'matboard.lessonScreenCover.v1', edition: 'academy', section: 'settings', label: 'Lesson screen cover' },
   { key: 'matboard.timerBackdrop.v1', edition: 'academy', section: 'settings', label: 'Round timer backdrop settings' },
   { key: 'matboard.training.v1', edition: 'academy', section: 'settings', label: 'Round timer settings' },
+  { key: 'matboard.voiceCommands.v1', edition: 'academy', section: 'settings', label: 'Round timer voice commands' },
   { key: 'matboard.match.v1', edition: 'academy', section: 'settings', label: 'Scoreboard settings and last match' },
   { key: 'advantage.mediaConsoleArt', edition: 'academy', section: 'settings', label: 'Media Console header art' },
 

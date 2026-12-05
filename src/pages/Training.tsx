@@ -9,6 +9,7 @@ import { FlipRings } from '../components/ScoreBox';
 import { LedClock } from '../skins/LedClock';
 import { Sheet } from '../components/Sheet';
 import { TrainingOptions } from '../components/TrainingOptions';
+import { useVoiceSession, VoiceListeningMark } from '../components/VoiceCommandsToggle';
 import { useCustomSkinUrl } from '../hooks/useCustomSkinUrl';
 import { useTrainingClock } from '../hooks/useTrainingClock';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
@@ -87,6 +88,7 @@ export function TrainingPage() {
 
   useWakeLock(training.running);
   useTrainingClock();
+  useVoiceSession();
 
   const roundLabel = training.endless
     ? `Round ${training.currentRound} · Endless`
@@ -124,7 +126,7 @@ export function TrainingPage() {
         const target = event.target as HTMLElement;
         if (
           target.closest(
-            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo',
+            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo, .voice-commands__live',
           )
         )
           return;
@@ -156,6 +158,7 @@ export function TrainingPage() {
           Back to curriculum
         </Link>
       ) : null}
+      <VoiceListeningMark placement="timer" />
       <div className="play-fs-slot">
         <FullscreenChip
           supported={fs.supported}

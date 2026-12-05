@@ -3,6 +3,7 @@ import { Chrome } from '../components/Chrome';
 import { HoldButton } from '../components/HoldButton';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { TrainingOptions } from '../components/TrainingOptions';
+import { useVoiceSession, VoiceListeningMark } from '../components/VoiceCommandsToggle';
 import { useTrainingClock } from '../hooks/useTrainingClock';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -35,6 +36,7 @@ export function TrainingControllerPage() {
 
   useWakeLock(training.running);
   useTrainingClock();
+  useVoiceSession();
 
   const roundLabel = training.endless
     ? `Round ${training.currentRound} · Endless`
@@ -104,6 +106,7 @@ export function TrainingControllerPage() {
           <button type="button" className="btn" onClick={toggleClock}>
             {trainingClockActionLabel(training)}
           </button>
+          <VoiceListeningMark placement="controller" />
         </div>
       </section>
 

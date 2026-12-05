@@ -12,4 +12,9 @@ interface ImportMetaEnv {
    * Public in the browser. Set at build time. Never a client secret.
    */
   readonly VITE_MICROSOFT_CLIENT_ID?: string;
+  /**
+   * `ios-white` only in the Capacitor White iOS bundle.
+   * The website and Cloudflare Pages leave this unset.
+   */
+  readonly VITE_APP_TARGET?: string;
 }
