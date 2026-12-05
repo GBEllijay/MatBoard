@@ -30,6 +30,10 @@ Standing rule from the owner, 4 December 2026, 10:29 PM EST. The iPhone app must
 
 Standing rule from the owner, 4 December 2026, 10:29 PM EST, refined at 10:30 PM EST. Nothing goes out that doesn't look and work like what was already built on the website. That means no App Store submission, no TestFlight upload, and no other release step with Apple. The website work was painstakingly created. Before anything is released, check that the build matches the website visually and functionally. If it doesn't, pause, report the gaps, and fix them first. Why: we want to make a good first impression on potential buyers in the jiu-jitsu community. The bigger goal is to share this technology with that world and, hopefully, to make money from it. The rule you act on, though, is fidelity to the website before release.
 
+## Before any TestFlight or App Store upload
+
+Follow [Before any TestFlight/App Store upload](review-bot/REVIEW_RULES.md#before-any-testflight-app-store-upload). Run the Standing rules review workflow with workflow_dispatch on the release branch. The owner reviews the Mac screenshots first.
+
 ## Website source files
 
 Paths below are the website in this repo. Match these files. Do not redraw a screen from memory, and do not drop a feature because this list does not name it. Anything else on the website is in scope: find its source under `src/` and replicate that.
