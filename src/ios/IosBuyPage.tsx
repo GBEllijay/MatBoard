@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { setIosWhiteStoreUnlock } from '../lib/entitlement';
+import { IOS_BUY_HERO_ID, IOS_BUY_TILES, type IosBuyTileId } from './buyArt';
+import './buyPage.css';
 import { applyStoreEntitlement } from './launch';
 import { IosFooter } from './IosFooter';
 import {
@@ -31,6 +33,7 @@ export function IosBuyPage() {
   const [monthlyActive, setMonthlyActive] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  const [heroId, setHeroId] = useState<IosBuyTileId>(IOS_BUY_HERO_ID);
 
   useEffect(() => {
     const previous = document.title;
@@ -122,83 +125,119 @@ export function IosBuyPage() {
   const priceLine = price || monthlyPrice ? `${unlockShown} / ${monthlyShown} from the App Store` : FALLBACK_PRICE_LINE;
   const showMonthly = !ownsUnlock && !unlocked;
   const showUnlockOffer = !ownsUnlock;
+  const hero = IOS_BUY_TILES.find((tile) => tile.id === heroId) ?? IOS_BUY_TILES[1];
 
   return (
-    <main className="home home--white">
+    <main className="home home--white ios-buy" data-layout="b">
       <div className="home__inner">
         <HomeMark to={unlocked ? '/white' : '/buy'} />
-        <article className="legal">
-          <header className="legal__header">
-            <h2>Advantage BJJ Scoreboard</h2>
-            <p>{SUBTITLE}</p>
-            <p>{priceLine}</p>
-          </header>
-          <ul>
-            {INCLUDED.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <ul>
-            {FEATURES.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          {unlocked ? (
-            <p className="home__soon">
-              Advantage BJJ Scoreboard is unlocked on this device.{' '}
-              <Link className="home__text-btn" to="/white">
-                Open
-              </Link>
-            </p>
-          ) : (
-            <p>
-              3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup
-              need a purchase.
-            </p>
-          )}
-          {showMonthly ? (
-            <>
-              <p>
-                Advantage Monthly is {monthlyShown}. One month. The subscription auto-renews unless you cancel at
-                least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or
-                cancel it in Apple ID subscriptions.
-              </p>
-              <p>
-                <button type="button" className="btn" disabled={pending} onClick={() => void onPurchaseMonthly()}>
-                  {`Advantage Monthly — ${monthlyShown}`}
+        <article className="ios-buy__sheet">
+          <div className="ios-buy__layout">
+            <div className="ios-buy__stage">
+              <figure className="ios-buy__hero">
+                <img src={hero.src} alt={hero.alt} width={1280} height={720} data-buy-hero="true" />
+              </figure>
+              <header className="ios-buy__headline">
+                <h2>Advantage BJJ Scoreboard</h2>
+                <p className="ios-buy__sub">{SUBTITLE}</p>
+                <p className="ios-buy__price-line">{priceLine}</p>
+              </header>
+              <ul className="ios-buy__tiles" aria-label="Included">
+                {IOS_BUY_TILES.map((tile) => (
+                  <li key={tile.id}>
+                    <button
+                      type="button"
+                      className="ios-buy__tile"
+                      aria-pressed={tile.id === hero.id}
+                      onClick={() => setHeroId(tile.id)}
+                    >
+                      <img src={tile.src} alt="" />
+                      <span className="ios-buy__caption">{tile.caption}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="ios-buy__purchase">
+              <div className="ios-buy__offers" data-buy-offers="true">
+                {showUnlockOffer ? (
+                  <section className="ios-buy__offer ios-buy__offer--unlock">
+                    <h3>Advantage Unlock</h3>
+                    <p className="ios-buy__offer-price">{unlockShown}</p>
+                    <p className="ios-buy__fine">Advantage Unlock is {unlockShown} one time.</p>
+                    <button
+                      type="button"
+                      className="btn"
+                      data-buy-unlock="true"
+                      disabled={pending}
+                      onClick={() => void onPurchaseUnlock()}
+                    >
+                      {`Unlock Advantage BJJ Scoreboard — ${unlockShown}`}
+                    </button>
+                  </section>
+                ) : null}
+                {showMonthly ? (
+                  <section className="ios-buy__offer ios-buy__offer--month">
+                    <h3>Advantage Monthly</h3>
+                    <p className="ios-buy__offer-price">{monthlyShown}</p>
+                    <p className="ios-buy__fine">
+                      Advantage Monthly is {monthlyShown}. One month. The subscription auto-renews unless you cancel at
+                      least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or
+                      cancel it in Apple ID subscriptions.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn"
+                      data-buy-monthly="true"
+                      disabled={pending}
+                      onClick={() => void onPurchaseMonthly()}
+                    >
+                      {`Advantage Monthly — ${monthlyShown}`}
+                    </button>
+                  </section>
+                ) : null}
+              </div>
+              {unlocked ? (
+                <p className="ios-buy__note">
+                  Advantage BJJ Scoreboard is unlocked on this device.{' '}
+                  <Link className="home__text-btn" to="/white">
+                    Open
+                  </Link>
+                </p>
+              ) : (
+                <p className="ios-buy__note">
+                  3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup
+                  need a purchase.
+                </p>
+              )}
+              {monthlyActive && !ownsUnlock ? (
+                <p className="ios-buy__note">Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.</p>
+              ) : null}
+              <ul className="ios-buy__points">
+                {INCLUDED.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <ul className="ios-buy__points">
+                {FEATURES.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className="ios-buy__restore">
+                <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => void onRestore()}>
+                  Restore Purchases
                 </button>
+                <a href="https://apps.apple.com/account/subscriptions">Manage subscriptions</a>
               </p>
-            </>
-          ) : null}
-          {monthlyActive && !ownsUnlock ? (
-            <p>Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.</p>
-          ) : null}
-          {showUnlockOffer ? (
-            <>
-              <p>Advantage Unlock is {unlockShown} one time.</p>
-              <p>
-                <button type="button" className="btn" disabled={pending} onClick={() => void onPurchaseUnlock()}>
-                  {`Unlock Advantage BJJ Scoreboard — ${unlockShown}`}
-                </button>
+              {note ? <p className="ios-buy__note" role="status">{note}</p> : null}
+              {error ? <p className="ios-buy__alert" role="alert">{error}</p> : null}
+              <p className="ios-buy__links">
+                <Link to="/white/backup">Backup</Link>
+                <Link to="/app-store/terms">Terms of Use (EULA)</Link>
+                <Link to="/app-store/privacy">Privacy Policy</Link>
               </p>
-            </>
-          ) : null}
-          <p>
-            <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => void onRestore()}>
-              Restore Purchases
-            </button>
-            {' · '}
-            <a href="https://apps.apple.com/account/subscriptions">Manage subscriptions</a>
-          </p>
-          {note ? <p role="status">{note}</p> : null}
-          {error ? <p role="alert">{error}</p> : null}
-          <p>
-            <Link to="/white/backup">Backup</Link>
-            {' · '}
-            <Link to="/app-store/terms">Terms of Use</Link>
-            {' · '}
-            <Link to="/app-store/privacy">Privacy Policy</Link>
-          </p>
+            </div>
+          </div>
         </article>
         <IosFooter />
       </div>

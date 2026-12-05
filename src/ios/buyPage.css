@@ -1,0 +1,400 @@
+/*
+ * Layout B buy page. Paper, indigo, and seal red follow the woodblock prints.
+ * Loaded only with the iOS buy page.
+ */
+
+.home.ios-buy .home__inner {
+  display: block;
+  max-width: 760px;
+  min-height: 0;
+  grid-template-columns: none;
+  grid-template-rows: none;
+  grid-template-areas: none;
+  padding: calc(0.55rem + var(--safe-t)) calc(0.75rem + var(--safe-r)) calc(1.1rem + var(--safe-b))
+    calc(0.75rem + var(--safe-l));
+}
+
+.home.ios-buy .home__mark {
+  margin-bottom: 0.45rem;
+}
+
+.home.ios-buy .home__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.home.ios-buy .home__logo {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 40px;
+  max-height: 40px;
+  margin: 0;
+}
+
+.home.ios-buy .home h1 {
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.home.ios-buy .home h1::after {
+  display: none;
+}
+
+.home.ios-buy .ios-buy__sheet {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.9rem;
+  background: #efe4c8;
+  color: #14243b;
+  border: 3px solid #0b1626;
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 #0b1626;
+}
+
+.home.ios-buy .ios-buy__layout {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.home.ios-buy .ios-buy__stage,
+.home.ios-buy .ios-buy__purchase {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+  align-content: start;
+}
+
+.home.ios-buy .ios-buy__hero {
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid #0b1626;
+  border-radius: 10px;
+  background: #1f3a5f;
+}
+
+.home.ios-buy .ios-buy__hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.home.ios-buy .ios-buy__headline {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0 0.3rem;
+}
+
+.home.ios-buy .ios-buy__headline h2 {
+  margin: 0;
+  color: #14243b;
+  font-size: clamp(1.35rem, 5.2vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.home.ios-buy .ios-buy__headline h2::after {
+  content: '';
+  display: block;
+  width: 2.4rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 99px;
+  background: #b8352b;
+}
+
+.home.ios-buy .ios-buy__sub,
+.home.ios-buy .ios-buy__price-line,
+.home.ios-buy .ios-buy__note,
+.home.ios-buy .ios-buy__points li,
+.home.ios-buy .ios-buy__fine,
+.home.ios-buy .ios-buy__links,
+.home.ios-buy .ios-buy__restore {
+  margin: 0;
+  color: #14243b;
+}
+
+.home.ios-buy .ios-buy__sub,
+.home.ios-buy .ios-buy__price-line {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.home.ios-buy .ios-buy__price-line {
+  color: #1f3a5f;
+}
+
+.home.ios-buy .ios-buy__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home.ios-buy .ios-buy__tiles > li {
+  min-width: 0;
+}
+
+.home.ios-buy .ios-buy__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.28rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #14243b;
+  text-align: center;
+  cursor: pointer;
+}
+
+.home.ios-buy .ios-buy__tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 35%;
+  border: 2px solid #0b1626;
+  border-radius: 7px;
+  background: #1f3a5f;
+}
+
+.home.ios-buy .ios-buy__tile[aria-pressed='true'] img {
+  border-color: #b8352b;
+  box-shadow: 0 0 0 2px #b8352b;
+}
+
+.home.ios-buy .ios-buy__caption {
+  display: block;
+  min-height: 2.3em;
+  color: #14243b;
+  font-size: clamp(0.62rem, 2.5vw, 0.78rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.home.ios-buy .ios-buy__offers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.home.ios-buy .ios-buy__offer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 0.75rem 0.8rem;
+  background: #f6f0de;
+  border: 2px solid #1f3a5f;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #0b1626;
+}
+
+.home.ios-buy .ios-buy__offer h3 {
+  margin: 0;
+  color: #14243b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.home.ios-buy .ios-buy__offer-price {
+  margin: 0;
+  color: #14243b;
+  font-size: clamp(1.25rem, 4.4vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.home.ios-buy .ios-buy__fine {
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.home.ios-buy .ios-buy__offer .btn {
+  position: static;
+  z-index: auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: auto;
+  padding: 0.7rem 0.85rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-align: center;
+  line-height: 1.25;
+  transform: none;
+}
+
+.home.ios-buy .ios-buy__offer--unlock .btn {
+  background: #b8352b;
+  color: #f6f0de;
+  box-shadow: none;
+}
+
+.home.ios-buy .ios-buy__offer--month .btn {
+  background: #1f3a5f;
+  color: #f6f0de;
+  box-shadow: none;
+}
+
+.home.ios-buy .ios-buy__offer .btn:disabled {
+  opacity: 0.55;
+}
+
+.home.ios-buy .ios-buy__points {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0 0.35rem 0 1.15rem;
+}
+
+.home.ios-buy .ios-buy__points li {
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.home.ios-buy .ios-buy__note {
+  padding: 0 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.home.ios-buy .ios-buy__restore,
+.home.ios-buy .ios-buy__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+  padding: 0 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.home.ios-buy .ios-buy__sheet a,
+.home.ios-buy .home__text-btn {
+  color: #1f3a5f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.home.ios-buy .btn--ghost {
+  position: static;
+  width: auto;
+  max-width: 100%;
+  background: transparent;
+  color: #14243b;
+  border: 2px solid #1f3a5f;
+  box-shadow: none;
+  white-space: normal;
+}
+
+.home.ios-buy .ios-buy__tile:focus-visible,
+.home.ios-buy .ios-buy__offer .btn:focus-visible,
+.home.ios-buy .btn--ghost:focus-visible,
+.home.ios-buy .ios-buy__sheet a:focus-visible {
+  outline: 3px solid #b8352b;
+  outline-offset: 2px;
+}
+
+.home.ios-buy .ios-buy__alert {
+  margin: 0;
+  padding: 0 0.3rem;
+  color: #7e1f18;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Wide portrait and tall landscape: the two offers sit side by side. */
+@media (min-width: 700px) {
+  .home.ios-buy .ios-buy__offers:has(.ios-buy__offer--unlock):has(.ios-buy__offer--month) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/*
+ * Short landscape phones (SE through Pro Max). The print stays on the left
+ * and the two purchase buttons stack in the right column, in normal flow.
+ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .home.ios-buy .home__logo {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    max-width: 32px;
+    max-height: 32px;
+  }
+
+  .home.ios-buy .home h1 {
+    font-size: 1.05rem;
+  }
+
+  .home.ios-buy .home__mark {
+    margin-bottom: 0.3rem;
+  }
+
+  .home.ios-buy .home__inner {
+    max-width: 1100px;
+  }
+
+  .home.ios-buy .ios-buy__layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.9fr);
+    align-items: start;
+  }
+
+  .home.ios-buy .ios-buy__hero img {
+    max-height: 30vh;
+    aspect-ratio: auto;
+  }
+
+  .home.ios-buy .ios-buy__offers,
+  .home.ios-buy .ios-buy__offers:has(.ios-buy__offer--unlock):has(.ios-buy__offer--month) {
+    grid-template-columns: 1fr;
+  }
+
+  .home.ios-buy .ios-buy__caption {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 340px) {
+  .home.ios-buy .ios-buy__caption {
+    font-size: 0.6rem;
+  }
+
+  .home.ios-buy .ios-buy__sheet {
+    padding-inline: 0.35rem;
+  }
+}
