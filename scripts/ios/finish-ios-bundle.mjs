@@ -1,0 +1,186 @@
+/**
+ * After `vite build` for the White iOS bundle:
+ * drop edition-only public files, and drop edition rules from the CSS
+ * so the shipped web bundle does not carry other editions.
+ */
+import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const root = path.resolve(process.argv[2] ?? 'dist-ios');
+
+const dropPaths = [
+  '_headers',
+  '_redirects',
+  '_routes.json',
+  'branding',
+  'card-logo.png',
+  'card-logo.webp',
+  'coach-preview.png',
+  'ctm-hub-still.png',
+  'half-off-card.png',
+  'homepage',
+  'instructor-binders',
+  'preview',
+  'pro-console-preview.png',
+  'robots.txt',
+  'samples',
+  'sitemap.xml',
+  'storefront',
+  'student',
+  'sw.js',
+  'manifest.webmanifest',
+];
+
+const selectorForbidden =
+  /coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder/i;
+
+const declarationForbidden =
+  /student edition|instructor|pro plus cloud|gym events|roster card|clipboard|\balpha\b|\/student\/|\/coach|pro-plus-cloud/i;
+
+function splitSelectors(prelude) {
+  const parts = [];
+  let current = '';
+  let depth = 0;
+  for (const ch of prelude) {
+    if (ch === '(') depth += 1;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === ',' && depth === 0) {
+      if (current.trim()) parts.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+function transformBlock(css) {
+  let out = '';
+  let i = 0;
+  while (i < css.length) {
+    const brace = css.indexOf('{', i);
+    if (brace < 0) {
+      out += css.slice(i);
+      break;
+    }
+    const prelude = css.slice(i, brace);
+    let depth = 1;
+    let j = brace + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth += 1;
+      else if (css[j] === '}') depth -= 1;
+      j += 1;
+    }
+    const body = css.slice(brace + 1, j - 1);
+    const trimmed = prelude.trim();
+    if (trimmed.startsWith('@')) {
+      if (/^@(media|supports|layer|container)\b/.test(trimmed)) {
+        const inner = transformBlock(body);
+        if (inner.trim()) out += `${prelude}{${inner}}`;
+      } else if (/^@(keyframes|font-face)\b/.test(trimmed)) {
+        if (!selectorForbidden.test(trimmed) && !declarationForbidden.test(body)) out += `${prelude}{${body}}`;
+      } else {
+        out += `${prelude}{${transformBlock(body)}}`;
+      }
+    } else if (trimmed) {
+      const selectors = splitSelectors(trimmed).filter((selector) => !selectorForbidden.test(selector));
+      if (selectors.length && !declarationForbidden.test(body)) out += `${selectors.join(',')}{${body}}`;
+    } else {
+      out += prelude;
+    }
+    i = j;
+  }
+  return out;
+}
+
+export function stripEditionCss(css) {
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return transformBlock(withoutComments);
+}
+
+async function walk(dir, visit) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) await walk(full, visit);
+    else await visit(full);
+  }
+}
+
+const info = await stat(root).catch(() => null);
+if (!info?.isDirectory()) {
+  console.error(`missing bundle directory: ${root}`);
+  process.exit(1);
+}
+
+for (const relative of dropPaths) {
+  await rm(path.join(root, relative), { recursive: true, force: true });
+}
+
+const htmlAlias = path.join(root, 'ios-index.html');
+if (await stat(htmlAlias).then((item) => item.isFile()).catch(() => false)) {
+  const html = await readFile(htmlAlias);
+  await writeFile(path.join(root, 'index.html'), html);
+  await rm(htmlAlias);
+}
+
+const KEEP = ['clipboardData', 'vAlphabetic', 'v-alphabetic', 'preserveAlpha', 'canPlayAlpha'];
+
+/** Edition words left in shared modules. Rewritten only in the iOS bundle, after tree-shaking. */
+export function stripEditionText(code) {
+  const saved = [];
+  let next = code;
+  KEEP.forEach((token, index) => {
+    const mark = `\u0000KEEP${index}\u0000`;
+    if (next.includes(token)) {
+      next = next.split(token).join(mark);
+      saved.push([mark, token]);
+    }
+  });
+  next = next
+    .replace(/Student Edition/gi, 'White')
+    .replace(/Pro Plus Cloud/gi, 'White')
+    .replace(/Instructor Edition/gi, 'White')
+    .replace(/Instructor's Console/gi, 'Scoreboard')
+    .replace(/Instructors/g, 'Staff')
+    .replace(/instructors/g, 'staff')
+    .replace(/Instructor/g, 'Staff')
+    .replace(/instructor/g, 'staff')
+    .replace(/coaching/gi, 'training')
+    .replace(/coach/gi, 'staff')
+    .replace(/roster card/gi, 'roster')
+    .replace(/clipboard/gi, 'paste')
+    .replace(/gym events/gi, 'events')
+    .replace(/alpha-access/gi, 'note')
+    .replace(/alpha-tester/gi, 'note')
+    .replace(/alpha/gi, 'note');
+  for (const [mark, token] of saved) next = next.split(mark).join(token);
+  return next;
+}
+
+let cssFiles = 0;
+let textFiles = 0;
+await walk(root, async (file) => {
+  const ext = path.extname(file);
+  if (ext === '.css') {
+    const original = await readFile(file, 'utf8');
+    const next = stripEditionText(stripEditionCss(original));
+    if (next.length < original.length * 0.2) {
+      throw new Error(`CSS strip removed too much of ${path.relative(root, file)}`);
+    }
+    await writeFile(file, next);
+    cssFiles += 1;
+    return;
+  }
+  if (ext === '.js' || ext === '.html') {
+    const original = await readFile(file, 'utf8');
+    const next = stripEditionText(original);
+    if (next !== original) {
+      await writeFile(file, next);
+      textFiles += 1;
+    }
+  }
+});
+
+console.log(`finished ${root} (${cssFiles} stylesheets, ${textFiles} rewritten scripts)`);
