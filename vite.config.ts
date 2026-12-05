@@ -58,6 +58,20 @@ function iosPaidChunkStub(): Plugin {
   };
 }
 
+/** The website voice switch is not part of the White iOS bundle. Siri uses the native round commands. */
+function iosVoiceStub(): Plugin {
+  const stub = fileURLToPath(new URL('./src/ios/voiceCommandsStub.tsx', import.meta.url));
+  return {
+    name: 'ios-voice-stub',
+    enforce: 'pre',
+    resolveId(id) {
+      const normalized = id.replaceAll('\\', '/');
+      if (normalized.includes('/VoiceCommandsToggle')) return stub;
+      return undefined;
+    },
+  };
+}
+
 function iosIndexHtml(): Plugin {
   return {
     name: 'ios-white-index-html',
@@ -74,7 +88,7 @@ export default defineConfig({
     matboardBuildStamp(),
     ...(iosWhiteBuild ? [] : [whitePurchaseApiPlugin(), halfOffPagePlugin(), paidChunkPlugin()]),
     react(),
-    ...(iosWhiteBuild ? [iosPaidChunkStub(), iosIndexHtml()] : []),
+    ...(iosWhiteBuild ? [iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
     VitePWA({
       // The service worker fights Capacitor's local web view. Website builds keep it.
       disable: iosWhiteBuild,

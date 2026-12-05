@@ -172,7 +172,7 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     const page = mount(node);
     const text = page.host.textContent ?? '';
     assert.match(text, /Advantage App, LLC/, name);
-    assert.match(text, /Last updated: November 23, 2026/, name);
+    assert.match(text, name === 'privacy' ? /Last updated: December 5, 2026/ : /Last updated: November 23, 2026/, name);
     assert.match(text, /Alpha test login/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.doesNotMatch(text, /81 Ward Lane/, name);
@@ -188,7 +188,7 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     const text = page.host.textContent ?? '';
     assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
     assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
-    assert.match(text, /Last updated: December 3, 2026/, name);
+    assert.match(text, name === 'privacy' ? /Last updated: December 5, 2026/ : /Last updated: December 3, 2026/, name);
     assert.doesNotMatch(text, /Alpha test login/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.equal(robotsMeta(), null, name);

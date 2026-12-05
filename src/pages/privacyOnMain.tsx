@@ -1,11 +1,12 @@
 import { LegalContact, LegalPage } from '../components/LegalPage';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
+import { VOICE_COMMANDS_PRIVACY } from '../lib/voiceCommands';
 
 export function PrivacyPageOnMain() {
   return (
     <LegalPage
       title="Privacy Policy — Advantage"
-      updated="November 23, 2026"
+      updated="December 5, 2026"
       related={{ to: '/terms', label: 'Terms of Service' }}
     >
       <section>
@@ -152,6 +153,7 @@ export function PrivacyPageOnMain() {
           settings, clear browser site data, and delete or relocate files in your own cloud
           storage.
         </p>
+        <p>{VOICE_COMMANDS_PRIVACY}</p>
       </section>
 
       <section>

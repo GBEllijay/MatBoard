@@ -9,6 +9,7 @@ import { FlipRings } from '../components/ScoreBox';
 import { LedClock } from '../skins/LedClock';
 import { Sheet } from '../components/Sheet';
 import { TrainingOptions } from '../components/TrainingOptions';
+import { useVoiceSession, VoiceListeningMark } from '../components/VoiceCommandsToggle';
 import { useCustomSkinUrl } from '../hooks/useCustomSkinUrl';
 import { useTrainingClock } from '../hooks/useTrainingClock';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
@@ -92,6 +93,7 @@ export function TrainingPage() {
   useWakeLock(training.running);
   useIosKeepAwake(training.running);
   useTrainingClock();
+  useVoiceSession();
 
   const roundLabel = training.endless
     ? `Round ${training.currentRound} · Endless`
@@ -162,6 +164,7 @@ export function TrainingPage() {
           Back to curriculum
         </Link>
       ) : null}
+      <VoiceListeningMark placement="timer" />
       <div className="play-fs-slot">
         <FullscreenChip
           supported={fs.supported}

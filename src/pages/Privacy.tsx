@@ -3,6 +3,7 @@ import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
 import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
+import { VOICE_COMMANDS_PRIVACY } from '../lib/voiceCommands';
 import { PrivacyPageOnMain } from './privacyOnMain';
 
 /**
@@ -24,7 +25,7 @@ function GatedPrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy — Advantage"
-      updated="December 3, 2026"
+      updated="December 5, 2026"
       related={{ to: '/terms', label: 'Terms of Service' }}
     >
       <section>
@@ -182,6 +183,7 @@ function GatedPrivacyPage() {
             ? 'You may disconnect cloud storage in the app or in your provider account’s security settings, clear browser site data, and delete or relocate files in your own cloud storage.'
             : 'You may clear browser site data.'}
         </p>
+        <p>{VOICE_COMMANDS_PRIVACY}</p>
       </section>
 
       <section>

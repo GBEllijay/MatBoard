@@ -457,6 +457,15 @@ function nextAfterBreak(): void {
   playTrainStartCue();
 }
 
+/**
+ * Voice "next round". The same transition the clock uses when the period hits zero:
+ * work ends into rest (or the next round when rest is zero), and rest ends into the next round.
+ */
+export function advanceTrainingPeriod(): void {
+  if (state.phase === 'work') nextAfterWork();
+  else nextAfterBreak();
+}
+
 export function tickTraining(): void {
   if (attachedScreens > 0) touchTrainingPresence();
   if (!state.running) return;

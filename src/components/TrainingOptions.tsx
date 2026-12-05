@@ -11,6 +11,7 @@ import { RoundEndAlertsToggle } from '../ios/RoundEndAlertsToggle';
 import { setTrainingSkin, visibleTrainingSkin } from '../lib/trainingSkin';
 import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
+import { VoiceCommandsField } from './VoiceCommandsToggle';
 import { WheelPicker } from './WheelPicker';
 import { durationOptions, REST_RANGE, ROUND_COUNT_OPTIONS, ROUND_LENGTH_RANGE } from '../lib/timeWheel';
 import {
@@ -157,6 +158,8 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
           Vibrate
         </label>
       </fieldset>
+
+      <VoiceCommandsField />
 
       {picker ? null : (
       <fieldset>
