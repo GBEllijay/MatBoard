@@ -64,7 +64,8 @@ test('the buy page keeps prices and legal links and hides product ids', () => {
   assert.match(buy, /It auto-renews until you cancel/);
   assert.match(buy, /Advantage Unlock is \{unlockShown\} one time/);
   assert.match(buy, /\$19\.99/);
-  assert.match(buy, /\$1\.99\/month/);
+  assert.match(buy, /\$1\.99 per month/);
+  assert.match(buy, /\$19\.99 \/ \$1\.99 per month/);
   assert.match(buy, /Restore Purchases/);
   assert.match(buy, /Terms of Use/);
   assert.match(buy, /Privacy Policy/);

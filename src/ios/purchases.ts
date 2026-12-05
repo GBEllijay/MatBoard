@@ -1,4 +1,4 @@
-import { registerPlugin, WebPlugin } from '@capacitor/core';
+import { registerPlugin, WebPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 /** Existing non-consumable. Same id as the native app. Do not rename it. */
 export const IOS_WHITE_UNLOCK_PRODUCT_ID = 'com.advantagebjjtimer.unlock';
@@ -47,6 +47,10 @@ export interface AdvantagePurchasesPlugin {
   getPreviewCount(): Promise<{ count: number }>;
   setPreviewCount(options: { count: number }): Promise<{ count: number }>;
   launchQuery(): Promise<{ query: string; screenshot: boolean }>;
+  addListener(
+    eventName: 'entitlementChanged',
+    listenerFunc: (status: IosEntitlementResult) => void,
+  ): Promise<PluginListenerHandle>;
 }
 
 class AdvantagePurchasesWeb extends WebPlugin implements AdvantagePurchasesPlugin {

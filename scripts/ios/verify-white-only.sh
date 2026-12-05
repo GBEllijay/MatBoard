@@ -25,6 +25,12 @@ patterns = [
     ('alpha', re.compile(r'alpha', re.I)),
     ('stripe checkout', re.compile(r'checkout\.stripe\.com|api\.stripe\.com', re.I)),
     ('font CDN', re.compile(r'fonts\.googleapis\.com|fonts\.gstatic\.com', re.I)),
+    ('gym cloud client', re.compile(r'/api/gym/cloud')),
+    ('gym inbox client', re.compile(r'/api/gym/inbox')),
+    ('emailLogin', re.compile(r'emailLogin')),
+    ('entitlementRefresh', re.compile(r'entitlementRefresh')),
+    ('student roster', re.compile(r'student-roster|studentRosterCards|Student Roster')),
+    ('gym events', re.compile(r'gymEventLog|gymEvents|matboard\.gymEvents')),
 ]
 text_ext = {'.js', '.css', '.html', '.json', '.svg', '.txt', '.webmanifest', '.xml', '.map'}
 path_re = re.compile(r'coach|instructor|student-edition|clipboard|pro-plus|pro-console|(^|/)student(/|$)|/alpha', re.I)
@@ -80,5 +86,6 @@ if hits:
     sys.exit(1)
 print('White-only check passed.')
 print('scanned for: Student Edition, Instructor, Pro Plus Cloud, coach, roster card, clipboard, gym events, alpha')
+print('scanned for code: /api/gym/cloud, /api/gym/inbox, emailLogin, entitlementRefresh, student roster, gym events')
 print('no edition strings, routes, or modules in the iOS web bundle.')
 PY

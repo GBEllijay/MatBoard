@@ -18,6 +18,7 @@ import { STUDENT_ROSTER_PATH } from '../lib/productNames';
 import { RankChip } from './RankChip';
 import { Sheet } from './Sheet';
 import { WhiteNamePicker } from './WhiteNamePicker';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 
 type NameList = 'competitor' | 'white' | 'student';
 
@@ -166,7 +167,7 @@ export function RosterNameField({
         portal
         className={`sheet--roster${onKidsBoard ? ' sheet--on-kids' : ''}`}
       >
-        {whiteNames ? (
+        {IOS_WHITE_BUNDLE || whiteNames ? (
           <WhiteNamePicker
             query={query}
             onQuery={setQuery}

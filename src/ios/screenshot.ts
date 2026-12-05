@@ -167,11 +167,15 @@ export function planIosShot(href: string): IosShotPlan | null {
   };
 }
 
-/** Writes the unlock flag when the launch URL asks for it. Returns the route to show. */
-export function installIosShot(href: string): string {
+/**
+ * Writes the unlock flag only for a Debug screenshot launch.
+ * A production bundle ignores `unlocked=1` and `iosShot=1` on their own.
+ * Returns the route to show. Skin and screen params still select the page.
+ */
+export function installIosShot(href: string, options?: { allowUnlock?: boolean }): string {
   const plan = planIosShot(href);
   if (!plan) return href;
-  if (plan.unlocked) {
+  if (plan.unlocked && options?.allowUnlock) {
     try {
       localStorage.setItem(IOS_WHITE_STORE_KEY, '1');
     } catch {

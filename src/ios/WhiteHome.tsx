@@ -33,7 +33,7 @@ export function WhiteHome() {
             <p className="home__hint">Advantage is the app on this iPhone or iPad.</p>
             <p className="home__hint">
               Gym TV: open Advantage on a computer plugged into the TV, then fullscreen Display or
-              Rounds. Press F for fullscreen.
+              Rounds.
             </p>
             <p className="home__hint">
               Control from your phone. Cast the scoreboard to your TV, or open Display on a second

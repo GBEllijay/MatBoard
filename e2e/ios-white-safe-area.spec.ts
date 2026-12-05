@@ -33,6 +33,12 @@ async function clearance(page: Page, toolbar: string, content: string) {
   );
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('advantage.iosWhiteStoreUnlock', '1');
+  });
+});
+
 for (const phone of PHONES) {
   for (const skin of POLISHED) {
     test(`${phone.name} portrait ${skin} keeps the Advantage logo the same distance under the toolbar at 59px`, async ({ page }) => {

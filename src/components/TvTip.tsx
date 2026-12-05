@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { dismissTvTip, tvTipDismissed, tvTipHiddenOnWhiteBoard } from '../lib/tvTip';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 
 type Props = {
   onFullscreen?: () => void;
@@ -13,7 +14,7 @@ export function TvTip({ onFullscreen }: Props) {
   const [open, setOpen] = useState(() => !tvTipDismissed());
   const hiddenOnWhite = tvTipHiddenOnWhiteBoard(pathname, searchParams.get('from'));
 
-  if (!open || hiddenOnWhite) return null;
+  if (!open || hiddenOnWhite || IOS_WHITE_BUNDLE) return null;
 
   const close = () => {
     dismissTvTip();

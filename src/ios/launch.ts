@@ -37,9 +37,31 @@ export async function syncPreviewCountFromKeychain(): Promise<void> {
   }
 }
 
+export type StoreUnlockStatus = {
+  entitled: boolean;
+  skippedStoreKit?: boolean;
+  error?: string;
+} | null;
+
 /**
- * Reads launch arguments, then StoreKit, before the first paint.
- * A screenshot launch never calls StoreKit. The preview count still syncs.
+ * A transport or StoreKit error keeps the saved unlock.
+ * Only a definitive entitled:false with no error clears it.
+ */
+export function storeUnlockAction(status: StoreUnlockStatus): 'keep' | 'grant' | 'clear' {
+  if (!status || status.skippedStoreKit || status.error) return 'keep';
+  return status.entitled ? 'grant' : 'clear';
+}
+
+export function applyStoreEntitlement(status: StoreUnlockStatus): void {
+  const action = storeUnlockAction(status);
+  if (action === 'keep') return;
+  setIosWhiteStoreUnlock(action === 'grant');
+}
+
+/**
+ * Applies the launch route, then paints from the saved unlock.
+ * StoreKit is checked in the background so a slow App Store cannot stall the first screen.
+ * A debug screenshot launch never calls StoreKit. The preview count still syncs.
  */
 export async function applyLaunchToWindow(): Promise<void> {
   let href = window.location.href;
@@ -52,14 +74,28 @@ export async function applyLaunchToWindow(): Promise<void> {
     });
     href = url.toString();
   }
-  const next = installIosShot(href);
+  const allowUnlock = Boolean(native?.screenshot) || iosDebugShotUnlock();
+  const next = installIosShot(href, { allowUnlock });
   const current = `${window.location.pathname}${window.location.search}`;
   if (next.startsWith('/')) {
     if (next !== current) window.history.replaceState(null, '', next);
   }
-  await syncPreviewCountFromKeychain();
-  if (screenshotSkipsStore(window.location.search)) return;
-  const entitlement = await withTimeout(AdvantagePurchases.getEntitlement());
-  if (!entitlement || entitlement.skippedStoreKit) return;
-  setIosWhiteStoreUnlock(entitlement.entitled);
+  void syncPreviewCountFromKeychain();
+  void AdvantagePurchases.addListener('entitlementChanged', (status) => {
+    applyStoreEntitlement(status);
+  }).catch(() => undefined);
+  if (allowUnlock && screenshotSkipsStore(window.location.search)) return;
+  void AdvantagePurchases.getEntitlement()
+    .then((entitlement) => {
+      applyStoreEntitlement(entitlement);
+    })
+    .catch(() => undefined);
+}
+
+function iosDebugShotUnlock(): boolean {
+  try {
+    return import.meta.env.VITE_IOS_DEBUG_UNLOCK === '1';
+  } catch {
+    return false;
+  }
 }

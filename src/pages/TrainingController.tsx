@@ -20,6 +20,7 @@ import { fullscreenSupported, requestPageFullscreen } from '../lib/fullscreen';
 import { ROUNDS_FULLSCREEN_STATE, readRoundsDeviceEnv, roundsChipAction, roundsDisplayPath } from '../lib/roundsFullscreen';
 import { trainingUsesAdvantageSkin, visibleTrainingSkin, whiteTimerControllerClass } from '../lib/trainingSkin';
 import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockActionLabel } from '../lib/trainingStore';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 
 function openRoundsWindow(fromSuite: boolean): void {
   window.open(roundsDisplayPath(fromSuite), 'matboard-rounds', 'popup,noopener,noreferrer,width=1280,height=720');
@@ -60,11 +61,11 @@ export function TrainingControllerPage() {
    * inside the tap, so Android allows it). Desktop browser: the TV popup, as before.
    */
   const openRounds = () => {
-    if (roundsChipAction(readRoundsDeviceEnv()) === 'popup') {
+    if (!IOS_WHITE_BUNDLE && roundsChipAction(readRoundsDeviceEnv()) === 'popup') {
       openRoundsWindow(suite.fromSuite);
       return;
     }
-    if (fullscreenSupported()) void requestPageFullscreen();
+    if (!IOS_WHITE_BUNDLE && fullscreenSupported()) void requestPageFullscreen();
     navigate(roundsDisplayPath(suite.fromSuite), { state: ROUNDS_FULLSCREEN_STATE });
   };
 
