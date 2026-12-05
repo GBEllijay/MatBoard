@@ -3,22 +3,19 @@
  * The polished skins (polishedSkins.ts) are Media Edition and above. The pick is
  * remembered on this device; a polished pick that is locked here paints Classic.
  *
- * Advantage White, and no tier above it, does not use Classic, Advantage, or the
- * polished families. Its picker lists the White base and timer skins. A saved skin
- * that is not one of those paints Mock-Tournament and stays stored.
+ * Advantage White, and no tier above it, does not use Classic or Advantage.
+ * Its picker lists the White timer skins, starting with LED Gym Wall Clock, then
+ * the polished families. Scoreboard skins stay on the scoreboard picker. A saved
+ * scoreboard id, or any other skin this timer does not list, paints LED Gym Wall
+ * Clock. The stored value is left alone.
  */
 
 import { isCustomSkinId } from './customSkin.ts';
 import { POLISHED_TIMER_SKINS, isPolishedTimerSlug, resolvePolishedTimerSlug, type PolishedTimerSlug } from './polishedSkins.ts';
+import { isSelectableScoreboardSkin } from './scoreboardSkin.ts';
 
-/** White-tier round timer skins. */
+/** White-tier round timer skins. Scoreboard skins are not in this list. */
 export const WHITE_TIMER_SKINS = [
-  { id: 'MOCK_TOURNAMENT', label: 'Mock-Tournament' },
-  { id: 'OLD_SCHOOL', label: 'Old School' },
-  { id: 'QUICK_RESULT', label: 'Quick Result' },
-  { id: 'CLEAN_MAT_BROADCAST', label: 'Clean Mat Broadcast' },
-  { id: 'SPLIT_FLAP_PRO', label: 'Split-Flap Pro' },
-  { id: 'HIGH_CONTRAST_DAYLIGHT', label: 'High-Contrast Daylight' },
   { id: 'LED_GYM_WALL', label: 'LED Gym Wall Clock' },
   { id: 'TRUE_FLIP_INTERVAL', label: 'True Flip-Card Interval' },
   { id: 'WORK_REST_TATAMI', label: 'Work/Rest Color-Shift Tatami' },
@@ -26,8 +23,8 @@ export const WHITE_TIMER_SKINS = [
 
 export type WhiteTimerSkinId = (typeof WHITE_TIMER_SKINS)[number]['id'];
 
-/** Base skin a hidden pick falls back to on White. */
-export const WHITE_TIMER_BASE: WhiteTimerSkinId = 'MOCK_TOURNAMENT';
+/** Base skin a hidden or scoreboard-only pick falls back to on White. */
+export const WHITE_TIMER_BASE: WhiteTimerSkinId = 'LED_GYM_WALL';
 
 export type TrainingSkin = 'classic' | 'themed' | WhiteTimerSkinId | PolishedTimerSlug | `custom:${string}`;
 
@@ -41,6 +38,7 @@ export function isWhiteTimerSkin(value: unknown): value is WhiteTimerSkinId {
 }
 
 function isSkin(value: string | null): value is TrainingSkin {
+  if (isSelectableScoreboardSkin(value)) return false;
   return value === 'classic' || value === 'themed' || isWhiteTimerSkin(value) || isPolishedTimerSlug(value) || isCustomSkinId(value);
 }
 
@@ -102,19 +100,20 @@ export function isPolishedTrainingSkin(skin: TrainingSkin): skin is PolishedTime
 
 /**
  * Skin the timer paints on this browser.
- * White (no higher tier) paints one of its White timer skins. Anything else, including
- * Classic, Advantage, and a polished family, falls back to Mock-Tournament. The stored
- * value is left alone.
- * Every other tier paints Classic for a locked polished pick, and also for a White-only
- * id, so Student and above keep the looks they already had.
+ * White (no higher tier, or a White product route) paints one of its timer skins.
+ * Anything else, including Classic, Advantage, and a saved scoreboard id, falls
+ * back to LED Gym Wall Clock. The stored value is left alone.
+ * Every other tier paints Classic for a locked polished pick, a White-only id,
+ * or a scoreboard-only id, so Student and above keep the looks they already had.
  */
 export function visibleTrainingSkin(
-  skin: TrainingSkin,
+  skin: TrainingSkin | string,
   polishedOpen: boolean,
   whiteBaseSkins = false,
   whiteRoute = false,
 ): TrainingSkin {
   const whiteBoard = whiteBaseSkins || whiteRoute;
+  if (isSelectableScoreboardSkin(skin)) return whiteBoard ? WHITE_TIMER_BASE : DEFAULT_TRAINING_SKIN;
   if (whiteBoard) {
     if (isWhiteTimerSkin(skin)) return skin;
     if (isPolishedTimerSlug(skin) || isCustomSkinId(skin)) return skin;
@@ -122,12 +121,13 @@ export function visibleTrainingSkin(
   }
   if (isCustomSkinId(skin)) return polishedOpen ? skin : DEFAULT_TRAINING_SKIN;
   if (isWhiteTimerSkin(skin)) return DEFAULT_TRAINING_SKIN;
-  if (isPolishedTimerSlug(skin) && !polishedOpen) return DEFAULT_TRAINING_SKIN;
-  return skin;
+  if (isPolishedTimerSlug(skin)) return polishedOpen ? skin : DEFAULT_TRAINING_SKIN;
+  if (skin === 'classic' || skin === 'themed') return skin;
+  return DEFAULT_TRAINING_SKIN;
 }
 
-/** Extra class for a White base skin. Classic, Advantage, and polished skins add none. */
-export function whiteTimerSurfaceClass(skin: TrainingSkin): string {
+/** Extra class for a White timer skin. Classic, Advantage, and polished skins add none. */
+export function whiteTimerSurfaceClass(skin: string): string {
   if (skin === 'MOCK_TOURNAMENT') return 'training--wt-mock';
   if (skin === 'OLD_SCHOOL') return 'training--wt-old';
   if (skin === 'QUICK_RESULT') return 'training--wt-quick';
@@ -140,8 +140,8 @@ export function whiteTimerSurfaceClass(skin: TrainingSkin): string {
   return '';
 }
 
-/** Rounds controller background for a White base skin. Empty when the old Classic/Advantage rule applies. */
-export function whiteTimerControllerClass(skin: TrainingSkin): string {
+/** Rounds controller background for a White timer skin. Empty when the old Classic/Advantage rule applies. */
+export function whiteTimerControllerClass(skin: string): string {
   if (skin === 'MOCK_TOURNAMENT') return 'controller--wt-mock';
   if (skin === 'OLD_SCHOOL') return 'controller--wt-old';
   if (skin === 'QUICK_RESULT') return 'controller--wt-quick';
@@ -155,22 +155,22 @@ export function whiteTimerControllerClass(skin: TrainingSkin): string {
 }
 
 /** True when the timer renders matte split-flap digit modules (Split-Flap Pro). */
-export function trainingUsesSplitFlap(skin: TrainingSkin): boolean {
+export function trainingUsesSplitFlap(skin: string): boolean {
   return skin === 'SPLIT_FLAP_PRO';
 }
 
 /** True when the timer renders hinged flip-card digits (True Flip-Card Interval). */
-export function trainingUsesTrueFlipCards(skin: TrainingSkin): boolean {
+export function trainingUsesTrueFlipCards(skin: string): boolean {
   return skin === 'TRUE_FLIP_INTERVAL';
 }
 
 /** True when the timer renders segmented 7-segment LED digits. */
-export function trainingUsesLedClock(skin: TrainingSkin): boolean {
+export function trainingUsesLedClock(skin: string): boolean {
   return skin === 'LED_GYM_WALL';
 }
 
 /** True for White timer skins that display a phase progress bar. */
-export function trainingHasProgressBar(skin: TrainingSkin): boolean {
+export function trainingHasProgressBar(skin: string): boolean {
   return (
     skin === 'CLEAN_MAT_BROADCAST' ||
     skin === 'SPLIT_FLAP_PRO' ||
@@ -191,25 +191,27 @@ if (typeof window !== 'undefined') {
 
 /**
  * Everything the Timer Skin popup lists.
- * Advantage BJJ Scoreboard (White route or White-only tier): the White timer skins
- * plus the polished families.
+ * Advantage BJJ Scoreboard (White route or White-only tier): LED Gym Wall Clock,
+ * True Flip-Card Interval, Work/Rest Color-Shift Tatami, then the polished families.
  * Everyone else: Classic, Advantage, then the polished skins (Calçadão after Brasil)
  * only when this browser has Media Edition or above.
+ * Scoreboard skins are dropped from every list. They stay on the scoreboard picker.
  */
 export function timerPickerSkins(
   polishedOpen: boolean,
   whiteBaseSkins = false,
   whiteRoute = false,
 ): readonly { id: TrainingSkin; label: string; polished: boolean }[] {
-  if (whiteBaseSkins || whiteRoute) {
-    return [
-      ...WHITE_TIMER_SKINS.map((skin) => ({ id: skin.id, label: skin.label, polished: false })),
-      ...POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug as TrainingSkin, label: skin.label, polished: true })),
-    ];
-  }
-  return [
-    { id: 'classic', label: 'Classic', polished: false },
-    { id: 'themed', label: 'Advantage', polished: false },
-    ...(polishedOpen ? POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug, label: skin.label, polished: true })) : []),
-  ];
+  const skins: { id: TrainingSkin; label: string; polished: boolean }[] =
+    whiteBaseSkins || whiteRoute
+      ? [
+          ...WHITE_TIMER_SKINS.map((skin) => ({ id: skin.id, label: skin.label, polished: false })),
+          ...POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug as TrainingSkin, label: skin.label, polished: true })),
+        ]
+      : [
+          { id: 'classic', label: 'Classic', polished: false },
+          { id: 'themed', label: 'Advantage', polished: false },
+          ...(polishedOpen ? POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug, label: skin.label, polished: true })) : []),
+        ];
+  return skins.filter((skin) => !isSelectableScoreboardSkin(skin.id));
 }
