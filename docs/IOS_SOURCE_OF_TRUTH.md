@@ -14,7 +14,7 @@ The iPhone version must replicate the website down to how it looks and how it op
 - the bracket roster with belts
 - every other feature on the website
 
-The LED Gym Wall Clock is a real red seven-segment readout with dim unlit segments. It is never gold. It never uses the iPhone system font.
+The LED Gym Wall Clock is a red (#ff3b30) seven-segment readout with dim unlit segments during work rounds, and amber/gold (#fbbf24) during rest, exactly as `src/skins/LedClock.tsx` and the `.wt-led-*` rules in `src/skins/whiteSkins.css`. Leave those colors as they are (owner correction, 4 December 2026, 10:11 PM EST). It never uses the iPhone system font, and it is never gold during a work round.
 
 No half-measures. No Apple-native fallback that replaces designed UI with stock iOS components.
 
@@ -46,7 +46,7 @@ Paths below are the website in this repo. Match these files. Do not redraw a scr
 ### LED Gym Wall Clock
 
 - `src/skins/LedClock.tsx` — SVG seven-segment digits. Unlit segments stay drawn (`wt-led-seg--off`).
-- `src/skins/whiteSkins.css` — `.wt-led-seg--on` / `.wt-led-seg--off`. Unlit segments are `opacity: 0.08`. Work-phase color is `#ff3b30`.
+- `src/skins/whiteSkins.css` — `.wt-led-*`. Unlit segments (`.wt-led-seg--off`) are `opacity: 0.08`. Work rounds are `#ff3b30`. Rest (`.training--wt-led.training--break`) is `#fbbf24`. Keep both. A work round is never gold.
 - `src/pages/Training.tsx` — renders `LedClock` when `trainingUsesLedClock` is true
 - `src/lib/trainingSkin.ts` — `trainingUsesLedClock`
 
