@@ -8,6 +8,7 @@ import { TvTip } from '../components/TvTip';
 import { RankChip } from '../components/RankChip';
 import { DqDisappointedPopup } from '../components/DqDisappointedPopup';
 import { AdvantageWinEgg } from '../components/AdvantageWinEgg';
+import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { GrandmasterCheer, grandmasterIdFromLocation } from '../components/GrandmasterCheer';
 import { PolishedScoreboard } from '../components/PolishedScoreboard';
 import { metalBoardPhase } from '../skins/polished/heavyMetal';
@@ -174,6 +175,7 @@ export function MatchDisplayPage() {
       }}
       onClick={onBoardClick}
     >
+      <IosPreviewNote overlay />
       {customUrl ? (
         <>
           <div className="display__skin-bg" data-custom-skin-bg="" aria-hidden="true" style={{ backgroundImage: `url("${customUrl}")` }} />

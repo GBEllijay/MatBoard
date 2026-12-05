@@ -1,3 +1,4 @@
+import { allowIosPreviewStart, notePreviewClockStopped } from '../ios/previewSessions.ts';
 import { endCueFollowMs, playManualStartSound, playSelectedEndCue, playTrainingStart, playWarningCue } from './audio.ts';
 import { isFirstStart } from './startSoundPolicy.ts';
 import {
@@ -113,8 +114,10 @@ let syncReady = false;
 const tabId = `t${Math.random().toString(36).slice(2, 10)}`;
 
 function persist(next: TrainingState): void {
+  const wasRunning = state.running;
   const stamped = applyingRemote ? next : { ...next, revision: (next.revision ?? 0) + 1 };
   state = stamped;
+  if (wasRunning && !stamped.running) notePreviewClockStopped(stamped.remainingMs);
   if (!applyingRemote) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
@@ -316,6 +319,7 @@ export function toggleTrainingClock(): void {
     pauseTrainingClock();
     return;
   }
+  if (!allowIosPreviewStart('training')) return;
   const remaining = remainingTraining(state);
   const restarting = remaining <= 0;
   const durationMs = state.phase === 'break' ? state.breakMs : state.workMs;

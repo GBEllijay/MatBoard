@@ -4,7 +4,11 @@ import { HomeMark } from '../components/HomeMark';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { setIosWhiteStoreUnlock } from '../lib/entitlement';
 import { IosFooter } from './IosFooter';
-import { AdvantagePurchases, IOS_WHITE_UNLOCK_PRODUCT_ID } from './purchases';
+import {
+  AdvantagePurchases,
+  IOS_WHITE_MONTHLY_PRODUCT_ID,
+  IOS_WHITE_UNLOCK_PRODUCT_ID,
+} from './purchases';
 
 const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software';
 const INCLUDED = ['Tournament Style BJJ Scoreboard', 'Fully Customizable Round Timer'] as const;
@@ -13,11 +17,16 @@ const FEATURES = [
   'Easily cast the scoreboard or timer to a TV or monitor.',
   'Keep a music app playing while you train.',
 ] as const;
+const UNLOCK_FALLBACK = '$19.99';
+const MONTHLY_FALLBACK = '$1.99/month';
 
 export function IosBuyPage() {
   const unlocked = useWhiteUnlocked();
   const [pending, setPending] = useState(false);
   const [price, setPrice] = useState('');
+  const [monthlyPrice, setMonthlyPrice] = useState('');
+  const [ownsUnlock, setOwnsUnlock] = useState(false);
+  const [monthlyActive, setMonthlyActive] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
 
@@ -32,23 +41,30 @@ export function IosBuyPage() {
   useEffect(() => {
     let live = true;
     void AdvantagePurchases.getEntitlement().then((result) => {
-      if (!live || !result.displayPrice) return;
-      setPrice(result.displayPrice);
+      if (!live) return;
+      if (result.displayPrice) setPrice(result.displayPrice);
+      if (result.monthlyDisplayPrice) setMonthlyPrice(result.monthlyDisplayPrice);
+      const lifetime = result.entitled && result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID;
+      const monthly = result.entitled && result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID;
+      if (lifetime) setOwnsUnlock(true);
+      if (monthly) setMonthlyActive(true);
+      if (result.entitled) setIosWhiteStoreUnlock(true);
     });
     return () => {
       live = false;
     };
   }, []);
 
-  async function onPurchase() {
-    setPending(true);
-    setError('');
-    setNote('');
-    const result = await AdvantagePurchases.purchaseUnlock();
+  async function finishPurchase(result: Awaited<ReturnType<typeof AdvantagePurchases.purchaseUnlock>>) {
     setPending(false);
-    if (result.displayPrice) setPrice(result.displayPrice);
+    if (result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID && result.displayPrice) setPrice(result.displayPrice);
+    if (result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID && result.displayPrice) {
+      setMonthlyPrice(result.displayPrice);
+    }
     if (result.entitled) {
       setIosWhiteStoreUnlock(true);
+      if (result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
+      if (result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
       return;
     }
     if (result.cancelled) {
@@ -60,6 +76,20 @@ export function IosBuyPage() {
       return;
     }
     setError(result.error || 'The App Store did not complete the purchase.');
+  }
+
+  async function onPurchaseUnlock() {
+    setPending(true);
+    setError('');
+    setNote('');
+    await finishPurchase(await AdvantagePurchases.purchaseUnlock());
+  }
+
+  async function onPurchaseMonthly() {
+    setPending(true);
+    setError('');
+    setNote('');
+    await finishPurchase(await AdvantagePurchases.purchaseMonthly());
   }
 
   async function onRestore() {
@@ -78,9 +108,17 @@ export function IosBuyPage() {
     }
     setIosWhiteStoreUnlock(result.entitled);
     setNote(result.entitled ? 'Purchases restored.' : 'No previous purchase was found for this Apple ID.');
+    if (result.entitled) {
+      const entitlement = await AdvantagePurchases.getEntitlement();
+      if (entitlement.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
+      if (entitlement.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
+    }
   }
 
-  const priceLabel = price ? `Unlock Advantage BJJ Scoreboard — ${price}` : 'Unlock Advantage BJJ Scoreboard';
+  const unlockShown = price || UNLOCK_FALLBACK;
+  const monthlyShown = monthlyPrice ? `${monthlyPrice}/month` : MONTHLY_FALLBACK;
+  const showMonthly = !ownsUnlock && !unlocked;
+  const showUnlockOffer = !ownsUnlock;
 
   return (
     <main className="home home--white">
@@ -111,11 +149,36 @@ export function IosBuyPage() {
             </p>
           ) : (
             <p>
-              <button type="button" className="btn" disabled={pending} onClick={() => void onPurchase()}>
-                {priceLabel}
-              </button>
+              3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup
+              need a purchase.
             </p>
           )}
+          {showMonthly ? (
+            <>
+              <p>
+                Advantage Monthly is {monthlyShown}. One month. It auto-renews until you cancel in Apple ID
+                settings.
+              </p>
+              <p>
+                <button type="button" className="btn" disabled={pending} onClick={() => void onPurchaseMonthly()}>
+                  {`Advantage Monthly — ${monthlyShown}`}
+                </button>
+              </p>
+            </>
+          ) : null}
+          {monthlyActive && !ownsUnlock ? (
+            <p>Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.</p>
+          ) : null}
+          {showUnlockOffer ? (
+            <>
+              <p>Advantage Unlock is {unlockShown} one time.</p>
+              <p>
+                <button type="button" className="btn" disabled={pending} onClick={() => void onPurchaseUnlock()}>
+                  {`Unlock Advantage BJJ Scoreboard — ${unlockShown}`}
+                </button>
+              </p>
+            </>
+          ) : null}
           <p>
             <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => void onRestore()}>
               Restore Purchases
@@ -123,11 +186,13 @@ export function IosBuyPage() {
           </p>
           {note ? <p role="status">{note}</p> : null}
           {error ? <p role="alert">{error}</p> : null}
-          <p className="home__hint">Product {IOS_WHITE_UNLOCK_PRODUCT_ID}</p>
+          <p className="home__hint">
+            Products {IOS_WHITE_MONTHLY_PRODUCT_ID} and {IOS_WHITE_UNLOCK_PRODUCT_ID}
+          </p>
           <p>
             <Link to="/white/backup">Backup</Link>
             {' · '}
-            <Link to="/app-store/terms">Terms of Service</Link>
+            <Link to="/app-store/terms">Terms of Use</Link>
             {' · '}
             <Link to="/app-store/privacy">Privacy Policy</Link>
           </p>

@@ -1,0 +1,29 @@
+.ios-preview-note {
+  margin: 0.85rem 0 0;
+  color: var(--gold-2);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ios-preview-note--overlay {
+  position: fixed;
+  z-index: 40;
+  top: calc(0.4rem + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 192, 0, 0.45);
+  background: rgba(7, 20, 34, 0.9);
+  color: #fff;
+  font-size: 0.82rem;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.ios-preview-note--overlay .home__text-btn {
+  color: var(--gold-2, #fbbf24);
+}

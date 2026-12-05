@@ -42,7 +42,7 @@ export const APP_STORE_SUPPORT_URL = 'https://advantagebjjtimer.com/app-store/su
 export const APP_STORE_NOTICE_ADDRESS = '81 Ward Lane, STE 7, Ellijay, GA 30540';
 export const APP_STORE_SIGNATORY = 'Justin Guise, Advantage App, LLC';
 
-export const APP_STORE_UPDATED = 'December 4, 2026';
+export const APP_STORE_UPDATED = 'December 5, 2026';
 
 export const APP_STORE_PRODUCT_FULL =
   'Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software';
@@ -177,11 +177,11 @@ export const APP_STORE_TERMS: LegalDoc = {
         },
         {
           type: 'p',
-          text: "The App does not include a built-in free trial or a free version. The scoreboard, round timer, brackets, and Bracket Roster all require one of the two purchases above, unless you redeem a promotional code as described in section 8.",
+          text: "The App is a free download. Every new user gets three free sessions of the Live Bout scoreboard and the Rounds timer. A session counts the first time that clock is started during a visit to that screen. Brackets, Bracket Roster, and Backup require a purchase. After the three sessions, the purchase screen offers the two choices above. Restore Purchases covers both. There is no separate account.",
         },
         {
           type: 'p',
-          text: "Prices in this section are U.S. dollar list prices. The price actually charged is the price Apple shows you in your local App Store territory at the time of purchase, which may include or exclude tax depending on the territory. We may change future prices, but a change does not alter a one-time purchase you have already completed. A change to the subscription price is handled under Apple’s then-current price-change rules, which may require notice or your consent.",
+          text: "Prices in this section are U.S. dollar list prices. Prices may vary by region and are shown in the App Store currency. The price you are charged is the price Apple shows at the time of purchase. We may change future prices, but a change does not alter a one-time purchase you have already completed. A change to the subscription price is handled under Apple’s then-current price-change rules, which may require notice or your consent.",
         },
         {
           type: 'p',
@@ -200,15 +200,15 @@ export const APP_STORE_TERMS: LegalDoc = {
           type: 'ul',
           items: [
             "Title: Advantage Monthly, an auto-renewing subscription to the App.",
-            "Length: one month, renewing automatically until you cancel.",
-            "Price: US $1.99 per month, or the localized price Apple displays at purchase.",
+            "Length: one month. It auto-renews monthly until cancelled in Apple ID settings.",
+            "Price: US $1.99 per month, or the price Apple shows in your App Store currency.",
             "What you get: access to the App’s scoreboard, round timer, mock tournament brackets, and Bracket Roster features during each paid subscription period.",
             "Terms of Use: https://advantagebjjtimer.com/app-store/terms. Privacy Policy: https://advantagebjjtimer.com/app-store/privacy.",
           ],
         },
         {
           type: 'p',
-          text: "Payment will be charged to your Apple ID at confirmation of purchase. The subscription automatically renews unless you turn off auto-renewal at least 24 hours before the end of the current period. Your Apple ID will be charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.",
+          text: "Payment will be charged to your Apple ID at confirmation of purchase. The subscription automatically renews each month unless you cancel at least 24 hours before the end of the current period. Your Apple ID will be charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price. Apple manages the subscription and handles refunds of those charges.",
         },
         {
           type: 'p',
@@ -225,7 +225,7 @@ export const APP_STORE_TERMS: LegalDoc = {
         },
         {
           type: 'p',
-          text: "Buying the one-time purchase does not cancel an active monthly subscription. The subscription keeps renewing until you cancel it. After you buy the one-time purchase, the App reminds you to cancel the monthly plan and offers a button that opens Apple’s subscription settings. You can also cancel at any time in your Apple ID settings. If you already have the one-time purchase, you do not need the subscription to use the App.",
+          text: "Buying the one-time purchase does not cancel an active monthly subscription. The subscription keeps renewing until you cancel it in your Apple ID settings. If you already own the one-time Unlock, you do not need the subscription, and the purchase screen does not offer Advantage Monthly.",
         },
       ],
     },
@@ -439,7 +439,7 @@ export const APP_STORE_TERMS: LegalDoc = {
         },
         {
           type: 'p',
-          text: "For refunds of App Store purchases, contact Apple, not this email, as described in section 9.",
+          text: "For refunds of App Store purchases, contact Apple, not this email, as described in section 10.",
         },
       ],
     },
@@ -513,11 +513,11 @@ export const APP_STORE_PRIVACY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'Paid access is sold only as Apple in-app purchases: a US $19.99 one-time unlock, or a US $1.99 monthly auto-renewing subscription. Apple processes the payment. The App uses Apple’s StoreKit to load the prices Apple shows, complete a purchase, listen for Apple’s transaction updates, and check which purchases are currently entitled to the Apple ID signed in on the device.',
+          text: 'The App is a free download. After three free sessions of the Live Bout scoreboard and the Rounds timer, paid access is sold as Apple in-app purchases: Advantage Monthly, a US $1.99 monthly auto-renewing subscription, or Advantage Unlock, a US $19.99 one-time purchase. Apple processes the payment, manages the subscription, and handles refunds. The App uses Apple’s StoreKit to load the prices Apple shows in your App Store currency, complete a purchase, listen for Apple’s transaction updates, and check which purchases are currently entitled to the Apple ID signed in on the device. Prices may vary by region. Restore Purchases covers both.',
         },
         {
           type: 'p',
-          text: 'Restore Purchases asks Apple to sync purchases for that Apple ID and then unlocks the App if Apple reports a valid one-time purchase or an active subscription. The App can also open Apple’s offer-code sheet so you can redeem a code through Apple. If you have the monthly subscription, the App can open Apple’s subscription-management page at https://apps.apple.com/account/subscriptions.',
+          text: 'Restore Purchases asks Apple to sync purchases for that Apple ID and then unlocks the App if Apple reports the one-time Unlock or an active Advantage Monthly subscription. The preview session count is stored on the device and in the iOS Keychain only. It is not an account, and it is not sent to Advantage App, LLC. Reinstalling the App does not reset that count. You can manage or cancel Advantage Monthly, and request a refund, in your Apple ID settings or at https://apps.apple.com/account/subscriptions.',
         },
         {
           type: 'p',
@@ -534,7 +534,7 @@ export const APP_STORE_PRIVACY: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'Links in the App to these Terms, this Privacy Policy, or Apple’s subscription-management pages open in the system browser. That is a page you chose to open, not a transfer of your roster to us.',
+          text: 'Links in the App to these Terms, this Privacy Policy, or Apple’s subscription pages open the page you chose. That is not a transfer of your roster to us.',
         },
         {
           type: 'p',
@@ -604,7 +604,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "You can unlock the App in either of two ways, both through Apple in-app purchase: Advantage Unlock, a one-time purchase of US $19.99, or Advantage Monthly, an auto-renewing subscription of US $1.99 per month. The amount you are charged is the price Apple shows you in your local App Store, which may vary by country and tax.",
+          text: "Advantage BJJ Scoreboard is a free download. Every new user gets three free sessions of the Live Bout scoreboard and the Rounds timer. After that, the purchase screen offers two choices: Advantage Monthly, US $1.99 per month, which auto-renews monthly until cancelled in Apple ID settings, or Advantage Unlock, a one-time purchase of US $19.99. Apple manages and refunds both. Restore Purchases covers both. Prices may vary by region and are shown in the App Store currency.",
         },
       ],
     },
@@ -631,7 +631,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "No. Buying the one-time purchase does not cancel an active monthly subscription, so the subscription keeps renewing until you cancel it. After you buy, the App reminds you and offers a button that opens Apple’s subscription settings. You can also cancel in your Apple ID settings: open Settings on your iPhone, tap your name, then tap Subscriptions. If you already have the one-time purchase, you do not need the subscription.",
+          text: "No. Buying the one-time purchase does not cancel an active monthly subscription, so the subscription keeps renewing until you cancel it in your Apple ID settings. Open Settings on your iPhone, tap your name, then tap Subscriptions. If you already own the one-time Unlock, you do not need the subscription, and the purchase screen does not offer Advantage Monthly.",
         },
       ],
     },
@@ -663,11 +663,11 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "10. Is there a free trial or a free version?",
+      heading: "10. What can I use before I buy?",
       blocks: [
         {
           type: 'p',
-          text: "The App does not include a built-in free trial or a free version. Paid access is the US $19.99 one-time purchase or the US $1.99 monthly subscription, through Apple in-app purchase, unless you redeem a promotional code as described in the Terms of Use.",
+          text: "Three free sessions of the Live Bout scoreboard and the Rounds timer. A session counts the first time that clock is started during a visit to that screen. The count is stored on the device and in the iOS Keychain, so reinstalling does not reset it. Brackets, Bracket Roster, and Backup need a purchase. After the three sessions, the purchase screen offers Advantage Monthly or the one-time Unlock.",
         },
       ],
     },
@@ -676,7 +676,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "Open Unlock and tap Redeem an offer code. Codes are redeemed through Apple. A code may give free or discounted access, is for you only and may not be sold or transferred, has no cash value, and may expire on the date shown with it. If a code discounts the monthly subscription, the subscription renews at the regular price when the discounted period ends unless you cancel before then in your Apple ID settings. We never give a code in exchange for an App Store rating or review. The full rules are in the Promotional and Discounted Access section of the Terms of Use.",
+          text: "Codes are redeemed through Apple. A code may give free or discounted access, is for you only and may not be sold or transferred, has no cash value, and may expire on the date shown with it. If a code discounts the monthly subscription, the subscription renews at the regular price when the discounted period ends unless you cancel before then in your Apple ID settings. We never give a code in exchange for an App Store rating or review. The full rules are in the Promotional and Discounted Access section of the Terms of Use.",
         },
       ],
     },
@@ -772,11 +772,11 @@ export const APP_STORE_SUPPORT: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'Restore purchases. Open the App, go to Settings, and tap Restore Purchases. Apple syncs purchases for the Apple ID signed in on the device and unlocks the App if you have a valid one-time purchase or an active monthly subscription.',
+          text: 'The App is a free download. Every new user gets three free sessions of the Live Bout scoreboard and the Rounds timer. After that, the purchase screen offers Advantage Monthly at US $1.99 per month, which auto-renews monthly until cancelled in Apple ID settings, or the one-time US $19.99 Unlock. Apple manages and refunds both. Prices may vary by region and are shown in the App Store currency.',
         },
         {
           type: 'p',
-          text: 'Manage or cancel the monthly plan. The US $1.99 monthly subscription is an auto-renewing Apple in-app purchase. To manage or cancel it, open the Settings app on your iPhone, tap your name, then tap Subscriptions. You can also use https://apps.apple.com/account/subscriptions. Cancelling stops future renewals. You keep access until the end of the period you already paid for. There is no free trial. Family Sharing is off, so purchases are for the Apple ID that bought them.',
+          text: 'Restore Purchases covers both the monthly subscription and the one-time Unlock. On the home screen, tap Unlock, or open the purchase screen and tap Restore Purchases. Apple syncs purchases for the Apple ID signed in on the device. To manage or cancel Advantage Monthly, open Settings on your iPhone, tap your name, then tap Subscriptions, or use https://apps.apple.com/account/subscriptions. Cancelling stops future renewals. You keep access until the end of the period you already paid for. Family Sharing is off, so purchases are for the Apple ID that bought them.',
         },
         {
           type: 'p',

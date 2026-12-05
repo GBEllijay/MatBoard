@@ -1,5 +1,6 @@
 import { setIosWhiteStoreUnlock } from '../lib/entitlement.ts';
 import { AdvantagePurchases } from './purchases.ts';
+import { readPreviewCount, setPreviewCountMirror, writePreviewCount } from './previewSessions.ts';
 import { installIosShot, screenshotSkipsStore } from './screenshot.ts';
 
 const STORE_WAIT_MS = 8000;
@@ -20,9 +21,25 @@ function withTimeout<T>(work: Promise<T>): Promise<T | null> {
   });
 }
 
+/** Keeps the higher of the on-device count and the Keychain count. Reinstall reads the Keychain. */
+export async function syncPreviewCountFromKeychain(): Promise<void> {
+  setPreviewCountMirror((count) => {
+    void AdvantagePurchases.setPreviewCount({ count }).catch(() => undefined);
+  });
+  try {
+    const remote = await AdvantagePurchases.getPreviewCount();
+    const local = readPreviewCount();
+    const merged = Math.max(local, Number(remote.count) || 0);
+    if (merged !== local) writePreviewCount(merged);
+    else if (merged !== remote.count) await AdvantagePurchases.setPreviewCount({ count: merged });
+  } catch {
+    /* keep the count already on this device */
+  }
+}
+
 /**
  * Reads launch arguments, then StoreKit, before the first paint.
- * A screenshot launch never calls StoreKit.
+ * A screenshot launch never calls StoreKit. The preview count still syncs.
  */
 export async function applyLaunchToWindow(): Promise<void> {
   let href = window.location.href;
@@ -40,6 +57,7 @@ export async function applyLaunchToWindow(): Promise<void> {
   if (next.startsWith('/')) {
     if (next !== current) window.history.replaceState(null, '', next);
   }
+  await syncPreviewCountFromKeychain();
   if (screenshotSkipsStore(window.location.search)) return;
   const entitlement = await withTimeout(AdvantagePurchases.getEntitlement());
   if (!entitlement || entitlement.skippedStoreKit) return;

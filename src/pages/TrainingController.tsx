@@ -7,8 +7,10 @@ import { useTrainingClock } from '../hooks/useTrainingClock';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { useIosKeepAwake } from '../ios/useIosKeepAwake';
+import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
 import { unlockAudio } from '../lib/audio';
@@ -27,7 +29,8 @@ export function TrainingControllerPage() {
   const training = useTrainingState();
   const polishedOpen = usePolishedSkinsUnlocked();
   const whiteBase = useWhiteBaseSkins();
-  const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
+  const whiteProductOpen =
+    whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked()) || readIosWhiteBuild();
   const skin = visibleTrainingSkin(useTrainingSkin(), polishedOpen, whiteBase, whiteProductOpen);
   const whiteSurface = whiteTimerControllerClass(skin);
   const suite = useSuiteOrigin();
@@ -71,6 +74,7 @@ export function TrainingControllerPage() {
         suite.fromSuite ? ' origin-suite' : ''
       }`}
     >
+      <IosPreviewNote overlay />
       <PlayExitMark to={suite.homePath} />
       <Chrome
         title="Rounds"
