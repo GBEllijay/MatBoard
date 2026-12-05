@@ -111,6 +111,7 @@ struct SkinTray: View {
                 .scaledToFill()
                 .frame(width: size, height: size * 0.72)
                 .background(SkinCatalog.paint(id).field)
+                .overlay { thumbMark(id) }
                 .clipShape(shape)
         } else {
             Color.clear
@@ -121,7 +122,16 @@ struct SkinTray: View {
                         .scaledToFill()
                 }
                 .background(SkinCatalog.paint(id).field)
+                .overlay { thumbMark(id) }
                 .clipShape(shape)
+        }
+    }
+
+    @ViewBuilder private func thumbMark(_ id: String) -> some View {
+        if id == "classic" || id == "themed" || id == "OLD_SCHOOL" {
+            Text("05:00")
+                .font(.custom(BoardCatalog.SiteFace.interBlack, size: 18))
+                .foregroundStyle(id == "OLD_SCHOOL" ? Color(hex: 0xEF3D2C) : .white)
         }
     }
 

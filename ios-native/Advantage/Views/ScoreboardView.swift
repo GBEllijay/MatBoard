@@ -110,6 +110,7 @@ struct ScoreboardView: View {
             }
         }
         .navigationTitle("Scoreboard")
+        .toolbar(.hidden, for: .navigationBar)
         .onReceive(ticker) { _ in clock.tick() }
         .onAppear {
             loadLink()
@@ -206,8 +207,8 @@ struct ScoreboardView: View {
             chromeChip("Home") { router.goHome() }
             Spacer(minLength: 4)
             SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
-            chromeChip("TV") { showTV = true }
-            chromeChip("Finish") { showFinish = true }
+            chromeChip("Fullscreen") { showTV = true }
+            chromeChip("Controller") { showFinish = true }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)

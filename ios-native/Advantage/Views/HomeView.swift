@@ -159,7 +159,10 @@ struct HomeView: View {
         Button(action: action) {
             Image(name)
                 .resizable()
-                .scaledToFit()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .clipped()
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .padding(6)
                 .background(

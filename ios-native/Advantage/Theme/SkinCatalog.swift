@@ -43,7 +43,8 @@ enum SkinCatalog {
     static let defaultScoreboard = "MOCK_TOURNAMENT"
     /// Website default is Classic (`DEFAULT_TRAINING_SKIN`). The owner wants that on the phone too.
     static let defaultTimer = "classic"
-    static let defaultBracket = "comp-arena"
+    /// White brackets paint Advantage. A stored Arena skin is not the phone default.
+    static let defaultBracket = "advantage"
 
     /// Scoreboard-only. These are the six tiles that were wrongly listed on the round timer.
     static let scoreboardOnlyIDs = [
@@ -69,7 +70,8 @@ enum SkinCatalog {
         "shinobi-anime", "dungeon-quest", "mech-battle", "arcade-fighter",
     ]
 
-    static var scoreboardPickerIDs: [String] { scoreboardOnlyIDs + BoardCatalog.kidsIDs + polishedScoreboardIDs }
+    /// Kids wallpapers are bracket skins on the website, not Live Bout skins.
+    static var scoreboardPickerIDs: [String] { scoreboardOnlyIDs + polishedScoreboardIDs }
     /// Owner's phone order: Classic, Advantage, LED, Flip-Card, Old School, then the timer skins already shipping.
     /// The website's non-White order is Classic, Advantage, then polished families, and it does not list the White timer skins there.
     static var timerPickerIDs: [String] {

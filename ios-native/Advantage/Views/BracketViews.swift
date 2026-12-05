@@ -261,6 +261,12 @@ struct BracketDetailView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    Text("Tournament")
+                        .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 18))
+                        .foregroundStyle(Color(hex: 0x102048))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(Color.white, in: Capsule())
                     header(t)
                     ForEach(0..<t.roundCount, id: \.self) { round in
                         Text(t.roundTitle(round))
@@ -274,7 +280,15 @@ struct BracketDetailView: View {
                 }
                 .padding(16)
             }
+            Text("Round of \(bracketSize(t)) · \(t.entrants.count) competitors | \(t.division.isEmpty ? "Division or class" : t.division)")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.white.opacity(0.85))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 12)
+                .padding(.top, 6)
             HStack(spacing: 6) {
+                SkinTray(ids: SkinCatalog.bracketPickerIDs, role: .bracket, selection: $data.bracketSkin, unlocked: store.isUnlocked)
                 phoneBar("TV Clean") { tvClean.toggle() }
                 phoneBar("Current match") {}
                 phoneBar("\(bracketSize(t))") {}
@@ -305,51 +319,54 @@ struct BracketDetailView: View {
     }
 
     private func phoneBout(_ t: Tournament, _ bout: Bout) -> some View {
-        VStack(spacing: 6) {
-            phoneSlot(t, bout, entrantID: bout.a, otherID: bout.b)
-            phoneSlot(t, bout, entrantID: bout.b, otherID: bout.a)
+        VStack(spacing: 8) {
+            phoneSlot(t, bout, entrantID: bout.a, otherID: bout.b, seed: bout.slot * 2 + 1)
             if !tvClean, bout.a != nil, bout.b != nil {
-                Button("Score") { selected = bout }
-                    .font(.caption.weight(.heavy))
-                    .foregroundStyle(Color.white)
-                    .frame(maxWidth: .infinity, minHeight: 36)
-                    .background(paint.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Button("SCORE") { selected = bout }
+                    .font(.caption2.weight(.heavy))
+                    .tracking(0.8)
+                    .foregroundStyle(Color.white.opacity(0.9))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 28)
+                    .background(Color.white.opacity(0.16), in: Capsule())
                     .buttonStyle(.plain)
             }
+            phoneSlot(t, bout, entrantID: bout.b, otherID: bout.a, seed: bout.slot * 2 + 2)
         }
-        .padding(10)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(paint.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    private func phoneSlot(_ t: Tournament, _ bout: Bout, entrantID: UUID?, otherID: UUID?) -> some View {
-        let name = t.entrant(entrantID)?.name ?? (bout.isBye ? "Bye" : "—")
-        let won = bout.winner != nil && bout.winner == entrantID
+    private func phoneSlot(_ t: Tournament, _ bout: Bout, entrantID: UUID?, otherID: UUID?, seed: Int) -> some View {
+        let name = t.entrant(entrantID)?.name ?? (bout.isBye ? "Bye" : "TBD")
         return HStack(spacing: 8) {
-            Text(name)
-                .font(.subheadline.weight(won ? .heavy : .semibold))
-                .foregroundStyle(won ? paint.accent : paint.ink)
+            Text("\(seed). \(name)")
+                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 15))
+                .foregroundStyle(Color(hex: 0x102048))
                 .lineLimit(1)
             Spacer(minLength: 4)
             if !tvClean, let entrantID, let otherID {
-                Button("Win") {
+                Button("WIN") {
                     data.recordResult(tournamentID: t.id, boutID: bout.id, winner: entrantID, method: .points, score: nil)
                 }
                 .font(.caption2.weight(.heavy))
-                .foregroundStyle(Color(hex: 0x0E1726))
-                .padding(.horizontal, 8)
-                .frame(minHeight: 32)
-                .background(Color(hex: 0x4AAF45), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .foregroundStyle(Color(hex: 0x102048))
+                .frame(width: 36, height: 36)
+                .background(Color.white, in: Circle())
+                .overlay(Circle().stroke(Color(hex: 0x102048).opacity(0.2), lineWidth: 1))
                 Button("DQ") {
                     data.recordResult(tournamentID: t.id, boutID: bout.id, winner: otherID, method: .disqualification, score: nil)
                 }
                 .font(.caption2.weight(.heavy))
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 8)
-                .frame(minHeight: 32)
-                .background(Color(hex: 0xC8102E), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .foregroundStyle(Color(hex: 0x102048))
+                .frame(width: 36, height: 36)
+                .background(Color.white, in: Circle())
+                .overlay(Circle().stroke(Color(hex: 0x102048).opacity(0.2), lineWidth: 1))
             }
         }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 44)
+        .background(Color.white, in: Capsule())
         .buttonStyle(.plain)
     }
 

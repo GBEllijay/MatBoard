@@ -25,16 +25,20 @@ struct RosterView: View {
         MatScreen {
             ScrollView {
                 VStack(spacing: 12) {
-                    HStack(spacing: 10) {
+                    VStack(spacing: 6) {
                         Image("AdvantageMark")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 44, height: 44)
+                            .frame(width: 88, height: 88)
+                        Text("ADVANTAGE BJJ SCOREBOARD")
+                            .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 12))
+                            .tracking(1.2)
+                            .foregroundStyle(Theme.gold2)
                         Text("Advantage")
-                            .font(.title2.weight(.heavy))
+                            .font(.custom(BoardCatalog.SiteFace.interBlack, size: 28))
                             .foregroundStyle(Theme.ink)
-                        Spacer()
                     }
+                    .frame(maxWidth: .infinity)
                     Text("Bracket Roster")
                         .font(.largeTitle.weight(.heavy))
                         .foregroundStyle(Theme.ink)
@@ -139,12 +143,17 @@ struct RosterView: View {
                 }
                 .buttonStyle(GhostButtonStyle())
                 Button("Fill bracket") { fillBracket() }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(Color(hex: 0x102048))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Color.white, in: Capsule())
+                    .buttonStyle(.plain)
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: 0xF7F4EE), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color(hex: 0x14321C).opacity(0.92), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color(hex: 0x3CB85A).opacity(0.7), lineWidth: 1))
     }
 
     private var entryForm: some View {

@@ -59,7 +59,7 @@ enum RoundClockFit {
     /// Landscape still cannot grow past 58% of the short screen.
     static func flipCardHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
         let fromWidth = max(0, (width - 88) / (0.72 * 4 + 0.3))
-        let fromHeight = landscape ? height * 0.58 : height * 0.30
+        let fromHeight = landscape ? height * 0.58 : 6.2 * 16
         return min(fromWidth, fromHeight)
     }
 }
@@ -125,6 +125,23 @@ struct TimerSkinStage: View {
                 .padding(.horizontal, RoundClockFit.sideInset(landscape: landscape))
                 .padding(.top, landscape ? 44 : 72)
                 if showsProgress { progressBar }
+                if skinID == "LED_GYM_WALL" {
+                    VStack {
+                        Spacer()
+                        Rectangle()
+                            .fill(resting ? Color(hex: 0xFBBF24) : Color(hex: 0xFF3B30))
+                            .frame(height: 6)
+                            .shadow(color: resting ? Color(hex: 0xFBBF24) : Color(hex: 0xFF3B30), radius: 10)
+                    }
+                    .allowsHitTesting(false)
+                }
+                if skinID == "WORK_REST_TATAMI" {
+                    VStack {
+                        Spacer()
+                        Rectangle().fill(resting ? Color(hex: 0x22C55E) : Color(hex: 0x004EBA)).frame(height: 8)
+                    }
+                    .allowsHitTesting(false)
+                }
             }
         }
         .ignoresSafeArea()
@@ -247,9 +264,12 @@ struct TimerSkinStage: View {
 
     private func decoratedPhase(landscape: Bool) -> some View {
         let ledPill = skinID == "LED_GYM_WALL"
-        let ink = ledPill ? (resting ? Color(hex: 0xFBBF24) : Color(hex: SkinCatalog.ledWorkPhaseHex)) : (resting ? paint.rest : paint.work)
-        let fill = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.18) : Color(hex: 0xFF3B30).opacity(0.16)) : ink.opacity(0.16)
-        let edge = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.65) : Color(hex: 0xFF3B30).opacity(0.6)) : ink.opacity(0.9)
+        let solidBlue = skinID == "TRUE_FLIP_INTERVAL" || skinID == "WORK_REST_TATAMI"
+        let ink: Color = solidBlue ? .white : (ledPill ? (resting ? Color(hex: 0xFBBF24) : Color(hex: SkinCatalog.ledWorkPhaseHex)) : (resting ? paint.rest : paint.work))
+        let fill: Color = solidBlue
+            ? (resting && skinID == "WORK_REST_TATAMI" ? Color(hex: 0x16A34A) : Color(hex: 0x004EBA))
+            : (ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.18) : Color(hex: 0xFF3B30).opacity(0.16)) : ink.opacity(0.16))
+        let edge: Color = solidBlue ? fill : (ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.65) : Color(hex: 0xFF3B30).opacity(0.6)) : ink.opacity(0.9))
         return Text(phaseLine)
             .font(phaseFont(landscape: landscape))
             .tracking(landscape ? 1.4 : 1.1)
@@ -279,6 +299,8 @@ struct TimerSkinStage: View {
             flipRow(in: size, landscape: landscape)
         case "WORK_REST_TATAMI":
             tatamiPlate(in: size, landscape: landscape)
+        case "woodblock":
+            woodblockClock(in: size, landscape: landscape)
         default:
             polishedDigits(in: size, landscape: landscape)
         }
@@ -288,7 +310,7 @@ struct TimerSkinStage: View {
     private func plainClock(in size: CGSize, landscape: Bool, plate: Bool) -> some View {
         let sizePt = min(landscape ? size.height * 0.42 : size.width * 0.28, size.height * 0.34)
         return Text(time)
-            .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: sizePt))
+            .font(.custom(BoardCatalog.SiteFace.interBlack, size: sizePt))
             .tracking(sizePt * 0.04)
             .foregroundStyle(Color.white)
             .minimumScaleFactor(0.4)
@@ -345,7 +367,7 @@ struct TimerSkinStage: View {
             ForEach(Array(time.enumerated()), id: \.offset) { _, ch in
                 if ch == ":" {
                     Text(":")
-                        .font(.system(size: cardH * 0.55, weight: .black))
+                        .font(.custom(BoardCatalog.SiteFace.interBlack, size: cardH * 0.5))
                         .foregroundStyle(Color(hex: 0xF5F1E8))
                         .frame(width: cardH * 0.3, height: cardH)
                 } else {
@@ -354,13 +376,36 @@ struct TimerSkinStage: View {
                 }
             }
         }
+        .padding(12)
+        .background(Color(hex: 0x10141C), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityLabel(time)
+    }
+
+    private func woodblockClock(in size: CGSize, landscape: Bool) -> some View {
+        let sizePt = min(landscape ? size.height * 0.4 : size.width * 0.22, size.height * 0.28)
+        return VStack(spacing: 4) {
+            Text(time)
+                .font(.custom(BoardCatalog.SiteFace.interBlack, size: sizePt))
+                .foregroundStyle(Color(hex: 0x1A120C))
+            Text(resting ? "次・REST" : "次・WORK")
+                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 16))
+                .tracking(1)
+                .foregroundStyle(Color(hex: 0xC8102E))
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 12)
+        .background(Color(hex: 0xF6EED8), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(alignment: .leading) {
+            Rectangle().fill(Color(hex: 0xC8102E)).frame(width: 8)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .accessibilityLabel(time)
     }
 
     private func tatamiPlate(in size: CGSize, landscape: Bool) -> some View {
         let sizePt = min(landscape ? size.height * 0.5 : size.width * 0.28, landscape ? size.width * 0.16 : size.height * 0.22)
         return Text(time)
-            .font(.custom(TatamiPlate.face, size: sizePt))
+            .font(.custom(BoardCatalog.SiteFace.interBlack, size: sizePt))
             .foregroundStyle(resting ? Color(hex: 0xECFDF5) : Color.white)
             .minimumScaleFactor(0.4)
             .lineLimit(1)

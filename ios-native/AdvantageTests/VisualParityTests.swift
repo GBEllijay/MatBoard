@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Advantage
 
@@ -6,9 +7,10 @@ final class VisualParityTests: XCTestCase {
         let ids = SkinCatalog.scoreboardPickerIDs
         let families = ids.map { BoardCatalog.family($0).rawValue }
         XCTAssertEqual(Set(families).count, ids.count)
-        XCTAssertEqual(families.count, 27)
+        XCTAssertEqual(families.count, 21)
         for id in BoardCatalog.kidsIDs {
-            XCTAssertTrue(ids.contains(id))
+            XCTAssertFalse(ids.contains(id), "\(id) is a bracket wallpaper, not a Live Bout skin")
+            XCTAssertTrue(SkinCatalog.bracketPickerIDs.contains(id))
             XCTAssertEqual(BoardCatalog.frame(id), .kidsWallpaper)
             XCTAssertEqual(BoardCatalog.wallpaper(id), id)
         }
@@ -22,6 +24,15 @@ final class VisualParityTests: XCTestCase {
         XCTAssertNotEqual(BoardCatalog.wordFace("heavy-metal"), BoardCatalog.numberFace("heavy-metal"))
         XCTAssertEqual(BoardCatalog.numberFace("heavy-metal"), "Anton-Regular")
         XCTAssertEqual(BoardCatalog.wordFace("heavy-metal"), "PirataOne-Regular")
+    }
+
+    func testInterFaceIsLoadable() {
+        // UIFont(name:) uses the PostScript name registered from the bundled file.
+        let extra = UIFont(name: BoardCatalog.SiteFace.interExtraBold, size: 20)
+        let black = UIFont(name: BoardCatalog.SiteFace.interBlack, size: 20)
+        XCTAssertNotNil(extra, "Inter ExtraBold missing. Families: \(UIFont.familyNames)")
+        XCTAssertNotNil(black, "Inter Black missing. Families: \(UIFont.familyNames)")
+        XCTAssertTrue(UIFont.familyNames.contains("Inter"), "Families: \(UIFont.familyNames)")
     }
 
     func testWebsiteClockPadding() {

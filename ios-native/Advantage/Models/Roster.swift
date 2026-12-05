@@ -107,5 +107,13 @@ enum SampleData {
         Competitor(name: "Hana Sato", belt: .purple, team: "Summit Jiu-Jitsu"),
         Competitor(name: "Leo Martins", belt: .white, team: "Lakeside Academy"),
         Competitor(name: "Jordan Price", belt: .blue, team: "Lakeside Academy"),
+        Competitor(name: "Nina Costa", belt: .white, team: "North Ridge BJJ"),
+        Competitor(name: "Owen Blake", belt: .blue, team: "Summit Jiu-Jitsu"),
+        Competitor(name: "Rita Chen", belt: .purple, team: "Riverbend Grappling"),
+        Competitor(name: "Theo Alves", belt: .brown, team: "Lakeside Academy"),
+        Competitor(name: "Uma Shah", belt: .white, team: "North Ridge BJJ"),
+        Competitor(name: "Victor Nguyen", belt: .blue, team: "Summit Jiu-Jitsu"),
+        Competitor(name: "Willa Grant", belt: .purple, team: "Riverbend Grappling"),
+        Competitor(name: "Yuki Tanaka", belt: .white, team: "Lakeside Academy"),
     ]
 }

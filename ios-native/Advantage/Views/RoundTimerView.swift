@@ -70,7 +70,7 @@ struct RoundTimerContent: View {
         switch clock.snapshot.phase {
         case .prep: return "GET READY"
         case .work(let r): return endless ? "WORK · ROUND \(r) · ENDLESS" : "WORK · ROUND \(r) / \(rounds)"
-        case .rest(let r): return endless ? "REST · ROUND \(r) · ENDLESS" : "REST · ROUND \(r) / \(rounds)"
+        case .rest(let r): return endless ? "BREAK · ROUND \(r) · ENDLESS" : "BREAK · ROUND \(r) / \(rounds)"
         case .done: return "DONE"
         }
     }
@@ -146,12 +146,12 @@ struct RoundTimerContent: View {
     private var settings: some View {
         VStack(alignment: .leading, spacing: 12) {
             fieldset("Round length") {
-                stepRow(BoardCatalog.formatMmSs(clock.config.roundSeconds), minus: { stepRound(-15) }, plus: { stepRound(15) })
+                stepRow(BoardCatalog.formatMss(clock.config.roundSeconds), minus: { stepRound(-15) }, plus: { stepRound(15) })
                 Button("Reset clock") { clock.reset() }
                     .buttonStyle(GhostButtonStyle())
             }
             fieldset("Break") {
-                stepRow(BoardCatalog.formatMmSs(clock.config.restSeconds), minus: { stepRest(-15) }, plus: { stepRest(15) })
+                stepRow(BoardCatalog.formatMss(clock.config.restSeconds), minus: { stepRest(-15) }, plus: { stepRest(15) })
             }
             fieldset("Rounds") {
                 HStack(spacing: 8) {
