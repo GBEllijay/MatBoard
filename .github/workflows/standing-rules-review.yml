@@ -1,0 +1,61 @@
+# Notes only. This workflow is not a required check and must not fail a pull request.
+# Do not add it to branch protection.
+name: Standing rules review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - main
+      - feat/ios-greenfield-native
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Ref to diff against when this run is not on a pull request
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    name: Standing rules review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A crashed step still leaves the job green. Notes never block a merge.
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node
+        continue-on-error: true
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unit-test the diff heuristics
+        continue-on-error: true
+        run: node --experimental-strip-types --test scripts/review-bot/heuristics.test.ts
+
+      - name: Post the sticky review comment
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref || inputs.base || 'main' }}
+          HEAD_REF: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || github.head_ref || github.ref_name }}
+        run: node --experimental-strip-types scripts/review-bot/review.ts
+
+      - name: This check stays green
+        if: always()
+        run: echo "Standing rules review finished. Notes only. This check does not block."
