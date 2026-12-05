@@ -6,6 +6,7 @@ import { TrainingOptions } from '../components/TrainingOptions';
 import { useTrainingClock } from '../hooks/useTrainingClock';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useIosKeepAwake } from '../ios/useIosKeepAwake';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
@@ -34,6 +35,7 @@ export function TrainingControllerPage() {
   const remaining = remainingTraining(training);
 
   useWakeLock(training.running);
+  useIosKeepAwake(training.running);
   useTrainingClock();
 
   const roundLabel = training.endless

@@ -6,6 +6,7 @@ import { useGymLogo } from '../hooks/useGymBrand';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
 import { saveGymLogoFile } from '../lib/gymLogo';
 import { PHOTO_PICKER_ACCEPT } from '../lib/mediaPicker';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { quotaAddNote } from '../lib/storageQuota';
 import {
   TIMER_SCRIMS,
@@ -160,8 +161,12 @@ export function TimerBackdropOptions() {
       {note ? <p className="timer-backdrop__note">{note}</p> : null}
       <p className="timer-backdrop__hint">
         {canStore
-          ? 'Saved on this device only. Other tabs and the Rounds TV window on this device show it too. Other phones and TVs need their own upload.'
-          : 'This browser cannot save a background picture.'}
+          ? readIosWhiteBuild()
+            ? 'Saved on this iPhone or iPad. The round timer on this device shows it too. Other phones and TVs need their own picture.'
+            : 'Saved on this device only. Other tabs and the Rounds TV window on this device show it too. Other phones and TVs need their own upload.'
+          : readIosWhiteBuild()
+            ? 'This iPhone or iPad cannot save a background picture.'
+            : 'This browser cannot save a background picture.'}
       </p>
 
       {typeof document === 'undefined'

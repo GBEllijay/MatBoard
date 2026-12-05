@@ -17,6 +17,7 @@ import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useIosKeepAwake } from '../ios/useIosKeepAwake';
 import { useGymLogo } from '../hooks/useGymBrand';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
@@ -86,6 +87,7 @@ export function TrainingPage() {
   }, [arriveFullscreen, enterFullscreen]);
 
   useWakeLock(training.running);
+  useIosKeepAwake(training.running);
   useTrainingClock();
 
   const roundLabel = training.endless

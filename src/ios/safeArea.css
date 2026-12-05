@@ -1,0 +1,19 @@
+/*
+ * iOS only. Loaded from src/ios/main.tsx, so the website build never sees it.
+ *
+ * The Home / Skins / Fullscreen / Controller row is position:absolute and already
+ * adds --safe-t. Polished scoreboards fill the screen with position:absolute;
+ * inset:0, and their header clearance is a fixed rem. On a phone the inset
+ * drops the toolbar onto the Advantage logo. Move the whole skin down by that
+ * same inset and let it end at the bottom of the screen, so the logo, the
+ * names, and the score rows keep the website's spacing and still fit.
+ *
+ * The round timer and the bracket already add --safe-t to the back mark, the
+ * phase line, and the bracket bar. Shifting those pages again would stack the
+ * inset twice.
+ */
+
+html.ios-white .display--polished:not(.play--fs) > .skin-root[data-skin] {
+  top: var(--safe-t, 0px);
+  height: auto;
+}

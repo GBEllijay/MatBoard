@@ -20,6 +20,7 @@ import {
   type GrandmasterCelebrationPrefs,
 } from '../lib/grandmasterCelebration';
 import { unlockAudio } from '../lib/audio';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { EndCueControls } from '../components/EndCueControls';
 import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
 import { StartCueControls } from '../components/StartCueControls';
@@ -396,23 +397,50 @@ export function MatchControllerPage() {
           <section>
             <h3>On a gym TV</h3>
             <p>
-              Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to{' '}
-              <strong>Display</strong> / the scoreboard screen. Press <strong>F</strong> (or use the fullscreen
-              control) so the board fills the TV.
+              {readIosWhiteBuild() ? (
+                <>
+                  Plug a computer into the TV. Open Advantage on that computer and go to <strong>Display</strong> / the
+                  scoreboard screen. Press <strong>F</strong> (or use the fullscreen control) so the board fills the TV.
+                </>
+              ) : (
+                <>
+                  Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to{' '}
+                  <strong>Display</strong> / the scoreboard screen. Press <strong>F</strong> (or use the fullscreen
+                  control) so the board fills the TV.
+                </>
+              )}
             </p>
           </section>
           <section>
             <h3>On your phone</h3>
             <p>
-              Open Advantage and use <strong>Controller</strong> (or Match) to run the clock and scores. Keep this
-              phone as the remote while the TV shows Display.
+              {readIosWhiteBuild() ? (
+                <>
+                  Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores. Keep this device
+                  as the remote while the TV shows Display.
+                </>
+              ) : (
+                <>
+                  Open Advantage and use <strong>Controller</strong> (or Match) to run the clock and scores. Keep this
+                  phone as the remote while the TV shows Display.
+                </>
+              )}
             </p>
           </section>
           <section>
             <h3>Casting</h3>
             <p>
-              You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the
-              cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.
+              {readIosWhiteBuild() ? (
+                <>
+                  You can also cast from this iPhone or iPad to the TV with AirPlay when your TV supports it. If the
+                  cast looks small, open Display on the TV and fullscreen there for the clearest board.
+                </>
+              ) : (
+                <>
+                  You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the
+                  cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.
+                </>
+              )}
             </p>
           </section>
           <section>

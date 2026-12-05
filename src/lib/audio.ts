@@ -1,3 +1,5 @@
+import { hapticKindForPattern } from '../ios/hapticKind.ts';
+import { readIosWhiteBuild } from './iosWhiteBuild.ts';
 import { parseStartSoundWhen, startSoundKind, type StartSoundWhen } from './startSoundPolicy.ts';
 
 const STORAGE_KEY = 'matboard.audio.v1';
@@ -320,6 +322,11 @@ function buzz(pattern: number[]): void {
   } catch {
     /* ignore */
   }
+  if (!readIosWhiteBuild()) return;
+  const kind = hapticKindForPattern(pattern);
+  void import('../ios/devicePlugin.ts').then((mod) => {
+    void mod.AdvantageDevice.playHaptic({ kind });
+  });
 }
 
 function getNoiseBuffer(audio: AudioContext): AudioBuffer {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import {
   APP_STORE_DOCS,
   APP_STORE_FAQ,
@@ -53,8 +54,18 @@ function useAppStoreLegalMeta(doc: LegalDoc) {
   }, [doc.path, pageTitle, published]);
 }
 
+/** The website legal page keeps its sentence. The iOS app does not say "browser". */
+function textForThisBuild(text: string): string {
+  if (!readIosWhiteBuild()) return text;
+  return text.replace(
+    'open in the system browser. That is a page you chose to open, not a transfer of your roster to us.',
+    'open the page you chose. That is not a transfer of your roster to us.',
+  );
+}
+
 function linkify(text: string) {
-  const parts = text.split(/(https:\/\/[^\s)]+|advantageappllc@gmail\.com)/g);
+  const shown = textForThisBuild(text);
+  const parts = shown.split(/(https:\/\/[^\s)]+|advantageappllc@gmail\.com)/g);
   return parts.map((part, index) => {
     if (part === APP_STORE_SUPPORT_EMAIL) {
       return (
