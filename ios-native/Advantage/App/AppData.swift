@@ -14,7 +14,16 @@ final class AppData: ObservableObject {
     /// "Keep screen awake during rounds". On by default. Saved, and part of the backup.
     @Published var keepScreenAwake: Bool = true { didSet { ScreenAwake.setting = keepScreenAwake; scheduleSave() } }
     /// Live Bout skin. Mock-Tournament until the person picks another.
-    @Published var scoreboardSkin: String = SkinCatalog.defaultScoreboard { didSet { scheduleSave() } }
+    @Published var scoreboardSkin: String = SkinCatalog.defaultScoreboard {
+        didSet {
+            if BoardCatalog.isKids(scoreboardSkin) {
+                kidsEnabled = true
+                let slug = String(scoreboardSkin.dropFirst("kids-".count))
+                if !slug.isEmpty { kidsSkin = slug }
+            }
+            scheduleSave()
+        }
+    }
     /// Rounds skin. The LED wall clock until the person picks another.
     @Published var timerSkin: String = SkinCatalog.defaultTimer { didSet { scheduleSave() } }
     /// Bracket skin. Advantage (the mat) until the person picks another.
@@ -31,6 +40,12 @@ final class AppData: ObservableObject {
     @Published var easterEggs: Bool = false { didSet { scheduleSave() } }
     /// Website grandmaster cheer. Off until the person turns it on.
     @Published var grandmasterCheer: Bool = false { didSet { scheduleSave() } }
+    /// Kids wallpaper id (`dinos` … `superheroes`). The scoreboard skin `kids-dinos` is the board.
+    @Published var kidsSkin: String = "dinos" { didSet { scheduleSave() } }
+    /// Grandmaster in the corner of a kids board. On by default, matching the website.
+    @Published var kidsMascot: Bool = true { didSet { scheduleSave() } }
+    /// Kids wallpaper is on. Off until a kids skin is chosen.
+    @Published var kidsEnabled: Bool = false { didSet { scheduleSave() } }
 
     var timerBackdropImage: UIImage? { timerBackdrop.flatMap { UIImage(data: $0) } }
     var timerLogoImage: UIImage? { timerLogo.flatMap { UIImage(data: $0) } }
@@ -76,7 +91,8 @@ final class AppData: ObservableObject {
                     scoreboardSkin: scoreboardSkin, timerSkin: timerSkin, bracketSkin: bracketSkin,
                     extraLoud: extraLoud, cueMuted: cueMuted, cueVolume: cueVolume, cueVibrate: cueVibrate,
                     timerBackdrop: timerBackdrop, timerLogo: timerLogo,
-                    easterEggs: easterEggs, grandmasterCheer: grandmasterCheer)
+                    easterEggs: easterEggs, grandmasterCheer: grandmasterCheer,
+                    kidsSkin: kidsSkin, kidsMascot: kidsMascot, kidsEnabled: kidsEnabled)
     }
 
     func apply(_ s: AppSnapshot) {
@@ -99,6 +115,9 @@ final class AppData: ObservableObject {
         timerLogo = s.timerLogo
         easterEggs = s.easterEggs ?? false
         grandmasterCheer = s.grandmasterCheer ?? false
+        kidsSkin = s.kidsSkin ?? "dinos"
+        kidsMascot = s.kidsMascot ?? true
+        kidsEnabled = s.kidsEnabled ?? false
         loading = false
         saveNow()
     }
@@ -122,6 +141,9 @@ final class AppData: ObservableObject {
         timerLogo = s.timerLogo
         easterEggs = s.easterEggs ?? false
         grandmasterCheer = s.grandmasterCheer ?? false
+        kidsSkin = s.kidsSkin ?? "dinos"
+        kidsMascot = s.kidsMascot ?? true
+        kidsEnabled = s.kidsEnabled ?? false
         loading = false
     }
 

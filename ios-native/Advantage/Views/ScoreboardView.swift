@@ -15,7 +15,7 @@ final class MatchClock: ObservableObject {
         remaining = Double(length)
     }
 
-    var display: String { clockString(Int(remaining.rounded(.up))) }
+    var display: String { BoardCatalog.formatMmSs(Int(remaining.rounded(.up))) }
     var isOver: Bool { remaining <= 0 }
 
     func toggle() { running ? pause() : start() }
@@ -146,7 +146,8 @@ struct ScoreboardView: View {
             }
         }
         .fullScreenCover(isPresented: $showTV) {
-            TVBoard(nameA: nameA, nameB: nameB, beltA: beltA, beltB: beltB, score: score, clock: clock, paint: paint)
+            TVBoard(nameA: nameA, nameB: nameB, beltA: beltA, beltB: beltB, score: score, clock: clock, paint: paint,
+                    showMascot: data.kidsMascot && BoardCatalog.isKids(data.scoreboardSkin))
         }
         .overlay {
             if let cheerLines {
@@ -168,152 +169,63 @@ struct ScoreboardView: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(paint.accent)
             }
-            clockPanel
-            if wide {
-                // Do not stretch the competitor cards on a tall iPad. Extra height
-                // is shared around the cards so the clock and controls stay prominent.
-                Spacer(minLength: 12)
-                HStack(alignment: .top, spacing: 16) {
-                    lane(.a)
-                    lane(.b)
+            DesignedBoard(
+                skinID: data.scoreboardSkin,
+                blue: athlete(.a),
+                white: athlete(.b),
+                clock: clock.display,
+                clockOver: clock.isOver,
+                mat: boutLabel ?? "",
+                division: "",
+                status: clock.running ? "LIVE" : (clock.isOver ? "FINAL" : "READY"),
+                interactive: true,
+                showMascot: data.kidsMascot && BoardCatalog.isKids(data.scoreboardSkin),
+                onBump: { corner, field, delta in
+                    score.bump(field, on: corner, by: delta)
+                    Cues.tap()
+                },
+                onName: { corner in if link == nil { picking = corner } },
+                onCall: { corner, method in
+                    finish(MatchResult(winner: corner, method: method))
                 }
-                Spacer(minLength: 12)
-            } else {
-                lane(.a)
-                lane(.b)
-            }
+            )
+            clockTransport
             actions
+        }
+    }
+
+    private func athlete(_ corner: Corner) -> BoardAthlete {
+        let side = score[corner]
+        let isA = corner == .a
+        return BoardAthlete(
+            name: isA ? nameA : nameB,
+            belt: isA ? beltA : beltB,
+            gym: "",
+            points: side.points,
+            advantages: side.advantages,
+            penalties: side.penalties
+        )
+    }
+
+    /// Start, pause, reset, and match length. The digits themselves live on the designed board.
+    private var clockTransport: some View {
+        AdaptiveRow(spacing: 10) {
+            Button(clock.running ? "Pause" : "Start") { clock.toggle() }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(!clock.running && clock.isOver)
+                .accessibilityHint(clock.isOver ? "Time is up. Tap Reset to run the match again." : "")
+            Button("Reset") { clock.reset() }
+                .buttonStyle(GhostButtonStyle())
+            Button(clockString(clock.length)) { showLength = true }
+                .buttonStyle(GhostButtonStyle())
+                .disabled(clock.running)
+                .accessibilityLabel("Match length \(clockString(clock.length))")
         }
     }
 
     private var boutLabel: String? {
         guard let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }) else { return nil }
         return "\(t.name) · \(t.roundTitle(b.round))"
-    }
-
-    private var clockPanel: some View {
-        VStack(spacing: 10) {
-            Text(clock.display)
-                .font(Theme.Font.digits(wide ? Theme.Size.matchClockWide : Theme.Size.matchClock))
-                .foregroundStyle(clock.isOver ? paint.penalty : paint.digit)
-                .shadow(color: paint.digit.opacity(0.25), radius: 4, y: 1)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-                .accessibilityLabel("Match clock \(clock.display)")
-            AdaptiveRow(spacing: 10) {
-                // Time is up: Start has nothing left to run, so it is switched off until Reset.
-                Button(clock.running ? "Pause" : "Start") { clock.toggle() }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(!clock.running && clock.isOver)
-                    .accessibilityHint(clock.isOver ? "Time is up. Tap Reset to run the match again." : "")
-                Button("Reset") { clock.reset() }
-                    .buttonStyle(GhostButtonStyle())
-                Button(clockString(clock.length)) { showLength = true }
-                    .buttonStyle(GhostButtonStyle())
-                    .disabled(clock.running)
-                    .accessibilityLabel("Match length \(clockString(clock.length))")
-            }
-        }
-        .padding(wide ? 22 : 16)
-        .frame(maxWidth: .infinity)
-        .background(paint.field, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(paint.accent.opacity(0.45), lineWidth: 1))
-        .themeShadow(Theme.Glow.card)
-    }
-
-    private func lane(_ corner: Corner) -> some View {
-        let isA = corner == .a
-        let side = score[corner]
-        let bg = isA ? paint.laneA : paint.laneB
-        let ink = isA ? paint.laneAInk : paint.laneBInk
-        return VStack(spacing: 10) {
-            Button { if link == nil { picking = corner } } label: {
-                HStack(spacing: 8) {
-                    BeltChip(belt: isA ? beltA : beltB)
-                    Text(isA ? nameA : nameB)
-                        .font(.title2.weight(.heavy))
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Spacer()
-                    if link == nil {
-                        Image(systemName: "person.crop.circle.badge.plus")
-                            .foregroundStyle(ink.opacity(0.8))
-                    }
-                }
-                .frame(minHeight: Theme.minTap)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(link == nil ? "Pick a saved name" : "")
-
-            HStack(spacing: 8) {
-                totalBox(side.points, .points, paint.points, big: true, corner: corner, name: isA ? nameA : nameB)
-                totalBox(side.advantages, .advantages, paint.advantage, big: false, corner: corner, name: isA ? nameA : nameB)
-                totalBox(side.penalties, .penalties, paint.penalty, big: false, corner: corner, name: isA ? nameA : nameB)
-            }
-            .layoutPriority(1)
-            // The score pads are a fixed-size touch grid; very large text would push the labels out of their boxes.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        }
-        .padding(wide ? 18 : 14)
-        .frame(maxWidth: .infinity, alignment: .top)
-        .background(bg, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(paint.accent.opacity(0.4), lineWidth: 1))
-        .themeShadow(Theme.Glow.card)
-    }
-
-    @ViewBuilder
-    private func totalBox(_ value: Int, _ field: ScoreState.Field, _ color: Color, big: Bool, corner: Corner, name: String) -> some View {
-        let a11y = "\(field.label) \(value) for \(name). Tap to add, hold to subtract."
-        Group {
-            if wide {
-                // On iPad the box grows with the lane; the number scales to the box.
-                GeometryReader { geo in
-                    let size = min(max(big ? Theme.Size.points : Theme.Size.pointsSmall, geo.size.height * (big ? 0.52 : 0.46)), geo.size.width * 0.8)
-                    VStack(spacing: 2) {
-                        Text("\(value)")
-                            .font(Theme.Font.digits(size))
-                            .foregroundStyle(Theme.digitInk)
-                            .minimumScaleFactor(0.4)
-                            .lineLimit(1)
-                        Text(field.label)
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
-                }
-                .frame(maxWidth: .infinity, minHeight: big ? 120 : 96, maxHeight: big ? 120 : 96)
-                .frame(maxWidth: big ? .infinity : 140)
-            } else {
-                VStack(spacing: 0) {
-                    Text("\(value)")
-                        .font(Theme.Font.digits(big ? Theme.Size.points : Theme.Size.pointsSmall))
-                        .foregroundStyle(Theme.digitInk)
-                        .minimumScaleFactor(0.5)
-                    Text(field.label)
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(.white.opacity(0.9))
-                }
-                .frame(maxWidth: .infinity, minHeight: big ? 92 : 76)
-                .frame(maxWidth: big ? .infinity : 90)
-                .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
-            }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.pad, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(a11y)
-        .accessibilityAddTraits(.isButton)
-        .holdToAdjust(
-            onTap: {
-                score.bump(field, on: corner, by: 1)
-                Cues.tap()
-            },
-            onHold: {
-                score.bump(field, on: corner, by: -1)
-                Cues.tap()
-            }
-        )
     }
 
     private var actions: some View {
@@ -337,6 +249,9 @@ struct ScoreboardView: View {
                 .multilineTextAlignment(.center)
             SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if BoardCatalog.isKids(data.scoreboardSkin) {
+                WebsiteCheck(title: "Mascot", on: $data.kidsMascot)
+            }
             WebsiteCheck(title: "Easter eggs", on: $data.easterEggs)
             WebsiteCheck(title: "Grandmaster cheer", on: $data.grandmasterCheer)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -363,7 +278,10 @@ struct ScoreboardView: View {
         clock.pause()
         let name = result.winner == .a ? nameA : nameB
         let advantage = AdvantageEgg.isAdvantageWin(method: result.method, winner: result.winner, a: score.a, b: score.b)
-        if data.grandmasterCheer, result.method != .disqualification {
+        if BoardCatalog.isKids(data.scoreboardSkin), data.kidsMascot, result.method != .disqualification {
+            cheerMaster = "GrandmasterD"
+            cheerLines = ["Bom trabalho!", name]
+        } else if data.grandmasterCheer, result.method != .disqualification {
             cheerMaster = "GrandmasterClassic"
             cheerLines = ["Bom trabalho!", name]
         } else if data.easterEggs, advantage {
@@ -452,30 +370,43 @@ struct TVBoard: View {
     let score: ScoreState
     @ObservedObject var clock: MatchClock
     var paint: SkinPaint
+    var showMascot: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        GeometryReader { geo in
-            let unit = min(geo.size.width, geo.size.height * 1.6) / 20
-            VStack(spacing: unit * 0.3) {
-                row(nameA, beltA, score.a, paint.laneA, paint.laneAInk, unit)
-                row(nameB, beltB, score.b, paint.laneB, paint.laneBInk, unit)
-                HStack {
-                    Button("Done") { dismiss() }
-                        .buttonStyle(TVChipButtonStyle())
-                    Spacer()
-                    Text(clock.display)
-                        .font(Theme.Font.digits(unit * Theme.TV.clock))
-                        .foregroundStyle(clock.isOver ? paint.penalty : paint.digit)
-                        .shadow(color: paint.digit.opacity(0.3), radius: 4, y: 1)
-                    Spacer()
-                    Button(clock.running ? "Pause" : "Start") { clock.toggle() }
-                        .buttonStyle(TVChipButtonStyle())
-                }
+        ZStack(alignment: .bottom) {
+            DesignedBoard(
+                skinID: paint.id,
+                blue: BoardAthlete(name: nameA, belt: beltA, gym: "", points: score.a.points, advantages: score.a.advantages, penalties: score.a.penalties),
+                white: BoardAthlete(name: nameB, belt: beltB, gym: "", points: score.b.points, advantages: score.b.advantages, penalties: score.b.penalties),
+                clock: clock.display,
+                clockOver: clock.isOver,
+                mat: "",
+                division: "",
+                status: clock.running ? "LIVE" : (clock.isOver ? "FINAL" : "READY"),
+                interactive: false,
+                showMascot: showMascot,
+                onBump: { _, _, _ in },
+                onName: { _ in },
+                onCall: { _, _ in }
+            )
+            .padding(12)
+            HStack {
+                Button("Done") { dismiss() }
+                    .buttonStyle(TVChipButtonStyle())
+                Spacer()
+                Button(clock.running ? "Pause" : "Start") { clock.toggle() }
+                    .buttonStyle(TVChipButtonStyle())
             }
-            .padding(unit * 0.4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(SkinFill(paint: paint))
+            .padding()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            if let wall = BoardCatalog.wallpaper(paint.id), BoardCatalog.isKids(paint.id) {
+                Image(wall).resizable().scaledToFill().ignoresSafeArea()
+            } else {
+                SkinFill(paint: paint)
+            }
         }
         .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
@@ -483,33 +414,4 @@ struct TVBoard: View {
         .onReceive(Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()) { _ in clock.tick() }
     }
 
-    private func row(_ name: String, _ belt: Belt, _ s: SideScore, _ bg: Color, _ ink: Color, _ unit: CGFloat) -> some View {
-        HStack(spacing: unit * 0.3) {
-            HStack(spacing: unit * 0.3) {
-                BeltChip(belt: belt).scaleEffect(1.6)
-                Text(name)
-                    .font(Theme.Font.tvLabel(unit * Theme.TV.name))
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            pad("\(s.points)", paint.points, unit * Theme.TV.points, unit * Theme.TV.pointsWidth)
-            pad("\(s.advantages)", paint.advantage, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
-            pad("\(s.penalties)", paint.penalty, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
-        }
-        .padding(unit * 0.3)
-        .frame(maxHeight: .infinity)
-        .background(bg, in: RoundedRectangle(cornerRadius: unit * 0.5, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: unit * 0.5, style: .continuous).stroke(Theme.lineSoft, lineWidth: 1))
     }
-
-    private func pad(_ v: String, _ c: Color, _ size: CGFloat, _ width: CGFloat) -> some View {
-        Text(v)
-            .font(Theme.Font.digits(size))
-            .foregroundStyle(Theme.digitInk)
-            .frame(width: width)
-            .frame(maxHeight: .infinity)
-            .background(c, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-    }
-}

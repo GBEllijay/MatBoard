@@ -32,6 +32,10 @@ struct AppSnapshot: Codable, Equatable, Sendable {
     /// Easter egg toggle and grandmaster cheer. Optional so older backups still import. Off when absent.
     var easterEggs: Bool?
     var grandmasterCheer: Bool?
+    /// Kids wallpaper and mascot. Optional so older backups still import.
+    var kidsSkin: String? = nil
+    var kidsMascot: Bool? = nil
+    var kidsEnabled: Bool? = nil
 
     static func decode(_ data: Data) throws -> AppSnapshot {
         let decoder = JSONDecoder()

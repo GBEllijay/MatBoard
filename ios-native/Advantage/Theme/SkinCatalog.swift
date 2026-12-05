@@ -67,9 +67,9 @@ enum SkinCatalog {
         "shinobi-anime", "dungeon-quest", "mech-battle", "arcade-fighter",
     ]
 
-    static var scoreboardPickerIDs: [String] { scoreboardOnlyIDs + polishedScoreboardIDs }
+    static var scoreboardPickerIDs: [String] { scoreboardOnlyIDs + BoardCatalog.kidsIDs + polishedScoreboardIDs }
     static var timerPickerIDs: [String] { timerOnlyIDs + polishedTimerIDs }
-    static var bracketPickerIDs: [String] { ["advantage", "dark"] + polishedTimerIDs }
+    static var bracketPickerIDs: [String] { ["advantage", "dark"] + BoardCatalog.kidsIDs + polishedTimerIDs }
 
     /// Saved ids from the website (and the old "Keynote" name) become the slug this app stores.
     static let aliases: [String: String] = [
@@ -105,7 +105,7 @@ enum SkinCatalog {
     }
 
     static func label(_ id: String) -> String {
-        labels[id] ?? id
+        BoardCatalog.kidsLabels[id] ?? labels[id] ?? id
     }
 
     /// Up to three thumbs, current one last so it sits on top of the fan. Same order as the website.
@@ -139,7 +139,10 @@ enum SkinCatalog {
     }
 
     static func paint(_ id: String) -> SkinPaint {
-        paints[id] ?? paints[defaultBracket]!
+        if let found = paints[id] { return found }
+        var fallback = paints[defaultBracket]!
+        fallback.id = id
+        return fallback
     }
 
     /// LED work digits. `whiteSkins.css` `.training--wt-led` color.

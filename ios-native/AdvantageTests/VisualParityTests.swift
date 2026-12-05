@@ -1,0 +1,70 @@
+import XCTest
+@testable import Advantage
+
+final class VisualParityTests: XCTestCase {
+    func testEveryScoreboardSkinHasItsOwnFamily() {
+        let ids = SkinCatalog.scoreboardPickerIDs
+        let families = ids.map { BoardCatalog.family($0).rawValue }
+        XCTAssertEqual(Set(families).count, ids.count)
+        XCTAssertEqual(families.count, 27)
+        for id in BoardCatalog.kidsIDs {
+            XCTAssertTrue(ids.contains(id))
+            XCTAssertEqual(BoardCatalog.frame(id), .kidsWallpaper)
+            XCTAssertEqual(BoardCatalog.wallpaper(id), id)
+        }
+        XCTAssertEqual(BoardCatalog.family("QUICK_RESULT"), .quickResult)
+        XCTAssertEqual(BoardCatalog.frame("QUICK_RESULT"), .mock)
+        XCTAssertNotEqual(BoardCatalog.frame("OLD_SCHOOL"), BoardCatalog.frame("MOCK_TOURNAMENT"))
+        XCTAssertNotEqual(BoardCatalog.frame("CLEAN_MAT_BROADCAST"), BoardCatalog.frame("SPLIT_FLAP_PRO"))
+        XCTAssertNotEqual(BoardCatalog.frame("heavy-metal"), BoardCatalog.frame("kids-sticker"))
+        XCTAssertEqual(BoardCatalog.frame("creature-anime"), .poster)
+        XCTAssertEqual(BoardCatalog.frame("arcade-fighter"), .arcadeFighter)
+        XCTAssertNotEqual(BoardCatalog.wordFace("heavy-metal"), BoardCatalog.numberFace("heavy-metal"))
+        XCTAssertEqual(BoardCatalog.numberFace("heavy-metal"), "Anton-Regular")
+        XCTAssertEqual(BoardCatalog.wordFace("heavy-metal"), "PirataOne-Regular")
+    }
+
+    func testWebsiteClockPadding() {
+        // formatMmSs pads minutes. formatMss does not. The big clock uses the first.
+        XCTAssertEqual(BoardCatalog.formatMmSs(300), "05:00")
+        XCTAssertEqual(BoardCatalog.formatMmSs(5), "00:05")
+        XCTAssertEqual(BoardCatalog.formatMss(300), "5:00")
+        XCTAssertEqual(BoardCatalog.formatMss(5), "0:05")
+        XCTAssertEqual(BoardCatalog.formatMmSs(0), "00:00")
+    }
+
+    func testKidsSettingsTravelInTheBackup() throws {
+        var snap = AppSnapshot()
+        snap.kidsSkin = "ocean"
+        snap.kidsMascot = false
+        snap.kidsEnabled = true
+        snap.scoreboardSkin = "kids-ocean"
+        let back = try AppSnapshot.decode(try snap.encoded())
+        XCTAssertEqual(back.kidsSkin, "ocean")
+        XCTAssertEqual(back.kidsMascot, false)
+        XCTAssertEqual(back.kidsEnabled, true)
+        let old = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":0},"matchSeconds":300}"#
+        let legacy = try AppSnapshot.decode(Data(old.utf8))
+        XCTAssertNil(legacy.kidsSkin)
+        XCTAssertNil(legacy.kidsMascot)
+        XCTAssertNil(legacy.kidsEnabled)
+    }
+
+    func testRosterCsvMatchesTheWebsiteColumns() {
+        let rows = [
+            RosterCsv.Row(name: "Ana Ribeiro", gym: "North Ridge", weight: "140", division: "Adult", age: "29", rank: "Purple"),
+            RosterCsv.Row(name: "Sam \"Okafor\"", gym: "River, Bend", weight: "", division: "", age: "", rank: "White"),
+        ]
+        let csv = RosterCsv.format(rows)
+        XCTAssertTrue(csv.hasPrefix("\u{FEFF}name,gym,weight,division,age,rank\r\n"))
+        let parsed = RosterCsv.parse(csv)
+        XCTAssertNil(parsed.error)
+        XCTAssertEqual(parsed.rows.count, 2)
+        XCTAssertEqual(parsed.rows[1].name, "Sam \"Okafor\"")
+        XCTAssertEqual(parsed.rows[1].gym, "River, Bend")
+        XCTAssertEqual(RosterCsv.belt(for: "Grey belt"), .grey)
+        XCTAssertEqual(RosterCsv.belt(for: "Black"), .black)
+        let bad = RosterCsv.parse("name,gym\nAna,North\n")
+        XCTAssertEqual(bad.error, "The first row must be name,gym,weight,division,age,rank.")
+    }
+}
