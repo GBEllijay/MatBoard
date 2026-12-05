@@ -11,7 +11,7 @@ enum EndCue: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .buzzer: return "Buzzer"
         case .bell: return "Bell"
-        case .parou: return "Parou!"
+        case .parou: return "PAROU! (\"STOP!\")"
         }
     }
 }
@@ -54,6 +54,13 @@ enum CueSound: String, CaseIterable, Sendable {
 enum CuePrefs {
     static let endKey = "advantage.cue.end"
     static let startKey = "advantage.cue.start"
+    static let loudKey = "advantage.cue.extraLoud"
+
+    /// "Extra loud (for rooms with music)". The cue ducks other audio instead of mixing under it.
+    static var extraLoud: Bool {
+        get { UserDefaults.standard.bool(forKey: loudKey) }
+        set { UserDefaults.standard.set(newValue, forKey: loudKey) }
+    }
 
     static var endCue: EndCue {
         get { EndCue(rawValue: UserDefaults.standard.string(forKey: endKey) ?? "") ?? .buzzer }
@@ -79,6 +86,7 @@ enum Cues {
     private static let log = Logger(subsystem: "com.advantagebjjtimer.white", category: "Cues")
     private static var players: [CueSound: AVAudioPlayer] = [:]
     private static var sessionReady = false
+    private static var loudApplied: Bool?
     /// When the last end cue stops, so a start cue that follows straight after waits for it.
     private static var endCueEndsAt: Date = .distantPast
 
@@ -106,10 +114,14 @@ enum Cues {
     }
 
     private static func configureSession() {
-        guard !sessionReady else { return }
+        let loud = CuePrefs.extraLoud
+        if sessionReady, loudApplied == loud { return }
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            // Extra loud ducks the room's music so the cue cuts through. Otherwise the cue mixes with it.
+            let options: AVAudioSession.CategoryOptions = loud ? [.duckOthers] : [.mixWithOthers]
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: options)
             sessionReady = true
+            loudApplied = loud
         } catch {
             log.error("audio session: \(error.localizedDescription, privacy: .public)")
         }

@@ -62,7 +62,11 @@ final class RoughSpotTests: XCTestCase {
         snap.timer = TimerConfig(roundSeconds: 240, restSeconds: 45, rounds: 3, prepSeconds: 5, warningSeconds: 20)
         let data = try snap.encoded()
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let expected: Set<String> = ["format", "version", "roster", "tournaments", "timer", "matchSeconds", "endCue", "startCue", "keepScreenAwake"]
+        let expected: Set<String> = [
+            "format", "version", "roster", "tournaments", "timer", "matchSeconds",
+            "endCue", "startCue", "keepScreenAwake",
+            "scoreboardSkin", "timerSkin", "bracketSkin", "extraLoud",
+        ]
         XCTAssertEqual(Set(json.keys), expected, "The backup keys changed. Make sure the new data is restored on import too.")
         let timer = try XCTUnwrap(json["timer"] as? [String: Any])
         XCTAssertEqual(Set(timer.keys), ["roundSeconds", "restSeconds", "rounds", "prepSeconds", "warningSeconds"])

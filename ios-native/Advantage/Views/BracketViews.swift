@@ -172,6 +172,7 @@ struct BracketDetailView: View {
     let tournamentID: UUID
     @EnvironmentObject var data: AppData
     @EnvironmentObject var router: Router
+    @EnvironmentObject var store: Store
     @State private var selected: Bout?
 
     // Column width and bout height are worked out from the screen so the
@@ -182,9 +183,11 @@ struct BracketDetailView: View {
     private let minColumnWidth: CGFloat = 118
 
     private var compact: Bool { columnWidth < 180 }
+    private var paint: SkinPaint { SkinCatalog.paint(data.bracketSkin) }
 
     var body: some View {
-        MatScreen {
+        ZStack {
+            SkinFill(paint: paint)
             if let t = data.tournament(tournamentID) {
                 GeometryReader { geo in
                     let fit = fitColumnWidth(t, width: geo.size.width)
@@ -192,6 +195,8 @@ struct BracketDetailView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             header(t)
                                 .frame(width: min(600, max(geo.size.width - 32, 0)), alignment: .leading)
+                            SkinTray(ids: SkinCatalog.bracketPickerIDs, role: .bracket, selection: $data.bracketSkin, unlocked: store.isUnlocked)
+                                .frame(width: min(600, max(geo.size.width - 32, 120)), alignment: .leading)
                             HStack(alignment: .top, spacing: columnSpacing) {
                                 ForEach(0..<t.roundCount, id: \.self) { r in
                                     column(t, round: r)
@@ -237,19 +242,19 @@ struct BracketDetailView: View {
 
     private func header(_ t: Tournament) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(t.name).font(.title2.weight(.heavy)).foregroundStyle(Theme.ink)
-            Text(t.division).font(.subheadline.weight(.bold)).foregroundStyle(Theme.gold2)
+            Text(t.name).font(.title2.weight(.heavy)).foregroundStyle(paint.ink)
+            Text(t.division).font(.subheadline.weight(.bold)).foregroundStyle(paint.accent)
             if t.isFinished {
                 let p = t.podium
                 VStack(alignment: .leading, spacing: 4) {
-                    if let f = p.first { Label("1st  \(f.name)", systemImage: "trophy.fill").foregroundStyle(Theme.logoYellow) }
+                    if let f = p.first { Label("1st  \(f.name)", systemImage: "trophy.fill").foregroundStyle(paint.accent) }
                     if let s = p.second { Label("2nd  \(s.name)", systemImage: "medal.fill").foregroundStyle(Theme.medalSilver) }
                     ForEach(p.third) { e in Label("3rd  \(e.name)", systemImage: "medal.fill").foregroundStyle(Theme.medalBronze) }
                 }
                 .font(.headline)
                 .padding(14)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
+                .background(paint.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(paint.accent.opacity(0.45), lineWidth: 1))
             } else {
                 Text("Tap a bout to run it on the scoreboard or pick the winner.")
                     .font(.footnote)
@@ -265,7 +270,7 @@ struct BracketDetailView: View {
             Text(t.roundTitle(round))
                 .font(.caption.weight(.heavy))
                 .tracking(1)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(paint.muted)
                 .textCase(.uppercase)
             VStack(spacing: 0) {
                 ForEach(bouts) { b in
@@ -283,12 +288,12 @@ struct BracketDetailView: View {
         Button { if b.a != nil && b.b != nil { selected = b } } label: {
             VStack(spacing: 0) {
                 line(t.entrant(b.a), won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil)
-                Divider().background(Theme.lineSoft)
+                Divider().background(paint.accent.opacity(0.25))
                 line(t.entrant(b.b), won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil)
             }
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(b.isReady ? Theme.cyan : Theme.lineSoft, lineWidth: b.isReady ? 2 : 1))
-            .shadow(color: b.isReady ? Theme.cyan.opacity(0.25) : .clear, radius: 8)
+            .background(paint.card, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(b.isReady ? paint.accent : paint.muted.opacity(0.35), lineWidth: b.isReady ? 2 : 1))
+            .shadow(color: b.isReady ? paint.accent.opacity(0.28) : .clear, radius: 8)
             .padding(.vertical, 6)
         }
         .buttonStyle(.plain)
@@ -302,11 +307,11 @@ struct BracketDetailView: View {
             Text(e?.name ?? (bye ? "Bye" : "—"))
                 .font((compact ? Font.footnote : Font.subheadline).weight(won ? .heavy : .semibold))
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(won ? Theme.logoYellow : (e == nil ? Theme.muted : Theme.ink))
+                .foregroundStyle(won ? paint.accent : (e == nil ? paint.muted : paint.ink))
                 .lineLimit(1)
             Spacer()
             // On a narrow phone the gold name already marks the winner, so the tick makes room for the name.
-            if won && !compact { Image(systemName: "checkmark").foregroundStyle(Theme.logoYellow) }
+            if won && !compact { Image(systemName: "checkmark").foregroundStyle(paint.accent) }
         }
         .padding(.horizontal, compact ? 7 : 10)
         .frame(height: 38)

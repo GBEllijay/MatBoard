@@ -12,6 +12,14 @@ final class AppData: ObservableObject {
     @Published var matchSeconds: Int = 300 { didSet { scheduleSave() } }
     /// "Keep screen awake during rounds". On by default. Saved, and part of the backup.
     @Published var keepScreenAwake: Bool = true { didSet { ScreenAwake.setting = keepScreenAwake; scheduleSave() } }
+    /// Live Bout skin. Mock-Tournament until the person picks another.
+    @Published var scoreboardSkin: String = SkinCatalog.defaultScoreboard { didSet { scheduleSave() } }
+    /// Rounds skin. The LED wall clock until the person picks another.
+    @Published var timerSkin: String = SkinCatalog.defaultTimer { didSet { scheduleSave() } }
+    /// Bracket skin. Advantage (the mat) until the person picks another.
+    @Published var bracketSkin: String = SkinCatalog.defaultBracket { didSet { scheduleSave() } }
+    /// Makes the end cue duck other audio so a gym with music still hears it.
+    @Published var extraLoud: Bool = false { didSet { CuePrefs.extraLoud = extraLoud; scheduleSave() } }
 
     private var loading = false
     private var saveTask: Task<Void, Never>?
@@ -31,7 +39,9 @@ final class AppData: ObservableObject {
     var snapshot: AppSnapshot {
         AppSnapshot(roster: roster, tournaments: tournaments, timer: timer, matchSeconds: matchSeconds,
                     endCue: CuePrefs.endCue.rawValue, startCue: CuePrefs.startCue.rawValue,
-                    keepScreenAwake: keepScreenAwake)
+                    keepScreenAwake: keepScreenAwake,
+                    scoreboardSkin: scoreboardSkin, timerSkin: timerSkin, bracketSkin: bracketSkin,
+                    extraLoud: extraLoud)
     }
 
     func apply(_ s: AppSnapshot) {
@@ -43,6 +53,10 @@ final class AppData: ObservableObject {
         if let e = s.endCue.flatMap(EndCue.init(rawValue:)) { CuePrefs.endCue = e }
         if let c = s.startCue.flatMap(StartCue.init(rawValue:)) { CuePrefs.startCue = c }
         if let k = s.keepScreenAwake { keepScreenAwake = k }
+        scoreboardSkin = SkinCatalog.scoreboardSkin(s.scoreboardSkin)
+        timerSkin = SkinCatalog.timerSkin(s.timerSkin)
+        bracketSkin = SkinCatalog.bracketSkin(s.bracketSkin)
+        if let loud = s.extraLoud { extraLoud = loud }
         loading = false
         saveNow()
     }
@@ -55,6 +69,10 @@ final class AppData: ObservableObject {
         timer = s.timer
         matchSeconds = s.matchSeconds
         keepScreenAwake = s.keepScreenAwake ?? true
+        scoreboardSkin = SkinCatalog.scoreboardSkin(s.scoreboardSkin)
+        timerSkin = SkinCatalog.timerSkin(s.timerSkin)
+        bracketSkin = SkinCatalog.bracketSkin(s.bracketSkin)
+        extraLoud = s.extraLoud ?? false
         loading = false
     }
 

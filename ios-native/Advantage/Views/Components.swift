@@ -1,29 +1,26 @@
 import SwiftUI
 
-/// 2036 screen header: navy panel, cyan edge, tight headline, and a small belt end (rank bar and tip) on the right.
+/// Screen header. The belt tip sits inside the card so the rounded corner does not cut a black and white block.
 struct BeltHeader: View {
     var title: String
     var blurb: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 0) {
+            HStack(spacing: 12) {
                 Text(title)
                     .font(Theme.Font.header())
                     .tracking(Theme.Tracking.header)
                     .foregroundStyle(Theme.headline)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Rectangle().fill(Theme.beltRank).frame(width: 40)
-                    .overlay(Rectangle().fill(Theme.cyan.opacity(0.5)).frame(width: 1), alignment: .leading)
-                Rectangle().fill(Color(hex: Belt.white.cloth)).frame(width: 12)
+                beltTip
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
             .frame(minHeight: 76)
-            .background(Theme.surface)
-            .overlay(alignment: .leading) { Rectangle().fill(Theme.cyan).frame(width: 3) }
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
             .themeShadow(Theme.Glow.card)
             .accessibilityElement(children: .combine)
@@ -35,6 +32,17 @@ struct BeltHeader: View {
                     .foregroundStyle(Theme.ink)
             }
         }
+    }
+
+    /// Rank bar and white tip, inset from the card edge so the corner radius never slices them.
+    private var beltTip: some View {
+        HStack(spacing: 0) {
+            Rectangle().fill(Theme.beltRank).frame(width: 22)
+            Rectangle().fill(Color(hex: Belt.white.cloth)).frame(width: 8)
+        }
+        .frame(width: 30, height: 28)
+        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 
@@ -52,20 +60,6 @@ struct WeaveLines: View {
     }
 }
 
-/// Thin left belt rail on a card.
-struct BeltRail: View {
-    var belt: Belt = .white
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(Color(hex: belt.cloth))
-            Rectangle().fill(belt == .black ? Theme.beltRankOnBlack : Theme.beltRank).frame(height: 22)
-            Rectangle().fill(Color(hex: belt.cloth)).frame(height: 8)
-        }
-        .frame(width: 7)
-    }
-}
-
 /// A home card, same family as the site's .mode-card.
 struct ModeCard<Art: View>: View {
     var title: String
@@ -77,37 +71,33 @@ struct ModeCard<Art: View>: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 0) {
-                BeltRail()
-                VStack(alignment: .leading, spacing: 8) {
-                    art()
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(title)
-                            .font(Theme.Font.title())
-                            .tracking(Theme.Tracking.title)
-                            .foregroundStyle(Theme.headline)
-                        Spacer()
-                        if locked {
-                            Image(systemName: "lock.fill")
-                                .foregroundStyle(Theme.logoYellow)
-                                .accessibilityLabel("Locked")
-                        }
+            VStack(alignment: .leading, spacing: 8) {
+                art()
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title)
+                        .font(Theme.Font.title())
+                        .tracking(Theme.Tracking.title)
+                        .foregroundStyle(Theme.headline)
+                    Spacer()
+                    if locked {
+                        Image(systemName: "lock.fill")
+                            .foregroundStyle(Theme.logoYellow)
+                            .accessibilityLabel("Locked")
                     }
-                    Text(sub.uppercased())
-                        .font(Theme.Font.kicker())
-                        .tracking(Theme.Tracking.kicker)
-                        .foregroundStyle(Theme.accent)
-                    Text(detail)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.ink.opacity(0.86))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(sub.uppercased())
+                    .font(Theme.Font.kicker())
+                    .tracking(Theme.Tracking.kicker)
+                    .foregroundStyle(Theme.accent)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.ink.opacity(0.86))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
             .themeShadow(Theme.Glow.card)
         }

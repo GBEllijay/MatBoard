@@ -16,6 +16,12 @@ struct AppSnapshot: Codable, Equatable, Sendable {
     var startCue: String?
     /// "Keep screen awake during rounds". Optional so older backups still import (the current choice stays).
     var keepScreenAwake: Bool?
+    /// Chosen skins. Optional so older backups still import. Unknown ids fall back when they are applied.
+    var scoreboardSkin: String?
+    var timerSkin: String?
+    var bracketSkin: String?
+    /// "Extra loud (for rooms with music)". Optional so older backups still import.
+    var extraLoud: Bool?
 
     static func decode(_ data: Data) throws -> AppSnapshot {
         let decoder = JSONDecoder()

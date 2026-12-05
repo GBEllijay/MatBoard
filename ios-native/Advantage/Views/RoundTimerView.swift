@@ -10,6 +10,7 @@ struct RoundTimerView: View {
 
 struct RoundTimerContent: View {
     @EnvironmentObject var data: AppData
+    @EnvironmentObject var store: Store
     @ObservedObject var clock: RoundClock
     @State private var showTV = false
     /// Phones held sideways have a short, wide screen (compact height).
@@ -55,7 +56,7 @@ struct RoundTimerContent: View {
             }
         }
         .navigationTitle("Rounds")
-        .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock) }
+        .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock, paint: paint) }
         .onAppear {
             // A timer that has not started follows the saved settings. A running one is left alone.
             if !clock.hasStarted { clock.config = data.timer; clock.reset() }
@@ -94,12 +95,14 @@ struct RoundTimerContent: View {
         }
     }
 
+    private var paint: SkinPaint { SkinCatalog.paint(data.timerSkin) }
+
     private var phaseColor: Color {
         switch clock.snapshot.phase {
-        case .prep: return Theme.phasePrep
-        case .work: return Theme.phaseWork
-        case .rest: return Theme.phaseRest
-        case .done: return Theme.phaseDone
+        case .prep: return paint.prep
+        case .work: return paint.work
+        case .rest: return paint.rest
+        case .done: return paint.done
         }
     }
 
@@ -110,43 +113,17 @@ struct RoundTimerContent: View {
     }
 
     private var face: some View {
-        VStack(spacing: 8) {
-            Text(clock.snapshot.phase.title)
-                .font((wide ? Font.largeTitle : Font.title).weight(.heavy))
-                .foregroundStyle(phaseColor)
-            ZStack {
-                Circle().stroke(Theme.track, lineWidth: wide ? Theme.Size.ringWidthWide : Theme.Size.ringWidth)
-                Circle()
-                    .stroke(Theme.lineSoft, lineWidth: 1)
-                    .padding(-(wide ? Theme.Size.ringWidthWide : Theme.Size.ringWidth) / 2 - 4)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(phaseColor, style: StrokeStyle(lineWidth: wide ? Theme.Size.ringWidthWide : Theme.Size.ringWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .shadow(color: phaseColor.opacity(0.35), radius: 6)
-                    .animation(.linear(duration: 0.2), value: progress)
-                VStack(spacing: 4) {
-                    Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
-                        .font(Theme.Font.digits(wide ? Theme.Size.timerClockWide : Theme.Size.timerClock))
-                        .foregroundStyle(Theme.digitInk)
-                        .themeShadow(Theme.Glow.digits)
-                        .minimumScaleFactor(0.3)
-                        .lineLimit(1)
-                    Text("\(clock.config.rounds) rounds · \(clockString(clock.config.roundSeconds)) work · \(clockString(clock.config.restSeconds)) rest")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Theme.muted)
-                }
-                .padding(28)
-            }
-            .frame(maxWidth: wide ? .infinity : (sideways ? 210 : 340))
-            .aspectRatio(1, contentMode: .fit)
-        }
-        .padding(wide ? 24 : 18)
-        .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : nil)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
-        .themeShadow(Theme.Glow.card)
-        .accessibilityElement(children: .combine)
+        SkinnedTimerFace(
+            paint: paint,
+            title: SkinCatalog.phaseTitle(data.timerSkin, phase: clock.snapshot.phase),
+            time: clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining),
+            detail: "\(clock.config.rounds) rounds · \(clockString(clock.config.roundSeconds)) work · \(clockString(clock.config.restSeconds)) rest",
+            progress: progress,
+            color: phaseColor,
+            wide: wide && !sideways,
+            urgent: paint.digits == .led && clock.snapshot.phase.isWork && clock.snapshot.remaining <= 10 && clock.snapshot.remaining > 0
+        )
+        .frame(maxWidth: wide ? .infinity : (sideways ? 280 : 420))
     }
 
     private var controls: some View {
@@ -198,19 +175,51 @@ struct RoundTimerContent: View {
                 ForEach(StartCue.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
-            Text("Round and match end").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-            Picker("Round and match end", selection: Binding(
-                get: { EndCue(rawValue: endCueRaw) ?? .buzzer },
-                set: { endCueRaw = $0.rawValue; Cues.previewEnd($0) }
-            )) {
-                ForEach(EndCue.allCases) { Text($0.label).tag($0) }
+            Text("Training end cue")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.ink)
+            endCueRow
+            Toggle(isOn: $data.extraLoud) {
+                Text("Extra loud (for rooms with music)")
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .pickerStyle(.segmented)
+            .tint(Theme.logoBlue)
+            .frame(minHeight: Theme.minTap)
+            SkinTray(ids: SkinCatalog.timerPickerIDs, role: .timer, selection: $data.timerSkin, unlocked: store.isUnlocked)
+            Button("Reset session") { clock.reset() }
+                .buttonStyle(ResetSessionButtonStyle())
             Text("The scoreboard uses the same end sound.")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }
         .advCard()
+    }
+
+    private var endCueRow: some View {
+        let choice = EndCue(rawValue: endCueRaw) ?? .buzzer
+        return HStack(spacing: 8) {
+            ForEach(EndCue.allCases) { cue in
+                Button {
+                    endCueRaw = cue.rawValue
+                } label: {
+                    Text(cue.label)
+                        .font(.subheadline.weight(.heavy))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(choice == cue ? Color.white : Theme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .padding(.horizontal, 6)
+                        .background(choice == cue ? Theme.logoBlue : Theme.navy2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(choice == cue ? Color.clear : Theme.line, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(choice == cue ? .isSelected : [])
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Training end cue")
     }
 
     private var screenSettings: some View {
@@ -280,6 +289,7 @@ struct RoundTimerContent: View {
 /// Full-screen timer for the gym TV.
 struct TVTimer: View {
     @ObservedObject var clock: RoundClock
+    var paint: SkinPaint
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -294,14 +304,14 @@ struct TVTimer: View {
                     .foregroundStyle(color)
                 Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
                     .font(Theme.Font.digits(unit * Theme.TV.timerClock))
-                    .foregroundStyle(Theme.digitInk)
-                    .themeShadow(Theme.Glow.digits)
+                    .foregroundStyle(color)
+                    .shadow(color: color.opacity(paint.digits == .led ? 0.8 : 0.25), radius: paint.digits == .led ? 12 : 0)
                     .minimumScaleFactor(0.3)
                     .lineLimit(1)
                 // Phase progress bar in the phase color.
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Theme.track)
+                        Capsule().fill(paint.track)
                         Capsule().fill(color).frame(width: g.size.width * progress)
                             .shadow(color: color.opacity(0.35), radius: 6)
                     }
@@ -318,7 +328,7 @@ struct TVTimer: View {
             }
             .padding(unit * 0.5)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(TVBackdrop())
+            .background(SkinFill(paint: paint))
         }
         .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
@@ -333,10 +343,10 @@ struct TVTimer: View {
 
     private var color: Color {
         switch clock.snapshot.phase {
-        case .prep: return Theme.phasePrep
-        case .work: return Theme.phaseWork
-        case .rest: return Theme.phaseRest
-        case .done: return Theme.phaseDone
+        case .prep: return paint.prep
+        case .work: return paint.work
+        case .rest: return paint.rest
+        case .done: return paint.done
         }
     }
 }
