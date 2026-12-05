@@ -335,6 +335,8 @@ struct RoundTimerContent: View {
         }
         if args.contains("-autoStartTimer") { clock.start() }
         if args.contains("-openTVTimer") { showTV = true }
+        // -openSkins: open the options sheet so its skins tray can open the grid.
+        if args.contains("-openSkins") { showOptions = true }
     }
     #endif
 }

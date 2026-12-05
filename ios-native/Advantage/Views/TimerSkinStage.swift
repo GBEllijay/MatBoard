@@ -182,7 +182,8 @@ struct TimerSkinStage: View {
     }
 
     private func ledHousing(in size: CGSize, landscape: Bool) -> some View {
-        let digitH = min(landscape ? size.height * 0.62 : size.height * 0.32, size.width * 0.38)
+        // Four digits plus the colon must fit the width in portrait too (0.38 overflowed an iPhone).
+        let digitH = min(landscape ? size.height * 0.62 : size.height * 0.32, size.width * 0.32)
         return HStack(spacing: landscape ? 10 : 6) {
             ForEach(Array(time.enumerated()), id: \.offset) { _, ch in
                 if ch == ":" {
@@ -227,7 +228,8 @@ struct TimerSkinStage: View {
     }
 
     private func flipRow(in size: CGSize, landscape: Bool) -> some View {
-        let cardH = min(landscape ? size.height * 0.58 : size.height * 0.30, size.width * 0.36)
+        // Four cards plus the colon must fit the width in portrait too (0.36 overflowed an iPhone).
+        let cardH = min(landscape ? size.height * 0.58 : size.height * 0.30, size.width * 0.24)
         return HStack(spacing: landscape ? 12 : 8) {
             ForEach(Array(time.enumerated()), id: \.offset) { _, ch in
                 if ch == ":" {
