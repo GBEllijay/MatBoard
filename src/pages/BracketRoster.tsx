@@ -428,7 +428,9 @@ export function BracketRosterPage() {
         </ul>
       ) : (
         <p className="white-roster__empty">
-          No competitors yet. Add a name, or upload a CSV, or load the sample list.
+          {IOS_WHITE_BUNDLE
+            ? 'No competitors yet. Add a name, or import a CSV, or load the sample list.'
+            : 'No competitors yet. Add a name, or upload a CSV, or load the sample list.'}
         </p>
       )}
     </main>

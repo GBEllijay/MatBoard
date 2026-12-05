@@ -15,7 +15,7 @@ const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software';
 const INCLUDED = ['Tournament Style BJJ Scoreboard', 'Fully Customizable Round Timer'] as const;
 const FEATURES = [
   'Runs on this iPhone or iPad.',
-  'Easily cast the scoreboard or timer to a TV or monitor.',
+  'Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring.',
   'Keep a music app playing while you train.',
 ] as const;
 const UNLOCK_FALLBACK = '$19.99';

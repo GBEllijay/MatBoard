@@ -43,5 +43,9 @@ test('the iOS hub and buy copy match the website White copy', () => {
   assert.match(WHITE_FEATURES[0], /from your browser/);
   assert.match(buy, /Runs on this iPhone or iPad\./);
   assert.doesNotMatch(buy, /for this browser|from your browser|Add to Home Screen/);
-  for (const line of WHITE_FEATURES.slice(1)) assert.match(buy, new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(WHITE_FEATURES[1], /Easily cast the scoreboard or timer to a TV or monitor/);
+  assert.match(buy, /Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring\./);
+  assert.doesNotMatch(buy, /Easily cast the scoreboard or timer to a TV or monitor/);
+  assert.match(WHITE_FEATURES[2], /Keep a music app playing while you train/);
+  assert.match(buy, /Keep a music app playing while you train\./);
 });

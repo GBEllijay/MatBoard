@@ -82,7 +82,7 @@ export function TrainingControllerPage() {
       <Chrome
         title="Rounds"
         onTitleClick={openRounds}
-        titleLabel="Rounds: open the round timer fullscreen"
+        titleLabel={IOS_WHITE_BUNDLE ? 'Rounds: open the round timer' : 'Rounds: open the round timer fullscreen'}
         right={
           <button type="button" className="chip chip--gold" onClick={openRounds}>
             Rounds

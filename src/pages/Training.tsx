@@ -15,6 +15,7 @@ import { useTrainingClock } from '../hooks/useTrainingClock';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
@@ -183,7 +184,11 @@ export function TrainingPage() {
           breakMs={training.breakMs}
           round={training.currentRound}
           phaseLine={`${training.phase === 'work' ? 'WORK' : 'REST'} · ${roundLabel.toUpperCase()}`}
-          phaseLabel={`${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. ${fs.active ? 'Tap to exit fullscreen' : 'Tap for fullscreen'}`}
+          phaseLabel={
+            IOS_WHITE_BUNDLE
+              ? `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. Hold 3 seconds to reset the session.`
+              : `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. ${fs.active ? 'Tap to exit fullscreen' : 'Tap for fullscreen'}`
+          }
           onPhase={onRoundLabel}
           onClock={onClock}
           onPhaseHold={() => resetTrainingSession()}
@@ -195,9 +200,13 @@ export function TrainingPage() {
           <HoldButton
             className="training__phase"
             dataHold="round"
-            ariaLabel={`${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. ${
-              fs.active ? 'Tap to exit fullscreen' : 'Tap for fullscreen'
-            } Hold 3 seconds to reset the session.`}
+            ariaLabel={
+              IOS_WHITE_BUNDLE
+                ? `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. Hold 3 seconds to reset the session.`
+                : `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. ${
+                    fs.active ? 'Tap to exit fullscreen' : 'Tap for fullscreen'
+                  } Hold 3 seconds to reset the session.`
+            }
             onTap={onRoundLabel}
             onComplete={() => resetTrainingSession()}
           >
@@ -248,7 +257,11 @@ export function TrainingPage() {
             )}
           </HoldButton>
           </div>
-          <p className="training__hint">Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Tap the round line for fullscreen. Hold the round line for 3 seconds to reset the session. Tap anywhere else for options.</p>
+          <p className="training__hint">
+            {IOS_WHITE_BUNDLE
+              ? 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Turn sideways to enlarge the clock. Hold the round line for 3 seconds to reset the session. Tap anywhere else for options.'
+              : 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Tap the round line for fullscreen. Hold the round line for 3 seconds to reset the session. Tap anywhere else for options.'}
+          </p>
           {showProgress ? (
             <div className="wt-timer-progress" style={{ '--p': String(Math.round(progressShare * 1000) / 1000) } as CSSProperties} aria-hidden="true">
               <div className="wt-timer-progress__fill" />
