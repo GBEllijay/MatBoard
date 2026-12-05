@@ -455,3 +455,21 @@ test('advantage:audio-resume leaves a running context alone', async () => {
   assert.equal(contexts[0].closeCount, 0);
   assert.equal(audio.isAudioRunning(), true);
 });
+
+test('the first touchend calls resume() in the gesture turn, before any await', async () => {
+  plan.initial = 'suspended';
+  plan.resume = (ctx) => {
+    ctx.state = 'running';
+  };
+  const audio = await loadAudio();
+  audio.armAudioUnlockOnFirstGesture();
+  windowEvents.dispatch('touchend');
+  // resume() has to happen before the handler yields. Awaiting the native
+  // session first leaves this at 0 until a later turn, and WKWebView stays suspended.
+  assert.equal(contexts.length, 1);
+  assert.equal(contexts[0].resumeCount, 1);
+  await flush();
+  assert.equal(contexts[0].state, 'running');
+  assert.equal(audio.isAudioRunning(), true);
+  assert.equal(contexts[0].resumeCount, 1);
+});

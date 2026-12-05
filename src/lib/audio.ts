@@ -1,5 +1,7 @@
 import { hapticKindForPattern } from '../ios/hapticKind.ts';
+import { startGestureAudio } from './audioGesture.ts';
 import { readIosWhiteBuild } from './iosWhiteBuild.ts';
+import { setPlaybackAudioSession } from './offlineShell.ts';
 import { parseStartSoundWhen, startSoundKind, type StartSoundWhen } from './startSoundPolicy.ts';
 
 const STORAGE_KEY = 'matboard.audio.v1';
@@ -202,7 +204,54 @@ async function retireContext(audio: AudioContext): Promise<void> {
 }
 
 export async function unlockAudio(): Promise<void> {
-  await ensureAudioRunning();
+  await beginUnlock(false);
+}
+
+let loggedRunning = false;
+let lastResumeNote = 'not-called';
+
+/**
+ * One silent sample on the Web Audio graph, in the same turn as resume().
+ * Cues stay off HTMLAudioElement so they do not take the media session from a music app.
+ */
+function primeIosGraph(audio: AudioContext): void {
+  try {
+    const buffer = audio.createBuffer(1, 1, audio.sampleRate);
+    buffer.getChannelData(0)[0] = 0;
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.connect(audio.destination);
+    src.start(0);
+  } catch {
+    /* resume() still runs when the graph cannot be primed */
+  }
+}
+
+function webSessionType(): string {
+  try {
+    const session = (navigator as { audioSession?: { type?: string } }).audioSession;
+    return session?.type ?? 'absent';
+  } catch {
+    return 'absent';
+  }
+}
+
+function logIosAudio(running: boolean): void {
+  if (!readIosWhiteBuild()) return;
+  if (running && loggedRunning) return;
+  if (running) loggedRunning = true;
+  const state = ctx ? audioState(ctx) : 'none';
+  console.info(
+    `[advantage-audio] context=${state} running=${running} resume=${lastResumeNote} webSession=${webSessionType()}`,
+  );
+}
+
+function contextNeedsUnlock(): boolean {
+  return !ctx || audioState(ctx) !== 'running';
+}
+
+async function beginUnlock(force: boolean): Promise<void> {
+  await beginResume(force);
   void loadParouBuffer();
   void loadBeginBuffer();
 }
@@ -213,12 +262,13 @@ let gestureUnlockArmed = false;
  * Resume Web Audio on the first tap or touch. iOS will not start the context
  * until a gesture, and a later cue (the 10-second warning, the bell) cannot
  * unlock it on its own. Repeats until the context is actually running.
+ * touchend forces a new resume so an in-flight pointerdown call cannot swallow it.
  */
 export function armAudioUnlockOnFirstGesture(): void {
   if (gestureUnlockArmed || typeof window === 'undefined') return;
   gestureUnlockArmed = true;
-  const once = () => {
-    void unlockAudio().then(() => {
+  const once = (event: Event) => {
+    void beginUnlock(event.type === 'touchend').then(() => {
       if (!isAudioRunning()) return;
       window.removeEventListener('pointerdown', once, true);
       window.removeEventListener('touchend', once, true);
@@ -231,9 +281,10 @@ export function armAudioUnlockOnFirstGesture(): void {
 let iosPlaybackReady: Promise<void> | null = null;
 
 /**
- * The native playback session has to be active before the first cue. WKWebView
- * can reset the category after launch, so the iOS build asks again once, then
- * again the next time the app comes to the foreground. Later cues reuse that.
+ * Ask the native layer to re-apply playback + mixWithOthers. The promise is
+ * started in the gesture and awaited only after resume(). WKWebView can reset
+ * the category after launch, so the iOS build asks again once, then again the
+ * next time the app comes to the foreground. Later cues reuse that.
  */
 function ensureIosPlaybackSession(): Promise<void> {
   if (!readIosWhiteBuild()) return Promise.resolve();
@@ -257,27 +308,59 @@ let gestureResumeArmed = false;
 
 /** Resume this document's context. False when playback is still blocked. */
 export function ensureAudioRunning(): Promise<boolean> {
-  if (resumeFlight) return resumeFlight;
+  return beginResume(false);
+}
+
+function beginResume(force: boolean): Promise<boolean> {
+  if (resumeFlight && !force) return resumeFlight;
   let settle: (running: boolean) => void = () => {};
-  resumeFlight = new Promise<boolean>((resolve) => {
+  const flight = new Promise<boolean>((resolve) => {
     settle = resolve;
   });
+  resumeFlight = flight;
   void runResume().then(
     (running) => {
-      resumeFlight = null;
+      if (resumeFlight === flight) resumeFlight = null;
       settle(running);
     },
     () => {
-      resumeFlight = null;
+      if (resumeFlight === flight) resumeFlight = null;
       settle(false);
     },
   );
-  return resumeFlight;
+  return flight;
 }
 
 async function runResume(): Promise<boolean> {
-  await ensureIosPlaybackSession();
-  return resumeOrReplace();
+  // resume() is invoked inside this call, before the function awaits.
+  // The native bridge round-trip must not come first: WKWebView drops the
+  // user-activation token as soon as the turn waits.
+  let resumed: Promise<boolean> = Promise.resolve(false);
+  const native = startGestureAudio({
+    setWebSession: () => {
+      try {
+        setPlaybackAudioSession();
+      } catch {
+        /* a missing session must not block resume() */
+      }
+    },
+    resume: () => {
+      if (readIosWhiteBuild() && contextNeedsUnlock()) {
+        try {
+          primeIosGraph(getContext());
+        } catch {
+          /* resume() still runs */
+        }
+      }
+      resumed = resumeOrReplace();
+    },
+    startNativeSession: () => ensureIosPlaybackSession(),
+  });
+  let running = await resumed;
+  await native;
+  if (!running) running = await resumeOrReplace();
+  logIosAudio(running);
+  return running;
 }
 
 async function resumeOrReplace(): Promise<boolean> {
@@ -310,8 +393,10 @@ async function tryResume(audio: AudioContext, allowRetire: boolean): Promise<boo
   let failed = false;
   try {
     await audio.resume();
-  } catch {
+    lastResumeNote = 'resolved';
+  } catch (error) {
     failed = true;
+    lastResumeNote = error instanceof Error ? error.name : 'rejected';
   }
   const after = audioState(audio);
   if (after === 'running') return true;
