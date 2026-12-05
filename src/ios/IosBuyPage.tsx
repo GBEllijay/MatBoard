@@ -186,9 +186,6 @@ export function IosBuyPage() {
           </p>
           {note ? <p role="status">{note}</p> : null}
           {error ? <p role="alert">{error}</p> : null}
-          <p className="home__hint">
-            Products {IOS_WHITE_MONTHLY_PRODUCT_ID} and {IOS_WHITE_UNLOCK_PRODUCT_ID}
-          </p>
           <p>
             <Link to="/white/backup">Backup</Link>
             {' · '}

@@ -36,6 +36,7 @@
 		A0D0E0042FE994B10072D4E1 /* AdvantageRoundIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvantageRoundIntents.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A11CE7A10000000100000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A11CE7C10000000100000001 /* Advantage.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Advantage.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,6 +81,7 @@
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
 				A11CE7A10000000100000001 /* PrivacyInfo.xcprivacy */,
+				A11CE7C10000000100000001 /* Advantage.storekit */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);

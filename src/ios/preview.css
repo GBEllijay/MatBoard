@@ -24,6 +24,43 @@
   pointer-events: auto;
 }
 
+/*
+ * Rounds (/training) keeps the top-center pill. Back and Fullscreen leave a gap,
+ * and the hint line already owns the bottom safe area.
+ * Live Bout (/match), its controller, and the rounds controller fill that top
+ * band (Home / Skins / Fullscreen / Controller, Display / Cast, or the Rounds
+ * title). Dock the same pill in the bottom safe area so those controls stay
+ * tappable. Fullscreen hides it. The scoreboard keeps a band under the last
+ * row so the pill does not cover scores or the clock.
+ */
+.display .ios-preview-note--overlay,
+.controller .ios-preview-note--overlay {
+  top: auto;
+  bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Keep the rounds-display pill between Back and Fullscreen on a narrow phone. */
+.training .ios-preview-note--overlay {
+  max-width: calc(100vw - 5rem - 8.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+}
+
+.play--fs .ios-preview-note--overlay {
+  display: none;
+}
+
+.display:not(.play--fs):has(.ios-preview-note--overlay) {
+  padding-bottom: calc(3.4rem + var(--safe-b, 0px));
+}
+
+html.ios-white .display--polished:not(.play--fs):has(.ios-preview-note--overlay) > .skin-root[data-skin] {
+  bottom: calc(3.2rem + var(--safe-b, 0px));
+  height: auto;
+}
+
+.controller:has(.ios-preview-note--overlay) {
+  padding-bottom: calc(4.8rem + var(--safe-b, 0px));
+}
+
 .ios-preview-note--overlay .home__text-btn {
   color: var(--gold-2, #fbbf24);
 }

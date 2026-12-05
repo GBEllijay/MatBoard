@@ -1,0 +1,121 @@
+{
+  "identifier" : "A11CE7C1E0B14F0A9C6D2E8B1A0034EA",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "19.99",
+      "familyShareable" : false,
+      "internalID" : "A11CE7C1E0B14F0A9C6D2E8B1A001999",
+      "localizations" : [
+        {
+          "description" : "One-time unlock for Advantage BJJ Scoreboard.",
+          "displayName" : "Advantage Unlock",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.advantagebjjtimer.unlock",
+      "referenceName" : "Advantage Unlock",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6838547390",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 0,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "B21C4401E0B14F0A9C6D2E8B1A0034EA",
+      "localizations" : [
+
+      ],
+      "name" : "Advantage Monthly Access",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "1.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "C31D5502E0B14F0A9C6D2E8B1A000199",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Monthly access to Advantage BJJ Scoreboard.",
+              "displayName" : "Advantage Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.advantagebjjtimer.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Advantage Monthly",
+          "subscriptionGroupID" : "B21C4401E0B14F0A9C6D2E8B1A0034EA",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

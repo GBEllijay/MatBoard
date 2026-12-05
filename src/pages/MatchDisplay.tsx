@@ -87,7 +87,7 @@ export function MatchDisplayPage() {
 
   const onBoardClick = (event: MouseEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
-    if (target.closest('a, button, .score, .tv-tip, .display__chrome, .display-splash')) return;
+    if (target.closest('a, button, .score, .tv-tip, .display__chrome, .display-splash, .ios-preview-note')) return;
     // Landscape / fullscreen / TV: leave empty taps for play chrome (F, idle cursor). Portrait phone can open Controller.
     if (fs.active || fs.landscape || fs.tvStation) return;
     // The tap that just closed a Win/DQ sheet must not open the Controller.
