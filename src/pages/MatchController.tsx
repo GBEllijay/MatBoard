@@ -441,7 +441,7 @@ export function MatchControllerPage() {
             </p>
           </section>
           <section>
-            <h3>Casting</h3>
+            <h3>{IOS_WHITE_BUNDLE ? 'AirPlay' : 'Casting'}</h3>
             <p>
               {IOS_WHITE_BUNDLE ? (
                 <>

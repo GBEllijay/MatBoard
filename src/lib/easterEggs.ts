@@ -7,6 +7,8 @@
  * The separate grandmaster cheer toggle is unrelated and unchanged.
  */
 
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
+
 export type EasterEggId = 'advantage-win' | 'dq-reaction';
 
 export type EasterEgg = {
@@ -44,7 +46,8 @@ export function easterEggHelperText(reactionBoard: boolean): string {
   const names = easterEggsOnBoard(reactionBoard).map((egg) => egg.name);
   const list =
     names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-  return `Off by default. When on, the scoreboard and cast display play: ${list}.`;
+  const screen = IOS_WHITE_BUNDLE ? 'the scoreboard plays' : 'the scoreboard and cast display play';
+  return `Off by default. When on, ${screen}: ${list}.`;
 }
 
 /** An egg plays only when the toggle is ON and the egg exists on this board. */

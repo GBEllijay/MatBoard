@@ -546,7 +546,7 @@ export function TournamentPage() {
                   onPrefill={(prefill) => setSlotName('champion', prefill.name)}
                   placeholder="Winner"
                   ariaLabel="Champion"
-                  names={fromWhite ? 'white' : plainCoach ? 'student' : 'competitor'}
+                  names={fromWhite ? 'white' : plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
                   compact
                 />
                   )}
@@ -571,7 +571,7 @@ export function TournamentPage() {
                   onPrefill={(prefill) => setSlotName('champion', prefill.name)}
                   placeholder="Winner"
                   ariaLabel="Champion"
-                  names={fromWhite ? 'white' : plainCoach ? 'student' : 'competitor'}
+                  names={fromWhite ? 'white' : plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
                   compact
                 />
               )}
@@ -764,7 +764,7 @@ export function TournamentPage() {
                 hideBracketMenu();
               }}
             >
-              {IOS_WHITE_BUNDLE || !fs.tvStation ? 'Fullscreen' : 'Fullscreen · F'}
+              {IOS_WHITE_BUNDLE ? 'Hide menu' : !fs.tvStation ? 'Fullscreen' : 'Fullscreen · F'}
             </button>
           </div>
       </div>
@@ -774,14 +774,14 @@ export function TournamentPage() {
       <Sheet
         className="sheet--names"
         open={namesOpen}
-        title={plainCoach ? 'Student names' : 'Competitor names'}
+        title={plainCoach && !IOS_WHITE_BUNDLE ? 'Student names' : 'Competitor names'}
         onClose={() => {
           setPendingPasteNames(null);
           setNamesOpen(false);
         }}
       >
         <p className="tournament__sheet-copy">
-          {tournament.size} {plainCoach ? 'student' : 'competitor'}
+          {tournament.size} {plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
           {tournament.size === 1 ? '' : 's'}, one bracket
           {byeCountHint(tournament)}.
           {threePerson
@@ -796,7 +796,7 @@ export function TournamentPage() {
             value={pasteDraft}
             rows={4}
             placeholder="One name per line, or commas: Ana, Ben, Cam"
-            aria-label={plainCoach ? 'Paste student names' : 'Paste competitor names'}
+            aria-label={plainCoach && !IOS_WHITE_BUNDLE ? 'Paste student names' : 'Paste competitor names'}
             onChange={(event) => setPasteDraft(event.target.value)}
             onPaste={(event) => {
               const names = parseNameList(event.clipboardData.getData('text'));
@@ -862,9 +862,17 @@ export function TournamentPage() {
                   value={slotName(tournament, id)}
                   onChange={(value) => setSlotName(id, value)}
                   onPrefill={(prefill) => setSlotName(id, prefill.name)}
-                  placeholder={fromWhite ? 'Competitor name' : plainCoach ? 'Student name' : seedPlaceholder(index)}
-                  ariaLabel={fromWhite ? `Competitor ${index + 1}` : plainCoach ? `Student name ${index + 1}` : `Competitor ${index + 1}`}
-                  names={fromWhite ? 'white' : plainCoach ? 'student' : 'competitor'}
+                  placeholder={
+                    fromWhite || IOS_WHITE_BUNDLE ? 'Competitor name' : plainCoach ? 'Student name' : seedPlaceholder(index)
+                  }
+                  ariaLabel={
+                    fromWhite || IOS_WHITE_BUNDLE
+                      ? `Competitor ${index + 1}`
+                      : plainCoach
+                        ? `Student name ${index + 1}`
+                        : `Competitor ${index + 1}`
+                  }
+                  names={fromWhite ? 'white' : plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
                 />
               </label>
             </li>
@@ -1328,7 +1336,7 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
     isThreePersonBracket(tournament) && id === THREE_PERSON_LOSER_SLOT
       ? 'Loser'
       : seedIndex >= 0
-        ? plainCoach
+        ? plainCoach && !IOS_WHITE_BUNDLE
           ? 'Student name'
           : seedPlaceholder(seedIndex)
         : 'Winner';
@@ -1368,13 +1376,13 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
             onPrefill={(prefill) => setSlotName(id, prefill.name)}
             placeholder={placeholder}
             ariaLabel={
-              plainCoach
+              plainCoach && !IOS_WHITE_BUNDLE
                 ? `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} student${
                     seedIndex >= 0 ? ` ${seedIndex + 1}` : ''
                   }`
                 : `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} competitor`
             }
-            names={plainCoach ? 'student' : 'competitor'}
+            names={plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
             compact
           />
           {gym ? <span className="t-slot__gym">{gym}</span> : null}
