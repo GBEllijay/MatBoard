@@ -50,6 +50,16 @@ final class VisualParityTests: XCTestCase {
         XCTAssertNil(legacy.kidsEnabled)
     }
 
+    func testOldRosterRowsStillDecode() throws {
+        let json = #"{"id":"11111111-1111-1111-1111-111111111111","name":"Ana","belt":"purple","team":"North"}"#
+        let c = try JSONDecoder().decode(Competitor.self, from: Data(json.utf8))
+        XCTAssertEqual(c.name, "Ana")
+        XCTAssertEqual(c.belt, .purple)
+        XCTAssertEqual(c.team, "North")
+        XCTAssertEqual(c.weight, "")
+        XCTAssertEqual(c.age, "")
+    }
+
     func testSemifinalsFitAPortraitPhone() {
         let width: CGFloat = 390
         XCTAssertTrue(BracketFit.fitsWithoutScrolling(rounds: 2, width: width))

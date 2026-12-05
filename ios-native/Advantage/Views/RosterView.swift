@@ -1,11 +1,17 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Bracket Roster: match names on this device. Not attendance and not an account.
 struct RosterView: View {
     @EnvironmentObject var data: AppData
+    @EnvironmentObject var router: Router
     @State private var editing: Competitor?
     @State private var search = ""
     @State private var cheer = false
+    @State private var importing = false
+    @State private var exporting = false
+    @State private var csvDocument: CsvDocument?
+    @State private var note: String?
 
     private var filtered: [Competitor] {
         let list = data.roster.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -23,6 +29,13 @@ struct RosterView: View {
                         .background(Theme.navy2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.line, lineWidth: 1))
                         .foregroundStyle(Theme.ink)
+                    tools
+                    if let note {
+                        Text(note).font(.footnote).foregroundStyle(Theme.gold2)
+                    }
+                    Text("Names for a mock tournament, saved on this device. Columns: name, gym, weight, division, age, rank.")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.ink.opacity(0.88))
                     if data.roster.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("No names yet").font(.title3.weight(.bold)).foregroundStyle(Theme.ink)
@@ -35,17 +48,7 @@ struct RosterView: View {
                         }
                         .advCard()
                     } else {
-                        Text("\(data.roster.count) names")
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(Theme.muted)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        ForEach(filtered) { c in
-                            Button { editing = c } label: { row(c) }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button("Delete", role: .destructive) { data.delete(c) }
-                                }
-                        }
+                        sheet
                     }
                 }
                 .padding(16)
@@ -74,24 +77,123 @@ struct RosterView: View {
                 }
             }
         }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText]) { result in
+            switch result {
+            case .success(let url):
+                let ok = url.startAccessingSecurityScopedResource()
+                defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                guard let raw = try? String(contentsOf: url, encoding: .utf8) else {
+                    note = "That file could not be read."
+                    return
+                }
+                let parsed = RosterCsv.parse(raw)
+                if let error = parsed.error { note = error; return }
+                if parsed.rows.isEmpty { note = "No named rows were in that file."; return }
+                data.roster = parsed.rows.map { row in
+                    Competitor(name: row.name, belt: RosterCsv.belt(for: row.rank), team: row.gym, weight: row.weight, division: row.division, age: row.age)
+                }
+                var bits = ["Loaded \(parsed.rows.count) competitor\(parsed.rows.count == 1 ? "" : "s")."]
+                if parsed.skipped > 0 { bits.append("Skipped \(parsed.skipped).") }
+                if parsed.truncated > 0 { bits.append("Kept the first \(parsed.rows.count).") }
+                note = bits.joined(separator: " ")
+            case .failure(let error):
+                note = error.localizedDescription
+            }
+        }
+        .fileExporter(isPresented: $exporting, document: csvDocument, contentType: .commaSeparatedText, defaultFilename: "bracket-roster") { result in
+            if case .failure(let error) = result { note = error.localizedDescription }
+        }
+    }
+
+    private var tools: some View {
+        VStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
+                Button("Upload") { importing = true }.buttonStyle(GhostButtonStyle())
+                Button("Download") { exportCsv() }.buttonStyle(GhostButtonStyle())
+            }
+            Button("Fill bracket") { fillBracket() }
+                .buttonStyle(PrimaryButtonStyle())
+        }
+    }
+
+    private var sheet: some View {
+        ScrollView(.horizontal) {
+            VStack(alignment: .leading, spacing: 0) {
+                headerRow
+                ForEach(filtered) { c in
+                    Button { editing = c } label: { row(c) }
+                        .buttonStyle(.plain)
+                        .contextMenu { Button("Delete", role: .destructive) { data.delete(c) } }
+                }
+            }
+            .padding(8)
+            .background(Color(hex: 0xF7F4EE), in: RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    private var headerRow: some View {
+        HStack(spacing: 0) {
+            Text("").frame(width: 28)
+            col("name", 140)
+            col("gym", 120)
+            col("weight", 72)
+            col("division", 100)
+            col("age", 48)
+            col("rank", 88)
+        }
+        .font(.caption.weight(.heavy))
+        .foregroundStyle(Color(hex: 0x5C5348))
+        .padding(.vertical, 6)
+    }
+
+    private func col(_ title: String, _ width: CGFloat) -> some View {
+        Text(title).frame(width: width, alignment: .leading)
+    }
+
+    private func exportCsv() {
+        let rows = data.roster.map { c in
+            RosterCsv.Row(name: c.name, gym: c.team, weight: c.weight, division: c.division, age: c.age, rank: c.belt.rawValue.capitalized)
+        }
+        csvDocument = CsvDocument(text: RosterCsv.format(rows))
+        exporting = true
+    }
+
+    private func fillBracket() {
+        let named = data.roster.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        guard named.count >= 2 else {
+            note = "Add at least two names before filling a bracket."
+            return
+        }
+        let entrants = Array(named.prefix(64)).map(Entrant.init)
+        let division = named.first(where: { !$0.division.isEmpty })?.division ?? "Open"
+        let t = BracketBuilder.build(name: "Bracket Roster", division: division, entrants: entrants)
+        data.update(t)
+        note = "Placed \(entrants.count) competitor\(entrants.count == 1 ? "" : "s") on the bracket."
+        router.open(.bracket(t.id))
     }
 
     private func row(_ c: Competitor) -> some View {
         HStack(spacing: 0) {
             beltBar(c.belt)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(c.name).font(.headline).foregroundStyle(Theme.ink)
-                Text([c.belt.label, c.team].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted)
-            }
-            .padding(.horizontal, 12)
-            Spacer()
+            cell(c.name, 140, heavy: true)
+            cell(c.team, 120)
+            cell(c.weight, 72)
+            cell(c.division, 100)
+            cell(c.age, 48)
+            cell(c.belt.rawValue.capitalized, 88)
         }
-        .frame(minHeight: 64)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .frame(minHeight: 48)
+        .background(Color.white)
+        .overlay(Rectangle().frame(height: 1).foregroundStyle(Color(hex: 0xE4D8C4)), alignment: .bottom)
         .contentShape(Rectangle())
+    }
+
+    private func cell(_ text: String, _ width: CGFloat, heavy: Bool = false) -> some View {
+        Text(text.isEmpty ? "—" : text)
+            .font(heavy ? .subheadline.weight(.heavy) : .subheadline)
+            .foregroundStyle(Color(hex: 0x1A1408))
+            .lineLimit(1)
+            .frame(width: width, alignment: .leading)
     }
 
     private func beltBar(_ belt: Belt) -> some View {
@@ -114,12 +216,15 @@ struct CompetitorEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Name") {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                field("Name") {
                     TextField("Full name", text: $competitor.name)
                         .textInputAutocapitalization(.words)
+                        .padding(12)
+                        .background(Theme.navy2, in: RoundedRectangle(cornerRadius: 10))
                 }
-                Section("Belt") {
+                field("Belt") {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                         ForEach(Belt.allCases) { belt in
                             Button { competitor.belt = belt } label: {
@@ -144,22 +249,21 @@ struct CompetitorEditor: View {
                         }
                     }
                 }
-                Section("Team (optional)") {
-                    TextField("Team or academy", text: $competitor.team)
-                }
-                Section("Note (optional)") {
-                    TextField("Weight class, age group", text: $competitor.note)
-                }
+                field("Gym") { lineField("Gym", $competitor.team) }
+                field("Weight") { lineField("Weight", $competitor.weight) }
+                field("Division") { lineField("Division", $competitor.division) }
+                field("Age") { lineField("Age", $competitor.age) }
+                field("Note") { lineField("Note", $competitor.note) }
                 if !isNew {
-                    Section {
-                        Button("Delete name", role: .destructive) {
-                            onDelete()
-                            dismiss()
-                        }
+                    Button("Delete name", role: .destructive) {
+                        onDelete()
+                        dismiss()
                     }
+                    .frame(minHeight: Theme.minTap)
                 }
+                }
+                .padding(16)
             }
-            .scrollContentBackground(.hidden)
             .background(Theme.navy)
             .navigationTitle(isNew ? "Add name" : "Edit name")
             .navigationBarTitleDisplayMode(.inline)
@@ -176,6 +280,33 @@ struct CompetitorEditor: View {
                 }
             }
         }
+    }
+
+    private func field<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.caption.weight(.heavy)).tracking(1).foregroundStyle(Theme.gold2)
+            content()
+        }
+    }
+
+    private func lineField(_ prompt: String, _ text: Binding<String>) -> some View {
+        TextField(prompt, text: text)
+            .padding(12)
+            .foregroundStyle(Theme.ink)
+            .background(Theme.navy2, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+struct CsvDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.commaSeparatedText, .plainText] }
+    var text: String
+    init(text: String) { self.text = text }
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+        text = String(decoding: data, as: UTF8.self)
+    }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(text.utf8))
     }
 }
 

@@ -44,12 +44,52 @@ enum Belt: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 /// A saved match name on this device. Not attendance, not an account.
+/// Columns match the website Bracket Roster: name, gym, weight, division, age, rank.
 struct Competitor: Codable, Identifiable, Hashable, Sendable {
     var id: UUID = UUID()
     var name: String
     var belt: Belt = .white
+    /// Gym. The website CSV column is `gym`.
     var team: String = ""
     var note: String = ""
+    var weight: String = ""
+    var division: String = ""
+    var age: String = ""
+
+    init(id: UUID = UUID(), name: String, belt: Belt = .white, team: String = "", note: String = "", weight: String = "", division: String = "", age: String = "") {
+        self.id = id
+        self.name = name
+        self.belt = belt
+        self.team = team
+        self.note = note
+        self.weight = weight
+        self.division = division
+        self.age = age
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try c.decode(String.self, forKey: .name)
+        belt = try c.decodeIfPresent(Belt.self, forKey: .belt) ?? .white
+        team = try c.decodeIfPresent(String.self, forKey: .team) ?? ""
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        weight = try c.decodeIfPresent(String.self, forKey: .weight) ?? ""
+        division = try c.decodeIfPresent(String.self, forKey: .division) ?? ""
+        age = try c.decodeIfPresent(String.self, forKey: .age) ?? ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(belt, forKey: .belt)
+        try c.encode(team, forKey: .team)
+        try c.encode(note, forKey: .note)
+        try c.encode(weight, forKey: .weight)
+        try c.encode(division, forKey: .division)
+        try c.encode(age, forKey: .age)
+    }
 }
 
 enum SampleData {
