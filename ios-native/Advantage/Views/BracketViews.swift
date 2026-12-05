@@ -12,6 +12,8 @@ struct BracketListView: View {
                     Button { router.open(.newBracket) } label: { Label("New bracket", systemImage: "plus") }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(data.roster.count < 2)
+                    Button("Bracket Roster") { router.open(.roster) }
+                        .buttonStyle(GhostButtonStyle())
                     if data.roster.count < 2 {
                         VStack(spacing: 10) {
                             Text("Add at least two names to the Bracket Roster first.")

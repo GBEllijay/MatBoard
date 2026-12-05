@@ -146,37 +146,26 @@ struct SkinFill: View {
     }
 }
 
-/// Penalty-man Back mark. Tap goes back. Hold goes Home, same as the website.
+/// Penalty-man Back mark. One tap goes back exactly one page. The centre logo is Home.
 struct PenaltyBackButton: View {
     @EnvironmentObject var router: Router
-    @State private var heldHome = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            Image("PenaltyBack")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 36, height: 36)
-                .accessibilityHidden(true)
-            Text("Back")
-                .font(.system(size: 11, weight: .heavy))
-                .foregroundStyle(Theme.ink)
-        }
-        .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if heldHome {
-                heldHome = false
-                return
+        Button { router.back() } label: {
+            VStack(spacing: 0) {
+                Image("PenaltyBack")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 36, height: 36)
+                    .accessibilityHidden(true)
+                Text("Back")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(Theme.ink)
             }
-            router.back()
+            .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
         }
-        .onLongPressGesture(minimumDuration: 0.48, maximumDistance: 12) {
-            heldHome = true
-            router.goHome()
-        }
+        .buttonStyle(.plain)
         .accessibilityLabel("Back")
-        .accessibilityHint("Hold for Home")
     }
 }
 

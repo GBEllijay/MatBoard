@@ -40,6 +40,12 @@ struct HomeView: View {
                 VStack(spacing: 18) {
                     heroCard
 
+                    HStack(spacing: 8) {
+                        navLink("Scoreboard") { go(.scoreboard(nil)) }
+                        navLink("Round timer") { go(.timer) }
+                        navLink("Brackets") { go(.brackets) }
+                    }
+
                     if wide {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 18, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) {
                             cards
@@ -119,6 +125,16 @@ struct HomeView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.black.opacity(0.64), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func navLink(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 40)
+        }
+        .buttonStyle(.plain)
     }
 
     private func woodblock(_ name: String) -> some View {
