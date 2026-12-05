@@ -10,6 +10,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = AdvantageRoundEndForeground.shared
         configureAdvantagePlaybackSession()
+        AdvantageAudioResume.shared.start()
         return true
     }
 
@@ -28,7 +29,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        configureAdvantagePlaybackSession()
+        restoreAdvantagePlaybackAfterInterruption()
         AdvantageIdleTimer.reapply()
     }
 

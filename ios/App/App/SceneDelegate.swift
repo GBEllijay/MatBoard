@@ -4,6 +4,7 @@ import StoreKit
 import Security
 import UserNotifications
 import AVFoundation
+import WebKit
 
 /// Existing App Store products. Do not rename these.
 /// Advantage Monthly is sold, and a current period unlocks the same features as the one-time Unlock.
@@ -408,6 +409,65 @@ func configureAdvantagePlaybackSession() {
     }
 }
 
+/// Siri, a phone call, an alarm, or a notification can leave the page silent.
+/// When that ends, or when media services reset, put the playback session back
+/// and ask the page to resume. The page listens for `advantage:audio-resume`.
+final class AdvantageAudioResume {
+    static let shared = AdvantageAudioResume()
+
+    weak var controller: AdvantageBridgeViewController?
+    private var tokens: [NSObjectProtocol] = []
+
+    func attach(_ controller: AdvantageBridgeViewController) {
+        self.controller = controller
+    }
+
+    func start() {
+        guard tokens.isEmpty else { return }
+        let center = NotificationCenter.default
+        tokens.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { note in
+            guard AdvantageAudioResume.interruptionEnded(note) else { return }
+            restoreAdvantagePlaybackAfterInterruption()
+        })
+        tokens.append(center.addObserver(
+            forName: AVAudioSession.mediaServicesWereResetNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            restoreAdvantagePlaybackAfterInterruption()
+        })
+    }
+
+    func notifyWeb() {
+        let script = "window.dispatchEvent(new Event('advantage:audio-resume'))"
+        controller?.webView?.evaluateJavaScript(script, completionHandler: nil)
+    }
+
+    private static func interruptionEnded(_ note: Notification) -> Bool {
+        guard let typeValue = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue,
+              let type = AVAudioSession.InterruptionType(rawValue: typeValue) else {
+            return false
+        }
+        return type == .ended
+    }
+}
+
+func restoreAdvantagePlaybackAfterInterruption() {
+    if !Thread.isMainThread {
+        DispatchQueue.main.async {
+            restoreAdvantagePlaybackAfterInterruption()
+        }
+        return
+    }
+    configureAdvantagePlaybackSession()
+    try? AVAudioSession.sharedInstance().setActive(true)
+    AdvantageAudioResume.shared.notifyWeb()
+}
+
 @objc(AdvantageRoundEndAlertsPlugin)
 public class AdvantageRoundEndAlertsPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "AdvantageRoundEndAlertsPlugin"
@@ -508,6 +568,7 @@ public class AdvantageRoundEndAlertsPlugin: CAPPlugin, CAPBridgedPlugin {
 class AdvantageBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
+        AdvantageAudioResume.shared.attach(self)
         configureAdvantagePlaybackSession()
         bridge?.registerPluginInstance(AdvantagePurchasesPlugin())
         bridge?.registerPluginInstance(AdvantageRoundEndAlertsPlugin())
@@ -521,8 +582,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
+        let root = AdvantageBridgeViewController()
+        AdvantageAudioResume.shared.attach(root)
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = AdvantageBridgeViewController()
+        window?.rootViewController = root
         window?.makeKeyAndVisible()
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }

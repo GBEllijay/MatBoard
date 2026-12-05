@@ -22,7 +22,7 @@ test('iOS reuses the existing App Store product ids', () => {
   assert.doesNotMatch(readFileSync(new URL('./purchases.ts', import.meta.url), 'utf8'), /restore-only|Restore only/);
   assert.match(swift, /screenshot launch never calls StoreKit/i);
   assert.equal(project.includes('PRODUCT_BUNDLE_IDENTIFIER = com.advantagebjjtimer.white;'), true);
-  assert.equal(project.includes('CURRENT_PROJECT_VERSION = 4;'), true);
+  assert.equal(project.includes('CURRENT_PROJECT_VERSION = 6;'), true);
   assert.equal(project.includes('MARKETING_VERSION = 1.0;'), true);
   assert.equal(project.includes('TARGETED_DEVICE_FAMILY = "1,2";'), true);
 });

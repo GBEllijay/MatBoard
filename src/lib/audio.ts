@@ -170,13 +170,39 @@ let parouBuffer: AudioBuffer | null = null;
 let parouLoad: Promise<AudioBuffer | null> | null = null;
 let beginBuffer: AudioBuffer | null = null;
 let beginLoad: Promise<AudioBuffer | null> | null = null;
+/** Bumps when a context is discarded so an in-flight decode is not kept. */
+let contextGeneration = 0;
+
+/**
+ * WebKit reports `interrupted` after Siri, a call, an alarm, or a notification.
+ * That is not `suspended`. A resume that only checks `suspended` leaves the cue silent.
+ */
+function audioState(audio: AudioContext): string {
+  return audio.state;
+}
+
+function forgetContext(): void {
+  contextGeneration += 1;
+  ctx = null;
+  master = null;
+  noiseBuffer = null;
+  parouBuffer = null;
+  parouLoad = null;
+  beginBuffer = null;
+  beginLoad = null;
+}
+
+async function retireContext(audio: AudioContext): Promise<void> {
+  if (ctx === audio) forgetContext();
+  try {
+    if (audioState(audio) !== 'closed') await audio.close();
+  } catch {
+    /* already closed */
+  }
+}
 
 export async function unlockAudio(): Promise<void> {
-  await ensureIosPlaybackSession();
-  const audio = getContext();
-  if (audio.state === 'suspended') {
-    await audio.resume();
-  }
+  await ensureAudioRunning();
   void loadParouBuffer();
   void loadBeginBuffer();
 }
@@ -221,41 +247,150 @@ function ensureIosPlaybackSession(): Promise<void> {
   return iosPlaybackReady;
 }
 
-if (readIosWhiteBuild() && typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') iosPlaybackReady = null;
-  });
-}
-
 /** True when this document already has an unlocked context that can be heard. */
 export function isAudioRunning(): boolean {
   return ctx?.state === 'running';
 }
 
-/** Resume this document's context. False when the browser still blocks audio. */
-export async function ensureAudioRunning(): Promise<boolean> {
-  try {
-    await ensureIosPlaybackSession();
-    const audio = getContext();
-    if (audio.state === 'suspended') await audio.resume();
-    return audio.state === 'running';
-  } catch {
-    return false;
-  }
+let resumeFlight: Promise<boolean> | null = null;
+let gestureResumeArmed = false;
+
+/** Resume this document's context. False when playback is still blocked. */
+export function ensureAudioRunning(): Promise<boolean> {
+  if (resumeFlight) return resumeFlight;
+  let settle: (running: boolean) => void = () => {};
+  resumeFlight = new Promise<boolean>((resolve) => {
+    settle = resolve;
+  });
+  void runResume().then(
+    (running) => {
+      resumeFlight = null;
+      settle(running);
+    },
+    () => {
+      resumeFlight = null;
+      settle(false);
+    },
+  );
+  return resumeFlight;
 }
 
-function getContext(): AudioContext {
-  if (!ctx) {
-    const Ctor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) {
-      throw new Error('Web Audio is not available');
-    }
-    // Synth + decoded Parou stay on this context (not <audio>/<video>) so short
-    // gym cues mix over floor music instead of taking the media session.
-    ctx = new Ctor();
-    master = buildMaster(ctx);
+async function runResume(): Promise<boolean> {
+  await ensureIosPlaybackSession();
+  return resumeOrReplace();
+}
+
+async function resumeOrReplace(): Promise<boolean> {
+  const audio = getContext();
+  if (audioState(audio) === 'running') return true;
+  const resumed = await tryResume(audio, true);
+  if (resumed) return true;
+  // Still suspended: leave it so a later gesture can unlock it.
+  if (ctx && audioState(ctx) !== 'closed') return false;
+  const fresh = getContext();
+  if (fresh === audio) return false;
+  if (audioState(fresh) === 'running') return true;
+  return tryResume(fresh, false);
+}
+
+/**
+ * Call resume whenever the context is not running.
+ * A failed resume, or a context that stays `interrupted`, is closed and the
+ * next getContext() rebuilds the same cue bus. A `suspended` context that
+ * cannot start yet is kept, so desktop and Android still unlock on a gesture.
+ */
+async function tryResume(audio: AudioContext, allowRetire: boolean): Promise<boolean> {
+  const before = audioState(audio);
+  if (before === 'running') return true;
+  if (before === 'interrupted') armResumeOnNextGesture();
+  if (before === 'closed') {
+    if (allowRetire) await retireContext(audio);
+    return false;
   }
-  return ctx;
+  let failed = false;
+  try {
+    await audio.resume();
+  } catch {
+    failed = true;
+  }
+  const after = audioState(audio);
+  if (after === 'running') return true;
+  const interrupted = before === 'interrupted' || after === 'interrupted';
+  if (allowRetire && (after === 'closed' || (interrupted && (failed || after === 'interrupted')))) {
+    await retireContext(audio);
+  }
+  return false;
+}
+
+/** The next tap after an interruption can start a context the page could not resume alone. */
+function armResumeOnNextGesture(): void {
+  if (gestureResumeArmed || typeof window === 'undefined') return;
+  gestureResumeArmed = true;
+  const once = () => {
+    window.removeEventListener('pointerdown', once, true);
+    window.removeEventListener('touchend', once, true);
+    gestureResumeArmed = false;
+    void ensureAudioRunning().then((running) => {
+      if (!running && ctx && audioState(ctx) === 'interrupted') armResumeOnNextGesture();
+    });
+  };
+  window.addEventListener('pointerdown', once, true);
+  window.addEventListener('touchend', once, true);
+}
+
+function onContextState(audio: AudioContext): void {
+  if (ctx !== audio) return;
+  const state = audioState(audio);
+  if (state === 'interrupted') armResumeOnNextGesture();
+  if (state === 'running') return;
+  if (state === 'closed') {
+    forgetContext();
+    return;
+  }
+  void ensureAudioRunning();
+}
+
+function resumeIfContextExists(): void {
+  if (!ctx) return;
+  if (audioState(ctx) === 'closed') {
+    forgetContext();
+    return;
+  }
+  void ensureAudioRunning();
+}
+
+function bindResumeSignals(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (readIosWhiteBuild()) iosPlaybackReady = null;
+    resumeIfContextExists();
+  });
+  window.addEventListener('pageshow', () => resumeIfContextExists());
+  window.addEventListener('focus', () => resumeIfContextExists());
+  window.addEventListener('advantage:audio-resume', () => {
+    if (readIosWhiteBuild()) iosPlaybackReady = null;
+    void ensureAudioRunning();
+  });
+}
+
+bindResumeSignals();
+
+function getContext(): AudioContext {
+  if (ctx && audioState(ctx) !== 'closed') return ctx;
+  if (ctx) forgetContext();
+  const Ctor = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) {
+    throw new Error('Web Audio is not available');
+  }
+  // Synth + decoded Parou stay on this context (not <audio>/<video>) so short
+  // gym cues mix over floor music instead of taking the media session.
+  const created = new Ctor();
+  ctx = created;
+  master = buildMaster(created);
+  created.addEventListener('statechange', () => onContextState(created));
+  if (audioState(created) === 'interrupted') armResumeOnNextGesture();
+  return created;
 }
 
 function getMaster(sound: 'bell' | 'other' = 'other'): GainNode {
@@ -556,10 +691,8 @@ function scheduleNoise(
 
 async function playAfterResume(play: () => void): Promise<void> {
   try {
-    await ensureIosPlaybackSession();
-    const audio = getContext();
-    if (audio.state === 'suspended') await audio.resume();
-    if (audio.state === 'suspended') return;
+    const running = await ensureAudioRunning();
+    if (!running) return;
     play();
   } catch {
     /* no Web Audio */
@@ -745,13 +878,23 @@ function loadCueBuffer(
 ): Promise<AudioBuffer | null> {
   if (slot.buffer) return Promise.resolve(slot.buffer);
   if (!slot.load) {
+    const generation = contextGeneration;
     slot.load = (async () => {
       try {
         const audio = getContext();
         const res = await fetch(url);
         if (!res.ok) return null;
         const data = await res.arrayBuffer();
-        slot.buffer = await audio.decodeAudioData(data.slice(0));
+        if (generation !== contextGeneration) {
+          slot.load = null;
+          return loadCueBuffer(url, slot);
+        }
+        const decoded = await audio.decodeAudioData(data.slice(0));
+        if (generation !== contextGeneration) {
+          slot.load = null;
+          return loadCueBuffer(url, slot);
+        }
+        slot.buffer = decoded;
         return slot.buffer;
       } catch {
         slot.load = null;

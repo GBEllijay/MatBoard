@@ -102,3 +102,29 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(project, /AdvantageDevice\.swift in Sources/);
   assert.match(project, /AdvantageRoundIntents\.swift in Sources/);
 });
+
+test('an audio interruption resumes playback and tells the page to resume', () => {
+  const delegate = read('../../ios/App/App/SceneDelegate.swift');
+  const appDelegate = read('../../ios/App/App/AppDelegate.swift');
+  const audio = read('../lib/audio.ts');
+  assert.match(delegate, /AVAudioSession\.interruptionNotification/);
+  assert.match(delegate, /AVAudioSession\.mediaServicesWereResetNotification/);
+  assert.match(delegate, /InterruptionType\(rawValue: typeValue\)/);
+  assert.match(delegate, /return type == \.ended/);
+  assert.match(delegate, /func restoreAdvantagePlaybackAfterInterruption\(\)/);
+  assert.match(delegate, /configureAdvantagePlaybackSession\(\)/);
+  assert.match(delegate, /setActive\(true\)/);
+  assert.match(delegate, /window\.dispatchEvent\(new Event\('advantage:audio-resume'\)\)/);
+  assert.match(delegate, /queue: \.main/);
+  assert.match(delegate, /DispatchQueue\.main\.async/);
+  assert.doesNotMatch(delegate, /browser/i);
+  assert.match(appDelegate, /AdvantageAudioResume\.shared\.start\(\)/);
+  assert.match(appDelegate, /restoreAdvantagePlaybackAfterInterruption\(\)/);
+  assert.match(audio, /advantage:audio-resume/);
+  assert.match(audio, /addEventListener\('statechange'/);
+  assert.match(audio, /visibilitychange/);
+  assert.match(audio, /pageshow/);
+  assert.match(audio, /addEventListener\('focus'/);
+  assert.match(audio, /pointerdown/);
+  assert.match(audio, /touchend/);
+});
