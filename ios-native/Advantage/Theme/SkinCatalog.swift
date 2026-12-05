@@ -42,7 +42,7 @@ struct SkinPaint: Equatable {
 enum SkinCatalog {
     static let defaultScoreboard = "MOCK_TOURNAMENT"
     static let defaultTimer = "LED_GYM_WALL"
-    static let defaultBracket = "advantage"
+    static let defaultBracket = "comp-arena"
 
     /// Scoreboard-only. These are the six tiles that were wrongly listed on the round timer.
     static let scoreboardOnlyIDs = [
@@ -69,7 +69,11 @@ enum SkinCatalog {
 
     static var scoreboardPickerIDs: [String] { scoreboardOnlyIDs + BoardCatalog.kidsIDs + polishedScoreboardIDs }
     static var timerPickerIDs: [String] { timerOnlyIDs + polishedTimerIDs }
-    static var bracketPickerIDs: [String] { ["advantage", "dark"] + BoardCatalog.kidsIDs + polishedTimerIDs }
+    /// Website order: Advantage, Dark, Podium & Mat Strip, then Arena, Championship Podium, Competition Mat.
+    /// Arena is the default even though it is not the first tile (`DEFAULT_BRACKET_THEME` on the site).
+    static var bracketPickerIDs: [String] {
+        ["advantage", "dark", "podium", "comp-arena", "comp-podium", "comp-mat"] + BoardCatalog.kidsIDs + polishedTimerIDs
+    }
 
     /// Saved ids from the website (and the old "Keynote" name) become the slug this app stores.
     static let aliases: [String: String] = [
@@ -248,6 +252,10 @@ enum SkinCatalog {
         "arcade-fighter": "Arcade Fighter",
         "advantage": "Advantage",
         "dark": "Dark",
+        "podium": "Podium & Mat Strip",
+        "comp-arena": "Arena",
+        "comp-podium": "Championship Podium",
+        "comp-mat": "Competition Mat",
     ]
 
     private static let paints: [String: SkinPaint] = {
@@ -319,6 +327,14 @@ enum SkinCatalog {
         add(board("arcade-fighter", bg: 0x07060C, field: 0x120A18, laneA: 0x1C46CC, laneB: 0xF4F1EA, laneBInk: 0x140818,
                   points: 0xFFD23F, adv: 0x35E0FF, pen: 0xFF6B78, accent: 0xFFD23F, digit: 0xFFFFFF, digits: .plain,
                   work: 0xFFD23F, rest: 0x35E0FF))
+        add(board("comp-arena", bg: 0x07080C, field: 0x12141A, laneA: 0x0F8A45, laneB: 0xF6C000, laneBInk: 0xF4F1EA,
+                  points: 0x0F8A45, adv: 0xF6C000, pen: 0xC8102E, accent: 0xF6C000, digit: 0xF4F1EA, digits: .plain))
+        add(board("comp-podium", bg: 0x121417, field: 0x1C1F25, laneA: 0xF7F5F0, laneB: 0xC5CAD1, laneBInk: 0x14161C,
+                  points: 0xD9B24A, adv: 0xC0C6CE, pen: 0xB08D57, accent: 0xD9B24A, digit: 0xF4F1EA, digits: .plain))
+        add(board("comp-mat", bg: 0x07150F, field: 0x114A32, laneA: 0xFFFFFF, laneB: 0x004EBA, laneBInk: 0xFFFFFF,
+                  points: 0xF6C000, adv: 0x17784A, pen: 0x14161C, accent: 0xF6C000, digit: 0xF4F1EA, digits: .plain))
+        add(board("podium", bg: 0x071A14, field: 0x0F8A45, laneA: 0x0F8A45, laneB: 0x0F8A45, laneBInk: 0xFFFFFF,
+                  points: 0xFFE34A, adv: 0xF6C000, pen: 0xC8102E, accent: 0xFFE34A, digit: 0xFFFFFF, digits: .plain))
         add(board("advantage", bg: 0x12243A, field: 0x16304C, laneA: 0x223BCA, laneB: 0xF8F9FC, laneBInk: 0x102048,
                   points: 0x4AAF45, adv: 0xFC9C36, pen: 0xC8102E, accent: 0xF0C24B, digit: 0xF5F1E8, digits: .plain))
         add(board("dark", bg: 0x07080B, field: 0x10131A, laneA: 0x141820, laneB: 0x1A1E28, laneBInk: 0xF5F1E8,

@@ -35,6 +35,16 @@ final class SkinCatalogTests: XCTestCase {
         XCTAssertEqual(SkinCatalog.scoreboardSkin("KEYNOTE"), "stage")
         XCTAssertEqual(SkinCatalog.scoreboardSkin("KIDS_ARCADE"), "kids-arcade")
         XCTAssertEqual(SkinCatalog.bracketSkin("bright"), "advantage")
+        XCTAssertEqual(SkinCatalog.defaultBracket, "comp-arena")
+        XCTAssertEqual(SkinCatalog.bracketSkin(nil), "comp-arena")
+        XCTAssertEqual(SkinCatalog.label("comp-arena"), "Arena")
+        XCTAssertEqual(SkinCatalog.label("comp-podium"), "Championship Podium")
+        XCTAssertEqual(SkinCatalog.label("comp-mat"), "Competition Mat")
+        XCTAssertEqual(SkinCatalog.label("podium"), "Podium & Mat Strip")
+        XCTAssertEqual(
+            Array(SkinCatalog.bracketPickerIDs.prefix(6)),
+            ["advantage", "dark", "podium", "comp-arena", "comp-podium", "comp-mat"]
+        )
         XCTAssertTrue(SkinCatalog.scoreboardPickerIDs.contains("heavy-metal"))
         XCTAssertTrue(SkinCatalog.timerPickerIDs.contains("heavy-metal"))
         XCTAssertTrue(SkinCatalog.bracketPickerIDs.contains("heavy-metal"))

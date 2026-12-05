@@ -39,6 +39,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     heroCard
+                    if !wide { heroStage }
 
                     HStack(spacing: 8) {
                         navLink("Scoreboard") { go(.scoreboard(nil)) }
@@ -110,21 +111,65 @@ struct HomeView: View {
                 .font(.body.weight(.medium))
                 .foregroundStyle(Color.white.opacity(0.86))
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.")
-                .font(.subheadline)
-                .foregroundStyle(Color.white.opacity(0.66))
-                .fixedSize(horizontal: false, vertical: true)
-            if !store.isUnlocked {
-                buyPill
-                Text("One-time purchase. Yours to keep.")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.white.opacity(0.86))
-                    .frame(maxWidth: .infinity)
+            if wide {
+                subhead
+                if !store.isUnlocked { buyBlock }
             }
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.black.opacity(0.64), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    /// Phone hero order from `.sfh--e` under 900px: buy, then the two 16:9 shots, then the subhead.
+    private var heroStage: some View {
+        VStack(spacing: 6) {
+            if !store.isUnlocked { buyBlock }
+            preview("home-preview-scoreboard", "Advantage scoreboard with two competitors and a 05:00 match clock") { go(.scoreboard(nil)) }
+            preview("home-preview-timer", "Advantage round timer showing round 1 of 5 at 05:00") { go(.timer) }
+            subhead
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.black.opacity(0.64), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    private var subhead: some View {
+        Text("Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.")
+            .font(.subheadline)
+            .foregroundStyle(Color.white.opacity(0.72))
+            .multilineTextAlignment(wide ? .leading : .center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: wide ? .leading : .center)
+    }
+
+    private var buyBlock: some View {
+        VStack(spacing: 8) {
+            buyPill
+            Text("One-time purchase. Yours to keep.")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.white.opacity(0.86))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Color.black.opacity(0.6), in: Capsule())
+        }
+    }
+
+    private func preview(_ name: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(name)
+                .resizable()
+                .scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .padding(6)
+                .background(
+                    LinearGradient(colors: [Color(hex: 0x1A1F29), Color(hex: 0x0B0E14)], startPoint: .top, endPoint: .bottom),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                )
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     private func navLink(_ title: String, action: @escaping () -> Void) -> some View {

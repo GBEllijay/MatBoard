@@ -294,11 +294,13 @@ struct BracketDetailView: View {
     }
 
     private func boutCard(_ t: Tournament, _ b: Bout, narrow: Bool) -> some View {
-        Button { if b.a != nil && b.b != nil { selected = b } } label: {
+        let isFinal = b.round == t.roundCount - 1
+        return Button { if b.a != nil && b.b != nil { selected = b } } label: {
             VStack(spacing: 0) {
-                line(t.entrant(b.a), won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil, narrow: narrow)
+                if isFinal { finalMark }
+                line(t.entrant(b.a), top: true, won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil, narrow: narrow)
                 Divider().background(paint.accent.opacity(0.25))
-                line(t.entrant(b.b), won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil, narrow: narrow)
+                line(t.entrant(b.b), top: false, won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil, narrow: narrow)
             }
             .background(paint.card, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(b.isReady ? paint.accent : paint.muted.opacity(0.35), lineWidth: b.isReady ? 2 : 1))
@@ -310,20 +312,63 @@ struct BracketDetailView: View {
         .accessibilityLabel("\(t.entrant(b.a)?.name ?? "Open") versus \(t.entrant(b.b)?.name ?? "Open")")
     }
 
-    private func line(_ e: Entrant?, won: Bool, bye: Bool, narrow: Bool) -> some View {
+    private func line(_ e: Entrant?, top: Bool, won: Bool, bye: Bool, narrow: Bool) -> some View {
         HStack(spacing: narrow ? 5 : 8) {
             if let e { BeltChip(belt: e.belt) }
             Text(e?.name ?? (bye ? "Bye" : "—"))
                 .font((narrow ? Font.footnote : Font.subheadline).weight(won ? .heavy : .semibold))
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(won ? paint.accent : (e == nil ? paint.muted : paint.ink))
+                .foregroundStyle(laneInk(top: top, won: won, empty: e == nil))
                 .lineLimit(1)
             Spacer()
             // On a narrow phone the gold name already marks the winner, so the tick makes room for the name.
-            if won && !narrow { Image(systemName: "checkmark").foregroundStyle(paint.accent) }
+            if won && !narrow { Image(systemName: "checkmark").foregroundStyle(laneInk(top: top, won: true, empty: false)) }
         }
         .padding(.horizontal, narrow ? 7 : 10)
         .frame(height: 38)
+        .background(laneFill(top: top))
+    }
+
+    /// Competition skins paint the two lanes. Every other skin keeps the card color.
+    private func laneFill(top: Bool) -> Color {
+        switch data.bracketSkin {
+        case "comp-podium": return top ? Color(hex: 0xF7F5F0) : Color(hex: 0xC5CAD1)
+        case "comp-mat": return top ? Color.white : Theme.logoBlue
+        case "podium": return Color(hex: 0x0F8A45)
+        default: return .clear
+        }
+    }
+
+    private func laneInk(top: Bool, won: Bool, empty: Bool) -> Color {
+        switch data.bracketSkin {
+        case "comp-podium": return empty ? Color(hex: 0x14161C).opacity(0.45) : Color(hex: 0x14161C)
+        case "comp-mat": return top ? (empty ? Color(hex: 0x3B4252) : Color(hex: 0x14161C)) : .white
+        case "podium": return empty ? Color.white.opacity(0.6) : .white
+        default: return won ? paint.accent : (empty ? paint.muted : paint.ink)
+        }
+    }
+
+    /// Finals marks from tournamentCompSkins.css: gold bar, medal ribbon, scoreboard bar, gold strip.
+    @ViewBuilder private var finalMark: some View {
+        switch data.bracketSkin {
+        case "comp-arena":
+            LinearGradient(colors: [Color(hex: 0x0F8A45), Color(hex: 0xF6C000)], startPoint: .leading, endPoint: .trailing)
+                .frame(height: 4)
+        case "comp-podium":
+            HStack(spacing: 0) {
+                Color(hex: 0x0F8A45)
+                Color(hex: 0xF6C000)
+            }
+            .frame(width: 40, height: 12)
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+            .frame(maxWidth: .infinity)
+        case "comp-mat":
+            Color(hex: 0x14161C).frame(height: 8)
+        case "podium":
+            Color(hex: 0xFFE34A).frame(height: 6)
+        default:
+            EmptyView()
+        }
     }
 }
 

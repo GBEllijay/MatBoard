@@ -2,7 +2,7 @@ import Foundation
 
 struct TimerConfig: Codable, Equatable, Sendable {
     var roundSeconds: Int = 300
-    var restSeconds: Int = 60
+    var restSeconds: Int = 30
     var rounds: Int = 5
     /// Get-ready countdown before round one.
     var prepSeconds: Int = 10
@@ -11,7 +11,11 @@ struct TimerConfig: Codable, Equatable, Sendable {
     /// Website Training options "Endless". The work/rest pair repeats and never reaches Done.
     var endless: Bool = false
 
-    init(roundSeconds: Int = 300, restSeconds: Int = 60, rounds: Int = 5, prepSeconds: Int = 10, warningSeconds: Int = 10, endless: Bool = false) {
+    private enum CodingKeys: String, CodingKey {
+        case roundSeconds, restSeconds, rounds, prepSeconds, warningSeconds, endless
+    }
+
+    init(roundSeconds: Int = 300, restSeconds: Int = 30, rounds: Int = 5, prepSeconds: Int = 10, warningSeconds: Int = 10, endless: Bool = false) {
         self.roundSeconds = roundSeconds
         self.restSeconds = restSeconds
         self.rounds = rounds
@@ -23,7 +27,7 @@ struct TimerConfig: Codable, Equatable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         roundSeconds = try c.decodeIfPresent(Int.self, forKey: .roundSeconds) ?? 300
-        restSeconds = try c.decodeIfPresent(Int.self, forKey: .restSeconds) ?? 60
+        restSeconds = try c.decodeIfPresent(Int.self, forKey: .restSeconds) ?? 30
         rounds = try c.decodeIfPresent(Int.self, forKey: .rounds) ?? 5
         prepSeconds = try c.decodeIfPresent(Int.self, forKey: .prepSeconds) ?? 10
         warningSeconds = try c.decodeIfPresent(Int.self, forKey: .warningSeconds) ?? 10

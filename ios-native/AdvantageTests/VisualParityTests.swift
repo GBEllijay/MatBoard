@@ -102,6 +102,10 @@ final class VisualParityTests: XCTestCase {
         XCTAssertEqual(SkinCatalog.timerFontName("kids-arcade"), BoardCatalog.SiteFace.fredokaBold)
     }
 
+    func testDefaultBreakMatchesTheWebsite() {
+        XCTAssertEqual(TimerConfig().restSeconds, 30)
+    }
+
     func testEndlessRoundsNeverFinish() {
         let config = TimerConfig(roundSeconds: 60, restSeconds: 30, rounds: 2, prepSeconds: 0, warningSeconds: 0, endless: true)
         let third = RoundSchedule.snapshot(config: config, elapsed: 60 + 30 + 60 + 30 + 10)

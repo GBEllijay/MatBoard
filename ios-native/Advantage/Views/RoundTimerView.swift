@@ -359,6 +359,7 @@ struct RoundTimerContent: View {
         }
         if args.contains("-autoStartTimer") { clock.start() }
         if args.contains("-openTVTimer") { showTV = true }
+        if args.contains("-openOptions") { showOptions = true }
     }
     #endif
 }

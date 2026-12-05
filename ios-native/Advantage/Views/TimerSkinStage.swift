@@ -398,16 +398,16 @@ struct FlipDigitCard: View {
 
     var body: some View {
         GeometryReader { geo in
-            let half = geo.size.height / 2
+            let leafHeight = geo.size.height / 2
             ZStack {
                 VStack(spacing: 0) {
-                    half(character, top: true, height: half)
-                    half(character, top: false, height: half)
+                    half(character, top: true, height: leafHeight)
+                    half(character, top: false, height: leafHeight)
                 }
                 VStack(spacing: 0) {
-                    half(leaf, top: true, height: half)
+                    half(leaf, top: true, height: leafHeight)
                         .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
-                    Color.clear.frame(height: half)
+                    Color.clear.frame(height: leafHeight)
                 }
                 seam
                 FlipRingsView(variant: .oldSchool)

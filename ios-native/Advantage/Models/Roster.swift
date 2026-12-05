@@ -56,6 +56,10 @@ struct Competitor: Codable, Identifiable, Hashable, Sendable {
     var division: String = ""
     var age: String = ""
 
+    private enum CodingKeys: String, CodingKey {
+        case id, name, belt, team, note, weight, division, age
+    }
+
     init(id: UUID = UUID(), name: String, belt: Belt = .white, team: String = "", note: String = "", weight: String = "", division: String = "", age: String = "") {
         self.id = id
         self.name = name

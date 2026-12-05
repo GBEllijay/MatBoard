@@ -33,9 +33,11 @@ final class Router: ObservableObject {
         // Debug-only deep link for simulator screenshots: -openScreen <name>.
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-openScreen"), i + 1 < args.count {
-            switch args[i + 1] {
-            case "scoreboard": path = [.scoreboard(nil)]
+        let screen = Self.launchValue("-screen", args) ?? Self.launchValue("-openScreen", args)
+        if let screen {
+            switch screen {
+            case "home": path = []
+            case "scoreboard", "livebout": path = [.scoreboard(nil)]
             case "timer": path = [.timer]
             case "brackets": path = [.brackets]
             case "roster": path = [.roster]
@@ -47,6 +49,14 @@ final class Router: ObservableObject {
         }
         #endif
     }
+
+    #if DEBUG
+    /// `-screen scoreboard` and the older `-openScreen scoreboard` both count. `livebout` is the scoreboard.
+    private static func launchValue(_ flag: String, _ args: [String]) -> String? {
+        guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+    #endif
 
     /// Back goes one page back (the system back button). The centre logo goes Home.
     func goHome() {
@@ -81,6 +91,20 @@ final class Router: ObservableObject {
             if i + 1 < path.count { path.removeSubrange((i + 1)...) }
         } else {
             path.append(.timer)
+        }
+    }
+}
+
+/// Leaves Apple's subscription sheet off the tree during screenshot launches.
+private struct ManageSubscriptionsWhenLive: ViewModifier {
+    @Binding var presented: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if Store.screenshotUnlocked {
+            content
+        } else {
+            content.manageSubscriptionsSheet(isPresented: $presented)
         }
     }
 }
@@ -123,7 +147,8 @@ struct RootView: View {
             Text("Keep running lets you use other screens or apps. The timer keeps counting and its sounds still play, and a banner brings you back to it.")
         }
         // Apple's own cancel screen. The app cannot cancel a subscription itself.
-        .manageSubscriptionsSheet(isPresented: $store.showManageSubscriptions)
+        // Screenshot runs never attach it: the sheet asks the simulator to sign in.
+        .modifier(ManageSubscriptionsWhenLive(presented: $store.showManageSubscriptions))
         // Back from the sheet or from Settings: recheck whether auto-renew is off.
         .onChange(of: store.showManageSubscriptions) { _, open in
             if !open { Task { await store.refreshEntitlements() } }

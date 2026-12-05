@@ -121,8 +121,12 @@ struct ScoreboardView: View {
         .onAppear {
             loadLink()
             #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-openTVBoard") {
-                showTV = true
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-openTVBoard") { showTV = true }
+            if args.contains("-triggerDQ") { dqSide = .b }
+            if args.contains("-triggerGrandmaster") {
+                cheerMaster = "GrandmasterD"
+                cheerLines = ["Bom trabalho!", "Competitor 1"]
             }
             #endif
         }

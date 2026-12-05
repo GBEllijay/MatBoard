@@ -110,7 +110,11 @@ final class SubscriberSwitchTests: XCTestCase {
         session.disableDialogs = true
 
         let store = Store()
-        for _ in 0..<50 where store.products.count < 2 { try await Task.sleep(nanoseconds: 100_000_000) }
+        // Product.products and Transaction.currentEntitlements can sit forever when the
+        // simulator is not on the StoreKit test config. Store gives each call eight seconds,
+        // and this wait matches that so a missing session skips instead of hanging the run.
+        for _ in 0..<80 where store.products.count < 2 { try await Task.sleep(nanoseconds: 100_000_000) }
+        try XCTSkipUnless(store.products.count >= 2, "StoreKit test products did not load")
         let monthly = try XCTUnwrap(store.monthlyProduct)
         let unlock = try XCTUnwrap(store.unlockProduct)
 
