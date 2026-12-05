@@ -6,6 +6,8 @@ import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishe
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
+import { RoundEndAlertsToggle } from '../ios/RoundEndAlertsToggle';
 import { setTrainingSkin, visibleTrainingSkin } from '../lib/trainingSkin';
 import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
@@ -126,6 +128,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
         </label>
         <EndCueControls label="Training end cue" value={audio.endCue} />
         {picker ? <TimerSkinPicker appearance="stack" /> : null}
+        {readIosWhiteBuild() ? <RoundEndAlertsToggle /> : null}
         <label className="toggle">
           <input
             type="checkbox"

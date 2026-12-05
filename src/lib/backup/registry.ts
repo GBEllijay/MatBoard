@@ -197,6 +197,8 @@ export const BACKUP_REGISTRY: readonly RegistryEntry[] = [
   { key: 'advantage.whiteUnlocked', excluded: 'secret', why: 'Unlock flag' },
   { key: 'advantage.whiteExpiresAt', excluded: 'secret', why: 'Unlock expiry' },
   { key: 'advantage.whiteRelocked', excluded: 'secret', why: 'Relock flag' },
+  { key: 'advantage.iosWhiteStoreUnlock', excluded: 'secret', why: 'StoreKit unlock flag for the iOS app. Restore Purchases reads the App Store, so a backup must not copy it.' },
+  { key: 'advantage.roundEndAlerts.v1', excluded: 'ui', why: 'iOS round-end alert choice on this iPhone. The system permission is not copied in a backup.' },
   { key: 'advantage.coachUnlocked', excluded: 'secret', why: 'Unlock flag' },
   { key: 'advantage.coachRelocked', excluded: 'secret', why: 'Relock flag' },
   { key: 'advantage.proUnlocked', excluded: 'secret', why: 'Unlock flag' },

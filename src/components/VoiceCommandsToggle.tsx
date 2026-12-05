@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import './voiceCommands.css';
 import {
   VOICE_COMMANDS_SWITCH_COPY,
   voiceCommandsOffered,

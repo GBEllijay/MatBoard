@@ -18,6 +18,7 @@ import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useIosKeepAwake } from '../ios/useIosKeepAwake';
 import { useGymLogo } from '../hooks/useGymBrand';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
@@ -87,6 +88,7 @@ export function TrainingPage() {
   }, [arriveFullscreen, enterFullscreen]);
 
   useWakeLock(training.running);
+  useIosKeepAwake(training.running);
   useTrainingClock();
   useVoiceSession();
 
@@ -126,7 +128,7 @@ export function TrainingPage() {
         const target = event.target as HTMLElement;
         if (
           target.closest(
-            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo, .voice-commands__live',
+            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo',
           )
         )
           return;

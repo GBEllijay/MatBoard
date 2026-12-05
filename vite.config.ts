@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -6,6 +7,9 @@ import { halfOffPagePlugin } from './src/server/halfOffPagePlugin.ts';
 import { paidChunkPlugin } from './src/server/paidChunkPlugin.ts';
 import { ONETIME_FAIL_OPEN_DAYS, ONETIME_TOKEN_DAYS } from './src/server/paywallDecisions.ts';
 import { whitePurchaseApiPlugin } from './src/server/devApiPlugin.ts';
+
+/** White iOS bundle only. The website build leaves this unset. */
+const iosWhiteBuild = process.env.VITE_APP_TARGET === 'ios-white';
 
 const appShellNavigation = createAppShellNavigation();
 const appShellHandler = createAppShellHandler();
@@ -42,14 +46,52 @@ function matboardBuildStamp(): Plugin {
   };
 }
 
+function iosPaidChunkStub(): Plugin {
+  const stub = fileURLToPath(new URL('./src/ios/paidChunkStub.ts', import.meta.url));
+  return {
+    name: 'ios-paid-chunk-stub',
+    enforce: 'pre',
+    resolveId(id) {
+      if (id === 'virtual:paid-chunks' || id.includes('paidChunkCache')) return stub;
+      return undefined;
+    },
+  };
+}
+
+/** The website voice switch is not part of the White iOS bundle. Siri uses the native round commands. */
+function iosVoiceStub(): Plugin {
+  const stub = fileURLToPath(new URL('./src/ios/voiceCommandsStub.tsx', import.meta.url));
+  return {
+    name: 'ios-voice-stub',
+    enforce: 'pre',
+    resolveId(id) {
+      const normalized = id.replaceAll('\\', '/');
+      if (normalized.includes('/VoiceCommandsToggle')) return stub;
+      return undefined;
+    },
+  };
+}
+
+function iosIndexHtml(): Plugin {
+  return {
+    name: 'ios-white-index-html',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const html = bundle['ios-index.html'];
+      if (html && html.type === 'asset') html.fileName = 'index.html';
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     matboardBuildStamp(),
-    whitePurchaseApiPlugin(),
-    halfOffPagePlugin(),
+    ...(iosWhiteBuild ? [] : [whitePurchaseApiPlugin(), halfOffPagePlugin(), paidChunkPlugin()]),
     react(),
-    paidChunkPlugin(),
+    ...(iosWhiteBuild ? [iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
     VitePWA({
+      // The service worker fights Capacitor's local web view. Website builds keep it.
+      disable: iosWhiteBuild,
       registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['favicon.png', 'favicon.svg', 'advantage-icon.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'home-mat-tatami.png', 'sounds/parou-stop-gaming-mic.mp3', 'sounds/parou-stop.mp3', 'sounds/parou.mp3', 'sounds/combate.mp3'],
@@ -172,4 +214,20 @@ export default defineConfig({
       },
     }),
   ],
+  ...(iosWhiteBuild
+    ? {
+        build: {
+          outDir: 'dist-ios',
+          emptyOutDir: true,
+          sourcemap: false,
+          rollupOptions: {
+            input: fileURLToPath(new URL('./ios-index.html', import.meta.url)),
+            treeshake: {
+              moduleSideEffects: (id) => id.includes('.css'),
+              propertyReadSideEffects: false,
+            },
+          },
+        },
+      }
+    : {}),
 });

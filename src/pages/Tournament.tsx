@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BeltRail } from '../components/BeltRail';
 import { EmptyHint } from '../components/EmptyHint';
-import { FullscreenChip } from '../components/FullscreenChip';
 import { BracketHeadline, KidsBracketChrome, KidsMascotDock } from '../components/KidsBracketChrome';
 import { KidsScoreboardSwitcher } from '../components/KidsScoreboardSwitcher';
 import { PlayExitMark } from '../components/PlayExitMark';
@@ -193,6 +192,8 @@ export function TournamentPage() {
             : parent.path);
   const kidsSkins = kidsBracketSkinsAllowed(from, competitionSuite, whiteProductOpen) && !plainCoach;
   const kidsOn = kidsBracketChromeOn(kidsSkins, kids.enabled);
+  const [menuHidden, setMenuHidden] = useState(false);
+  const sawFullscreen = useRef(false);
   const [namesOpen, setNamesOpen] = useState(false);
   const [sizeOpen, setSizeOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -287,6 +288,51 @@ export function TournamentPage() {
   useEffect(() => {
     void fs.exit();
   }, [fs.exit]);
+
+  const hideBracketMenu = () => {
+    setMenuHidden(true);
+    if (fs.supported && !fs.active) void fs.enter();
+  };
+
+  const showBracketMenu = () => {
+    setMenuHidden(false);
+    void fs.exit();
+  };
+
+  // F still toggles the system fullscreen. The bottom menu follows it, and on
+  // iOS, where that API does nothing, F still hides and shows the menu.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const el = event.target;
+      if (el instanceof HTMLElement && el.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key !== 'f' && event.key !== 'F' && event.key !== 'F11') return;
+      setMenuHidden((hidden) => !hidden);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    if (fs.active) {
+      sawFullscreen.current = true;
+      setMenuHidden(true);
+      return;
+    }
+    if (sawFullscreen.current) {
+      sawFullscreen.current = false;
+      setMenuHidden(false);
+    }
+  }, [fs.active]);
+
+  const onBoardPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+    blurTextEntry(event);
+    if (!menuHidden) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('.t-match, .t-slot, .bracket__champ, .t-live-pill, .comp-places')) return;
+    showBracketMenu();
+  };
 
   const exitBoard = () => {
     void fs.exit().finally(() => {
@@ -397,7 +443,7 @@ export function TournamentPage() {
 
   return (
     <main
-      className={`tournament ${themeClass}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${fs.className ? ` ${fs.className}` : ''}`}
+      className={`tournament ${themeClass}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${menuHidden ? ' tournament--fill' : ''}${fs.className ? ` ${fs.className}` : ''}`}
     >
       {shownTheme === 'podium' ? <BracketMatEdges /> : null}
       {skinSlug && bracketSkin ? <BracketSkinDeco html={bracketSkin.deco} /> : null}
@@ -427,7 +473,7 @@ export function TournamentPage() {
         )}
       </p>
 
-      <div className="tournament__board" ref={boardRef} onPointerDown={blurTextEntry}>
+      <div className="tournament__board" ref={boardRef} onPointerDown={onBoardPointerDown}>
         {kidsOn ? (
           <KidsBracketChrome
             liveLine={kidsLive}
@@ -558,7 +604,7 @@ export function TournamentPage() {
       </div>
 
       {shownTheme === 'podium' ? <BracketMatEdgeBottom /> : null}
-      <div className="tournament__tools" role="region" aria-label="Bracket controls">
+      <div className="tournament__tools" role="region" aria-label="Bracket controls" hidden={menuHidden}>
           {fillPlaced != null ? (
             <p className="tournament__fill-note" role="status">
               <span>Placed {fillPlaced} from {fromWhite ? 'the Bracket Roster' : 'check-in'}.</span>
@@ -680,13 +726,27 @@ export function TournamentPage() {
             >
               Reset
             </button>
-            <FullscreenChip
-              supported={fs.supported}
-              active={fs.active}
-              nudge={fs.showFallback}
-              shortcut={fs.tvStation}
-              onToggle={() => void fs.toggle()}
-            />
+            <button
+              type="button"
+              className="chip tournament__menu-x"
+              aria-label="Hide bracket menu"
+              onClick={(event) => {
+                event.stopPropagation();
+                hideBracketMenu();
+              }}
+            >
+              ×
+            </button>
+            <button
+              type="button"
+              className={`chip play-fs${fs.showFallback && !menuHidden ? ' chip--gold play-fs--nudge' : ''}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                hideBracketMenu();
+              }}
+            >
+              {fs.tvStation ? 'Fullscreen · F' : 'Fullscreen'}
+            </button>
           </div>
       </div>
 

@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Fail when the built White iOS web bundle still contains other editions.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+DIR="${1:-$ROOT/dist-ios}"
+python3 - "$DIR" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+if not os.path.isdir(root):
+    print(f'missing iOS web bundle: {root}', file=sys.stderr)
+    print('run: npm run build:ios', file=sys.stderr)
+    sys.exit(1)
+
+# DOM paste data, font vertical metrics, and video alpha-channel checks share
+# letters with edition words. They are not Student, Instructor, Pro, or alpha-login copy.
+allow = ('clipboardData', 'vAlphabetic', 'v-alphabetic', 'preserveAlpha', 'canPlayAlpha')
+patterns = [
+    ('Student Edition', re.compile(r'Student Edition', re.I)),
+    ('Instructor', re.compile(r'Instructor', re.I)),
+    ('Pro Plus Cloud', re.compile(r'Pro Plus Cloud', re.I)),
+    ('coach', re.compile(r'coach', re.I)),
+    ('roster card', re.compile(r'roster card', re.I)),
+    ('clipboard', re.compile(r'clipboard', re.I)),
+    ('gym events', re.compile(r'gym events', re.I)),
+    ('alpha', re.compile(r'alpha', re.I)),
+    ('stripe checkout', re.compile(r'checkout\.stripe\.com|api\.stripe\.com', re.I)),
+    ('font CDN', re.compile(r'fonts\.googleapis\.com|fonts\.gstatic\.com', re.I)),
+]
+text_ext = {'.js', '.css', '.html', '.json', '.svg', '.txt', '.webmanifest', '.xml', '.map'}
+path_re = re.compile(r'coach|instructor|student-edition|clipboard|pro-plus|pro-console|(^|/)student(/|$)|/alpha', re.I)
+hits = []
+files = 0
+bytes_total = 0
+for dirpath, _, names in os.walk(root):
+    for name in names:
+        full = os.path.join(dirpath, name)
+        rel = os.path.relpath(full, root)
+        bytes_total += os.path.getsize(full)
+        files += 1
+        if path_re.search(rel.replace('\\', '/')):
+            hits.append(f'path {rel}')
+        ext = os.path.splitext(name)[1].lower()
+        if ext not in text_ext:
+            continue
+        try:
+            text = open(full, 'r', encoding='utf-8', errors='replace').read()
+        except OSError as error:
+            hits.append(f'read {rel}: {error}')
+            continue
+        for token in allow:
+            text = text.replace(token, '')
+        for label, pattern in patterns:
+            match = pattern.search(text)
+            if not match:
+                continue
+            line = text[:match.start()].count('\n') + 1
+            hits.append(f'{rel}:{line}: {label}: {match.group(0)}')
+
+required = [
+    'index.html',
+    os.path.join('fonts', 'Inter-Regular.ttf'),
+    os.path.join('fonts', 'Inter-Bold.ttf'),
+    os.path.join('samples', 'bracket-roster-sample.csv'),
+]
+for relative in required:
+    if not os.path.isfile(os.path.join(root, relative)):
+        hits.append(f'missing {relative}')
+for forbidden in ('sw.js', 'manifest.webmanifest'):
+    if os.path.isfile(os.path.join(root, forbidden)):
+        hits.append(f'unexpected {forbidden}')
+
+print(f'bundle files: {files}')
+print(f'bundle bytes: {bytes_total}')
+if hits:
+    print('White-only check failed:', file=sys.stderr)
+    for hit in hits[:40]:
+        print(hit, file=sys.stderr)
+    if len(hits) > 40:
+        print(f'... {len(hits) - 40} more', file=sys.stderr)
+    sys.exit(1)
+print('White-only check passed.')
+print('scanned for: Student Edition, Instructor, Pro Plus Cloud, coach, roster card, clipboard, gym events, alpha')
+print('no edition strings, routes, or modules in the iOS web bundle.')
+PY

@@ -1,6 +1,7 @@
 node_modules
 .regression-cache
 dist
+dist-ios
 dev-dist
 .data
 .env

@@ -1329,3 +1329,79 @@ test('matchStore penalty bump applies IBJJF adult and kids ladders, auto-DQ, and
 
   resetTournament();
 });
+
+test('bracket fullscreen hides the bottom menu, a bubble tap keeps it hidden, and the background brings it back', async () => {
+  resetTournament();
+  setBracketClean(true);
+  setCompetitorCount(4);
+  const mounted = mount(<TournamentPage />, '/white/brackets');
+  try {
+    await settle();
+    const main = mounted.host.querySelector('main.tournament');
+    const board = mounted.host.querySelector('.tournament__board');
+    const tools = mounted.host.querySelector('.tournament__tools');
+    assert.ok(main instanceof HTMLElement);
+    assert.ok(board instanceof HTMLElement);
+    assert.ok(tools instanceof HTMLElement);
+    assert.equal(main.classList.contains('tournament--clean'), true);
+    assert.equal(main.classList.contains('tournament--fill'), false);
+    assert.equal(tools.hidden, false);
+    const hide = tools.querySelector('.tournament__menu-x');
+    const fullscreen = tools.querySelector('.play-fs');
+    assert.ok(hide instanceof HTMLButtonElement);
+    assert.equal(hide.getAttribute('aria-label'), 'Hide bracket menu');
+    assert.ok(fullscreen instanceof HTMLButtonElement);
+    assert.match(fullscreen.textContent ?? '', /Fullscreen/);
+    assert.ok(tools.textContent?.includes('TV Clean'));
+
+    const press = (target: Element) => {
+      reactProps(board)?.onPointerDown?.({ target, currentTarget: board } as never);
+    };
+
+    await act(async () => {
+      hide.click();
+    });
+    await settle();
+    assert.equal(main.classList.contains('tournament--fill'), true, 'the X fills the screen');
+    assert.equal(tools.hidden, true);
+    assert.equal(main.classList.contains('tournament--clean'), true, 'TV Clean stays on');
+
+    await act(async () => {
+      press(board);
+    });
+    await settle();
+    assert.equal(tools.hidden, false);
+
+    await act(async () => {
+      fullscreen.click();
+    });
+    await settle();
+    assert.equal(main.classList.contains('tournament--fill'), true, 'Fullscreen fills the screen');
+    assert.equal(tools.hidden, true);
+
+    const bubble = mounted.host.querySelector('.t-match');
+    const slot = mounted.host.querySelector('.t-slot');
+    assert.ok(bubble instanceof HTMLElement);
+    assert.ok(slot instanceof HTMLElement);
+    await act(async () => {
+      press(bubble);
+      press(slot);
+    });
+    await settle();
+    assert.equal(tools.hidden, true, 'a match bubble does not bring the menu back');
+    assert.equal(main.classList.contains('tournament--fill'), true);
+
+    await act(async () => {
+      press(board);
+    });
+    await settle();
+    assert.equal(tools.hidden, false, 'the background brings the menu back');
+    assert.equal(main.classList.contains('tournament--fill'), false);
+    assert.equal(main.classList.contains('tournament--clean'), true);
+    assert.ok(tools.textContent?.includes('TV Clean'));
+  } finally {
+    unmount(mounted);
+    setBracketClean(false);
+    resetTournament();
+  }
+});

@@ -11,6 +11,7 @@
  */
 
 import { isCustomSkinId } from './customSkin.ts';
+import { readIosWhiteBuild } from './iosWhiteBuild.ts';
 import { POLISHED_TIMER_SKINS, isPolishedTimerSlug, resolvePolishedTimerSlug, type PolishedTimerSlug } from './polishedSkins.ts';
 import { isSelectableScoreboardSkin } from './scoreboardSkin.ts';
 
@@ -111,7 +112,16 @@ export function visibleTrainingSkin(
   polishedOpen: boolean,
   whiteBaseSkins = false,
   whiteRoute = false,
+  iosWhiteBuild = readIosWhiteBuild(),
 ): TrainingSkin {
+  // iOS White build only. The website call sites leave this false, so Classic
+  // on a White route still falls back to LED Gym Wall Clock below.
+  if (iosWhiteBuild) {
+    if (isSelectableScoreboardSkin(skin)) return 'classic';
+    if (skin === 'classic' || skin === 'themed') return skin;
+    if (isWhiteTimerSkin(skin) || isPolishedTimerSlug(skin) || isCustomSkinId(skin)) return skin;
+    return 'classic';
+  }
   const whiteBoard = whiteBaseSkins || whiteRoute;
   if (isSelectableScoreboardSkin(skin)) return whiteBoard ? WHITE_TIMER_BASE : DEFAULT_TRAINING_SKIN;
   if (whiteBoard) {
@@ -201,9 +211,17 @@ export function timerPickerSkins(
   polishedOpen: boolean,
   whiteBaseSkins = false,
   whiteRoute = false,
+  iosWhiteBuild = readIosWhiteBuild(),
 ): readonly { id: TrainingSkin; label: string; polished: boolean }[] {
   const skins: { id: TrainingSkin; label: string; polished: boolean }[] =
-    whiteBaseSkins || whiteRoute
+    iosWhiteBuild
+      ? [
+          { id: 'classic', label: 'Classic', polished: false },
+          { id: 'themed', label: 'Advantage', polished: false },
+          ...WHITE_TIMER_SKINS.map((skin) => ({ id: skin.id as TrainingSkin, label: skin.label, polished: false })),
+          ...POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug as TrainingSkin, label: skin.label, polished: true })),
+        ]
+      : whiteBaseSkins || whiteRoute
       ? [
           ...WHITE_TIMER_SKINS.map((skin) => ({ id: skin.id, label: skin.label, polished: false })),
           ...POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug as TrainingSkin, label: skin.label, polished: true })),

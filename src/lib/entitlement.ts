@@ -27,6 +27,8 @@ import {
 import { dropOwnerTestDoors, ownerTestActive, subscribeOwnerTest } from './ownerTestGrant.ts';
 import { noteSeatSunset } from './seatSunset.ts';
 
+import { readIosWhiteBuild } from './iosWhiteBuild.ts';
+import { IOS_WHITE_STORE_KEY, readIosWhiteStoreUnlock } from './iosWhiteStore.ts';
 import { doorsThatOpen, impliedDoors } from './tierImplications.ts';
 
 /** License id the server signs into an owner-test token (`sub`). */
@@ -333,7 +335,28 @@ export function amnestyStillOpen(): boolean {
   return amnestyOpen(nowMs(), config.legacyAmnestyEndsAt);
 }
 
+/** iOS White build: only the StoreKit unlock opens White. Every other door stays shut. */
+export function iosWhiteDoorOpen(door: Door, storeUnlocked: boolean): boolean {
+  return door === 'white' && storeUnlocked;
+}
+
+/** Writes the iOS StoreKit flag. The website never calls this. */
+export function setIosWhiteStoreUnlock(on: boolean): void {
+  try {
+    if (on) {
+      localStorage.setItem(IOS_WHITE_STORE_KEY, '1');
+      localStorage.removeItem(WHITE_RELOCK_KEY);
+    } else {
+      localStorage.removeItem(IOS_WHITE_STORE_KEY);
+    }
+  } catch {
+    /* ignore quota / private mode */
+  }
+  notifyEntitlement();
+}
+
 export function doorOpen(door: Door): boolean {
+  if (readIosWhiteBuild()) return iosWhiteDoorOpen(door, readIosWhiteStoreUnlock());
   if (relocked(door)) return false;
   if (tokenGrants(door)) return true;
   const sources = doorsThatOpen(door);
@@ -603,6 +626,12 @@ export async function settleStoredPass(): Promise<ReverifyOutcome> {
 }
 
 export function bootEntitlement(): void {
+  // The iOS app must not call /api/config or retire the StoreKit flag after amnesty.
+  if (readIosWhiteBuild()) {
+    bootReady = true;
+    notifyEntitlement();
+    return;
+  }
   noteLegacyAccess();
   retireLegacyUnlockFlags(nowMs(), config.legacyAmnestyEndsAt);
   void (async () => {

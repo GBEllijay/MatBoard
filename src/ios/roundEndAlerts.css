@@ -1,0 +1,62 @@
+/*
+ * iOS White build only. Loaded from src/ios/main.tsx.
+ * A small card. It does not cover the clock, and it does not block taps outside it.
+ */
+
+.ios-round-alert {
+  position: fixed;
+  z-index: 70;
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: calc(0.75rem + var(--safe-b, 0px));
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.95rem 2.4rem 0.95rem 0.95rem;
+  border-radius: 18px;
+  background: var(--mat-fill, #12243a);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.ios-round-alert p {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ios-round-alert__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ios-round-alert__actions .btn {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
+.ios-round-alert__dismiss {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.ios-round-alert-settings {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.ios-round-alert-settings .btn {
+  justify-self: start;
+}

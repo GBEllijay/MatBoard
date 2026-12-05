@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+
+function read(path: string): string {
+  return readFileSync(new URL(path, import.meta.url), 'utf8');
+}
+
+test('cue haptics stay behind the vibrate switch, and score taps still do not vibrate', () => {
+  const audio = read('../lib/audio.ts');
+  const hold = read('../lib/holdDuration.ts');
+  const score = read('../components/ScoreBox.tsx');
+  const polished = read('../components/PolishedScoreboard.tsx');
+  const press = read('../hooks/useHoldPress.ts');
+  const pad = read('../pages/MatchController.tsx');
+  const wake = read('../hooks/useWakeLock.ts');
+  assert.match(audio, /function buzz\(pattern: number\[\]\): void \{\s*if \(!prefs\.vibrate\) return;\s*try \{\s*navigator\.vibrate\?\.\(pattern\);/s);
+  assert.match(audio, /if \(!readIosWhiteBuild\(\)\) return;\s*const kind = hapticKindForPattern\(pattern\);/s);
+  assert.match(audio, /playCue\(startCueVoices\(\), \[18, 30, 18\]\)/);
+  assert.match(audio, /playCue\(resumeCueVoices\(\), \[18\]\)/);
+  assert.match(audio, /playCue\(warningCueVoices\(\), \[40, 40, 40, 40, 80\]\)/);
+  assert.match(audio, /await ensureIosPlaybackSession\(\)/);
+  assert.match(audio, /export function armAudioUnlockOnFirstGesture/);
+  assert.match(read('../main.tsx'), /armAudioUnlockOnFirstGesture\(\)/);
+  assert.match(read('./main.tsx'), /armAudioUnlockOnFirstGesture\(\)/);
+  assert.match(audio, /const TRAIN_END_VIBE = \[220, 80, 220, 80, 320\]/);
+  assert.match(audio, /const MATCH_END_VIBE = \[280, 70, 280, 70, 420\]/);
+  assert.match(audio, /buzz\(\[18, 30, 18\]\)/);
+  assert.match(audio, /buzz\(kind === 'match' \? MATCH_END_VIBE : TRAIN_END_VIBE\)/);
+  assert.match(hold, /navigator\.vibrate\(HOLD_VIBRATE_MS\)/);
+  assert.match(hold, /if \(!readIosWhiteBuild\(\)\) return;/);
+  assert.equal(score.includes('vibrate'), false);
+  assert.equal(polished.includes('vibrate'), false);
+  assert.equal(press.includes('vibrate'), false);
+  assert.equal(pad.includes('vibrate'), false);
+  assert.equal(wake.includes('readIosWhiteBuild'), false);
+  assert.equal(wake.includes('isIdleTimerDisabled'), false);
+});
+
+test('the round timer screens keep the screen awake only while the clock is running', () => {
+  const display = read('../pages/Training.tsx');
+  const controller = read('../pages/TrainingController.tsx');
+  const match = read('../pages/MatchDisplay.tsx');
+  for (const source of [display, controller]) {
+    assert.match(source, /useWakeLock\(training\.running\)/);
+    assert.match(source, /useIosKeepAwake\(training\.running\)/);
+  }
+  assert.match(match, /useWakeLock\(match\.running\)/);
+  assert.equal(match.includes('useIosKeepAwake'), false);
+});
+
+test('bracket roster download and backup export share on iOS and download otherwise', () => {
+  const roster = read('../pages/BracketRoster.tsx');
+  const backup = read('./WhiteBackupPage.tsx');
+  const saver = read('../lib/textFile.ts');
+  const tournament = read('../pages/Tournament.tsx');
+  assert.match(
+    roster,
+    /saveTextFile\('bracket-roster\.csv', formatBracketRosterCsv\(roster\.entries\), 'text\/csv;charset=utf-8'\)/,
+  );
+  assert.match(roster, /download="bracket-roster-sample\.csv"/);
+  assert.match(backup, /saveTextFile\(whiteDeviceBackupFileName\(\), JSON\.stringify\(backup, null, 2\), 'application\/json'\)/);
+  assert.match(saver, /if \(!readIosWhiteBuild\(\)\) \{\s*downloadTextFile\(filename, text, mime\);\s*return 'downloaded';/s);
+  assert.match(saver, /link\.download = filename/);
+  assert.match(saver, /AdvantageDevice\.shareText/);
+  assert.equal(tournament.includes('saveTextFile'), false);
+  assert.equal(tournament.includes('downloadCsv'), false);
+});
+
+test('native haptics, idle timer, share sheet, and round shortcuts are in the iOS app target', () => {
+  const device = read('../../ios/App/App/AdvantageDevice.swift');
+  const intents = read('../../ios/App/App/AdvantageRoundIntents.swift');
+  const project = read('../../ios/App/App.xcodeproj/project.pbxproj');
+  const delegate = read('../../ios/App/App/SceneDelegate.swift');
+  const appDelegate = read('../../ios/App/App/AppDelegate.swift');
+  assert.match(device, /UIImpactFeedbackGenerator\(style: \.light\)/);
+  assert.match(device, /UIImpactFeedbackGenerator\(style: \.medium\)/);
+  assert.match(device, /UINotificationFeedbackGenerator\(\)/);
+  assert.match(device, /notificationOccurred\(\.warning\)/);
+  assert.match(device, /notificationOccurred\(\.success\)/);
+  assert.match(device, /UIApplication\.shared\.isIdleTimerDisabled = disabled/);
+  assert.match(device, /func preparePlayback/);
+  assert.match(device, /configureAdvantagePlaybackSession\(\)/);
+  assert.match(device, /UIActivityViewController\(activityItems: \[url\], applicationActivities: nil\)/);
+  assert.match(device, /popoverPresentationController/);
+  assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("start"\)/);
+  assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("pause"\)/);
+  assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("resume"\)/);
+  assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("reset"\)/);
+  assert.match(intents, /static var openAppWhenRun: Bool = true/);
+  assert.match(intents, /static var supportedModes: IntentModes \{ \.foreground\(\.immediate\) \}/);
+  assert.match(intents, /Start a round in \\\(\.applicationName\)/);
+  assert.match(intents, /Pause \\\(\.applicationName\)/);
+  assert.match(intents, /Resume \\\(\.applicationName\)/);
+  assert.match(intents, /Reset the round in \\\(\.applicationName\)/);
+  assert.match(intents, /There is no named preset list/);
+  assert.doesNotMatch(intents, /AppEnum|StartPreset|remaining|score/);
+  assert.match(intents, /func drainRoundCommands/);
+  assert.match(delegate, /AdvantageDevicePlugin\(\)/);
+  assert.match(delegate, /AdvantageRoundCommandsPlugin\(\)/);
+  assert.match(appDelegate, /AdvantageIdleTimer\.reapply\(\)/);
+  assert.match(project, /AdvantageDevice\.swift in Sources/);
+  assert.match(project, /AdvantageRoundIntents\.swift in Sources/);
+});

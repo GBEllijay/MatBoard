@@ -5275,35 +5275,6 @@ label {
   color: var(--muted);
 }
 
-.voice-commands__listening {
-  color: var(--permission-on);
-  font-weight: 800;
-}
-
-.voice-commands__listening::before,
-.voice-commands__live::before {
-  content: '';
-  display: inline-block;
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-right: 0.4rem;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0.45rem currentColor;
-}
-
-.training .voice-commands__live {
-  position: absolute;
-  top: calc(3.55rem + var(--safe-t));
-  right: calc(0.55rem + var(--safe-r));
-  z-index: 5;
-  min-height: 36px;
-  margin: 0;
-  padding: 0.35rem 0.8rem;
-  pointer-events: none;
-  color: var(--permission-on);
-}
-
 .cue-preview .presets {
   margin: 0.35rem 0 0;
 }

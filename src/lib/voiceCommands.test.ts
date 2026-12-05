@@ -294,6 +294,13 @@ test('the preference is in the Pro backup, and the timer pages mount the session
   assert.doesNotMatch(listen, /localStorage|fetch\(|sendBeacon|XMLHttpRequest/);
   assert.match(read('../pages/privacyOnMain.tsx'), /VOICE_COMMANDS_PRIVACY/);
   assert.match(read('../pages/Privacy.tsx'), /VOICE_COMMANDS_PRIVACY/);
+  const vite = read('../../vite.config.ts');
+  const stub = read('../ios/voiceCommandsStub.tsx');
+  assert.match(vite, /function iosVoiceStub/);
+  assert.match(vite, /iosVoiceStub\(\)/);
+  assert.match(vite, /voiceCommandsStub\.tsx/);
+  assert.match(stub, /export function VoiceCommandsField\(\): null/);
+  assert.doesNotMatch(stub, /SpeechRecognition|webkitSpeechRecognition|Google or Microsoft|matboard\.voiceCommands/);
 });
 
 function memoryStorage() {
