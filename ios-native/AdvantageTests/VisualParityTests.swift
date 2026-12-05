@@ -50,6 +50,14 @@ final class VisualParityTests: XCTestCase {
         XCTAssertNil(legacy.kidsEnabled)
     }
 
+    func testDqReactionPlaysOnlyWhenTheEggIsOn() {
+        XCTAssertTrue(DqWalkoff.shouldPlay(easterEggs: true, method: .disqualification))
+        XCTAssertFalse(DqWalkoff.shouldPlay(easterEggs: false, method: .disqualification))
+        XCTAssertFalse(DqWalkoff.shouldPlay(easterEggs: true, method: .points))
+        XCTAssertEqual(DqWalkoff.frameCount, 186)
+        XCTAssertEqual(DqWalkoff.stillSeconds, 2.4)
+    }
+
     func testGrandmasterDNodHolds() {
         XCTAssertFalse(GrandmasterNod.showing(elapsed: 0))
         XCTAssertFalse(GrandmasterNod.showing(elapsed: 0.35))

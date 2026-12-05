@@ -74,6 +74,7 @@ struct ScoreboardView: View {
     @State private var cheerLines: [String]?
     @State private var cheerMaster = "GrandmasterClassic"
     @State private var pendingLeave: (() -> Void)?
+    @State private var dqSide: Corner?
     @State private var showLength = false
     @State private var loadedLink = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -153,6 +154,12 @@ struct ScoreboardView: View {
             if let cheerLines {
                 GrandmasterCheerView(lines: cheerLines, master: cheerMaster) {
                     self.cheerLines = nil
+                    pendingLeave?()
+                    pendingLeave = nil
+                }
+            } else if let dqSide {
+                DqWalkoffView(side: dqSide) {
+                    self.dqSide = nil
                     pendingLeave?()
                     pendingLeave = nil
                 }
@@ -278,7 +285,9 @@ struct ScoreboardView: View {
         clock.pause()
         let name = result.winner == .a ? nameA : nameB
         let advantage = AdvantageEgg.isAdvantageWin(method: result.method, winner: result.winner, a: score.a, b: score.b)
-        if BoardCatalog.isKids(data.scoreboardSkin), data.kidsMascot, result.method != .disqualification {
+        if DqWalkoff.shouldPlay(easterEggs: data.easterEggs, method: result.method) {
+            dqSide = result.winner.other
+        } else if BoardCatalog.isKids(data.scoreboardSkin), data.kidsMascot, result.method != .disqualification {
             cheerMaster = "GrandmasterD"
             cheerLines = ["Bom trabalho!", name]
         } else if data.grandmasterCheer, result.method != .disqualification {
@@ -298,7 +307,7 @@ struct ScoreboardView: View {
                 clock.reset()
             }
         }
-        if cheerLines == nil { leave() } else { pendingLeave = leave }
+        if cheerLines == nil && dqSide == nil { leave() } else { pendingLeave = leave }
     }
 }
 
