@@ -73,7 +73,7 @@ enum SkinCatalog {
     /// Owner's phone order: Classic, Advantage, LED, Flip-Card, Old School, then the timer skins already shipping.
     /// The website's non-White order is Classic, Advantage, then polished families, and it does not list the White timer skins there.
     static var timerPickerIDs: [String] {
-        ["classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "OLD_SCHOOL", "WORK_REST_TATAMI"] + polishedTimerIDs
+        ["classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "WORK_REST_TATAMI", "OLD_SCHOOL"] + polishedTimerIDs
     }
     /// Website order: Advantage, Dark, Podium & Mat Strip, then Arena, Championship Podium, Competition Mat.
     /// Arena is the default even though it is not the first tile (`DEFAULT_BRACKET_THEME` on the site).

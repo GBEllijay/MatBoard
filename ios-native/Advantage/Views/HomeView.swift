@@ -38,14 +38,14 @@ struct HomeView: View {
         MatScreen {
             ScrollView {
                 VStack(spacing: 18) {
-                    heroCard
-                    if !wide { heroStage }
-
                     HStack(spacing: 8) {
                         navLink("Scoreboard") { go(.scoreboard(nil)) }
                         navLink("Round timer") { go(.timer) }
                         navLink("Brackets") { go(.brackets) }
                     }
+
+                    heroCard
+                    if !wide { heroStage }
 
                     if wide {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 18, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) {

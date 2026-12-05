@@ -177,6 +177,7 @@ struct BracketDetailView: View {
     @EnvironmentObject var store: Store
     @State private var selected: Bout?
     @State private var champCheer = false
+    @State private var tvClean = false
 
     // Column width and bout height are worked out from the screen so the
     // whole tree fits the phone width when it can; big brackets still scroll.
@@ -196,21 +197,27 @@ struct BracketDetailView: View {
                 GeometryReader { geo in
                     let fitted = BracketFit.columnWidth(rounds: t.roundCount, width: geo.size.width, spacing: columnSpacing)
                     let scrolls = !BracketFit.fitsWithoutScrolling(rounds: t.roundCount, width: geo.size.width, spacing: columnSpacing)
-                    ScrollView(scrolls ? [.horizontal, .vertical] : [.vertical]) {
-                        VStack(alignment: .leading, spacing: 16) {
-                            header(t)
-                                .frame(width: min(600, max(geo.size.width - 32, 0)), alignment: .leading)
-                            SkinTray(ids: SkinCatalog.bracketPickerIDs, role: .bracket, selection: $data.bracketSkin, unlocked: store.isUnlocked)
-                                .frame(width: min(600, max(geo.size.width - 32, 120)), alignment: .leading)
-                            HStack(alignment: .top, spacing: columnSpacing) {
-                                ForEach(0..<t.roundCount, id: \.self) { r in
-                                    column(t, round: r, width: scrolls ? 160 : fitted)
+                    Group {
+                        if geo.size.width < 700 {
+                            phoneRounds(t)
+                        } else {
+                            ScrollView(scrolls ? [.horizontal, .vertical] : [.vertical]) {
+                                VStack(alignment: .leading, spacing: 16) {
+                                    header(t)
+                                        .frame(width: min(600, max(geo.size.width - 32, 0)), alignment: .leading)
+                                    SkinTray(ids: SkinCatalog.bracketPickerIDs, role: .bracket, selection: $data.bracketSkin, unlocked: store.isUnlocked)
+                                        .frame(width: min(600, max(geo.size.width - 32, 120)), alignment: .leading)
+                                    HStack(alignment: .top, spacing: columnSpacing) {
+                                        ForEach(0..<t.roundCount, id: \.self) { r in
+                                            column(t, round: r, width: scrolls ? 160 : fitted)
+                                        }
+                                    }
                                 }
+                                .padding(16)
                             }
+                            .scrollIndicators(.visible)
                         }
-                        .padding(16)
                     }
-                    .scrollIndicators(.visible)
                     .onAppear { layout(t, size: geo.size) }
                     .onChange(of: geo.size) { _, new in layout(t, size: new) }
                 }
@@ -247,6 +254,103 @@ struct BracketDetailView: View {
         let firstRound = CGFloat(max(t.bouts(inRound: 0).count, 1))
         let room = size.height - 190
         boutHeight = min(max(room / firstRound, 72), 150)
+    }
+
+    /// Phone `/white/brackets`: rounds stacked full width, Win and DQ on each name, Score under the pair.
+    private func phoneRounds(_ t: Tournament) -> some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    header(t)
+                    ForEach(0..<t.roundCount, id: \.self) { round in
+                        Text(t.roundTitle(round))
+                            .font(.caption.weight(.heavy))
+                            .tracking(1)
+                            .foregroundStyle(paint.muted)
+                        ForEach(t.bouts(inRound: round)) { bout in
+                            phoneBout(t, bout)
+                        }
+                    }
+                }
+                .padding(16)
+            }
+            HStack(spacing: 6) {
+                phoneBar("TV Clean") { tvClean.toggle() }
+                phoneBar("Current match") {}
+                phoneBar("\(bracketSize(t))") {}
+                phoneBar("Save") {}
+                phoneBar("Edit names") { router.open(.roster) }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 8)
+            .background(Color.black.opacity(0.35))
+        }
+    }
+
+    private func bracketSize(_ t: Tournament) -> Int {
+        var size = 2
+        while size < max(t.entrants.count, 2) { size *= 2 }
+        return size
+    }
+
+    private func phoneBar(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .font(.caption2.weight(.heavy))
+            .foregroundStyle(Color.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .buttonStyle(.plain)
+    }
+
+    private func phoneBout(_ t: Tournament, _ bout: Bout) -> some View {
+        VStack(spacing: 6) {
+            phoneSlot(t, bout, entrantID: bout.a, otherID: bout.b)
+            phoneSlot(t, bout, entrantID: bout.b, otherID: bout.a)
+            if !tvClean, bout.a != nil, bout.b != nil {
+                Button("Score") { selected = bout }
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(Color.white)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .background(paint.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .buttonStyle(.plain)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(paint.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func phoneSlot(_ t: Tournament, _ bout: Bout, entrantID: UUID?, otherID: UUID?) -> some View {
+        let name = t.entrant(entrantID)?.name ?? (bout.isBye ? "Bye" : "—")
+        let won = bout.winner != nil && bout.winner == entrantID
+        return HStack(spacing: 8) {
+            Text(name)
+                .font(.subheadline.weight(won ? .heavy : .semibold))
+                .foregroundStyle(won ? paint.accent : paint.ink)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            if !tvClean, let entrantID, let otherID {
+                Button("Win") {
+                    data.recordResult(tournamentID: t.id, boutID: bout.id, winner: entrantID, method: .points, score: nil)
+                }
+                .font(.caption2.weight(.heavy))
+                .foregroundStyle(Color(hex: 0x0E1726))
+                .padding(.horizontal, 8)
+                .frame(minHeight: 32)
+                .background(Color(hex: 0x4AAF45), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                Button("DQ") {
+                    data.recordResult(tournamentID: t.id, boutID: bout.id, winner: otherID, method: .disqualification, score: nil)
+                }
+                .font(.caption2.weight(.heavy))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 8)
+                .frame(minHeight: 32)
+                .background(Color(hex: 0xC8102E), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private func header(_ t: Tournament) -> some View {

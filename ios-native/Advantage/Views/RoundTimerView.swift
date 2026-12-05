@@ -146,16 +146,12 @@ struct RoundTimerContent: View {
     private var settings: some View {
         VStack(alignment: .leading, spacing: 12) {
             fieldset("Round length") {
-                DurationWheel(label: "Round length", seconds: clock.config.roundSeconds, choices: Array(stride(from: 60, through: 3600, by: 15))) { v in
-                    update { $0.roundSeconds = v }
-                }
+                stepRow(BoardCatalog.formatMmSs(clock.config.roundSeconds), minus: { stepRound(-15) }, plus: { stepRound(15) })
                 Button("Reset clock") { clock.reset() }
                     .buttonStyle(GhostButtonStyle())
             }
             fieldset("Break") {
-                DurationWheel(label: "Break", seconds: clock.config.restSeconds, choices: Array(stride(from: 0, through: 600, by: 15))) { v in
-                    update { $0.restSeconds = v }
-                }
+                stepRow(BoardCatalog.formatMmSs(clock.config.restSeconds), minus: { stepRest(-15) }, plus: { stepRest(15) })
             }
             fieldset("Rounds") {
                 HStack(spacing: 8) {
@@ -163,9 +159,7 @@ struct RoundTimerContent: View {
                     preset("Endless", on: clock.config.endless) { update { $0.endless = true } }
                 }
                 if !clock.config.endless {
-                    DurationWheel(label: "Rounds", seconds: clock.config.rounds, choices: Array(1...99), whole: true) { v in
-                        update { $0.rounds = v }
-                    }
+                    stepRow("\(clock.config.rounds)", minus: { stepRounds(-1) }, plus: { stepRounds(1) })
                 }
             }
             if clock.hasStarted {
@@ -175,6 +169,37 @@ struct RoundTimerContent: View {
             }
         }
         .disabled(clock.hasStarted)
+    }
+
+    private func stepRound(_ delta: Int) {
+        update { $0.roundSeconds = min(3600, max(60, $0.roundSeconds + delta)) }
+    }
+
+    private func stepRest(_ delta: Int) {
+        update { $0.restSeconds = min(600, max(0, $0.restSeconds + delta)) }
+    }
+
+    private func stepRounds(_ delta: Int) {
+        update { $0.rounds = min(99, max(1, $0.rounds + delta)) }
+    }
+
+    private func stepRow(_ value: String, minus: @escaping () -> Void, plus: @escaping () -> Void) -> some View {
+        HStack(spacing: 8) {
+            Button("−", action: minus)
+                .font(.title2.weight(.bold))
+                .frame(width: 56, height: 48)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Text(value)
+                .font(.title2.weight(.heavy))
+                .monospacedDigit()
+                .frame(maxWidth: .infinity)
+            Button("+", action: plus)
+                .font(.title2.weight(.bold))
+                .frame(width: 56, height: 48)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .foregroundStyle(Color(hex: 0xF7F4EE))
+        .buttonStyle(.plain)
     }
 
     private func preset(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {

@@ -20,7 +20,9 @@ struct SkinTray: View {
                 #if DEBUG
                 // Debug-only screenshot hook: -openSkins opens the skins grid on launch.
                 .onAppear {
-                    if ProcessInfo.processInfo.arguments.contains("-openSkins") { open = true }
+                    let args = ProcessInfo.processInfo.arguments
+                    if args.contains("-openSkins") { open = true }
+                    if role == .timer && args.contains("-openTimerSkins") { open = true }
                 }
                 #endif
         }

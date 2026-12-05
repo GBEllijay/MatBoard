@@ -13,7 +13,7 @@ final class SkinCatalogTests: XCTestCase {
         let timer = SkinCatalog.timerPickerIDs
         XCTAssertEqual(SkinCatalog.defaultTimer, "classic")
         XCTAssertEqual(Array(timer.prefix(6)), [
-            "classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "OLD_SCHOOL", "WORK_REST_TATAMI",
+            "classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "WORK_REST_TATAMI", "OLD_SCHOOL",
         ])
         XCTAssertEqual(SkinCatalog.label("classic"), "Classic")
         XCTAssertEqual(SkinCatalog.label("themed"), "Advantage")

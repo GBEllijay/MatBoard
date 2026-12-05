@@ -49,7 +49,9 @@ enum RoundClockFit {
     static func ledDigitHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
         let aspectSum = (64 / 112) * 4 + 0.09
         let fromWidth = max(0, (width - ledChrome(landscape: landscape)) / aspectSum)
-        let fromHeight = landscape ? height * 0.62 : height * 0.32
+        // Phone LED digits are 4.15rem wide (`whiteSkins.css` at max-width 480). Height follows the 64×112 viewBox.
+        let phoneCap: CGFloat = landscape ? height * 0.62 : 4.15 * 16 * 112 / 64
+        let fromHeight = phoneCap
         return min(fromWidth, fromHeight)
     }
 
@@ -90,6 +92,14 @@ struct TimerSkinStage: View {
                 ground
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onBackground)
+                if skinID == "WORK_REST_TATAMI" {
+                    VStack {
+                        tatamiGlow
+                        Spacer()
+                        tatamiGlow
+                    }
+                    .allowsHitTesting(false)
+                }
                 if let logo {
                     VStack {
                         HStack {
@@ -201,6 +211,19 @@ struct TimerSkinStage: View {
     /// The LED, flip, broadcast, daylight, split-flap, and tatami clocks have a bar. Classic does not.
     private var showsProgress: Bool { !plainPhase }
 
+    /// Work/Rest Tatami: a light line along the top and bottom of the mat.
+    private var tatamiGlow: some View {
+        LinearGradient(
+            colors: [Color(hex: 0x7EB6FF).opacity(0.15), Color(hex: 0xF0C24B), Color(hex: 0x7EB6FF).opacity(0.15)],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+        .frame(height: 3)
+        .shadow(color: Color(hex: 0xF0C24B).opacity(0.9), radius: 8)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+    }
+
     @ViewBuilder private func phasePill(landscape: Bool) -> some View {
         if plainPhase {
             plainPhaseLabel(landscape: landscape)
@@ -290,22 +313,15 @@ struct TimerSkinStage: View {
                 }
             }
         }
-        .padding(.horizontal, landscape ? 22 : 14)
-        .padding(.vertical, landscape ? 16 : 14)
+        .padding(.horizontal, landscape ? 28 : 18)
+        .padding(.vertical, landscape ? 18 : 14)
         .frame(maxWidth: .infinity)
         .background(Color(hex: 0x050608), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            // inset 0 0 40px rgba(0,0,0,.9) from .training__clock
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.black.opacity(0.9), lineWidth: 36)
-                .blur(radius: 16)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                .allowsHitTesting(false)
-        }
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .stroke(Color(hex: SkinCatalog.ledHousingBorderHex(resting: resting, finalTen: urgent)), lineWidth: 4)
         )
+        .shadow(color: .black.opacity(0.9), radius: 16)
         .shadow(color: .black.opacity(0.7), radius: 25, y: 20)
         .shadow(color: (urgent ? Color(hex: 0xFF3B30) : led).opacity(urgent ? 0.55 : (resting ? 0.2 : 0.18)), radius: urgent ? 32 : 22)
         .scaleEffect(pulse ? 1.018 : 1)
@@ -454,24 +470,28 @@ struct FlipDigitCard: View {
     var body: some View {
         GeometryReader { geo in
             let leafHeight = geo.size.height / 2
-            ZStack {
-                VStack(spacing: 0) {
-                    half(character, top: true, height: leafHeight)
-                    half(character, top: false, height: leafHeight)
+            let ringW = geo.size.width * 0.92
+            let ringH = ringW * 0.32
+            ZStack(alignment: .top) {
+                ZStack {
+                    VStack(spacing: 0) {
+                        half(character, top: true, height: leafHeight)
+                        half(character, top: false, height: leafHeight)
+                    }
+                    VStack(spacing: 0) {
+                        half(leaf, top: true, height: leafHeight)
+                            .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
+                        Color.clear.frame(height: leafHeight)
+                    }
+                    seam
                 }
-                VStack(spacing: 0) {
-                    half(leaf, top: true, height: leafHeight)
-                        .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
-                    Color.clear.frame(height: leafHeight)
-                }
-                seam
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 FlipRingsView(variant: .oldSchool)
-                    .frame(width: geo.size.width * 0.92)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .offset(y: -geo.size.width * 0.92 * 0.32 * 0.43125)
+                    .frame(width: ringW, height: ringH)
+                    .offset(y: -ringH * 0.43)
+                    .allowsHitTesting(false)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.black.opacity(0.45), lineWidth: 1))
         .shadow(color: .black.opacity(0.55), radius: 0, y: 5)
         .onAppear { leaf = character }
@@ -498,15 +518,16 @@ struct FlipDigitCard: View {
         return ZStack {
             LinearGradient(colors: [hi, mid, lo], startPoint: .top, endPoint: .bottom)
             Text(String(glyph))
-                .font(.system(size: height * 1.55, weight: .heavy))
+                .font(.system(size: height * 1.7, weight: .heavy))
                 .minimumScaleFactor(0.2)
                 .lineLimit(1)
                 .foregroundStyle(.white)
-                .offset(y: top ? height * 0.42 : -height * 0.42)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The glyph is centered on the seam, so each flap keeps its own half.
+                .offset(y: top ? height * 0.5 : -height * 0.5)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: height * 2)
-        .frame(height: height, alignment: top ? .top : .bottom)
+        .frame(height: height)
         .clipped()
     }
 

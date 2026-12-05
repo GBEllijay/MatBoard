@@ -96,6 +96,7 @@ struct ScoreboardView: View {
         ZStack {
             liveGround.ignoresSafeArea()
             VStack(spacing: 0) {
+                matchChrome
                 if let label = boutLabel {
                     Text(label)
                         .font(.caption.weight(.heavy))
@@ -106,7 +107,6 @@ struct ScoreboardView: View {
                 }
                 board
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                controlStrip
             }
         }
         .navigationTitle("Scoreboard")
@@ -200,47 +200,26 @@ struct ScoreboardView: View {
         )
     }
 
-    /// One row of chips under the board. The clock digits are Start and Pause, so these are not a second timer card.
-    private var controlStrip: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                stripButton(clock.running ? "Pause" : "Start") { clock.toggle() }
-                    .disabled(!clock.running && clock.isOver)
-                stripButton("Reset") { clock.reset() }
-                stripButton(clockString(clock.length)) { showLength = true }
-                    .disabled(clock.running)
-                    .accessibilityLabel("Match length \(clockString(clock.length))")
-                stripButton("Undo") { score.undo() }
-                    .disabled(!score.canUndo)
-                stripButton("TV") { showTV = true }
-                stripButton("Finish") { showFinish = true }
-            }
+    /// Website `/match` chrome at phone width: Home, Skins, and the board. Scoring stays on the tiles.
+    private var matchChrome: some View {
+        HStack(spacing: 8) {
+            chromeChip("Home") { router.goHome() }
+            Spacer(minLength: 4)
             SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if BoardCatalog.isKids(data.scoreboardSkin) {
-                WebsiteCheck(title: "Mascot", on: $data.kidsMascot)
-            }
-            WebsiteCheck(title: "Easter eggs", on: $data.easterEggs)
-            WebsiteCheck(title: "Grandmaster cheer", on: $data.grandmasterCheer)
-            Button("New match") {
-                score = ScoreState()
-                clock.reset()
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(Color.white.opacity(0.85))
-            .frame(minHeight: 32)
+            chromeChip("TV") { showTV = true }
+            chromeChip("Finish") { showFinish = true }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.black.opacity(0.28))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
     }
 
-    private func stripButton(_ title: String, action: @escaping () -> Void) -> some View {
+    private func chromeChip(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .font(.caption.weight(.heavy))
             .foregroundStyle(Color.white)
-            .frame(maxWidth: .infinity, minHeight: 36)
-            .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .padding(.horizontal, 10)
+            .frame(minHeight: 32)
+            .background(Color.black.opacity(0.45), in: Capsule())
             .buttonStyle(.plain)
     }
 

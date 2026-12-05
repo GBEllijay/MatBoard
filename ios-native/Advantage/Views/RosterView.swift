@@ -12,6 +12,8 @@ struct RosterView: View {
     @State private var exporting = false
     @State private var csvDocument: CsvDocument?
     @State private var note: String?
+    @State private var formName = ""
+    @State private var formGym = ""
 
     private var filtered: [Competitor] {
         let list = data.roster.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -23,13 +25,28 @@ struct RosterView: View {
         MatScreen {
             ScrollView {
                 VStack(spacing: 12) {
+                    HStack(spacing: 10) {
+                        Image("AdvantageMark")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 44, height: 44)
+                        Text("Advantage")
+                            .font(.title2.weight(.heavy))
+                            .foregroundStyle(Theme.ink)
+                        Spacer()
+                    }
+                    Text("Bracket Roster")
+                        .font(.largeTitle.weight(.heavy))
+                        .foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    csvCard
+                    entryForm
                     TextField("Search names or teams", text: $search)
                         .textFieldStyle(.plain)
                         .padding(12)
                         .background(Theme.navy2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.line, lineWidth: 1))
                         .foregroundStyle(Theme.ink)
-                    tools
                     if let note {
                         Text(note).font(.footnote).foregroundStyle(Theme.gold2)
                     }
@@ -105,15 +122,62 @@ struct RosterView: View {
         }
     }
 
-    private var tools: some View {
-        VStack(spacing: 8) {
-            AdaptiveRow(spacing: 8) {
+    private var csvCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("name, gym, weight, division, age, rank")
+                .font(.caption.monospaced())
+                .foregroundStyle(Theme.muted)
+            HStack(spacing: 8) {
                 Button("Upload") { importing = true }.buttonStyle(GhostButtonStyle())
                 Button("Download") { exportCsv() }.buttonStyle(GhostButtonStyle())
+                Button("Sample CSV") { exportSample() }.buttonStyle(GhostButtonStyle())
             }
-            Button("Fill bracket") { fillBracket() }
-                .buttonStyle(PrimaryButtonStyle())
+            HStack(spacing: 8) {
+                Button("Load sample list") {
+                    data.roster.append(contentsOf: SampleData.roster)
+                    note = "Loaded the sample list."
+                }
+                .buttonStyle(GhostButtonStyle())
+                Button("Fill bracket") { fillBracket() }
+                    .buttonStyle(PrimaryButtonStyle())
+            }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(hex: 0xF7F4EE), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var entryForm: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Add a competitor").font(.headline).foregroundStyle(Theme.ink)
+            TextField("Name", text: $formName)
+                .textFieldStyle(.plain)
+                .padding(12)
+                .background(Theme.navy2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .foregroundStyle(Theme.ink)
+            TextField("Gym", text: $formGym)
+                .textFieldStyle(.plain)
+                .padding(12)
+                .background(Theme.navy2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .foregroundStyle(Theme.ink)
+            Button("Add") {
+                let name = formName.trimmingCharacters(in: .whitespaces)
+                guard !name.isEmpty else { return }
+                data.upsert(Competitor(name: name, team: formGym.trimmingCharacters(in: .whitespaces)))
+                formName = ""
+                formGym = ""
+            }
+            .buttonStyle(PrimaryButtonStyle())
+        }
+    }
+
+    private func exportSample() {
+        let sample = RosterCsv.format([
+            RosterCsv.Row(name: "Ana Ribeiro", gym: "North Ridge", weight: "140", division: "Adult", age: "29", rank: "Purple"),
+            RosterCsv.Row(name: "Sam Okafor", gym: "River Bend", weight: "170", division: "Adult", age: "34", rank: "Blue"),
+        ])
+        csvDocument = CsvDocument(text: sample)
+        exporting = true
     }
 
     private var sheet: some View {

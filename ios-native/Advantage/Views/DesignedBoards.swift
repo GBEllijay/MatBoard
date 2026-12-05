@@ -54,21 +54,9 @@ struct DesignedBoard: View {
         case .daylight:
             DaylightBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
                           interactive: interactive, onBump: onBump, onName: onName)
-        case .metal:
-            MetalBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                       mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
-        case .sticker:
-            StickerBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                         mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
-        case .woodblock:
-            WoodblockBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                           mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
-        case .brasil:
-            BrasilBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
+        case .metal, .sticker, .woodblock, .brasil, .arcadeFighter:
+            PosterBoard(skinID: skinID, paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
                         mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
-        case .arcadeFighter:
-            ArcadeFighterBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                               mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
         case .poster:
             PosterBoard(skinID: skinID, paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
                         mat: mat, division: division, status: status, interactive: interactive, onBump: onBump, onName: onName)
@@ -139,13 +127,14 @@ private struct NameButton: View {
     var ink: Color
     var fontName: String?
     var gymFont: String? = nil
+    var showBelt: Bool = true
     var enabled: Bool
     var action: () -> Void
 
     var body: some View {
         Button(action: { if enabled { action() } }) {
             HStack(spacing: 8) {
-                BeltChip(belt: belt)
+                if showBelt { BeltChip(belt: belt) }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name)
                         .font(fontName.map { .custom($0, size: 26) } ?? .title2.weight(.heavy))
@@ -192,8 +181,11 @@ private struct MockBoard: View {
             let landscape = geo.size.width > geo.size.height
             VStack(spacing: landscape ? 6 : 8) {
                 lane(.a, blue, paint.laneA, paint.laneAInk, landscape: landscape)
+                    .frame(height: geo.size.height * 0.40)
                 clockBand(landscape: landscape)
+                    .frame(maxHeight: .infinity)
                 lane(.b, white, paint.laneB, paint.laneBInk, landscape: landscape)
+                    .frame(height: geo.size.height * 0.40)
             }
             .padding(.horizontal, landscape ? 8 : 10)
             .padding(.vertical, landscape ? 6 : 8)
@@ -231,7 +223,7 @@ private struct MockBoard: View {
     private func geoDigit(_ landscape: Bool) -> CGFloat { landscape ? 56 : 64 }
 
     private func lane(_ corner: Corner, _ athlete: BoardAthlete, _ bg: Color, _ ink: Color, landscape: Bool) -> some View {
-        let who = NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: ink, fontName: BoardCatalog.SiteFace.interExtraBold, enabled: interactive) {
+        let who = NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: ink, fontName: BoardCatalog.SiteFace.interExtraBold, showBelt: false, enabled: interactive) {
             onName(corner)
         }
         let scores = HStack(spacing: landscape ? 8 : 6) {
@@ -333,9 +325,14 @@ private struct FlapBoard: View {
             .background(split ? Color.black.opacity(0.18) : Color.clear, in: RoundedRectangle(cornerRadius: 4))
             HStack(alignment: .bottom, spacing: 8) {
                 flap(athlete.points, "PTS", .points, corner, tall: true, card: split ? Color(hex: 0x1C1C1C) : bg)
-                flap(athlete.advantages, "ADV", .advantages, corner, tall: false, card: split ? Color(hex: 0x2A2A2A) : bg.opacity(0.85))
-                flap(athlete.penalties, "PEN", .penalties, corner, tall: false, card: split ? Color(hex: 0x3A1216) : bg.opacity(0.7))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(spacing: 6) {
+                    flap(athlete.advantages, "ADV", .advantages, corner, tall: false, card: split ? Color(hex: 0x2A2A2A) : bg.opacity(0.85))
+                    flap(athlete.penalties, "PEN", .penalties, corner, tall: false, card: split ? Color(hex: 0x3A1216) : bg.opacity(0.7))
+                }
+                .frame(maxWidth: 150)
             }
+            .frame(minHeight: 150, maxHeight: .infinity)
         }
         .padding(8)
         .background(bg.opacity(split ? 1 : 0.25), in: RoundedRectangle(cornerRadius: 6))
@@ -345,7 +342,8 @@ private struct FlapBoard: View {
         VStack(spacing: 4) {
             Text(label).font(.caption2.weight(.heavy)).tracking(1).foregroundStyle(Color(hex: 0xF2F2F2))
             FlapDigits(value: value, tall: tall, card: card, lightInk: false, split: split)
-                .frame(height: tall ? 88 : 58)
+                .frame(maxWidth: .infinity)
+                .frame(height: tall ? 132 : 52)
         }
         .frame(maxWidth: .infinity)
         .holdToAdjust(onTap: { if interactive { onBump(corner, field, 1) } }, onHold: { if interactive { onBump(corner, field, -1) } })
@@ -403,11 +401,11 @@ private struct BroadcastBoard: View {
         VStack(spacing: 0) {
             strip(.a, blue)
             Text(clock)
-                .font(.system(size: 84, weight: .heavy).monospacedDigit())
+                .font(.system(size: 96, weight: .heavy).monospacedDigit())
                 .foregroundStyle(clockOver ? paint.penalty : .white)
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 120)
+                .frame(maxWidth: .infinity, minHeight: 148)
                 .background(Color(hex: 0x06101F))
             strip(.b, white)
         }
@@ -449,13 +447,14 @@ private struct DaylightBoard: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            lane(.a, blue, Color(hex: 0x102048), .white)
             Text(clock)
-                .font(.system(size: 64, weight: .black).monospacedDigit())
+                .font(.system(size: 72, weight: .black).monospacedDigit())
                 .foregroundStyle(clockOver ? paint.penalty : Color(hex: 0x14161C))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .overlay(Rectangle().stroke(Color(hex: 0x14161C), lineWidth: 3))
-            lane(.a, blue, Color(hex: 0x102048), .white)
+                .padding(.vertical, 16)
+                .background(Color.white)
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0x14161C), lineWidth: 4))
             lane(.b, white, Color(hex: 0xFFFCF6), Color(hex: 0x14161C))
         }
         .padding(12)
@@ -597,366 +596,6 @@ private struct StandardPolishedBoard: View {
     }
 }
 
-private struct MetalBoard: View {
-    var paint: SkinPaint
-    var blue: BoardAthlete
-    var white: BoardAthlete
-    var clock: String
-    var clockOver: Bool
-    var mat: String
-    var division: String
-    var status: String
-    var interactive: Bool
-    var onBump: (Corner, ScoreState.Field, Int) -> Void
-    var onName: (Corner) -> Void
-
-    var body: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text("Advantage")
-                    .font(.custom("PirataOne-Regular", size: 28))
-                    .foregroundStyle(Color(hex: 0xFFC53A))
-                Spacer()
-                Text(mat.isEmpty ? "Round 1" : mat)
-                    .font(.custom("PirataOne-Regular", size: 18))
-                    .foregroundStyle(Color(hex: 0xFFF3D6))
-            }
-            flame
-            metalRow(.a, blue, "BLUE")
-            HStack {
-                Text(status.isEmpty ? "LIVE" : status).font(.custom("Oswald-Bold", size: 14)).foregroundStyle(Color(hex: 0xFF8A22))
-                Spacer()
-                Text(clock).font(.custom("Anton-Regular", size: 40)).foregroundStyle(clockOver ? paint.penalty : .white)
-                Spacer()
-                Text(division.isEmpty ? "OPEN" : division).font(.custom("Oswald-Bold", size: 14)).foregroundStyle(Color(hex: 0xFFF3D6)).lineLimit(1)
-            }
-            .padding(.vertical, 4)
-            .background(Color(hex: 0x1B0A06))
-            metalRow(.b, white, "WHITE")
-            flame
-        }
-        .padding(10)
-        .background(LinearGradient(colors: [Color(hex: 0x140806), Color(hex: 0x050506)], startPoint: .top, endPoint: .bottom))
-    }
-
-    private var flame: some View {
-        LinearGradient(colors: [Color(hex: 0xFF3B30), Color(hex: 0xFF8A22), Color(hex: 0xFFC53A), Color(hex: 0xFF3B30)], startPoint: .leading, endPoint: .trailing)
-            .frame(height: 6)
-            .clipShape(Capsule())
-    }
-
-    private func metalRow(_ corner: Corner, _ athlete: BoardAthlete, _ side: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(side).font(.custom("Oswald-Bold", size: 12)).tracking(1).foregroundStyle(Color(hex: 0xFFC53A))
-                NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0xFFF3D6), fontName: "PirataOne-Regular", enabled: interactive) {
-                    onName(corner)
-                }
-            }
-            HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: Color(hex: 0x1B0A06), fontName: "Anton-Regular", radius: 2, big: true, enabled: interactive,
-                           onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0x061018), fontName: "Anton-Regular", radius: 2, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: .white, fontName: "Anton-Regular", radius: 2, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
-            }
-        }
-        .padding(8)
-        .background(Color(hex: 0x1B0A06))
-        .overlay(Rectangle().stroke(Color(hex: 0xFF6012).opacity(0.7), lineWidth: 1))
-    }
-}
-
-private struct StickerBoard: View {
-    var paint: SkinPaint
-    var blue: BoardAthlete
-    var white: BoardAthlete
-    var clock: String
-    var clockOver: Bool
-    var mat: String
-    var division: String
-    var status: String
-    var interactive: Bool
-    var onBump: (Corner, ScoreState.Field, Int) -> Void
-    var onName: (Corner) -> Void
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Text(mat.isEmpty ? "MAT" : mat)
-                .font(.custom(BoardCatalog.SiteFace.luckiest, size: 18))
-                .foregroundStyle(Color(hex: 0x1B1B2F))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: 0x1B1B2F), lineWidth: 3))
-                .rotationEffect(.degrees(-2))
-            stickerRow(.a, blue, paint.laneA)
-            Text(clock)
-                .font(.custom("LilitaOne", size: 48))
-                .foregroundStyle(Color(hex: 0x1B1B2F))
-                .padding(.horizontal, 16)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color(hex: 0x1B1B2F), lineWidth: 4))
-                .shadow(color: Color(hex: 0x1B1B2F), radius: 0, x: 4, y: 4)
-                .rotationEffect(.degrees(-1))
-            stickerRow(.b, white, paint.laneB)
-            Text(status.isEmpty ? (clockOver ? "FINAL" : "LIVE") : status)
-                .font(.custom(BoardCatalog.SiteFace.luckiest, size: 16))
-                .foregroundStyle(Color(hex: 0x1B1B2F))
-        }
-        .padding(12)
-        .background(
-            Color(hex: 0x8FD3FF)
-                .overlay(Canvas { ctx, size in
-                    let step: CGFloat = 18
-                    var y: CGFloat = 0
-                    while y < size.height {
-                        var x: CGFloat = (Int(y / step) % 2 == 0) ? 0 : step / 2
-                        while x < size.width {
-                            ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 6, height: 6)), with: .color(.white.opacity(0.55)))
-                            x += step
-                        }
-                        y += step
-                    }
-                })
-        )
-    }
-
-    private func stickerRow(_ corner: Corner, _ athlete: BoardAthlete, _ bg: Color) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0x1B1B2F), fontName: "LilitaOne", gymFont: BoardCatalog.SiteFace.luckiest, enabled: interactive) {
-                onName(corner)
-            }
-            HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: .white, fontName: "LilitaOne", radius: 12, big: true, enabled: interactive,
-                           onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0x1B1B2F), fontName: "LilitaOne", radius: 12, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: .white, fontName: "LilitaOne", radius: 12, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
-            }
-        }
-        .padding(8)
-        .background(bg, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(hex: 0x1B1B2F), lineWidth: 3))
-        .shadow(color: Color(hex: 0x1B1B2F), radius: 0, x: 4, y: 4)
-    }
-}
-
-private struct WoodblockBoard: View {
-    var paint: SkinPaint
-    var blue: BoardAthlete
-    var white: BoardAthlete
-    var clock: String
-    var clockOver: Bool
-    var mat: String
-    var division: String
-    var status: String
-    var interactive: Bool
-    var onBump: (Corner, ScoreState.Field, Int) -> Void
-    var onName: (Corner) -> Void
-
-    var body: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text((mat.isEmpty ? "MAT" : mat).uppercased())
-                    .font(.custom(BoardCatalog.SiteFace.frauncesExtraBold, size: 14))
-                    .tracking(2)
-                    .foregroundStyle(Color(hex: 0xB8352B))
-                Spacer()
-                Text(division.isEmpty ? "OPEN" : division.uppercased())
-                    .font(.custom(BoardCatalog.SiteFace.frauncesBold, size: 12))
-                    .foregroundStyle(Color(hex: 0x1F3A5F))
-            }
-            paperRow(.a, blue)
-            Text(clock)
-                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 36))
-                .foregroundStyle(clockOver ? paint.penalty : Color(hex: 0x1F3A5F))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
-                .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color(hex: 0x1F3A5F), lineWidth: 3))
-                .background(Color(hex: 0xFBF6E7))
-            paperRow(.b, white)
-            Text(status.isEmpty ? (clockOver ? "FINAL" : "LIVE") : status)
-                .font(.custom(BoardCatalog.SiteFace.frauncesExtraBold, size: 13))
-                .tracking(2)
-                .foregroundStyle(Color(hex: 0x1F3A5F))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(Color(hex: 0xF6EED8))
-                .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color(hex: 0x1F3A5F), lineWidth: 2))
-        }
-        .padding(12)
-        .background {
-            ZStack {
-                if let name = BoardCatalog.wallpaper(skinIDPlaceholder) {
-                    Image(name).resizable().scaledToFill()
-                }
-                Color(hex: 0xEFE4C8).opacity(0.88)
-            }
-        }
-    }
-
-    /// Woodblock's photograph is keyed by the slug, not by this view's paint id.
-    private var skinIDPlaceholder: String { "woodblock" }
-
-    private func paperRow(_ corner: Corner, _ athlete: BoardAthlete) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0x1F3A5F), fontName: BoardCatalog.SiteFace.dmSerif, gymFont: BoardCatalog.SiteFace.dmSerifItalic, enabled: interactive) {
-                onName(corner)
-            }
-            HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: Color(hex: 0xF6EED8), fontName: BoardCatalog.SiteFace.interExtraBold, labelFont: BoardCatalog.SiteFace.frauncesExtraBold, radius: 2, big: true, enabled: interactive,
-                           onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0xF6EED8), fontName: BoardCatalog.SiteFace.interExtraBold, labelFont: BoardCatalog.SiteFace.frauncesExtraBold, radius: 2, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: Color(hex: 0xF6EED8), fontName: BoardCatalog.SiteFace.interExtraBold, labelFont: BoardCatalog.SiteFace.frauncesExtraBold, radius: 2, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
-            }
-        }
-        .padding(8)
-        .background(Color(hex: 0xFBF6E7).opacity(0.92))
-        .overlay(Rectangle().stroke(Color(hex: 0x1F3A5F), lineWidth: 1))
-    }
-}
-
-private struct BrasilBoard: View {
-    var paint: SkinPaint
-    var blue: BoardAthlete
-    var white: BoardAthlete
-    var clock: String
-    var clockOver: Bool
-    var mat: String
-    var division: String
-    var status: String
-    var interactive: Bool
-    var onBump: (Corner, ScoreState.Field, Int) -> Void
-    var onName: (Corner) -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) { Color(hex: 0x009C3B); Color(hex: 0xFFDF00) }.frame(height: 8)
-            VStack(spacing: 8) {
-                Text(mat.isEmpty ? "BRASIL" : mat)
-                    .font(.system(size: 16, weight: .black))
-                    .tracking(2)
-                    .foregroundStyle(Color(hex: 0xFFDF00))
-                lane(.a, blue, Color(hex: 0x009C3B), .white)
-                ZStack {
-                    Text(clock)
-                        .font(.system(size: 40, weight: .black).monospacedDigit())
-                        .foregroundStyle(clockOver ? paint.penalty : Color(hex: 0x002776))
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 4)
-                        .background(Color(hex: 0xFFDF00))
-                    HStack {
-                        diamond
-                        Spacer()
-                        diamond
-                    }
-                }
-                lane(.b, white, Color(hex: 0xFFDF00), Color(hex: 0x002776))
-                Text(status.isEmpty ? "AO VIVO" : status)
-                    .font(.caption.weight(.heavy)).tracking(1.4).foregroundStyle(.white)
-            }
-            .padding(10)
-            HStack(spacing: 0) { Color(hex: 0xFFDF00); Color(hex: 0x009C3B) }.frame(height: 8)
-        }
-        .background(Color(hex: 0x002776))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-    }
-
-    private var diamond: some View {
-        Rectangle().fill(Color(hex: 0x002776)).frame(width: 10, height: 10).rotationEffect(.degrees(45))
-    }
-
-    private func lane(_ corner: Corner, _ athlete: BoardAthlete, _ bg: Color, _ ink: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: ink, fontName: nil, enabled: interactive) { onName(corner) }
-            HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: .white, ink: Color(hex: 0x002776), fontName: nil, radius: 4, big: true, enabled: interactive,
-                           onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: Color(hex: 0xFFDF00), ink: Color(hex: 0x002776), fontName: nil, radius: 4, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: .white, fontName: nil, radius: 4, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
-            }
-        }
-        .padding(8)
-        .background(bg)
-    }
-}
-
-private struct ArcadeFighterBoard: View {
-    var paint: SkinPaint
-    var blue: BoardAthlete
-    var white: BoardAthlete
-    var clock: String
-    var clockOver: Bool
-    var mat: String
-    var division: String
-    var status: String
-    var interactive: Bool
-    var onBump: (Corner, ScoreState.Field, Int) -> Void
-    var onName: (Corner) -> Void
-
-    var body: some View {
-        VStack(spacing: 6) {
-            fighter(.a, blue, "1P")
-            VStack(spacing: 2) {
-                Text("MATCH").font(.custom("RussoOne-Regular", size: 14)).foregroundStyle(Color(hex: 0xFFD23F))
-                Text(clock).font(.custom("RussoOne-Regular", size: 36)).foregroundStyle(.white)
-                HStack(spacing: 4) {
-                    ForEach(0..<max(1, mat.count % 5 + 3), id: \.self) { _ in
-                        Circle().fill(Color(hex: 0xFFD23F)).frame(width: 6, height: 6)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(Color(hex: 0x120A18))
-            fighter(.b, white, "2P")
-        }
-        .padding(8)
-        .background {
-            ZStack {
-                if let name = BoardCatalog.wallpaper("arcade-fighter") {
-                    Image(name).resizable().scaledToFill()
-                }
-                Color(hex: 0x07060C).opacity(0.82)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0xFFD23F), lineWidth: 2))
-    }
-
-    private func fighter(_ corner: Corner, _ athlete: BoardAthlete, _ tag: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(tag).font(.custom("RussoOne-Regular", size: 14)).foregroundStyle(Color(hex: 0xFFD23F))
-                    .padding(.horizontal, 8).padding(.vertical, 2)
-                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color(hex: 0xFFD23F), lineWidth: 1))
-                NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym,
-                           ink: corner == .a ? .white : Color(hex: 0x140818),
-                           fontName: "RussoOne-Regular", enabled: interactive) {
-                    onName(corner)
-                }
-            }
-            HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: Color(hex: 0x140818), fontName: "RussoOne-Regular", radius: 4, big: true, enabled: interactive,
-                           onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0x061018), fontName: "RussoOne-Regular", radius: 4, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: .white, fontName: "RussoOne-Regular", radius: 4, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
-            }
-        }
-        .padding(8)
-        .background(corner == .a ? Color(hex: 0x1C46CC).opacity(0.9) : Color(hex: 0xF4F1EA))
-    }
-}
-
 private struct PosterBoard: View {
     var skinID: String
     var paint: SkinPaint
@@ -972,71 +611,130 @@ private struct PosterBoard: View {
     var onName: (Corner) -> Void
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Image("AdvantageMark").resizable().scaledToFit().frame(width: 26, height: 26)
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image("AdvantageMark").resizable().scaledToFit().frame(width: 36, height: 36)
                 Text("Advantage")
-                    .font(face(18))
-                    .foregroundStyle(paint.accent)
-                Spacer()
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(mat.isEmpty ? "ROUND" : mat).font(face(14)).foregroundStyle(paint.ink).lineLimit(1)
-                    Text(division.isEmpty ? "OPEN" : division).font(.caption2.weight(.bold)).foregroundStyle(paint.muted).lineLimit(1)
+                    .font(face(22))
+                    .foregroundStyle(paint.ink)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Circle()
+                    .fill(paint.accent)
+                    .frame(width: 44, height: 44)
+                    .overlay(Text(crestMark).font(face(16)).foregroundStyle(paint.bg))
+                Spacer(minLength: 4)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(mat.isEmpty ? "Round 1" : mat).font(face(16)).foregroundStyle(paint.ink).lineLimit(1)
+                    Text(division.isEmpty ? "OPEN" : division)
+                        .font(.caption.weight(.bold))
+                        .tracking(1)
+                        .foregroundStyle(paint.bg)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(paint.accent, in: Capsule())
+                        .lineLimit(1)
                 }
             }
-            posterRow(.a, blue, "BLUE")
-            HStack {
-                Text(status.isEmpty ? "LIVE" : status).font(.caption.weight(.heavy)).tracking(1).foregroundStyle(paint.ink).lineLimit(1)
-                Spacer()
-                Text(clock)
-                    .font(face(34))
-                    .foregroundStyle(clockOver ? paint.penalty : paint.digit)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 2)
-                    .background(paint.field, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(paint.accent, lineWidth: 2))
-                Spacer()
-                Text(clockOver ? "FINAL" : "GO")
-                    .font(.caption.weight(.heavy)).tracking(1).foregroundStyle(paint.accent)
-            }
-            posterRow(.b, white, "WHITE")
+            posterRow(.a, blue, sideWord(.a))
+            clockPlate
+            posterRow(.b, white, sideWord(.b))
         }
-        .padding(10)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             if let name = BoardCatalog.wallpaper(skinID) {
                 ZStack {
                     Image(name).resizable().scaledToFill()
-                    paint.bg.opacity(0.55)
+                    paint.bg.opacity(0.72)
                 }
             } else {
                 paint.bg
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(paint.accent.opacity(0.8), lineWidth: 2))
+    }
+
+    private var crestMark: String {
+        switch skinID {
+        case "heavy-metal": return "HM"
+        case "brasil": return "BR"
+        case "arcade-fighter": return "VS"
+        case "kids-sticker": return "★"
+        case "woodblock": return "木"
+        default: return "A"
+        }
+    }
+
+    private func sideWord(_ corner: Corner) -> String {
+        if skinID == "arcade-fighter" { return corner == .a ? "1P" : "2P" }
+        return corner == .a ? "BLUE" : "WHITE"
+    }
+
+    private var clockPlate: some View {
+        VStack(spacing: 0) {
+            Text(clockOver ? "FINAL" : (status.isEmpty ? "OPEN" : status.uppercased()))
+                .font(.caption.weight(.heavy))
+                .tracking(1.4)
+                .foregroundStyle(paint.accent)
+            Text(clock)
+                .font(face(52))
+                .foregroundStyle(clockOver ? paint.penalty : paint.digit)
+                .minimumScaleFactor(0.4)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(paint.field, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(paint.accent, lineWidth: 3))
     }
 
     private func posterRow(_ corner: Corner, _ athlete: BoardAthlete, _ side: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(side).font(.caption.weight(.black)).tracking(1).foregroundStyle(paint.accent)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(side)
+                    .font(face(13))
+                    .foregroundStyle(paint.bg)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(paint.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym,
                            ink: corner == .a ? paint.laneAInk : paint.laneBInk,
-                           fontName: BoardCatalog.wordFace(skinID), enabled: interactive) {
+                           fontName: BoardCatalog.wordFace(skinID), showBelt: false, enabled: interactive) {
                     onName(corner)
                 }
             }
-            HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: .white, fontName: BoardCatalog.numberFace(skinID), radius: 4, big: true, enabled: interactive,
-                           onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0x102018), fontName: BoardCatalog.numberFace(skinID), radius: 4, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: .white, fontName: BoardCatalog.numberFace(skinID), radius: 4, big: false, enabled: interactive,
-                           onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
+            HStack(alignment: .bottom, spacing: 6) {
+                posterTile(athlete.points, "POINTS", paint.points, .points, corner, giant: true)
+                posterTile(athlete.advantages, "ADV", paint.advantage, .advantages, corner, giant: false)
+                posterTile(athlete.penalties, "PEN", paint.penalty, .penalties, corner, giant: false)
             }
+            .frame(maxHeight: .infinity)
         }
         .padding(8)
-        .background((corner == .a ? paint.laneA : paint.laneB).opacity(0.92), in: RoundedRectangle(cornerRadius: 8))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background((corner == .a ? paint.laneA : paint.laneB).opacity(0.94), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func posterTile(_ value: Int, _ label: String, _ color: Color, _ field: ScoreState.Field, _ corner: Corner, giant: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text(label)
+                .font(face(giant ? 12 : 10))
+                .tracking(0.8)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+            Text("\(value)")
+                .font(face(giant ? 64 : 28))
+                .foregroundStyle(.white)
+                .minimumScaleFactor(0.3)
+                .lineLimit(1)
+                .frame(maxHeight: .infinity)
+        }
+        .padding(.vertical, 4)
+        .frame(maxWidth: giant ? .infinity : 72, maxHeight: .infinity)
+        .frame(minHeight: giant ? 96 : 64)
+        .background(color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .holdToAdjust(onTap: { if interactive { onBump(corner, field, 1) } }, onHold: { if interactive { onBump(corner, field, -1) } })
+        .accessibilityLabel("\(label) \(value)")
     }
 
     private func face(_ size: CGFloat) -> Font {
