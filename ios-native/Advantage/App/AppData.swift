@@ -60,6 +60,13 @@ final class AppData: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-sampleData") {
             seedSample()
         }
+        #if DEBUG
+        // Debug-only screenshot hook: -timerSkin <id> picks the round timer skin on launch.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-timerSkin"), i + 1 < args.count {
+            timerSkin = SkinCatalog.timerSkin(args[i + 1])
+        }
+        #endif
     }
 
     var snapshot: AppSnapshot {

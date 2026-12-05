@@ -60,16 +60,17 @@ struct HomeView: View {
                         blurb: "Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone."
                     )
 
+                    // Like the website hero: the Buy pill sits right under the headline, above the mode cards.
+                    if !store.isUnlocked {
+                        buyPill
+                    }
+
                     if wide {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 18, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) {
                             cards
                         }
                     } else {
                         cards
-                    }
-
-                    if !store.isUnlocked {
-                        buyPill
                     }
 
                     if store.homeBannerVisible, let reminder = store.cancelReminder {

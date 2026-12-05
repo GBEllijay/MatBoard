@@ -17,6 +17,12 @@ struct SkinTray: View {
                 .accessibilityLabel("Skins")
                 .accessibilityHint("Opens Advantage skins. Current skin \(SkinCatalog.label(selection))")
                 .sheet(isPresented: $open) { gridSheet }
+                #if DEBUG
+                // Debug-only screenshot hook: -openSkins opens the skins grid on launch.
+                .onAppear {
+                    if ProcessInfo.processInfo.arguments.contains("-openSkins") { open = true }
+                }
+                #endif
         }
     }
 
