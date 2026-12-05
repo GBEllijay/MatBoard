@@ -390,14 +390,18 @@ final class AdvantageRoundEndForeground: NSObject, UNUserNotificationCenterDeleg
     }
 }
 
-/// Playback so the bells play with the silent switch on.
-/// mixWithOthers keeps a music app playing. The cue is short and stays in the
-/// foreground, and the category is not changed again for each bell. There is
-/// no background audio mode.
+/// Playback so the bells play with the silent switch on, at the media volume.
+/// mixWithOthers keeps a music app playing. Set at launch, when the web view
+/// loads, when the app becomes active, and from the web layer before the first
+/// cue. The category is not switched for each bell. There is no background
+/// audio mode.
 func configureAdvantagePlaybackSession() {
     let session = AVAudioSession.sharedInstance()
+    let mix = AVAudioSession.CategoryOptions.mixWithOthers
     do {
-        try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        if session.category != .playback || !session.categoryOptions.contains(mix) {
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        }
         try session.setActive(true)
     } catch {
         NSLog("Advantage playback session was not set: \(error.localizedDescription)")
@@ -504,6 +508,7 @@ public class AdvantageRoundEndAlertsPlugin: CAPPlugin, CAPBridgedPlugin {
 class AdvantageBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
+        configureAdvantagePlaybackSession()
         bridge?.registerPluginInstance(AdvantagePurchasesPlugin())
         bridge?.registerPluginInstance(AdvantageRoundEndAlertsPlugin())
         bridge?.registerPluginInstance(AdvantageDevicePlugin())

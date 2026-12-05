@@ -19,6 +19,10 @@ test('cue haptics stay behind the vibrate switch, and score taps still do not vi
   assert.match(audio, /playCue\(startCueVoices\(\), \[18, 30, 18\]\)/);
   assert.match(audio, /playCue\(resumeCueVoices\(\), \[18\]\)/);
   assert.match(audio, /playCue\(warningCueVoices\(\), \[40, 40, 40, 40, 80\]\)/);
+  assert.match(audio, /await ensureIosPlaybackSession\(\)/);
+  assert.match(audio, /export function armAudioUnlockOnFirstGesture/);
+  assert.match(read('../main.tsx'), /armAudioUnlockOnFirstGesture\(\)/);
+  assert.match(read('./main.tsx'), /armAudioUnlockOnFirstGesture\(\)/);
   assert.match(audio, /const TRAIN_END_VIBE = \[220, 80, 220, 80, 320\]/);
   assert.match(audio, /const MATCH_END_VIBE = \[280, 70, 280, 70, 420\]/);
   assert.match(audio, /buzz\(\[18, 30, 18\]\)/);
@@ -75,6 +79,8 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(device, /notificationOccurred\(\.warning\)/);
   assert.match(device, /notificationOccurred\(\.success\)/);
   assert.match(device, /UIApplication\.shared\.isIdleTimerDisabled = disabled/);
+  assert.match(device, /func preparePlayback/);
+  assert.match(device, /configureAdvantagePlaybackSession\(\)/);
   assert.match(device, /UIActivityViewController\(activityItems: \[url\], applicationActivities: nil\)/);
   assert.match(device, /popoverPresentationController/);
   assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("start"\)/);

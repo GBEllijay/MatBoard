@@ -25,7 +25,17 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "playHaptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setIdleTimerDisabled", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "preparePlayback", returnType: CAPPluginReturnPromise),
     ]
+
+    /// The web layer calls this before the first cue, and again after the app
+    /// returns to the foreground. Same playback category as launch.
+    @objc func preparePlayback(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            configureAdvantagePlaybackSession()
+            call.resolve(["ready": true])
+        }
+    }
 
     @objc func playHaptic(_ call: CAPPluginCall) {
         let kind = call.getString("kind") ?? "medium"
