@@ -27,9 +27,9 @@ export function WhiteHome() {
         <div className="home__hints">
           <p className="home__cast-line">{WHITE_HUB_CAST_LINE}</p>
           <InstructionsButton controlsId="white-instructions">
-            <p className="home__hint">Install Advantage as an app from your browser menu.</p>
+            <p className="home__hint">Advantage is the app on this iPhone or iPad.</p>
             <p className="home__hint">
-              Gym TV: open this site on a computer plugged into the TV, then fullscreen Display or
+              Gym TV: open Advantage on a computer plugged into the TV, then fullscreen Display or
               Rounds. Press F for fullscreen.
             </p>
             <p className="home__hint">
@@ -42,7 +42,7 @@ export function WhiteHome() {
             </p>
           </InstructionsButton>
           <p className="home__soon">
-            Advantage BJJ Scoreboard is on for this browser.{' '}
+            Advantage BJJ Scoreboard is unlocked on this device.{' '}
             <Link className="home__text-btn" to="/white/backup">
               Backup
             </Link>

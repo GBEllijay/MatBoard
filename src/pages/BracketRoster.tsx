@@ -17,6 +17,7 @@ import {
   updateBracketRosterEntry,
   type BracketRosterEntry,
 } from '../lib/bracketRosterStore';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { saveTextFile } from '../lib/textFile';
 
 type Draft = Omit<BracketRosterEntry, 'id'>;
@@ -124,8 +125,10 @@ export function BracketRosterPage() {
         <h1>Bracket Roster</h1>
       </header>
       <p className="white-roster__lead">
-        Names for a mock tournament, saved on this device; the gym shows under each name. Import or
-        download a CSV with the columns name, gym, weight, division, age, rank.
+        Names for a mock tournament, saved on this device; the gym shows under each name.{' '}
+        {readIosWhiteBuild()
+          ? 'Import or share a CSV with the columns name, gym, weight, division, age, rank.'
+          : 'Import or download a CSV with the columns name, gym, weight, division, age, rank.'}
       </p>
 
       <div className="names-sheet bracket-roster__sheet">
@@ -145,7 +148,7 @@ export function BracketRosterPage() {
               }}
               disabled={!roster.entries.length}
             >
-              Download
+              {readIosWhiteBuild() ? 'Share' : 'Download'}
             </button>
             <a className="names-sheet__tool" href={BRACKET_ROSTER_SAMPLE_PATH} download="bracket-roster-sample.csv">
               Sample CSV

@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { SkinPicker, type SkinPickerOption } from './SkinPicker.tsx';
 import { TimerSkinPicker } from './TimerSkinPicker.tsx';
-import { useCustomSkinSection } from '../hooks/useCustomSkinSection.tsx';
+import { CUSTOM_SKIN_RIGHTS_NOTICE, useCustomSkinSection } from '../hooks/useCustomSkinSection.tsx';
 import { customSkinValue, CUSTOM_SKIN_DELETE_FIRST } from '../lib/customSkin.ts';
 import { savePreparedCustomSkin, useCustomSkinDatabase, deleteCustomSkin, type CustomSkinRecord } from '../lib/customSkinStore.ts';
 import { notifyEntitlement, setEntitlementConfigForTests } from '../lib/entitlement.ts';
@@ -319,6 +319,12 @@ test('Upload skin is Media and above, and the tile says to delete one at the cap
     await settle();
     assert.equal(document.querySelector('[data-skin-section="mine"]')?.textContent?.includes('My skins'), true);
     assert.equal(document.querySelector('.skin-pick__upload')?.textContent?.includes('Upload skin'), true);
+    const upload = document.querySelector('.skin-pick__upload');
+    const notice = document.querySelector('.skin-pick__rights');
+    assert.equal(notice?.textContent, CUSTOM_SKIN_RIGHTS_NOTICE);
+    assert.equal(upload?.nextElementSibling, notice);
+    assert.equal(notice?.closest('[data-skin-section="mine"]'), upload?.closest('[data-skin-section="mine"]'));
+    assert.doesNotMatch(notice?.textContent ?? '', /Cloud|Media Edition/);
   } finally {
     unmount(open);
   }
