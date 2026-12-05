@@ -14,8 +14,8 @@ The Mac mini Xcode build must replicate what was built for the web. If something
 
 ### Replicate the website's hard work
 
-Standing rule from the owner, 4 December 2026, 10:29 PM EST. The iPhone app must replicate the hard work done on the website as closely as possible: the designed look, the custom UI, the animations, and the easter eggs. It is never a simplified or Apple-native version of the website.
+Standing rule from the owner, 4 December 2026, 10:29 PM EST. The iPhone app must replicate the hard work done on the website as closely as possible: the designed look, the custom UI, the animations, and the easter eggs. It is never a simplified or Apple-native version of the website. This is the hard line.
 
-### Release gate: no Apple movement until the build is ready
+### Release gate: nothing ships unless it matches the website
 
-Standing rule from the owner, 4 December 2026, 10:29 PM EST. No App Store submission, TestFlight upload, or other release step with Apple happens until someone has checked that the build (1) looks as good as the website design and (2) is positioned to make money: the in-app purchases work, the paywall and unlock flow are correct, and the paid features are shown well. If the build falls short on either, pause, report the gaps, and fix them before you submit or upload.
+Standing rule from the owner, 4 December 2026, 10:29 PM EST, refined at 10:30 PM EST. Nothing goes out that doesn't look and work like what was already built on the website. That means no App Store submission, no TestFlight upload, and no other release step with Apple. The website work was painstakingly created. Before anything is released, check that the build matches the website visually and functionally. If it doesn't, pause, report the gaps, and fix them first. Why: we want to make a good first impression on potential buyers in the jiu-jitsu community. The bigger goal is to share this technology with that world and, hopefully, to make money from it. The rule you act on, though, is fidelity to the website before release.
