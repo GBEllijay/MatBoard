@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=402, initial-scale=1" />
+<title>Advantage home mockups</title>
+<script>
+  document.documentElement.dataset.screen = new URLSearchParams(location.search).get("screen") || "a";
+</script>
+<style>
+  @font-face {
+    font-family: Inter;
+    src: url("file:///usr/share/fonts/truetype/macos/Inter-Regular.ttf");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: Inter;
+    src: url("file:///usr/share/fonts/truetype/macos/Inter-Medium.ttf");
+    font-weight: 500;
+  }
+  @font-face {
+    font-family: Inter;
+    src: url("file:///usr/share/fonts/truetype/macos/Inter-SemiBold.ttf");
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: Inter;
+    src: url("file:///usr/share/fonts/truetype/macos/Inter-Bold.ttf");
+    font-weight: 700;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 402px;
+    height: 874px;
+    overflow: hidden;
+    background: #09182B;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone {
+    position: relative;
+    width: 402px;
+    height: 874px;
+    overflow: hidden;
+    color: #E7F4FF;
+  }
+  canvas.mat {
+    position: absolute;
+    inset: 0;
+    width: 402px;
+    height: 874px;
+  }
+
+  .status {
+    position: absolute;
+    z-index: 4;
+    top: 0; left: 0; right: 0;
+    height: 59px;
+    pointer-events: none;
+    color: #fff;
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.2px;
+  }
+  .status .time { position: absolute; left: 28px; top: 16px; }
+  .status .icons {
+    position: absolute;
+    right: 18px;
+    top: 17px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    top: 59px; left: 0; right: 0;
+    height: 54px;
+    background: rgba(7, 20, 34, 0.94);
+    align-items: center;
+    justify-content: center;
+  }
+  html[data-screen="d1"] .nav,
+  html[data-screen="d2"] .nav { display: flex; }
+  html[data-screen="d1"] .nav { height: 96px; }
+  html[data-screen="d2"] .nav { height: 100px; justify-content: flex-start; padding-left: 6px; }
+
+  .back-circle {
+    position: absolute;
+    left: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html[data-screen="d2"] .back-circle { display: none; }
+
+  .nav-logo { width: 34px; height: 34px; display: block; }
+  html[data-screen="d1"] .nav-logo { width: 80px; height: 80px; }
+  html[data-screen="d2"] .nav-logo { display: none; }
+
+  .penalty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 72px;
+    min-height: 76px;
+    padding-top: 2px;
+  }
+  html[data-screen="d2"] .penalty { display: flex; }
+  .penalty img {
+    width: 56px;
+    height: 56px;
+    display: block;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.45)) drop-shadow(0 1px 6px rgba(0, 0, 0, 0.7));
+  }
+  .penalty span {
+    margin-top: 2px;
+    padding: 0 6px 1px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+    color: #f5f1e8;
+    background: rgba(8, 10, 16, 0.78);
+  }
+
+  .scroll {
+    position: absolute;
+    z-index: 1;
+    left: 0; right: 0; bottom: 0;
+    top: 59px;
+    overflow: hidden;
+    padding: 0 20px 24px;
+  }
+  html[data-screen="d1"] .scroll { top: 155px; }
+  html[data-screen="d2"] .scroll { top: 159px; }
+
+  .home-indicator {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    bottom: 8px;
+    width: 134px;
+    height: 5px;
+    margin-left: -67px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+  .mark {
+    width: 112px;
+    height: 112px;
+    display: block;
+    margin: 8px auto 0;
+  }
+  html[data-screen^="d"] .mark {
+    width: 96px;
+    height: 96px;
+    margin: 12px auto 0;
+  }
+
+  .tagline {
+    display: none;
+    margin: 0;
+    text-align: center;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1.2px;
+    line-height: 1.05;
+    color: #F4FBFF;
+  }
+  html[data-screen="c"] .tagline { display: block; }
+
+  .header-block { display: flex; flex-direction: column; gap: 10px; }
+  .belt {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-height: 76px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(14, 40, 70, 0.96), rgba(8, 22, 42, 0.96));
+    box-shadow:
+      0 14px 18px rgba(0, 0, 0, 0.32),
+      inset 0 0 0 1px rgba(34, 211, 238, 0.40);
+  }
+  .belt h1 {
+    flex: 1;
+    margin: 0;
+    padding: 8px 16px;
+    align-self: center;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    line-height: 1.15;
+    color: #F4FBFF;
+  }
+  .cyan-edge {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: #22D3EE;
+  }
+  .belt-rank, .belt-tip { display: none; }
+  html[data-screen="a"] .belt-rank,
+  html[data-screen="a"] .belt-tip { display: block; }
+  .belt-rank {
+    width: 40px;
+    background: #141414;
+    box-shadow: inset 1px 0 0 rgba(34, 211, 238, 0.5);
+  }
+  .belt-tip { width: 12px; background: #F4F1EA; }
+
+  .blurb {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #E7F4FF;
+  }
+
+  .hero-pill { display: none; }
+  html[data-screen="c"] .hero-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    margin-top: -4px;
+    padding: 6px 8px 6px 16px;
+    border-radius: 16px;
+    background: #FCC000;
+    color: #14161C;
+    box-shadow: 0 12px 28px -10px rgba(252, 192, 0, 0.45), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  }
+  .hero-pill .label {
+    flex: 0 0 auto;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+  .hero-pill .chips { margin-left: auto; display: flex; gap: 6px; flex: 0 0 auto; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: #fff;
+    color: #004EBA;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: inset 0 0 0 1px rgba(0, 78, 186, 0.16);
+    white-space: nowrap;
+  }
+
+  .card {
+    display: flex;
+    align-items: stretch;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(14, 40, 70, 0.96), rgba(8, 22, 42, 0.96));
+    box-shadow:
+      0 14px 18px rgba(0, 0, 0, 0.32),
+      inset 0 0 0 1px rgba(34, 211, 238, 0.40);
+  }
+  .rail {
+    display: none;
+    width: 7px;
+    flex: 0 0 7px;
+    flex-direction: column;
+  }
+  html[data-screen="a"] .rail { display: flex; }
+  .rail-cloth { flex: 1 1 auto; background: #F4F1EA; }
+  .rail-rank { height: 22px; background: #141414; }
+  .rail-tip { height: 8px; background: #F4F1EA; }
+
+  .card-body {
+    flex: 1;
+    min-width: 0;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .title-row h2 {
+    margin: 0;
+    flex: 1;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.05;
+    color: #F4FBFF;
+  }
+  .kicker {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #22D3EE;
+  }
+  .detail {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: rgba(231, 244, 255, 0.86);
+  }
+
+  .mini-board {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #0C2240;
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.22);
+  }
+  .lane {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .lane.blue { background: #1C4FD4; }
+  .lane.light { background: #F4FAFF; }
+  .pad {
+    flex: 1;
+    min-height: 26px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pad.pts { background: #4AAF45; }
+  .pad.adv { background: #FC9C36; }
+  .pad.pen { background: #C8102E; }
+  .clock {
+    align-self: center;
+    padding: 0 6px;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.4px;
+  }
+
+  .mini-timer {
+    position: relative;
+    height: 64px;
+    border-radius: 12px;
+    background: #0C2240;
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 10px;
+    color: #fff;
+    font-size: 40px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.6px;
+    text-shadow: 0 0 6px rgba(34, 211, 238, 0.22);
+  }
+  .mini-timer i {
+    position: absolute;
+    left: 14px;
+    bottom: 6px;
+    height: 3px;
+    width: calc((100% - 28px) * 0.62);
+    border-radius: 99px;
+    background: #F0C24B;
+  }
+
+  .bracket {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bracket .col { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .bracket .col.four { gap: 6px; }
+  .bracket .col.two { gap: 28px; }
+  .slot {
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .slot.gold { background: #FCC000; }
+
+  .unlock-copy { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+  .unlock-copy h1 {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1.2px;
+    line-height: 1.05;
+    color: #F4FBFF;
+  }
+  .unlock-copy p {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #22D3EE;
+  }
+
+  .features {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 18px 18px 20px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(14, 40, 70, 0.96), rgba(8, 22, 42, 0.96));
+    box-shadow:
+      0 14px 18px rgba(0, 0, 0, 0.32),
+      inset 0 0 0 1px rgba(34, 211, 238, 0.40);
+  }
+  .features::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    background: #1C4FD4;
+  }
+  .feat {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 17px;
+    line-height: 1.3;
+    color: #E7F4FF;
+  }
+  .feat svg { flex: 0 0 28px; margin-top: 1px; }
+
+  .buy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .yellow {
+    min-height: 60px;
+    border-radius: 12px;
+    background: #FCC000;
+    color: #14161C;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    box-shadow: 0 14px 18px rgba(0, 0, 0, 0.32);
+  }
+  .yellow .pill {
+    background: #fff;
+    color: #004EBA;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .fine {
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.35;
+    color: rgba(231, 244, 255, 0.85);
+  }
+  .ghost {
+    min-height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(16, 48, 88, 0.98), rgba(8, 24, 46, 0.98));
+    color: #E7F4FF;
+    font-size: 17px;
+    font-weight: 600;
+    box-shadow:
+      0 6px 9px rgba(0, 0, 0, 0.25),
+      inset 0 0 0 1px rgba(34, 211, 238, 0.55);
+  }
+  .legal {
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.35;
+    color: rgba(231, 244, 255, 0.8);
+  }
+
+  .home-only, .unlock-only { display: none; flex-direction: column; gap: 18px; }
+  html[data-screen="a"] .home-only,
+  html[data-screen="b"] .home-only,
+  html[data-screen="c"] .home-only { display: flex; }
+  html[data-screen="d1"] .unlock-only,
+  html[data-screen="d2"] .unlock-only { display: flex; gap: 14px; }
+  html[data-screen^="d"] .features { gap: 8px; }
+  html[data-screen^="d"] .buy { gap: 8px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <canvas class="mat" id="mat" width="1206" height="2622"></canvas>
+
+  <div class="status">
+    <div class="time">9:41</div>
+    <div class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+        <rect x="0" y="7" width="3" height="5" rx="0.6" fill="#fff"/>
+        <rect x="5" y="4" width="3" height="8" rx="0.6" fill="#fff"/>
+        <rect x="10" y="2" width="3" height="10" rx="0.6" fill="#fff"/>
+        <rect x="15" y="0" width="3" height="12" rx="0.6" fill="#fff"/>
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
+        <path d="M8 3.2c1.7 0 3.2.6 4.4 1.7l1.1-1.2C12 2.3 10.1 1.4 8 1.4S4 2.3 2.5 3.7l1.1 1.2C4.8 3.8 6.3 3.2 8 3.2z" fill="#fff"/>
+        <path d="M8 6.2c1 0 1.9.4 2.6 1l1.1-1.2C10.7 5.1 9.4 4.6 8 4.6s-2.7.5-3.7 1.4L5.4 7.2c.7-.6 1.6-1 2.6-1z" fill="#fff"/>
+        <circle cx="8" cy="10" r="1.5" fill="#fff"/>
+      </svg>
+      <svg width="27" height="13" viewBox="0 0 27 13" aria-hidden="true">
+        <rect x="0.5" y="0.5" width="22" height="12" rx="3" fill="none" stroke="#fff" stroke-opacity="0.45"/>
+        <rect x="2" y="2" width="16" height="9" rx="1.5" fill="#fff"/>
+        <rect x="23.5" y="4" width="2" height="5" rx="1" fill="#fff" fill-opacity="0.45"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="back-circle" aria-hidden="true">
+      <svg width="14" height="20" viewBox="0 0 14 20">
+        <path d="M11 2 L3 10 L11 18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <img class="nav-logo" src="../../../ios-native/Advantage/Assets.xcassets/AdvantageMark.imageset/advantage-mark.png" alt="" />
+    <div class="penalty">
+      <img src="../../../public/advantage-penalty-icon.png" alt="" />
+      <span>Back</span>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <div class="home-only stack">
+      <img class="mark" src="../../../ios-native/Advantage/Assets.xcassets/AdvantageMark.imageset/advantage-mark.png" alt="" />
+      <h2 class="tagline">Win by Advantage.</h2>
+      <div class="header-block">
+        <div class="belt">
+          <div class="cyan-edge"></div>
+          <h1>Advantage<br>BJJ Scoreboard</h1>
+          <div class="belt-rank"></div>
+          <div class="belt-tip"></div>
+        </div>
+        <p class="blurb">Round Timer and Mock Tournament Software. Live matches, rounds, and brackets for the gym TV.</p>
+      </div>
+
+      <div class="hero-pill">
+        <span class="label">Unlock Advantage</span>
+        <span class="chips">
+          <span class="chip">$19.99</span>
+          <span class="chip">$1.99/month</span>
+        </span>
+      </div>
+
+      <article class="card">
+        <div class="rail"><div class="rail-cloth"></div><div class="rail-rank"></div><div class="rail-tip"></div></div>
+        <div class="card-body">
+          <div class="mini-board">
+            <div class="lane blue"><span class="pad pts">0</span><span class="pad adv">0</span><span class="pad pen">0</span></div>
+            <div class="clock">5:00</div>
+            <div class="lane light"><span class="pad pts">0</span><span class="pad adv">0</span><span class="pad pen">0</span></div>
+          </div>
+          <div class="title-row">
+            <h2>Live Bout</h2>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.2" fill="#FCC000"/><path d="M8 10.2V7.6a4 4 0 0 1 8 0v2.6" fill="none" stroke="#FCC000" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </div>
+          <p class="kicker">Match Timer &amp; Scoreboard</p>
+          <p class="detail">Run a tournament-style match: points, advantages, penalties, and the match clock. Mirror it to the gym TV.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="rail"><div class="rail-cloth"></div><div class="rail-rank"></div><div class="rail-tip"></div></div>
+        <div class="card-body">
+          <div class="mini-timer">5:00<i></i></div>
+          <div class="title-row">
+            <h2>Rounds</h2>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.2" fill="#FCC000"/><path d="M8 10.2V7.6a4 4 0 0 1 8 0v2.6" fill="none" stroke="#FCC000" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </div>
+          <p class="kicker">Training Timer</p>
+          <p class="detail">Set round length, rest time, and how many rounds. Loud cues and big numbers for the whole room.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="rail"><div class="rail-cloth"></div><div class="rail-rank"></div><div class="rail-tip"></div></div>
+        <div class="card-body">
+          <div class="bracket">
+            <div class="col four"><i class="slot"></i><i class="slot"></i><i class="slot"></i><i class="slot"></i></div>
+            <div class="col two"><i class="slot"></i><i class="slot"></i></div>
+            <div class="col"><i class="slot gold"></i></div>
+          </div>
+          <div class="title-row">
+            <h2>Mock Tournament</h2>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.2" fill="#FCC000"/><path d="M8 10.2V7.6a4 4 0 0 1 8 0v2.6" fill="none" stroke="#FCC000" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </div>
+          <p class="kicker">Brackets</p>
+          <p class="detail">Build a single-elimination bracket from your match names, run each bout on the scoreboard, and crown a podium.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="unlock-only stack">
+      <img class="mark" src="../../../ios-native/Advantage/Assets.xcassets/AdvantageMark.imageset/advantage-mark.png" alt="" />
+      <div class="unlock-copy">
+        <h1>Unlock Advantage</h1>
+        <p>BJJ Scoreboard, Round Timer, and Mock Tournament Software</p>
+      </div>
+      <div class="features">
+        <div class="feat">
+          <svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="#FCC000" stroke-width="1.8"/><path d="M12 5v14M2 12h20" stroke="#FCC000" stroke-width="1.4"/><circle cx="12" cy="12" r="2.2" fill="none" stroke="#FCC000" stroke-width="1.4"/></svg>
+          <span>Live Bout scoreboard with points, advantages, penalties, and the match clock</span>
+        </div>
+        <div class="feat">
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="13" r="8" fill="none" stroke="#FCC000" stroke-width="1.8"/><path d="M12 13V8M12 13l3.5 2" stroke="#FCC000" stroke-width="1.8" stroke-linecap="round"/><path d="M9 3h6" stroke="#FCC000" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Rounds timer with rest, round count, and loud cues</span>
+        </div>
+        <div class="feat">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4h10v3a5 5 0 0 1-10 0V4z" fill="none" stroke="#FCC000" stroke-width="1.8"/><path d="M7 6H4.5a4 4 0 0 0 4 5M17 6h2.5a4 4 0 0 1-4 5" fill="none" stroke="#FCC000" stroke-width="1.6"/><path d="M12 12v3M9 20h6M10 17h4v3h-4z" stroke="#FCC000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>Mock tournament brackets that run on the scoreboard</span>
+        </div>
+        <div class="feat">
+          <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="8" cy="8" r="2.2" fill="#FCC000"/><circle cx="16" cy="8" r="2.2" fill="#FCC000"/><circle cx="12" cy="9" r="2.4" fill="#FCC000"/><path d="M3.5 18c.6-2.4 2.4-3.6 4.5-3.6s3.9 1.2 4.5 3.6M12 18c.5-2.2 2-3.4 4-3.4 1.8 0 3.3 1 4 3" fill="none" stroke="#FCC000" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Bracket Roster of names, belts, and teams</span>
+        </div>
+        <div class="feat">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l7 3v6c0 4.2-2.8 7.2-7 8.5C7.8 19.2 5 16.2 5 12V6l7-3z" fill="none" stroke="#FCC000" stroke-width="1.7"/><rect x="9" y="11" width="6" height="5" rx="1" fill="#FCC000"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" fill="none" stroke="#FCC000" stroke-width="1.4"/></svg>
+          <span>Everything stays on this device. No account, no sign-in.</span>
+        </div>
+      </div>
+      <div class="buy">
+        <div class="yellow">Unlock for good <span class="pill">$19.99</span></div>
+        <p class="fine">One-time purchase. Yours on this Apple Account for good.</p>
+        <div class="ghost">Monthly &nbsp;$1.99 / month</div>
+        <p class="legal">Advantage Monthly Access renews automatically each month at $1.99 until you cancel. Payment is charged to your Apple Account. Cancel any time in Settings at least 24 hours before the renewal date. Months paid on the subscription do not count toward the one-time unlock.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="home-indicator"></div>
+</div>
+<script>
+  const canvas = document.getElementById("mat");
+  const ctx = canvas.getContext("2d");
+  const W = 402, H = 874;
+  const scalePx = canvas.width / W;
+  ctx.setTransform(scalePx, 0, 0, scalePx, 0, 0);
+
+  const fill = "#09182B";
+  const seam = "#071526";
+  const steel = "#0D2341";
+  const steel2 = "#0C213D";
+  const navy = "#0A1B32";
+  const navy2 = "#0B1E37";
+  const panels = [
+    [5, 5, 234, 474, steel],
+    [245, 5, 474, 474, navy],
+    [485, 0, 714, 234, navy2],
+    [485, 245, 714, 714, steel2],
+    [5, 485, 474, 714, navy2],
+    [5, 725, 474, 954, steel2],
+    [485, 725, 714, 959, navy2],
+  ];
+  ctx.fillStyle = fill;
+  ctx.fillRect(0, 0, W, H);
+  const tw = Math.min(W, 384);
+  const th = tw * 4 / 3;
+  const s = tw / 720;
+  const originX = (W - tw) / 2;
+  const originY = (H - th) / 2;
+  const startX = originX - Math.ceil(originX / tw) * tw;
+  const startY = originY - Math.ceil(originY / th) * th;
+  for (let ty = startY; ty < H; ty += th) {
+    for (let tx = startX; tx < W; tx += tw) {
+      ctx.fillStyle = seam;
+      ctx.fillRect(tx, ty, tw, th);
+      for (const p of panels) {
+        ctx.fillStyle = p[4];
+        ctx.fillRect(tx + p[0] * s, ty + p[1] * s, (p[2] - p[0] + 1) * s, (p[3] - p[1] + 1) * s);
+      }
+    }
+  }
+  const glowC = ctx.createRadialGradient(0, -0.1 * H, 0, 0, -0.1 * H, Math.max(W, 400) * 0.9);
+  glowC.addColorStop(0, "rgba(34,211,238,0.16)");
+  glowC.addColorStop(1, "rgba(34,211,238,0)");
+  ctx.fillStyle = glowC;
+  ctx.fillRect(0, 0, W, H);
+  const glowB = ctx.createRadialGradient(W, 0, 0, W, 0, Math.max(W, 400) * 0.85);
+  glowB.addColorStop(0, "rgba(28,79,212,0.42)");
+  glowB.addColorStop(1, "rgba(28,79,212,0)");
+  ctx.fillStyle = glowB;
+  ctx.fillRect(0, 0, W, H);
+</script>
+</body>
+</html>
