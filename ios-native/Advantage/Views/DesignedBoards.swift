@@ -466,8 +466,10 @@ private struct StandardPolishedBoard: View {
 
     @ViewBuilder private var backdrop: some View {
         if let name = BoardCatalog.wallpaper(skinID) {
-            Image(name).resizable().scaledToFill()
-            paint.bg.opacity(0.72)
+            ZStack {
+                Image(name).resizable().scaledToFill()
+                paint.bg.opacity(0.72)
+            }
         } else if frame == .psychedelic {
             LinearGradient(colors: [Color(hex: 0x2A0060), Color(hex: 0x0E0024), Color(hex: 0xFF4AD8).opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)
         } else if frame == .arcadeKids {
@@ -740,10 +742,12 @@ private struct WoodblockBoard: View {
         }
         .padding(12)
         .background {
-            if let name = BoardCatalog.wallpaper(skinIDPlaceholder) {
-                Image(name).resizable().scaledToFill()
+            ZStack {
+                if let name = BoardCatalog.wallpaper(skinIDPlaceholder) {
+                    Image(name).resizable().scaledToFill()
+                }
+                Color(hex: 0xEFE4C8).opacity(0.88)
             }
-            Color(hex: 0xEFE4C8).opacity(0.88)
         }
     }
 
@@ -869,10 +873,12 @@ private struct ArcadeFighterBoard: View {
         }
         .padding(8)
         .background {
-            if let name = BoardCatalog.wallpaper("arcade-fighter") {
-                Image(name).resizable().scaledToFill()
+            ZStack {
+                if let name = BoardCatalog.wallpaper("arcade-fighter") {
+                    Image(name).resizable().scaledToFill()
+                }
+                Color(hex: 0x07060C).opacity(0.82)
             }
-            Color(hex: 0x07060C).opacity(0.82)
         }
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: 0xFFD23F), lineWidth: 2))
@@ -951,8 +957,10 @@ private struct PosterBoard: View {
         .padding(10)
         .background {
             if let name = BoardCatalog.wallpaper(skinID) {
-                Image(name).resizable().scaledToFill()
-                paint.bg.opacity(0.55)
+                ZStack {
+                    Image(name).resizable().scaledToFill()
+                    paint.bg.opacity(0.55)
+                }
             } else {
                 paint.bg
             }

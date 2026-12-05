@@ -387,21 +387,27 @@ struct FlipDigitCard: View {
     var body: some View {
         GeometryReader { geo in
             let half = geo.size.height / 2
-            ZStack(alignment: .top) {
+            ZStack {
                 VStack(spacing: 0) {
-                    tile(character, height: half)
-                    tile(character, height: half)
+                    half(character, top: true, height: half)
+                    half(character, top: false, height: half)
                 }
-                tile(leaf, height: half)
-                    .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
+                VStack(spacing: 0) {
+                    half(leaf, top: true, height: half)
+                        .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
+                    Color.clear.frame(height: half)
+                }
                 seam
-                HStack {
-                    ring
+                VStack {
+                    HStack {
+                        ring
+                        Spacer()
+                        ring
+                    }
+                    .padding(.horizontal, 2)
+                    .offset(y: -6)
                     Spacer()
-                    ring
                 }
-                .padding(.horizontal, 2)
-                .offset(y: -6)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -424,19 +430,22 @@ struct FlipDigitCard: View {
         }
     }
 
-    private func tile(_ glyph: Character, height: CGFloat) -> some View {
-        let top = rest ? Color(hex: 0x229C50) : Color(hex: 0x2478EA)
+    private func half(_ glyph: Character, top: Bool, height: CGFloat) -> some View {
+        let hi = rest ? Color(hex: 0x229C50) : Color(hex: 0x2478EA)
         let mid = rest ? Color(hex: 0x15803D) : Color(hex: 0x1D6FE0)
-        let bot = rest ? Color(hex: 0x147438) : Color(hex: 0x1860C8)
+        let lo = rest ? Color(hex: 0x147438) : Color(hex: 0x1860C8)
         return ZStack {
-            LinearGradient(colors: [top, mid, bot], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [hi, mid, lo], startPoint: .top, endPoint: .bottom)
             Text(String(glyph))
-                .font(.system(size: height * 1.7, weight: .heavy))
+                .font(.system(size: height * 1.55, weight: .heavy))
                 .minimumScaleFactor(0.2)
                 .lineLimit(1)
                 .foregroundStyle(.white)
+                .offset(y: top ? height * 0.42 : -height * 0.42)
         }
-        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .frame(height: height * 2)
+        .frame(height: height, alignment: top ? .top : .bottom)
         .clipped()
     }
 
