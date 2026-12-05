@@ -1,33 +1,32 @@
 import SwiftUI
 
-/// Advantage 2036 token set (iPhone and iPad app only).
+/// Advantage paint for the iPhone and iPad app.
 ///
-/// Source of truth: the 2036 preview tokens in src/preview/journal2036/journal2036.css
-/// (--j-navy, --j-blue, --j-blue-2, --j-cyan, --j-ink, --j-muted). Every color, type size,
-/// corner radius and glow in the app comes from here, so the owner and the design reviewer
-/// can retune the whole look in one file. See docs/ios-2036-paint.md.
+/// Default colors are the website's Advantage tokens in src/index.css
+/// (--bg, --ink, --gold, --gold-2, --logo-yellow, --logo-blue, and the Mock-Tournament board).
+/// Scoreboard, round timer, and bracket skins override these on their own screens.
 enum Theme {
-    // MARK: 2036 palette
+    // MARK: Advantage palette (website :root)
 
-    /// --j-navy. App background.
-    static let navy = Color(hex: 0x071422)
-    /// --j-navy-2. Raised surfaces.
-    static let navy2 = Color(hex: 0x0C2240)
-    /// Card gradient, top and bottom (j2036-card: rgba(14,40,70) to rgba(8,22,42)).
-    static let surfaceTop = Color(hex: 0x0E2846)
-    static let surfaceBottom = Color(hex: 0x08162A)
-    /// --j-blue. Primary action fill (bottom of the gradient).
+    /// --bg. App background.
+    static let navy = Color(hex: 0x07080B)
+    /// --bg-2. Raised surfaces.
+    static let navy2 = Color(hex: 0x10131A)
+    /// Card fill, top and bottom.
+    static let surfaceTop = Color(hex: 0x171B24)
+    static let surfaceBottom = Color(hex: 0x10131A)
+    /// --blue-2. Links and the selected cue.
     static let blue = Color(hex: 0x1C4FD4)
-    /// --j-blue-2. Primary action fill (top of the gradient), rest phase.
-    static let blue2 = Color(hex: 0x0A84FF)
-    /// --j-cyan. Edges, kickers, focus.
-    static let cyan = Color(hex: 0x22D3EE)
-    /// --j-ink. Body text on navy.
-    static let ink2036 = Color(hex: 0xE7F4FF)
-    /// --j-muted.
-    static let muted2036 = Color(hex: 0x9FD0E4)
-    /// Brightest headline ink (#f4fbff in the preview).
-    static let headline = Color(hex: 0xF4FBFF)
+    /// --blue.
+    static let blue2 = Color(hex: 0x143EA8)
+    /// --gold-2. Kickers, focus, and card edges. The name stays so every screen picks up the gold.
+    static let cyan = Color(hex: 0xF0C24B)
+    /// --ink.
+    static let ink2036 = Color(hex: 0xF5F1E8)
+    /// --muted.
+    static let muted2036 = Color(hex: 0x9AA3B5)
+    /// Headlines, a step brighter than body ink.
+    static let headline = Color(hex: 0xF7F4EE)
 
     // MARK: Semantic colors (older names kept so every screen reads from one place)
 
@@ -41,11 +40,13 @@ enum Theme {
     /// Brand colors from the AdvantageMark logo. Kept for the logo-yellow unlock bar and lock badges.
     static let logoYellow = Color(hex: 0xFCC000)
     static let logoBlue = Color(hex: 0x004EBA)
-    static let ctaInk = Color(hex: 0x071422)
+    static let ctaInk = Color(hex: 0x0E1726)
+    /// Homepage buy pill. #f6c000, with the price chip in logo blue.
+    static let buyGold = Color(hex: 0xF6C000)
     static let darkInk = Color(hex: 0x14161C)
-    /// Hairlines: cyan at 40% for card edges (j2036-card border), 22% for quiet dividers.
-    static let line = cyan.opacity(0.40)
-    static let lineSoft = cyan.opacity(0.22)
+    /// Hairlines. Quiet white on the dark mat, gold when a control is selected.
+    static let line = Color.white.opacity(0.14)
+    static let lineSoft = Color.white.opacity(0.10)
     /// Ring track behind the round timer progress.
     static let track = Color.white.opacity(0.10)
     /// Cotton weave lines (old belt-cloth header).
@@ -58,13 +59,13 @@ enum Theme {
     static let padPoints = Color(hex: 0x4AAF45)
     static let padAdv = Color(hex: 0xFC9C36)
     static let padPen = Color(hex: 0xC8102E)
-    /// Board panel behind the clock and on the TV board.
-    static let boardField = Color(hex: 0x0C2240)
-    /// Competitor 1 lane (white ink, about 6.6:1).
-    static let boardBlue = Color(hex: 0x1C4FD4)
-    /// Competitor 2 lane (deep navy ink, about 17:1).
-    static let boardLight = Color(hex: 0xF4FAFF)
-    static let boardInk = Color(hex: 0x071422)
+    /// Board panel behind the clock and on the TV board. Mock-Tournament field.
+    static let boardField = Color(hex: 0x2728B5)
+    /// Competitor 1 lane.
+    static let boardBlue = Color(hex: 0x223BCA)
+    /// Competitor 2 lane.
+    static let boardLight = Color(hex: 0xF8F9FC)
+    static let boardInk = Color(hex: 0x102048)
     static let digitInk = Color.white
 
     // MARK: Round timer phase colors
@@ -87,15 +88,15 @@ enum Theme {
     // MARK: Mat background (tatami geometry kept, re-tinted to 2036 navy)
 
     enum Mat {
-        static let fill = Color(hex: 0x09182B)
-        static let seam = Color(hex: 0x071526)
-        static let steel = Color(hex: 0x0D2341)
-        static let steel2 = Color(hex: 0x0C213D)
-        static let navy = Color(hex: 0x0A1B32)
-        static let navy2 = Color(hex: 0x0B1E37)
-        /// Corner glows from the 2036 preview background.
-        static let glowCyan = Color(hex: 0x22D3EE, opacity: 0.16)
-        static let glowBlue = Color(hex: 0x1C4FD4, opacity: 0.42)
+        static let fill = Color(hex: 0x12243A)
+        static let seam = Color(hex: 0x0E1C30)
+        static let steel = Color(hex: 0x1A3354)
+        static let steel2 = Color(hex: 0x16304C)
+        static let navy = Color(hex: 0x142A48)
+        static let navy2 = Color(hex: 0x183656)
+        /// A warm wash over the mat, matching the website gold rather than a cyan glow.
+        static let glowCyan = Color(hex: 0xF0C24B, opacity: 0.10)
+        static let glowBlue = Color(hex: 0x143EA8, opacity: 0.28)
     }
 
     // MARK: Radii
@@ -173,12 +174,12 @@ enum Theme {
     enum Glow {
         /// Card lift (j2036-card 0 16px 36px rgba(0,0,0,.28)).
         static let card = Shadow(color: .black.opacity(0.32), radius: 18, y: 14)
-        /// Primary button halo (0 0 16px rgba(34,211,238,.28)).
-        static let primary = Shadow(color: Theme.cyan.opacity(0.28), radius: 8, y: 0)
+        /// Buy-gold lift under a primary button.
+        static let primary = Shadow(color: Theme.buyGold.opacity(0.35), radius: 10, y: 6)
         /// Ghost button lift.
         static let control = Shadow(color: .black.opacity(0.25), radius: 9, y: 6)
-        /// Digits on dark: a faint halo, never a neon bloom.
-        static let digits = Shadow(color: Theme.cyan.opacity(0.22), radius: 6, y: 0)
+        /// Digits on dark: a faint halo.
+        static let digits = Shadow(color: Color.black.opacity(0.35), radius: 6, y: 2)
     }
 
     /// Apple's minimum tap target.
@@ -190,7 +191,7 @@ enum Theme {
         LinearGradient(colors: [surfaceTop.opacity(0.96), surfaceBottom.opacity(0.96)], startPoint: .top, endPoint: .bottom)
     }
     static var primaryFill: LinearGradient {
-        LinearGradient(colors: [blue2, blue], startPoint: .top, endPoint: .bottom)
+        LinearGradient(colors: [Color(hex: 0xFFD21A), buyGold, Color(hex: 0xE0A800)], startPoint: .top, endPoint: .bottom)
     }
     static var ghostFill: LinearGradient {
         LinearGradient(colors: [Color(hex: 0x103058, opacity: 0.98), Color(hex: 0x08182E, opacity: 0.98)], startPoint: .top, endPoint: .bottom)
@@ -221,11 +222,10 @@ struct PrimaryButtonStyle: ButtonStyle {
             .lineLimit(2)
             .minimumScaleFactor(0.5)
             .multilineTextAlignment(.center)
-            .foregroundStyle(Color.white)
+            .foregroundStyle(Theme.ctaInk)
             .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, 16)
             .background(Theme.primaryFill, in: shape)
-            .overlay(shape.stroke(Theme.cyan.opacity(0.9), lineWidth: 1))
             .themeShadow(isEnabled ? Theme.Glow.primary : Theme.Shadow(color: .clear, radius: 0, y: 0))
             .opacity(configuration.isPressed ? 0.82 : (isEnabled ? 1 : Theme.disabledOpacity))
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
@@ -286,7 +286,7 @@ struct PricePill: View {
     }
 }
 
-/// 2036 card: navy gradient, cyan hairline, a 3pt blue edge on the left, soft lift.
+/// Card: dark gradient and a hairline. No edge bar, so the rounded corner is not sliced by a strip.
 struct CardModifier: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
@@ -294,10 +294,6 @@ struct CardModifier: ViewModifier {
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: shape)
-            .overlay(alignment: .leading) {
-                Rectangle().fill(Theme.blue).frame(width: 3).padding(.vertical, 14)
-            }
-            .clipShape(shape)
             .overlay(shape.stroke(Theme.line, lineWidth: 1))
             .themeShadow(Theme.Glow.card)
     }

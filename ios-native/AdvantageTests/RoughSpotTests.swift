@@ -60,9 +60,27 @@ final class RoughSpotTests: XCTestCase {
         var snap = AppSnapshot(roster: [Competitor(name: "Ana")], endCue: "bell", startCue: "beep", keepScreenAwake: false)
         snap.matchSeconds = 420
         snap.timer = TimerConfig(roundSeconds: 240, restSeconds: 45, rounds: 3, prepSeconds: 5, warningSeconds: 20)
+        // Optional keys are left out of the JSON when nil, so set them like AppData.snapshot does.
+        snap.scoreboardSkin = SkinCatalog.defaultScoreboard
+        snap.timerSkin = SkinCatalog.defaultTimer
+        snap.bracketSkin = SkinCatalog.defaultBracket
+        snap.extraLoud = true
+        snap.cueMuted = false
+        snap.cueVolume = 0.8
+        snap.cueVibrate = true
+        snap.timerBackdrop = Data([0xFF, 0xD8])
+        snap.timerLogo = Data([0xFF, 0xD8])
+        snap.easterEggs = true
+        snap.grandmasterCheer = true
         let data = try snap.encoded()
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let expected: Set<String> = ["format", "version", "roster", "tournaments", "timer", "matchSeconds", "endCue", "startCue", "keepScreenAwake"]
+        let expected: Set<String> = [
+            "format", "version", "roster", "tournaments", "timer", "matchSeconds",
+            "endCue", "startCue", "keepScreenAwake",
+            "scoreboardSkin", "timerSkin", "bracketSkin", "extraLoud",
+            "cueMuted", "cueVolume", "cueVibrate", "timerBackdrop", "timerLogo",
+            "easterEggs", "grandmasterCheer",
+        ]
         XCTAssertEqual(Set(json.keys), expected, "The backup keys changed. Make sure the new data is restored on import too.")
         let timer = try XCTUnwrap(json["timer"] as? [String: Any])
         XCTAssertEqual(Set(timer.keys), ["roundSeconds", "restSeconds", "rounds", "prepSeconds", "warningSeconds"])
@@ -73,6 +91,8 @@ final class RoughSpotTests: XCTestCase {
         XCTAssertEqual(back.endCue, "bell")
         XCTAssertEqual(back.startCue, "beep")
         XCTAssertEqual(back.keepScreenAwake, false)
+        XCTAssertEqual(back.timerSkin, SkinCatalog.defaultTimer)
+        XCTAssertEqual(back.extraLoud, true)
     }
 
     func testOldBackupsWithoutTheAwakeSettingStillImport() throws {

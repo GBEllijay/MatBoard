@@ -61,6 +61,7 @@ struct ScoreboardView: View {
 
     @EnvironmentObject var data: AppData
     @EnvironmentObject var router: Router
+    @EnvironmentObject var store: Store
     @StateObject private var clock: MatchClock
     @State private var score = ScoreState()
     @State private var nameA = "Competitor 1"
@@ -70,6 +71,9 @@ struct ScoreboardView: View {
     @State private var picking: Corner?
     @State private var showFinish = false
     @State private var showTV = false
+    @State private var cheerLines: [String]?
+    @State private var cheerMaster = "GrandmasterClassic"
+    @State private var pendingLeave: (() -> Void)?
     @State private var showLength = false
     @State private var loadedLink = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -142,16 +146,27 @@ struct ScoreboardView: View {
             }
         }
         .fullScreenCover(isPresented: $showTV) {
-            TVBoard(nameA: nameA, nameB: nameB, beltA: beltA, beltB: beltB, score: score, clock: clock)
+            TVBoard(nameA: nameA, nameB: nameB, beltA: beltA, beltB: beltB, score: score, clock: clock, paint: paint)
+        }
+        .overlay {
+            if let cheerLines {
+                GrandmasterCheerView(lines: cheerLines, master: cheerMaster) {
+                    self.cheerLines = nil
+                    pendingLeave?()
+                    pendingLeave = nil
+                }
+            }
         }
     }
+
+    private var paint: SkinPaint { SkinCatalog.paint(data.scoreboardSkin) }
 
     private var board: some View {
         VStack(spacing: wide ? 16 : 14) {
             if let label = boutLabel {
                 Text(label)
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Theme.gold2)
+                    .foregroundStyle(paint.accent)
             }
             clockPanel
             if wide {
@@ -180,8 +195,8 @@ struct ScoreboardView: View {
         VStack(spacing: 10) {
             Text(clock.display)
                 .font(Theme.Font.digits(wide ? Theme.Size.matchClockWide : Theme.Size.matchClock))
-                .foregroundStyle(clock.isOver ? Theme.padPen : Theme.digitInk)
-                .themeShadow(Theme.Glow.digits)
+                .foregroundStyle(clock.isOver ? paint.penalty : paint.digit)
+                .shadow(color: paint.digit.opacity(0.25), radius: 4, y: 1)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .accessibilityLabel("Match clock \(clock.display)")
@@ -201,16 +216,16 @@ struct ScoreboardView: View {
         }
         .padding(wide ? 22 : 16)
         .frame(maxWidth: .infinity)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .background(paint.field, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(paint.accent.opacity(0.45), lineWidth: 1))
         .themeShadow(Theme.Glow.card)
     }
 
     private func lane(_ corner: Corner) -> some View {
         let isA = corner == .a
         let side = score[corner]
-        let bg = isA ? Theme.boardBlue : Theme.boardLight
-        let ink = isA ? Theme.digitInk : Theme.boardInk
+        let bg = isA ? paint.laneA : paint.laneB
+        let ink = isA ? paint.laneAInk : paint.laneBInk
         return VStack(spacing: 10) {
             Button { if link == nil { picking = corner } } label: {
                 HStack(spacing: 8) {
@@ -232,9 +247,9 @@ struct ScoreboardView: View {
             .accessibilityHint(link == nil ? "Pick a saved name" : "")
 
             HStack(spacing: 8) {
-                totalBox(side.points, .points, Theme.padPoints, big: true, corner: corner, name: isA ? nameA : nameB)
-                totalBox(side.advantages, .advantages, Theme.padAdv, big: false, corner: corner, name: isA ? nameA : nameB)
-                totalBox(side.penalties, .penalties, Theme.padPen, big: false, corner: corner, name: isA ? nameA : nameB)
+                totalBox(side.points, .points, paint.points, big: true, corner: corner, name: isA ? nameA : nameB)
+                totalBox(side.advantages, .advantages, paint.advantage, big: false, corner: corner, name: isA ? nameA : nameB)
+                totalBox(side.penalties, .penalties, paint.penalty, big: false, corner: corner, name: isA ? nameA : nameB)
             }
             .layoutPriority(1)
             // The score pads are a fixed-size touch grid; very large text would push the labels out of their boxes.
@@ -243,7 +258,7 @@ struct ScoreboardView: View {
         .padding(wide ? 18 : 14)
         .frame(maxWidth: .infinity, alignment: .top)
         .background(bg, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(isA ? Theme.cyan.opacity(0.55) : Theme.blue.opacity(0.35), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(paint.accent.opacity(0.4), lineWidth: 1))
         .themeShadow(Theme.Glow.card)
     }
 
@@ -320,6 +335,11 @@ struct ScoreboardView: View {
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
+            SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            WebsiteCheck(title: "Easter eggs", on: $data.easterEggs)
+            WebsiteCheck(title: "Grandmaster cheer", on: $data.grandmasterCheer)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Button("New match") {
                 score = ScoreState()
                 clock.reset()
@@ -341,14 +361,26 @@ struct ScoreboardView: View {
 
     private func finish(_ result: MatchResult) {
         clock.pause()
-        if let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }),
-           let winner = result.winner == .a ? b.a : b.b {
-            data.recordResult(tournamentID: link.tournamentID, boutID: link.boutID, winner: winner, method: result.method, score: score.summary)
-            router.back()
-        } else {
-            score = ScoreState()
-            clock.reset()
+        let name = result.winner == .a ? nameA : nameB
+        let advantage = AdvantageEgg.isAdvantageWin(method: result.method, winner: result.winner, a: score.a, b: score.b)
+        if data.grandmasterCheer, result.method != .disqualification {
+            cheerMaster = "GrandmasterClassic"
+            cheerLines = ["Bom trabalho!", name]
+        } else if data.easterEggs, advantage {
+            cheerMaster = Bool.random() ? "GrandmasterA" : "GrandmasterClassic"
+            cheerLines = ["Win by advantage."]
         }
+        let leave = {
+            if let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }),
+               let winner = result.winner == .a ? b.a : b.b {
+                data.recordResult(tournamentID: link.tournamentID, boutID: link.boutID, winner: winner, method: result.method, score: score.summary)
+                router.back()
+            } else {
+                score = ScoreState()
+                clock.reset()
+            }
+        }
+        if cheerLines == nil { leave() } else { pendingLeave = leave }
     }
 }
 
@@ -419,22 +451,23 @@ struct TVBoard: View {
     let beltB: Belt
     let score: ScoreState
     @ObservedObject var clock: MatchClock
+    var paint: SkinPaint
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         GeometryReader { geo in
             let unit = min(geo.size.width, geo.size.height * 1.6) / 20
             VStack(spacing: unit * 0.3) {
-                row(nameA, beltA, score.a, Theme.boardBlue, Theme.digitInk, unit)
-                row(nameB, beltB, score.b, Theme.boardLight, Theme.boardInk, unit)
+                row(nameA, beltA, score.a, paint.laneA, paint.laneAInk, unit)
+                row(nameB, beltB, score.b, paint.laneB, paint.laneBInk, unit)
                 HStack {
                     Button("Done") { dismiss() }
                         .buttonStyle(TVChipButtonStyle())
                     Spacer()
                     Text(clock.display)
                         .font(Theme.Font.digits(unit * Theme.TV.clock))
-                        .foregroundStyle(clock.isOver ? Theme.padPen : Theme.digitInk)
-                        .themeShadow(Theme.Glow.digits)
+                        .foregroundStyle(clock.isOver ? paint.penalty : paint.digit)
+                        .shadow(color: paint.digit.opacity(0.3), radius: 4, y: 1)
                     Spacer()
                     Button(clock.running ? "Pause" : "Start") { clock.toggle() }
                         .buttonStyle(TVChipButtonStyle())
@@ -442,7 +475,7 @@ struct TVBoard: View {
             }
             .padding(unit * 0.4)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(TVBackdrop())
+            .background(SkinFill(paint: paint))
         }
         .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
@@ -461,9 +494,9 @@ struct TVBoard: View {
                     .minimumScaleFactor(0.4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            pad("\(s.points)", Theme.padPoints, unit * Theme.TV.points, unit * Theme.TV.pointsWidth)
-            pad("\(s.advantages)", Theme.padAdv, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
-            pad("\(s.penalties)", Theme.padPen, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
+            pad("\(s.points)", paint.points, unit * Theme.TV.points, unit * Theme.TV.pointsWidth)
+            pad("\(s.advantages)", paint.advantage, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
+            pad("\(s.penalties)", paint.penalty, unit * Theme.TV.small, unit * Theme.TV.smallWidth)
         }
         .padding(unit * 0.3)
         .frame(maxHeight: .infinity)
@@ -478,17 +511,5 @@ struct TVBoard: View {
             .frame(width: width)
             .frame(maxHeight: .infinity)
             .background(c, in: RoundedRectangle(cornerRadius: Theme.Radius.small, style: .continuous))
-    }
-}
-
-/// Full-screen TV backdrop: deep navy with the two soft 2036 corner glows. No pure black.
-struct TVBackdrop: View {
-    var body: some View {
-        ZStack {
-            Theme.navy
-            RadialGradient(colors: [Theme.Mat.glowCyan, .clear], center: .topLeading, startRadius: 0, endRadius: 900)
-            RadialGradient(colors: [Theme.Mat.glowBlue.opacity(0.6), .clear], center: .topTrailing, startRadius: 0, endRadius: 900)
-        }
-        .ignoresSafeArea()
     }
 }

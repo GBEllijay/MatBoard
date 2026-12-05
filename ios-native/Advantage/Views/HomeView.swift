@@ -15,7 +15,7 @@ struct HomeView: View {
             detail: "Run a tournament-style match: points, advantages, penalties, and the match clock. Mirror it to the gym TV.",
             locked: !store.isUnlocked,
             action: { go(.scoreboard(nil)) }
-        ) { MiniBoard() }
+        ) { gymShot("GymTVScoreboard") }
 
         ModeCard(
             title: "Rounds",
@@ -23,7 +23,7 @@ struct HomeView: View {
             detail: "Set round length, rest time, and how many rounds. Loud cues and big numbers for the whole room.",
             locked: !store.isUnlocked,
             action: { go(.timer) }
-        ) { MiniTimer() }
+        ) { gymShot("GymTVTimer") }
 
         ModeCard(
             title: "Mock Tournament",
@@ -31,7 +31,7 @@ struct HomeView: View {
             detail: "Build a single-elimination bracket from your match names, run each bout on the scoreboard, and crown a podium.",
             locked: !store.isUnlocked,
             action: { go(.brackets) }
-        ) { MiniBracket() }
+        ) { gymShot("GymTVBrackets") }
 
         ModeCard(
             title: "Bracket Roster",
@@ -56,9 +56,14 @@ struct HomeView: View {
                         .accessibilityLabel("Advantage")
 
                     BeltHeader(
-                        title: "Advantage BJJ Scoreboard",
-                        blurb: "Round Timer and Mock Tournament Software. Live matches, rounds, and brackets for the gym TV."
+                        title: "Win by Advantage.",
+                        blurb: "Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone."
                     )
+
+                    // Like the website hero: the Buy pill sits right under the headline, above the mode cards.
+                    if !store.isUnlocked {
+                        buyPill
+                    }
 
                     if wide {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 18, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) {
@@ -66,14 +71,6 @@ struct HomeView: View {
                         }
                     } else {
                         cards
-                    }
-
-                    if !store.isUnlocked {
-                        Button { router.open(.unlock) } label: {
-                            Text("Unlock Advantage")
-                        }
-                        .buttonStyle(YellowBarButtonStyle())
-                        .padding(.top, 4)
                     }
 
                     if store.homeBannerVisible, let reminder = store.cancelReminder {
@@ -104,6 +101,42 @@ struct HomeView: View {
         .onChange(of: store.cancelReminder) { _, _ in
             if onScreen { store.showHomeBannerIfDue() }
         }
+    }
+
+    private func gymShot(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(Theme.line, lineWidth: 1))
+            .accessibilityHidden(true)
+    }
+
+    /// Yellow Buy pill with a white price chip, matching the website hero.
+    private var buyPill: some View {
+        Button { router.open(.unlock) } label: {
+            HStack(spacing: 12) {
+                Text("Buy Advantage")
+                    .font(.headline.weight(.bold))
+                Spacer(minLength: 8)
+                Text(store.unlockProduct?.displayPrice ?? "$19.99")
+                    .font(.headline.weight(.heavy))
+                    .foregroundStyle(Theme.logoBlue)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 40)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .foregroundStyle(Theme.ctaInk)
+            .padding(.leading, 18)
+            .padding(.trailing, 6)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Theme.buyGold, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .themeShadow(Theme.Glow.primary)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4)
+        .accessibilityLabel("Buy Advantage")
     }
 
     private func go(_ route: Route) {

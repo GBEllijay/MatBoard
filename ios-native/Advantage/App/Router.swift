@@ -97,7 +97,7 @@ struct RootView: View {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
                     destination(route)
-                        .homeLogoToolbar()
+                        .homeLogoToolbar(clearBar: route == .timer)
                 }
         }
         // While a round is running, every other screen shows a banner that goes back to it.
@@ -141,15 +141,9 @@ struct RootView: View {
         switch route {
         case .scoreboard(let link): Gated { ScoreboardView(link: link) }
         case .timer:
+            // Back is the penalty-man mark. router.back() still asks before leaving a running timer.
             Gated { RoundTimerView() }
-                // The back button and swipe-back would leave a running timer without asking, so Back is ours.
                 .navigationBarBackButtonHidden(true)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { router.back() } label: { Image(systemName: "chevron.left").font(.body.weight(.semibold)) }
-                            .accessibilityLabel("Back")
-                    }
-                }
         case .brackets: Gated { BracketListView() }
         case .bracket(let id): Gated { BracketDetailView(tournamentID: id) }
         case .newBracket: Gated { NewBracketView() }
@@ -188,12 +182,13 @@ struct HomeLogoButton: View {
 }
 
 extension View {
-    func homeLogoToolbar() -> some View {
+    func homeLogoToolbar(clearBar: Bool = false) -> some View {
         toolbar {
+            ToolbarItem(placement: .topBarLeading) { PenaltyBackButton() }
             ToolbarItem(placement: .principal) { HomeLogoButton() }
         }
+        .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.navy.opacity(0.94), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(clearBar ? .hidden : .visible, for: .navigationBar)
     }
 }

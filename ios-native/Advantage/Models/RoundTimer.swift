@@ -24,6 +24,11 @@ enum TimerPhase: Equatable, Sendable {
         case .done: return "Done"
         }
     }
+
+    var isWork: Bool {
+        if case .work = self { return true }
+        return false
+    }
 }
 
 struct TimerSnapshot: Equatable, Sendable {

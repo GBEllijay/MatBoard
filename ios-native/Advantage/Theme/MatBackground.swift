@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The tatami mat, drawn in code (no image), re-tinted to the 2036 navy with two soft corner glows.
+/// The tatami mat, drawn in code, in the website's mat blues with a soft gold wash.
 ///
 /// Measured from public/home-mat-tatami.png (one 720 x 960 tile): flat navy and
 /// steel-blue rectangles on a #0f1c2c seam colour, seams 10 px wide. The site
