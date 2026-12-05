@@ -48,7 +48,10 @@ export function LegalPage({ title, updated, related, children }: Props) {
   );
 }
 
-export function LegalContact() {
+/** Address copied from the /app-store Contact sections in appStoreLegal.ts. */
+export const LEGAL_CONTACT_ADDRESS = '81 Ward Lane, Suite 7, Ellijay, GA 30540';
+
+export function LegalContact({ address }: { address?: string } = {}) {
   return (
     <p>
       Advantage App, LLC
@@ -56,6 +59,12 @@ export function LegalContact() {
       Website: <a href="https://advantagebjjtimer.com">https://advantagebjjtimer.com</a>
       <br />
       Email: <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>
+      {address ? (
+        <>
+          <br />
+          Address: {address}
+        </>
+      ) : null}
     </p>
   );
 }

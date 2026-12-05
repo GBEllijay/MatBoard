@@ -81,11 +81,11 @@ test('relative imports follow a chunk when it moves to /paid', () => {
 test('the service worker names the paid cache and ignores the paid directory', () => {
   const vite = readFileSync(new URL('../../vite.config.ts', import.meta.url), 'utf8');
   const cache = readFileSync(new URL('../lib/paidChunkCache.ts', import.meta.url), 'utf8');
-  const routes = readFileSync(new URL('../../public/_routes.json', import.meta.url), 'utf8');
+  const routes = JSON.parse(readFileSync(new URL('../../public/_routes.json', import.meta.url), 'utf8')) as { include: string[] };
   assert.match(vite, /cacheName: 'paid-chunks'/);
   assert.match(vite, /'paid\/\*\*'/);
   assert.match(cache, /PAID_CHUNK_CACHE/);
-  assert.match(routes, /\/paid\/\*/);
+  assert.ok(routes.include.includes('/*') || routes.include.includes('/paid/*'), 'paid chunks must go through a Pages Function');
   const screen = readFileSync(new URL('../components/PaidScreen.tsx', import.meta.url), 'utf8');
   assert.match(screen, /Try again/);
   assert.match(screen, /Refresh access/);

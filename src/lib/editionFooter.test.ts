@@ -31,6 +31,8 @@ test('the White page has no edition ladder and the shared Alpha test login foote
   assert.equal(page.includes('EditionLadder'), false);
   assert.match(page, /<SiteFooter hideAccount alphaTesters/);
   assert.match(footer, /<AlphaTesterLink \/>/);
+  assert.match(footer, /trimPublic \? null : <AlphaTesterLink \/>/);
+  assert.doesNotMatch(footer, /SITE_ALPHA_LINE|still in Alpha Testing/);
   assert.match(page, /whiteBuyCtaLabel\(whitePricing\.activePriceCents\)/);
   assert.match(page, /All products/);
   assert.match(page, /Lock Advantage BJJ Scoreboard/);

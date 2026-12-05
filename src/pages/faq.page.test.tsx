@@ -8,6 +8,10 @@ import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { FaqPage } from './Faq.tsx';
+import { PrivacyPage } from './Privacy.tsx';
+import { TermsPage } from './Terms.tsx';
+import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
+import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
 
 const dom = new Window({ url: 'http://localhost/faq' });
 const view = dom as unknown as Window & typeof globalThis;
@@ -23,7 +27,29 @@ installGlobal('document', view.document);
 installGlobal('localStorage', view.localStorage);
 installGlobal('navigator', view.navigator);
 installGlobal('HTMLElement', view.HTMLElement);
+installGlobal('Event', view.Event);
+installGlobal('CustomEvent', view.CustomEvent);
+installGlobal('StorageEvent', view.StorageEvent);
 installGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+function setWindowUrl(url: string) {
+  const happy = (dom as unknown as { happyDOM?: { setURL?: (value: string) => void } }).happyDOM;
+  if (happy?.setURL) happy.setURL(url);
+  else view.location.href = url;
+}
+
+/** A signed-in alpha tester on the alpha host: the Student door is open on this browser. */
+function openAlphaDoor(): () => void {
+  setWindowUrl('https://alpha.advantagebjjtimer.com/faq');
+  setEntitlementReadyForTests(true);
+  setEntitlementConfigForTests({ signing: false, keys: [], legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
+  setStudentEditionUnlocked(true);
+  return () => {
+    setStudentEditionUnlocked(false);
+    clearEntitlementToken();
+    setWindowUrl('http://localhost/faq');
+  };
+}
 
 function mount(node: ReactNode): { root: Root; host: HTMLElement } {
   const host = document.createElement('div');
@@ -41,6 +67,7 @@ function unmount(mounted: { root: Root; host: HTMLElement }) {
 }
 
 test('search expands a short match and Escape clears the box', () => {
+  const close = openAlphaDoor();
   const page = mount(<FaqPage />);
   const input = page.host.querySelector('input[type="search"]') as HTMLInputElement;
   assert.ok(input);
@@ -65,9 +92,11 @@ test('search expands a short match and Escape clears the box', () => {
   });
   assert.equal(input.value, '');
   unmount(page);
+  close();
 });
 
 test('a question toggles with the button and arrows move focus', () => {
+  const close = openAlphaDoor();
   const page = mount(<FaqPage />);
   const buttons = [...page.host.querySelectorAll('button.faq__q')] as HTMLButtonElement[];
   assert.ok(buttons.length > 4);
@@ -88,4 +117,171 @@ test('a question toggles with the button and arrows move focus', () => {
   });
   assert.equal(document.activeElement, buttons[0]);
   unmount(page);
+  close();
+});
+
+const EDITION_WORDS = /student|instructor|\bpro\b|academy|journal|benchmark|belt|coach|cloud|google|onedrive|alpha|media console/i;
+
+function robotsMeta(): string | null {
+  return document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null;
+}
+
+test('signed-out /faq on the public host matches the live copy and does not set noindex', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/faq');
+  const page = mount(<FaqPage />);
+  const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
+  assert.ok(questions.length > 10);
+  assert.match(page.host.textContent ?? '', /Sign in or create a login/);
+  assert.match(page.host.textContent ?? '', /Alpha test login/);
+  assert.doesNotMatch(page.host.textContent ?? '', /This app is still in Alpha Testing/);
+  assert.equal(robotsMeta(), null);
+  unmount(page);
+  document.cookie = 'adv_public_gate=1';
+  const trimmed = mount(<FaqPage />);
+  const trimmedQuestions = [...trimmed.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
+  assert.deepEqual(trimmedQuestions, ['What does Advantage BJJ Scoreboard open?', 'How do I restore a purchase?']);
+  assert.doesNotMatch(trimmed.host.textContent ?? '', /Alpha test login/);
+  assert.doesNotMatch(trimmed.host.textContent ?? '', /This app is still in Alpha Testing/);
+  assert.equal(robotsMeta(), null);
+  unmount(trimmed);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  setWindowUrl('http://localhost/faq');
+});
+
+test('signed-in alpha tester sees the full FAQ on /faq', () => {
+  const close = openAlphaDoor();
+  const page = mount(<FaqPage />);
+  assert.ok(page.host.querySelectorAll('button.faq__q').length > 10);
+  assert.match(page.host.textContent ?? '', /Student Edition/);
+  assert.equal(robotsMeta(), 'noindex, nofollow');
+  unmount(page);
+  close();
+});
+
+test('signed-out /terms and /privacy on the public host match main until the gate is on', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  for (const [name, node] of [
+    ['terms', <TermsPage />],
+    ['privacy', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    const text = page.host.textContent ?? '';
+    assert.match(text, /Advantage App, LLC/, name);
+    assert.match(text, /Last updated: November 23, 2026/, name);
+    assert.match(text, /Alpha test login/, name);
+    assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
+    assert.doesNotMatch(text, /81 Ward Lane/, name);
+    assert.equal(robotsMeta(), null, name);
+    unmount(page);
+  }
+  document.cookie = 'adv_public_gate=1';
+  for (const [name, node] of [
+    ['terms', <TermsPage />],
+    ['privacy', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    const text = page.host.textContent ?? '';
+    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
+    assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
+    assert.match(text, /Last updated: December 3, 2026/, name);
+    assert.doesNotMatch(text, /Alpha test login/, name);
+    assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
+    assert.equal(robotsMeta(), null, name);
+    // Headings count up with no gaps.
+    const numbers = [...page.host.querySelectorAll('h3')].map((h) => Number(/^(\d+)\./.exec(h.textContent ?? '')?.[1]));
+    assert.deepEqual(numbers, numbers.map((_, i) => i + 1), name);
+    unmount(page);
+  }
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  setWindowUrl('http://localhost/faq');
+});
+
+test('signed-out Terms keep the Scoreboard price and limit the refund promise to Stripe purchases', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=1';
+  const page = mount(<TermsPage />);
+  const text = page.host.textContent ?? '';
+  assert.match(text, /Advantage BJJ Scoreboard costs \$19\.99 as a one-time purchase/);
+  assert.match(text, /If a purchase you made on our website through Stripe does not work as intended, we will refund that purchase/);
+  assert.match(text, /Refunds for purchases made through the Apple App Store are handled by Apple, not by Advantage App, LLC/);
+  assert.doesNotMatch(text, /If Advantage does not work as intended, we will refund your purchase/);
+  assert.doesNotMatch(text, /A refund is not available when the app itself is working/);
+  assert.doesNotMatch(text, /Eligibility and accounts/);
+  assert.match(text, /1\. Eligibility/);
+  assert.doesNotMatch(text, /interoperate with Google/);
+  assert.doesNotMatch(text, /CLOUD-DEPENDENT FEATURES/);
+  assert.doesNotMatch(text, /your cloud accounts/);
+  assert.match(text, /Apple App Store or Google Play/);
+  unmount(page);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+});
+
+test('signed-out Privacy uses “users,” drops drafts, media choices, and alpha-request wording, and keeps Google Play', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/privacy');
+  document.cookie = 'adv_public_gate=1';
+  const page = mount(<PrivacyPage />);
+  const text = page.host.textContent ?? '';
+  assert.match(text, /This Policy applies to users who access Advantage/);
+  assert.doesNotMatch(text, /gym owners, coaches, staff, and other users/);
+  assert.doesNotMatch(text, /drafts/);
+  assert.doesNotMatch(text, /local media choices/);
+  assert.match(text, /Apple App Store or Google Play/);
+  assert.match(text, /3\. Payments/);
+  assert.doesNotMatch(text, /Payments and Alpha Requests/);
+  assert.doesNotMatch(text, /Purchase and alpha-request information/);
+  assert.match(text, /Purchase information, as described in section 3/);
+  assert.doesNotMatch(text, /alpha code|alpha-access|request an alpha/i);
+  assert.doesNotMatch(text, /This app is still in Alpha Testing/);
+  unmount(page);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  setWindowUrl('http://localhost/faq');
+});
+
+test('signed-in alpha tester sees every Terms and Privacy section as before', () => {
+  const close = openAlphaDoor();
+  const terms = mount(<TermsPage />);
+  const termsText = terms.host.textContent ?? '';
+  assert.match(termsText, /Advantage Pro costs \$99\.99/);
+  assert.match(termsText, /1\. Eligibility and accounts/);
+  assert.match(termsText, /keeping credentials and devices secure/);
+  assert.match(termsText, /Apple App Store or Google Play/);
+  assert.match(termsText, /If Advantage does not work as intended, we will refund your purchase/);
+  assert.match(termsText, /The Service may interoperate with Google and other third parties/);
+  assert.match(termsText, /CLOUD-DEPENDENT FEATURES WILL REMAIN AVAILABLE/);
+  assert.match(termsText, /your cloud accounts/);
+  assert.match(termsText, /4\. Alpha Access/);
+  assert.match(termsText, /5\. Your Cloud Storage Account/);
+  assert.match(termsText, /17\. Practical Benchmarks/);
+  assert.match(termsText, /18\. Contact/);
+  assert.match(termsText, /Alpha test login/);
+  assert.doesNotMatch(termsText, /This app is still in Alpha Testing/);
+  assert.doesNotMatch(termsText, /81 Ward Lane/);
+  assert.equal(robotsMeta(), 'noindex, nofollow');
+  unmount(terms);
+  const privacy = mount(<PrivacyPage />);
+  const privacyText = privacy.host.textContent ?? '';
+  assert.match(privacyText, /gym owners, coaches, staff, and other users/);
+  assert.match(privacyText, /Preferences, drafts, rosters, local media choices/);
+  assert.match(privacyText, /Apple App Store or Google Play/);
+  assert.match(privacyText, /2\. Cloud Storage and Your Files/);
+  assert.match(privacyText, /to enable Instructor Edition, Pro, and related features/);
+  assert.match(privacyText, /12\. Contact/);
+  assert.match(privacyText, /Payments and Alpha Requests/);
+  assert.match(privacyText, /If you email us for an alpha code/);
+  assert.match(privacyText, /to reply to alpha-access requests/);
+  assert.match(privacyText, /email you send us to request an alpha code/);
+  assert.match(privacyText, /Alpha test login/);
+  assert.doesNotMatch(privacyText, /This app is still in Alpha Testing/);
+  assert.doesNotMatch(privacyText, /81 Ward Lane/);
+  unmount(privacy);
+  close();
 });

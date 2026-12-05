@@ -19,6 +19,8 @@ import { isHalfOffCheckoutFlag } from '../lib/halfOff.ts';
 import { API_PRODUCT_COACH, API_PRODUCT_EXTRA_PROFILE, API_PRODUCT_ID, API_PRODUCT_MEDIA, API_PRODUCT_PRO, API_PRODUCT_STUDENT } from './routes.ts';
 import { EXTRA_PROFILE_LIST_PRICE_CENTS } from '../lib/productPrices.ts';
 import { HALF_OFF_MAX_USES, INSTRUCTOR_HALF_OFF_MAX_USES } from '../lib/proBundleMath.ts';
+import { siteFaceFromRequest } from '../lib/siteHosts.ts';
+import { isPublicHostGateEnabled, type PublicHostGateEnv } from './alphaGate.ts';
 import {
   createUpgradeCoupon,
   creditBeatsHalfOff,
@@ -125,7 +127,7 @@ async function startExtraProfileCheckout(
 
 export async function handleCheckout(
   request: Request,
-  env: StripeRuntimeEnv,
+  env: StripeRuntimeEnv & PublicHostGateEnv,
   fetchImpl: typeof fetch = fetch,
   store: EntitlementStore | null = null,
   extras: { db?: D1Database | null; now?: () => Date } = {},
@@ -156,6 +158,9 @@ export async function handleCheckout(
   const halfOff = isHalfOffCheckoutFlag((body as { halfOff?: unknown }).halfOff);
   const product = readCheckoutProduct((body as { product?: unknown }).product);
   if (typeof product !== 'string') return json(400, { error: product.error });
+  if (isPublicHostGateEnabled(env) && siteFaceFromRequest(request) === 'public' && product !== 'white') {
+    return json(404, { error: 'Not found' });
+  }
   const cloudFlag = readCloudAddon((body as { cloud?: unknown }).cloud, product);
   if (typeof cloudFlag !== 'boolean') return json(400, { error: cloudFlag.error });
 

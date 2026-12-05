@@ -21,6 +21,10 @@
 /app-store/*
   Cache-Control: no-cache, no-store, must-revalidate
 
+# Do not put X-Robots-Tag on /faq, /terms, or /privacy. Those headers apply on
+# every host, including the live public site. Alpha noindex comes from the
+# edge gate, which only runs for alpha.advantagebjjtimer.com.
+
 /paid/*
   Cache-Control: private, no-store
   X-Content-Type-Options: nosniff

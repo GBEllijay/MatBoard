@@ -144,6 +144,34 @@ test('omitted product still checks out Advantage White', async () => {
   assert.equal(response.status, 200);
 });
 
+test('PUBLIC_HOST_GATE off still starts non-white checkout on the public host', async () => {
+  const response = await handleCheckout(
+    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach' }),
+    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white' },
+  );
+  assert.equal(response.status, 503);
+  const body = (await response.json()) as { error: string };
+  assert.match(body.error, /STRIPE_PRICE_INSTRUCTOR/);
+});
+
+test('PUBLIC_HOST_GATE on hides non-white checkout on the public host and still sells White', async () => {
+  const hidden = await handleCheckout(
+    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach' }),
+    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_INSTRUCTOR: 'price_coach', PUBLIC_HOST_GATE: 'on' },
+  );
+  assert.equal(hidden.status, 404);
+  const alpha = await handleCheckout(
+    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach' }),
+    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', PUBLIC_HOST_GATE: 'on' },
+  );
+  assert.equal(alpha.status, 503);
+  const white = await handleCheckout(
+    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'white' }),
+    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', PUBLIC_HOST_GATE: 'on' },
+  );
+  assert.notEqual(white.status, 404);
+});
+
 test('Coach checkout is a one-time hosted session', async () => {
   const fetchImpl: typeof fetch = async (_input, init) => {
     const fields = new URLSearchParams(String(init?.body ?? ''));

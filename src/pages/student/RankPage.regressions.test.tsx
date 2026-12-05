@@ -20,6 +20,8 @@ import { ProfilePage } from './ProfilePage.tsx';
 import { INSTRUCTOR_BARS_LABEL } from '../../lib/blackBeltDegrees.ts';
 import { setInstructorBars, setInstructorBarsOn, setRankAwardedOn, setRankBelt, setRankTapeCount, setRankTapeDate } from '../../lib/studentRank.ts';
 import { TermsPage } from '../Terms.tsx';
+import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../../lib/entitlement.ts';
+import { setStudentEditionUnlocked } from '../../lib/studentUnlock.ts';
 import { BeltPage } from './BeltPage.tsx';
 import { RankPage } from './RankPage.tsx';
 import { withLegacySavedRubric } from '../../lib/testFixtures/legacySavedRubric.ts';
@@ -1426,9 +1428,10 @@ test('saved lists show flat cards with only name, note and Mark benchmark met, a
     assert.equal((document.body.textContent ?? '').includes(BENCHMARK_DISCLAIMER_MEDIUM), true);
     assert.equal(document.querySelector('.belt-disclaimer button'), null);
     assert.equal(document.querySelector('.belt-disclaimer[role="note"]')?.getAttribute('aria-label'), 'Benchmark guidelines');
+    // Practical Benchmarks terms are alpha-tester only, so the demo has no link to them.
     assert.equal(
-      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Service')?.getAttribute('href'),
-      '/terms?student=1#practical-benchmarks',
+      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Service'),
+      undefined,
     );
     assert.equal([...document.querySelectorAll('button')].some((b) => b.textContent?.includes('Restore')), false);
   } finally {
@@ -1450,7 +1453,46 @@ test('saved lists show flat cards with only name, note and Mark benchmark met, a
   }
 });
 
-test('Terms contain the Practical Benchmarks section', () => {
+function openAlphaDoor(): () => void {
+  setEntitlementReadyForTests(true);
+  setEntitlementConfigForTests({ signing: false, keys: [], legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
+  setStudentEditionUnlocked(true);
+  return () => {
+    setStudentEditionUnlocked(false);
+    clearEntitlementToken();
+  };
+}
+
+test('a signed-in alpha tester gets the Terms of Service link under the benchmark disclaimer', () => {
+  const close = openAlphaDoor();
+  saveStudentReport(localStorage, withStarterRubric(withLegacySavedRubric(blankStudentReport(200)), 200));
+  const page = mount(<BeltPage />);
+  try {
+    assert.equal(
+      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Service')?.getAttribute('href'),
+      '/terms?student=1#practical-benchmarks',
+    );
+  } finally {
+    unmount(page);
+    close();
+  }
+});
+
+test('Terms contain the Practical Benchmarks section for an alpha tester and not for the public', () => {
+  const happy = (dom as unknown as { happyDOM?: { setURL?: (value: string) => void } }).happyDOM;
+  happy?.setURL?.('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=1';
+  const publicPage = mount(<TermsPage />, '/terms#practical-benchmarks');
+  try {
+    assert.equal(document.getElementById('practical-benchmarks'), null);
+    assert.doesNotMatch(document.body.textContent ?? '', /Practical Benchmarks/);
+  } finally {
+    unmount(publicPage);
+    document.cookie = 'adv_public_gate=; Max-Age=0';
+    happy?.setURL?.('http://localhost/student/rank?student=1');
+  }
+  const close = openAlphaDoor();
+  happy?.setURL?.('https://alpha.advantagebjjtimer.com/terms');
   const page = mount(<TermsPage />, '/terms#practical-benchmarks');
   try {
     const section = document.getElementById('practical-benchmarks');
@@ -1464,9 +1506,11 @@ test('Terms contain the Practical Benchmarks section', () => {
       BENCHMARK_DISCLAIMER_MEDIUM,
       'Advantage does not set requirements. Your federation and your instructor decide all actual promotion requirements.',
     );
-    assert.match(document.body.textContent ?? '', /Last updated: November 23, 2026/);
+    assert.match(document.body.textContent ?? '', /Last updated: December 3, 2026/);
   } finally {
     unmount(page);
+    close();
+    happy?.setURL?.('http://localhost/student/rank?student=1');
   }
 });
 
