@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "build:ios": "VITE_APP_TARGET=ios-white tsc -b && VITE_APP_TARGET=ios-white vite build && node scripts/ios/finish-ios-bundle.mjs",
     "verify:ios-white": "bash scripts/ios/verify-white-only.sh",
-    "test:ios-white": "node --experimental-strip-types --test src/lib/iosWhiteBuild.test.ts src/lib/trainingSkin.ios.test.ts src/lib/backup/whiteDeviceBackup.test.ts src/ios/screenshot.test.ts src/ios/productIds.test.ts src/ios/roundEndAlerts.test.ts",
+    "test:ios-white": "node --experimental-strip-types --test src/lib/iosWhiteBuild.test.ts src/lib/trainingSkin.ios.test.ts src/lib/backup/whiteDeviceBackup.test.ts src/ios/screenshot.test.ts src/ios/productIds.test.ts src/ios/roundEndAlerts.test.ts src/ios/hapticKind.test.ts src/ios/roundCommands.test.ts src/ios/nativeShell.test.ts",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:offline": "npm run build && playwright test -c playwright.offline.config.ts",

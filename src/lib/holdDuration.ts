@@ -1,3 +1,6 @@
+import { hapticKindForPattern } from '../ios/hapticKind.ts';
+import { readIosWhiteBuild } from './iosWhiteBuild.ts';
+
 /** How long a finger, mouse button, or Space/Enter key must stay down. */
 export const HOLD_MS = 3000;
 
@@ -56,4 +59,9 @@ export function pulseHoldHaptic(): void {
   } catch {
     /* this browser has no vibration hardware */
   }
+  if (!readIosWhiteBuild()) return;
+  const kind = hapticKindForPattern([HOLD_VIBRATE_MS]);
+  void import('../ios/devicePlugin.ts').then((mod) => {
+    void mod.AdvantageDevice.playHaptic({ kind });
+  });
 }

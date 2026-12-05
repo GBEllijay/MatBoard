@@ -302,11 +302,14 @@ final class AdvantageRoundEndForeground: NSObject, UNUserNotificationCenterDeleg
     }
 }
 
-/// Playback so timer sounds play with the silent switch on. No mix option is set.
+/// Playback so the bells play with the silent switch on.
+/// mixWithOthers keeps a music app playing. The cue is short and stays in the
+/// foreground, and the category is not changed again for each bell. There is
+/// no background audio mode.
 func configureAdvantagePlaybackSession() {
     let session = AVAudioSession.sharedInstance()
     do {
-        try session.setCategory(.playback, mode: .default, options: [])
+        try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try session.setActive(true)
     } catch {
         NSLog("Advantage playback session was not set: \(error.localizedDescription)")
@@ -415,6 +418,8 @@ class AdvantageBridgeViewController: CAPBridgeViewController {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(AdvantagePurchasesPlugin())
         bridge?.registerPluginInstance(AdvantageRoundEndAlertsPlugin())
+        bridge?.registerPluginInstance(AdvantageDevicePlugin())
+        bridge?.registerPluginInstance(AdvantageRoundCommandsPlugin())
     }
 }
 

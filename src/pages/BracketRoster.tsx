@@ -17,20 +17,9 @@ import {
   updateBracketRosterEntry,
   type BracketRosterEntry,
 } from '../lib/bracketRosterStore';
+import { saveTextFile } from '../lib/textFile';
 
 type Draft = Omit<BracketRosterEntry, 'id'>;
-
-function downloadCsv(entries: readonly BracketRosterEntry[]) {
-  const blob = new Blob([formatBracketRosterCsv(entries)], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'bracket-roster.csv';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export function BracketRosterPage() {
   const roster = useBracketRosterState();
@@ -151,7 +140,9 @@ export function BracketRosterPage() {
             <button
               type="button"
               className="names-sheet__tool names-sheet__tool--btn"
-              onClick={() => downloadCsv(roster.entries)}
+              onClick={() => {
+                void saveTextFile('bracket-roster.csv', formatBracketRosterCsv(roster.entries), 'text/csv;charset=utf-8');
+              }}
               disabled={!roster.entries.length}
             >
               Download

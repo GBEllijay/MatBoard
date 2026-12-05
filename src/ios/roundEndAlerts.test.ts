@@ -240,7 +240,7 @@ test('the website path does not mount the card, and declining leaves the audio p
   assert.equal(launch.every((command: RoundEndAlertCommand) => command.type !== 'schedule'), true);
 });
 
-test('the native plugin asks for alert and sound, schedules one local id, and sets playback with mixWithOthers off', () => {
+test('the native plugin asks for alert and sound, schedules one local id, and mixes playback with other audio', () => {
   const swift = readFileSync(new URL('../../ios/App/App/SceneDelegate.swift', import.meta.url), 'utf8');
   const appDelegate = readFileSync(new URL('../../ios/App/App/AppDelegate.swift', import.meta.url), 'utf8');
   const plist = readFileSync(new URL('../../ios/App/App/Info.plist', import.meta.url), 'utf8');
@@ -254,11 +254,12 @@ test('the native plugin asks for alert and sound, schedules one local id, and se
   assert.match(swift, /advantage-round-end/);
   assert.match(swift, /UNNotificationSound\.default/);
   assert.match(swift, /willPresent[\s\S]*completionHandler\(\[\]\)/);
-  assert.match(swift, /setCategory\(\.playback, mode: \.default, options: \[\]\)/);
-  assert.doesNotMatch(swift, /mixWithOthers/);
+  assert.match(swift, /setCategory\(\.playback, mode: \.default, options: \[\.mixWithOthers\]\)/);
+  assert.doesNotMatch(swift, /duckOthers/);
   assert.doesNotMatch(swift, /aps-environment|registerForRemoteNotifications|UIRemoteNotification/);
   assert.match(appDelegate, /configureAdvantagePlaybackSession\(\)/);
-  assert.match(plist, /<string>audio<\/string>/);
+  assert.doesNotMatch(plist, /UIBackgroundModes/);
+  assert.doesNotMatch(plist, /<string>audio<\/string>/);
   assert.doesNotMatch(plist, /aps-environment/);
   assert.doesNotMatch(project, /aps-environment/);
   assert.match(swift, /AdvantageRoundEndAlertsPlugin\(\)/);

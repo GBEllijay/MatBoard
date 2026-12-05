@@ -9,6 +9,7 @@ import { TournamentPage } from '../pages/Tournament';
 import { TrainingControllerPage } from '../pages/TrainingController';
 import { TrainingPage } from '../pages/Training';
 import { IosBuyPage } from './IosBuyPage';
+import { RoundCommandHost } from './RoundCommandHost';
 import { RoundEndAlertHost } from './RoundEndAlertHost';
 import { WhiteBackupPage } from './WhiteBackupPage';
 import { WhiteHome } from './WhiteHome';
@@ -24,6 +25,7 @@ export function IosApp() {
   return (
     <>
       <RoundEndAlertHost />
+      <RoundCommandHost />
       <Routes>
         <Route path="/" element={<Navigate to="/white" replace />} />
         <Route path="/lite" element={<Navigate to="/white" replace />} />

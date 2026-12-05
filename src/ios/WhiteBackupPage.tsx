@@ -7,19 +7,8 @@ import {
   parseWhiteDeviceBackup,
   whiteDeviceBackupFileName,
 } from '../lib/backup/whiteDeviceBackup';
+import { saveTextFile } from '../lib/textFile';
 import { IosFooter } from './IosFooter';
-
-function download(filename: string, text: string) {
-  const blob = new Blob([text], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
 
 /** Export and import the White scoreboard, timer, bracket, and roster saved on this device. */
 export function WhiteBackupPage() {
@@ -29,7 +18,7 @@ export function WhiteBackupPage() {
   function onExport() {
     setError('');
     const backup = buildWhiteDeviceBackup(localStorage);
-    download(whiteDeviceBackupFileName(), JSON.stringify(backup, null, 2));
+    void saveTextFile(whiteDeviceBackupFileName(), JSON.stringify(backup, null, 2), 'application/json');
     setNote(`Saved ${backup.entries.length} item${backup.entries.length === 1 ? '' : 's'}.`);
   }
 
