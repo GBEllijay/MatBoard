@@ -77,10 +77,6 @@ struct ScoreboardView: View {
     @State private var dqSide: Corner?
     @State private var showLength = false
     @State private var loadedLink = false
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    /// iPad full screen and big windows: the two competitors sit side by side.
-    private var wide: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
 
     private let ticker = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
@@ -96,24 +92,21 @@ struct ScoreboardView: View {
     }
 
     var body: some View {
-        MatScreen {
-            if wide {
-                // iPad: fill the screen so large text can still scroll, but competitor
-                // cards keep a natural height. Leftover space sits around them.
-                FillScroll { _ in
-                    board
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
+        // The phone is the tournament board, the same three bands as /match: athlete, clock, athlete.
+        ZStack {
+            liveGround.ignoresSafeArea()
+            VStack(spacing: 0) {
+                if let label = boutLabel {
+                    Text(label)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(Color.white)
+                        .lineLimit(1)
+                        .padding(.top, 4)
+                        .padding(.horizontal, 12)
                 }
-            } else {
-                ScrollView {
-                    board
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 24)
-                        .frame(maxWidth: 720)
-                        .frame(maxWidth: .infinity)
-                }
-                .scrollIndicators(.visible)
+                board
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                controlStrip
             }
         }
         .navigationTitle("Scoreboard")
@@ -173,36 +166,82 @@ struct ScoreboardView: View {
 
     private var paint: SkinPaint { SkinCatalog.paint(data.scoreboardSkin) }
 
-    private var board: some View {
-        VStack(spacing: wide ? 16 : 14) {
-            if let label = boutLabel {
-                Text(label)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(paint.accent)
-            }
-            DesignedBoard(
-                skinID: data.scoreboardSkin,
-                blue: athlete(.a),
-                white: athlete(.b),
-                clock: clock.display,
-                clockOver: clock.isOver,
-                mat: boutLabel ?? "",
-                division: "",
-                status: clock.running ? "LIVE" : (clock.isOver ? "FINAL" : "READY"),
-                interactive: true,
-                showMascot: data.kidsMascot && BoardCatalog.isKids(data.scoreboardSkin),
-                onBump: { corner, field, delta in
-                    score.bump(field, on: corner, by: delta)
-                    Cues.tap()
-                },
-                onName: { corner in if link == nil { picking = corner } },
-                onCall: { corner, method in
-                    finish(MatchResult(winner: corner, method: method))
-                }
-            )
-            clockTransport
-            actions
+    @ViewBuilder private var liveGround: some View {
+        if BoardCatalog.isKids(data.scoreboardSkin), let wall = BoardCatalog.wallpaper(data.scoreboardSkin) {
+            Image(wall).resizable().scaledToFill()
+        } else if BoardCatalog.frame(data.scoreboardSkin) == .mock {
+            Color(hex: 0x2728B5)
+        } else {
+            SkinFill(paint: paint)
         }
+    }
+
+    private var board: some View {
+        DesignedBoard(
+            skinID: data.scoreboardSkin,
+            blue: athlete(.a),
+            white: athlete(.b),
+            clock: clock.display,
+            clockOver: clock.isOver,
+            mat: boutLabel ?? "",
+            division: "",
+            status: clock.running ? "Running" : (clock.isOver ? "Ended" : "Paused"),
+            interactive: true,
+            showMascot: data.kidsMascot && BoardCatalog.isKids(data.scoreboardSkin),
+            onBump: { corner, field, delta in
+                score.bump(field, on: corner, by: delta)
+                Cues.tap()
+            },
+            onName: { corner in if link == nil { picking = corner } },
+            onCall: { corner, method in
+                finish(MatchResult(winner: corner, method: method))
+            },
+            onClock: { clock.toggle() }
+        )
+    }
+
+    /// One row of chips under the board. The clock digits are Start and Pause, so these are not a second timer card.
+    private var controlStrip: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                stripButton(clock.running ? "Pause" : "Start") { clock.toggle() }
+                    .disabled(!clock.running && clock.isOver)
+                stripButton("Reset") { clock.reset() }
+                stripButton(clockString(clock.length)) { showLength = true }
+                    .disabled(clock.running)
+                    .accessibilityLabel("Match length \(clockString(clock.length))")
+                stripButton("Undo") { score.undo() }
+                    .disabled(!score.canUndo)
+                stripButton("TV") { showTV = true }
+                stripButton("Finish") { showFinish = true }
+            }
+            SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if BoardCatalog.isKids(data.scoreboardSkin) {
+                WebsiteCheck(title: "Mascot", on: $data.kidsMascot)
+            }
+            WebsiteCheck(title: "Easter eggs", on: $data.easterEggs)
+            WebsiteCheck(title: "Grandmaster cheer", on: $data.grandmasterCheer)
+            Button("New match") {
+                score = ScoreState()
+                clock.reset()
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.white.opacity(0.85))
+            .frame(minHeight: 32)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.black.opacity(0.28))
+    }
+
+    private func stripButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .font(.caption.weight(.heavy))
+            .foregroundStyle(Color.white)
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .buttonStyle(.plain)
     }
 
     private func athlete(_ corner: Corner) -> BoardAthlete {
@@ -218,62 +257,9 @@ struct ScoreboardView: View {
         )
     }
 
-    /// Start, pause, reset, and match length. The digits themselves live on the designed board.
-    private var clockTransport: some View {
-        AdaptiveRow(spacing: 10) {
-            Button(clock.running ? "Pause" : "Start") { clock.toggle() }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(!clock.running && clock.isOver)
-                .accessibilityHint(clock.isOver ? "Time is up. Tap Reset to run the match again." : "")
-            Button("Reset") { clock.reset() }
-                .buttonStyle(GhostButtonStyle())
-            Button(clockString(clock.length)) { showLength = true }
-                .buttonStyle(GhostButtonStyle())
-                .disabled(clock.running)
-                .accessibilityLabel("Match length \(clockString(clock.length))")
-        }
-    }
-
     private var boutLabel: String? {
         guard let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }) else { return nil }
         return "\(t.name) · \(t.roundTitle(b.round))"
-    }
-
-    private var actions: some View {
-        VStack(spacing: 10) {
-            AdaptiveRow(spacing: 10) {
-                Button {
-                    score.undo()
-                } label: {
-                    Label("Undo", systemImage: "arrow.uturn.backward")
-                }
-                .buttonStyle(GhostButtonStyle())
-                .disabled(!score.canUndo)
-                Button { showTV = true } label: { Label("TV board", systemImage: "tv") }
-                    .buttonStyle(GhostButtonStyle())
-            }
-            Button("Finish match") { showFinish = true }
-                .buttonStyle(PrimaryButtonStyle())
-            Text("Gym TV: open TV board, then use Screen Mirroring or an HDMI adapter.")
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-            SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if BoardCatalog.isKids(data.scoreboardSkin) {
-                WebsiteCheck(title: "Mascot", on: $data.kidsMascot)
-            }
-            WebsiteCheck(title: "Easter eggs", on: $data.easterEggs)
-            WebsiteCheck(title: "Grandmaster cheer", on: $data.grandmasterCheer)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("New match") {
-                score = ScoreState()
-                clock.reset()
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Theme.accent)
-            .frame(minHeight: Theme.minTap)
-        }
     }
 
     private func loadLink() {

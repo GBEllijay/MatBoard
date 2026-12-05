@@ -41,7 +41,8 @@ struct SkinPaint: Equatable {
 /// The skin lists the iPhone app shows. Pure data so the tests can pin the picker split.
 enum SkinCatalog {
     static let defaultScoreboard = "MOCK_TOURNAMENT"
-    static let defaultTimer = "LED_GYM_WALL"
+    /// Website default is Classic (`DEFAULT_TRAINING_SKIN`). The owner wants that on the phone too.
+    static let defaultTimer = "classic"
     static let defaultBracket = "comp-arena"
 
     /// Scoreboard-only. These are the six tiles that were wrongly listed on the round timer.
@@ -50,8 +51,9 @@ enum SkinCatalog {
         "CLEAN_MAT_BROADCAST", "SPLIT_FLAP_PRO", "HIGH_CONTRAST_DAYLIGHT",
     ]
 
-    /// Timer-only. The Rounds picker starts here. They are not Live Bout skins.
-    static let timerOnlyIDs = ["LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "WORK_REST_TATAMI"]
+    /// Timer-only faces. Classic and Advantage are the website's first two (`timerPickerSkins`).
+    /// LED, Flip-Card, and Tatami follow. Old School is also a scoreboard skin, so it is not in this list.
+    static let timerOnlyIDs = ["classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "WORK_REST_TATAMI"]
 
     /// Polished families that paint a scoreboard. Calçadão is not in this list.
     static let polishedScoreboardIDs = [
@@ -68,7 +70,11 @@ enum SkinCatalog {
     ]
 
     static var scoreboardPickerIDs: [String] { scoreboardOnlyIDs + BoardCatalog.kidsIDs + polishedScoreboardIDs }
-    static var timerPickerIDs: [String] { timerOnlyIDs + polishedTimerIDs }
+    /// Owner's phone order: Classic, Advantage, LED, Flip-Card, Old School, then the timer skins already shipping.
+    /// The website's non-White order is Classic, Advantage, then polished families, and it does not list the White timer skins there.
+    static var timerPickerIDs: [String] {
+        ["classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "OLD_SCHOOL", "WORK_REST_TATAMI"] + polishedTimerIDs
+    }
     /// Website order: Advantage, Dark, Podium & Mat Strip, then Arena, Championship Podium, Competition Mat.
     /// Arena is the default even though it is not the first tile (`DEFAULT_BRACKET_THEME` on the site).
     static var bracketPickerIDs: [String] {
@@ -99,6 +105,9 @@ enum SkinCatalog {
     }
 
     static func timerSkin(_ raw: String?) -> String {
+        // "themed" is the website's Advantage timer. The shared alias map sends that word to the bracket id.
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if trimmed == "classic" || trimmed == "themed" { return trimmed }
         guard let id = canonicalize(raw), timerPickerIDs.contains(id) else { return defaultTimer }
         return id
     }
@@ -231,6 +240,8 @@ enum SkinCatalog {
         "CLEAN_MAT_BROADCAST": "Clean Mat Broadcast",
         "SPLIT_FLAP_PRO": "Split-Flap Pro",
         "HIGH_CONTRAST_DAYLIGHT": "High-Contrast Daylight",
+        "classic": "Classic",
+        "themed": "Advantage",
         "LED_GYM_WALL": "LED Gym Wall Clock",
         "TRUE_FLIP_INTERVAL": "True Flip-Card Interval",
         "WORK_REST_TATAMI": "Work/Rest Color-Shift Tatami",
@@ -273,6 +284,10 @@ enum SkinCatalog {
                   points: 0x1C1C1C, adv: 0x2A2A2A, pen: 0x3A1216, accent: 0xF7F4EE, digit: 0xF7F4EE, digits: .splitFlap))
         add(board("HIGH_CONTRAST_DAYLIGHT", bg: 0xF6F1E4, field: 0xFFFCF6, laneA: 0x102048, laneB: 0xFFFCF6, laneBInk: 0x14161C,
                   points: 0x146C2E, adv: 0xC2410C, pen: 0x9F1239, accent: 0x004EBA, digit: 0x14161C, digits: .plain, light: true))
+        add(board("classic", bg: 0x050505, field: 0x050505, laneA: 0x050505, laneB: 0x050505, laneBInk: 0xFFFFFF,
+                  points: 0xFFFFFF, adv: 0xFFFFFF, pen: 0xFFFFFF, accent: 0xFFFFFF, digit: 0xFFFFFF, digits: .plain))
+        add(board("themed", bg: 0x0F1C2C, field: 0x08101C, laneA: 0x12243A, laneB: 0x16304C, laneBInk: 0xFFFFFF,
+                  points: 0xFFFFFF, adv: 0xFFFFFF, pen: 0xFFFFFF, accent: 0xFFFFFF, digit: 0xFFFFFF, digits: .tatami))
         add(board("LED_GYM_WALL", bg: 0x05070A, field: 0x050608, laneA: 0x12151C, laneB: 0x12151C, laneBInk: 0xFF3B30,
                   points: 0xFF3B30, adv: 0xFBBF24, pen: 0xFF5B52, accent: 0xFF3B30, digit: 0xFF3B30, digits: .led,
                   work: 0xFF3B30, rest: 0xFBBF24))

@@ -25,16 +25,23 @@ struct DesignedBoard: View {
     var onBump: (Corner, ScoreState.Field, Int) -> Void
     var onName: (Corner) -> Void
     var onCall: (Corner, WinMethod) -> Void
+    /// Tap the match clock. The tournament board uses the digits as Start and Pause.
+    var onClock: () -> Void = {}
 
     private var paint: SkinPaint { SkinCatalog.paint(skinID) }
     private var frame: BoardFrame { BoardCatalog.frame(skinID) }
 
     var body: some View {
+        framed
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+    }
+
+    @ViewBuilder private var framed: some View {
         switch frame {
         case .mock:
             MockBoard(skinID: skinID, paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
-                      calls: BoardCatalog.family(skinID) == .quickResult, interactive: interactive,
-                      onBump: onBump, onName: onName, onCall: onCall)
+                      status: status, calls: BoardCatalog.family(skinID) == .quickResult, interactive: interactive,
+                      onBump: onBump, onName: onName, onCall: onCall, onClock: onClock)
         case .flaps:
             FlapBoard(paint: paint, blue: blue, white: white, clock: clock, clockOver: clockOver,
                       split: false, interactive: interactive, onBump: onBump, onName: onName)
@@ -163,6 +170,8 @@ private struct NameButton: View {
 
 // MARK: - Mock-Tournament and Quick Result
 
+/// Website Match Display for the default board (`src/pages/MatchDisplay.tsx`, `.bout` in `src/index.css`).
+/// One field, two competitor bands, and the match clock between them. The digits start and pause the clock.
 private struct MockBoard: View {
     var skinID: String
     var paint: SkinPaint
@@ -170,77 +179,118 @@ private struct MockBoard: View {
     var white: BoardAthlete
     var clock: String
     var clockOver: Bool
+    var status: String
     var calls: Bool
     var interactive: Bool
     var onBump: (Corner, ScoreState.Field, Int) -> Void
     var onName: (Corner) -> Void
     var onCall: (Corner, WinMethod) -> Void
+    var onClock: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            lane(.a, blue, paint.laneA, paint.laneAInk)
-            clockBand
-            lane(.b, white, paint.laneB, paint.laneBInk)
-        }
-        .padding(8)
-        .background(paint.field, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-
-    private var clockBand: some View {
-        HStack {
-            Text(clockOver ? "TIME" : "MATCH")
-                .font(.caption.weight(.heavy))
-                .tracking(1.4)
-                .foregroundStyle(.white.opacity(0.8))
-            Spacer()
-            Text(clock)
-                .font(.system(size: 56, weight: .heavy, design: .default).monospacedDigit())
-                .foregroundStyle(clockOver ? paint.penalty : .white)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-            Spacer()
-            Text(clockOver ? "END" : "LIVE")
-                .font(.caption.weight(.heavy))
-                .tracking(1.4)
-                .foregroundStyle(.white.opacity(0.8))
-        }
-        .padding(.horizontal, 10)
-        .frame(minHeight: 72)
-    }
-
-    private func lane(_ corner: Corner, _ athlete: BoardAthlete, _ bg: Color, _ ink: Color) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: ink, fontName: nil, enabled: interactive) {
-                onName(corner)
+        GeometryReader { geo in
+            let landscape = geo.size.width > geo.size.height
+            VStack(spacing: landscape ? 6 : 8) {
+                lane(.a, blue, paint.laneA, paint.laneAInk, landscape: landscape)
+                clockBand(landscape: landscape)
+                lane(.b, white, paint.laneB, paint.laneBInk, landscape: landscape)
             }
-            HStack(spacing: 6) {
-                tile(athlete.points, "PTS", paint.points, .points, corner, true)
-                tile(athlete.advantages, "ADV", paint.advantage, .advantages, corner, false)
-                tile(athlete.penalties, "PEN", paint.penalty, .penalties, corner, false)
+            .padding(.horizontal, landscape ? 8 : 10)
+            .padding(.vertical, landscape ? 6 : 8)
+        }
+    }
+
+    private func clockBand(landscape: Bool) -> some View {
+        let paused = status == "Paused"
+        let digit = landscape ? geoDigit(landscape) : 64
+        return VStack(spacing: 2) {
+            Button(action: onClock) {
+                Text(clock)
+                    .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: landscape ? 56 : digit))
+                    .foregroundStyle(clockOver ? Color(hex: 0xC8102E) : Color.white)
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Match clock \(clock). \(status)")
+            Button(action: onClock) {
+                Text(status.uppercased())
+                    .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: paused ? (landscape ? 22 : 28) : 13))
+                    .tracking(paused ? 2 : 1.4)
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, paused ? 14 : 0)
+                    .padding(.vertical, paused ? 6 : 0)
+                    .background(paused ? Color(hex: 0xC41E1E) : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func geoDigit(_ landscape: Bool) -> CGFloat { landscape ? 56 : 64 }
+
+    private func lane(_ corner: Corner, _ athlete: BoardAthlete, _ bg: Color, _ ink: Color, landscape: Bool) -> some View {
+        let who = NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: ink, fontName: BoardCatalog.SiteFace.interExtraBold, enabled: interactive) {
+            onName(corner)
+        }
+        let scores = HStack(spacing: landscape ? 8 : 6) {
+            tile(athlete.points, landscape ? "Points" : "Points", paint.points, .points, corner)
+            tile(athlete.advantages, landscape ? "Advantages" : "Adv", paint.advantage, .advantages, corner)
+            tile(athlete.penalties, landscape ? "Penalties" : "Pen", paint.penalty, .penalties, corner)
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            if landscape {
+                HStack(alignment: .center, spacing: 12) {
+                    who.frame(maxWidth: .infinity, alignment: .leading)
+                    scores.frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                who
+                scores.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             if calls {
                 HStack(spacing: 8) {
-                    call("Win", paint.points) { onCall(corner, .points) }
-                    call("DQ", paint.penalty) { onCall(corner, .disqualification) }
+                    call("Win", Color(hex: 0x16A34A)) { onCall(corner, .points) }
+                    call("DQ", Color(hex: 0xF5544F)) { onCall(corner, .disqualification) }
                 }
             }
         }
-        .padding(10)
-        .background(bg, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(landscape ? 8 : 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(bg, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
-    private func tile(_ value: Int, _ label: String, _ color: Color, _ field: ScoreState.Field, _ corner: Corner, _ big: Bool) -> some View {
-        ScorePress(value: value, label: label, color: color, ink: .white, fontName: nil, radius: 8, big: big, enabled: interactive,
-                   onAdd: { onBump(corner, field, 1) }, onSub: { onBump(corner, field, -1) })
+    private func tile(_ value: Int, _ label: String, _ color: Color, _ field: ScoreState.Field, _ corner: Corner) -> some View {
+        VStack(spacing: 0) {
+            Text(label)
+                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 11))
+                .tracking(1.2)
+                .textCase(.uppercase)
+                .foregroundStyle(Color.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text("\(value)")
+                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 48))
+                .foregroundStyle(Color.white)
+                .minimumScaleFactor(0.3)
+                .lineLimit(1)
+                .frame(maxHeight: .infinity)
+        }
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(color, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .holdToAdjust(onTap: { if interactive { onBump(corner, field, 1) } }, onHold: { if interactive { onBump(corner, field, -1) } })
+        .accessibilityLabel("\(label) \(value). Tap to add, hold to subtract.")
     }
 
     private func call(_ title: String, _ color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.headline.weight(.heavy))
-                .foregroundStyle(.white)
+                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 17))
+                .foregroundStyle(title == "Win" ? Color(hex: 0x0E1726) : Color.white)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(color, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(color, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!interactive)

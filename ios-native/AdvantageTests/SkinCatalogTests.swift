@@ -9,15 +9,22 @@ final class SkinCatalogTests: XCTestCase {
         "CLEAN_MAT_BROADCAST", "SPLIT_FLAP_PRO", "HIGH_CONTRAST_DAYLIGHT",
     ]
 
-    func testTimerPickerContainsNoScoreboardSkinsAndStartsWithLedWallClock() {
+    func testTimerPickerStartsWithClassicThenAdvantage() {
         let timer = SkinCatalog.timerPickerIDs
-        XCTAssertEqual(timer.first, "LED_GYM_WALL")
-        XCTAssertEqual(Array(timer.prefix(3)), [
-            "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "WORK_REST_TATAMI",
+        XCTAssertEqual(SkinCatalog.defaultTimer, "classic")
+        XCTAssertEqual(Array(timer.prefix(6)), [
+            "classic", "themed", "LED_GYM_WALL", "TRUE_FLIP_INTERVAL", "OLD_SCHOOL", "WORK_REST_TATAMI",
         ])
-        XCTAssertTrue(Set(timer).isDisjoint(with: scoreboardSkinIDs))
+        XCTAssertEqual(SkinCatalog.label("classic"), "Classic")
+        XCTAssertEqual(SkinCatalog.label("themed"), "Advantage")
+        XCTAssertEqual(SkinCatalog.timerSkin(nil), "classic")
+        XCTAssertEqual(SkinCatalog.timerSkin("themed"), "themed")
+        XCTAssertEqual(SkinCatalog.timerSkin("classic"), "classic")
+        // A scoreboard id saved on the timer falls back to Classic. Old School is the exception: the website lists it as a timer skin.
+        let offTheTimer = scoreboardSkinIDs.subtracting(["OLD_SCHOOL"])
+        XCTAssertTrue(Set(timer).isDisjoint(with: offTheTimer))
+        XCTAssertTrue(timer.contains("OLD_SCHOOL"))
         for id in scoreboardSkinIDs {
-            XCTAssertFalse(timer.contains(id), "\(id) is a scoreboard skin and must stay off the round timer")
             XCTAssertTrue(SkinCatalog.scoreboardPickerIDs.contains(id))
         }
         for id in SkinCatalog.timerOnlyIDs {
@@ -25,8 +32,7 @@ final class SkinCatalogTests: XCTestCase {
         }
         XCTAssertFalse(SkinCatalog.scoreboardPickerIDs.contains("calcadao"))
         XCTAssertTrue(timer.contains("calcadao"))
-        XCTAssertEqual(SkinCatalog.timerSkin(nil), "LED_GYM_WALL")
-        XCTAssertEqual(SkinCatalog.timerSkin("MOCK_TOURNAMENT"), "LED_GYM_WALL")
+        XCTAssertEqual(SkinCatalog.timerSkin("MOCK_TOURNAMENT"), "classic")
         XCTAssertEqual(SkinCatalog.scoreboardSkin("LED_GYM_WALL"), "MOCK_TOURNAMENT")
     }
 

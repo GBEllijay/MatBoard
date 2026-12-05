@@ -114,7 +114,7 @@ struct TimerSkinStage: View {
                 }
                 .padding(.horizontal, RoundClockFit.sideInset(landscape: landscape))
                 .padding(.top, landscape ? 44 : 72)
-                progressBar
+                if showsProgress { progressBar }
             }
         }
         .ignoresSafeArea()
@@ -139,6 +139,13 @@ struct TimerSkinStage: View {
                 Image(uiImage: backdrop).resizable().scaledToFill()
             }
             switch skinID {
+            case "classic":
+                Color(hex: 0x050505)
+            case "themed":
+                MatBackground()
+                if resting { Color(hex: 0x122032).opacity(0.45) }
+            case "OLD_SCHOOL":
+                MatBackground()
             case "LED_GYM_WALL":
                 RadialGradient(
                     colors: resting
@@ -188,7 +195,34 @@ struct TimerSkinStage: View {
         }
     }
 
-    private func phasePill(landscape: Bool) -> some View {
+    /// Classic, Advantage, and Old School use the website's plain phase line, not a colored pill.
+    private var plainPhase: Bool { skinID == "classic" || skinID == "themed" || skinID == "OLD_SCHOOL" }
+
+    /// The LED, flip, broadcast, daylight, split-flap, and tatami clocks have a bar. Classic does not.
+    private var showsProgress: Bool { !plainPhase }
+
+    @ViewBuilder private func phasePill(landscape: Bool) -> some View {
+        if plainPhase {
+            plainPhaseLabel(landscape: landscape)
+        } else {
+            decoratedPhase(landscape: landscape)
+        }
+    }
+
+    private func plainPhaseLabel(landscape: Bool) -> some View {
+        let ink: Color = skinID == "OLD_SCHOOL" ? Color(hex: 0xEF3D2C) : .white
+        return Text(phaseLine)
+            .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: landscape ? 16 : 13))
+            .tracking(landscape ? 2.2 : 1.6)
+            .foregroundStyle(ink)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Full screen")
+    }
+
+    private func decoratedPhase(landscape: Bool) -> some View {
         let ledPill = skinID == "LED_GYM_WALL"
         let ink = ledPill ? (resting ? Color(hex: 0xFBBF24) : Color(hex: SkinCatalog.ledWorkPhaseHex)) : (resting ? paint.rest : paint.work)
         let fill = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.18) : Color(hex: 0xFF3B30).opacity(0.16)) : ink.opacity(0.16)
@@ -212,6 +246,10 @@ struct TimerSkinStage: View {
 
     @ViewBuilder private func clock(in size: CGSize, landscape: Bool) -> some View {
         switch skinID {
+        case "classic":
+            plainClock(in: size, landscape: landscape, plate: false)
+        case "themed", "OLD_SCHOOL":
+            plainClock(in: size, landscape: landscape, plate: true)
         case "LED_GYM_WALL":
             ledHousing(in: size, landscape: landscape)
         case "TRUE_FLIP_INTERVAL":
@@ -221,6 +259,23 @@ struct TimerSkinStage: View {
         default:
             polishedDigits(in: size, landscape: landscape)
         }
+    }
+
+    /// Website `.training__clock`: Inter at weight 800, white, tracking 0.04em. Advantage and Old School sit on the dark plate.
+    private func plainClock(in size: CGSize, landscape: Bool, plate: Bool) -> some View {
+        let sizePt = min(landscape ? size.height * 0.42 : size.width * 0.28, size.height * 0.34)
+        return Text(time)
+            .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: sizePt))
+            .tracking(sizePt * 0.04)
+            .foregroundStyle(Color.white)
+            .minimumScaleFactor(0.4)
+            .lineLimit(1)
+            .padding(.horizontal, plate ? 22 : 4)
+            .padding(.vertical, plate ? 10 : 0)
+            .background(plate ? Color(hex: 0x08101C).opacity(0.82) : Color.clear, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .shadow(color: .black.opacity(plate ? 0.45 : 0), radius: 18, y: 8)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(time)
     }
 
     private func ledHousing(in size: CGSize, landscape: Bool) -> some View {
