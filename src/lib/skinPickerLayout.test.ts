@@ -80,18 +80,15 @@ test('White sees the White Advantage skins plus the polished families, and My sk
   assert.deepEqual(
     timer.map((skin) => skin.label),
     [
-      'Mock-Tournament',
-      'Old School',
-      'Quick Result',
-      'Clean Mat Broadcast',
-      'Split-Flap Pro',
-      'High-Contrast Daylight',
       'LED Gym Wall Clock',
       'True Flip-Card Interval',
       'Work/Rest Color-Shift Tatami',
       ...POLISHED_TIMER_SKINS.map((skin) => skin.label),
     ],
   );
+  for (const label of ['Mock-Tournament', 'Old School', 'Quick Result', 'Clean Mat Broadcast', 'Split-Flap Pro', 'High-Contrast Daylight']) {
+    assert.equal(timer.some((skin) => skin.label === label), false, label);
+  }
   assert.equal(board.some((skin) => skin.label === 'Stage'), true);
   assert.equal(timer.some((skin) => skin.polished), true);
   const groups = groupSkinPickerOptions(board.map((skin) => ({ id: skin.id })));
@@ -159,9 +156,12 @@ function ensureStorage(): void {
 
 test('a chosen skin stays stored on this device', () => {
   ensureStorage();
-  setTrainingSkin('QUICK_RESULT');
-  assert.equal(getTrainingSkin(), 'QUICK_RESULT');
-  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'QUICK_RESULT');
+  localStorage.setItem(TRAINING_SKIN_KEY, 'QUICK_RESULT');
+  assert.equal(getTrainingSkin(), 'classic', 'a saved scoreboard id is not a timer skin');
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'QUICK_RESULT', 'the saved id is left in place');
+  setTrainingSkin('LED_GYM_WALL');
+  assert.equal(getTrainingSkin(), 'LED_GYM_WALL');
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'LED_GYM_WALL');
   assert.equal(parseScoreboardSkin(SCOREBOARD_SKIN.OLD_SCHOOL), SCOREBOARD_SKIN.OLD_SCHOOL);
   assert.equal(parseScoreboardSkin('not-a-skin'), SCOREBOARD_SKIN.MOCK_TOURNAMENT);
   setTrainingSkin('classic');

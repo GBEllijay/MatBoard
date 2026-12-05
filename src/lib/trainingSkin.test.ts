@@ -101,19 +101,26 @@ test('a custom timer skin stays stored and paints for Media and above and for pa
 });
 
 test('New White round timer skins persist, map Work/Break CSS, and expose mode helpers', () => {
-  for (const id of [
-    'CLEAN_MAT_BROADCAST',
-    'SPLIT_FLAP_PRO',
-    'HIGH_CONTRAST_DAYLIGHT',
-    'LED_GYM_WALL',
-    'TRUE_FLIP_INTERVAL',
-    'WORK_REST_TATAMI',
-  ] as const) {
+  for (const id of ['LED_GYM_WALL', 'TRUE_FLIP_INTERVAL', 'WORK_REST_TATAMI'] as const) {
     setTrainingSkin(id);
     assert.equal(getTrainingSkin(), id);
     assert.equal(visibleTrainingSkin(id, false, true), id);
     assert.ok(whiteTimerSurfaceClass(id).startsWith('training--wt-'));
     assert.ok(whiteTimerControllerClass(id).startsWith('controller--wt-'));
+  }
+  for (const id of [
+    'MOCK_TOURNAMENT',
+    'OLD_SCHOOL',
+    'QUICK_RESULT',
+    'CLEAN_MAT_BROADCAST',
+    'SPLIT_FLAP_PRO',
+    'HIGH_CONTRAST_DAYLIGHT',
+  ]) {
+    localStorage.setItem(TRAINING_SKIN_KEY, id);
+    assert.equal(getTrainingSkin(), DEFAULT_TRAINING_SKIN, id);
+    assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), id, `${id} stays stored`);
+    assert.equal(visibleTrainingSkin(id, false, true), 'LED_GYM_WALL', id);
+    assert.equal(visibleTrainingSkin(id, true, false), DEFAULT_TRAINING_SKIN, id);
   }
   assert.equal(trainingUsesLedClock('LED_GYM_WALL'), true);
   assert.equal(trainingUsesLedClock('WORK_REST_TATAMI'), false);

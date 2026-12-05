@@ -29,7 +29,7 @@ const REST_OPTIONS = durationOptions(REST_RANGE);
 export function TrainingOptions({ onReset }: { onReset?: () => void }) {
   const training = useTrainingState();
   const audio = useAudioPrefs();
-  /** A locked polished pick shows as Classic, which is what the timer paints. White shows Mock-Tournament. */
+  /** A locked polished pick shows as Classic, which is what the timer paints. White shows LED Gym Wall Clock. */
   const polishedOpen = usePolishedSkinsUnlocked();
   const whiteBase = useWhiteBaseSkins();
   const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
