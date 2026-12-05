@@ -156,6 +156,29 @@ test('New White round timer skins persist, map Work/Break CSS, and expose mode h
   setTrainingSkin('classic');
 });
 
+test('LED Gym Wall Clock stays a red readout in work and break', () => {
+  const css = fs.readFileSync(new URL('../skins/whiteSkins.css', import.meta.url), 'utf8');
+  const start = css.indexOf('/* --- 5d. LED Gym Wall Clock');
+  const end = css.indexOf('/* --- 5e.');
+  assert.ok(start >= 0 && end > start, 'LED Gym Wall Clock block exists');
+  const led = css.slice(start, end);
+  assert.doesNotMatch(led, /#fbbf24|#d97706|#f59e0b|#4a3414|#1f1406|245,\s*158,\s*11|251,\s*191,\s*36/);
+  assert.match(led, /\.training\.training--wt-led\.training--break[^{]*\{[^}]*color:\s*#ff3b30/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \.training__phase \{[^}]*color:\s*#ff5b52/);
+  assert.match(
+    led,
+    /\.training\.training--wt-led\.training--break \.training__phase \{[^}]*rgba\(255,\s*59,\s*48/,
+  );
+  assert.match(led, /\.training\.training--wt-led\.training--break \.training__clock \{[^}]*color:\s*#ff3b30/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \.training__clock \{[^}]*rgba\(255,\s*59,\s*48/);
+  assert.match(led, /\.wt-led-seg--on \{[^}]*fill:\s*currentColor;[^}]*drop-shadow\(0 0 10px currentColor\)/);
+  assert.match(led, /\.wt-led-seg--off \{[^}]*fill:\s*currentColor;[^}]*opacity:\s*0\.08/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \.wt-timer-progress__fill \{[^}]*#ff3b30/);
+  assert.match(css, /\.controller\.controller--wt-led\.controller--break[^{]*\{[^}]*background:\s*#080a0e/);
+  assert.match(css, /\.training\.training--wt-tatami\.training--break \.wt-timer-progress__fill \{\s*background:\s*#22c55e/);
+  assert.match(css, /\.training\.training--wt-daylight\.training--break \.training__clock \{[^}]*color:\s*#7c2d12/);
+});
+
 test('Saved keynote timer skin maps to Stage and rewrites the stored slug', () => {
   localStorage.setItem(TRAINING_SKIN_KEY, 'keynote');
   assert.equal(getTrainingSkin(), 'stage');
