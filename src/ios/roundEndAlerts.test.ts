@@ -255,6 +255,7 @@ test('the native plugin asks for alert and sound, schedules one local id, and mi
   assert.match(swift, /UNNotificationSound\.default/);
   assert.match(swift, /willPresent[\s\S]*completionHandler\(\[\]\)/);
   assert.match(swift, /setCategory\(\.playback, mode: \.default, options: \[\.mixWithOthers\]\)/);
+  assert.match(swift, /configureAdvantagePlaybackSession\(\)/);
   assert.doesNotMatch(swift, /duckOthers/);
   assert.doesNotMatch(swift, /aps-environment|registerForRemoteNotifications|UIRemoteNotification/);
   assert.match(appDelegate, /configureAdvantagePlaybackSession\(\)/);

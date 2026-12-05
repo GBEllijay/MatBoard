@@ -50,13 +50,15 @@ export const MATCH_START_CUE_OPTIONS: { id: 'none' | StartCue; label: string }[]
  * File: `public/sounds/parou-stop-gaming-mic.mp3` (served as this URL).
  * The file is trimmed at 0.90s with a 10 ms fade-in, so the call starts with
  * the clock instead of after the old ~0.92s of leading silence. The clip is
- * about 2.6s. The chip label stays PAROU! ("STOP!"); both words are spoken.
+ * about 2.6s, loudness-limited to about -10 dB mean and -1 dB peak.
+ * The chip label stays PAROU! ("STOP!"); both words are spoken.
  */
 const PAROU_URL = '/sounds/parou-stop-gaming-mic.mp3';
 
 /**
  * Begin cue. The owner's own recorded tournament start call, "Combate"
- * (`public/sounds/combate.mp3`, mono, 44.1 kHz, about 1.4s).
+ * (`public/sounds/combate.mp3`, mono, 44.1 kHz, 128 kbps, about 1.4s).
+ * Loudness-limited to about -10 dB mean and -1 dB peak.
  * Swap this one constant when a new take replaces the file.
  * Playback uses the shared cue bus, so mute, volume, and extra loud apply.
  */
@@ -64,7 +66,8 @@ export const BEGIN_CUE_URL = '/sounds/combate.mp3';
 
 /**
  * Cue-only trim above the user volume slider.
- * This file already peaks at 0 dBFS, so 1.0 keeps the phrase from clipping.
+ * The file is already limited to about -1 dBFS, so 1.0 leaves the bus
+ * limiter room for the makeup gain. Mute and the volume slider still apply.
  */
 const PAROU_CUE_GAIN = 1;
 
@@ -169,12 +172,59 @@ let beginBuffer: AudioBuffer | null = null;
 let beginLoad: Promise<AudioBuffer | null> | null = null;
 
 export async function unlockAudio(): Promise<void> {
+  await ensureIosPlaybackSession();
   const audio = getContext();
   if (audio.state === 'suspended') {
     await audio.resume();
   }
   void loadParouBuffer();
   void loadBeginBuffer();
+}
+
+let gestureUnlockArmed = false;
+
+/**
+ * Resume Web Audio on the first tap or touch. iOS will not start the context
+ * until a gesture, and a later cue (the 10-second warning, the bell) cannot
+ * unlock it on its own. Repeats until the context is actually running.
+ */
+export function armAudioUnlockOnFirstGesture(): void {
+  if (gestureUnlockArmed || typeof window === 'undefined') return;
+  gestureUnlockArmed = true;
+  const once = () => {
+    void unlockAudio().then(() => {
+      if (!isAudioRunning()) return;
+      window.removeEventListener('pointerdown', once, true);
+      window.removeEventListener('touchend', once, true);
+    });
+  };
+  window.addEventListener('pointerdown', once, true);
+  window.addEventListener('touchend', once, true);
+}
+
+let iosPlaybackReady: Promise<void> | null = null;
+
+/**
+ * The native playback session has to be active before the first cue. WKWebView
+ * can reset the category after launch, so the iOS build asks again once, then
+ * again the next time the app comes to the foreground. Later cues reuse that.
+ */
+function ensureIosPlaybackSession(): Promise<void> {
+  if (!readIosWhiteBuild()) return Promise.resolve();
+  if (iosPlaybackReady) return iosPlaybackReady;
+  iosPlaybackReady = import('../ios/devicePlugin.ts')
+    .then((mod) => mod.AdvantageDevice.preparePlayback())
+    .then(() => undefined)
+    .catch(() => {
+      iosPlaybackReady = null;
+    });
+  return iosPlaybackReady;
+}
+
+if (readIosWhiteBuild() && typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') iosPlaybackReady = null;
+  });
 }
 
 /** True when this document already has an unlocked context that can be heard. */
@@ -185,6 +235,7 @@ export function isAudioRunning(): boolean {
 /** Resume this document's context. False when the browser still blocks audio. */
 export async function ensureAudioRunning(): Promise<boolean> {
   try {
+    await ensureIosPlaybackSession();
     const audio = getContext();
     if (audio.state === 'suspended') await audio.resume();
     return audio.state === 'running';
@@ -237,20 +288,31 @@ export function loudnessMode(extraLoud: boolean, sound: 'bell' | 'other' = 'othe
  * makeup gain can lift the average (perceived) level, and a tanh soft
  * limiter keeps the final peak just under 0 dBFS so phones do not crackle.
  * The user's volume slider is applied after the limiter, so 100% really is
- * full scale and lower settings are a clean linear trim.
+ * full scale and lower settings are a clean linear trim. Mute is still a
+ * zero on that same output gain.
+ *
+ * Normal used to be drive 1 into makeup 1.9. Extra loud was drive 2.2 into
+ * that same makeup (chain gain 2.2 × 1.9 × 0.97). Normal is now that hot,
+ * so the default slider carries on a loud mat.
+ * Extra loud stays a step above it. The limiter still holds the peak.
  */
 export const LOUDNESS = {
-  normal: { drive: 1, clipK: 1.6 },
-  extra: { drive: 2.2, clipK: 2.6 },
+  normal: { drive: 2.1, clipK: 2.2 },
+  extra: { drive: 2.7, clipK: 2.8 },
   /**
    * Extra loud for the Bell. Its inharmonic partials turn into audible
    * intermodulation "crunch" when pushed into the clipper, so it gets a
    * gentler push than the buzzer (still louder than normal).
    */
-  extraBell: { drive: 1.6, clipK: 1.6 },
-  makeup: 1.9,
+  extraBell: { drive: 2.35, clipK: 2.4 },
+  makeup: 2.1,
   ceiling: 0.97,
 } as const;
+
+/** Drive × makeup × ceiling. The compressor and the clipper sit in between. */
+export function cueChainGain(mode: LoudnessMode = 'normal'): number {
+  return LOUDNESS[mode].drive * LOUDNESS.makeup * LOUDNESS.ceiling;
+}
 
 function buildMaster(audio: BaseAudioContext): MasterBus {
   const input = audio.createGain();
@@ -494,6 +556,7 @@ function scheduleNoise(
 
 async function playAfterResume(play: () => void): Promise<void> {
   try {
+    await ensureIosPlaybackSession();
     const audio = getContext();
     if (audio.state === 'suspended') await audio.resume();
     if (audio.state === 'suspended') return;
@@ -509,15 +572,17 @@ function playCue(voices: Voice[], vibe: number[], sound: 'bell' | 'other' = 'oth
 }
 
 /**
- * Original gym "go": two rising notes, now in the 1.5-2.4 kHz band phone
- * speakers reproduce well (the old 784 Hz sines were mostly lost on phones).
+ * Gym "go": a rising fifth in the 1.5-3.2 kHz band a phone speaker can
+ * actually project. The old 784 Hz fundamental was mostly lost on a phone.
+ * Each note is a triangle plus a square harmonic, and a little longer than
+ * the old 0.14s / 0.24s blips so the attack has time to read in a loud room.
  */
 export function startCueVoices(): Voice[] {
   return [
-    { freq: 784, duration: 0.14, type: 'triangle', gain: 0.32, attack: 0.006, release: 0.04, filterFreq: 6000 },
-    { freq: 1568, duration: 0.14, type: 'square', gain: 0.3, attack: 0.006, release: 0.04, filterFreq: 5200 },
-    { freq: 1175, duration: 0.24, type: 'triangle', gain: 0.34, delay: 0.16, attack: 0.006, release: 0.06, filterFreq: 6000 },
-    { freq: 2350, duration: 0.24, type: 'square', gain: 0.32, delay: 0.16, attack: 0.006, release: 0.06, filterFreq: 6000 },
+    { freq: 1568, duration: 0.18, type: 'triangle', gain: 0.34, attack: 0.005, release: 0.05, filterFreq: 6400 },
+    { freq: 3136, duration: 0.18, type: 'square', gain: 0.22, attack: 0.005, release: 0.05, filterFreq: 6800 },
+    { freq: 2349, duration: 0.28, type: 'triangle', gain: 0.36, delay: 0.2, attack: 0.005, release: 0.07, filterFreq: 6500 },
+    { freq: 3136, duration: 0.28, type: 'square', gain: 0.2, delay: 0.2, attack: 0.005, release: 0.07, filterFreq: 6800 },
   ];
 }
 
@@ -532,8 +597,8 @@ export function playStartCue(): void {
  */
 export function resumeCueVoices(): Voice[] {
   return [
-    { freq: 1568, duration: 0.12, type: 'triangle', gain: 0.32, attack: 0.004, release: 0.04, filterFreq: 6000 },
-    { freq: 3136, duration: 0.12, type: 'square', gain: 0.22, attack: 0.004, release: 0.04, filterFreq: 6000 },
+    { freq: 1568, duration: 0.18, type: 'triangle', gain: 0.36, attack: 0.004, release: 0.05, filterFreq: 6400 },
+    { freq: 3136, duration: 0.18, type: 'square', gain: 0.22, attack: 0.004, release: 0.05, filterFreq: 6800 },
   ];
 }
 
@@ -579,15 +644,16 @@ export function playManualStartSound(firstStart: boolean, options?: { rest?: boo
 }
 
 /**
- * Original 10-second warning: three staccato ticks on one pitch, plus an
- * octave-up square so the ticks cut through floor music.
+ * 10-second warning: three staccato ticks on one pitch, plus an octave-up
+ * square. Both sit in the 1.5-3.2 kHz phone band. The old 0.09s ticks were
+ * short enough to disappear in crowd noise, so each one is a little longer.
  */
 export function warningCueVoices(): Voice[] {
   const tick = (delay: number, duration: number): Voice[] => [
-    { freq: 1047, duration, type: 'triangle', gain: 0.3, delay, attack: 0.003, release: 0.03, filterFreq: 5000 },
-    { freq: 2093, duration, type: 'square', gain: 0.3, delay, attack: 0.003, release: 0.03, filterFreq: 5200 },
+    { freq: 1568, duration, type: 'triangle', gain: 0.34, delay, attack: 0.003, release: 0.04, filterFreq: 6400 },
+    { freq: 3136, duration, type: 'square', gain: 0.24, delay, attack: 0.003, release: 0.04, filterFreq: 6800 },
   ];
-  return [...tick(0, 0.09), ...tick(0.15, 0.09), ...tick(0.3, 0.12)];
+  return [...tick(0, 0.14), ...tick(0.18, 0.14), ...tick(0.36, 0.16)];
 }
 
 export function playWarningCue(): void {
@@ -611,8 +677,9 @@ function classicBuzzerVoices(duration: number): Voice[] {
     { freq: 406, duration: body, type: 'square', gain: 0.28, attack: 0.008, release: tail, filterFreq: 5000, filterQ: 0.7, ...rasp },
     { freq: 196, duration: body, type: 'sawtooth', gain: 0.14, attack: 0.01, release: tail, filterFreq: 1400, filterQ: 0.6 },
     { freq: 784, duration: body, type: 'square', gain: 0.14, attack: 0.008, release: tail, filterFreq: 4200, ...rasp },
-    { freq: 1568, duration: body, type: 'square', gain: 0.22, attack: 0.008, release: tail, filterFreq: 4500, ...rasp },
-    { freq: 2352, duration: body, type: 'square', gain: 0.12, attack: 0.008, release: tail, filterFreq: 5000, ...rasp },
+    { freq: 1568, duration: body, type: 'square', gain: 0.28, attack: 0.008, release: tail, filterFreq: 4500, ...rasp },
+    { freq: 2352, duration: body, type: 'square', gain: 0.18, attack: 0.008, release: tail, filterFreq: 5200, ...rasp },
+    { freq: 3136, duration: body, type: 'square', gain: 0.1, attack: 0.008, release: tail, filterFreq: 6400, ...rasp },
   ];
 }
 
@@ -620,11 +687,11 @@ function classicBuzzerVoices(duration: number): Voice[] {
 function boxingBellVoices(strikes: number): Voice[] {
   const f0 = 900;
   const partials: [number, number][] = [
-    [1, 0.3],
-    [1.48, 0.26],
-    [2.0, 0.26],
-    [2.76, 0.2],
-    [3.5, 0.12],
+    [1, 0.26],
+    [1.48, 0.22],
+    [2.0, 0.28],
+    [2.76, 0.22],
+    [3.5, 0.16],
   ];
   const voices: Voice[] = [];
   for (let i = 0; i < strikes; i++) {

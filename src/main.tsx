@@ -13,6 +13,7 @@ import { initRankingSync } from './lib/rankingStore';
 import { initRosterSync } from './lib/rosterStore';
 import { initScheduleSync } from './lib/scheduleStore';
 import { initTournamentSync } from './lib/tournamentStore';
+import { armAudioUnlockOnFirstGesture } from './lib/audio';
 import { setPlaybackAudioSession, watchInstalledPersistence } from './lib/offlineShell';
 import './index.css';
 import './skins/whiteSkins.css';
@@ -34,6 +35,7 @@ initRankingSync();
 void initScheduleSync();
 registerSW({ immediate: true });
 setPlaybackAudioSession();
+armAudioUnlockOnFirstGesture();
 watchInstalledPersistence();
 
 void settleOneDriveRedirect()

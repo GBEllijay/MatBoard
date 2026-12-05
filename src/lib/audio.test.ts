@@ -166,13 +166,34 @@ test('extra loud: Bell gets a gentler push than the Buzzer so it stays clean', a
   assert.ok(extraBell.clipK >= normal.clipK && extraBell.clipK < extra.clipK);
 });
 
-test('start and 10s cues now reach the phone band; old sines were all under 1.6 kHz at low gain', async () => {
+test('normal cue chain gain is at least the old extra-loud chain', async () => {
   const audio = await freshAudio();
-  assert.ok(audio.startCueVoices().some((v) => v.kind !== 'noise' && v.freq >= 1500 && v.type === 'square'));
-  assert.ok(audio.warningCueVoices().some((v) => v.kind !== 'noise' && v.freq >= 1500 && v.type === 'square'));
-  // Same rising two-note shape and three-tick shape as before.
+  // Previous extra loud: drive 2.2 × makeup 1.9 × ceiling 0.97, before the compressor.
+  const previousExtra = 2.2 * 1.9 * 0.97;
+  assert.ok(audio.cueChainGain('normal') >= previousExtra);
+  assert.ok(audio.cueChainGain('extra') > audio.cueChainGain('normal'));
+  assert.ok(audio.cueChainGain('extraBell') > audio.cueChainGain('normal'));
+  assert.ok(audio.cueChainGain('extraBell') < audio.cueChainGain('extra'));
+  assert.equal(audio.LOUDNESS.ceiling, 0.97);
+  const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
+  assert.match(src, /if \(prefs\.muted\) return 0;/);
+  assert.match(src, /return prefs\.volume;/);
+});
+
+test('start, resume, and 10s cues sit in the phone-speaker band and the ticks are not blips', async () => {
+  const audio = await freshAudio();
+  const inBand = (voices: { kind?: string; freq?: number; duration: number }[]) =>
+    voices.filter((v) => v.kind !== 'noise').every((v) => (v.freq ?? 0) >= 1500 && (v.freq ?? 0) <= 3500);
+  assert.equal(inBand(audio.startCueVoices()), true);
+  assert.equal(inBand(audio.resumeCueVoices()), true);
+  assert.equal(inBand(audio.warningCueVoices()), true);
+  assert.ok(audio.startCueVoices().some((v) => v.kind !== 'noise' && v.type === 'square'));
+  assert.ok(audio.warningCueVoices().some((v) => v.kind !== 'noise' && v.type === 'square'));
   const startPitches = audio.startCueVoices().map((v) => (v.kind === 'noise' ? 0 : v.freq));
-  assert.ok(startPitches.includes(784) && startPitches.includes(1175));
+  assert.ok(Math.min(...startPitches) < Math.max(...startPitches));
+  assert.ok(audio.startCueVoices().every((v) => v.duration >= 0.16));
+  assert.ok(audio.resumeCueVoices().every((v) => v.duration >= 0.16));
+  assert.ok(audio.warningCueVoices().every((v) => v.duration >= 0.12));
   assert.equal(new Set(audio.warningCueVoices().map((v) => v.delay ?? 0)).size, 3);
 });
 
