@@ -101,19 +101,26 @@ test('a custom timer skin stays stored and paints for Media and above and for pa
 });
 
 test('New White round timer skins persist, map Work/Break CSS, and expose mode helpers', () => {
-  for (const id of [
-    'CLEAN_MAT_BROADCAST',
-    'SPLIT_FLAP_PRO',
-    'HIGH_CONTRAST_DAYLIGHT',
-    'LED_GYM_WALL',
-    'TRUE_FLIP_INTERVAL',
-    'WORK_REST_TATAMI',
-  ] as const) {
+  for (const id of ['LED_GYM_WALL', 'TRUE_FLIP_INTERVAL', 'WORK_REST_TATAMI'] as const) {
     setTrainingSkin(id);
     assert.equal(getTrainingSkin(), id);
     assert.equal(visibleTrainingSkin(id, false, true), id);
     assert.ok(whiteTimerSurfaceClass(id).startsWith('training--wt-'));
     assert.ok(whiteTimerControllerClass(id).startsWith('controller--wt-'));
+  }
+  for (const id of [
+    'MOCK_TOURNAMENT',
+    'OLD_SCHOOL',
+    'QUICK_RESULT',
+    'CLEAN_MAT_BROADCAST',
+    'SPLIT_FLAP_PRO',
+    'HIGH_CONTRAST_DAYLIGHT',
+  ]) {
+    localStorage.setItem(TRAINING_SKIN_KEY, id);
+    assert.equal(getTrainingSkin(), DEFAULT_TRAINING_SKIN, id);
+    assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), id, `${id} stays stored`);
+    assert.equal(visibleTrainingSkin(id, false, true), 'LED_GYM_WALL', id);
+    assert.equal(visibleTrainingSkin(id, true, false), DEFAULT_TRAINING_SKIN, id);
   }
   assert.equal(trainingUsesLedClock('LED_GYM_WALL'), true);
   assert.equal(trainingUsesLedClock('WORK_REST_TATAMI'), false);
@@ -147,6 +154,27 @@ test('New White round timer skins persist, map Work/Break CSS, and expose mode h
   assert.match(phone, /\.wt-tf-slot \{\s*width:\s*4\.25rem;/);
   assert.doesNotMatch(phone, /training--wt-mock|training--wt-old|training--classic/);
   setTrainingSkin('classic');
+});
+
+test('LED Gym Wall Clock is red during work and amber during rest', () => {
+  const css = fs.readFileSync(new URL('../skins/whiteSkins.css', import.meta.url), 'utf8');
+  const start = css.indexOf('/* --- 5d. LED Gym Wall Clock');
+  const end = css.indexOf('/* --- 5e.');
+  assert.ok(start >= 0 && end > start, 'LED Gym Wall Clock block exists');
+  const led = css.slice(start, end);
+  assert.match(led, /\.training\.training--wt-led \{[^}]*color:\s*#ff3b30/);
+  assert.match(led, /\.training\.training--wt-led \.training__phase \{[^}]*color:\s*#ff5b52/);
+  assert.match(led, /\.training\.training--wt-led \.training__clock \{[^}]*color:\s*#ff3b30/);
+  assert.match(led, /\.training\.training--wt-led \.wt-timer-progress__fill \{[^}]*#ff3b30/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \{[^}]*color:\s*#fbbf24/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \.training__phase \{[^}]*color:\s*#fbbf24/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \.training__clock \{[^}]*color:\s*#fbbf24/);
+  assert.match(led, /\.training\.training--wt-led\.training--break \.wt-timer-progress__fill \{[^}]*#fbbf24/);
+  assert.match(led, /\.wt-led-seg--on \{[^}]*fill:\s*currentColor;[^}]*drop-shadow\(0 0 10px currentColor\)/);
+  assert.match(led, /\.wt-led-seg--off \{[^}]*fill:\s*currentColor;[^}]*opacity:\s*0\.08/);
+  assert.match(css, /\.controller\.controller--wt-led\.controller--break \{\s*background:\s*#1a1104/);
+  assert.match(css, /\.training\.training--wt-tatami\.training--break \.wt-timer-progress__fill \{\s*background:\s*#22c55e/);
+  assert.match(css, /\.training\.training--wt-daylight\.training--break \.training__clock \{[^}]*color:\s*#7c2d12/);
 });
 
 test('Saved keynote timer skin maps to Stage and rewrites the stored slug', () => {

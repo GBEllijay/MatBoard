@@ -4,9 +4,9 @@
 
 The alpha host is blocked at the Cloudflare Pages edge. A request that reaches the middleware without a valid signed `adv_alpha` cookie gets a bare sign-in form, not the app. Sign in with email and password, an access code, or an invite / restore link. A Scoreboard (White) purchase alone does not open this host.
 
-`https://advantagebjjtimer.com` (and `www`) is not filtered unless `PUBLIC_HOST_GATE` is turned on. Leave that variable unset. Every page and API the live site serves today keeps working, and the home page, `/buy`, `/faq`, `/terms`, `/privacy`, and the footer render the same copy as `main`, including “This app is still in Alpha Testing.” `/faq`, `/terms`, and `/privacy` do not get an `X-Robots-Tag` on the public host.
+`https://advantagebjjtimer.com` (and `www`) is not filtered unless `PUBLIC_HOST_GATE` is turned on. Leave that variable unset. Every page and API the live site serves today keeps working, and the home page, `/buy`, `/faq`, `/terms`, `/privacy`, and the footer render the same copy as `main`, including the Alpha test login link and without the old “This app is still in Alpha Testing.” line. `/faq`, `/terms`, and `/privacy` do not get an `X-Robots-Tag` on the public host.
 
-Set `PUBLIC_HOST_GATE` to `on` and the public host also switches to the shorter FAQ, Terms, and Privacy, and hides that footer line and the Advantage Pro Alpha Test link. The edge sets an `adv_public_gate` cookie so the pages can tell. Unset the variable and that cookie is cleared.
+Set `PUBLIC_HOST_GATE` to `on` and the public host also switches to the shorter FAQ, Terms, and Privacy, and hides the Alpha test login link. The edge sets an `adv_public_gate` cookie so the pages can tell. Unset the variable and that cookie is cleared.
 
 Set `PUBLIC_HOST_GATE` to `on` later if the public host should serve only the scoreboard / App Store allowlist. Edition routes then return 404, and `/c/*`, `/join/student`, and `/account` redirect to the same path on the alpha host. `off`, `false`, `0`, and a blank value are the same as unset.
 

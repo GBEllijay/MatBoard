@@ -115,10 +115,10 @@ test('licensed: `/` stays on the public homepage with no Open my apps button', a
   assert.ok(host.querySelector('main.home--store'));
   assert.match(host.textContent ?? '', /Win by Advantage/);
   assert.equal(openMyApps(host), null);
-  const alpha = [...host.querySelectorAll('a')].find((node) => node.textContent?.trim() === 'Advantage Pro Alpha Test');
-  assert.ok(alpha, 'Advantage Pro Alpha Test footer link should remain');
-  // A saved White unlock counts as an owned edition, so the link goes to /products.
-  assert.equal(alpha.getAttribute('href'), PRODUCTS_PATH);
+  const alpha = [...host.querySelectorAll('a')].find((node) => node.textContent?.trim() === 'Alpha test login');
+  assert.ok(alpha, 'Alpha test login footer link should remain');
+  assert.equal(alpha.getAttribute('href'), '/account');
+  assert.doesNotMatch(host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(host.querySelector('[data-home="products"]'), null);
   done();
 });

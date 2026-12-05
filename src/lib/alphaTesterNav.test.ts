@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { PRODUCTS_PATH } from './productNames.ts';
 import {
   ALPHA_TESTER_CODE_PATH,
   ALPHA_TESTER_EMAIL_REQUEST_LABEL,
@@ -11,21 +10,19 @@ import {
   ALPHA_TESTER_REQUEST_SUBJECT,
   ALPHA_TESTER_SIGN_IN_PATH,
   PRO_NOT_FOR_SALE_YET,
-  alphaTesterHref,
   alphaTesterRequestMailto,
 } from './alphaTesterNav.ts';
 
-test('Advantage Pro Alpha Test goes to /products when an edition is already owned, otherwise to the code page', () => {
-  assert.equal(ALPHA_TESTER_FOOTER_LABEL, 'Advantage Pro Alpha Test');
-  assert.doesNotMatch(ALPHA_TESTER_FOOTER_LABEL, /Tester|open the app|app testing/i);
+test('the public footer Alpha test login link goes to /account, not the Pro marketing page', () => {
+  assert.equal(ALPHA_TESTER_FOOTER_LABEL, 'Alpha test login');
+  assert.doesNotMatch(ALPHA_TESTER_FOOTER_LABEL, /Tester|open the app|app testing|still in Alpha/i);
   assert.equal(PRO_NOT_FOR_SALE_YET, 'Not for sale yet — alpha testers only');
   assert.equal(ALPHA_TESTER_ENTER_CODE_LABEL, 'Enter an alpha code');
   assert.equal(ALPHA_TESTER_CODE_PATH, '/editions/pro');
-  assert.equal(alphaTesterHref({ hasOwnedEdition: true, signedIn: false }), PRODUCTS_PATH);
-  assert.equal(alphaTesterHref({ hasOwnedEdition: false, signedIn: true }), PRODUCTS_PATH);
-  assert.equal(alphaTesterHref({ hasOwnedEdition: true, signedIn: true }), PRODUCTS_PATH);
-  assert.equal(alphaTesterHref({ hasOwnedEdition: false, signedIn: false }), ALPHA_TESTER_CODE_PATH);
   assert.equal(ALPHA_TESTER_SIGN_IN_PATH, '/account');
+  const link = readFileSync(new URL('../components/AlphaTesterLink.tsx', import.meta.url), 'utf8');
+  assert.match(link, /to=\{ALPHA_TESTER_SIGN_IN_PATH\}/);
+  assert.doesNotMatch(link, /ALPHA_TESTER_CODE_PATH|PRODUCTS_PATH|alphaTesterHref/);
   assert.equal(ALPHA_TESTER_REQUEST_SUBJECT, 'Advantage Pro Alpha Tester request');
   assert.equal(ALPHA_TESTER_EMAIL_REQUEST_LABEL, 'Email a request');
   assert.match(ALPHA_TESTER_INVITE_LEAD, /Advantage Pro Alpha Tester/);

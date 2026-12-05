@@ -5,12 +5,17 @@ import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { SkinPicker, type SkinPickerOption } from './SkinPicker.tsx';
+import { TimerSkinPicker } from './TimerSkinPicker.tsx';
 import { useCustomSkinSection } from '../hooks/useCustomSkinSection.tsx';
 import { customSkinValue, CUSTOM_SKIN_DELETE_FIRST } from '../lib/customSkin.ts';
 import { savePreparedCustomSkin, useCustomSkinDatabase, deleteCustomSkin, type CustomSkinRecord } from '../lib/customSkinStore.ts';
+import { notifyEntitlement, setEntitlementConfigForTests } from '../lib/entitlement.ts';
 import { dispatchMatch, getMatch } from '../lib/matchStore.ts';
-import { SCOREBOARD_SKIN } from '../lib/scoreboardSkin.ts';
-import { getTrainingSkin, setTrainingSkin, TRAINING_SKIN_KEY, type TrainingSkin } from '../lib/trainingSkin.ts';
+import { POLISHED_TIMER_SKINS } from '../lib/polishedSkins.ts';
+import { setProUnlocked } from '../lib/proUnlock.ts';
+import { SCOREBOARD_SKIN, SELECTABLE_SCOREBOARD_SKINS, scoreboardPickerSkins } from '../lib/scoreboardSkin.ts';
+import { getTrainingSkin, setTrainingSkin, timerPickerSkins, TRAINING_SKIN_KEY, visibleTrainingSkin, type TrainingSkin } from '../lib/trainingSkin.ts';
+import { setWhiteUnlocked } from '../lib/whiteUnlock.ts';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TrainingPage } from '../pages/Training.tsx';
 
@@ -121,13 +126,18 @@ test('choosing a skin stores it and the selected radio scrolls into view', async
   setViewport(390, 844);
   scrolled.length = 0;
   localStorage.removeItem(TRAINING_SKIN_KEY);
+  const timerOptions: SkinPickerOption[] = [
+    { id: 'LED_GYM_WALL', label: 'LED Gym Wall Clock', thumb: '/t/led.jpg' },
+    { id: 'TRUE_FLIP_INTERVAL', label: 'True Flip-Card Interval', thumb: '/t/flip.jpg' },
+    { id: 'WORK_REST_TATAMI', label: 'Work/Rest Color-Shift Tatami', thumb: '/t/tatami.jpg' },
+  ];
   function Harness() {
-    const [value, setValue] = useState('MOCK_TOURNAMENT');
+    const [value, setValue] = useState('LED_GYM_WALL');
     return (
       <SkinPicker
         label="Timer skins"
         value={value}
-        options={WHITE}
+        options={timerOptions}
         onChoose={(id) => {
           setTrainingSkin(id as TrainingSkin);
           setValue(id);
@@ -140,19 +150,19 @@ test('choosing a skin stores it and the selected radio scrolls into view', async
     await act(async () => {
       document.querySelector<HTMLButtonElement>('.skin-pick__btn')?.click();
     });
-    assert.ok(scrolled.includes('MOCK_TOURNAMENT'), 'the open picker scrolls the selected skin into view');
-    const quick = document.querySelector<HTMLButtonElement>('[data-skin-option="QUICK_RESULT"]');
-    assert.ok(quick);
+    assert.ok(scrolled.includes('LED_GYM_WALL'), 'the open picker scrolls the selected skin into view');
+    const tatami = document.querySelector<HTMLButtonElement>('[data-skin-option="WORK_REST_TATAMI"]');
+    assert.ok(tatami);
     await act(async () => {
-      quick.click();
+      tatami.click();
     });
-    assert.equal(getTrainingSkin(), 'QUICK_RESULT');
-    assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'QUICK_RESULT');
+    assert.equal(getTrainingSkin(), 'WORK_REST_TATAMI');
+    assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'WORK_REST_TATAMI');
     assert.equal(document.querySelector('.skin-pick__picker'), null);
     await act(async () => {
       document.querySelector<HTMLButtonElement>('.skin-pick__btn')?.click();
     });
-    const selected = document.querySelector<HTMLButtonElement>('[data-skin-option="QUICK_RESULT"]');
+    const selected = document.querySelector<HTMLButtonElement>('[data-skin-option="WORK_REST_TATAMI"]');
     assert.equal(selected?.getAttribute('aria-checked'), 'true');
     assert.equal(selected?.classList.contains('is-on'), true);
   } finally {
@@ -444,6 +454,155 @@ test('a custom skin keeps the scoreboard and timer text and controls on top of t
     setTrainingSkin('classic');
     dispatchMatch({ type: 'setSkin', value: 'MOCK_TOURNAMENT' });
     await deleteCustomSkin('skinabc12345');
+    useCustomSkinDatabase(null);
+  }
+});
+
+const SCOREBOARD_SKIN_LABELS = [
+  'Mock-Tournament',
+  'Old School',
+  'Quick Result',
+  'Clean Mat Broadcast',
+  'Split-Flap Pro',
+  'High-Contrast Daylight',
+] as const;
+
+const DOOR_KEYS = [
+  'advantage.whiteUnlocked',
+  'advantage.whiteExpiresAt',
+  'advantage.whiteRelocked',
+  'advantage.studentUnlocked',
+  'advantage.studentEditionUnlocked',
+  'advantage.studentEditionRelocked',
+  'advantage.coachUnlocked',
+  'advantage.coachRelocked',
+  'advantage.proUnlocked',
+  'advantage.proRelocked',
+  'advantage.mediaRelocked',
+];
+
+function clearDoors() {
+  for (const key of DOOR_KEYS) localStorage.removeItem(key);
+  notifyEntitlement();
+}
+
+function advantageLabels(): string[] {
+  const section = document.querySelector('[data-skin-section="advantage"]');
+  return [...(section?.querySelectorAll('[role="radio"]') ?? [])].map((radio) => radio.getAttribute('aria-label') ?? '');
+}
+
+test('the round timer picker never includes scoreboard skins and starts with LED Gym Wall Clock', async () => {
+  setEntitlementConfigForTests({ legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z', signing: false });
+  useCustomSkinDatabase(memorySkins());
+  window.fetch = async () => new Response(JSON.stringify({ bound: false }), { status: 503 });
+  setViewport(1280, 800);
+  clearDoors();
+  setTrainingSkin('classic');
+
+  const scoreboardLabels = SELECTABLE_SCOREBOARD_SKINS.map((skin) => skin.label);
+  assert.deepEqual(scoreboardLabels, [...SCOREBOARD_SKIN_LABELS]);
+  const board = scoreboardPickerSkins(false, true, true, true).map((skin) => skin.label);
+  assert.equal(board[0], 'Mock-Tournament');
+  for (const name of SCOREBOARD_SKIN_LABELS) assert.equal(board.includes(name), true, `${name} stays on the scoreboard picker`);
+
+  const catalogs = {
+    white: timerPickerSkins(false, true, true).map((skin) => skin.label),
+    polished: timerPickerSkins(true, false, false).map((skin) => skin.label),
+    mediaConsole: timerPickerSkins(true, false, false).map((skin) => skin.label),
+    whiteRoute: timerPickerSkins(true, false, true).map((skin) => skin.label),
+  };
+  for (const [name, labels] of Object.entries(catalogs)) {
+    for (const scoreboard of SCOREBOARD_SKIN_LABELS) {
+      assert.equal(labels.includes(scoreboard), false, `${name} timer lists ${scoreboard}`);
+    }
+  }
+  assert.deepEqual(catalogs.white.slice(0, 3), ['LED Gym Wall Clock', 'True Flip-Card Interval', 'Work/Rest Color-Shift Tatami']);
+  assert.deepEqual(catalogs.whiteRoute.slice(0, 3), catalogs.white.slice(0, 3));
+  assert.equal(catalogs.white.length, 3 + POLISHED_TIMER_SKINS.length);
+  assert.deepEqual(catalogs.polished.slice(0, 2), ['Classic', 'Advantage']);
+  assert.equal(catalogs.polished.length, 2 + POLISHED_TIMER_SKINS.length);
+  assert.deepEqual(catalogs.mediaConsole, catalogs.polished);
+
+  async function openTimer(entry: string) {
+    const mounted = mount(
+      <MemoryRouter initialEntries={[entry]}>
+        <TimerSkinPicker appearance="stack" />
+      </MemoryRouter>,
+    );
+    const button = document.querySelector<HTMLButtonElement>('.skin-stack');
+    assert.ok(button, entry);
+    await act(async () => {
+      button.click();
+    });
+    await settle();
+    const labels = advantageLabels();
+    assert.equal(document.querySelector('.skin-pick__heading')?.textContent, 'Advantage skins');
+    assert.equal(document.querySelector('[data-skin-section="mine"]')?.textContent?.includes('My skins'), true);
+    assert.equal(document.querySelector('.skin-pick__upload')?.textContent?.includes('Upload skin'), true, entry);
+    const checked = document.querySelector('[data-skin-section="advantage"] [role="radio"][aria-checked="true"]');
+    return {
+      labels,
+      checked: checked?.getAttribute('aria-label') ?? '',
+      close() {
+        unmount(mounted);
+      },
+    };
+  }
+
+  try {
+    setWhiteUnlocked(true);
+    localStorage.setItem(TRAINING_SKIN_KEY, 'SPLIT_FLAP_PRO');
+    assert.equal(getTrainingSkin(), 'classic');
+    assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'SPLIT_FLAP_PRO');
+    assert.equal(visibleTrainingSkin('SPLIT_FLAP_PRO', false, true, true), 'LED_GYM_WALL');
+    assert.equal(visibleTrainingSkin(getTrainingSkin(), false, true, true), 'LED_GYM_WALL');
+    const whiteProduct = await openTimer('/training/control?from=white');
+    try {
+      assert.deepEqual(whiteProduct.labels.slice(0, 3), ['LED Gym Wall Clock', 'True Flip-Card Interval', 'Work/Rest Color-Shift Tatami']);
+      assert.equal(whiteProduct.labels[0], 'LED Gym Wall Clock');
+      assert.equal(whiteProduct.checked, 'LED Gym Wall Clock');
+      for (const name of SCOREBOARD_SKIN_LABELS) assert.equal(whiteProduct.labels.includes(name), false, name);
+      assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'SPLIT_FLAP_PRO');
+    } finally {
+      whiteProduct.close();
+    }
+
+    clearDoors();
+    setProUnlocked(true);
+    const polished = await openTimer('/training/control');
+    try {
+      assert.equal(polished.labels[0], 'Classic');
+      assert.equal(polished.labels[1], 'Advantage');
+      assert.equal(polished.checked, 'Classic');
+      for (const name of SCOREBOARD_SKIN_LABELS) assert.equal(polished.labels.includes(name), false, name);
+      assert.equal(polished.labels.includes('LED Gym Wall Clock'), false);
+    } finally {
+      polished.close();
+    }
+
+    const mediaConsole = await openTimer('/training/control?from=suite');
+    try {
+      assert.deepEqual(mediaConsole.labels, polished.labels);
+      assert.equal(mediaConsole.checked, 'Classic');
+      for (const name of SCOREBOARD_SKIN_LABELS) assert.equal(mediaConsole.labels.includes(name), false, name);
+    } finally {
+      mediaConsole.close();
+    }
+
+    const whiteRoute = await openTimer('/training/control?from=white');
+    try {
+      assert.equal(whiteRoute.labels[0], 'LED Gym Wall Clock');
+      assert.equal(whiteRoute.labels[1], 'True Flip-Card Interval');
+      assert.equal(whiteRoute.labels[2], 'Work/Rest Color-Shift Tatami');
+      assert.equal(whiteRoute.checked, 'LED Gym Wall Clock');
+      for (const name of SCOREBOARD_SKIN_LABELS) assert.equal(whiteRoute.labels.includes(name), false, name);
+    } finally {
+      whiteRoute.close();
+    }
+  } finally {
+    clearDoors();
+    setTrainingSkin('classic');
+    setEntitlementConfigForTests(null);
     useCustomSkinDatabase(null);
   }
 });

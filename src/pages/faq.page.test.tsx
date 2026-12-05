@@ -134,13 +134,15 @@ test('signed-out /faq on the public host matches the live copy and does not set 
   const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
   assert.ok(questions.length > 10);
   assert.match(page.host.textContent ?? '', /Sign in or create a login/);
-  assert.match(page.host.textContent ?? '', /This app is still in Alpha Testing/);
+  assert.match(page.host.textContent ?? '', /Alpha test login/);
+  assert.doesNotMatch(page.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
   unmount(page);
   document.cookie = 'adv_public_gate=1';
   const trimmed = mount(<FaqPage />);
   const trimmedQuestions = [...trimmed.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
   assert.deepEqual(trimmedQuestions, ['What does Advantage BJJ Scoreboard open?', 'How do I restore a purchase?']);
+  assert.doesNotMatch(trimmed.host.textContent ?? '', /Alpha test login/);
   assert.doesNotMatch(trimmed.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
   unmount(trimmed);
@@ -171,7 +173,8 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     const text = page.host.textContent ?? '';
     assert.match(text, /Advantage App, LLC/, name);
     assert.match(text, /Last updated: November 23, 2026/, name);
-    assert.match(text, /This app is still in Alpha Testing/, name);
+    assert.match(text, /Alpha test login/, name);
+    assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.doesNotMatch(text, /81 Ward Lane/, name);
     assert.equal(robotsMeta(), null, name);
     unmount(page);
@@ -186,6 +189,7 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
     assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
     assert.match(text, /Last updated: December 3, 2026/, name);
+    assert.doesNotMatch(text, /Alpha test login/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.equal(robotsMeta(), null, name);
     // Headings count up with no gaps.
@@ -258,7 +262,8 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   assert.match(termsText, /5\. Your Cloud Storage Account/);
   assert.match(termsText, /17\. Practical Benchmarks/);
   assert.match(termsText, /18\. Contact/);
-  assert.match(termsText, /This app is still in Alpha Testing/);
+  assert.match(termsText, /Alpha test login/);
+  assert.doesNotMatch(termsText, /This app is still in Alpha Testing/);
   assert.doesNotMatch(termsText, /81 Ward Lane/);
   assert.equal(robotsMeta(), 'noindex, nofollow');
   unmount(terms);
@@ -274,7 +279,8 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   assert.match(privacyText, /If you email us for an alpha code/);
   assert.match(privacyText, /to reply to alpha-access requests/);
   assert.match(privacyText, /email you send us to request an alpha code/);
-  assert.match(privacyText, /This app is still in Alpha Testing/);
+  assert.match(privacyText, /Alpha test login/);
+  assert.doesNotMatch(privacyText, /This app is still in Alpha Testing/);
   assert.doesNotMatch(privacyText, /81 Ward Lane/);
   unmount(privacy);
   close();

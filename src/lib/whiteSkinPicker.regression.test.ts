@@ -46,7 +46,6 @@ const BASE_SCOREBOARD_LABELS = [
   'High-Contrast Daylight',
 ] as const;
 const BASE_TIMER_LABELS = [
-  ...BASE_SCOREBOARD_LABELS,
   'LED Gym Wall Clock',
   'True Flip-Card Interval',
   'Work/Rest Color-Shift Tatami',
@@ -115,10 +114,15 @@ test('White paints Old School and Quick Result, and a hidden skin falls back to 
     visibleScoreboardSkin(SCOREBOARD_SKIN.STAGE, false, false, false, false, true),
     SCOREBOARD_SKIN.STAGE,
   );
-  assert.equal(visibleTrainingSkin('OLD_SCHOOL', false, true), 'OLD_SCHOOL');
-  assert.equal(visibleTrainingSkin('QUICK_RESULT', false, true), 'QUICK_RESULT');
-  assert.equal(visibleTrainingSkin('classic', false, true), 'MOCK_TOURNAMENT');
-  assert.equal(visibleTrainingSkin('themed', false, true), 'MOCK_TOURNAMENT');
+  assert.equal(visibleTrainingSkin('OLD_SCHOOL', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('QUICK_RESULT', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('CLEAN_MAT_BROADCAST', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('SPLIT_FLAP_PRO', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('HIGH_CONTRAST_DAYLIGHT', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('MOCK_TOURNAMENT', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('classic', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('themed', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('OLD_SCHOOL', true, false), 'classic');
   local.clear();
   setTrainingSkin('visionary');
   assert.equal(getTrainingSkin(), 'visionary');
