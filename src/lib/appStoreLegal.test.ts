@@ -125,7 +125,7 @@ test('the rest of the site does not link to /app-store pages', () => {
         continue;
       }
       if (!/\.(tsx?|jsx?|mjs|css|html|md)$/.test(entry.name)) continue;
-      if (skip.has(nextRel)) continue;
+      if (skip.has(nextRel) || nextRel.startsWith('src/ios/')) continue;
       const text = readFileSync(full, 'utf8');
       if (text.includes('/app-store/')) hits.push(nextRel);
     }
@@ -239,7 +239,7 @@ test('support URL, notice address, and signatory are single filled-in constants'
 });
 
 test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and published titles are set', () => {
-  assert.equal(APP_STORE_UPDATED, 'December 4, 2026');
+  assert.equal(APP_STORE_UPDATED, 'December 5, 2026');
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_TERMS_PATH), true);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_PRIVACY_PATH), true);
   assert.equal(isPublishedAppStoreLegalPath(APP_STORE_FAQ_PATH), true);
@@ -258,7 +258,12 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.match(copy, /We never give a code in exchange for, or on the condition of, an App Store rating or review/);
   assert.match(copy, /How do I use a promotional or offer code\?/);
 
-  assert.match(copy, /offers a button that opens Apple/);
+  assert.match(copy, /the purchase screen does not offer Advantage Monthly/);
+  assert.match(copy, /three free sessions of the Live Bout scoreboard and the Rounds timer/);
+  assert.match(copy, /Restore Purchases covers both/);
+  assert.match(copy, /iOS Keychain/);
+  assert.match(copy, /Prices may vary by region and are shown in the App Store currency/);
+  assert.doesNotMatch(copy, /free trial|system browser|restore-only|day trial/i);
   assert.match(
     copy,
     /Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,

@@ -1,13 +1,53 @@
 import UIKit
 import Capacitor
 import StoreKit
+import Security
 import UserNotifications
 import AVFoundation
 
-/// Existing App Store products. Do not rename these. The monthly product is restore-only.
+/// Existing App Store products. Do not rename these.
+/// Advantage Monthly is sold, and a current period unlocks the same features as the one-time Unlock.
 private enum AdvantageProductIDs {
     static let unlock = "com.advantagebjjtimer.unlock"
     static let monthly = "com.advantagebjjtimer.monthly"
+}
+
+/// Preview session count. Survives reinstall. Not a purchase and not sent off the device.
+private enum PreviewKeychain {
+    static let service = "com.advantagebjjtimer.white"
+    static let account = "previewSessionCount"
+
+    static func read() -> Int {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        guard status == errSecSuccess, let data = item as? Data, let text = String(data: data, encoding: .utf8), let value = Int(text), value > 0 else {
+            return 0
+        }
+        return value
+    }
+
+    static func write(_ count: Int) {
+        let stored = max(0, count)
+        let data = Data(String(stored).utf8)
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+        ]
+        let status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if status == errSecItemNotFound {
+            var add = query
+            add[kSecValueData as String] = data
+            SecItemAdd(add as CFDictionary, nil)
+        }
+    }
 }
 
 private enum StoreTimeout: Error {
@@ -64,26 +104,27 @@ private final class AdvantageStore {
 
     func entitlement() async throws -> [String: Any] {
         let (entitled, productId) = try await withinEightSeconds { await self.currentEntitlement() }
-        let price = try await withinEightSeconds { await self.unlockPrice() }
+        let prices = try await withinEightSeconds { await self.productPrices() }
         return [
             "entitled": entitled,
             "productId": productId,
-            "displayPrice": price,
+            "displayPrice": prices.unlock,
+            "monthlyDisplayPrice": prices.monthly,
             "skippedStoreKit": false,
         ]
     }
 
-    func purchase() async throws -> [String: Any] {
-        let product = try await withinEightSeconds { try await Product.products(for: [AdvantageProductIDs.unlock]) }.first
+    func purchase(productId: String) async throws -> [String: Any] {
+        let product = try await withinEightSeconds { try await Product.products(for: [productId]) }.first
         guard let product else {
             return [
                 "ok": false,
                 "entitled": false,
                 "cancelled": false,
                 "pending": false,
-                "productId": AdvantageProductIDs.unlock,
+                "productId": productId,
                 "displayPrice": "",
-                "error": "The App Store did not return \(AdvantageProductIDs.unlock).",
+                "error": "The App Store did not return \(productId).",
             ]
         }
         let result = try await withinEightSeconds { try await product.purchase() }
@@ -106,7 +147,7 @@ private final class AdvantageStore {
                     "entitled": false,
                     "cancelled": false,
                     "pending": false,
-                    "productId": AdvantageProductIDs.unlock,
+                    "productId": productId,
                     "displayPrice": product.displayPrice,
                     "error": "The App Store could not verify the purchase.",
                 ]
@@ -117,7 +158,7 @@ private final class AdvantageStore {
                 "entitled": false,
                 "cancelled": true,
                 "pending": false,
-                "productId": AdvantageProductIDs.unlock,
+                "productId": productId,
                 "displayPrice": product.displayPrice,
             ]
         case .pending:
@@ -126,7 +167,7 @@ private final class AdvantageStore {
                 "entitled": false,
                 "cancelled": false,
                 "pending": true,
-                "productId": AdvantageProductIDs.unlock,
+                "productId": productId,
                 "displayPrice": product.displayPrice,
             ]
         @unknown default:
@@ -135,7 +176,7 @@ private final class AdvantageStore {
                 "entitled": false,
                 "cancelled": false,
                 "pending": false,
-                "productId": AdvantageProductIDs.unlock,
+                "productId": productId,
                 "displayPrice": product.displayPrice,
                 "error": "The App Store returned an unknown result.",
             ]
@@ -152,9 +193,11 @@ private final class AdvantageStore {
         ]
     }
 
-    private func unlockPrice() async -> String {
-        let products = try? await Product.products(for: [AdvantageProductIDs.unlock])
-        return products?.first?.displayPrice ?? ""
+    private func productPrices() async -> (unlock: String, monthly: String) {
+        let products = try? await Product.products(for: [AdvantageProductIDs.unlock, AdvantageProductIDs.monthly])
+        let unlock = products?.first { $0.id == AdvantageProductIDs.unlock }?.displayPrice ?? ""
+        let monthly = products?.first { $0.id == AdvantageProductIDs.monthly }?.displayPrice ?? ""
+        return (unlock, monthly)
     }
 
     private func currentEntitlement() async -> (Bool, String) {
@@ -194,7 +237,10 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getEntitlement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchaseUnlock", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchaseMonthly", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restorePurchases", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPreviewCount", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setPreviewCount", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "launchQuery", returnType: CAPPluginReturnPromise),
     ]
 
@@ -211,6 +257,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                 "entitled": true,
                 "productId": AdvantageProductIDs.unlock,
                 "displayPrice": "",
+                "monthlyDisplayPrice": "",
                 "skippedStoreKit": true,
             ])
             return
@@ -223,6 +270,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                     "entitled": false,
                     "productId": "",
                     "displayPrice": "",
+                    "monthlyDisplayPrice": "",
                     "skippedStoreKit": false,
                     "error": error is StoreTimeout ? "StoreKit timed out." : error.localizedDescription,
                 ])
@@ -245,7 +293,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         Task { @MainActor in
             do {
-                call.resolve(try await AdvantageStore.shared.purchase())
+                call.resolve(try await AdvantageStore.shared.purchase(productId: AdvantageProductIDs.unlock))
             } catch {
                 call.resolve([
                     "ok": false,
@@ -258,6 +306,46 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                 ])
             }
         }
+    }
+
+    @objc func purchaseMonthly(_ call: CAPPluginCall) {
+        if AdvantageLaunch.screenshot {
+            call.resolve([
+                "ok": false,
+                "entitled": true,
+                "cancelled": false,
+                "pending": false,
+                "productId": AdvantageProductIDs.monthly,
+                "displayPrice": "",
+                "error": "Screenshot launch does not call StoreKit.",
+            ])
+            return
+        }
+        Task { @MainActor in
+            do {
+                call.resolve(try await AdvantageStore.shared.purchase(productId: AdvantageProductIDs.monthly))
+            } catch {
+                call.resolve([
+                    "ok": false,
+                    "entitled": false,
+                    "cancelled": false,
+                    "pending": false,
+                    "productId": AdvantageProductIDs.monthly,
+                    "displayPrice": "",
+                    "error": error is StoreTimeout ? "StoreKit timed out." : error.localizedDescription,
+                ])
+            }
+        }
+    }
+
+    @objc func getPreviewCount(_ call: CAPPluginCall) {
+        call.resolve(["count": PreviewKeychain.read()])
+    }
+
+    @objc func setPreviewCount(_ call: CAPPluginCall) {
+        let count = max(0, Int(call.getDouble("count") ?? 0))
+        PreviewKeychain.write(count)
+        call.resolve(["count": count])
     }
 
     @objc func restorePurchases(_ call: CAPPluginCall) {

@@ -1,6 +1,7 @@
 import { useCustomSkinSection } from '../hooks/useCustomSkinSection';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useTrainingSkin } from '../hooks/useStores';
@@ -28,7 +29,8 @@ export function TimerSkinPicker({
   const skin = useTrainingSkin();
   const open = usePolishedSkinsUnlocked();
   const whiteBase = useWhiteBaseSkins();
-  const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
+  const whiteProductOpen =
+    whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked()) || readIosWhiteBuild();
   const skinsOpen = open || whiteProductOpen;
   const custom = useCustomSkinSection(skinsOpen, (id) => setTrainingSkin(id as TrainingSkin));
   if (!skinsOpen) return null;

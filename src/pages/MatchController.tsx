@@ -21,6 +21,7 @@ import {
 } from '../lib/grandmasterCelebration';
 import { unlockAudio } from '../lib/audio';
 import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
+import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { EndCueControls } from '../components/EndCueControls';
 import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
 import { StartCueControls } from '../components/StartCueControls';
@@ -120,6 +121,7 @@ export function MatchControllerPage() {
 
   return (
     <main className={`controller ${scoreboardSkinClass(skin)}${board.kidsSkin ? ` ${kidsBoardClass(board.kidsSkin)}` : ''}${suite.fromSuite ? ' origin-suite' : ''}`}>
+      <IosPreviewNote overlay />
       <PlayExitMark to={suite.homePath} />
       {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
       <Chrome

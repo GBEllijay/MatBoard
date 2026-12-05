@@ -12,6 +12,7 @@ import {
 } from '../lib/scoreboardSkin';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from './usePolishedSkins';
 import { useWhiteUnlocked } from './useWhiteUnlocked';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { useSuiteOrigin } from './useSuiteOrigin';
 import { useUnlockQuery } from './useUnlockQuery';
@@ -43,7 +44,8 @@ export function useMatchBoard() {
   const polishedOpen = usePolishedSkinsUnlocked();
   /** Advantage White and no tier above it: the three base skins, on this bout too. */
   const whiteBaseSkins = useWhiteBaseSkins();
-  const whiteProductOpen = whiteProductFeaturesOpen(suite.fromWhite, whiteBaseSkins, useWhiteUnlocked());
+  const whiteProductOpen =
+    whiteProductFeaturesOpen(suite.fromWhite, whiteBaseSkins, useWhiteUnlocked()) || readIosWhiteBuild();
   const showGrandmaster = grandmasterOnScoreboard(suite.fromSuite, whiteProductOpen);
 
   const originPath = (path: string) =>

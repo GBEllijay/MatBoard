@@ -14,6 +14,12 @@ test('iOS reuses the existing App Store product ids', () => {
   const project = readFileSync(new URL('../../ios/App/App.xcodeproj/project.pbxproj', import.meta.url), 'utf8');
   assert.match(swift, /com\.advantagebjjtimer\.unlock/);
   assert.match(swift, /com\.advantagebjjtimer\.monthly/);
+  assert.match(swift, /func purchase\(productId:/);
+  assert.match(swift, /purchaseMonthly/);
+  assert.match(swift, /monthlyDisplayPrice/);
+  assert.match(swift, /PreviewKeychain/);
+  assert.doesNotMatch(swift, /restore-only/);
+  assert.doesNotMatch(readFileSync(new URL('./purchases.ts', import.meta.url), 'utf8'), /restore-only|Restore only/);
   assert.match(swift, /screenshot launch never calls StoreKit/i);
   assert.equal(project.includes('PRODUCT_BUNDLE_IDENTIFIER = com.advantagebjjtimer.white;'), true);
   assert.equal(project.includes('CURRENT_PROJECT_VERSION = 4;'), true);

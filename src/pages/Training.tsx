@@ -13,11 +13,13 @@ import { useCustomSkinUrl } from '../hooks/useCustomSkinUrl';
 import { useTrainingClock } from '../hooks/useTrainingClock';
 import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishedSkins';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { useIosKeepAwake } from '../ios/useIosKeepAwake';
+import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { useGymLogo } from '../hooks/useGymBrand';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
@@ -46,7 +48,8 @@ export function TrainingPage() {
   const training = useTrainingState();
   const polishedOpen = usePolishedSkinsUnlocked();
   const whiteBase = useWhiteBaseSkins();
-  const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
+  const whiteProductOpen =
+    whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked()) || readIosWhiteBuild();
   /** A polished pick paints with Media Edition or above, and on Advantage BJJ Scoreboard routes. */
   const skin = visibleTrainingSkin(useTrainingSkin(), polishedOpen, whiteBase, whiteProductOpen);
   const whiteSurface = whiteTimerSurfaceClass(skin);
@@ -126,7 +129,7 @@ export function TrainingPage() {
         const target = event.target as HTMLElement;
         if (
           target.closest(
-            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo',
+            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo, .ios-preview-note',
           )
         )
           return;
@@ -135,6 +138,7 @@ export function TrainingPage() {
         setOptions(true);
       }}
     >
+      <IosPreviewNote overlay />
       {photoUrl ? (
         <>
           <div

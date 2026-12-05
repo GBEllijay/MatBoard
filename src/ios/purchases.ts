@@ -3,7 +3,7 @@ import { registerPlugin, WebPlugin } from '@capacitor/core';
 /** Existing non-consumable. Same id as the native app. Do not rename it. */
 export const IOS_WHITE_UNLOCK_PRODUCT_ID = 'com.advantagebjjtimer.unlock';
 
-/** Existing monthly subscription. Restore only. A current period also unlocks. */
+/** Auto-renewing monthly subscription. Same id as the native app. Do not rename it. */
 export const IOS_WHITE_MONTHLY_PRODUCT_ID = 'com.advantagebjjtimer.monthly';
 
 export const IOS_BUNDLE_ID = 'com.advantagebjjtimer.white';
@@ -14,7 +14,10 @@ export const IOS_APPLE_ID = '6838547390';
 export type IosEntitlementResult = {
   entitled: boolean;
   productId: string;
+  /** Localized one-time Unlock price from StoreKit. */
   displayPrice: string;
+  /** Localized Advantage Monthly price from StoreKit. */
+  monthlyDisplayPrice: string;
   skippedStoreKit: boolean;
   error?: string;
 };
@@ -39,13 +42,22 @@ export type IosRestoreResult = {
 export interface AdvantagePurchasesPlugin {
   getEntitlement(): Promise<IosEntitlementResult>;
   purchaseUnlock(): Promise<IosPurchaseResult>;
+  purchaseMonthly(): Promise<IosPurchaseResult>;
   restorePurchases(): Promise<IosRestoreResult>;
+  getPreviewCount(): Promise<{ count: number }>;
+  setPreviewCount(options: { count: number }): Promise<{ count: number }>;
   launchQuery(): Promise<{ query: string; screenshot: boolean }>;
 }
 
 class AdvantagePurchasesWeb extends WebPlugin implements AdvantagePurchasesPlugin {
   async getEntitlement(): Promise<IosEntitlementResult> {
-    return { entitled: false, productId: '', displayPrice: '', skippedStoreKit: true };
+    return {
+      entitled: false,
+      productId: '',
+      displayPrice: '',
+      monthlyDisplayPrice: '',
+      skippedStoreKit: true,
+    };
   }
 
   async purchaseUnlock(): Promise<IosPurchaseResult> {
@@ -60,8 +72,28 @@ class AdvantagePurchasesWeb extends WebPlugin implements AdvantagePurchasesPlugi
     };
   }
 
+  async purchaseMonthly(): Promise<IosPurchaseResult> {
+    return {
+      ok: false,
+      entitled: false,
+      cancelled: false,
+      pending: false,
+      productId: IOS_WHITE_MONTHLY_PRODUCT_ID,
+      displayPrice: '',
+      error: 'StoreKit runs in the iOS app.',
+    };
+  }
+
   async restorePurchases(): Promise<IosRestoreResult> {
     return { ok: false, entitled: false, skippedStoreKit: true, error: 'StoreKit runs in the iOS app.' };
+  }
+
+  async getPreviewCount(): Promise<{ count: number }> {
+    return { count: 0 };
+  }
+
+  async setPreviewCount(options: { count: number }): Promise<{ count: number }> {
+    return { count: options.count };
   }
 
   async launchQuery(): Promise<{ query: string; screenshot: boolean }> {
