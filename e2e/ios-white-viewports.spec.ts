@@ -34,6 +34,26 @@ for (const size of SIZES) {
       }
       await expect(page.getByText('Student Edition')).toHaveCount(0);
       await expect(page.getByText('Pro Plus Cloud')).toHaveCount(0);
+      const brokenImages = await page.locator('img').evaluateAll(async (nodes) => {
+        await Promise.all(
+          nodes.map(
+            (node) =>
+              new Promise<void>((resolve) => {
+                if (!(node instanceof HTMLImageElement) || node.complete) {
+                  resolve();
+                  return;
+                }
+                node.addEventListener('load', () => resolve(), { once: true });
+                node.addEventListener('error', () => resolve(), { once: true });
+              }),
+          ),
+        );
+        return nodes
+          .filter((node) => node instanceof HTMLImageElement && node.naturalWidth === 0)
+          .map((node) => (node instanceof HTMLImageElement ? node.currentSrc || node.src : ''));
+      });
+      expect(brokenImages, 'every home image should load from the bundle').toEqual([]);
+      await expect(page.locator('[data-rounds-tv-icon="true"]')).toBeVisible();
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(2);
       expect(await page.locator('.controller').count()).toBe(0);
 

@@ -116,7 +116,7 @@ The unlock flag is `advantage.iosWhiteStoreUnlock`. It is excluded in `src/lib/b
 - Student, Instructor/Coach, Pro, Media, alpha login, cloud sign-in, and paid chunks are not routes. The paid-chunk virtual module is replaced with an empty stub so those screens are not fetched at runtime.
 - The service worker is off, so it does not fight the local web view.
 - Fonts are the local `public/fonts/Inter-*.ttf` files plus the `@fontsource` files the skins already import. No Google Fonts CDN.
-- Edition marketing files (`student/`, `instructor-binders/`, `preview/`, coach and pro preview images, Cloudflare `_routes.json`) are deleted from `dist-ios`.
+- Edition marketing files (`student/`, `instructor-binders/`, `preview/`, coach and pro preview images, Cloudflare `_routes.json`) are deleted from `dist-ios`. The White home timer preview (`/storefront/rounds-timer-icon.png`) and the polished-skin Advantage mark (`/card-logo.png`) stay in the bundle. The build fails if a referenced image or font is missing or loaded from a remote URL.
 - CSS rules whose selectors are other editions are removed.
 - Shared modules that the scoreboard and brackets still import can contain edition words. `scripts/ios/finish-ios-bundle.mjs` rewrites those words in the iOS output only. The website source and `npm run build` are not rewritten.
 - The check ignores four tokens that are not edition copy: `clipboardData` (the browser paste event), `vAlphabetic` / `v-alphabetic` (font metrics), `preserveAlpha`, and `canPlayAlpha`.
@@ -130,14 +130,14 @@ bash scripts/ios/verify-white-only.sh
 Sample from the build on this branch:
 
 ```text
-bundle files: 279
-bundle bytes: 22864216
+bundle files: 288
+bundle bytes: 23392909
 White-only check passed.
 scanned for: Student Edition, Instructor, Pro Plus Cloud, coach, roster card, clipboard, gym events, alpha
 no edition strings, routes, or modules in the iOS web bundle.
 ```
 
-22,864,216 bytes is about 21.8 MB. It includes the scoreboard, timer, and bracket skin art and the local fonts. GitHub Actions workflow `iOS White bundle` runs `npm run build:ios` and this script on pull requests to `main`.
+23,392,909 bytes is about 22.3 MB. It includes the scoreboard, timer, and bracket skin art, the Rounds card timer preview, the polished-skin Advantage mark, and the local fonts. GitHub Actions workflow `iOS White bundle` runs `npm run build:ios` and this script on pull requests to `main`. The same build fails if a referenced image or font is missing or comes from a remote URL.
 
 ## Timer skin order
 

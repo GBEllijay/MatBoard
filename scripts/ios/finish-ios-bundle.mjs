@@ -13,8 +13,6 @@ const dropPaths = [
   '_redirects',
   '_routes.json',
   'branding',
-  'card-logo.png',
-  'card-logo.webp',
   'coach-preview.png',
   'ctm-hub-still.png',
   'half-off-card.png',
@@ -25,7 +23,6 @@ const dropPaths = [
   'robots.txt',
   'samples',
   'sitemap.xml',
-  'storefront',
   'student',
   'sw.js',
   'manifest.webmanifest',
@@ -183,4 +180,59 @@ await walk(root, async (file) => {
   }
 });
 
-console.log(`finished ${root} (${cssFiles} stylesheets, ${textFiles} rewritten scripts)`);
+const ASSET_EXT = /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf)$/i;
+
+function assetRefs(text) {
+  const found = [];
+  const patterns = [
+    /url\(\s*['"]?([^'")]+)['"]?\s*\)/gi,
+    /\bsrc\s*=\s*['"]([^'"]+)['"]/gi,
+    /['"]([^'"]+\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf|otf))['"]/gi,
+  ];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      const raw = match[1].trim();
+      if (!raw || raw.startsWith('data:')) continue;
+      const pathOnly = raw.split('?')[0].split('#')[0];
+      if (!ASSET_EXT.test(pathOnly) || /[\s,]/.test(pathOnly)) continue;
+      const local = pathOnly.startsWith('/') || pathOnly.startsWith('./') || pathOnly.startsWith('../');
+      const remoteRef = /^https?:\/\//i.test(pathOnly) || pathOnly.startsWith('//');
+      if (!local && !remoteRef) continue;
+      found.push(raw);
+    }
+  }
+  return found;
+}
+
+const missing = [];
+const remote = [];
+const seen = new Set();
+await walk(root, async (file) => {
+  const ext = path.extname(file);
+  if (ext !== '.js' && ext !== '.css' && ext !== '.html') return;
+  const text = await readFile(file, 'utf8');
+  for (const raw of assetRefs(text)) {
+    if (seen.has(raw)) continue;
+    seen.add(raw);
+    if (/^https?:\/\//i.test(raw) || raw.startsWith('//')) {
+      remote.push(raw);
+      continue;
+    }
+    const pathOnly = decodeURIComponent(raw.split('?')[0].split('#')[0]);
+    const disk = pathOnly.startsWith('/')
+      ? path.join(root, pathOnly.slice(1))
+      : path.resolve(path.dirname(file), pathOnly);
+    if (!(await stat(disk).then((item) => item.isFile()).catch(() => false))) {
+      missing.push(`${path.relative(root, file)} -> ${raw}`);
+    }
+  }
+});
+
+if (remote.length || missing.length) {
+  console.error('iOS bundle image or font URLs are remote or missing:');
+  for (const item of remote) console.error(`  remote ${item}`);
+  for (const item of missing) console.error(`  missing ${item}`);
+  process.exit(1);
+}
+
+console.log(`finished ${root} (${cssFiles} stylesheets, ${textFiles} rewritten scripts, ${seen.size} local images and fonts)`);
