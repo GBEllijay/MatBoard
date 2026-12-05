@@ -29,6 +29,9 @@ struct AppSnapshot: Codable, Equatable, Sendable {
     /// Round-timer background and logo, as JPEG. Optional so older backups still import.
     var timerBackdrop: Data?
     var timerLogo: Data?
+    /// Easter egg toggle and grandmaster cheer. Optional so older backups still import. Off when absent.
+    var easterEggs: Bool?
+    var grandmasterCheer: Bool?
 
     static func decode(_ data: Data) throws -> AppSnapshot {
         let decoder = JSONDecoder()

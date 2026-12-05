@@ -171,29 +171,35 @@ struct RoundTimerContent: View {
             }
             .tint(Theme.logoBlue)
             .frame(minHeight: Theme.minTap)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Volume").font(.subheadline.weight(.heavy)).foregroundStyle(Theme.gold2)
-                Slider(value: $data.cueVolume, in: 0...1)
-                    .tint(Theme.logoBlue)
-            }
+            VolumeTrack(title: "Volume", value: $data.cueVolume)
             Toggle(isOn: $data.cueVibrate) {
                 Text("Vibrate").foregroundStyle(Theme.gold2).frame(maxWidth: .infinity)
             }
             .tint(Theme.logoBlue)
             .frame(minHeight: Theme.minTap)
             Text("Round start").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-            Picker("Round start", selection: Binding(
-                get: { StartCue(rawValue: startCueRaw) ?? .combate },
-                set: { startCueRaw = $0.rawValue }
-            )) {
-                ForEach(StartCue.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            startCueRow
             Button("Reset session") { clock.reset(); showOptions = false }
                 .buttonStyle(ResetSessionButtonStyle())
         }
         .padding(16)
         .background(Color(hex: 0x121826), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var startCueRow: some View {
+        let choice = StartCue(rawValue: startCueRaw) ?? .combate
+        return HStack(spacing: 8) {
+            ForEach(StartCue.allCases) { cue in
+                Button { startCueRaw = cue.rawValue } label: {
+                    Text(cue.label)
+                        .font(.subheadline.weight(.heavy))
+                        .foregroundStyle(choice == cue ? Color.white : Theme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(choice == cue ? Theme.logoBlue : Theme.navy2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     private var endCueRow: some View {

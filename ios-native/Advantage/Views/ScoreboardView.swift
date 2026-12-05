@@ -71,6 +71,9 @@ struct ScoreboardView: View {
     @State private var picking: Corner?
     @State private var showFinish = false
     @State private var showTV = false
+    @State private var cheerLines: [String]?
+    @State private var cheerMaster = "GrandmasterClassic"
+    @State private var pendingLeave: (() -> Void)?
     @State private var showLength = false
     @State private var loadedLink = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -144,6 +147,15 @@ struct ScoreboardView: View {
         }
         .fullScreenCover(isPresented: $showTV) {
             TVBoard(nameA: nameA, nameB: nameB, beltA: beltA, beltB: beltB, score: score, clock: clock, paint: paint)
+        }
+        .overlay {
+            if let cheerLines {
+                GrandmasterCheerView(lines: cheerLines, master: cheerMaster) {
+                    self.cheerLines = nil
+                    pendingLeave?()
+                    pendingLeave = nil
+                }
+            }
         }
     }
 
@@ -325,6 +337,9 @@ struct ScoreboardView: View {
                 .multilineTextAlignment(.center)
             SkinTray(ids: SkinCatalog.scoreboardPickerIDs, role: .scoreboard, selection: $data.scoreboardSkin, unlocked: store.isUnlocked)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            WebsiteCheck(title: "Easter eggs", on: $data.easterEggs)
+            WebsiteCheck(title: "Grandmaster cheer", on: $data.grandmasterCheer)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Button("New match") {
                 score = ScoreState()
                 clock.reset()
@@ -346,14 +361,26 @@ struct ScoreboardView: View {
 
     private func finish(_ result: MatchResult) {
         clock.pause()
-        if let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }),
-           let winner = result.winner == .a ? b.a : b.b {
-            data.recordResult(tournamentID: link.tournamentID, boutID: link.boutID, winner: winner, method: result.method, score: score.summary)
-            router.back()
-        } else {
-            score = ScoreState()
-            clock.reset()
+        let name = result.winner == .a ? nameA : nameB
+        let advantage = AdvantageEgg.isAdvantageWin(method: result.method, winner: result.winner, a: score.a, b: score.b)
+        if data.grandmasterCheer, result.method != .disqualification {
+            cheerMaster = "GrandmasterClassic"
+            cheerLines = ["Bom trabalho!", name]
+        } else if data.easterEggs, advantage {
+            cheerMaster = Bool.random() ? "GrandmasterA" : "GrandmasterClassic"
+            cheerLines = ["Win by advantage."]
         }
+        let leave = {
+            if let link, let t = data.tournament(link.tournamentID), let b = t.bouts.first(where: { $0.id == link.boutID }),
+               let winner = result.winner == .a ? b.a : b.b {
+                data.recordResult(tournamentID: link.tournamentID, boutID: link.boutID, winner: winner, method: result.method, score: score.summary)
+                router.back()
+            } else {
+                score = ScoreState()
+                clock.reset()
+            }
+        }
+        if cheerLines == nil { leave() } else { pendingLeave = leave }
     }
 }
 

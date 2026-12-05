@@ -66,6 +66,19 @@ final class SkinCatalogTests: XCTestCase {
         XCTAssertEqual(SkinCatalog.timerSkin(legacy.timerSkin), SkinCatalog.defaultTimer)
     }
 
+    func testAdvantageWinNeedsTiedPointsAndMoreAdvantages() {
+        let tied = SideScore(points: 2, advantages: 1, penalties: 0)
+        let behind = SideScore(points: 2, advantages: 0, penalties: 0)
+        let ahead = SideScore(points: 4, advantages: 0, penalties: 0)
+        XCTAssertTrue(AdvantageEgg.isAdvantageWin(method: .points, winner: .a, a: tied, b: behind))
+        XCTAssertTrue(AdvantageEgg.isAdvantageWin(method: .advantage, winner: .b, a: behind, b: tied))
+        XCTAssertFalse(AdvantageEgg.isAdvantageWin(method: .points, winner: .a, a: ahead, b: behind))
+        XCTAssertFalse(AdvantageEgg.isAdvantageWin(method: .submission, winner: .a, a: tied, b: behind))
+        XCTAssertFalse(AdvantageEgg.isAdvantageWin(method: .decision, winner: .a, a: tied, b: behind))
+        XCTAssertTrue(AdvantageEgg.kidsBeltToBlue(from: .green, to: .blue))
+        XCTAssertFalse(AdvantageEgg.kidsBeltToBlue(from: .white, to: .blue))
+    }
+
     func testLedGymWallClockStaysRedInWorkAndRest() {
         XCTAssertEqual(SkinCatalog.ledReadoutHex, 0xFF3B30)
         XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: false), 0xFF3B30)

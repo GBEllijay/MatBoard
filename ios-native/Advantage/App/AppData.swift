@@ -27,6 +27,10 @@ final class AppData: ObservableObject {
     /// JPEG the person picked for the round-timer ground and logo. Nil keeps the skin.
     @Published var timerBackdrop: Data? { didSet { scheduleSave() } }
     @Published var timerLogo: Data? { didSet { scheduleSave() } }
+    /// Website Easter egg toggle. Off until the person turns it on.
+    @Published var easterEggs: Bool = false { didSet { scheduleSave() } }
+    /// Website grandmaster cheer. Off until the person turns it on.
+    @Published var grandmasterCheer: Bool = false { didSet { scheduleSave() } }
 
     var timerBackdropImage: UIImage? { timerBackdrop.flatMap { UIImage(data: $0) } }
     var timerLogoImage: UIImage? { timerLogo.flatMap { UIImage(data: $0) } }
@@ -64,7 +68,8 @@ final class AppData: ObservableObject {
                     keepScreenAwake: keepScreenAwake,
                     scoreboardSkin: scoreboardSkin, timerSkin: timerSkin, bracketSkin: bracketSkin,
                     extraLoud: extraLoud, cueMuted: cueMuted, cueVolume: cueVolume, cueVibrate: cueVibrate,
-                    timerBackdrop: timerBackdrop, timerLogo: timerLogo)
+                    timerBackdrop: timerBackdrop, timerLogo: timerLogo,
+                    easterEggs: easterEggs, grandmasterCheer: grandmasterCheer)
     }
 
     func apply(_ s: AppSnapshot) {
@@ -85,6 +90,8 @@ final class AppData: ObservableObject {
         if let vibrate = s.cueVibrate { cueVibrate = vibrate }
         timerBackdrop = s.timerBackdrop
         timerLogo = s.timerLogo
+        easterEggs = s.easterEggs ?? false
+        grandmasterCheer = s.grandmasterCheer ?? false
         loading = false
         saveNow()
     }
@@ -106,6 +113,8 @@ final class AppData: ObservableObject {
         cueVibrate = s.cueVibrate ?? true
         timerBackdrop = s.timerBackdrop
         timerLogo = s.timerLogo
+        easterEggs = s.easterEggs ?? false
+        grandmasterCheer = s.grandmasterCheer ?? false
         loading = false
     }
 

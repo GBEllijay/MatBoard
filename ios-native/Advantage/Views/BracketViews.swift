@@ -174,6 +174,7 @@ struct BracketDetailView: View {
     @EnvironmentObject var router: Router
     @EnvironmentObject var store: Store
     @State private var selected: Bout?
+    @State private var champCheer = false
 
     // Column width and bout height are worked out from the screen so the
     // whole tree fits the phone width when it can; big brackets still scroll.
@@ -214,6 +215,14 @@ struct BracketDetailView: View {
             }
         }
         .navigationTitle("Bracket")
+        .onChange(of: data.tournament(tournamentID)?.champion?.id) { _, id in
+            if id != nil, data.grandmasterCheer { champCheer = true }
+        }
+        .overlay {
+            if champCheer, let champ = data.tournament(tournamentID)?.champion {
+                GrandmasterCheerView(lines: ["Bom trabalho!", champ.name], master: "GrandmasterB") { champCheer = false }
+            }
+        }
         .sheet(item: $selected) { bout in
             if let t = data.tournament(tournamentID) {
                 BoutSheet(tournament: t, bout: bout) { winner in
