@@ -1,6 +1,8 @@
 import UIKit
 import Capacitor
 import StoreKit
+import UserNotifications
+import AVFoundation
 
 /// Existing App Store products. Do not rename these. The monthly product is restore-only.
 private enum AdvantageProductIDs {
@@ -282,10 +284,137 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+/// Local round-end alert. One identifier, so a new schedule replaces the pending one.
+private enum AdvantageRoundEndAlert {
+    static let identifier = "advantage-round-end"
+}
+
+/// While the app is open, present nothing. The system still shows the alert after the app is in the background.
+final class AdvantageRoundEndForeground: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = AdvantageRoundEndForeground()
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([])
+    }
+}
+
+/// Playback so timer sounds play with the silent switch on. No mix option is set.
+func configureAdvantagePlaybackSession() {
+    let session = AVAudioSession.sharedInstance()
+    do {
+        try session.setCategory(.playback, mode: .default, options: [])
+        try session.setActive(true)
+    } catch {
+        NSLog("Advantage playback session was not set: \(error.localizedDescription)")
+    }
+}
+
+@objc(AdvantageRoundEndAlertsPlugin)
+public class AdvantageRoundEndAlertsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "AdvantageRoundEndAlertsPlugin"
+    public let jsName = "AdvantageRoundEndAlerts"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "requestPermission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "permissionStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scheduleRoundEnd", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelRoundEnd", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
+    ]
+
+    @objc func requestPermission(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
+            let status = error == nil && granted ? "granted" : "denied"
+            let message = error?.localizedDescription
+            DispatchQueue.main.async {
+                if let message {
+                    call.resolve(["status": status, "error": message])
+                    return
+                }
+                call.resolve(["status": status])
+            }
+        }
+    }
+
+    @objc func permissionStatus(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let status = AdvantageRoundEndAlertsPlugin.statusName(settings.authorizationStatus)
+            DispatchQueue.main.async {
+                call.resolve(["status": status])
+            }
+        }
+    }
+
+    @objc func scheduleRoundEnd(_ call: CAPPluginCall) {
+        let raw = call.getDouble("secondsFromNow") ?? 0
+        guard raw > 0 else {
+            Self.cancelPending()
+            call.resolve(["scheduled": false])
+            return
+        }
+        // The system trigger needs at least about a second. Shorter remainders wait that long.
+        let seconds = max(raw, 1)
+        let content = UNMutableNotificationContent()
+        content.title = call.getString("title") ?? "Round ended"
+        content.body = call.getString("body") ?? "The round is over."
+        content.sound = UNNotificationSound.default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+        let request = UNNotificationRequest(identifier: AdvantageRoundEndAlert.identifier, content: content, trigger: trigger)
+        UNUserNotificationCenter.current().add(request) { error in
+            DispatchQueue.main.async {
+                if let error {
+                    call.resolve(["scheduled": false, "error": error.localizedDescription])
+                    return
+                }
+                call.resolve(["scheduled": true])
+            }
+        }
+    }
+
+    @objc func cancelRoundEnd(_ call: CAPPluginCall) {
+        Self.cancelPending()
+        call.resolve(["cancelled": true])
+    }
+
+    @objc func openSettings(_ call: CAPPluginCall) {
+        guard let url = URL(string: UIApplication.openSettingsURLString) else {
+            call.resolve(["opened": false])
+            return
+        }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(url) { opened in
+                call.resolve(["opened": opened])
+            }
+        }
+    }
+
+    private static func cancelPending() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [AdvantageRoundEndAlert.identifier])
+    }
+
+    private static func statusName(_ status: UNAuthorizationStatus) -> String {
+        switch status {
+        case .notDetermined:
+            return "undetermined"
+        case .denied:
+            return "denied"
+        case .authorized, .provisional, .ephemeral:
+            return "granted"
+        @unknown default:
+            return "denied"
+        }
+    }
+}
+
 class AdvantageBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(AdvantagePurchasesPlugin())
+        bridge?.registerPluginInstance(AdvantageRoundEndAlertsPlugin())
     }
 }
 
