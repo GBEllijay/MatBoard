@@ -137,7 +137,7 @@ scanned for: Student Edition, Instructor, Pro Plus Cloud, coach, roster card, cl
 no edition strings, routes, or modules in the iOS web bundle.
 ```
 
-23,392,909 bytes is about 22.3 MB. It includes the scoreboard, timer, and bracket skin art, the Rounds card timer preview, the polished-skin Advantage mark, and the local fonts. GitHub Actions workflow `iOS White bundle` runs `npm run build:ios` and this script on pull requests to `main`. The same build fails if a referenced image or font is missing or comes from a remote URL.
+23,393,015 bytes is about 22.3 MB. It includes the scoreboard, timer, and bracket skin art, the Rounds card timer preview, the polished-skin Advantage mark, and the local fonts. GitHub Actions workflow `iOS White bundle` runs `npm run build:ios` and this script on pull requests to `main`. The same build fails if a referenced image or font is missing or comes from a remote URL.
 
 ## Timer skin order
 
@@ -150,6 +150,8 @@ The website's own order is unchanged. On a White route the website still starts 
 ## Layout
 
 `viewport-fit=cover` is already on the site. Capacitor `contentInset` is `never`, so the web safe-area padding is not applied a second time and there is no extra native toolbar. The scoreboard and the controller stay on their own routes, the same as the site. One controller on `/match/control`. None on `/match`.
+
+Portrait iPhones report a top safe-area inset. The Home / Skins / Fullscreen / Controller row already includes it. Polished scoreboards did not, so the row sat on the Advantage logo. `src/ios/safeArea.css` (iOS entry only) moves the whole polished skin down by that inset and keeps the bottom of the skin on the screen. The website stylesheet is unchanged. The round timer and the bracket bar already include the inset, so those pages are not shifted again. Playwright checks the logo clearance at 375×667, 402×874, and 440×956 with `--safe-t` set to 0 and to 59px. On 375 the chip row wraps to two lines, the same as the website, so the logo clearance there matches the website's wrapped row.
 
 Playwright (`playwright.ios-white.config.ts`) opened the unlocked hub, scoreboard, controller, classic timer, brackets, and roster at SE 375×667, 17 Pro 402×874, Pro Max 440×956, iPad mini 744×1133, Air 11 820×1180, and Pro 13 1032×1376, portrait and landscape. It also opened `https://advantagebjjtimer.com/white` with the on-device White flag and saw the same four cards: Live Bout, Rounds, Brackets, Bracket Roster.
 
