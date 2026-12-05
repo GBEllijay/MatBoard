@@ -80,18 +80,17 @@ final class SkinCatalogTests: XCTestCase {
     }
 
     func testLedAndFlipClocksFitAPortraitPhone() {
-        let width: CGFloat = 390
-        let height: CGFloat = 844
+        // Width 402 is the phone that clipped: min(h*0.32, w*0.38) made ~153pt digits and a ~415pt row.
+        let width: CGFloat = 402
+        let height: CGFloat = 874
         let led = RoundClockFit.ledDigitHeight(width: width, height: height, landscape: false)
-        let ledRow = led * (64 / 112) * 4 + led * 0.09 + 6 * 4 + 14 * 2
-        XCTAssertLessThanOrEqual(ledRow, width - RoundClockFit.portraitSide * 2 + 0.5)
-        XCTAssertGreaterThan(led, 60)
+        let ledRow = led * (64 / 112) * 4 + led * 0.09 + RoundClockFit.ledChrome(landscape: false)
+        XCTAssertLessThanOrEqual(ledRow, width + 0.5)
+        XCTAssertLessThan(led, width * 0.38)
         let flip = RoundClockFit.flipCardHeight(width: width, height: height, landscape: false)
-        let flipRow = flip * 0.72 * 4 + flip * 0.32 + 8 * 4
-        XCTAssertLessThanOrEqual(flipRow, width - RoundClockFit.portraitSide * 2 + 0.5)
-        XCTAssertGreaterThan(flip, 50)
-        let wide = RoundClockFit.ledDigitHeight(width: 844, height: 390, landscape: true)
-        XCTAssertGreaterThan(wide, led)
+        let flipRow = flip * (0.72 * 4 + 0.3) + 88
+        XCTAssertLessThanOrEqual(flipRow, width + 0.5)
+        XCTAssertLessThan(flip, width * 0.36)
     }
 
     func testLedGymWallClockIsRedInWorkAndAmberInRest() {

@@ -38,23 +38,25 @@ enum RoundClockFit {
 
     static func sideInset(landscape: Bool) -> CGFloat { landscape ? landscapeSide : portraitSide }
 
-    /// LED digit height so four segments, the colon, the gaps, and the housing padding stay inside `width`.
-    static func ledDigitHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
+    /// Fixed horizontal chrome around the LED digits: both side margins, housing padding, and the four gaps.
+    /// Digit height is (width − chrome) / (4·64/112 + 0.09). The 0.09 is the colon as a fraction of digit height.
+    static func ledChrome(landscape: Bool) -> CGFloat {
         let housingPad: CGFloat = landscape ? 22 : 14
         let gap: CGFloat = landscape ? 10 : 6
-        let available = max(0, width - sideInset(landscape: landscape) * 2 - housingPad * 2)
+        return sideInset(landscape: landscape) * 2 + housingPad * 2 + gap * 4
+    }
+
+    static func ledDigitHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
         let aspectSum = (64 / 112) * 4 + 0.09
-        let fromWidth = max(0, (available - gap * 4) / aspectSum)
+        let fromWidth = max(0, (width - ledChrome(landscape: landscape)) / aspectSum)
         let fromHeight = landscape ? height * 0.62 : height * 0.32
         return min(fromWidth, fromHeight)
     }
 
-    /// Flip-card height with the same width budget. The colon is 0.32 of the card height.
+    /// Flip cards: (width − 88) / (4·0.72 + 0.3). 88 is the side margins, gaps, and colon slack on a phone.
+    /// Landscape still cannot grow past 58% of the short screen.
     static func flipCardHeight(width: CGFloat, height: CGFloat, landscape: Bool) -> CGFloat {
-        let gap: CGFloat = landscape ? 12 : 8
-        let available = max(0, width - sideInset(landscape: landscape) * 2)
-        let aspectSum = 0.72 * 4 + 0.32
-        let fromWidth = max(0, (available - gap * 4) / aspectSum)
+        let fromWidth = max(0, (width - 88) / (0.72 * 4 + 0.3))
         let fromHeight = landscape ? height * 0.58 : height * 0.30
         return min(fromWidth, fromHeight)
     }
@@ -263,7 +265,7 @@ struct TimerSkinStage: View {
                     Text(":")
                         .font(.system(size: cardH * 0.55, weight: .black))
                         .foregroundStyle(Color(hex: 0xF5F1E8))
-                        .frame(width: cardH * 0.32, height: cardH)
+                        .frame(width: cardH * 0.3, height: cardH)
                 } else {
                     FlipDigitCard(character: ch, rest: resting)
                         .frame(width: cardH * 0.72, height: cardH)
