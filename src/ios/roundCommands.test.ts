@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   ROUND_TIMER_PATH,
   applyRoundCommand,
+  roundCommandAccess,
   roundCommandOpensTimer,
   unseenRoundCommands,
   type RoundCommandActions,
@@ -88,6 +89,10 @@ test('the iOS host uses the existing clock actions and the website does not moun
   assert.match(host, /pauseTrainingClock\(\)/);
   assert.match(host, /resetTrainingPeriod\(\)/);
   assert.match(host, /ROUND_TIMER_PATH/);
+  assert.match(host, /roundCommandAccess/);
+  assert.match(host, /navigate\('\/buy'/);
+  assert.match(host, /readPreviewCount/);
+  assert.doesNotMatch(host, /if \(!unlocked\) return/);
   assert.match(host, /drainRoundCommands/);
   assert.match(host, /visibilitychange/);
   assert.match(iosApp, /<RoundCommandHost \/>/);
@@ -97,4 +102,35 @@ test('the iOS host uses the existing clock actions and the website does not moun
   assert.match(store, /export function pauseTrainingClock/);
   assert.match(store, /export function resetTrainingPeriod/);
   assert.doesNotMatch(host, /remainingTraining|playSelectedEndCue/);
+});
+
+test('shortcuts run during the free preview and open the purchase screen only when it is used up', () => {
+  const preview = {
+    unlocked: false,
+    running: false,
+    clockRunning: false,
+    count: 0,
+    visitCounted: false,
+    clockEnded: false,
+  };
+  for (const command of ['start', 'pause', 'resume', 'reset']) {
+    assert.equal(roundCommandAccess({ ...preview, command }), 'run');
+  }
+  assert.equal(
+    roundCommandAccess({ ...preview, command: 'resume', count: 3, visitCounted: true, clockEnded: false }),
+    'run',
+  );
+  const used = { ...preview, count: 3 };
+  for (const command of ['start', 'pause', 'resume', 'reset']) {
+    assert.equal(roundCommandAccess({ ...used, command }), 'buy');
+  }
+  assert.equal(
+    roundCommandAccess({ ...used, command: 'start', visitCounted: true, clockEnded: true }),
+    'buy',
+  );
+  for (const command of ['start', 'pause', 'resume', 'reset']) {
+    assert.equal(roundCommandAccess({ ...used, command, running: true, clockRunning: true }), 'run');
+  }
+  assert.equal(roundCommandAccess({ ...used, command: 'start', clockRunning: true }), 'skip');
+  assert.equal(roundCommandAccess({ ...used, command: 'start', unlocked: true }), 'run');
 });

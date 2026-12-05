@@ -4,11 +4,11 @@ Draft for the App Review Notes field. Advantage BJJ Scoreboard, bundle `com.adva
 
 The app is a free download. On first launch the user gets 3 free preview sessions of the Live Bout scoreboard and Rounds timer. A session counts the first time that clock is started during a visit to that screen. The count is stored on the device and in the Keychain. Brackets, Bracket Roster, and Backup open the purchase screen. When the 3 sessions are used, the next visit opens the purchase screen. A running clock is not interrupted.
 
-On the home screen, tap Unlock to open the purchase screen without using a session. Sandbox StoreKit 2 sells both products: Advantage Monthly, `com.advantagebjjtimer.monthly`, US $1.99 per month, auto-renews until cancelled in Apple ID settings, and the one-time Unlock, `com.advantagebjjtimer.unlock`, US $19.99. Restore Purchases covers both. An Apple ID that already owns the Unlock does not see the monthly offer. After purchase, Open goes to the home screen: scoreboard, round timer, brackets, and bracket roster.
+On the home screen, tap Unlock to open the purchase screen without using a session. Sandbox StoreKit 2 sells both products: Advantage Monthly, `com.advantagebjjtimer.monthly`, US $1.99 per month, which auto-renews unless cancelled at least 24 hours before the end of the period, and the one-time Unlock, `com.advantagebjjtimer.unlock`, US $19.99. Payment is charged to the Apple ID. Manage subscriptions links to Apple’s subscription page. Restore Purchases covers both. An Apple ID that already owns the Unlock does not see the monthly offer. After purchase, Open goes to the home screen: scoreboard, round timer, brackets, and bracket roster.
 
 ## Offline
 
-Airplane mode after the first launch still opens the timer, scoreboard, and brackets. The screens are in the app bundle. Nothing is fetched from advantagebjjtimer.com.
+Airplane mode after the first launch still opens the timer and the scoreboard. After a purchase, brackets open too. The screens are in the app bundle. Nothing is fetched from advantagebjjtimer.com.
 
 ## Round-end alerts
 
@@ -22,7 +22,7 @@ The Vibrate switch in the timer options is on by default. With it on, the phone 
 
 ## Keep awake
 
-Start a round and leave the phone alone. The screen stays on through the work period and the rest period. Pause, or hold the clock for 3 seconds to reset, and the screen can sleep again. Leave the timer and it can sleep. This is separate from the browser wake lock, which stays as it is on the website.
+Start a round and leave the phone alone. The screen stays on through the work period and the rest period. Pause, or hold the clock for 3 seconds to reset, and the screen can sleep again. Leave the timer and it can sleep. The Live Bout scoreboard stays on while that bout clock is running, and can sleep when the bout is paused or reset. This is separate from the website Screen Wake Lock, which stays as it is.
 
 ## Bells and music
 
@@ -30,13 +30,15 @@ The silent switch can be on. Start a round. Combate plays. At the end of the rou
 
 ## Share sheet
 
-Add a name on Bracket Roster and tap Download. The system share sheet opens with `bracket-roster.csv`, the same columns as the website file: name, gym, weight, division, age, rank. Sample CSV stays a file link. Home, Backup, Export backup opens the share sheet with `advantage-white-backup-` and the date, a JSON file of the scoreboard, timer, brackets, and roster on this device. The bracket screen has no results export.
+Bracket Roster, Brackets, and Backup need a sandbox purchase first. Make a purchase from the Unlock link on the home screen. Add a name on Bracket Roster and tap Share. The system share sheet opens with `bracket-roster.csv`, the same columns as the website file: name, gym, weight, division, age, rank. Sample CSV opens the share sheet with `bracket-roster-sample.csv`. The roster file button says Import. Home, Backup, Export backup opens the share sheet with `advantage-backup-` and the date, a JSON file of the scoreboard, timer, brackets, and roster on this device. Import still accepts an older file named `advantage-white-backup-` when the contents are an Advantage backup. The bracket screen has no results export.
 
 ## iPhone and iPad
 
 The layout uses the safe-area insets. On iPhone, the back mark, the round line, and the bracket bar sit below the notch and above the home indicator. On iPad, check portrait and landscape, including Split View. Polished scoreboards move down by the top inset so the toolbar does not cover the logo.
 
 ## Siri, Shortcuts, Spotlight, and the Action button
+
+The shortcuts work during the free preview and after a purchase. Start and Resume count a session the same way a tap on the clock does. When the three sessions are used and the app is not purchased, the shortcut opens the purchase screen. A running clock is not interrupted.
 
 The shortcuts are available after install. The app name in the phrase is the Home Screen name, Advantage BJJ Scoreboard.
 

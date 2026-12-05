@@ -6,6 +6,7 @@ import {
   customSkinValue,
   customSkinsAtCap,
 } from '../lib/customSkin';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { dispatchMatch, getMatch } from '../lib/matchStore';
 import { DEFAULT_SCOREBOARD_SKIN } from '../lib/scoreboardSkin';
 import { getTrainingSkin, setTrainingSkin } from '../lib/trainingSkin';
@@ -72,6 +73,10 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
   if (!enabled) return { options: [], showMine: false, mineExtra: null };
 
   const full = customSkinsAtCap(summaries.length);
+  const addLabel = IOS_WHITE_BUNDLE ? 'Add skin' : 'Upload skin';
+  const rightsNotice = IOS_WHITE_BUNDLE
+    ? "Use only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to."
+    : CUSTOM_SKIN_RIGHTS_NOTICE;
   const options: SkinPickerOption[] = summaries.flatMap((skin) => {
     const id = customSkinValue(skin.id);
     if (!id) return [];
@@ -101,16 +106,16 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
             type="file"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             disabled={full}
-            aria-label={full ? CUSTOM_SKIN_DELETE_FIRST : 'Upload skin'}
+            aria-label={full ? CUSTOM_SKIN_DELETE_FIRST : addLabel}
             onChange={(event) => {
               const file = event.currentTarget.files?.[0];
               event.currentTarget.value = '';
               onFile(file);
             }}
           />
-          <span>{full ? CUSTOM_SKIN_DELETE_FIRST : note || 'Upload skin'}</span>
+          <span>{full ? CUSTOM_SKIN_DELETE_FIRST : note || addLabel}</span>
         </label>
-        <p className="skin-pick__rights">{CUSTOM_SKIN_RIGHTS_NOTICE}</p>
+        <p className="skin-pick__rights">{rightsNotice}</p>
       </div>
     ),
     renderTileExtra: (option) => {

@@ -46,7 +46,10 @@ test('the round timer screens keep the screen awake only while the clock is runn
     assert.match(source, /useIosKeepAwake\(training\.running\)/);
   }
   assert.match(match, /useWakeLock\(match\.running\)/);
-  assert.equal(match.includes('useIosKeepAwake'), false);
+  assert.match(match, /useIosKeepAwake\(match\.running\)/);
+  const matchControl = read('../pages/MatchController.tsx');
+  assert.match(matchControl, /useWakeLock\(match\.running\)/);
+  assert.match(matchControl, /useIosKeepAwake\(match\.running\)/);
 });
 
 test('bracket roster download and backup export share on iOS and download otherwise', () => {
@@ -59,6 +62,8 @@ test('bracket roster download and backup export share on iOS and download otherw
     /saveTextFile\('bracket-roster\.csv', formatBracketRosterCsv\(roster\.entries\), 'text\/csv;charset=utf-8'\)/,
   );
   assert.match(roster, /download="bracket-roster-sample\.csv"/);
+  assert.match(roster, /saveTextFile\('bracket-roster-sample\.csv'/);
+  assert.match(roster, /IOS_WHITE_BUNDLE \? 'Import' : 'Upload'/);
   assert.match(backup, /saveTextFile\(whiteDeviceBackupFileName\(\), JSON\.stringify\(backup, null, 2\), 'application\/json'\)/);
   assert.match(saver, /if \(!readIosWhiteBuild\(\)\) \{\s*downloadTextFile\(filename, text, mime\);\s*return 'downloaded';/s);
   assert.match(saver, /link\.download = filename/);

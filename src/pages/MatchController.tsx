@@ -13,6 +13,7 @@ import { useBoutQuerySync, useBracketOutcomeReturn } from '../hooks/useBracketBo
 import { useInterval } from '../hooks/useClock';
 import { useMatchBoard } from '../hooks/useMatchBoard';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useIosKeepAwake } from '../ios/useIosKeepAwake';
 import { useMatchState } from '../hooks/useStores';
 import {
   GRANDMASTER_THRESHOLD_MAX,
@@ -20,7 +21,6 @@ import {
   type GrandmasterCelebrationPrefs,
 } from '../lib/grandmasterCelebration';
 import { unlockAudio } from '../lib/audio';
-import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { EndCueControls } from '../components/EndCueControls';
 import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
@@ -92,6 +92,7 @@ export function MatchControllerPage() {
   }, [focusParam]);
 
   useWakeLock(match.running);
+  useIosKeepAwake(match.running);
   useInterval(
     useCallback(() => {
       expireMatchClock();
@@ -114,7 +115,9 @@ export function MatchControllerPage() {
       setCastNote(
         mode === 'cast'
           ? 'Display sent to the chosen screen.'
-          : 'Scoreboard opened in a new window on this computer. Press F there for fullscreen.',
+          : IOS_WHITE_BUNDLE
+            ? 'Mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring.'
+            : 'Scoreboard opened in a new window on this computer. Press F there for fullscreen.',
       );
     } catch {
       setCastNote('Cast canceled. Use Open Display if you want a window instead.');
@@ -407,10 +410,10 @@ export function MatchControllerPage() {
           <section>
             <h3>On a gym TV</h3>
             <p>
-              {readIosWhiteBuild() ? (
+              {IOS_WHITE_BUNDLE ? (
                 <>
-                  Plug a computer into the TV. Open Advantage on that computer and go to <strong>Display</strong> / the
-                  scoreboard screen. Use fullscreen there so the board fills the TV.
+                  Mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring. Or open Advantage on a second
+                  iPhone or iPad and show <strong>Display</strong>.
                 </>
               ) : (
                 <>
@@ -424,7 +427,7 @@ export function MatchControllerPage() {
           <section>
             <h3>On your phone</h3>
             <p>
-              {readIosWhiteBuild() ? (
+              {IOS_WHITE_BUNDLE ? (
                 <>
                   Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores. Keep this device
                   as the remote while the TV shows Display.
@@ -440,10 +443,10 @@ export function MatchControllerPage() {
           <section>
             <h3>Casting</h3>
             <p>
-              {readIosWhiteBuild() ? (
+              {IOS_WHITE_BUNDLE ? (
                 <>
-                  You can also cast from this iPhone or iPad to the TV with AirPlay when your TV supports it. If the
-                  cast looks small, open Display on the TV and fullscreen there for the clearest board.
+                  Mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring. Or open Display on a second
+                  iPhone or iPad running the app.
                 </>
               ) : (
                 <>

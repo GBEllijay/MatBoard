@@ -23,6 +23,9 @@ test('iOS reuses the existing App Store product ids', () => {
   assert.match(swift, /screenshot launch never calls StoreKit/i);
   assert.equal(project.includes('PRODUCT_BUNDLE_IDENTIFIER = com.advantagebjjtimer.white;'), true);
   assert.equal(project.includes('CURRENT_PROJECT_VERSION = 6;'), true);
+  const appTarget = project.slice(project.indexOf('504EC3171FED79650016851F'));
+  assert.match(appTarget, /IPHONEOS_DEPLOYMENT_TARGET = 17\.0;/);
+  assert.equal(appTarget.includes('IPHONEOS_DEPLOYMENT_TARGET = 15.0'), false);
   assert.equal(project.includes('MARKETING_VERSION = 1.0;'), true);
   assert.equal(project.includes('TARGETED_DEVICE_FAMILY = "1,2";'), true);
 });
@@ -31,7 +34,9 @@ test('the iOS hub and buy copy match the website White copy', () => {
   const site = readFileSync(new URL('../pages/White.tsx', import.meta.url), 'utf8');
   const buy = readFileSync(new URL('./IosBuyPage.tsx', import.meta.url), 'utf8');
   assert.match(site, new RegExp(WHITE_HUB_TOOLS_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(site, new RegExp(WHITE_HUB_CAST_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(site, /Cast to your TV from your phone or PC/);
+  assert.match(WHITE_HUB_CAST_LINE, /AirPlay/);
+  assert.doesNotMatch(WHITE_HUB_CAST_LINE, /PC|computer|laptop/);
   for (const line of WHITE_INCLUDED) assert.match(buy, new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(buy, new RegExp(WHITE_BUY_SUBTITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.equal(WHITE_FEATURES.length, 3);

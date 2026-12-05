@@ -6,6 +6,7 @@ import {
   applyWhiteDeviceBackup,
   buildWhiteDeviceBackup,
   parseWhiteDeviceBackup,
+  whiteDeviceBackupFileName,
   WHITE_DEVICE_BACKUP_KEYS,
 } from './whiteDeviceBackup.ts';
 
@@ -46,4 +47,18 @@ test('White backup round-trips device data and leaves the StoreKit flag out', ()
   assert.equal(next.getItem(IOS_PREVIEW_COUNT_KEY), '3');
   assert.equal(parseWhiteDeviceBackup('{"kind":"other"}'), null);
   assert.ok(WHITE_DEVICE_BACKUP_KEYS.includes('matboard.bracketRoster.v1'));
+});
+
+test('the share name is advantage-backup, and an older file still imports by its contents', () => {
+  assert.equal(
+    whiteDeviceBackupFileName(new Date('2026-12-05T15:00:00.000Z')),
+    'advantage-backup-2026-12-05.json',
+  );
+  const store = memory();
+  store.setItem('matboard.training.v1', '{}');
+  const backup = buildWhiteDeviceBackup(store, new Date('2026-12-05T15:00:00.000Z'));
+  const raw = JSON.stringify(backup);
+  const parsed = parseWhiteDeviceBackup(raw);
+  assert.equal(parsed?.kind, 'advantage-white-device');
+  assert.equal(applyWhiteDeviceBackup(memory(), parsed!), 1);
 });

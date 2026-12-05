@@ -6,7 +6,7 @@ import { useGymLogo } from '../hooks/useGymBrand';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
 import { saveGymLogoFile } from '../lib/gymLogo';
 import { PHOTO_PICKER_ACCEPT } from '../lib/mediaPicker';
-import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { quotaAddNote } from '../lib/storageQuota';
 import {
   TIMER_SCRIMS,
@@ -95,7 +95,7 @@ export function TimerBackdropOptions() {
             disabled={!canStore || busy}
             onClick={() => bgRef.current?.click()}
           >
-            {busy ? 'Saving…' : hasBg ? 'Replace background' : 'Upload background'}
+            {busy ? 'Saving…' : hasBg ? 'Replace background' : IOS_WHITE_BUNDLE ? 'Add background' : 'Upload background'}
           </button>
           {hasBg ? (
             <button
@@ -161,10 +161,10 @@ export function TimerBackdropOptions() {
       {note ? <p className="timer-backdrop__note">{note}</p> : null}
       <p className="timer-backdrop__hint">
         {canStore
-          ? readIosWhiteBuild()
+          ? IOS_WHITE_BUNDLE
             ? 'Saved on this iPhone or iPad. The round timer on this device shows it too. Other phones and TVs need their own picture.'
             : 'Saved on this device only. Other tabs and the Rounds TV window on this device show it too. Other phones and TVs need their own upload.'
-          : readIosWhiteBuild()
+          : IOS_WHITE_BUNDLE
             ? 'This iPhone or iPad cannot save a background picture.'
             : 'This browser cannot save a background picture.'}
       </p>

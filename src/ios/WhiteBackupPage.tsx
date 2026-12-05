@@ -28,7 +28,7 @@ export function WhiteBackupPage() {
     if (!file) return;
     const backup = parseWhiteDeviceBackup(await file.text());
     if (!backup) {
-      setError('That file is not an Advantage White backup.');
+      setError('That file is not an Advantage backup.');
       return;
     }
     const written = applyWhiteDeviceBackup(localStorage, backup);

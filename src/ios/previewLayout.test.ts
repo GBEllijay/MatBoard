@@ -61,7 +61,10 @@ test('the preview pill clears the live bout top bar and hides in fullscreen', ()
 test('the buy page keeps prices and legal links and hides product ids', () => {
   const buy = read('./IosBuyPage.tsx');
   assert.match(buy, /Advantage Monthly is \{monthlyShown\}/);
-  assert.match(buy, /It auto-renews until you cancel/);
+  assert.match(buy, /auto-renews unless you cancel at/);
+  assert.match(buy, /least 24 hours before the end of the period/);
+  assert.match(buy, /Payment is charged to your Apple ID/);
+  assert.match(buy, /href="https:\/\/apps\.apple\.com\/account\/subscriptions">Manage subscriptions</);
   assert.match(buy, /Advantage Unlock is \{unlockShown\} one time/);
   assert.match(buy, /\$19\.99/);
   assert.match(buy, /\$1\.99 per month/);
