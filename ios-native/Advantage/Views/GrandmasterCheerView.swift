@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// Master Carlos, from the website portraits in public/assets/kids.
 /// The bubble and the figure are the site's cheer, not a system alert.
@@ -80,11 +81,8 @@ struct GrandmasterCheerView: View {
             confetti
             HStack(alignment: .bottom, spacing: 8) {
                 bubble
-                Image(master)
-                    .resizable()
-                    .scaledToFit()
+                GrandmasterPortrait(master: master)
                     .frame(width: 150, height: 220)
-                    .accessibilityHidden(true)
             }
             .padding(.trailing, 8)
             .padding(.bottom, 12)
@@ -133,4 +131,45 @@ struct GrandmasterCheerView: View {
     }
 
     private static let palette: [UInt32] = [0xFF4D6D, 0xFFD166, 0x4CC9F0, 0x80ED99, 0xF72585, 0xFF9F1C, 0xC77DFF, 0xFEE440]
+}
+
+/// Grandmaster D's nod. Holds, no long cross-fade, matching `kids-grandmaster-nod` in `src/index.css`.
+enum GrandmasterNod {
+    static let delay: TimeInterval = 0.35
+    static let duration: TimeInterval = 3.4
+
+    static func showing(elapsed: TimeInterval) -> Bool {
+        let t = elapsed - delay
+        guard t >= 0 else { return false }
+        let pct = t / duration * 100
+        if pct >= 100 { return false }
+        return (pct >= 13.1 && pct <= 28) || (pct >= 41.1 && pct <= 56) || (pct >= 69.1 && pct <= 84)
+    }
+}
+
+struct GrandmasterPortrait: View {
+    var master: String
+    @State private var started = Date()
+    @State private var nod = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Image(master)
+                .resizable()
+                .scaledToFit()
+            if master == "GrandmasterD", !reduceMotion {
+                Image("GrandmasterDNod")
+                    .resizable()
+                    .scaledToFit()
+                    .opacity(nod ? 1 : 0)
+            }
+        }
+        .accessibilityHidden(true)
+        .onAppear { started = Date() }
+        .onReceive(Timer.publish(every: 1.0 / 24.0, on: .main, in: .common).autoconnect()) { date in
+            guard master == "GrandmasterD", !reduceMotion else { return }
+            nod = GrandmasterNod.showing(elapsed: date.timeIntervalSince(started))
+        }
+    }
 }

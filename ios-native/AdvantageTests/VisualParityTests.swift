@@ -50,6 +50,15 @@ final class VisualParityTests: XCTestCase {
         XCTAssertNil(legacy.kidsEnabled)
     }
 
+    func testGrandmasterDNodHolds() {
+        XCTAssertFalse(GrandmasterNod.showing(elapsed: 0))
+        XCTAssertFalse(GrandmasterNod.showing(elapsed: 0.35))
+        XCTAssertTrue(GrandmasterNod.showing(elapsed: 0.35 + 3.4 * 0.20))
+        XCTAssertFalse(GrandmasterNod.showing(elapsed: 0.35 + 3.4 * 0.35))
+        XCTAssertTrue(GrandmasterNod.showing(elapsed: 0.35 + 3.4 * 0.50))
+        XCTAssertFalse(GrandmasterNod.showing(elapsed: 0.35 + 3.4))
+    }
+
     func testOldRosterRowsStillDecode() throws {
         let json = #"{"id":"11111111-1111-1111-1111-111111111111","name":"Ana","belt":"purple","team":"North"}"#
         let c = try JSONDecoder().decode(Competitor.self, from: Data(json.utf8))
