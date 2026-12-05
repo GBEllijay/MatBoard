@@ -79,6 +79,20 @@ final class SkinCatalogTests: XCTestCase {
         XCTAssertFalse(AdvantageEgg.kidsBeltToBlue(from: .white, to: .blue))
     }
 
+    func testLedAndFlipClocksFitAPortraitPhone() {
+        // Width 402 is the phone that clipped: min(h*0.32, w*0.38) made ~153pt digits and a ~415pt row.
+        let width: CGFloat = 402
+        let height: CGFloat = 874
+        let led = RoundClockFit.ledDigitHeight(width: width, height: height, landscape: false)
+        let ledRow = led * (64 / 112) * 4 + led * 0.09 + RoundClockFit.ledChrome(landscape: false)
+        XCTAssertLessThanOrEqual(ledRow, width + 0.5)
+        XCTAssertLessThan(led, width * 0.38)
+        let flip = RoundClockFit.flipCardHeight(width: width, height: height, landscape: false)
+        let flipRow = flip * (0.72 * 4 + 0.3) + 88
+        XCTAssertLessThanOrEqual(flipRow, width + 0.5)
+        XCTAssertLessThan(flip, width * 0.36)
+    }
+
     func testLedGymWallClockIsRedInWorkAndAmberInRest() {
         XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: false), 0xFF3B30)
         XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: true), 0xFBBF24)
