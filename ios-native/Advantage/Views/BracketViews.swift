@@ -178,21 +178,23 @@ struct BracketDetailView: View {
 
     // Column width and bout height are worked out from the screen so the
     // whole tree fits the phone width when it can; big brackets still scroll.
-    @State private var columnWidth: CGFloat = 220
     @State private var boutHeight: CGFloat = 96
     private let columnSpacing: CGFloat = 10
-    private let minColumnWidth: CGFloat = 118
 
-    private var compact: Bool { columnWidth < 180 }
     private var paint: SkinPaint { SkinCatalog.paint(data.bracketSkin) }
 
     var body: some View {
         ZStack {
-            SkinFill(paint: paint)
+            if BoardCatalog.isKids(data.bracketSkin), let wall = BoardCatalog.wallpaper(data.bracketSkin) {
+                Image(wall).resizable().scaledToFill().ignoresSafeArea()
+            } else {
+                SkinFill(paint: paint)
+            }
             if let t = data.tournament(tournamentID) {
                 GeometryReader { geo in
-                    let fit = fitColumnWidth(t, width: geo.size.width)
-                    ScrollView(fit != nil ? [.vertical] : [.horizontal, .vertical]) {
+                    let fitted = BracketFit.columnWidth(rounds: t.roundCount, width: geo.size.width, spacing: columnSpacing)
+                    let scrolls = !BracketFit.fitsWithoutScrolling(rounds: t.roundCount, width: geo.size.width, spacing: columnSpacing)
+                    ScrollView(scrolls ? [.horizontal, .vertical] : [.vertical]) {
                         VStack(alignment: .leading, spacing: 16) {
                             header(t)
                                 .frame(width: min(600, max(geo.size.width - 32, 0)), alignment: .leading)
@@ -200,7 +202,7 @@ struct BracketDetailView: View {
                                 .frame(width: min(600, max(geo.size.width - 32, 120)), alignment: .leading)
                             HStack(alignment: .top, spacing: columnSpacing) {
                                 ForEach(0..<t.roundCount, id: \.self) { r in
-                                    column(t, round: r)
+                                    column(t, round: r, width: scrolls ? 160 : fitted)
                                 }
                             }
                         }
@@ -216,11 +218,15 @@ struct BracketDetailView: View {
         }
         .navigationTitle("Bracket")
         .onChange(of: data.tournament(tournamentID)?.champion?.id) { _, id in
-            if id != nil, data.grandmasterCheer { champCheer = true }
+            let kidsMascot = BoardCatalog.isKids(data.bracketSkin) && data.kidsMascot
+            if id != nil, data.grandmasterCheer || kidsMascot { champCheer = true }
         }
         .overlay {
             if champCheer, let champ = data.tournament(tournamentID)?.champion {
-                GrandmasterCheerView(lines: ["Bom trabalho!", champ.name], master: "GrandmasterB") { champCheer = false }
+                GrandmasterCheerView(
+                    lines: ["Bom trabalho!", champ.name],
+                    master: BoardCatalog.isKids(data.bracketSkin) ? "GrandmasterD" : "GrandmasterB"
+                ) { champCheer = false }
             }
         }
         .sheet(item: $selected) { bout in
@@ -235,18 +241,10 @@ struct BracketDetailView: View {
         }
     }
 
-    private func fitColumnWidth(_ t: Tournament, width: CGFloat) -> CGFloat? {
-        let n = CGFloat(max(t.roundCount, 1))
-        let w = (width - 32 - columnSpacing * (n - 1)) / n
-        return w >= minColumnWidth ? w : nil
-    }
-
     private func layout(_ t: Tournament, size: CGSize) {
-        columnWidth = fitColumnWidth(t, width: size.width) ?? 220
-        // Let the first round fill the space under the header, within limits.
         let firstRound = CGFloat(max(t.bouts(inRound: 0).count, 1))
         let room = size.height - 190
-        boutHeight = min(max(room / firstRound, 96), 150)
+        boutHeight = min(max(room / firstRound, 72), 150)
     }
 
     private func header(_ t: Tournament) -> some View {
@@ -272,9 +270,10 @@ struct BracketDetailView: View {
         }
     }
 
-    private func column(_ t: Tournament, round: Int) -> some View {
+    private func column(_ t: Tournament, round: Int, width: CGFloat) -> some View {
         let bouts = t.bouts(inRound: round)
         let slotHeight = boutHeight * pow(2, CGFloat(round))
+        let narrow = width < 180
         return VStack(alignment: .leading, spacing: 8) {
             Text(t.roundTitle(round))
                 .font(.caption.weight(.heavy))
@@ -283,22 +282,21 @@ struct BracketDetailView: View {
                 .textCase(.uppercase)
             VStack(spacing: 0) {
                 ForEach(bouts) { b in
-                    boutCard(t, b)
+                    boutCard(t, b, narrow: narrow)
                         .frame(height: slotHeight, alignment: .center)
                 }
             }
         }
-        .frame(width: columnWidth)
-        // Bout cards are a fixed-height grid; the bout sheet shows full names at any text size.
+        .frame(width: width)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    private func boutCard(_ t: Tournament, _ b: Bout) -> some View {
+    private func boutCard(_ t: Tournament, _ b: Bout, narrow: Bool) -> some View {
         Button { if b.a != nil && b.b != nil { selected = b } } label: {
             VStack(spacing: 0) {
-                line(t.entrant(b.a), won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil)
+                line(t.entrant(b.a), won: b.winner != nil && b.winner == b.a, bye: b.isBye && b.a == nil, narrow: narrow)
                 Divider().background(paint.accent.opacity(0.25))
-                line(t.entrant(b.b), won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil)
+                line(t.entrant(b.b), won: b.winner != nil && b.winner == b.b, bye: b.isBye && b.b == nil, narrow: narrow)
             }
             .background(paint.card, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(b.isReady ? paint.accent : paint.muted.opacity(0.35), lineWidth: b.isReady ? 2 : 1))
@@ -310,19 +308,19 @@ struct BracketDetailView: View {
         .accessibilityLabel("\(t.entrant(b.a)?.name ?? "Open") versus \(t.entrant(b.b)?.name ?? "Open")")
     }
 
-    private func line(_ e: Entrant?, won: Bool, bye: Bool) -> some View {
-        HStack(spacing: compact ? 5 : 8) {
+    private func line(_ e: Entrant?, won: Bool, bye: Bool, narrow: Bool) -> some View {
+        HStack(spacing: narrow ? 5 : 8) {
             if let e { BeltChip(belt: e.belt) }
             Text(e?.name ?? (bye ? "Bye" : "—"))
-                .font((compact ? Font.footnote : Font.subheadline).weight(won ? .heavy : .semibold))
+                .font((narrow ? Font.footnote : Font.subheadline).weight(won ? .heavy : .semibold))
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(won ? paint.accent : (e == nil ? paint.muted : paint.ink))
                 .lineLimit(1)
             Spacer()
             // On a narrow phone the gold name already marks the winner, so the tick makes room for the name.
-            if won && !compact { Image(systemName: "checkmark").foregroundStyle(paint.accent) }
+            if won && !narrow { Image(systemName: "checkmark").foregroundStyle(paint.accent) }
         }
-        .padding(.horizontal, compact ? 7 : 10)
+        .padding(.horizontal, narrow ? 7 : 10)
         .frame(height: 38)
     }
 }

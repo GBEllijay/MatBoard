@@ -50,6 +50,16 @@ final class VisualParityTests: XCTestCase {
         XCTAssertNil(legacy.kidsEnabled)
     }
 
+    func testSemifinalsFitAPortraitPhone() {
+        let width: CGFloat = 390
+        XCTAssertTrue(BracketFit.fitsWithoutScrolling(rounds: 2, width: width))
+        XCTAssertTrue(BracketFit.fitsWithoutScrolling(rounds: 3, width: width))
+        XCTAssertTrue(BracketFit.fitsWithoutScrolling(rounds: 4, width: width))
+        let three = BracketFit.columnWidth(rounds: 3, width: width)
+        XCTAssertGreaterThan(three * 3 + 20, 300)
+        XCTAssertLessThanOrEqual(three * 3 + 20 + 32, width + 0.5)
+    }
+
     func testFlipHingeAndTatamiFace() {
         XCTAssertTrue(FlipMotion.hingeIsTopLeaf)
         XCTAssertEqual(FlipMotion.startDegrees, -72)

@@ -139,6 +139,21 @@ enum BoardCatalog {
     }
 }
 
+/// Portrait bracket columns. A phone-width tree through the semifinals stays on screen.
+enum BracketFit {
+    static func columnWidth(rounds: Int, width: CGFloat, spacing: CGFloat = 10, inset: CGFloat = 32) -> CGFloat {
+        let n = CGFloat(max(rounds, 1))
+        let available = width - inset - spacing * max(0, n - 1)
+        return available / max(n, 1)
+    }
+
+    /// Four rounds (a 16-person tree, semifinals included) fit a 390-point phone. Larger trees scroll.
+    static func fitsWithoutScrolling(rounds: Int, width: CGFloat, spacing: CGFloat = 10) -> Bool {
+        if rounds <= 4 { return columnWidth(rounds: rounds, width: width, spacing: spacing) >= 64 }
+        return columnWidth(rounds: rounds, width: width, spacing: spacing) >= 88
+    }
+}
+
 /// Bracket Roster CSV, same columns as `src/lib/bracketRosterStore.ts`.
 enum RosterCsv {
     static let headers = ["name", "gym", "weight", "division", "age", "rank"]

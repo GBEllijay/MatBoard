@@ -26,23 +26,18 @@ struct SkinTray: View {
         }
     }
 
+    /// One current thumbnail and the Skins label. The website picker is this button plus the grid, not a fanned stack.
     private var fan: some View {
-        let faces = SkinCatalog.stackFaces(in: ids, selected: selection)
-        return VStack(spacing: 4) {
-            ZStack {
-                ForEach(Array(faces.enumerated()), id: \.offset) { index, id in
-                    let depth = faces.count - 1 - index
-                    thumb(id, size: 54)
-                        .rotationEffect(.degrees(depth == 0 ? 0 : (depth == 1 ? -10 : 8)))
-                        .offset(x: CGFloat(depth) * -10, y: CGFloat(depth) * 3)
-                        .zIndex(Double(index))
-                }
-            }
-            .frame(width: 78, height: 62)
+        HStack(spacing: 8) {
+            thumb(selection, size: 54)
             Text("Skins")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(Theme.ink)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.16), lineWidth: 1))
         .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
     }
 
