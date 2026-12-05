@@ -278,7 +278,7 @@ struct TimerSkinStage: View {
     private func tatamiPlate(in size: CGSize, landscape: Bool) -> some View {
         let sizePt = min(landscape ? size.height * 0.5 : size.width * 0.28, landscape ? size.width * 0.16 : size.height * 0.22)
         return Text(time)
-            .font(.system(size: sizePt, weight: .black, design: .rounded))
+            .font(.custom(TatamiPlate.face, size: sizePt))
             .foregroundStyle(resting ? Color(hex: 0xECFDF5) : Color.white)
             .minimumScaleFactor(0.4)
             .lineLimit(1)
@@ -364,60 +364,85 @@ struct LedDigit: View {
     }
 }
 
+/// Website `flap-turn` (`src/index.css`, `src/skins/whiteSkins.css`). The leaf starts at -72°
+/// and the hinge is the seam, so only the top flap moves. The bottom half stays put.
+enum FlipMotion {
+    static let startDegrees: Double = -72
+    static let hingeIsTopLeaf = true
+}
+
+/// Tatami plate face. The website inherits Inter (`src/index.css` on `.training--wt-tatami .training__clock`).
+/// Inter's OFL file is not in this repo, so the plate uses Oswald, the bundled OFL face the site already uses for Stage.
+enum TatamiPlate {
+    static let face = "Oswald-Bold"
+}
+
 struct FlipDigitCard: View {
     var character: Character
     var rest: Bool
-    @State private var shown: Character = "0"
+    @State private var leaf: Character = "0"
     @State private var angle: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        card(shown)
-            .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .center, perspective: 0.5)
-            .onAppear { shown = character }
-            .onChange(of: character) { _, new in
-                guard new != shown else { return }
-                if reduceMotion {
-                    shown = new
-                    return
+        GeometryReader { geo in
+            let half = geo.size.height / 2
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    tile(character, height: half)
+                    tile(character, height: half)
                 }
-                withAnimation(.easeIn(duration: 0.14)) { angle = -90 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-                    shown = new
-                    angle = 90
-                    withAnimation(.easeOut(duration: 0.16)) { angle = 0 }
+                tile(leaf, height: half)
+                    .rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)
+                seam
+                HStack {
+                    ring
+                    Spacer()
+                    ring
                 }
+                .padding(.horizontal, 2)
+                .offset(y: -6)
             }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.black.opacity(0.45), lineWidth: 1))
+        .shadow(color: .black.opacity(0.55), radius: 0, y: 5)
+        .onAppear { leaf = character }
+        .onChange(of: character) { _, new in
+            guard new != leaf else { return }
+            if reduceMotion {
+                leaf = new
+                angle = 0
+                return
+            }
+            angle = 0
+            withAnimation(.timingCurve(0.2, 0.75, 0.2, 1, duration: 0.32)) { angle = FlipMotion.startDegrees }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                leaf = new
+                angle = 0
+            }
+        }
     }
 
-    private func card(_ glyph: Character) -> some View {
+    private func tile(_ glyph: Character, height: CGFloat) -> some View {
         let top = rest ? Color(hex: 0x229C50) : Color(hex: 0x2478EA)
         let mid = rest ? Color(hex: 0x15803D) : Color(hex: 0x1D6FE0)
         let bot = rest ? Color(hex: 0x147438) : Color(hex: 0x1860C8)
         return ZStack {
             LinearGradient(colors: [top, mid, bot], startPoint: .top, endPoint: .bottom)
             Text(String(glyph))
-                .font(.system(size: 200, weight: .heavy, design: .rounded))
-                .minimumScaleFactor(0.05)
+                .font(.system(size: height * 1.7, weight: .heavy))
+                .minimumScaleFactor(0.2)
                 .lineLimit(1)
                 .foregroundStyle(.white)
-                .padding(4)
-            VStack {
-                Spacer()
-                Rectangle().fill(Color.black.opacity(0.34)).frame(height: 2)
-                    .shadow(color: .white.opacity(0.2), radius: 0, y: 1)
-                Spacer()
-            }
-            HStack {
-                ring
-                Spacer()
-                ring
-            }
-            .padding(.horizontal, 2)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.black.opacity(0.45), lineWidth: 1))
-        .shadow(color: .black.opacity(0.55), radius: 0, y: 5)
+        .frame(height: height)
+        .clipped()
+    }
+
+    private var seam: some View {
+        Rectangle().fill(Color.black.opacity(0.34)).frame(height: 2)
+            .shadow(color: .white.opacity(0.2), radius: 0, y: 1)
     }
 
     private var ring: some View {

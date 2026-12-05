@@ -47,7 +47,7 @@ struct RoundTimerContent: View {
                 }
             }
         }
-        .sheet(isPresented: $showOptions) { optionsSheet }
+        .overlay { if showOptions { trainingOptionsOverlay } }
         .fullScreenCover(isPresented: $showTV) {
             TVTimer(clock: clock, skinID: data.timerSkin, backdrop: data.timerBackdropImage, logo: data.timerLogoImage)
         }
@@ -76,8 +76,7 @@ struct RoundTimerContent: View {
 
     private var faceTime: String {
         let s = clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining
-        let minutes = s / 60
-        return String(format: minutes > 99 ? "%d:%02d" : "%02d:%02d", minutes, s % 60)
+        return BoardCatalog.formatMmSs(s)
     }
 
     private var progress: Double {
@@ -90,29 +89,41 @@ struct RoundTimerContent: View {
         data.timerSkin == "LED_GYM_WALL" && clock.snapshot.remaining > 0 && clock.snapshot.remaining <= 10 && clock.snapshot.phase != .done
     }
 
-    private var optionsSheet: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 14) {
-                    transport
-                    settings
-                    soundSettings
-                    screenSettings
-                    backdropSection
+    /// Website Training options (`src/components/TrainingOptions.tsx`): fieldsets on a dark card, not a system sheet.
+    private var trainingOptionsOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea().onTapGesture { showOptions = false }
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Training options")
+                        .font(.title3.weight(.heavy))
+                        .foregroundStyle(Color(hex: 0xF7F4EE))
+                    Spacer()
+                    Button("Close") { showOptions = false }
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(Color(hex: 0x14161C))
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 40)
+                        .background(Color.white, in: Capsule())
                 }
                 .padding(16)
-            }
-            .background(Color(hex: 0x0E1624))
-            .navigationTitle("Training options")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showOptions = false }
+                ScrollView {
+                    VStack(spacing: 14) {
+                        transport
+                        settings
+                        soundSettings
+                        screenSettings
+                        backdropSection
+                    }
+                    .padding(16)
                 }
             }
+            .frame(maxWidth: 560, maxHeight: 720)
+            .background(Color(hex: 0x0E1624), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 1))
+            .padding(12)
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .accessibilityAddTraits(.isModal)
     }
 
     private var transport: some View {
@@ -132,21 +143,44 @@ struct RoundTimerContent: View {
     }
 
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(text: "Settings")
-            stepper("Round length", value: clock.config.roundSeconds, step: 30, range: 30...1800) { v in update { $0.roundSeconds = v } }
-            stepper("Rest", value: clock.config.restSeconds, step: 15, range: 0...600) { v in update { $0.restSeconds = v } }
-            countStepper
-            stepper("Get ready", value: clock.config.prepSeconds, step: 5, range: 0...60) { v in update { $0.prepSeconds = v } }
-            stepper("Warning before end", value: clock.config.warningSeconds, step: 10, range: 0...120) { v in update { $0.warningSeconds = v } }
+        VStack(alignment: .leading, spacing: 12) {
+            fieldset("Round length") {
+                DurationWheel(label: "Round length", seconds: clock.config.roundSeconds, choices: Array(stride(from: 60, through: 3600, by: 15))) { v in
+                    update { $0.roundSeconds = v }
+                }
+                Button("Reset clock") { clock.reset() }
+                    .buttonStyle(GhostButtonStyle())
+            }
+            fieldset("Break") {
+                DurationWheel(label: "Break", seconds: clock.config.restSeconds, choices: Array(stride(from: 0, through: 600, by: 15))) { v in
+                    update { $0.restSeconds = v }
+                }
+            }
+            fieldset("Rounds") {
+                DurationWheel(label: "Rounds", seconds: clock.config.rounds, choices: Array(1...99), whole: true) { v in
+                    update { $0.rounds = v }
+                }
+            }
             if clock.hasStarted {
                 Text("Reset the timer to change settings.")
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }
         }
-        .advCard()
         .disabled(clock.hasStarted)
+    }
+
+    private func fieldset<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption.weight(.heavy))
+                .tracking(1.1)
+                .foregroundStyle(Theme.gold2)
+            content()
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.16), lineWidth: 1))
     }
 
     @AppStorage(CuePrefs.endKey) private var endCueRaw = EndCue.buzzer.rawValue
@@ -158,25 +192,20 @@ struct RoundTimerContent: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.ink)
             endCueRow
-            Toggle(isOn: $data.extraLoud) {
-                Text("Extra loud (for rooms with music)")
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .tint(Theme.logoBlue)
-            .frame(minHeight: Theme.minTap)
+            WebsiteCheck(title: "Extra loud (for rooms with music)", on: $data.extraLoud)
             SkinTray(ids: SkinCatalog.timerPickerIDs, role: .timer, selection: $data.timerSkin, unlocked: store.isUnlocked)
-            Toggle(isOn: $data.cueMuted) {
-                Text("Mute").foregroundStyle(Theme.gold2).frame(maxWidth: .infinity)
-            }
-            .tint(Theme.logoBlue)
-            .frame(minHeight: Theme.minTap)
+            WebsiteCheck(title: "Mute", on: $data.cueMuted)
             VolumeTrack(title: "Volume", value: $data.cueVolume)
-            Toggle(isOn: $data.cueVibrate) {
-                Text("Vibrate").foregroundStyle(Theme.gold2).frame(maxWidth: .infinity)
-            }
-            .tint(Theme.logoBlue)
-            .frame(minHeight: Theme.minTap)
+            WebsiteCheck(title: "Vibrate", on: $data.cueVibrate)
+            WebsiteCheck(title: "10-second warning", on: Binding(
+                get: { data.timer.warningSeconds > 0 },
+                set: { on in
+                    var c = clock.config
+                    c.warningSeconds = on ? 10 : 0
+                    clock.config = c
+                    data.timer = c
+                }
+            ))
             Text("Round start").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
             startCueRow
             Button("Reset session") { clock.reset(); showOptions = false }
@@ -226,14 +255,9 @@ struct RoundTimerContent: View {
     }
 
     private var screenSettings: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: $data.keepScreenAwake) {
-                Text("Keep screen awake during rounds").foregroundStyle(Theme.ink)
-            }
-            .tint(Theme.blue2)
-            .frame(minHeight: Theme.minTap)
+        fieldset("Screen") {
+            WebsiteCheck(title: "Keep screen awake during rounds", on: $data.keepScreenAwake)
         }
-        .advCard()
     }
 
     private var backdropSection: some View {
@@ -295,25 +319,6 @@ struct RoundTimerContent: View {
 
     @State private var backdropItem: PhotosPickerItem?
     @State private var logoItem: PhotosPickerItem?
-
-    private var countStepper: some View {
-        let v = clock.config.rounds
-        return ValueStepper(
-            label: "Rounds", value: "\(v)",
-            canDecrease: v > 1, canIncrease: v < 30,
-            decrease: { update { $0.rounds = max(1, v - 1) } },
-            increase: { update { $0.rounds = min(30, v + 1) } }
-        )
-    }
-
-    private func stepper(_ label: String, value: Int, step: Int, range: ClosedRange<Int>, set: @escaping (Int) -> Void) -> some View {
-        ValueStepper(
-            label: label, value: value == 0 ? "Off" : clockString(value),
-            canDecrease: value > range.lowerBound, canIncrease: value < range.upperBound,
-            decrease: { set(max(range.lowerBound, value - step)) },
-            increase: { set(min(range.upperBound, value + step)) }
-        )
-    }
 
     private func update(_ change: (inout TimerConfig) -> Void) {
         var c = clock.config
@@ -388,12 +393,46 @@ struct TVTimer: View {
 
     private var faceTime: String {
         let s = clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining
-        return String(format: "%02d:%02d", s / 60, s % 60)
+        return BoardCatalog.formatMmSs(s)
     }
 
     private var progress: Double {
         let s = clock.snapshot
         guard s.phaseLength > 0 else { return 1 }
         return min(1, max(0, 1 - Double(s.remaining) / Double(s.phaseLength)))
+    }
+}
+
+/// Vertical value list, the website wheel's centered row (`src/components/WheelPicker.tsx`). Not a system stepper.
+struct DurationWheel: View {
+    var label: String
+    var seconds: Int
+    var choices: [Int]
+    var whole: Bool = false
+    var set: (Int) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(choices, id: \.self) { value in
+                        let on = value == seconds
+                        Button { set(value) } label: {
+                            Text(whole ? "\(value)" : (value == 0 ? "Off" : BoardCatalog.formatMss(value)))
+                                .font(on ? .title3.weight(.heavy) : .body.weight(.semibold))
+                                .foregroundStyle(on ? Color.white : Color(hex: 0x9AA3B5))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(on ? Color(hex: 0x1C4FD4) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        .buttonStyle(.plain)
+                        .id(value)
+                    }
+                }
+            }
+            .frame(height: 132)
+            .onAppear { proxy.scrollTo(seconds, anchor: .center) }
+            .onChange(of: seconds) { _, value in proxy.scrollTo(value, anchor: .center) }
+        }
+        .accessibilityLabel(label)
     }
 }

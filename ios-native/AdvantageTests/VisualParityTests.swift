@@ -50,6 +50,13 @@ final class VisualParityTests: XCTestCase {
         XCTAssertNil(legacy.kidsEnabled)
     }
 
+    func testFlipHingeAndTatamiFace() {
+        XCTAssertTrue(FlipMotion.hingeIsTopLeaf)
+        XCTAssertEqual(FlipMotion.startDegrees, -72)
+        XCTAssertEqual(TatamiPlate.face, "Oswald-Bold")
+        XCTAssertNotEqual(TatamiPlate.face, "SFRounded")
+    }
+
     func testRosterCsvMatchesTheWebsiteColumns() {
         let rows = [
             RosterCsv.Row(name: "Ana Ribeiro", gym: "North Ridge", weight: "140", division: "Adult", age: "29", rank: "Purple"),
