@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { AccountLink } from '../components/AccountLink';
 import { AlphaTesterLink } from '../components/AlphaTesterLink';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
@@ -21,6 +22,7 @@ import { StorefrontBuyButton, StorefrontHero } from './StorefrontHero';
 import './storefront.css';
 
 export function StorefrontPage() {
+  const trimPublic = isPublicHostGateInBrowser();
   return (
     <main className="home home--store">
       <div className="sf-scroll">
@@ -118,7 +120,7 @@ export function StorefrontPage() {
               <FooterFeedback />
             </p>
             <nav className="sf-footer-links" aria-label="Footer">
-              <AlphaTesterLink />
+              {trimPublic ? null : <AlphaTesterLink />}
               <Link to="/privacy">Privacy Policy</Link>
               <Link to="/terms">Terms of Service</Link>
             </nav>

@@ -27,6 +27,7 @@ On the live website the id always comes from that variable. A client id saved in
 5. Authorized JavaScript origins:
    - `https://advantagebjjtimer.com`
    - `https://www.advantagebjjtimer.com`
+   - `https://alpha.advantagebjjtimer.com`
    - Any Cloudflare Pages or preview origin that still serves the beta PWA
    - `http://localhost:5173` if engineers use `npm run dev`
 6. This flow is the browser token client. A redirect URI is not required for it.

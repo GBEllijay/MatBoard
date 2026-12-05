@@ -34,6 +34,7 @@ Do this in the [Microsoft Entra admin center](https://entra.microsoft.com/) (or 
 6. **Authentication → Platform configurations → Single-page application.** Add these redirect URIs exactly, with no path and no trailing slash (they must match `window.location.origin`):
    - `https://advantagebjjtimer.com`
    - `https://www.advantagebjjtimer.com`
+   - `https://alpha.advantagebjjtimer.com`
    - `http://localhost:5173` if engineers use `npm run dev`
 7. Do **not** add `https://matboard.pages.dev`. Do not add other preview hosts unless that exact origin should be allowed to sign in. A host that is not on this list cannot finish OneDrive sign-in.
 8. Leave **Access tokens** and **ID tokens** (implicit grant) unchecked. MSAL uses the auth code flow with PKCE.

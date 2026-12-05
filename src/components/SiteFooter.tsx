@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
 import {
@@ -10,6 +11,7 @@ import {
 export function SiteFooter({
   hideAccount = false,
 }: { hideAccount?: boolean; alphaTesters?: boolean } = {}) {
+  const trimPublic = isPublicHostGateInBrowser();
   return (
     <footer className="site-footer">
       <p>{SITE_OWNER_LINE}</p>
@@ -19,7 +21,7 @@ export function SiteFooter({
       </p>
       <nav className="site-footer__legal" aria-label="Help and legal">
         {hideAccount ? null : <Link to="/account">Account</Link>}
-        <AlphaTesterLink />
+        {trimPublic ? null : <AlphaTesterLink />}
         <Link to="/faq">FAQ</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/terms">Terms of Service</Link>

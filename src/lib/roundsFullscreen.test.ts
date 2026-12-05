@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { isPublicAllowedPath } from '../server/alphaGate.ts';
 import { paidAssetName } from '../server/paidChunks.ts';
 import { readRoundsDeviceEnv, roundsChipAction, roundsDisplayPath } from './roundsFullscreen.ts';
 
@@ -68,10 +69,9 @@ test('home-screen manifest opens fullscreen and stays public', () => {
   assert.match(vite, /src: 'icon-512\.png'/);
 
   const routes = JSON.parse(read('public/_routes.json')) as { include: string[] };
-  const routed = (path: string) =>
-    routes.include.some((rule) => (rule.endsWith('/*') ? path.startsWith(rule.slice(0, -1)) : path === rule));
+  assert.ok(routes.include.includes('/*'), 'the host gate must run on every path, including the home screen');
   for (const path of ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png']) {
-    assert.equal(routed(path), false, `${path} must not run a Pages Function`);
+    assert.equal(isPublicAllowedPath(path), true, `${path} must stay on the public scoreboard face`);
     assert.equal(paidAssetName(path), null, `${path} must not be a paid chunk`);
   }
   assert.match(read('public/_headers'), /\/manifest\.webmanifest\n {2}Cache-Control: no-cache, no-store, must-revalidate/);

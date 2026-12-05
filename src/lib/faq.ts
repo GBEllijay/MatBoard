@@ -347,6 +347,33 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   },
 ];
 
+/**
+ * What a signed-out visitor sees on /faq. Every other entry above describes the
+ * Student, Instructor or Pro editions, which are in private alpha, so those show only
+ * to a signed-in alpha tester (see useAlphaTesterAccess). The sentences here are
+ * copied from entries above, minus the edition names. Do not add edition wording.
+ */
+export const FAQ_PUBLIC_ENTRIES: readonly FaqEntry[] = [
+  {
+    id: 'scoreboard-opens',
+    category: 'Purchases and access',
+    question: 'What does Advantage BJJ Scoreboard open?',
+    paragraphs: ['Advantage BJJ Scoreboard opens the scoreboard and round timer.'],
+    links: [{ label: 'Advantage BJJ Scoreboard', to: '/buy' }],
+    keywords: 'scoreboard round timer buy price',
+  },
+  {
+    id: 'restore-a-purchase',
+    category: 'Purchases and access',
+    question: 'How do I restore a purchase?',
+    paragraphs: [
+      'Restore a purchase uses the email from checkout. Advantage emails a one-time code. Confirm puts the purchase on this device. The code expires and works once. If it does not arrive in a few minutes, check your spam or junk folder.',
+    ],
+    links: [{ label: 'Restore a purchase', to: '/restore' }],
+    keywords: 'restore code email entitlement license',
+  },
+];
+
 export function faqCategories(entries: readonly FaqEntry[] = FAQ_ENTRIES): string[] {
   const seen: string[] = [];
   for (const entry of entries) {

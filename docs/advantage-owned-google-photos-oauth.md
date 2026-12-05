@@ -47,6 +47,7 @@ That scope is sensitive. While the consent screen stays in **Testing**, only lis
 5. Authorized JavaScript origins (this is what this sign-in checks). Include, with no path and no trailing slash:
    - `https://advantagebjjtimer.com`
    - `https://www.advantagebjjtimer.com`
+   - `https://alpha.advantagebjjtimer.com`
    - Any Cloudflare Pages or preview origin that still serves the beta PWA
    - `http://localhost:5173` if engineers use `npm run dev`
 6. Authorized redirect URIs: **leave this empty for this client.** Google Photos uses the same browser token client as Google Drive (Google Identity Services). The site does not receive an OAuth redirect. OneDrive is different: Microsoft requires SPA redirect URIs. Do not copy the OneDrive redirect list onto this Google client, and do not add `https://matboard.pages.dev` unless that exact origin is also a JavaScript origin you intend to allow.
