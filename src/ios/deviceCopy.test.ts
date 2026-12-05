@@ -27,6 +27,8 @@ test('the iOS home and buy page talk about this device', () => {
   assert.match(home, /Advantage is the app on this iPhone or iPad/);
   assert.match(buy, /Runs on this iPhone or iPad/);
   assert.doesNotMatch(home, /for this browser|your browser|this site/);
+  assert.doesNotMatch(home, /computer|laptop|\bPC\b|fullscreen there/);
+  assert.match(home, /AirPlay Screen Mirroring/);
   assert.doesNotMatch(buy, /for this browser|your browser|Add to Home Screen/);
   assert.match(home, />\s*Backup\s*</);
   assert.match(home, /Restore Purchases/);

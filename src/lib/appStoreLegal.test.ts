@@ -266,8 +266,11 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.doesNotMatch(copy, /free trial|system browser|restore-only|day trial/i);
   assert.match(
     copy,
-    /Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,
+    /Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,
   );
+  assert.match(copy, /on-device storage/);
+  assert.match(copy, /kept on the device only/);
+  assert.doesNotMatch(copy, /Application Support/);
   assert.match(
     copy,
     /The App is rated 4\+ on the App Store\. We do not create accounts or collect personal information on our servers, including from children/,

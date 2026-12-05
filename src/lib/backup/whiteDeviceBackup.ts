@@ -61,7 +61,7 @@ export function buildWhiteDeviceBackup(store: StorageLike, now = new Date()): Wh
 
 export function whiteDeviceBackupFileName(now = new Date()): string {
   const stamp = now.toISOString().slice(0, 10);
-  return `advantage-white-backup-${stamp}.json`;
+  return `advantage-backup-${stamp}.json`;
 }
 
 export function parseWhiteDeviceBackup(raw: string): WhiteDeviceBackup | null {

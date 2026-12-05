@@ -159,8 +159,9 @@ export function IosBuyPage() {
           {showMonthly ? (
             <>
               <p>
-                Advantage Monthly is {monthlyShown}. One month. It auto-renews until you cancel in Apple ID
-                settings.
+                Advantage Monthly is {monthlyShown}. One month. The subscription auto-renews unless you cancel at
+                least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or
+                cancel it in Apple ID subscriptions.
               </p>
               <p>
                 <button type="button" className="btn" disabled={pending} onClick={() => void onPurchaseMonthly()}>
@@ -186,6 +187,8 @@ export function IosBuyPage() {
             <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => void onRestore()}>
               Restore Purchases
             </button>
+            {' · '}
+            <a href="https://apps.apple.com/account/subscriptions">Manage subscriptions</a>
           </p>
           {note ? <p role="status">{note}</p> : null}
           {error ? <p role="alert">{error}</p> : null}

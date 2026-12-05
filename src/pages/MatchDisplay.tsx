@@ -22,6 +22,7 @@ import { useMatchBoard } from '../hooks/useMatchBoard';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useVisibleViewportHeight } from '../hooks/useVisibleViewportHeight';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useIosKeepAwake } from '../ios/useIosKeepAwake';
 import { useMatchState } from '../hooks/useStores';
 import { unlockAudio } from '../lib/audio';
 import { controllerPath, declareMatchOutcome, isLeftoverLinkedBout } from '../lib/bracketBout';
@@ -66,6 +67,7 @@ export function MatchDisplayPage() {
   useBracketOutcomeReturn();
   useVisibleViewportHeight();
   useWakeLock(match.running);
+  useIosKeepAwake(match.running);
   useInterval(
     useCallback(() => {
       expireMatchClock();

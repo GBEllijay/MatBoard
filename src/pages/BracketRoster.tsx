@@ -17,7 +17,7 @@ import {
   updateBracketRosterEntry,
   type BracketRosterEntry,
 } from '../lib/bracketRosterStore';
-import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { saveTextFile } from '../lib/textFile';
 
 type Draft = Omit<BracketRosterEntry, 'id'>;
@@ -93,6 +93,19 @@ export function BracketRosterPage() {
     setAddError('');
   };
 
+  const shareSample = async () => {
+    try {
+      const response = await fetch(BRACKET_ROSTER_SAMPLE_PATH);
+      if (!response.ok) {
+        setFileNote('The sample file could not be loaded.');
+        return;
+      }
+      await saveTextFile('bracket-roster-sample.csv', await response.text(), 'text/csv;charset=utf-8');
+    } catch {
+      setFileNote('The sample file could not be loaded.');
+    }
+  };
+
   const loadSample = async () => {
     const response = await fetch(BRACKET_ROSTER_SAMPLE_PATH);
     if (!response.ok) {
@@ -126,7 +139,7 @@ export function BracketRosterPage() {
       </header>
       <p className="white-roster__lead">
         Names for a mock tournament, saved on this device; the gym shows under each name.{' '}
-        {readIosWhiteBuild()
+        {IOS_WHITE_BUNDLE
           ? 'Import or share a CSV with the columns name, gym, weight, division, age, rank.'
           : 'Import or download a CSV with the columns name, gym, weight, division, age, rank.'}
       </p>
@@ -138,7 +151,7 @@ export function BracketRosterPage() {
           </div>
           <div className="names-sheet__tools">
             <button type="button" className="names-sheet__tool names-sheet__tool--btn" onClick={() => fileRef.current?.click()}>
-              Upload
+              {IOS_WHITE_BUNDLE ? 'Import' : 'Upload'}
             </button>
             <button
               type="button"
@@ -148,11 +161,17 @@ export function BracketRosterPage() {
               }}
               disabled={!roster.entries.length}
             >
-              {readIosWhiteBuild() ? 'Share' : 'Download'}
+              {IOS_WHITE_BUNDLE ? 'Share' : 'Download'}
             </button>
-            <a className="names-sheet__tool" href={BRACKET_ROSTER_SAMPLE_PATH} download="bracket-roster-sample.csv">
-              Sample CSV
-            </a>
+            {IOS_WHITE_BUNDLE ? (
+              <button type="button" className="names-sheet__tool names-sheet__tool--btn" onClick={() => void shareSample()}>
+                Sample CSV
+              </button>
+            ) : (
+              <a className="names-sheet__tool" href={BRACKET_ROSTER_SAMPLE_PATH} download="bracket-roster-sample.csv">
+                Sample CSV
+              </a>
+            )}
           </div>
         </div>
         <div className="bracket-roster__sheet-scroll">
@@ -199,7 +218,7 @@ export function BracketRosterPage() {
         type="file"
         accept=".csv,text/csv"
         hidden
-        aria-label="Upload Bracket Roster CSV"
+        aria-label={IOS_WHITE_BUNDLE ? 'Import Bracket Roster CSV' : 'Upload Bracket Roster CSV'}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';

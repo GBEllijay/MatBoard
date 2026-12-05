@@ -132,7 +132,7 @@ export const APP_STORE_TERMS: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "The App provides a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster tools for saving competitor lists on this device. You can export a backup of your roster (name, belt, team, and note), tournaments, timer settings, match length, and sound choices as a JSON file to the Files app or AirDrop it, and import it on another device. We may update or adjust the App, but we will not use a change to take away a one-time purchase or a paid subscription period you already bought, except as required by law or by Apple.",
+          text: "The App provides a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster tools for saving competitor lists on this device. You can export a backup of your roster (name, gym, weight, division, age, and rank), tournaments, timer settings, match length, and sound choices as a JSON file to the Files app or AirDrop it, and import it on another device. We may update or adjust the App, but we will not use a change to take away a one-time purchase or a paid subscription period you already bought, except as required by law or by Apple.",
         },
         {
           type: 'p',
@@ -140,7 +140,7 @@ export const APP_STORE_TERMS: LegalDoc = {
         },
         {
           type: 'p',
-          text: "Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.",
+          text: "Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a certification or a verification of anyone’s level.",
         },
       ],
     },
@@ -474,12 +474,12 @@ export const APP_STORE_PRIVACY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'The App is built so that your data stays on the iPhone where you use it. It saves a single file on that device (in the app’s Application Support folder) that can include:',
+          text: 'The App is built so that your data stays on the iPhone where you use it. It keeps that data in the app’s on-device storage, which can include:',
         },
         {
           type: 'ul',
           items: [
-            'Bracket Roster entries you type: a name, belt, team, and an optional note;',
+            'Bracket Roster entries you type: name, gym, weight, division, age, and rank. Age and weight can be a minor’s, entered by you and kept on the device only;',
             'Mock tournament brackets and bout results you run in the App;',
             'Round-timer settings (including round length, rest, number of rounds, a get-ready countdown, and a warning time); and',
             'The match-clock length used on the scoreboard.',
@@ -487,11 +487,11 @@ export const APP_STORE_PRIVACY: LegalDoc = {
         },
         {
           type: 'p',
-          text: "Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.",
+          text: 'Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a certification or a verification of anyone’s level.',
         },
         {
           type: 'p',
-          text: 'That file is stored with iOS data protection. The App does not create an Advantage login, and it does not send this information to Advantage App, LLC.',
+          text: 'That on-device storage uses iOS data protection. The App does not create an Advantage login, and it does not send this information to Advantage App, LLC.',
         },
       ],
     },
@@ -530,7 +530,7 @@ export const APP_STORE_PRIVACY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'The App does not create an Advantage user account, and it does not include a sign-in to us. It does not include analytics or crash-reporting software of our own, and it does not send your roster, brackets, timer settings, or backup file to our servers. It does not use a sync service to copy that file to other devices; a backup is something you export yourself.',
+          text: 'The App does not create an Advantage user account, and it does not include a sign-in to us. It does not include analytics or crash-reporting software of our own, and it does not send your roster, brackets, timer settings, or backup file to our servers. It does not use a sync service to copy that information to other devices; a backup is something you export yourself.',
         },
         {
           type: 'p',
@@ -547,7 +547,7 @@ export const APP_STORE_PRIVACY: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'You can type names of other people, including children, into Bracket Roster. That information stays on the device unless you export a backup and share the file. You are responsible for having any permission the law requires before you store or share another person’s information.',
+          text: 'You can type names of other people, including children, into Bracket Roster, and you can enter age and weight, including a minor’s. That information stays on the device unless you export a backup and share the file. You are responsible for having any permission the law requires before you store or share another person’s information.',
         },
         {
           type: 'p',
@@ -703,7 +703,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "Only on this iPhone. Bracket Roster entries (a name, belt, team, and an optional note), mock tournament brackets, timer settings, match length, and sound choices are saved in a file on the device. Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level. Nothing in that file is sent to Advantage App, LLC. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.",
+          text: "Only on this iPhone. Bracket Roster entries (name, gym, weight, division, age, and rank) are entered by you and kept in the app’s on-device storage, along with mock tournament brackets, timer settings, match length, and sound choices. Age and weight can be a minor’s, and they stay on the device only. Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a certification or a verification of anyone’s level. Nothing in that storage is sent to Advantage App, LLC. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.",
         },
       ],
     },

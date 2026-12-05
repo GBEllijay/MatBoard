@@ -13,7 +13,7 @@ export function IosFooter() {
       <nav className="site-footer__legal" aria-label="Help and legal">
         <Link to="/app-store/faq">FAQ</Link>
         <Link to="/app-store/privacy">Privacy Policy</Link>
-        <Link to="/app-store/terms">Terms of Service</Link>
+        <Link to="/app-store/terms">Terms of Use</Link>
       </nav>
     </footer>
   );

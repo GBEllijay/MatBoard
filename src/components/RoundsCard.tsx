@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTrainingState } from '../hooks/useStores';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { roundsCardPreview } from '../lib/roundsCardPreview';
 import brasilTimer from '../skins/polished/thumbs/brasil-timer.jpg';
 import calcadaoTimer from '../skins/polished/thumbs/calcadao-timer.jpg';
@@ -46,8 +47,9 @@ export function RoundsCard() {
         </div>
       </div>
       <span>
-        Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your
-        phone. Set round length, rest time, and how many rounds.
+        {IOS_WHITE_BUNDLE
+          ? 'Round timer for the gym TV. Mirror it with AirPlay Screen Mirroring, or open it on a second iPhone or iPad. Set round length, rest time, and how many rounds.'
+          : 'Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.'}
       </span>
       <span className="rounds-card__tagline">Customizable with logo and skins</span>
       <div className="mode-card__actions">

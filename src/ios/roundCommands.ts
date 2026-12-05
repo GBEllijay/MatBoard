@@ -1,5 +1,7 @@
 /** Commands the iOS App Intents hand to the round timer. No score and no time left. */
 
+import { previewStartDecision } from './previewSessions.ts';
+
 export const ROUND_COMMAND_NAMES = ['start', 'pause', 'resume', 'reset'] as const;
 
 export type RoundCommandName = (typeof ROUND_COMMAND_NAMES)[number];
@@ -63,4 +65,46 @@ export function unseenRoundCommands(
     fresh.push(command);
   }
   return fresh;
+}
+
+export type RoundCommandAccess = 'run' | 'buy' | 'skip';
+
+export type RoundCommandAccessInput = {
+  unlocked: boolean;
+  command: string;
+  /** The round timer. Start and resume do nothing while it is already running. */
+  running: boolean;
+  /** Round timer or Live Bout. A running clock is never sent to the purchase screen. */
+  clockRunning: boolean;
+  count: number;
+  visitCounted: boolean;
+  clockEnded: boolean;
+};
+
+/**
+ * Purchased, or still inside the free preview: run the shortcut.
+ * Start and resume spend a session the same way a tap on the clock does.
+ * When the preview is used up, the shortcut opens the purchase screen,
+ * unless a clock is already running.
+ */
+export function roundCommandAccess(input: RoundCommandAccessInput): RoundCommandAccess {
+  if (input.unlocked) return 'run';
+  const known =
+    input.command === 'start' ||
+    input.command === 'resume' ||
+    input.command === 'pause' ||
+    input.command === 'reset';
+  if (!known) return 'run';
+  const start = previewStartDecision({
+    unlocked: false,
+    count: input.count,
+    visitCounted: input.visitCounted,
+    clockEnded: input.clockEnded,
+  });
+  if (input.command === 'start' || input.command === 'resume') {
+    if (input.running || start.allow) return 'run';
+    return input.clockRunning ? 'skip' : 'buy';
+  }
+  if (input.clockRunning || start.allow) return 'run';
+  return 'buy';
 }
