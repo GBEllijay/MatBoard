@@ -84,6 +84,7 @@ private struct ScorePress: View {
     var color: Color
     var ink: Color
     var fontName: String?
+    var labelFont: String? = nil
     var radius: CGFloat
     var big: Bool
     var enabled: Bool
@@ -98,7 +99,7 @@ private struct ScorePress: View {
                 .minimumScaleFactor(0.4)
                 .lineLimit(1)
             Text(label)
-                .font(face(11))
+                .font(labelFace(11))
                 .tracking(0.8)
                 .foregroundStyle(ink.opacity(0.9))
                 .lineLimit(1)
@@ -117,6 +118,11 @@ private struct ScorePress: View {
         if let fontName { return .custom(fontName, size: size) }
         return .system(size: size, weight: .heavy)
     }
+
+    private func labelFace(_ size: CGFloat) -> Font {
+        if let labelFont { return .custom(labelFont, size: size) }
+        return face(size)
+    }
 }
 
 private struct NameButton: View {
@@ -125,6 +131,7 @@ private struct NameButton: View {
     var gym: String
     var ink: Color
     var fontName: String?
+    var gymFont: String? = nil
     var enabled: Bool
     var action: () -> Void
 
@@ -140,7 +147,7 @@ private struct NameButton: View {
                         .minimumScaleFactor(0.5)
                     if !gym.isEmpty {
                         Text(gym)
-                            .font(.caption.weight(.semibold))
+                            .font(gymFont.map { .custom($0, size: 13) } ?? .caption.weight(.semibold))
                             .foregroundStyle(ink.opacity(0.75))
                             .lineLimit(1)
                     }
@@ -287,7 +294,7 @@ private struct FlapBoard: View {
     private func flap(_ value: Int, _ label: String, _ field: ScoreState.Field, _ corner: Corner, tall: Bool, card: Color) -> some View {
         VStack(spacing: 4) {
             Text(label).font(.caption2.weight(.heavy)).tracking(1).foregroundStyle(Color(hex: 0xF2F2F2))
-            FlapDigits(value: value, tall: tall, card: card, lightInk: split && field != .penalties && card == Color(hex: 0xF4F1EA))
+            FlapDigits(value: value, tall: tall, card: card, lightInk: false, split: split)
                 .frame(height: tall ? 88 : 58)
         }
         .frame(maxWidth: .infinity)
@@ -302,6 +309,7 @@ private struct FlapDigits: View {
     var tall: Bool
     var card: Color
     var lightInk: Bool
+    var split: Bool = false
 
     var body: some View {
         let text = String(format: "%02d", abs(value) % 100)
@@ -316,17 +324,10 @@ private struct FlapDigits: View {
                     Text(String(ch))
                         .font(.system(size: tall ? 48 : 28, weight: .heavy).monospacedDigit())
                         .foregroundStyle(lightInk ? Color(hex: 0x1A1C22) : .white)
-                    VStack {
-                        HStack {
-                            rivet
-                            Spacer()
-                            rivet
-                        }
-                        .padding(.horizontal, 3)
-                        .padding(.top, -4)
-                        Spacer()
-                    }
                     Rectangle().fill(Color.black.opacity(0.34)).frame(height: 2)
+                    FlipRingsView(variant: split ? .splitFlap : .oldSchool)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .offset(y: -10)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 2))
                 .shadow(color: .black.opacity(0.55), radius: 0, y: 4)
@@ -334,11 +335,7 @@ private struct FlapDigits: View {
         }
     }
 
-    private var rivet: some View {
-        Circle().fill(Color(hex: 0x4F5866)).frame(width: 7, height: 7)
-            .overlay(Circle().stroke(Color(hex: 0x0C0E12), lineWidth: 1))
     }
-}
 
 // MARK: - Clean Mat Broadcast
 
@@ -637,7 +634,7 @@ private struct StickerBoard: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(mat.isEmpty ? "MAT" : mat)
-                .font(.custom("LilitaOne", size: 18))
+                .font(.custom(BoardCatalog.SiteFace.luckiest, size: 18))
                 .foregroundStyle(Color(hex: 0x1B1B2F))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 4)
@@ -655,7 +652,7 @@ private struct StickerBoard: View {
                 .rotationEffect(.degrees(-1))
             stickerRow(.b, white, paint.laneB)
             Text(status.isEmpty ? (clockOver ? "FINAL" : "LIVE") : status)
-                .font(.custom("LilitaOne", size: 16))
+                .font(.custom(BoardCatalog.SiteFace.luckiest, size: 16))
                 .foregroundStyle(Color(hex: 0x1B1B2F))
         }
         .padding(12)
@@ -678,7 +675,7 @@ private struct StickerBoard: View {
 
     private func stickerRow(_ corner: Corner, _ athlete: BoardAthlete, _ bg: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0x1B1B2F), fontName: "LilitaOne", enabled: interactive) {
+            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0x1B1B2F), fontName: "LilitaOne", gymFont: BoardCatalog.SiteFace.luckiest, enabled: interactive) {
                 onName(corner)
             }
             HStack(spacing: 6) {
@@ -714,17 +711,17 @@ private struct WoodblockBoard: View {
         VStack(spacing: 8) {
             HStack {
                 Text((mat.isEmpty ? "MAT" : mat).uppercased())
-                    .font(.custom("Cinzel-Bold", size: 14))
+                    .font(.custom(BoardCatalog.SiteFace.frauncesExtraBold, size: 14))
                     .tracking(2)
                     .foregroundStyle(Color(hex: 0xB8352B))
                 Spacer()
                 Text(division.isEmpty ? "OPEN" : division.uppercased())
-                    .font(.custom("Cinzel-Bold", size: 12))
+                    .font(.custom(BoardCatalog.SiteFace.frauncesBold, size: 12))
                     .foregroundStyle(Color(hex: 0x1F3A5F))
             }
             paperRow(.a, blue)
             Text(clock)
-                .font(.custom("Cinzel-Bold", size: 36))
+                .font(.custom(BoardCatalog.SiteFace.interExtraBold, size: 36))
                 .foregroundStyle(clockOver ? paint.penalty : Color(hex: 0x1F3A5F))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)
@@ -732,7 +729,7 @@ private struct WoodblockBoard: View {
                 .background(Color(hex: 0xFBF6E7))
             paperRow(.b, white)
             Text(status.isEmpty ? (clockOver ? "FINAL" : "LIVE") : status)
-                .font(.custom("Cinzel-Bold", size: 13))
+                .font(.custom(BoardCatalog.SiteFace.frauncesExtraBold, size: 13))
                 .tracking(2)
                 .foregroundStyle(Color(hex: 0x1F3A5F))
                 .padding(.horizontal, 10)
@@ -756,15 +753,15 @@ private struct WoodblockBoard: View {
 
     private func paperRow(_ corner: Corner, _ athlete: BoardAthlete) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0x1F3A5F), fontName: "Cinzel-Bold", enabled: interactive) {
+            NameButton(name: athlete.name, belt: athlete.belt, gym: athlete.gym, ink: Color(hex: 0x1F3A5F), fontName: BoardCatalog.SiteFace.dmSerif, gymFont: BoardCatalog.SiteFace.dmSerifItalic, enabled: interactive) {
                 onName(corner)
             }
             HStack(spacing: 6) {
-                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: Color(hex: 0xF6EED8), fontName: "Cinzel-Bold", radius: 2, big: true, enabled: interactive,
+                ScorePress(value: athlete.points, label: "PTS", color: paint.points, ink: Color(hex: 0xF6EED8), fontName: BoardCatalog.SiteFace.interExtraBold, labelFont: BoardCatalog.SiteFace.frauncesExtraBold, radius: 2, big: true, enabled: interactive,
                            onAdd: { onBump(corner, .points, 1) }, onSub: { onBump(corner, .points, -1) })
-                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0xF6EED8), fontName: "Cinzel-Bold", radius: 2, big: false, enabled: interactive,
+                ScorePress(value: athlete.advantages, label: "ADV", color: paint.advantage, ink: Color(hex: 0xF6EED8), fontName: BoardCatalog.SiteFace.interExtraBold, labelFont: BoardCatalog.SiteFace.frauncesExtraBold, radius: 2, big: false, enabled: interactive,
                            onAdd: { onBump(corner, .advantages, 1) }, onSub: { onBump(corner, .advantages, -1) })
-                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: Color(hex: 0xF6EED8), fontName: "Cinzel-Bold", radius: 2, big: false, enabled: interactive,
+                ScorePress(value: athlete.penalties, label: "PEN", color: paint.penalty, ink: Color(hex: 0xF6EED8), fontName: BoardCatalog.SiteFace.interExtraBold, labelFont: BoardCatalog.SiteFace.frauncesExtraBold, radius: 2, big: false, enabled: interactive,
                            onAdd: { onBump(corner, .penalties, 1) }, onSub: { onBump(corner, .penalties, -1) })
             }
         }

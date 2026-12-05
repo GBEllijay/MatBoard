@@ -43,6 +43,21 @@
 		<string>Fonts/big-shoulders-display-latin-900-normal.ttf</string>
 		<string>Fonts/chakra-petch-latin-700-normal.ttf</string>
 		<string>Fonts/press-start-2p-latin-400-normal.ttf</string>
+		<string>Fonts/Inter-Regular.ttf</string>
+		<string>Fonts/Inter-SemiBold.ttf</string>
+		<string>Fonts/Inter-Bold.ttf</string>
+		<string>Fonts/Inter-ExtraBold.ttf</string>
+		<string>Fonts/Inter-Black.ttf</string>
+		<string>Fonts/Fraunces-Bold.ttf</string>
+		<string>Fonts/Fraunces-ExtraBold.ttf</string>
+		<string>Fonts/Fredoka-Bold.ttf</string>
+		<string>Fonts/DMSerifDisplay-Regular.ttf</string>
+		<string>Fonts/DMSerifDisplay-Italic.ttf</string>
+		<string>Fonts/LuckiestGuy-Regular.ttf</string>
+		<string>Fonts/BarlowCondensed-ExtraBold.ttf</string>
+		<string>Fonts/DelaGothicOne-Regular.ttf</string>
+		<string>Fonts/MaShanZheng-Regular.ttf</string>
+		<string>Fonts/SairaSemiCondensed-ExtraBold.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

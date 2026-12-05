@@ -66,10 +66,11 @@ struct RoundTimerContent: View {
 
     private var phaseLine: String {
         let rounds = clock.config.rounds
+        let endless = clock.config.endless
         switch clock.snapshot.phase {
         case .prep: return "GET READY"
-        case .work(let r): return "WORK · ROUND \(r) / \(rounds)"
-        case .rest(let r): return "REST · ROUND \(r) / \(rounds)"
+        case .work(let r): return endless ? "WORK · ROUND \(r) · ENDLESS" : "WORK · ROUND \(r) / \(rounds)"
+        case .rest(let r): return endless ? "REST · ROUND \(r) · ENDLESS" : "REST · ROUND \(r) / \(rounds)"
         case .done: return "DONE"
         }
     }
@@ -157,8 +158,14 @@ struct RoundTimerContent: View {
                 }
             }
             fieldset("Rounds") {
-                DurationWheel(label: "Rounds", seconds: clock.config.rounds, choices: Array(1...99), whole: true) { v in
-                    update { $0.rounds = v }
+                HStack(spacing: 8) {
+                    preset("Counted", on: !clock.config.endless) { update { $0.endless = false } }
+                    preset("Endless", on: clock.config.endless) { update { $0.endless = true } }
+                }
+                if !clock.config.endless {
+                    DurationWheel(label: "Rounds", seconds: clock.config.rounds, choices: Array(1...99), whole: true) { v in
+                        update { $0.rounds = v }
+                    }
                 }
             }
             if clock.hasStarted {
@@ -168,6 +175,18 @@ struct RoundTimerContent: View {
             }
         }
         .disabled(clock.hasStarted)
+    }
+
+    private func preset(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(on ? Color.white : Theme.ink)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(on ? Theme.logoBlue : Theme.navy2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func fieldset<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -383,10 +402,11 @@ struct TVTimer: View {
     private var isRest: Bool { if case .rest = clock.snapshot.phase { return true }; return false }
 
     private var phaseLine: String {
+        let endless = clock.config.endless
         switch clock.snapshot.phase {
         case .prep: return "GET READY"
-        case .work(let r): return "WORK · ROUND \(r)"
-        case .rest(let r): return "REST · ROUND \(r)"
+        case .work(let r): return endless ? "WORK · ROUND \(r) · ENDLESS" : "WORK · ROUND \(r)"
+        case .rest(let r): return endless ? "REST · ROUND \(r) · ENDLESS" : "REST · ROUND \(r)"
         case .done: return "DONE"
         }
     }

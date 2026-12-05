@@ -113,19 +113,38 @@ enum BoardCatalog {
     }
 
     /// Words face. Numbers on Heavy Metal stay Anton, matching `heavy-metal.css`.
+    /// PostScript names of the faces the website CSS names, after the official files are bundled.
+    enum SiteFace {
+        static let interBlack = "Inter-Black"
+        static let interExtraBold = "Inter-ExtraBold"
+        static let frauncesExtraBold = "Fraunces-ExtraBold"
+        static let frauncesBold = "Fraunces-Bold"
+        static let dmSerif = "DMSerifDisplay-Regular"
+        static let dmSerifItalic = "DMSerifDisplay-Italic"
+        static let fredokaBold = "Fredoka-Bold"
+        static let luckiest = "LuckiestGuy-Regular"
+        static let barlowExtraBold = "BarlowCondensed-ExtraBold"
+        static let dela = "DelaGothicOne-Regular"
+        static let maShan = "MaShanZheng-Regular"
+        static let sairaExtraBold = "SairaSemiCondensed-ExtraBold"
+    }
+
     static func wordFace(_ id: String) -> String? {
         switch family(id) {
         case .heavyMetal: return "PirataOne-Regular"
         case .kidsSticker: return "LilitaOne"
-        case .visionary, .woodblock: return "Cinzel-Bold"
-        case .stage, .shinobi: return "Oswald-Bold"
-        case .kidsArcade, .creature: return "Baloo2-ExtraBold"
+        case .visionary: return "Cinzel-Bold"
+        case .woodblock: return SiteFace.dmSerif
+        case .stage: return "Oswald-Bold"
+        case .shinobi: return SiteFace.dela
+        case .kidsArcade: return SiteFace.fredokaBold
+        case .creature: return "Baloo2-ExtraBold"
         case .psychedelic: return "Bungee-Regular"
-        case .mech: return "ChakraPetch-Bold"
+        case .mech: return SiteFace.sairaExtraBold
         case .reggae: return "Kanit-ExtraBold"
         case .dungeon: return "Grenze-ExtraBold"
         case .arcade: return "RussoOne-Regular"
-        case .idol: return "Unbounded-ExtraBold"
+        case .idol: return SiteFace.barlowExtraBold
         default: return SkinCatalog.timerFontName(id)
         }
     }
@@ -134,6 +153,18 @@ enum BoardCatalog {
         switch family(id) {
         case .heavyMetal, .idol, .shinobi: return "Anton-Regular"
         case .mech: return "OxaniumExtraLight-ExtraBold"
+        case .woodblock, .visionary: return SiteFace.interExtraBold
+        case .kidsArcade: return SiteFace.fredokaBold
+        case .kidsSticker: return "LilitaOne"
+        default: return wordFace(id)
+        }
+    }
+
+    /// Header and label face when it is not the name face.
+    static func headerFace(_ id: String) -> String? {
+        switch family(id) {
+        case .woodblock: return SiteFace.frauncesExtraBold
+        case .kidsSticker: return SiteFace.luckiest
         default: return wordFace(id)
         }
     }

@@ -175,9 +175,10 @@ enum SkinCatalog {
     static func timerFontName(_ id: String) -> String? {
         switch id {
         case "heavy-metal": return "Anton-Regular"
-        case "kids-arcade", "creature-anime": return "Baloo2-ExtraBold"
+        case "kids-arcade": return BoardCatalog.SiteFace.fredokaBold
+        case "creature-anime": return "Baloo2-ExtraBold"
         case "kids-sticker": return "LilitaOne"
-        case "visionary": return "Cinzel-Bold"
+        case "visionary", "woodblock": return BoardCatalog.SiteFace.interExtraBold
         case "stage": return "Oswald-Bold"
         case "psychedelic": return "Bungee-Regular"
         case "mech-battle": return "ChakraPetch-Bold"
@@ -185,7 +186,7 @@ enum SkinCatalog {
         case "dungeon-quest": return "Grenze-ExtraBold"
         case "arcade-fighter": return "RussoOne-Regular"
         case "idol-hunters": return "Unbounded-ExtraBold"
-        case "shinobi-anime": return "Oswald-Bold"
+        case "shinobi-anime": return BoardCatalog.SiteFace.dela
         default: return nil
         }
     }

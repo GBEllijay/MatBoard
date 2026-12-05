@@ -8,6 +8,37 @@ struct TimerConfig: Codable, Equatable, Sendable {
     var prepSeconds: Int = 10
     /// Warning cue this many seconds before a round ends. 0 is off.
     var warningSeconds: Int = 10
+    /// Website Training options "Endless". The work/rest pair repeats and never reaches Done.
+    var endless: Bool = false
+
+    init(roundSeconds: Int = 300, restSeconds: Int = 60, rounds: Int = 5, prepSeconds: Int = 10, warningSeconds: Int = 10, endless: Bool = false) {
+        self.roundSeconds = roundSeconds
+        self.restSeconds = restSeconds
+        self.rounds = rounds
+        self.prepSeconds = prepSeconds
+        self.warningSeconds = warningSeconds
+        self.endless = endless
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        roundSeconds = try c.decodeIfPresent(Int.self, forKey: .roundSeconds) ?? 300
+        restSeconds = try c.decodeIfPresent(Int.self, forKey: .restSeconds) ?? 60
+        rounds = try c.decodeIfPresent(Int.self, forKey: .rounds) ?? 5
+        prepSeconds = try c.decodeIfPresent(Int.self, forKey: .prepSeconds) ?? 10
+        warningSeconds = try c.decodeIfPresent(Int.self, forKey: .warningSeconds) ?? 10
+        endless = try c.decodeIfPresent(Bool.self, forKey: .endless) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(roundSeconds, forKey: .roundSeconds)
+        try c.encode(restSeconds, forKey: .restSeconds)
+        try c.encode(rounds, forKey: .rounds)
+        try c.encode(prepSeconds, forKey: .prepSeconds)
+        try c.encode(warningSeconds, forKey: .warningSeconds)
+        try c.encode(endless, forKey: .endless)
+    }
 }
 
 enum TimerPhase: Equatable, Sendable {
@@ -50,6 +81,16 @@ enum RoundSchedule {
             if t < prep { return TimerSnapshot(phase: .prep, remaining: Int((prep - t).rounded(.up)), phaseLength: Int(prep)) }
             t -= prep
         }
+        if config.endless {
+            let cycle = work + rest
+            let round = Int(t / cycle) + 1
+            let into = t.truncatingRemainder(dividingBy: cycle)
+            if into < work || rest == 0 {
+                let left = rest == 0 ? work - into : work - into
+                return TimerSnapshot(phase: .work(round: round), remaining: Int(left.rounded(.up)), phaseLength: Int(work))
+            }
+            return TimerSnapshot(phase: .rest(afterRound: round), remaining: Int((cycle - into).rounded(.up)), phaseLength: Int(rest))
+        }
         for r in 1...rounds {
             if t < work { return TimerSnapshot(phase: .work(round: r), remaining: Int((work - t).rounded(.up)), phaseLength: Int(work)) }
             t -= work
@@ -76,6 +117,12 @@ enum RoundSchedule {
         if prep > 0 {
             end += prep
             if e < end { return end }
+        }
+        if config.endless {
+            let cycle = work + rest
+            let into = (e - end).truncatingRemainder(dividingBy: cycle)
+            if into < work || rest == 0 { return end + (e - end - into) + work }
+            return end + (e - end - into) + cycle
         }
         for r in 1...rounds {
             end += work

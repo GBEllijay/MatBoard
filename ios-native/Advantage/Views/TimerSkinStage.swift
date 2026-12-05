@@ -177,13 +177,24 @@ struct TimerSkinStage: View {
         }
     }
 
+    private func phaseFont(landscape: Bool) -> Font {
+        let size: CGFloat = landscape ? 22 : 18
+        switch skinID {
+        case "heavy-metal": return .custom("PirataOne-Regular", size: landscape ? 26 : 22)
+        case "woodblock": return .custom(BoardCatalog.SiteFace.dmSerif, size: size)
+        case "kids-arcade": return .custom(BoardCatalog.SiteFace.fredokaBold, size: size)
+        case "kids-sticker": return .custom(BoardCatalog.SiteFace.luckiest, size: size)
+        default: return .system(size: size, weight: .heavy)
+        }
+    }
+
     private func phasePill(landscape: Bool) -> some View {
         let ledPill = skinID == "LED_GYM_WALL"
         let ink = ledPill ? (resting ? Color(hex: 0xFBBF24) : Color(hex: SkinCatalog.ledWorkPhaseHex)) : (resting ? paint.rest : paint.work)
         let fill = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.18) : Color(hex: 0xFF3B30).opacity(0.16)) : ink.opacity(0.16)
         let edge = ledPill ? (resting ? Color(hex: 0xF59E0B).opacity(0.65) : Color(hex: 0xFF3B30).opacity(0.6)) : ink.opacity(0.9)
         return Text(phaseLine)
-            .font(skinID == "heavy-metal" ? Font.custom("PirataOne-Regular", size: landscape ? 26 : 22) : .system(size: landscape ? 22 : 18, weight: .heavy))
+            .font(phaseFont(landscape: landscape))
             .tracking(landscape ? 1.4 : 1.1)
             .foregroundStyle(ink)
             .multilineTextAlignment(.center)
@@ -374,7 +385,8 @@ enum FlipMotion {
 /// Tatami plate face. The website inherits Inter (`src/index.css` on `.training--wt-tatami .training__clock`).
 /// Inter's OFL file is not in this repo, so the plate uses Oswald, the bundled OFL face the site already uses for Stage.
 enum TatamiPlate {
-    static let face = "Oswald-Bold"
+    /// `.training--wt-tatami .training__clock` inherits Inter at weight 900.
+    static let face = BoardCatalog.SiteFace.interBlack
 }
 
 struct FlipDigitCard: View {
@@ -398,16 +410,10 @@ struct FlipDigitCard: View {
                     Color.clear.frame(height: half)
                 }
                 seam
-                VStack {
-                    HStack {
-                        ring
-                        Spacer()
-                        ring
-                    }
-                    .padding(.horizontal, 2)
-                    .offset(y: -6)
-                    Spacer()
-                }
+                FlipRingsView(variant: .oldSchool)
+                    .frame(width: geo.size.width * 0.92)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .offset(y: -geo.size.width * 0.92 * 0.32 * 0.43125)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -454,13 +460,7 @@ struct FlipDigitCard: View {
             .shadow(color: .white.opacity(0.2), radius: 0, y: 1)
     }
 
-    private var ring: some View {
-        Circle()
-            .stroke(Color(hex: 0x2A3140), lineWidth: 3)
-            .background(Circle().fill(Color(hex: 0x151A22)))
-            .frame(width: 14, height: 14)
     }
-}
 
 /// Portuguese pavement stripes for Calçadão.
 struct CalcadaoGround: View {

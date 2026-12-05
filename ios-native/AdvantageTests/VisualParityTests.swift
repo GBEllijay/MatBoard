@@ -90,8 +90,32 @@ final class VisualParityTests: XCTestCase {
     func testFlipHingeAndTatamiFace() {
         XCTAssertTrue(FlipMotion.hingeIsTopLeaf)
         XCTAssertEqual(FlipMotion.startDegrees, -72)
-        XCTAssertEqual(TatamiPlate.face, "Oswald-Bold")
-        XCTAssertNotEqual(TatamiPlate.face, "SFRounded")
+        XCTAssertEqual(TatamiPlate.face, BoardCatalog.SiteFace.interBlack)
+        XCTAssertEqual(BoardCatalog.wordFace("woodblock"), BoardCatalog.SiteFace.dmSerif)
+        XCTAssertEqual(BoardCatalog.headerFace("woodblock"), BoardCatalog.SiteFace.frauncesExtraBold)
+        XCTAssertEqual(BoardCatalog.numberFace("woodblock"), BoardCatalog.SiteFace.interExtraBold)
+        XCTAssertEqual(BoardCatalog.wordFace("kids-arcade"), BoardCatalog.SiteFace.fredokaBold)
+        XCTAssertEqual(BoardCatalog.headerFace("kids-sticker"), BoardCatalog.SiteFace.luckiest)
+        XCTAssertEqual(BoardCatalog.wordFace("idol-hunters"), BoardCatalog.SiteFace.barlowExtraBold)
+        XCTAssertEqual(BoardCatalog.wordFace("shinobi-anime"), BoardCatalog.SiteFace.dela)
+        XCTAssertEqual(BoardCatalog.wordFace("mech-battle"), BoardCatalog.SiteFace.sairaExtraBold)
+        XCTAssertEqual(SkinCatalog.timerFontName("kids-arcade"), BoardCatalog.SiteFace.fredokaBold)
+    }
+
+    func testEndlessRoundsNeverFinish() {
+        let config = TimerConfig(roundSeconds: 60, restSeconds: 30, rounds: 2, prepSeconds: 0, warningSeconds: 0, endless: true)
+        let third = RoundSchedule.snapshot(config: config, elapsed: 60 + 30 + 60 + 30 + 10)
+        guard case .work(let round) = third.phase else { return XCTFail("expected work, got \(third.phase)") }
+        XCTAssertEqual(round, 3)
+        XCTAssertNotNil(RoundSchedule.nextBoundary(config: config, elapsed: 5000))
+        let counted = RoundSchedule.snapshot(config: TimerConfig(roundSeconds: 60, restSeconds: 0, rounds: 1, prepSeconds: 0, warningSeconds: 0), elapsed: 61)
+        XCTAssertEqual(counted.phase, .done)
+    }
+
+    func testOldTimerBackupLeavesEndlessOff() throws {
+        let old = #"{"format":"advantage-bjj-scoreboard-backup","version":1,"roster":[],"tournaments":[],"timer":{"roundSeconds":60,"restSeconds":10,"rounds":2,"prepSeconds":5,"warningSeconds":0},"matchSeconds":300}"#
+        let legacy = try AppSnapshot.decode(Data(old.utf8))
+        XCTAssertEqual(legacy.timer.endless, false)
     }
 
     func testRosterCsvMatchesTheWebsiteColumns() {
