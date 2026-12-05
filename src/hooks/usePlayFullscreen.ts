@@ -6,6 +6,7 @@ import {
   requestPageFullscreen,
 } from '../lib/fullscreen';
 import { tvStationQuery } from '../lib/tvTip';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -46,7 +47,7 @@ export function usePlayFullscreen(options?: PlayFullscreenOptions) {
     const tv = window.matchMedia(tvStationQuery());
     const syncTv = () => setTvStation(tv.matches);
 
-    setSupported(fullscreenSupported());
+    setSupported(fullscreenSupported() && !IOS_WHITE_BUNDLE);
     syncFs();
     syncOrient();
     syncTv();

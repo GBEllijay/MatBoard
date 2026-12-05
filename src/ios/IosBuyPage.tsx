@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { setIosWhiteStoreUnlock } from '../lib/entitlement';
+import { applyStoreEntitlement } from './launch';
 import { IosFooter } from './IosFooter';
 import {
   AdvantagePurchases,
@@ -18,7 +19,8 @@ const FEATURES = [
   'Keep a music app playing while you train.',
 ] as const;
 const UNLOCK_FALLBACK = '$19.99';
-const MONTHLY_FALLBACK = '$1.99/month';
+const MONTHLY_FALLBACK = '$1.99 per month';
+const FALLBACK_PRICE_LINE = '$19.99 / $1.99 per month';
 
 export function IosBuyPage() {
   const unlocked = useWhiteUnlocked();
@@ -48,7 +50,7 @@ export function IosBuyPage() {
       const monthly = result.entitled && result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID;
       if (lifetime) setOwnsUnlock(true);
       if (monthly) setMonthlyActive(true);
-      if (result.entitled) setIosWhiteStoreUnlock(true);
+      applyStoreEntitlement(result);
     });
     return () => {
       live = false;
@@ -116,7 +118,8 @@ export function IosBuyPage() {
   }
 
   const unlockShown = price || UNLOCK_FALLBACK;
-  const monthlyShown = monthlyPrice ? `${monthlyPrice}/month` : MONTHLY_FALLBACK;
+  const monthlyShown = monthlyPrice ? `${monthlyPrice} per month` : MONTHLY_FALLBACK;
+  const priceLine = price || monthlyPrice ? `${unlockShown} / ${monthlyShown} from the App Store` : FALLBACK_PRICE_LINE;
   const showMonthly = !ownsUnlock && !unlocked;
   const showUnlockOffer = !ownsUnlock;
 
@@ -128,7 +131,7 @@ export function IosBuyPage() {
           <header className="legal__header">
             <h2>Advantage BJJ Scoreboard</h2>
             <p>{SUBTITLE}</p>
-            <p>{price ? `${price} from the App Store` : 'Price from the App Store'}</p>
+            <p>{priceLine}</p>
           </header>
           <ul>
             {INCLUDED.map((line) => (

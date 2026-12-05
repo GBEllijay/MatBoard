@@ -12,6 +12,9 @@ const SIZES = [
 const CARDS = ['Live Bout', 'Rounds', 'Brackets', 'Bracket Roster'];
 
 async function openUnlocked(page: Page, path: string) {
+  await page.addInitScript(() => {
+    localStorage.setItem('advantage.iosWhiteStoreUnlock', '1');
+  });
   const join = path.includes('?') ? '&' : '?';
   await page.goto(`${path}${join}unlocked=1`, { waitUntil: 'domcontentloaded' });
   await page.locator('#root').waitFor();

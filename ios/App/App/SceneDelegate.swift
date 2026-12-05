@@ -59,9 +59,11 @@ private enum AdvantageLaunch {
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
 
     static var screenshot: Bool {
+        #if DEBUG
         let args = arguments
         if args.contains("-screenshotUnlocked") || args.contains("-unlocked") { return true }
         if ProcessInfo.processInfo.environment["ADVANTAGE_SCREENSHOT"] == "1" { return true }
+        #endif
         return false
     }
 
@@ -102,16 +104,64 @@ private enum AdvantageLaunch {
 private final class AdvantageStore {
     static let shared = AdvantageStore()
 
+    private var updatesTask: Task<Void, Never>?
+    private var pendingEntitlement: [String: Any]?
+    var onEntitlementChange: (([String: Any]) -> Void)? {
+        didSet {
+            guard let pendingEntitlement, let onEntitlementChange else { return }
+            onEntitlementChange(pendingEntitlement)
+            self.pendingEntitlement = nil
+        }
+    }
+
+    /// Ask-to-Buy approvals, refunds, and revocations. Started at launch.
+    func startTransactionUpdates() {
+        guard updatesTask == nil else { return }
+        updatesTask = Task { @MainActor in
+            for await result in Transaction.updates {
+                await self.apply(update: result)
+            }
+        }
+    }
+
+    private func apply(update: VerificationResult<Transaction>) async {
+        guard case .verified(let transaction) = update else { return }
+        await transaction.finish()
+        let (entitled, productId) = await currentEntitlement()
+        let payload: [String: Any] = [
+            "entitled": entitled,
+            "productId": productId,
+            "displayPrice": "",
+            "monthlyDisplayPrice": "",
+            "skippedStoreKit": false,
+        ]
+        if let onEntitlementChange {
+            onEntitlementChange(payload)
+        } else {
+            pendingEntitlement = payload
+        }
+    }
+
     func entitlement() async throws -> [String: Any] {
-        let (entitled, productId) = try await withinEightSeconds { await self.currentEntitlement() }
-        let prices = try await withinEightSeconds { await self.productPrices() }
+        async let found = withinEightSeconds { await self.currentEntitlement() }
+        async let prices = self.pricesOrEmpty()
+        let (entitled, productId) = try await found
+        let pricePair = await prices
         return [
             "entitled": entitled,
             "productId": productId,
-            "displayPrice": prices.unlock,
-            "monthlyDisplayPrice": prices.monthly,
+            "displayPrice": pricePair.unlock,
+            "monthlyDisplayPrice": pricePair.monthly,
             "skippedStoreKit": false,
         ]
+    }
+
+    private func pricesOrEmpty() async -> (unlock: String, monthly: String) {
+        do {
+            return try await withinEightSeconds { await self.productPrices() }
+        } catch {
+            return ("", "")
+        }
     }
 
     func purchase(productId: String) async throws -> [String: Any] {
@@ -234,6 +284,16 @@ private func withinEightSeconds<T>(_ work: @escaping () async throws -> T) async
 public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "AdvantagePurchasesPlugin"
     public let jsName = "AdvantagePurchases"
+    public override func load() {
+        super.load()
+        Task { @MainActor in
+            AdvantageStore.shared.onEntitlementChange = { [weak self] payload in
+                self?.notifyListeners("entitlementChanged", data: payload)
+            }
+            AdvantageStore.shared.startTransactionUpdates()
+        }
+    }
+
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getEntitlement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchaseUnlock", returnType: CAPPluginReturnPromise),
@@ -524,6 +584,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window = UIWindow(windowScene: windowScene)
         window?.rootViewController = AdvantageBridgeViewController()
         window?.makeKeyAndVisible()
+        Task { @MainActor in
+            AdvantageStore.shared.startTransactionUpdates()
+        }
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 

@@ -3,8 +3,10 @@
  * drop edition-only public files, and drop edition rules from the CSS
  * so the shipped web bundle does not carry other editions.
  */
+import { spawnSync } from 'node:child_process';
 import { readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(process.argv[2] ?? 'dist-ios');
 
@@ -28,7 +30,7 @@ const dropPaths = [
 ];
 
 const selectorForbidden =
-  /coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder/i;
+  /coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-access|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder/i;
 
 const declarationForbidden =
   /student edition|instructor|pro plus cloud|gym events|roster card|clipboard|\balpha\b|\/student\/|\/coach|pro-plus-cloud/i;
@@ -158,24 +160,28 @@ export function stripEditionText(code) {
 let cssFiles = 0;
 let textFiles = 0;
 await walk(root, async (file) => {
-  const ext = path.extname(file);
-  if (ext === '.css') {
-    const original = await readFile(file, 'utf8');
-    const next = stripEditionText(stripEditionCss(original));
-    if (next.length < original.length * 0.2) {
-      throw new Error(`CSS strip removed too much of ${path.relative(root, file)}`);
-    }
-    await writeFile(file, next);
-    cssFiles += 1;
-    return;
+  if (path.extname(file) !== '.css') return;
+  const original = await readFile(file, 'utf8');
+  const next = stripEditionCss(original);
+  if (next.length < original.length * 0.2) {
+    throw new Error(`CSS strip removed too much of ${path.relative(root, file)}`);
   }
-  if (ext === '.js' || ext === '.html') {
-    const original = await readFile(file, 'utf8');
-    const next = stripEditionText(original);
-    if (next !== original) {
-      await writeFile(file, next);
-      textFiles += 1;
-    }
+  await writeFile(file, next);
+  cssFiles += 1;
+});
+
+const verifyScript = path.join(path.dirname(fileURLToPath(import.meta.url)), 'verify-white-only.sh');
+const verify = spawnSync('bash', [verifyScript, root], { stdio: 'inherit' });
+if (verify.status !== 0) process.exit(verify.status ?? 1);
+
+await walk(root, async (file) => {
+  const ext = path.extname(file);
+  if (ext !== '.js' && ext !== '.html' && ext !== '.css') return;
+  const original = await readFile(file, 'utf8');
+  const next = stripEditionText(original);
+  if (next !== original) {
+    await writeFile(file, next);
+    textFiles += 1;
   }
 });
 

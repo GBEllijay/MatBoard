@@ -76,6 +76,7 @@ import {
 } from '../lib/productNames';
 import { getBracketRoster, isWhiteBoardOrigin, seedWhiteBracketFromRoster } from '../lib/bracketRosterStore';
 import { coachLinkedWhiteBoard, withMatchOrigin } from '../lib/scoreboardSkin';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import {
   bracketHasCompetitors,
   bracketHasContent,
@@ -164,12 +165,21 @@ export function TournamentPage() {
   const polishedBracketSkins = polishedUnlocked && !fromWhite;
   // Competition skins (Arena, Championship Podium, Competition Mat) are open on the Competition bracket, not the White board.
   const competitionBracketSkins = !fromWhite;
-  const shownTheme = visibleBracketTheme(theme, {
-    plainCoach,
-    whiteBaseSkins: whiteProductOpen,
-    polishedSkins: polishedBracketSkins,
-    competitionSkins: competitionBracketSkins,
-  });
+  const shownTheme = visibleBracketTheme(
+    theme,
+    IOS_WHITE_BUNDLE
+      ? {
+          whiteBaseSkins: whiteProductOpen,
+          polishedSkins: polishedBracketSkins,
+          competitionSkins: competitionBracketSkins,
+        }
+      : {
+          plainCoach,
+          whiteBaseSkins: whiteProductOpen,
+          polishedSkins: polishedBracketSkins,
+          competitionSkins: competitionBracketSkins,
+        },
+  );
   const skinSlug = isBracketSkinTheme(shownTheme) ? shownTheme : null;
   const compSkin = isCompetitionBracketSkin(shownTheme) ? shownTheme : null;
   const bracketSkin = useBracketSkin(skinSlug);
@@ -179,17 +189,20 @@ export function TournamentPage() {
     : compSkin
       ? `tournament--bright tournament--comp tournament--${compSkin}`
       : `tournament--${shownTheme}`;
+  const submenuBack = useSubmenuBack();
   const exitPath =
-    useSubmenuBack() ??
-    (fromWhite
-      ? '/white'
-      : fromSuite
-        ? '/suite'
-        : fromUnlimited
-          ? COACH_UNLIMITED_PATH
-          : plainCoach || from === COACH_BOARD_FROM
-            ? '/coach'
-            : parent.path);
+    IOS_WHITE_BUNDLE
+      ? submenuBack ?? '/white'
+      : submenuBack ??
+        (fromWhite
+          ? '/white'
+          : fromSuite
+            ? '/suite'
+            : fromUnlimited
+              ? COACH_UNLIMITED_PATH
+              : plainCoach || from === COACH_BOARD_FROM
+                ? '/coach'
+                : parent.path);
   const kidsSkins = kidsBracketSkinsAllowed(from, competitionSuite, whiteProductOpen) && !plainCoach;
   const kidsOn = kidsBracketChromeOn(kidsSkins, kids.enabled);
   const [menuHidden, setMenuHidden] = useState(false);
@@ -451,7 +464,13 @@ export function TournamentPage() {
       <PlayExitMark to={exitPath} onExit={exitBoard} />
       <header className="tournament__bar">
         <div className="tournament__brand">
-          <p className="tournament__eyebrow">{fromWhite ? 'Advantage BJJ Scoreboard' : plainCoach ? 'Advantage Instructor Edition' : parent.eyebrow}</p>
+          <p className="tournament__eyebrow">
+            {IOS_WHITE_BUNDLE || fromWhite
+              ? 'Advantage BJJ Scoreboard'
+              : plainCoach
+                ? 'Advantage Instructor Edition'
+                : parent.eyebrow}
+          </p>
           <h1>{fromWhite ? 'Brackets' : plainCoach ? MOCK_TOURNAMENT_NAME : tournamentToolLabel(competitionSuite)}</h1>
         </div>
         <BracketHeadline value={tournament.headline} onChange={setBracketHeadline} />
@@ -745,7 +764,7 @@ export function TournamentPage() {
                 hideBracketMenu();
               }}
             >
-              {fs.tvStation ? 'Fullscreen · F' : 'Fullscreen'}
+              {IOS_WHITE_BUNDLE || !fs.tvStation ? 'Fullscreen' : 'Fullscreen · F'}
             </button>
           </div>
       </div>
@@ -855,6 +874,7 @@ export function TournamentPage() {
           Done
         </button>
       </Sheet>
+      {IOS_WHITE_BUNDLE ? null : (
       <CheckInFillSheet
         open={checkInOpen}
         onClose={() => setCheckInOpen(false)}
@@ -871,6 +891,7 @@ export function TournamentPage() {
           setCheckInOpen(false);
         }}
       />
+      )}
       <Sheet
         open={sizeOpen}
         title="Bracket size"
@@ -1063,7 +1084,7 @@ export function TournamentPage() {
         </ul>
         <p className="tournament__cloud">
           {/* No tier syncs brackets yet; every save is local (OWNER_BRACKET_CLOUD in tournamentStore). */}
-          {fromWhite || competitionSuite
+          {IOS_WHITE_BUNDLE || fromWhite || competitionSuite
             ? OWNER_BRACKET_CLOUD_NOTE
             : 'Coach saves stay on this device. Nothing is uploaded.'}
         </p>
@@ -1395,12 +1416,12 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
           setSheet(null);
         }}
       />
-      {sent && linked?.linkedStudentId ? (
+      {IOS_WHITE_BUNDLE || !(sent && linked?.linkedStudentId) ? null : (
         <button type="button" className="btn btn--ghost" onClick={() => setSendOpen(true)}>
           Send to student
         </button>
-      ) : null}
-      {sent && linked?.linkedStudentId ? (
+      )}
+      {IOS_WHITE_BUNDLE || !(sent && linked?.linkedStudentId) ? null : (
         <SendCompetitionSheet
           open={sendOpen}
           studentId={linked.linkedStudentId}
@@ -1418,7 +1439,7 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
           }}
           onClose={() => setSendOpen(false)}
         />
-      ) : null}
+      )}
     </div>
   );
 }

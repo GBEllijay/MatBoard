@@ -1,4 +1,5 @@
 import { POLISHED_TIMER_SKINS, isPolishedTimerSlug, resolvePolishedTimerSlug, type PolishedTimerSlug } from './polishedSkins.ts';
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
 
 /** Mock Tournament look. Stored id stays "bright"; the user-facing name is Advantage. This is the locked Coach-demo default. */
 
@@ -133,6 +134,14 @@ export function visibleBracketTheme(
   theme: BracketTheme,
   options: { plainCoach?: boolean; whiteBaseSkins?: boolean; polishedSkins?: boolean; competitionSkins?: boolean } = {},
 ): BracketTheme {
+  if (IOS_WHITE_BUNDLE) {
+    if (theme === WHITE_BRACKET_THEME && !podiumThemeOpen(options.whiteBaseSkins ?? false)) {
+      return ADVANTAGE_BRACKET_THEME;
+    }
+    if (isBracketSkinTheme(theme) && !options.polishedSkins) return ADVANTAGE_BRACKET_THEME;
+    if (isCompetitionBracketSkin(theme) && !(options.competitionSkins ?? true)) return ADVANTAGE_BRACKET_THEME;
+    return theme;
+  }
   if (options.plainCoach) return ADVANTAGE_BRACKET_THEME;
   if (theme === WHITE_BRACKET_THEME && !podiumThemeOpen(options.whiteBaseSkins ?? false)) {
     return ADVANTAGE_BRACKET_THEME;

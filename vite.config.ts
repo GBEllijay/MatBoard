@@ -7,6 +7,7 @@ import { halfOffPagePlugin } from './src/server/halfOffPagePlugin.ts';
 import { paidChunkPlugin } from './src/server/paidChunkPlugin.ts';
 import { ONETIME_FAIL_OPEN_DAYS, ONETIME_TOKEN_DAYS } from './src/server/paywallDecisions.ts';
 import { whitePurchaseApiPlugin } from './src/server/devApiPlugin.ts';
+import { iosDormantStubPlugin } from './scripts/ios/dormantStubPlugin.ts';
 
 /** White iOS bundle only. The website build leaves this unset. */
 const iosWhiteBuild = process.env.VITE_APP_TARGET === 'ios-white';
@@ -84,11 +85,14 @@ function iosIndexHtml(): Plugin {
 }
 
 export default defineConfig({
+  define: {
+    __IOS_WHITE_BUNDLE__: iosWhiteBuild ? 'true' : 'false',
+  },
   plugins: [
     matboardBuildStamp(),
     ...(iosWhiteBuild ? [] : [whitePurchaseApiPlugin(), halfOffPagePlugin(), paidChunkPlugin()]),
     react(),
-    ...(iosWhiteBuild ? [iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
+    ...(iosWhiteBuild ? [iosDormantStubPlugin(), iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
     VitePWA({
       // The service worker fights Capacitor's local web view. Website builds keep it.
       disable: iosWhiteBuild,

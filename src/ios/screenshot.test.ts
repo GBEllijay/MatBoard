@@ -20,7 +20,7 @@ test('screenshot params open an unlocked White screen and skin', () => {
   assert.equal(scoreboardSkinFromShot('old-school'), 'OLD_SCHOOL');
 });
 
-test('a screenshot URL writes the StoreKit flag before paint', () => {
+test('a debug screenshot URL writes the StoreKit flag before paint', () => {
   const data = new Map<string, string>();
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
@@ -30,7 +30,10 @@ test('a screenshot URL writes the StoreKit flag before paint', () => {
       removeItem: (key: string) => void data.delete(key),
     },
   });
-  const href = installIosShot('https://advantage.local/white?unlocked=1');
+  const href = installIosShot('https://advantage.local/white?unlocked=1', { allowUnlock: true });
   assert.equal(href.startsWith('/white?'), true);
   assert.equal(data.get(IOS_WHITE_STORE_KEY), '1');
+  data.delete(IOS_WHITE_STORE_KEY);
+  installIosShot('https://advantage.local/white?unlocked=1&iosShot=1');
+  assert.equal(data.has(IOS_WHITE_STORE_KEY), false);
 });

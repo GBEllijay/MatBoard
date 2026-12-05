@@ -1,6 +1,9 @@
 /// <reference types="vite/client" />
 /// <reference types="vite-plugin-pwa/client" />
 
+/** True only in the Capacitor White iOS bundle. Folded to a boolean by Vite. */
+declare const __IOS_WHITE_BUNDLE__: boolean | undefined;
+
 interface ImportMetaEnv {
   /**
    * Advantage-owned Google web client id for Drive sign-in.
@@ -17,4 +20,9 @@ interface ImportMetaEnv {
    * The website and Cloudflare Pages leave this unset.
    */
   readonly VITE_APP_TARGET?: string;
+  /**
+   * Set only for a Debug screenshot web build.
+   * The App Store bundle leaves this unset, so query params cannot unlock the app.
+   */
+  readonly VITE_IOS_DEBUG_UNLOCK?: string;
 }

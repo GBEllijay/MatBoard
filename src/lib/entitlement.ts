@@ -30,6 +30,7 @@ import { noteSeatSunset } from './seatSunset.ts';
 import { readIosWhiteBuild } from './iosWhiteBuild.ts';
 import { IOS_WHITE_STORE_KEY, readIosWhiteStoreUnlock } from './iosWhiteStore.ts';
 import { doorsThatOpen, impliedDoors } from './tierImplications.ts';
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
 
 /** License id the server signs into an owner-test token (`sub`). */
 export const OWNER_TEST_LICENSE_ID = 'owner-test';
@@ -356,6 +357,7 @@ export function setIosWhiteStoreUnlock(on: boolean): void {
 }
 
 export function doorOpen(door: Door): boolean {
+  if (IOS_WHITE_BUNDLE) return door === 'white' && readIosWhiteStoreUnlock();
   if (readIosWhiteBuild()) return iosWhiteDoorOpen(door, readIosWhiteStoreUnlock());
   if (relocked(door)) return false;
   if (tokenGrants(door)) return true;
@@ -602,6 +604,7 @@ export function setSessionHealerForTests(fn: (() => Promise<boolean>) | null): v
  * pass is verified afterwards.
  */
 export async function healFromSession(): Promise<boolean> {
+  if (IOS_WHITE_BUNDLE) return false;
   if (healer) return healer();
   if (!hasLoginSessionHint() || cannotReachServer()) return false;
   try {
@@ -626,6 +629,12 @@ export async function settleStoredPass(): Promise<ReverifyOutcome> {
 }
 
 export function bootEntitlement(): void {
+  // Constant-folded in the iOS bundle so email login and pass refresh are not shipped.
+  if (IOS_WHITE_BUNDLE) {
+    bootReady = true;
+    notifyEntitlement();
+    return;
+  }
   // The iOS app must not call /api/config or retire the StoreKit flag after amnesty.
   if (readIosWhiteBuild()) {
     bootReady = true;

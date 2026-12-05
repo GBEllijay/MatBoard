@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Chrome } from '../components/Chrome';
 import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { ScoreboardSkinSwitcher } from '../components/ScoreboardSkinSwitcher';
@@ -47,6 +47,7 @@ import { needsRefDecision, outcomeSubtitle } from '../lib/outcomes';
 
 const MATCH_LENGTH_OPTIONS = durationOptions(MATCH_LENGTH_RANGE);
 import { scoreboardSkinClass } from '../lib/scoreboardSkin';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 
 export function MatchControllerPage() {
   const match = useMatchState();
@@ -54,6 +55,7 @@ export function MatchControllerPage() {
   const [castNote, setCastNote] = useState('');
   const [tvHelpOpen, setTvHelpOpen] = useState(false);
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const board = useMatchBoard();
   const suite = board.suite;
   const remaining = remainingNow(match);
@@ -135,21 +137,27 @@ export function MatchControllerPage() {
             <button
               type="button"
               className="chip"
-              onClick={() =>
+              onClick={() => {
+                if (IOS_WHITE_BUNDLE) {
+                  navigate(board.originPath(scoreboardPath(linkedId)));
+                  return;
+                }
                 openDisplayWindow({
                   fromSuite: suite.fromSuite,
                   fromUnlimited: suite.fromUnlimited,
                   fromWhite: suite.fromWhite,
                   whiteBoard: board.whiteBoard,
                   kidsSkin: board.kidsSkin,
-                })
-              }
+                });
+              }}
             >
               Display
             </button>
-            <button type="button" className="chip chip--gold" onClick={() => void onCast()}>
-              Cast
-            </button>
+            {IOS_WHITE_BUNDLE ? null : (
+              <button type="button" className="chip chip--gold" onClick={() => void onCast()}>
+                Cast
+              </button>
+            )}
           </>
         }
       />
@@ -402,7 +410,7 @@ export function MatchControllerPage() {
               {readIosWhiteBuild() ? (
                 <>
                   Plug a computer into the TV. Open Advantage on that computer and go to <strong>Display</strong> / the
-                  scoreboard screen. Press <strong>F</strong> (or use the fullscreen control) so the board fills the TV.
+                  scoreboard screen. Use fullscreen there so the board fills the TV.
                 </>
               ) : (
                 <>

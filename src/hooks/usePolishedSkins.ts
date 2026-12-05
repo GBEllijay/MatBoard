@@ -9,16 +9,19 @@ import { isWhiteUnlocked } from '../lib/whiteUnlock';
 import { whiteBaseSkinsOpen } from '../lib/whiteSkinTier';
 import { loadedPolishedSkin, loadPolishedSkin, type PolishedSkinModule } from '../skins/polished/load';
 import { useSeatDoor } from './useSeatDoor';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 
 /**
  * Media Edition and above on this browser: exactly the /media hub door
  * (mediaConsoleDoorOpen). Read only; grants nothing.
  */
 export function usePolishedSkinsUnlocked(): boolean {
+  if (IOS_WHITE_BUNDLE) return false;
   return polishedSkinsUnlocked(useSeatDoor());
 }
 
 function readWhiteBaseSkinTier(): boolean {
+  if (IOS_WHITE_BUNDLE) return isWhiteUnlocked();
   return whiteBaseSkinsOpen({
     white: isWhiteUnlocked(),
     student: isStudentEditionUnlocked(),

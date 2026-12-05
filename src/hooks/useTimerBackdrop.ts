@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { mediaConsoleDoorOpen } from '../lib/productNames';
 import { useSeatDoor } from './useSeatDoor';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import {
   getTimerBackdrop,
   timerBackdropForAccess,
@@ -19,6 +20,7 @@ export function useTimerBackdropPrefs(): TimerBackdropPrefs {
  * implies Media (tierImplications.ts) open it with no list kept here.
  */
 export function useTimerBackdropUnlocked(): boolean {
+  if (IOS_WHITE_BUNDLE) return false;
   return mediaConsoleDoorOpen(useSeatDoor());
 }
 
