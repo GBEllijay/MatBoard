@@ -37,6 +37,7 @@ path_re = re.compile(r'coach|instructor|student-edition|clipboard|pro-plus|pro-c
 hits = []
 files = 0
 bytes_total = 0
+js_parts = []
 for dirpath, _, names in os.walk(root):
     for name in names:
         full = os.path.join(dirpath, name)
@@ -55,6 +56,8 @@ for dirpath, _, names in os.walk(root):
             continue
         for token in allow:
             text = text.replace(token, '')
+        if ext == '.js':
+            js_parts.append(text)
         for label, pattern in patterns:
             match = pattern.search(text)
             if not match:
@@ -74,6 +77,17 @@ for relative in required:
 for forbidden in ('sw.js', 'manifest.webmanifest'):
     if os.path.isfile(os.path.join(root, forbidden)):
         hits.append(f'unexpected {forbidden}')
+
+# Cue files are not images, so the asset walk does not require them. A stubbed
+# audio module also drops the URL strings from the scripts.
+for relative in ('sounds/combate.mp3', 'sounds/parou-stop-gaming-mic.mp3'):
+    full = os.path.join(root, relative)
+    if not os.path.isfile(full) or os.path.getsize(full) < 1000:
+        hits.append(f'missing or tiny {relative}')
+blob = '\n'.join(js_parts)
+for marker in ('sounds/combate.mp3', 'sounds/parou-stop-gaming-mic.mp3', 'AudioContext', 'matboard.audio.v1'):
+    if marker not in blob:
+        hits.append(f'audio module missing {marker}')
 
 print(f'bundle files: {files}')
 print(f'bundle bytes: {bytes_total}')

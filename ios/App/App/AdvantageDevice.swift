@@ -34,6 +34,12 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             configureAdvantagePlaybackSession()
             call.resolve(["ready": true])
+            // The page sets navigator.audioSession after this returns. WebKit
+            // can then drop mixWithOthers. Put the category back so a music app
+            // keeps playing under the bell.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                configureAdvantagePlaybackSession()
+            }
         }
     }
 
