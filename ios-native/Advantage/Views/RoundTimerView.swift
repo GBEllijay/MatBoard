@@ -1,7 +1,8 @@
+import PhotosUI
 import SwiftUI
 import Combine
 
-/// The round timer screen. The clock itself lives in `TimerHub`, so it keeps running when this screen is left.
+/// The round timer. The chosen skin fills the screen. Settings live in the options sheet.
 struct RoundTimerView: View {
     @EnvironmentObject var hub: TimerHub
 
@@ -12,53 +13,45 @@ struct RoundTimerContent: View {
     @EnvironmentObject var data: AppData
     @EnvironmentObject var store: Store
     @ObservedObject var clock: RoundClock
+    @State private var showOptions = false
     @State private var showTV = false
-    /// Phones held sideways have a short, wide screen (compact height).
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
-    private var sideways: Bool { verticalSizeClass == .compact }
-    /// iPad full screen and big windows: clock on one side, controls on the other.
-    private var wide: Bool { horizontalSizeClass == .regular && verticalSizeClass == .regular }
+    @State private var fullscreen = false
 
     var body: some View {
-        MatScreen {
-            if wide {
-                // iPad: the clock grows to fill the screen. Large text still scrolls.
-                FillScroll { size in
-                    wideBody(size)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
-                }
-            } else {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        if sideways {
-                            // Sideways: the clock and its buttons share the short screen, so Start is never below the fold.
-                            HStack(alignment: .center, spacing: 16) {
-                                face
-                                controls.frame(maxWidth: 360)
-                            }
-                        } else {
-                            face
-                            controls
-                        }
-                        settings
-                        soundSettings
-                        screenSettings
+        TimerSkinStage(
+            skinID: data.timerSkin,
+            phaseLine: phaseLine,
+            time: faceTime,
+            progress: progress,
+            resting: isRest,
+            urgent: urgent,
+            backdrop: data.timerBackdropImage,
+            logo: data.timerLogoImage,
+            onClock: { clock.toggle() },
+            onPhase: { fullscreen.toggle() },
+            onBackground: { showOptions = true }
+        )
+        .statusBarHidden(fullscreen)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !fullscreen {
+                    Button { fullscreen = true } label: {
+                        Text("Fullscreen")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(Color(hex: 0x1C1C1E).opacity(0.92), in: Capsule())
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
-                    .frame(maxWidth: 720)
-                    .frame(maxWidth: .infinity)
+                    .accessibilityHint("Hides the clock chrome")
                 }
-                .scrollIndicators(.visible)
             }
         }
-        .navigationTitle("Rounds")
-        .fullScreenCover(isPresented: $showTV) { TVTimer(clock: clock, paint: paint) }
+        .sheet(isPresented: $showOptions) { optionsSheet }
+        .fullScreenCover(isPresented: $showTV) {
+            TVTimer(clock: clock, skinID: data.timerSkin, backdrop: data.timerBackdropImage, logo: data.timerLogoImage)
+        }
         .onAppear {
-            // A timer that has not started follows the saved settings. A running one is left alone.
             if !clock.hasStarted { clock.config = data.timer; clock.reset() }
             #if DEBUG
             applyScreenshotLaunchArgs()
@@ -66,44 +59,25 @@ struct RoundTimerContent: View {
         }
     }
 
-    @ViewBuilder
-    private func wideBody(_ size: CGSize) -> some View {
-        let landscape = size.width >= size.height
-        if landscape {
-            HStack(alignment: .center, spacing: 20) {
-                face
-                VStack(spacing: 16) {
-                    controls
-                    settings
-                    soundSettings
-                    screenSettings
-                }
-                .frame(maxWidth: min(520, size.width * 0.45))
-            }
-        } else {
-            // Portrait iPad: a large clock on top, settings below, so both use the height.
-            VStack(spacing: 16) {
-                face
-                    .frame(maxHeight: max(360, size.height * 0.45))
-                VStack(spacing: 16) {
-                    controls
-                    settings
-                    soundSettings
-                    screenSettings
-                }
-            }
+    private var isRest: Bool {
+        if case .rest = clock.snapshot.phase { return true }
+        return false
+    }
+
+    private var phaseLine: String {
+        let rounds = clock.config.rounds
+        switch clock.snapshot.phase {
+        case .prep: return "GET READY"
+        case .work(let r): return "WORK · ROUND \(r) / \(rounds)"
+        case .rest(let r): return "REST · ROUND \(r) / \(rounds)"
+        case .done: return "DONE"
         }
     }
 
-    private var paint: SkinPaint { SkinCatalog.paint(data.timerSkin) }
-
-    private var phaseColor: Color {
-        switch clock.snapshot.phase {
-        case .prep: return paint.prep
-        case .work: return paint.work
-        case .rest: return paint.rest
-        case .done: return paint.done
-        }
+    private var faceTime: String {
+        let s = clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining
+        let minutes = s / 60
+        return String(format: minutes > 99 ? "%d:%02d" : "%02d:%02d", minutes, s % 60)
     }
 
     private var progress: Double {
@@ -112,23 +86,38 @@ struct RoundTimerContent: View {
         return 1 - Double(s.remaining) / Double(s.phaseLength)
     }
 
-    private var face: some View {
-        SkinnedTimerFace(
-            paint: paint,
-            title: SkinCatalog.phaseTitle(data.timerSkin, phase: clock.snapshot.phase),
-            time: clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining),
-            detail: "\(clock.config.rounds) rounds · \(clockString(clock.config.roundSeconds)) work · \(clockString(clock.config.restSeconds)) rest",
-            progress: progress,
-            color: phaseColor,
-            wide: wide && !sideways,
-            urgent: paint.digits == .led && clock.snapshot.phase.isWork && clock.snapshot.remaining <= 10 && clock.snapshot.remaining > 0
-        )
-        .frame(maxWidth: wide ? .infinity : (sideways ? 280 : 420))
+    private var urgent: Bool {
+        data.timerSkin == "LED_GYM_WALL" && clock.snapshot.remaining > 0 && clock.snapshot.remaining <= 10 && clock.snapshot.phase != .done
     }
 
-    private var controls: some View {
-        VStack(spacing: 10) {
-            AdaptiveRow(spacing: 10) {
+    private var optionsSheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    transport
+                    settings
+                    soundSettings
+                    screenSettings
+                    backdropSection
+                }
+                .padding(16)
+            }
+            .background(Color(hex: 0x0E1624))
+            .navigationTitle("Training options")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { showOptions = false }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private var transport: some View {
+        VStack(spacing: 8) {
+            AdaptiveRow(spacing: 8) {
                 Button(clock.running ? "Pause" : (clock.hasStarted && clock.snapshot.phase != .done ? "Resume" : "Start")) { clock.toggle() }
                     .buttonStyle(PrimaryButtonStyle())
                 Button("Skip") { clock.skip() }
@@ -137,7 +126,7 @@ struct RoundTimerContent: View {
                 Button("Reset") { clock.reset() }
                     .buttonStyle(GhostButtonStyle())
             }
-            Button { showTV = true } label: { Label("TV timer", systemImage: "tv") }
+            Button { showOptions = false; showTV = true } label: { Label("TV timer", systemImage: "tv") }
                 .buttonStyle(GhostButtonStyle())
         }
     }
@@ -163,18 +152,8 @@ struct RoundTimerContent: View {
     @AppStorage(CuePrefs.endKey) private var endCueRaw = EndCue.buzzer.rawValue
     @AppStorage(CuePrefs.startKey) private var startCueRaw = StartCue.combate.rawValue
 
-    /// Sound choices. They apply to the scoreboard too (it uses the End sound). Not locked while the clock runs.
     private var soundSettings: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: "Sounds")
-            Text("Round start").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-            Picker("Round start", selection: Binding(
-                get: { StartCue(rawValue: startCueRaw) ?? .combate },
-                set: { startCueRaw = $0.rawValue; Cues.previewStart($0) }
-            )) {
-                ForEach(StartCue.allCases) { Text($0.label).tag($0) }
-            }
-            .pickerStyle(.segmented)
             Text("Training end cue")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Theme.ink)
@@ -187,22 +166,41 @@ struct RoundTimerContent: View {
             .tint(Theme.logoBlue)
             .frame(minHeight: Theme.minTap)
             SkinTray(ids: SkinCatalog.timerPickerIDs, role: .timer, selection: $data.timerSkin, unlocked: store.isUnlocked)
-            Button("Reset session") { clock.reset() }
+            Toggle(isOn: $data.cueMuted) {
+                Text("Mute").foregroundStyle(Theme.gold2).frame(maxWidth: .infinity)
+            }
+            .tint(Theme.logoBlue)
+            .frame(minHeight: Theme.minTap)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Volume").font(.subheadline.weight(.heavy)).foregroundStyle(Theme.gold2)
+                Slider(value: $data.cueVolume, in: 0...1)
+                    .tint(Theme.logoBlue)
+            }
+            Toggle(isOn: $data.cueVibrate) {
+                Text("Vibrate").foregroundStyle(Theme.gold2).frame(maxWidth: .infinity)
+            }
+            .tint(Theme.logoBlue)
+            .frame(minHeight: Theme.minTap)
+            Text("Round start").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+            Picker("Round start", selection: Binding(
+                get: { StartCue(rawValue: startCueRaw) ?? .combate },
+                set: { startCueRaw = $0.rawValue }
+            )) {
+                ForEach(StartCue.allCases) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Button("Reset session") { clock.reset(); showOptions = false }
                 .buttonStyle(ResetSessionButtonStyle())
-            Text("The scoreboard uses the same end sound.")
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
         }
-        .advCard()
+        .padding(16)
+        .background(Color(hex: 0x121826), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var endCueRow: some View {
         let choice = EndCue(rawValue: endCueRaw) ?? .buzzer
         return HStack(spacing: 8) {
             ForEach(EndCue.allCases) { cue in
-                Button {
-                    endCueRaw = cue.rawValue
-                } label: {
+                Button { endCueRaw = cue.rawValue } label: {
                     Text(cue.label)
                         .font(.subheadline.weight(.heavy))
                         .multilineTextAlignment(.center)
@@ -212,7 +210,6 @@ struct RoundTimerContent: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .padding(.horizontal, 6)
                         .background(choice == cue ? Theme.logoBlue : Theme.navy2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(choice == cue ? Color.clear : Theme.line, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(choice == cue ? .isSelected : [])
@@ -224,18 +221,74 @@ struct RoundTimerContent: View {
 
     private var screenSettings: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: "Screen")
             Toggle(isOn: $data.keepScreenAwake) {
                 Text("Keep screen awake during rounds").foregroundStyle(Theme.ink)
             }
             .tint(Theme.blue2)
             .frame(minHeight: Theme.minTap)
-            Text("Stops the phone from locking while a round runs, so a mirrored TV does not go black. Sounds still play if the phone is locked.")
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
         }
         .advCard()
     }
+
+    private var backdropSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Background & logo")
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(Color(hex: 0xF7F4EE))
+                .frame(maxWidth: .infinity)
+            ZStack {
+                if let image = data.timerBackdropImage {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Color.black
+                }
+                Text("5:00")
+                    .font(.system(size: 28, weight: .black))
+                    .foregroundStyle(.white)
+            }
+            .frame(height: 88)
+            .frame(maxWidth: 160)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            PhotosPicker(selection: $backdropItem, matching: .images) {
+                Text(data.timerBackdrop == nil ? "Upload background" : "Replace background")
+                    .frame(maxWidth: .infinity, minHeight: Theme.minTap)
+            }
+            .buttonStyle(GhostButtonStyle())
+            if data.timerBackdrop != nil {
+                Button("Clear background") { data.timerBackdrop = nil }
+                    .buttonStyle(GhostButtonStyle())
+            }
+            PhotosPicker(selection: $logoItem, matching: .images) {
+                Text(data.timerLogo == nil ? "Upload logo" : "Replace logo")
+                    .frame(maxWidth: .infinity, minHeight: Theme.minTap)
+            }
+            .buttonStyle(GhostButtonStyle())
+            if data.timerLogo != nil {
+                Button("Clear logo") { data.timerLogo = nil }
+                    .buttonStyle(GhostButtonStyle())
+            }
+            Text("Pictures stay on this iPhone and in the backup.")
+                .font(.footnote)
+                .foregroundStyle(Theme.muted)
+        }
+        .padding(16)
+        .background(Color(hex: 0x121826), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onChange(of: backdropItem) { _, item in
+            Task { @MainActor in
+                guard let raw = try? await item?.loadTransferable(type: Data.self) else { return }
+                data.timerBackdrop = AppData.jpeg(raw, maxSide: 1600)
+            }
+        }
+        .onChange(of: logoItem) { _, item in
+            Task { @MainActor in
+                guard let raw = try? await item?.loadTransferable(type: Data.self) else { return }
+                data.timerLogo = AppData.jpeg(raw, maxSide: 512)
+            }
+        }
+    }
+
+    @State private var backdropItem: PhotosPickerItem?
+    @State private var logoItem: PhotosPickerItem?
 
     private var countStepper: some View {
         let v = clock.config.rounds
@@ -247,7 +300,6 @@ struct RoundTimerContent: View {
         )
     }
 
-    /// Plus / minus row. Same steps and limits as the old system stepper (clamped to the range).
     private func stepper(_ label: String, value: Int, step: Int, range: ClosedRange<Int>, set: @escaping (Int) -> Void) -> some View {
         ValueStepper(
             label: label, value: value == 0 ? "Off" : clockString(value),
@@ -268,7 +320,6 @@ struct RoundTimerContent: View {
     #if DEBUG
     private static var didApplyLaunchArgs = false
 
-    /// Debug-only screenshot hooks: -autoStartTimer, -timerElapsed <seconds>, -openTVTimer.
     private func applyScreenshotLaunchArgs() {
         guard !Self.didApplyLaunchArgs else { return }
         Self.didApplyLaunchArgs = true
@@ -276,77 +327,67 @@ struct RoundTimerContent: View {
         if let i = args.firstIndex(of: "-timerElapsed"), i + 1 < args.count, let e = TimeInterval(args[i + 1]) {
             clock.seekForScreenshot(elapsed: e)
         }
-        if args.contains("-autoStartTimer") {
-            clock.start()
-        }
-        if args.contains("-openTVTimer") {
-            showTV = true
-        }
+        if args.contains("-autoStartTimer") { clock.start() }
+        if args.contains("-openTVTimer") { showTV = true }
     }
     #endif
 }
 
-/// Full-screen timer for the gym TV.
+/// Full-screen timer for the gym TV. Same skin as the phone, with only Done and Pause.
 struct TVTimer: View {
     @ObservedObject var clock: RoundClock
-    var paint: SkinPaint
+    var skinID: String
+    var backdrop: UIImage?
+    var logo: UIImage?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        GeometryReader { geo in
-            let unit = min(geo.size.width, geo.size.height * 1.6) / 20
-            VStack(spacing: unit * 0.2) {
-                Text(clock.snapshot.phase.title.uppercased())
-                    .font(Theme.Font.tvLabel(unit * Theme.TV.timerPhase))
-                    .tracking(unit * 0.12)
-                    .minimumScaleFactor(0.3)
-                    .lineLimit(1)
-                    .foregroundStyle(color)
-                Text(clockString(clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining))
-                    .font(Theme.Font.digits(unit * Theme.TV.timerClock))
-                    .foregroundStyle(color)
-                    .shadow(color: color.opacity(paint.digits == .led ? 0.8 : 0.25), radius: paint.digits == .led ? 12 : 0)
-                    .minimumScaleFactor(0.3)
-                    .lineLimit(1)
-                // Phase progress bar in the phase color.
-                GeometryReader { g in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(paint.track)
-                        Capsule().fill(color).frame(width: g.size.width * progress)
-                            .shadow(color: color.opacity(0.35), radius: 6)
-                    }
-                }
-                .frame(height: max(6, unit * 0.25))
-                .padding(.horizontal, unit)
-                HStack {
-                    Button("Done") { dismiss() }
-                    Spacer()
-                    Button(clock.running ? "Pause" : "Start") { clock.toggle() }
-                }
-                .buttonStyle(TVChipButtonStyle())
-                .padding(.top, unit * 0.3)
+        ZStack(alignment: .bottom) {
+            TimerSkinStage(
+                skinID: skinID,
+                phaseLine: phaseLine,
+                time: faceTime,
+                progress: progress,
+                resting: isRest,
+                urgent: skinID == "LED_GYM_WALL" && clock.snapshot.remaining > 0 && clock.snapshot.remaining <= 10,
+                backdrop: backdrop,
+                logo: logo,
+                onClock: { clock.toggle() },
+                onPhase: {},
+                onBackground: {}
+            )
+            HStack {
+                Button("Done") { dismiss() }
+                Spacer()
+                Button(clock.running ? "Pause" : "Start") { clock.toggle() }
             }
-            .padding(unit * 0.5)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(SkinFill(paint: paint))
+            .buttonStyle(TVChipButtonStyle())
+            .padding()
         }
         .ignoresSafeArea()
         .persistentSystemOverlays(.hidden)
         .statusBarHidden()
     }
 
+    private var isRest: Bool { if case .rest = clock.snapshot.phase { return true }; return false }
+
+    private var phaseLine: String {
+        switch clock.snapshot.phase {
+        case .prep: return "GET READY"
+        case .work(let r): return "WORK · ROUND \(r)"
+        case .rest(let r): return "REST · ROUND \(r)"
+        case .done: return "DONE"
+        }
+    }
+
+    private var faceTime: String {
+        let s = clock.snapshot.phase == .done ? 0 : clock.snapshot.remaining
+        return String(format: "%02d:%02d", s / 60, s % 60)
+    }
+
     private var progress: Double {
         let s = clock.snapshot
         guard s.phaseLength > 0 else { return 1 }
         return min(1, max(0, 1 - Double(s.remaining) / Double(s.phaseLength)))
-    }
-
-    private var color: Color {
-        switch clock.snapshot.phase {
-        case .prep: return paint.prep
-        case .work: return paint.work
-        case .rest: return paint.rest
-        case .done: return paint.done
-        }
     }
 }

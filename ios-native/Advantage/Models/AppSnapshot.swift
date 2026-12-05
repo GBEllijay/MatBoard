@@ -22,6 +22,13 @@ struct AppSnapshot: Codable, Equatable, Sendable {
     var bracketSkin: String?
     /// "Extra loud (for rooms with music)". Optional so older backups still import.
     var extraLoud: Bool?
+    /// Mute, volume (0...1), and vibrate. Optional so older backups still import.
+    var cueMuted: Bool?
+    var cueVolume: Double?
+    var cueVibrate: Bool?
+    /// Round-timer background and logo, as JPEG. Optional so older backups still import.
+    var timerBackdrop: Data?
+    var timerLogo: Data?
 
     static func decode(_ data: Data) throws -> AppSnapshot {
         let decoder = JSONDecoder()

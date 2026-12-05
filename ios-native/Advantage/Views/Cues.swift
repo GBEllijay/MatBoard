@@ -55,11 +55,31 @@ enum CuePrefs {
     static let endKey = "advantage.cue.end"
     static let startKey = "advantage.cue.start"
     static let loudKey = "advantage.cue.extraLoud"
+    static let muteKey = "advantage.cue.muted"
+    static let volumeKey = "advantage.cue.volume"
+    static let vibrateKey = "advantage.cue.vibrate"
 
     /// "Extra loud (for rooms with music)". The cue ducks other audio instead of mixing under it.
     static var extraLoud: Bool {
         get { UserDefaults.standard.bool(forKey: loudKey) }
         set { UserDefaults.standard.set(newValue, forKey: loudKey) }
+    }
+
+    static var muted: Bool {
+        get { UserDefaults.standard.bool(forKey: muteKey) }
+        set { UserDefaults.standard.set(newValue, forKey: muteKey) }
+    }
+
+    /// 0...1. Missing means full volume.
+    static var volume: Double {
+        get { UserDefaults.standard.object(forKey: volumeKey) == nil ? 1 : UserDefaults.standard.double(forKey: volumeKey) }
+        set { UserDefaults.standard.set(min(1, max(0, newValue)), forKey: volumeKey) }
+    }
+
+    /// Missing means the cue still vibrates, which is how the app shipped.
+    static var vibrate: Bool {
+        get { UserDefaults.standard.object(forKey: vibrateKey) == nil ? true : UserDefaults.standard.bool(forKey: vibrateKey) }
+        set { UserDefaults.standard.set(newValue, forKey: vibrateKey) }
     }
 
     static var endCue: EndCue {
@@ -203,7 +223,7 @@ enum Cues {
         try? AVAudioSession.sharedInstance().setActive(true)
         guard let p = players[sound] else { return false }
         p.currentTime = 0
-        p.volume = muted ? 0 : 1
+        p.volume = (muted || CuePrefs.muted) ? 0 : Float(CuePrefs.volume)
         let ok = p.play()
         let state = UIApplication.shared.applicationState
         log.info("play \(sound.rawValue, privacy: .public) ok=\(ok, privacy: .public) appState=\(state.rawValue, privacy: .public)")
@@ -266,7 +286,7 @@ enum Cues {
         let sound = sound(forEnd: CuePrefs.endCue, match: match)
         play(sound)
         endCueEndsAt = Date().addingTimeInterval(duration(of: sound) + 0.1)
-        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        if CuePrefs.vibrate { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
         UINotificationFeedbackGenerator().notificationOccurred(.error)
     }
 

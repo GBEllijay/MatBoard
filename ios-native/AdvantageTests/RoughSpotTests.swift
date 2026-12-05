@@ -66,6 +66,7 @@ final class RoughSpotTests: XCTestCase {
             "format", "version", "roster", "tournaments", "timer", "matchSeconds",
             "endCue", "startCue", "keepScreenAwake",
             "scoreboardSkin", "timerSkin", "bracketSkin", "extraLoud",
+            "cueMuted", "cueVolume", "cueVibrate", "timerBackdrop", "timerLogo",
         ]
         XCTAssertEqual(Set(json.keys), expected, "The backup keys changed. Make sure the new data is restored on import too.")
         let timer = try XCTUnwrap(json["timer"] as? [String: Any])

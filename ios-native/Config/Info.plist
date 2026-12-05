@@ -26,6 +26,24 @@
 	<string>public.app-category.sports</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Fonts/anton-latin-400-normal.ttf</string>
+		<string>Fonts/baloo-2-latin-800-normal.ttf</string>
+		<string>Fonts/lilita-one-latin-400-normal.ttf</string>
+		<string>Fonts/cinzel-latin-700-normal.ttf</string>
+		<string>Fonts/oswald-latin-700-normal.ttf</string>
+		<string>Fonts/bungee-latin-400-normal.ttf</string>
+		<string>Fonts/oxanium-latin-800-normal.ttf</string>
+		<string>Fonts/kanit-latin-800-normal.ttf</string>
+		<string>Fonts/grenze-latin-800-normal.ttf</string>
+		<string>Fonts/russo-one-latin-400-normal.ttf</string>
+		<string>Fonts/pirata-one-latin-400-normal.ttf</string>
+		<string>Fonts/unbounded-latin-800-normal.ttf</string>
+		<string>Fonts/big-shoulders-display-latin-900-normal.ttf</string>
+		<string>Fonts/chakra-petch-latin-700-normal.ttf</string>
+		<string>Fonts/press-start-2p-latin-400-normal.ttf</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

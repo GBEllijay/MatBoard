@@ -97,7 +97,7 @@ struct RootView: View {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
                     destination(route)
-                        .homeLogoToolbar()
+                        .homeLogoToolbar(clearBar: route == .timer)
                 }
         }
         // While a round is running, every other screen shows a banner that goes back to it.
@@ -182,14 +182,13 @@ struct HomeLogoButton: View {
 }
 
 extension View {
-    func homeLogoToolbar() -> some View {
+    func homeLogoToolbar(clearBar: Bool = false) -> some View {
         toolbar {
             ToolbarItem(placement: .topBarLeading) { PenaltyBackButton() }
             ToolbarItem(placement: .principal) { HomeLogoButton() }
         }
         .navigationBarBackButtonHidden(true)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Theme.navy.opacity(0.94), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(clearBar ? .hidden : .visible, for: .navigationBar)
     }
 }

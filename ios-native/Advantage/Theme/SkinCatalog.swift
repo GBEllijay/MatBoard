@@ -142,6 +142,50 @@ enum SkinCatalog {
         paints[id] ?? paints[defaultBracket]!
     }
 
+    /// LED Gym Wall Clock is a red gym readout in work and in rest.
+    /// The website's amber break is a gold-paint bug, not the skin.
+    static let ledReadoutHex: UInt32 = 0xFF3B30
+
+    static func timerInkHex(id: String, resting: Bool) -> UInt32 {
+        if id == "LED_GYM_WALL" { return ledReadoutHex }
+        return resting ? 0xFBBF24 : 0xF5F1E8
+    }
+
+    /// PostScript name of the OFL face bundled for this timer, when it has one.
+    static func timerFontName(_ id: String) -> String? {
+        switch id {
+        case "heavy-metal": return "Anton-Regular"
+        case "kids-arcade", "creature-anime": return "Baloo2-ExtraBold"
+        case "kids-sticker": return "LilitaOne"
+        case "visionary": return "Cinzel-Bold"
+        case "stage": return "Oswald-Bold"
+        case "psychedelic": return "Bungee-Regular"
+        case "mech-battle": return "ChakraPetch-Bold"
+        case "reggae": return "Kanit-ExtraBold"
+        case "dungeon-quest": return "Grenze-ExtraBold"
+        case "arcade-fighter": return "RussoOne-Regular"
+        case "idol-hunters": return "Unbounded-ExtraBold"
+        case "shinobi-anime": return "Oswald-Bold"
+        default: return nil
+        }
+    }
+
+    static func timerBackgroundAsset(_ id: String) -> String? {
+        switch id {
+        case "woodblock": return "skin-bg-woodblock"
+        case "visionary": return "skin-bg-visionary"
+        case "reggae": return "skin-bg-reggae"
+        case "psychedelic": return "skin-bg-psychedelic"
+        case "creature-anime": return "skin-bg-creature"
+        case "shinobi-anime": return "skin-bg-shinobi"
+        case "arcade-fighter": return "skin-bg-arcade-fighter"
+        case "mech-battle": return "skin-bg-mech"
+        case "dungeon-quest": return "skin-bg-dungeon"
+        case "idol-hunters": return "skin-bg-idol"
+        default: return nil
+        }
+    }
+
     /// Poster skins use their own rest wording. Everyone else keeps the clock's phase title.
     static func phaseTitle(_ id: String, phase: TimerPhase) -> String {
         switch (id, phase) {

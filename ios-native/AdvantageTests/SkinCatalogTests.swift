@@ -66,6 +66,16 @@ final class SkinCatalogTests: XCTestCase {
         XCTAssertEqual(SkinCatalog.timerSkin(legacy.timerSkin), SkinCatalog.defaultTimer)
     }
 
+    func testLedGymWallClockStaysRedInWorkAndRest() {
+        XCTAssertEqual(SkinCatalog.ledReadoutHex, 0xFF3B30)
+        XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: false), 0xFF3B30)
+        XCTAssertEqual(SkinCatalog.timerInkHex(id: "LED_GYM_WALL", resting: true), 0xFF3B30)
+        XCTAssertEqual(LedGlyph.lit("1"), [false, true, true, false, false, false, false])
+        XCTAssertEqual(LedGlyph.lit("8")?.filter { $0 }.count, 7)
+        XCTAssertEqual(LedGlyph.lit("0")?.filter { $0 }.count, 6)
+        XCTAssertNil(LedGlyph.lit(":"))
+    }
+
     func testEndCueLabelMatchesTheWebsite() {
         XCTAssertEqual(EndCue.parou.label, "PAROU! (\"STOP!\")")
         XCTAssertEqual(EndCue.buzzer.label, "Buzzer")
