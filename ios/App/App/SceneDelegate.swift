@@ -451,6 +451,8 @@ final class AdvantageRoundEndForeground: NSObject, UNUserNotificationCenterDeleg
     }
 }
 
+private var didLogAdvantagePlayback = false
+
 /// Playback so the bells play with the silent switch on, at the media volume.
 /// mixWithOthers keeps a music app playing. Set at launch, when the web view
 /// loads, when the app becomes active, and from the web layer before the first
@@ -464,6 +466,11 @@ func configureAdvantagePlaybackSession() {
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         }
         try session.setActive(true)
+        if !didLogAdvantagePlayback {
+            didLogAdvantagePlayback = true
+            let mixed = session.categoryOptions.contains(mix)
+            NSLog("Advantage playback session \(session.category.rawValue) mixWithOthers=\(mixed)")
+        }
     } catch {
         NSLog("Advantage playback session was not set: \(error.localizedDescription)")
     }
@@ -626,6 +633,16 @@ public class AdvantageRoundEndAlertsPlugin: CAPPlugin, CAPBridgedPlugin {
 }
 
 class AdvantageBridgeViewController: CAPBridgeViewController {
+    /// Capacitor 8 already clears the gesture requirement and allows inline
+    /// playback. Keep both so a later default cannot block the bell after the
+    /// first tap, or force the cue into a fullscreen player.
+    override open func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let config = super.webViewConfiguration(for: instanceConfiguration)
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+        return config
+    }
+
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
         AdvantageAudioResume.shared.attach(self)

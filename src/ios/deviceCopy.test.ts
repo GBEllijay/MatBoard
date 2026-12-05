@@ -58,3 +58,31 @@ test('the built iOS bundle does not say the scoreboard is on for this browser', 
   assert.deepEqual(hits, []);
   assert.equal(existsSync(join(dist, 'samples', 'bracket-roster-sample.csv')), true);
 });
+
+test('the iOS bundle keeps Combate and Parou, and the sound module is not a stub', () => {
+  const dist = join(root, 'dist-ios');
+  assert.equal(existsSync(dist), true, 'run npm run build:ios before this test');
+  for (const relative of ['sounds/combate.mp3', 'sounds/parou-stop-gaming-mic.mp3']) {
+    const file = join(dist, relative);
+    assert.equal(existsSync(file), true, relative);
+    assert.ok(statSync(file).size > 1000, `${relative} is too small to be a cue`);
+  }
+  const stubs = read('scripts/ios/dormantStubPlugin.ts');
+  assert.doesNotMatch(stubs, /['"]lib\/audio['"]/);
+  assert.doesNotMatch(stubs, /audio\.ts/);
+  let blob = '';
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (name.endsWith('.js')) blob += readFileSync(full, 'utf8');
+    }
+  };
+  walk(dist);
+  for (const marker of ['sounds/combate.mp3', 'sounds/parou-stop-gaming-mic.mp3', 'AudioContext', 'matboard.audio.v1']) {
+    assert.equal(blob.includes(marker), true, `built script is missing ${marker}`);
+  }
+});

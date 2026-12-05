@@ -19,9 +19,12 @@ test('cue haptics stay behind the vibrate switch, and score taps still do not vi
   assert.match(audio, /playCue\(startCueVoices\(\), \[18, 30, 18\]\)/);
   assert.match(audio, /playCue\(resumeCueVoices\(\), \[18\]\)/);
   assert.match(audio, /playCue\(warningCueVoices\(\), \[40, 40, 40, 40, 80\]\)/);
-  assert.match(audio, /await ensureIosPlaybackSession\(\)/);
+  assert.match(audio, /startGestureAudio\(/);
+  assert.match(audio, /startNativeSession: \(\) => ensureIosPlaybackSession\(\)/);
+  assert.doesNotMatch(audio, /await ensureIosPlaybackSession\(\)/);
   assert.match(audio, /export function armAudioUnlockOnFirstGesture/);
   assert.match(read('../main.tsx'), /armAudioUnlockOnFirstGesture\(\)/);
+  assert.match(read('./main.tsx'), /setPlaybackAudioSession\(\)/);
   assert.match(read('./main.tsx'), /armAudioUnlockOnFirstGesture\(\)/);
   assert.match(audio, /const TRAIN_END_VIBE = \[220, 80, 220, 80, 320\]/);
   assert.match(audio, /const MATCH_END_VIBE = \[280, 70, 280, 70, 420\]/);
@@ -86,6 +89,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(device, /UIApplication\.shared\.isIdleTimerDisabled = disabled/);
   assert.match(device, /func preparePlayback/);
   assert.match(device, /configureAdvantagePlaybackSession\(\)/);
+  assert.match(device, /asyncAfter\(deadline: \.now\(\) \+ 0\.35\)/);
   assert.match(device, /UIActivityViewController\(activityItems: \[url\], applicationActivities: nil\)/);
   assert.match(device, /popoverPresentationController/);
   assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("start"\)/);
@@ -119,6 +123,9 @@ test('an audio interruption resumes playback and tells the page to resume', () =
   assert.match(delegate, /func restoreAdvantagePlaybackAfterInterruption\(\)/);
   assert.match(delegate, /configureAdvantagePlaybackSession\(\)/);
   assert.match(delegate, /setActive\(true\)/);
+  assert.match(delegate, /allowsInlineMediaPlayback = true/);
+  assert.match(delegate, /mediaTypesRequiringUserActionForPlayback = \[\]/);
+  assert.match(delegate, /NSLog\("Advantage playback session/);
   assert.match(delegate, /window\.dispatchEvent\(new Event\('advantage:audio-resume'\)\)/);
   assert.match(delegate, /queue: \.main/);
   assert.match(delegate, /DispatchQueue\.main\.async/);
