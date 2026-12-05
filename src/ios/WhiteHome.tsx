@@ -5,14 +5,17 @@ import { HomeMark } from '../components/HomeMark';
 import { InstructionsButton } from '../components/InstructionsButton';
 import { LiveBoutCard } from '../components/LiveBoutCard';
 import { RoundsCard } from '../components/RoundsCard';
+import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { WHITE_HUB_CAST_LINE, WHITE_HUB_TOOLS_LINE } from './whiteCopy';
 import { IosFooter } from './IosFooter';
+import { IosPreviewNote } from './IosPreviewNote';
 
 /**
  * Unlocked White home. Same cards, copy, and instructions as the website hub.
  * Backup and Restore Purchases sit where the website links to other products.
  */
 export function WhiteHome() {
+  const unlocked = useWhiteUnlocked();
   return (
     <main className="home home--white">
       <div className="home__inner">
@@ -41,16 +44,20 @@ export function WhiteHome() {
               Roster.
             </p>
           </InstructionsButton>
-          <p className="home__soon">
-            Advantage BJJ Scoreboard is unlocked on this device.{' '}
-            <Link className="home__text-btn" to="/white/backup">
-              Backup
-            </Link>
-            {' · '}
-            <Link className="home__text-btn" to="/buy">
-              Restore Purchases
-            </Link>
-          </p>
+          {unlocked ? (
+            <p className="home__soon">
+              Advantage BJJ Scoreboard is unlocked on this device.{' '}
+              <Link className="home__text-btn" to="/white/backup">
+                Backup
+              </Link>
+              {' · '}
+              <Link className="home__text-btn" to="/buy">
+                Restore Purchases
+              </Link>
+            </p>
+          ) : (
+            <IosPreviewNote />
+          )}
         </div>
         <IosFooter />
       </div>

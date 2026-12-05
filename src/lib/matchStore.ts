@@ -30,6 +30,7 @@ import {
 } from './audio';
 import { isFirstStart } from './startSoundPolicy';
 import { endCueClaimId, playOnceAcrossTabs } from './matchCueOnce';
+import { allowIosPreviewStart, notePreviewClockStopped } from '../ios/previewSessions';
 import {
   autoPointsOutcome,
   decideClockEnd,
@@ -733,8 +734,11 @@ export function dispatchMatch(action: MatchAction): void {
     sendToPresenters(action);
     return;
   }
+  if (action.type === 'toggleClock' && !state.running && !allowIosPreviewStart('match')) return;
+  const wasRunning = state.running;
   const next = applyAction(state, action);
   persist(next);
+  if (wasRunning && !next.running) notePreviewClockStopped(next.remainingMs);
 }
 
 export function expireMatchClock(): boolean {

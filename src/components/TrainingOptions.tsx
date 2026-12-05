@@ -35,7 +35,8 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
   /** A locked polished pick shows as Classic, which is what the timer paints. White shows LED Gym Wall Clock. */
   const polishedOpen = usePolishedSkinsUnlocked();
   const whiteBase = useWhiteBaseSkins();
-  const whiteProductOpen = whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked());
+  const whiteProductOpen =
+    whiteProductFeaturesOpen(useSuiteOrigin().fromWhite, whiteBase, useWhiteUnlocked()) || readIosWhiteBuild();
   const skin = visibleTrainingSkin(useTrainingSkin(), polishedOpen, whiteBase, whiteProductOpen);
   const picker = polishedOpen || whiteProductOpen;
 
