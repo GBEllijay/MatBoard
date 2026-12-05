@@ -23,6 +23,10 @@ import {
 const EMPTY_THUMB =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+/** Shown under Upload skin on the website and in the iOS app. */
+export const CUSTOM_SKIN_RIGHTS_NOTICE =
+  "Upload only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to.";
+
 /**
  * My skins for the shared picker. Hidden entirely below Media Edition:
  * callers pass enabled only when polished skins are open.
@@ -91,20 +95,23 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
     options,
     showMine: true,
     mineExtra: (
-      <label className={`skin-pick__upload${full ? ' is-full' : ''}`}>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-          disabled={full}
-          aria-label={full ? CUSTOM_SKIN_DELETE_FIRST : 'Upload skin'}
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = '';
-            onFile(file);
-          }}
-        />
-        <span>{full ? CUSTOM_SKIN_DELETE_FIRST : note || 'Upload skin'}</span>
-      </label>
+      <div className="skin-pick__upload-block">
+        <label className={`skin-pick__upload${full ? ' is-full' : ''}`}>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            disabled={full}
+            aria-label={full ? CUSTOM_SKIN_DELETE_FIRST : 'Upload skin'}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = '';
+              onFile(file);
+            }}
+          />
+          <span>{full ? CUSTOM_SKIN_DELETE_FIRST : note || 'Upload skin'}</span>
+        </label>
+        <p className="skin-pick__rights">{CUSTOM_SKIN_RIGHTS_NOTICE}</p>
+      </div>
     ),
     renderTileExtra: (option) => {
       const id = customSkinRecordId(option.id);

@@ -21,7 +21,6 @@ const dropPaths = [
   'preview',
   'pro-console-preview.png',
   'robots.txt',
-  'samples',
   'sitemap.xml',
   'student',
   'sw.js',

@@ -1,0 +1,105 @@
+import Capacitor
+import UIKit
+
+/// Last idle-timer request from the round timer. Re-applied when the app becomes active.
+enum AdvantageIdleTimer {
+    private(set) static var disabled = false
+
+    static func apply(_ disabled: Bool) {
+        self.disabled = disabled
+        UIApplication.shared.isIdleTimerDisabled = disabled
+    }
+
+    static func reapply() {
+        guard disabled else { return }
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+}
+
+/// Haptics, keep-awake, and the system share sheet. The designed buttons stay.
+@objc(AdvantageDevicePlugin)
+public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "AdvantageDevicePlugin"
+    public let jsName = "AdvantageDevice"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "playHaptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setIdleTimerDisabled", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
+    ]
+
+    @objc func playHaptic(_ call: CAPPluginCall) {
+        let kind = call.getString("kind") ?? "medium"
+        DispatchQueue.main.async {
+            switch kind {
+            case "light":
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.prepare()
+                generator.impactOccurred()
+            case "warning":
+                let generator = UINotificationFeedbackGenerator()
+                generator.prepare()
+                generator.notificationOccurred(.warning)
+            case "end":
+                let generator = UINotificationFeedbackGenerator()
+                generator.prepare()
+                generator.notificationOccurred(.success)
+            default:
+                let generator = UIImpactFeedbackGenerator(style: .medium)
+                generator.prepare()
+                generator.impactOccurred()
+            }
+            call.resolve(["played": true])
+        }
+    }
+
+    @objc func setIdleTimerDisabled(_ call: CAPPluginCall) {
+        let disabled = call.getBool("disabled") ?? false
+        DispatchQueue.main.async {
+            AdvantageIdleTimer.apply(disabled)
+            call.resolve(["disabled": disabled])
+        }
+    }
+
+    @objc func shareText(_ call: CAPPluginCall) {
+        let rawName = call.getString("filename") ?? "advantage.txt"
+        let trimmed = (rawName as NSString).lastPathComponent
+        let filename = trimmed.isEmpty || trimmed == "." || trimmed == "/" ? "advantage.txt" : trimmed
+        let text = call.getString("text") ?? ""
+        guard let data = text.data(using: .utf8) else {
+            call.resolve(["shared": false, "error": "The file could not be encoded."])
+            return
+        }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("advantage-share", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let url = directory.appendingPathComponent(filename)
+            try data.write(to: url, options: .atomic)
+            DispatchQueue.main.async {
+                self.presentShare(url: url, call: call)
+            }
+        } catch {
+            call.resolve(["shared": false, "error": error.localizedDescription])
+        }
+    }
+
+    private func presentShare(url: URL, call: CAPPluginCall) {
+        guard let presenter = bridge?.viewController else {
+            call.resolve(["shared": false, "error": "The share sheet has no screen."])
+            return
+        }
+        if presenter.presentedViewController != nil {
+            call.resolve(["shared": false, "error": "Another sheet is already open."])
+            return
+        }
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = controller.popoverPresentationController {
+            popover.sourceView = presenter.view
+            let bounds = presenter.view.bounds
+            popover.sourceRect = CGRect(x: bounds.midX, y: bounds.midY, width: 1, height: 1)
+            popover.permittedArrowDirections = []
+        }
+        presenter.present(controller, animated: true) {
+            call.resolve(["shared": true])
+        }
+    }
+}

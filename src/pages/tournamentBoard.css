@@ -260,6 +260,45 @@ main.tournament > .tournament__tools .tournament__actions {
   }
 }
 
+/* Fill the screen: the bottom menu, header, and back mark leave so the bracket uses the safe area. */
+main.tournament.tournament--fill > .tournament__bar,
+main.tournament.tournament--fill > .tournament__hint,
+main.tournament.tournament--fill > .belt-rail,
+main.tournament.tournament--fill > .play-exit,
+main.tournament.tournament--fill > .tournament__tools {
+  display: none;
+}
+
+main.tournament.tournament--fill > .tournament__board {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-top: calc(0.35rem + var(--safe-t, 0px));
+  padding-bottom: calc(0.35rem + var(--safe-b, 0px));
+}
+
+main.tournament.tournament--fill .bracket,
+main.tournament.tournament--fill .bracket--tree-8,
+main.tournament.tournament--fill .bracket--tree-4 {
+  height: max(36rem, calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px)));
+}
+
+main.tournament.tournament--fill .bracket--tree-32 {
+  height: max(72rem, calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px)));
+}
+
+main.tournament.tournament--fill .bracket--tree-64 {
+  height: max(128rem, calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px)));
+}
+
+.tournament__menu-x {
+  min-width: 2.25rem;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
 /* Jump / auto-focus next unplayed match highlight */
 .t-match--next .t-match__bouts {
   outline: 2px solid rgba(142, 195, 239, 0.88);
