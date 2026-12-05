@@ -98,7 +98,6 @@ struct ModeCard<Art: View>: View {
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.line, lineWidth: 1))
             .themeShadow(Theme.Glow.card)
         }
         .buttonStyle(.plain)

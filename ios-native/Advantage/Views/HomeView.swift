@@ -10,60 +10,35 @@ struct HomeView: View {
 
     @ViewBuilder private var cards: some View {
         ModeCard(
-            title: "Live Bout",
-            sub: "Match Timer & Scoreboard",
-            detail: "Run a tournament-style match: points, advantages, penalties, and the match clock. Mirror it to the gym TV.",
+            title: "Scoreboard",
+            sub: "Scoreboard on the gym TV",
+            detail: "Scored from a phone on the mat.",
             locked: !store.isUnlocked,
             action: { go(.scoreboard(nil)) }
-        ) { gymShot("GymTVScoreboard") }
+        ) { woodblock("woodblock-scoreboard") }
 
         ModeCard(
-            title: "Rounds",
-            sub: "Training Timer",
-            detail: "Set round length, rest time, and how many rounds. Loud cues and big numbers for the whole room.",
+            title: "Round timer",
+            sub: "Between rounds",
+            detail: "Work, rest, next round.",
             locked: !store.isUnlocked,
             action: { go(.timer) }
-        ) { gymShot("GymTVTimer") }
+        ) { woodblock("woodblock-timer") }
 
         ModeCard(
-            title: "Mock Tournament",
+            title: "Mock tournament",
             sub: "Brackets",
-            detail: "Build a single-elimination bracket from your match names, run each bout on the scoreboard, and crown a podium.",
+            detail: "From the roster to the champion.",
             locked: !store.isUnlocked,
             action: { go(.brackets) }
-        ) { gymShot("GymTVBrackets") }
-
-        ModeCard(
-            title: "Bracket Roster",
-            sub: "Names and belts",
-            detail: "Save competitor names, belts, and teams on this device, then pick them on the scoreboard and in brackets.",
-            locked: !store.isUnlocked,
-            action: { go(.roster) },
-            art: { EmptyView() }
-        )
-
+        ) { woodblock("woodblock-brackets") }
     }
 
     var body: some View {
         MatScreen {
             ScrollView {
                 VStack(spacing: 18) {
-                    Image("AdvantageMark")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 112, height: 112)
-                        .padding(.top, 8)
-                        .accessibilityLabel("Advantage")
-
-                    BeltHeader(
-                        title: "Win by Advantage.",
-                        blurb: "Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone."
-                    )
-
-                    // Like the website hero: the Buy pill sits right under the headline, above the mode cards.
-                    if !store.isUnlocked {
-                        buyPill
-                    }
+                    heroCard
 
                     if wide {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 18, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) {
@@ -103,13 +78,57 @@ struct HomeView: View {
         }
     }
 
-    private func gymShot(_ name: String) -> some View {
+    private var heroCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image("AdvantageMark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 72, height: 72)
+                    .accessibilityHidden(true)
+                Text("Advantage")
+                    .font(.system(size: 34, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Advantage")
+            Text("Win by\nAdvantage.")
+                .font(.system(size: 48, weight: .heavy))
+                .foregroundStyle(.white)
+                .lineSpacing(-2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Win by Advantage.")
+            Text("Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.")
+                .font(.body.weight(.medium))
+                .foregroundStyle(Color.white.opacity(0.86))
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.")
+                .font(.subheadline)
+                .foregroundStyle(Color.white.opacity(0.66))
+                .fixedSize(horizontal: false, vertical: true)
+            if !store.isUnlocked {
+                buyPill
+                Text("One-time purchase. Yours to keep.")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.white.opacity(0.86))
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.black.opacity(0.64), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func woodblock(_ name: String) -> some View {
         Image(name)
             .resizable()
-            .scaledToFit()
+            .scaledToFill()
             .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(Theme.line, lineWidth: 1))
+            .frame(height: 168)
+            .clipped()
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .accessibilityHidden(true)
     }
 
