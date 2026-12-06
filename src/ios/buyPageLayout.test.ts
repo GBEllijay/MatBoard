@@ -68,7 +68,7 @@ test('Layout B puts a woodblock hero, four captions, and both purchase options o
   assert.match(art, /caption: 'Clock skins'/);
   assert.match(art, /caption: 'Brackets'/);
   assert.equal(art.match(/caption:/g)?.length, 4);
-  assert.match(art, /IOS_BUY_HERO_ID = 'timer'/);
+  assert.match(art, /IOS_BUY_HERO_ID = 'scoreboard'/);
   assert.match(art, /woodblock-wave-timer\.webp/);
   assert.match(art, /woodblock-scoreboard\.webp/);
   assert.match(art, /woodblock-brackets\.webp/);
