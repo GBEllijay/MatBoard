@@ -1341,3 +1341,189 @@
     margin-top: 22px;
   }
 }
+
+/* Woodblock band under the hero. Paper print on the tatami. The hero above
+   this band is unchanged. Images here are lazy: they sit below the fold. */
+.home.home--store .sf-matband {
+  padding-top: 64px;
+  min-width: 0;
+}
+
+.home.home--store .sf-matband-copy h2 {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 10px 0 16px;
+  color: var(--sf-text);
+}
+
+.home.home--store .sf-matband-copy p {
+  max-width: 40rem;
+  color: var(--sf-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.home.home--store .sf-matband-figure {
+  margin: 28px 0 0;
+}
+
+.home.home--store .sf-mat-print {
+  background: #efe4c8;
+  border: 4px solid #0b1626;
+  border-radius: 6px;
+  padding: 8px;
+  box-shadow: 8px 8px 0 #0b1626;
+}
+
+.home.home--store .sf-mat-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+}
+
+.home.home--store .sf-matband-figure .sf-caption {
+  margin-top: 18px;
+}
+
+/* Round-timer lookbook. Horizontal filmstrip: one card plus a peek on a phone,
+   several cards on a desktop. The scroller stays inside the wrap so it cannot
+   widen the page. */
+.home.home--store .sf-skins {
+  padding-top: 72px;
+  min-width: 0;
+}
+
+.home.home--store .sf-skins-head h2 {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 10px 0 16px;
+  color: var(--sf-text);
+}
+
+.home.home--store .sf-skins-head p {
+  max-width: 40rem;
+  color: var(--sf-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.home.home--store .sf-skin-rail {
+  margin-top: 22px;
+  min-width: 0;
+}
+
+.home.home--store .sf-skin-scroller {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 4px 0 18px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.home.home--store .sf-skin-card {
+  flex: 0 0 84%;
+  max-width: 460px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.home.home--store .sf-skin-card figure {
+  margin: 0;
+}
+
+.home.home--store .sf-skin-shot {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #05070c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.85);
+}
+
+.home.home--store .sf-skin-card:first-child .sf-skin-shot {
+  box-shadow: 0 0 0 2px #f6c000, 0 16px 36px -22px rgba(0, 0, 0, 0.85);
+}
+
+.home.home--store .sf-skin-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 442;
+  object-fit: cover;
+}
+
+.home.home--store .sf-skin-card figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: 0;
+  padding: 28px 10px 8px;
+  text-align: center;
+  background: linear-gradient(to top, rgba(5, 7, 12, 0.9) 0%, rgba(5, 7, 12, 0.45) 58%, transparent 100%);
+}
+
+.home.home--store .sf-skin-card figcaption b {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.home.home--store .sf-skin-mark {
+  color: #f6c000;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+@media (min-width: 800px) {
+  .home.home--store .sf-skin-card {
+    flex-basis: 420px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .home.home--store .sf-matband {
+    padding-top: 40px;
+  }
+
+  .home.home--store .sf-matband-copy h2,
+  .home.home--store .sf-skins-head h2 {
+    font-size: 30px;
+  }
+
+  .home.home--store .sf-mat-print {
+    border-width: 3px;
+    padding: 6px;
+    box-shadow: 5px 5px 0 #0b1626;
+  }
+
+  .home.home--store .sf-skins {
+    padding-top: 48px;
+  }
+
+  .home.home--store .sf-skin-card figcaption b {
+    font-size: 14px;
+  }
+}

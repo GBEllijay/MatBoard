@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
 import { COACH_HOME_DESCRIPTION, PRO_HOME_LINES, STUDENT_HOME_DESCRIPTION } from './productNames.ts';
 import { ALPHA_REQUEST_SUBJECT, alphaRequestMailto, SITE_FEEDBACK_EMAIL } from './siteFooter.ts';
+import { POLISHED_TIMER_SKINS } from './polishedSkins.ts';
+import { WHITE_TIMER_SKINS } from './trainingSkin.ts';
 import {
   STOREFRONT_ALPHA_NOTE,
   STOREFRONT_BUY_LABEL,
@@ -14,15 +16,20 @@ import {
   STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_COMING_SOON,
   STOREFRONT_HERO,
+  STOREFRONT_MAT_BAND,
   STOREFRONT_NAV,
   STOREFRONT_PICKER_LINKS,
   STOREFRONT_POINTS,
   STOREFRONT_PRICE_LABEL,
   STOREFRONT_PROGRESS_EYEBROW,
   STOREFRONT_PROGRESS_HEADING,
+  STOREFRONT_SKIN_BODY,
+  STOREFRONT_SKIN_SHOT,
+  STOREFRONT_SKIN_TITLE,
   STOREFRONT_STEPS,
   STOREFRONT_BRACKETS,
   STOREFRONT_TIMER,
+  STOREFRONT_TIMER_SKINS,
   STOREFRONT_WOODBLOCKS,
 } from './storefront.ts';
 import { WHITE_BUY_PATH, WHITE_PRICE_LABEL } from './whitePurchase.ts';
@@ -198,7 +205,8 @@ test('the homepage hero has no Open my apps button, and no Open the app band und
   assert.doesNotMatch(hero, /STOREFRONT_OPEN_APP|PRODUCTS_PATH/);
   assert.doesNotMatch(page, /sf-edition-entry|STOREFRONT_OPEN_APP|Open the app|Alpha testers/);
   assert.doesNotMatch(pageCss, /sf-edition-entry/);
-  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-band"/);
+  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-matband"/);
+  assert.match(page, /id="on-the-mat"[\s\S]*id="skins"[\s\S]*<section className="sf-band"/);
   assert.match(page, /<AlphaTesterLink \/>/);
 });
 
@@ -298,6 +306,63 @@ test('the homepage closing card says Win. Buy Advantage. and is not a /buy link'
   assert.match(css, /\.sf-win-buy-product \{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.sf-win-buy-kicker \{[^}]*display:\s*block/s);
   assert.match(css, /\.sf-bottom-buy/);
+});
+
+test('homepage adds a woodblock band and a 21-skin rail without touching the hero', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
+  assert.equal(STOREFRONT_MAT_BAND.title, 'On the mat. On the gym TV.');
+  assert.equal(STOREFRONT_MAT_BAND.detail, 'The phone in hand runs the clock.');
+  assert.equal(STOREFRONT_MAT_BAND.webp, '/homepage/woodblock-coach-wave-timer.webp');
+  assert.equal(STOREFRONT_MAT_BAND.jpg, '/homepage/woodblock-coach-wave-timer.jpg');
+  assert.equal(STOREFRONT_SKIN_TITLE, 'Choose your skin. Pick your vibe.');
+  assert.match(STOREFRONT_SKIN_BODY, /21 round timer skins/);
+  assert.match(STOREFRONT_SKIN_BODY, /COMBATE!/);
+  assert.equal(STOREFRONT_SKIN_SHOT.width, 960);
+  assert.equal(STOREFRONT_SKIN_SHOT.height, 442);
+
+  const catalog = [
+    'Classic',
+    'Advantage',
+    ...WHITE_TIMER_SKINS.map((skin) => skin.label),
+    ...POLISHED_TIMER_SKINS.filter((skin) => skin.slug !== 'arcade-fighter').map((skin) => skin.label),
+  ];
+  assert.deepEqual(
+    STOREFRONT_TIMER_SKINS.map((skin) => skin.label),
+    ['Arcade Fighter', ...catalog],
+  );
+  assert.equal(STOREFRONT_TIMER_SKINS[0]?.id, 'arcade-fighter');
+  assert.equal(STOREFRONT_TIMER_SKINS[0] && 'mark' in STOREFRONT_TIMER_SKINS[0] ? STOREFRONT_TIMER_SKINS[0].mark : '', 'COMBATE!');
+  assert.equal(new Set(STOREFRONT_TIMER_SKINS.map((skin) => skin.file)).size, 21);
+
+  const fresh = `${STOREFRONT_MAT_BAND.title}\n${STOREFRONT_MAT_BAND.body}\n${STOREFRONT_MAT_BAND.alt}\n${STOREFRONT_MAT_BAND.caption}\n${STOREFRONT_MAT_BAND.detail}\n${STOREFRONT_SKIN_TITLE}\n${STOREFRONT_SKIN_BODY}\n${STOREFRONT_TIMER_SKINS.map((skin) => `${skin.label} ${skin.alt}`).join('\n')}`;
+  assert.doesNotMatch(fresh, /\balpha\b|\bStudent\b|\bCoach\b|\bPro\b|Competitor Roster/);
+
+  const mat = page.indexOf('id="on-the-mat"');
+  const skins = page.indexOf('id="skins"');
+  const board = page.indexOf('id="scoreboard"');
+  const heroAt = page.indexOf('<StorefrontHero />');
+  assert.ok(heroAt > -1 && mat > heroAt && skins > mat && board > skins);
+  assert.match(page, /loading="lazy"/);
+  assert.match(page, /decoding="async"/);
+  assert.match(page, /\/homepage\/skins\/\$\{skin\.file\}\.webp/);
+  assert.doesNotMatch(hero, /sf-matband|sf-skin-scroller|Choose your skin/);
+  assert.match(css, /\.home\.home--store \.sf-skin-scroller \{[^}]*overflow-x:\s*auto/s);
+  assert.match(css, /\.home\.home--store \.sf-skin-card \{[^}]*flex:\s*0 0 84%/s);
+  assert.match(css, /@media \(min-width: 800px\) \{\s*\.home\.home--store \.sf-skin-card \{[^}]*flex-basis:\s*420px/s);
+  assert.match(css, /\.home\.home--store \.sf-mat-print img \{[^}]*aspect-ratio:\s*16 \/ 9/s);
+
+  let bytes = 0;
+  for (const skin of STOREFRONT_TIMER_SKINS) {
+    const path = new URL(`../../public/homepage/skins/${skin.file}.webp`, import.meta.url);
+    assert.equal(existsSync(path), true, skin.file);
+    const size = statSync(path).size;
+    assert.ok(size < 80_000, `${skin.file} is ${size} bytes`);
+    bytes += size;
+  }
+  assert.ok(bytes < 800_000, `skin stills total ${bytes} bytes`);
+  assert.equal(existsSync(new URL('../../public/homepage/woodblock-coach-wave-timer.webp', import.meta.url)), true);
 });
 
 test('the White buy page has clearly marked App Store and Google Play placeholders', () => {
