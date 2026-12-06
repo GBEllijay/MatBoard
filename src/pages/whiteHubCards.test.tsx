@@ -1,8 +1,7 @@
 /**
  * White hub cards: existing tools stay wired. Brackets and Bracket Roster
- * open their tools. The Brackets image is still a placeholder. The Bracket
- * Roster hub card is a Direction B preview (button, then athlete list), not
- * the roster form. Account is not on this page.
+ * open their tools. The Brackets drawing has no placeholder caption. The
+ * Bracket Roster card shows a capture of the real screen. Account is not on this page.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -138,7 +137,7 @@ test('roundsCardPreview uses ENDLESS when counted rounds are off', () => {
   );
 });
 
-test('Brackets and Bracket Roster open their tools, keep the placeholder image, and never say student roster', () => {
+test('Brackets and Bracket Roster open their tools, and the roster preview uses belt swatches', () => {
   const m = mount();
   const brackets = m.host.querySelector('#brackets');
   const roster = m.host.querySelector('#bracket-roster');
@@ -149,7 +148,9 @@ test('Brackets and Bracket Roster open their tools, keep the placeholder image, 
   assert.match(brackets.textContent ?? '', /skins and saved boards/);
   assert.doesNotMatch(brackets.textContent ?? '', /Seed the bracket/);
   assert.doesNotMatch(brackets.textContent ?? '', /up to 16/);
-  assert.match(brackets.textContent ?? '', /Placeholder image/);
+  assert.equal(brackets.querySelector('.brackets-placeholder__note'), null);
+  assert.doesNotMatch(brackets.textContent ?? '', /Placeholder image/);
+  assert.doesNotMatch(brackets.textContent ?? '', /Final photo/);
   assert.deepEqual(hrefs(brackets as HTMLElement, 'a'), ['/white/brackets?from=white', '/white/brackets?from=white']);
   assert.equal(roster.querySelector('strong')?.textContent, 'Bracket Roster');
   assert.match(roster.textContent ?? '', /Mock tournament list/);
@@ -159,24 +160,16 @@ test('Brackets and Bracket Roster open their tools, keep the placeholder image, 
   );
   assert.doesNotMatch(roster.textContent ?? '', /Weight, division, age, and rank sit with each person/);
   assert.equal(roster.querySelector('.mode-card__actions .btn')?.textContent?.trim(), 'Roster');
+  assert.equal(roster.querySelector('.bracket-roster-preview__list'), null);
   assert.equal(roster.querySelector('.bracket-roster-preview__field'), null);
-  assert.match(roster.textContent ?? '', /Atlas/);
-  assert.match(roster.textContent ?? '', /Northside Academy/);
-  assert.match(roster.textContent ?? '', /Nori/);
-  assert.match(roster.textContent ?? '', /Harbor Gym/);
-  assert.match(roster.textContent ?? '', /Mina/);
-  assert.match(roster.textContent ?? '', /Riverside/);
-  assert.match(roster.textContent ?? '', /Kai/);
-  assert.match(roster.textContent ?? '', /Eastside Club/);
-  assert.match(roster.textContent ?? '', /155 · Adult/);
-  assert.match(roster.textContent ?? '', /Purple/);
-  assert.match(roster.textContent ?? '', /145 · Adult/);
-  assert.match(roster.textContent ?? '', /Blue/);
-  assert.match(roster.textContent ?? '', /125 · Adult/);
-  assert.match(roster.textContent ?? '', /Black/);
-  assert.match(roster.textContent ?? '', /170 · Master/);
-  assert.match(roster.textContent ?? '', /Brown/);
-  assert.ok(roster.querySelector('.bracket-roster-preview__belts'));
+  const shot = roster.querySelector('.bracket-roster-preview--shot img') as HTMLImageElement | null;
+  assert.ok(shot);
+  assert.equal(shot?.getAttribute('src'), '/white/bracket-roster.jpg');
+  assert.equal(roster.querySelector('.bracket-roster-preview--shot source')?.getAttribute('srcset'), '/white/bracket-roster.webp');
+  assert.equal(shot?.getAttribute('width'), '402');
+  assert.equal(shot?.getAttribute('height'), '1737');
+  assert.match(shot?.getAttribute('alt') ?? '', /spreadsheet, entry form/);
+  assert.doesNotMatch(shot?.getAttribute('alt') ?? '', /student roster|Competitor Roster|browser|website/i);
   assert.doesNotMatch(roster.textContent ?? '', /student roster/i);
   assert.doesNotMatch(brackets.textContent ?? '', /from your phone/i);
   assert.match(brackets.textContent ?? '', /right on the screen/i);

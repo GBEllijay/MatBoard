@@ -14410,6 +14410,7 @@ html.lesson-cover-open body {
 }
 
 .home--white .mode-card--brackets {
+  align-self: start;
   background: linear-gradient(180deg, #1b2433 0%, #10141c 100%);
   border-color: rgba(255, 255, 255, 0.16);
 }
@@ -14475,6 +14476,7 @@ html.lesson-cover-open body {
 }
 
 .home--white .mode-card--bracket-roster {
+  align-self: start;
   background: linear-gradient(180deg, #2728b5 0%, #1d2088 58%, #14182e 100%);
   border-color: rgba(216, 224, 255, 0.34);
 }
@@ -14496,6 +14498,12 @@ html.lesson-cover-open body {
   border-radius: 14px;
   background: rgba(8, 12, 22, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.home--white .bracket-roster-preview--shot img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .home--white .bracket-roster-preview__belts {
@@ -14557,10 +14565,37 @@ html.lesson-cover-open body {
 }
 
 .home--white .bracket-roster-preview__name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
   color: #f5f1e8;
   font-size: 0.875rem;
   font-weight: 800;
   line-height: 1.15;
+}
+
+.home--white .bracket-roster-preview__name b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Same woven belt as the Bracket Roster cards: cloth, black rank bar, red bar on black belts. */
+.home--white .bracket-roster-preview__name .belt-pill {
+  width: 2.6rem;
+  height: 1.05rem;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+
+.home--white .bracket-roster-preview__name .belt-pill .belt-tip__bar {
+  top: 0.14rem;
+  bottom: 0.14rem;
+  left: 0.14rem;
+  width: 0.32rem;
+  border-radius: 1px;
 }
 
 .home--white .bracket-roster-preview__gym {
@@ -21834,7 +21869,7 @@ a.plan-pick {
 .cloud-events__strip img { width: 88px; height: 88px; object-fit: cover; border-radius: 6px; }
 .saver-migrate { display: grid; gap: 8px; margin: 10px 0; padding: 12px; border-radius: 12px; border: 1px dashed rgba(255, 255, 255, 0.35); }
 
-/* Bracket Roster tool: same spreadsheet chrome as Match names, full page. */
+/* Bracket Roster tool: same spreadsheet chrome as Match names. The grid scrolls in a capped height. */
 .bracket-roster {
   --sheet-ink: #1f2a1c;
   --sheet-line: #d4dcd0;
@@ -21845,10 +21880,12 @@ a.plan-pick {
   margin: 0 0 1rem;
   border: 1px solid #1d5c38;
   border-radius: 8px;
-  overflow: hidden;
+  /* clip keeps the rounded corners without becoming the sticky scrollport. */
+  overflow: clip;
   background: #fff;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
   color: var(--sheet-ink);
+  position: relative;
 }
 
 .bracket-roster .names-sheet__chrome {
@@ -21906,7 +21943,8 @@ a.plan-pick {
 
 .bracket-roster .names-sheet__grid {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
   font-size: 0.78rem;
   background: #fff;
@@ -21923,6 +21961,9 @@ a.plan-pick {
 }
 
 .bracket-roster .names-sheet__grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   background: #e8eee6;
   color: #4a5a48;
   font-weight: 700;
@@ -21940,13 +21981,52 @@ a.plan-pick {
   font-variant-numeric: tabular-nums;
 }
 
+.bracket-roster .names-sheet__head-row th,
 .bracket-roster .names-sheet__head-row td {
-  background: #f3f8f1;
+  position: sticky;
+  top: 1.55rem;
+  z-index: 2;
   font-weight: 700;
 }
 
+.bracket-roster .names-sheet__head-row th {
+  width: 1.6rem;
+  background: #e8eee6;
+  color: #4a5a48;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.bracket-roster .names-sheet__head-row td {
+  background: #f3f8f1;
+  text-align: left;
+}
+
+/* Letter row, column-name row, and about seven data rows.
+   The sheet scrolls on its own. A fade on the bottom edge means more rows
+   are below. Web and iOS share this stylesheet. */
 .bracket-roster .bracket-roster__sheet-scroll {
-  overflow-x: auto;
+  --sheet-view: 14.5rem;
+  max-height: var(--sheet-view);
+  overflow: auto;
+}
+
+.bracket-roster .names-sheet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.25rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 78%);
+  border-radius: 0 0 7px 7px;
+  opacity: 0;
+  z-index: 4;
+}
+
+.bracket-roster .names-sheet:has(.bracket-roster__sheet-scroll[data-more='true'])::after {
+  opacity: 1;
 }
 
 .bracket-roster .bracket-roster__files,

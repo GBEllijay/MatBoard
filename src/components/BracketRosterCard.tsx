@@ -1,20 +1,13 @@
 import { Link } from 'react-router-dom';
-import { BeltRail } from './BeltRail';
 import { WHITE_BRACKET_ROSTER_PATH } from '../lib/bracketRosterStore';
-
-const SAMPLE_ATHLETES = [
-  { name: 'Atlas', gym: 'Northside Academy', weight: '155', division: 'Adult', belt: 'Purple', tone: 'purple' },
-  { name: 'Nori', gym: 'Harbor Gym', weight: '145', division: 'Adult', belt: 'Blue', tone: 'blue' },
-  { name: 'Mina', gym: 'Riverside', weight: '125', division: 'Adult', belt: 'Black', tone: 'black' },
-  { name: 'Kai', gym: 'Eastside Club', weight: '170', division: 'Master', belt: 'Brown', tone: 'brown' },
-] as const;
+import { BeltRail } from './BeltRail';
 
 /**
- * Placeholder Bracket Roster card for the White hub.
+ * Bracket Roster card for the White hub and the iOS home.
  * Named "Bracket Roster" on purpose — never "student roster".
- * Gym name sits under the competitor name, matching the scoreboard CompetitorPad
- * (Name, then Gym underneath) on the match controller.
- * Opens the on-device Bracket Roster tool. The form itself stays on that page.
+ * The preview is a capture of the real screen: the scrolling spreadsheet,
+ * the entry form, and the first competitor cards. The file under public/white
+ * stays in the iOS bundle; public/homepage is removed from that build.
  */
 export function BracketRosterCard() {
   return (
@@ -37,36 +30,19 @@ export function BracketRosterCard() {
   );
 }
 
-/** Decorative athlete list. Fictional names only. Not live roster data. */
 function RosterPreview() {
   return (
-    <div className="bracket-roster-preview" aria-hidden="true">
-      <div className="bracket-roster-preview__belts">
-        <span className="bracket-roster-preview__stripe bracket-roster-preview__stripe--white" />
-        <span className="bracket-roster-preview__stripe bracket-roster-preview__stripe--blue" />
-        <span className="bracket-roster-preview__stripe bracket-roster-preview__stripe--purple" />
-        <span className="bracket-roster-preview__stripe bracket-roster-preview__stripe--brown" />
-        <span className="bracket-roster-preview__stripe bracket-roster-preview__stripe--black" />
-      </div>
-      <ul className="bracket-roster-preview__list">
-        {SAMPLE_ATHLETES.map((athlete) => (
-          <li
-            key={athlete.name}
-            className={`bracket-roster-preview__row bracket-roster-preview__row--${athlete.tone}`}
-          >
-            <span className="bracket-roster-preview__tab" />
-            <div className="bracket-roster-preview__who">
-              <b className="bracket-roster-preview__name">{athlete.name}</b>
-              <span className="bracket-roster-preview__gym">{athlete.gym}</span>
-            </div>
-            <div className="bracket-roster-preview__meta">
-              {athlete.weight} · {athlete.division}
-              <br />
-              {athlete.belt}
-            </div>
-          </li>
-        ))}
-      </ul>
+    <div className="bracket-roster-preview bracket-roster-preview--shot">
+      <picture>
+        <source srcSet="/white/bracket-roster.webp" type="image/webp" />
+        <img
+          src="/white/bracket-roster.jpg"
+          alt="Bracket Roster screen with the spreadsheet, entry form, and competitor cards showing belts"
+          width={402}
+          height={1737}
+          decoding="async"
+        />
+      </picture>
     </div>
   );
 }

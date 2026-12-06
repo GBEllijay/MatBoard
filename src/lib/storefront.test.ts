@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
 import { COACH_HOME_DESCRIPTION, PRO_HOME_LINES, STUDENT_HOME_DESCRIPTION } from './productNames.ts';
@@ -39,10 +40,12 @@ import {
   STOREFRONT_SKIN_TITLE,
   STOREFRONT_STEPS,
   STOREFRONT_BRACKETS,
+  STOREFRONT_ROSTER,
   STOREFRONT_TIMER,
   STOREFRONT_TIMER_SKINS,
   STOREFRONT_WOODBLOCKS,
 } from './storefront.ts';
+import { WHITE_BRACKET_ROSTER_PATH } from './bracketRosterStore.ts';
 import { WHITE_BUY_PATH, WHITE_PRICE_LABEL } from './whitePurchase.ts';
 
 test('storefront sells White once and sends Buy Now to the existing checkout', () => {
@@ -97,6 +100,28 @@ test('Pass 2 sections use the approved copy and woodblocks', () => {
   assert.match(STOREFRONT_BRACKETS.body, /Build a bracket from your roster/);
   assert.match(STOREFRONT_BRACKETS.body, /mock tournaments/);
   assert.doesNotMatch(STOREFRONT_BRACKETS.body, /official|sanctioned|IBJJF|franchise/i);
+  assert.equal(STOREFRONT_ROSTER.eyebrow, 'Bracket Roster');
+  assert.equal(STOREFRONT_ROSTER.title, 'Your bracket roster, belts and all.');
+  assert.equal(
+    STOREFRONT_ROSTER.body,
+    'Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.',
+  );
+  assert.equal(STOREFRONT_ROSTER.caption, 'Bracket Roster');
+  assert.equal(STOREFRONT_ROSTER.detail, 'Name, belt, division, and gym.');
+  assert.equal(STOREFRONT_ROSTER.to, WHITE_BRACKET_ROSTER_PATH);
+  assert.equal(STOREFRONT_ROSTER.webp, '/homepage/bracket-roster.webp');
+  assert.equal(STOREFRONT_ROSTER.jpg, '/homepage/bracket-roster.jpg');
+  assert.equal(STOREFRONT_ROSTER.width, 1206);
+  assert.equal(STOREFRONT_ROSTER.height, 5211);
+  assert.match(STOREFRONT_ROSTER.alt, /spreadsheet, entry form/);
+  assert.ok(STOREFRONT_ROSTER.height / STOREFRONT_ROSTER.width > 3, 'the roster still is a tall screen, not a 16:9 crop');
+  const hash = (path: string) => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex');
+  assert.equal(
+    hash('../../public/homepage/bracket-roster.webp'),
+    hash('../../public/white/bracket-roster.webp'),
+  );
+  const rosterCopy = `${STOREFRONT_ROSTER.eyebrow}\n${STOREFRONT_ROSTER.title}\n${STOREFRONT_ROSTER.body}\n${STOREFRONT_ROSTER.alt}\n${STOREFRONT_ROSTER.caption}\n${STOREFRONT_ROSTER.detail}`;
+  assert.doesNotMatch(rosterCopy, /student roster|Competitor Roster|\bmembers\b|attendance|\bbrowser\b|\bwebsite\b|\balpha\b|\bStudent\b|\bCoach\b|\bPro\b/i);
   assert.equal(STOREFRONT_WOODBLOCKS.scoreboard.webp, '/homepage/woodblock-scoreboard.webp');
   assert.equal(STOREFRONT_WOODBLOCKS.scoreboard.jpg, '/homepage/woodblock-scoreboard.jpg');
   assert.equal(STOREFRONT_WOODBLOCKS.scoreboard.width, 1280);
@@ -320,7 +345,9 @@ test('homepage feature sections zigzag card and picture, and stack the picture f
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   const board = page.slice(page.indexOf('id="scoreboard"'), page.indexOf('id="round-timer"'));
   const timer = page.slice(page.indexOf('id="round-timer"'), page.indexOf('id="brackets"'));
-  const brackets = page.slice(page.indexOf('id="brackets"'), page.indexOf('className="sf-win-buy"'));
+  const brackets = page.slice(page.indexOf('id="brackets"'), page.indexOf('id="bracket-roster"'));
+  const rosterAt = page.indexOf('id="bracket-roster"');
+  const roster = page.slice(page.lastIndexOf('<section', rosterAt), page.indexOf('className="sf-win-buy"'));
   assert.ok(
     board.indexOf('className="sf-points"') < board.indexOf('STOREFRONT_WOODBLOCKS.scoreboard'),
     'Scoreboard: card left, picture right',
@@ -333,6 +360,12 @@ test('homepage feature sections zigzag card and picture, and stack the picture f
     brackets.indexOf('className="sf-between-copy"') < brackets.indexOf('STOREFRONT_WOODBLOCKS.brackets'),
     'Mock tournament: card left, picture right, matching Scoreboard',
   );
+  assert.ok(
+    roster.indexOf('<Woodblock shot={STOREFRONT_ROSTER}') < roster.indexOf('className="sf-between-copy"'),
+    'Bracket Roster: picture left, card right, after Mock tournament',
+  );
+  assert.match(roster, /className="sf-between sf-between--roster"/);
+  assert.match(roster, /aria-label="Open Bracket Roster"/);
   const matAt = page.indexOf('id="on-the-mat"');
   const mat = page.slice(page.lastIndexOf('<section', matAt), page.indexOf('id="round-timer"'));
   assert.ok(
@@ -358,10 +391,11 @@ test('the homepage closing card says Win. Buy Advantage. and is not a /buy link'
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   const brackets = page.indexOf('id="brackets"');
+  const roster = page.indexOf('id="bracket-roster"');
   const winBuy = page.indexOf('className="sf-win-buy"');
   const bottomBuy = page.indexOf('className="sf-wrap sf-bottom-buy"');
   const footer = page.indexOf('className="sf-footer"');
-  assert.ok(brackets > -1 && winBuy > brackets && winBuy < footer, 'card sits below Mock tournament and above the footer');
+  assert.ok(brackets > -1 && roster > brackets && winBuy > roster && winBuy < footer, 'card sits below Bracket Roster and above the footer');
   assert.ok(bottomBuy > winBuy && bottomBuy < footer, 'buy button sits below the card and above the footer');
   assert.match(page, /className="sf-win-buy"/);
   assert.doesNotMatch(page, /to=\{STOREFRONT_BUY_PATH\}/);
@@ -484,6 +518,8 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   }
   assert.ok(bytes < 800_000, `skin stills total ${bytes} bytes`);
   assert.equal(existsSync(new URL('../../public/homepage/woodblock-coach-wave-timer.webp', import.meta.url)), true);
+  assert.equal(existsSync(new URL('../../public/homepage/bracket-roster.webp', import.meta.url)), true);
+  assert.equal(existsSync(new URL('../../public/homepage/bracket-roster.jpg', import.meta.url)), true);
 });
 
 test('the White buy page has clearly marked App Store and Google Play placeholders', () => {

@@ -3,6 +3,7 @@
  * and the A–Z rail. No stripe slots and no student-card controls.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Window } from 'happy-dom';
 import { act, type ReactNode } from 'react';
@@ -139,6 +140,41 @@ test('bracket roster cards show the belt mark, division, and gym, and sort by na
   assert.equal(page.host.querySelector('[role="switch"]'), null);
   const chips = page.host.querySelectorAll('form .preset--belt [data-testid="belt-pill"]');
   assert.equal(chips.length, 9);
+  unmount(page);
+  resetBracketRosterForTests();
+});
+
+test('the spreadsheet stays fully on the page and scrolls inside a capped height', () => {
+  const css = readFileSync('src/index.css', 'utf8');
+  const scroll = css.slice(css.indexOf('.bracket-roster .bracket-roster__sheet-scroll {'));
+  assert.match(scroll, /max-height:\s*var\(--sheet-view\)/);
+  assert.match(scroll, /overflow:\s*auto/);
+  assert.match(css, /\.bracket-roster \.names-sheet__grid thead th \{[^}]*position:\s*sticky/s);
+  assert.match(css, /\.bracket-roster \.names-sheet__head-row th,\s*\.bracket-roster \.names-sheet__head-row td \{[^}]*position:\s*sticky/s);
+  assert.match(css, /\.bracket-roster \.names-sheet::after \{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /data-more='true'/);
+  assert.doesNotMatch(css, /Show all|Show less/);
+  localStorage.clear();
+  resetBracketRosterForTests();
+  for (let i = 0; i < 12; i += 1) {
+    assert.ok(addBracketRosterEntry({
+      name: `Person ${String.fromCharCode(65 + (i % 26))}${i}`,
+      gym: 'Example Academy',
+      weight: '155',
+      division: 'Adult',
+      age: '28',
+      rank: 'Purple',
+    }));
+  }
+  const page = mount(<BracketRosterPage />);
+  const sheet = page.host.querySelector('.bracket-roster__sheet-scroll');
+  assert.ok(sheet);
+  assert.equal(sheet.getAttribute('data-more'), 'false');
+  assert.ok(sheet.querySelector('thead .names-sheet__head-row'));
+  assert.equal(sheet.querySelectorAll('tbody tr').length, 12);
+  assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 12);
+  assert.equal(page.host.textContent?.includes('Show all'), false);
+  assert.equal(page.host.textContent?.includes('Show less'), false);
   unmount(page);
   resetBracketRosterForTests();
 });

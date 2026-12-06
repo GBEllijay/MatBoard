@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BeltPill } from '../components/BeltPill';
 import { RosterIndex } from '../components/rosterCard/RosterIndex';
@@ -135,6 +135,27 @@ export function BracketRosterPage() {
   const listed = useMemo(() => sortRoster(roster.entries, 'first'), [roster.entries]);
   const indexLetters = useMemo(() => rosterIndex(listed, 'first'), [listed]);
   const listRef = useRef<HTMLUListElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [sheetMore, setSheetMore] = useState(false);
+
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const more = el.scrollHeight > el.clientHeight + 1
+        && el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+      setSheetMore((current) => (current === more ? current : more));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  }, [roster.entries.length]);
 
   const jumpToLetter = (letter: string) => {
     const target = listRef.current?.querySelector<HTMLElement>(`[data-roster-letter="${letter}"]`);
@@ -202,7 +223,11 @@ export function BracketRosterPage() {
             )}
           </div>
         </div>
-        <div className="bracket-roster__sheet-scroll">
+        <div
+          className="bracket-roster__sheet-scroll"
+          ref={sheetRef}
+          data-more={sheetMore ? 'true' : 'false'}
+        >
           <table className="names-sheet__grid">
             <thead>
               <tr>
@@ -214,8 +239,6 @@ export function BracketRosterPage() {
                 <th>E</th>
                 <th>F</th>
               </tr>
-            </thead>
-            <tbody>
               <tr className="names-sheet__head-row">
                 <th>1</th>
                 <td>Name</td>
@@ -225,6 +248,8 @@ export function BracketRosterPage() {
                 <td>Age</td>
                 <td>Rank</td>
               </tr>
+            </thead>
+            <tbody>
               {(roster.entries.length ? roster.entries : [null]).map((entry, index) => (
                 <tr key={entry?.id ?? 'empty'}>
                   <th>{index + 2}</th>

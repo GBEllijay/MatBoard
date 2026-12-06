@@ -3,10 +3,8 @@ import { BeltRail } from './BeltRail';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
 
 /**
- * Brackets card for the White hub. The image is still a placeholder.
- * TODO: Replace BracketsPlaceholder with the real mock-tournament TV photo next week.
- * The SVG is decorative and swappable: drop the final image in as an <img>
- * (for example public/storefront/brackets-tv.jpg) and remove this component.
+ * Brackets card for the White hub. The drawing is decorative.
+ * The old "Placeholder image. Final photo next week." line is gone.
  */
 export function BracketsCard() {
   return (
@@ -94,7 +92,6 @@ function BracketsPlaceholder() {
         <rect className="brackets-placeholder__stand" x="150" y="174" width="60" height="8" rx="1" />
         <rect className="brackets-placeholder__base" x="120" y="182" width="120" height="10" rx="2" />
       </svg>
-      <p className="brackets-placeholder__note">Placeholder image. Final photo next week.</p>
     </div>
   );
 }

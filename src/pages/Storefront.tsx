@@ -12,6 +12,7 @@ import {
 import {
   STOREFRONT_BRACKETS,
   STOREFRONT_MAT_BAND,
+  STOREFRONT_ROSTER,
   STOREFRONT_NAV,
   STOREFRONT_POINTS,
   STOREFRONT_SKIN_BODY,
@@ -126,6 +127,15 @@ export function StorefrontPage() {
             <p>{STOREFRONT_BRACKETS.body}</p>
           </Link>
           <Woodblock shot={STOREFRONT_WOODBLOCKS.brackets} to={WHITE_BRACKETS_PATH} />
+        </section>
+
+        <section className="sf-between sf-between--roster" id="bracket-roster" aria-labelledby="store-roster">
+          <Woodblock shot={STOREFRONT_ROSTER} to={STOREFRONT_ROSTER.to} />
+          <Link className="sf-between-copy" to={STOREFRONT_ROSTER.to} aria-label="Open Bracket Roster">
+            <div className="sf-eyebrow">{STOREFRONT_ROSTER.eyebrow}</div>
+            <h2 id="store-roster">{STOREFRONT_ROSTER.title}</h2>
+            <p>{STOREFRONT_ROSTER.body}</p>
+          </Link>
         </section>
       </div>
 
