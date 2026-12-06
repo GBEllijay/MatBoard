@@ -333,12 +333,23 @@ test('homepage feature sections zigzag card and picture, and stack the picture f
     brackets.indexOf('className="sf-between-copy"') < brackets.indexOf('STOREFRONT_WOODBLOCKS.brackets'),
     'Mock tournament: card left, picture right, matching Scoreboard',
   );
+  const matAt = page.indexOf('id="on-the-mat"');
+  const mat = page.slice(page.lastIndexOf('<section', matAt), page.indexOf('id="round-timer"'));
+  assert.ok(
+    mat.indexOf('className="sf-between-copy"') < mat.indexOf('<Woodblock shot={STOREFRONT_MAT_BAND}'),
+    'On the mat: card left, picture right, opposite the round timer under it',
+  );
+  assert.match(mat, /className="sf-between sf-between--mat"/);
   assert.match(css, /\.home\.home--store \.sf-pair \{[^}]*grid-template-columns:\s*5fr 7fr/s);
   assert.match(css, /\.home\.home--store \.sf-between \{[^}]*grid-template-columns:\s*7fr 5fr/s);
   assert.match(css, /\.home\.home--store \.sf-between--brackets \{[^}]*grid-template-columns:\s*5fr 7fr/s);
+  assert.match(css, /\.home\.home--store \.sf-between--mat \{[^}]*grid-template-columns:\s*5fr 7fr/s);
   assert.doesNotMatch(css, /sf-between--brackets \.sf-between-copy \{[^}]*grid-column/s);
   assert.match(css, /\.home\.home--store \.sf-pair \.sf-figure \{[^}]*order:\s*-1/s);
   assert.match(css, /\.home\.home--store \.sf-between--brackets \.sf-figure \{[^}]*order:\s*-1/s);
+  assert.match(css, /\.home\.home--store \.sf-between--mat \.sf-figure \{[^}]*order:\s*-1/s);
+  assert.doesNotMatch(page, /sf-matband|sf-mat-print/);
+  assert.doesNotMatch(css, /sf-matband|sf-mat-print/);
   const woodblock = page.slice(page.indexOf('function Woodblock'), page.indexOf('function FooterFeedback'));
   assert.ok(woodblock.indexOf('<img') < woodblock.indexOf('shot.caption'), 'caption stays under the picture');
 });
@@ -405,11 +416,14 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
-  assert.equal(STOREFRONT_MAT_BAND.title, 'On the mat. On the gym TV.');
+  assert.equal(STOREFRONT_MAT_BAND.eyebrow, 'On the gym TV');
+  assert.equal(STOREFRONT_MAT_BAND.title, 'On the mat. On the TV.');
+  assert.equal(
+    STOREFRONT_MAT_BAND.body,
+    'Easily cast the round timer, scoreboard and brackets to screens near your mats.',
+  );
   assert.equal(STOREFRONT_MAT_BAND.detail, 'The phone in hand runs the clock.');
   assert.equal(STOREFRONT_MAT_BAND.caption, 'Round timer on the wall');
-  assert.equal('eyebrow' in STOREFRONT_MAT_BAND, false);
-  assert.equal('body' in STOREFRONT_MAT_BAND, false);
   assert.equal(STOREFRONT_MAT_BAND.webp, '/homepage/woodblock-coach-wave-timer.webp');
   assert.equal(STOREFRONT_MAT_BAND.jpg, '/homepage/woodblock-coach-wave-timer.jpg');
   assert.equal(STOREFRONT_SKIN_TITLE, 'Choose your skin. Pick your vibe.');
@@ -436,9 +450,13 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   assert.equal(lastSkin && 'mark' in lastSkin ? lastSkin.mark : '', 'COMBATE!');
   assert.equal(new Set(STOREFRONT_TIMER_SKINS.map((skin) => skin.file)).size, 21);
 
-  const fresh = `${STOREFRONT_MAT_BAND.title}\n${STOREFRONT_MAT_BAND.alt}\n${STOREFRONT_MAT_BAND.caption}\n${STOREFRONT_MAT_BAND.detail}\n${STOREFRONT_SKIN_TITLE}\n${STOREFRONT_SKIN_BODY}\n${STOREFRONT_TIMER_SKINS.map((skin) => `${skin.label} ${skin.alt}`).join('\n')}`;
+  const fresh = `${STOREFRONT_MAT_BAND.eyebrow}\n${STOREFRONT_MAT_BAND.title}\n${STOREFRONT_MAT_BAND.body}\n${STOREFRONT_MAT_BAND.alt}\n${STOREFRONT_MAT_BAND.caption}\n${STOREFRONT_MAT_BAND.detail}\n${STOREFRONT_SKIN_TITLE}\n${STOREFRONT_SKIN_BODY}\n${STOREFRONT_TIMER_SKINS.map((skin) => `${skin.label} ${skin.alt}`).join('\n')}`;
   assert.doesNotMatch(fresh, /\balpha\b|\bStudent\b|\bCoach\b|\bPro\b|Competitor Roster/);
-  assert.doesNotMatch(page, /Players on the blue mats|STOREFRONT_MAT_BAND\.body|STOREFRONT_MAT_BAND\.eyebrow/);
+  assert.doesNotMatch(page, /Players on the blue mats|On the mat\. On the gym TV/);
+  assert.match(page, /STOREFRONT_MAT_BAND\.eyebrow/);
+  assert.match(page, /STOREFRONT_MAT_BAND\.title/);
+  assert.match(page, /STOREFRONT_MAT_BAND\.body/);
+  assert.match(page, /<Woodblock shot=\{STOREFRONT_MAT_BAND\}/);
 
   const mat = page.indexOf('id="on-the-mat"');
   const skins = page.indexOf('id="skins"');
@@ -453,7 +471,8 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   assert.match(css, /\.home\.home--store \.sf-skin-scroller \{[^}]*overflow-x:\s*auto/s);
   assert.match(css, /\.home\.home--store \.sf-skin-card \{[^}]*flex:\s*0 0 84%/s);
   assert.match(css, /@media \(min-width: 800px\) \{\s*\.home\.home--store \.sf-skin-card \{[^}]*flex-basis:\s*420px/s);
-  assert.match(css, /\.home\.home--store \.sf-mat-print img \{[^}]*aspect-ratio:\s*16 \/ 9/s);
+  assert.match(css, /\.home\.home--store \.sf-print \{[^}]*aspect-ratio:\s*16 \/ 9/s);
+  assert.match(css, /\.home\.home--store \.sf-between--mat \{[^}]*grid-template-columns:\s*5fr 7fr/s);
 
   let bytes = 0;
   for (const skin of STOREFRONT_TIMER_SKINS) {

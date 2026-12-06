@@ -92,24 +92,29 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(nav.getByRole('link', { name: 'Brackets', exact: true })).toHaveAttribute('href', '/white#brackets');
 
   const shots = page.locator('.sf-print img');
-  await expect(shots).toHaveCount(3);
+  await expect(shots).toHaveCount(4);
   await expect(shots.nth(0)).toHaveAttribute(
     'alt',
     'Woodblock-style illustration of kids rolling at the gym while the Advantage scoreboard runs on the wall TV',
   );
   await expect(shots.nth(1)).toHaveAttribute(
     'alt',
-    'Woodblock-style illustration of kids rolling at the gym while the Advantage round timer runs on the wall TV',
+    'Woodblock print of jiu-jitsu players on blue mats, a phone in hand, and the round timer on the gym TV against a Great Wave',
   );
   await expect(shots.nth(2)).toHaveAttribute(
+    'alt',
+    'Woodblock-style illustration of kids rolling at the gym while the Advantage round timer runs on the wall TV',
+  );
+  await expect(shots.nth(3)).toHaveAttribute(
     'alt',
     'Woodblock-style illustration of a gym tournament on the mats while the Advantage bracket runs on the wall TV',
   );
   const sources = page.locator('.sf-print source');
   await expect(sources.nth(0)).toHaveAttribute('type', 'image/webp');
   await expect(sources.nth(0)).toHaveAttribute('srcset', '/homepage/woodblock-scoreboard.webp');
-  await expect(sources.nth(1)).toHaveAttribute('srcset', '/homepage/woodblock-timer.webp');
-  await expect(sources.nth(2)).toHaveAttribute('srcset', '/homepage/woodblock-brackets.webp');
+  await expect(sources.nth(1)).toHaveAttribute('srcset', '/homepage/woodblock-coach-wave-timer.webp');
+  await expect(sources.nth(2)).toHaveAttribute('srcset', '/homepage/woodblock-timer.webp');
+  await expect(sources.nth(3)).toHaveAttribute('srcset', '/homepage/woodblock-brackets.webp');
   for (const image of await shots.all()) {
     await expect(image).toBeVisible();
     const loaded = await image.evaluate((img) => img instanceof HTMLImageElement && img.naturalWidth > 40);
@@ -154,6 +159,113 @@ test('public homepage sells Advantage White and links coming soon to the edition
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   await shot(page, 'storefront-mobile');
   await page.setViewportSize({ width: 1440, height: 900 });
+});
+
+test('gym TV row uses the same card and picture size as the other feature rows', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const mat = page.locator('#on-the-mat');
+  await expect(mat.getByText('On the gym TV', { exact: true })).toBeVisible();
+  await expect(mat.getByRole('heading', { name: 'On the mat. On the TV.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'On the mat. On the gym TV.', exact: true })).toHaveCount(0);
+  await expect(mat).toContainText(
+    'Easily cast the round timer, scoreboard and brackets to screens near your mats.',
+  );
+  await expect(mat.locator('.sf-caption b')).toHaveText('Round timer on the wall');
+  await expect(mat.locator('.sf-caption span')).toHaveText('The phone in hand runs the clock.');
+  await expect(mat.locator('.sf-print source')).toHaveAttribute('srcset', '/homepage/woodblock-coach-wave-timer.webp');
+  await expect(mat.locator('.sf-print img')).toHaveAttribute('src', '/homepage/woodblock-coach-wave-timer.jpg');
+  await expect(mat.locator('a.sf-between-copy')).toHaveAttribute('href', '/white');
+  await expect(mat.locator('a.sf-figure-hit')).toHaveAttribute('href', '/white');
+
+  const desktop = await page.evaluate(() => {
+    const box = (sel: string) => {
+      const el = document.querySelector(sel);
+      if (!(el instanceof HTMLElement)) return null;
+      const r = el.getBoundingClientRect();
+      return { width: Math.round(r.width), height: Math.round(r.height), top: r.top, left: r.left, bottom: r.bottom };
+    };
+    return {
+      matPrint: box('#on-the-mat .sf-print'),
+      matCard: box('#on-the-mat .sf-between-copy'),
+      matCaption: box('#on-the-mat .sf-caption'),
+      timerPrint: box('#round-timer .sf-print'),
+      timerCard: box('#round-timer .sf-between-copy'),
+      bracketsPrint: box('#brackets .sf-print'),
+      bracketsCard: box('#brackets .sf-between-copy'),
+      scorePrint: box('#scoreboard .sf-print'),
+    };
+  });
+  expect(desktop.matPrint).not.toBeNull();
+  expect(desktop.matCard).not.toBeNull();
+  expect(desktop.matCaption).not.toBeNull();
+  expect(desktop.timerPrint).not.toBeNull();
+  expect(desktop.timerCard).not.toBeNull();
+  expect(desktop.bracketsPrint).not.toBeNull();
+  expect(desktop.bracketsCard).not.toBeNull();
+  expect(desktop.scorePrint).not.toBeNull();
+  const matPrint = desktop.matPrint!;
+  const matCard = desktop.matCard!;
+  const matCaption = desktop.matCaption!;
+  const timerPrint = desktop.timerPrint!;
+  const timerCard = desktop.timerCard!;
+  const bracketsPrint = desktop.bracketsPrint!;
+  const bracketsCard = desktop.bracketsCard!;
+  const scorePrint = desktop.scorePrint!;
+  expect(Math.abs(matPrint.width - timerPrint.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(matPrint.width - bracketsPrint.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(matPrint.width - scorePrint.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(matPrint.height - timerPrint.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(matCard.width - timerCard.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(matCard.width - bracketsCard.width)).toBeLessThanOrEqual(2);
+  expect(matCard.left).toBeLessThan(matPrint.left);
+  expect(timerPrint.left).toBeLessThan(timerCard.left);
+  expect(bracketsCard.left).toBeLessThan(bracketsPrint.left);
+  expect(matCaption.top).toBeGreaterThanOrEqual(matPrint.bottom - 1);
+
+  await mat.scrollIntoViewIfNeeded();
+  await mat.screenshot({ path: '/opt/cursor/artifacts/gym-tv-row-desktop.png' });
+  await page.locator('#on-the-mat').locator('xpath=ancestor::div[contains(@class,"sf-wrap")]').screenshot({
+    path: '/opt/cursor/artifacts/gym-tv-with-neighbors-desktop.png',
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phone = await page.evaluate(() => {
+    const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+    const matPrint = r('#on-the-mat .sf-print');
+    const matCard = r('#on-the-mat .sf-between-copy');
+    const matCaption = r('#on-the-mat .sf-caption');
+    const timerPrint = r('#round-timer .sf-print');
+    const timerCard = r('#round-timer .sf-between-copy');
+    const bracketsPrint = r('#brackets .sf-print');
+    const bracketsCard = r('#brackets .sf-between-copy');
+    const scorePrint = r('#scoreboard .sf-print');
+    return {
+      matPictureFirst: matPrint.bottom <= matCard.top + 1,
+      timerPictureFirst: timerPrint.bottom <= timerCard.top + 1,
+      bracketsPictureFirst: bracketsPrint.bottom <= bracketsCard.top + 1,
+      captionUnderPicture: matCaption.top >= matPrint.bottom - 1 && matCaption.top <= matCard.top + 1,
+      matWidth: Math.round(matPrint.width),
+      timerWidth: Math.round(timerPrint.width),
+      bracketsWidth: Math.round(bracketsPrint.width),
+      scoreWidth: Math.round(scorePrint.width),
+    };
+  });
+  expect(phone.matPictureFirst).toBe(true);
+  expect(phone.timerPictureFirst).toBe(true);
+  expect(phone.bracketsPictureFirst).toBe(true);
+  expect(phone.captionUnderPicture).toBe(true);
+  expect(Math.abs(phone.matWidth - phone.timerWidth)).toBeLessThanOrEqual(2);
+  expect(Math.abs(phone.matWidth - phone.bracketsWidth)).toBeLessThanOrEqual(2);
+  expect(Math.abs(phone.matWidth - phone.scoreWidth)).toBeLessThanOrEqual(2);
+  await mat.scrollIntoViewIfNeeded();
+  await mat.screenshot({ path: '/opt/cursor/artifacts/gym-tv-row-phone.png' });
+  await page.locator('#on-the-mat').locator('xpath=ancestor::div[contains(@class,"sf-wrap")]').screenshot({
+    path: '/opt/cursor/artifacts/gym-tv-with-neighbors-phone.png',
+  });
+
+  await mat.locator('a.sf-between-copy').click();
+  await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
 });
 
 test('Buy Advantage $19.99 opens /buy, and the Mock tournament card opens White brackets', async ({ page }) => {
