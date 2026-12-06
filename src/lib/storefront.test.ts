@@ -313,6 +313,7 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   assert.equal(STOREFRONT_MAT_BAND.title, 'On the mat. On the gym TV.');
+  assert.equal(STOREFRONT_MAT_BAND.detail, 'The phone in hand runs the clock.');
   assert.equal(STOREFRONT_MAT_BAND.webp, '/homepage/woodblock-coach-wave-timer.webp');
   assert.equal(STOREFRONT_MAT_BAND.jpg, '/homepage/woodblock-coach-wave-timer.jpg');
   assert.equal(STOREFRONT_SKIN_TITLE, 'Choose your skin. Pick your vibe.');

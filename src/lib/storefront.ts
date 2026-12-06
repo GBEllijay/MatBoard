@@ -117,7 +117,7 @@ export const STOREFRONT_MAT_BAND = {
   height: 720,
   alt: 'Woodblock print of jiu-jitsu players on blue mats, a phone in hand, and the round timer on the gym TV against a Great Wave',
   caption: 'Round timer on the wall',
-  detail: 'The phone on the mat runs the clock.',
+  detail: 'The phone in hand runs the clock.',
 } as const;
 
 export const STOREFRONT_SKIN_EYEBROW = 'Skins';
