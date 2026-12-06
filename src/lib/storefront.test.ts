@@ -503,6 +503,14 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   assert.match(page, /\/homepage\/skins\/\$\{skin\.file\}\.webp/);
   assert.doesNotMatch(hero, /sf-matband|sf-skin-scroller|Choose your skin/);
   assert.match(css, /\.home\.home--store \.sf-skin-scroller \{[^}]*overflow-x:\s*auto/s);
+  const scrollerRule = css.match(/\.home\.home--store \.sf-skin-scroller \{([^}]*)\}/s)?.[1] ?? '';
+  assert.match(scrollerRule, /padding-inline:\s*8px/);
+  assert.match(scrollerRule, /scroll-padding-inline:\s*8px/);
+  assert.doesNotMatch(scrollerRule, /scroll-padding-inline:\s*0|padding:\s*4px 0 18px/);
+  assert.match(
+    css,
+    /\.home\.home--store \.sf-skin-card:first-child \.sf-skin-shot \{[^}]*box-shadow:\s*0 0 0 2px #f6c000/s,
+  );
   assert.match(css, /\.home\.home--store \.sf-skin-card \{[^}]*flex:\s*0 0 84%/s);
   assert.match(css, /@media \(min-width: 800px\) \{\s*\.home\.home--store \.sf-skin-card \{[^}]*flex-basis:\s*420px/s);
   assert.match(css, /\.home\.home--store \.sf-print \{[^}]*aspect-ratio:\s*16 \/ 9/s);
