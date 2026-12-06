@@ -84,20 +84,35 @@ test('the Bracket Roster spreadsheet scrolls inside a short sheet and stays edit
   await expect(page.getByRole('button', { name: 'Jump to A' })).toBeVisible();
 });
 
-test('the White hub Bracket Roster card shows the screen capture and drops the placeholder caption', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('the White hub Bracket Roster card uses a compact still and stays as tall as Brackets', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/white');
   const roster = page.locator('#bracket-roster');
   const shot = roster.locator('.bracket-roster-preview--shot img');
   await expect(shot).toHaveAttribute('src', '/white/bracket-roster.jpg');
-  await expect(roster.locator('.bracket-roster-preview__list')).toHaveCount(0);
-  const loaded = await shot.evaluate((img) => img instanceof HTMLImageElement && img.naturalHeight > img.naturalWidth * 3);
+  await expect(shot).toHaveAttribute('width', '1280');
+  await expect(shot).toHaveAttribute('height', '720');
+  await expect(roster.locator('form, input')).toHaveCount(0);
+  await expect(roster.getByText('Add to Bracket Roster')).toHaveCount(0);
+  const loaded = await shot.evaluate((img) => (
+    img instanceof HTMLImageElement && img.naturalWidth === 1280 && img.naturalHeight === 720
+  ));
   expect(loaded).toBe(true);
   const brackets = page.locator('#brackets');
   await expect(brackets.getByText('Placeholder image. Final photo next week.')).toHaveCount(0);
-  await expect(brackets.locator('[data-brackets-placeholder="true"]')).toBeVisible();
-  await page.screenshot({ path: '/opt/cursor/artifacts/white-hub-roster-phone.png', fullPage: true });
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.locator('#bracket-roster').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: '/opt/cursor/artifacts/white-hub-roster-desktop.png', fullPage: true });
+  const heights = await page.evaluate(() => {
+    for (const id of ['#brackets', '#bracket-roster', '#scoreboard', '#round-timer']) {
+      const card = document.querySelector(id);
+      if (card instanceof HTMLElement) card.style.alignSelf = 'start';
+    }
+    const box = (sel: string) => Math.round(document.querySelector(sel)!.getBoundingClientRect().height);
+    return {
+      brackets: box('#brackets'),
+      roster: box('#bracket-roster'),
+      scoreboard: box('#scoreboard'),
+      rounds: box('#round-timer'),
+    };
+  });
+  expect(Math.abs(heights.roster - heights.brackets)).toBeLessThanOrEqual(80);
+  await page.locator('#bracket-roster').screenshot({ path: '/opt/cursor/artifacts/hub-roster-card.png' });
 });

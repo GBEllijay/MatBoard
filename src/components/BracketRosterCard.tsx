@@ -5,9 +5,8 @@ import { BeltRail } from './BeltRail';
 /**
  * Bracket Roster card for the White hub and the iOS home.
  * Named "Bracket Roster" on purpose — never "student roster".
- * The preview is a capture of the real screen: the scrolling spreadsheet,
- * the entry form, and the first competitor cards. The file under public/white
- * stays in the iOS bundle; public/homepage is removed from that build.
+ * The preview is a still picture, the same composite as the homepage row,
+ * not the live roster page. public/white stays in the iOS bundle.
  */
 export function BracketRosterCard() {
   return (
@@ -37,9 +36,9 @@ function RosterPreview() {
         <source srcSet="/white/bracket-roster.webp" type="image/webp" />
         <img
           src="/white/bracket-roster.jpg"
-          alt="Bracket Roster screen with the spreadsheet, entry form, and competitor cards showing belts"
-          width={402}
-          height={1737}
+          alt="Bracket Roster spreadsheet, entry form with belt colors, and example cards"
+          width={1280}
+          height={720}
           decoding="async"
         />
       </picture>

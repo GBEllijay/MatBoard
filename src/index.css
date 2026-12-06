@@ -14410,7 +14410,6 @@ html.lesson-cover-open body {
 }
 
 .home--white .mode-card--brackets {
-  align-self: start;
   background: linear-gradient(180deg, #1b2433 0%, #10141c 100%);
   border-color: rgba(255, 255, 255, 0.16);
 }
@@ -14476,7 +14475,6 @@ html.lesson-cover-open body {
 }
 
 .home--white .mode-card--bracket-roster {
-  align-self: start;
   background: linear-gradient(180deg, #2728b5 0%, #1d2088 58%, #14182e 100%);
   border-color: rgba(216, 224, 255, 0.34);
 }
@@ -14500,10 +14498,16 @@ html.lesson-cover-open body {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.home--white .bracket-roster-preview--shot {
+  aspect-ratio: 16 / 9;
+}
+
 .home--white .bracket-roster-preview--shot img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .home--white .bracket-roster-preview__belts {

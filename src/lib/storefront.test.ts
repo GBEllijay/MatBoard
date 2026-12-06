@@ -111,10 +111,10 @@ test('Pass 2 sections use the approved copy and woodblocks', () => {
   assert.equal(STOREFRONT_ROSTER.to, WHITE_BRACKET_ROSTER_PATH);
   assert.equal(STOREFRONT_ROSTER.webp, '/homepage/bracket-roster.webp');
   assert.equal(STOREFRONT_ROSTER.jpg, '/homepage/bracket-roster.jpg');
-  assert.equal(STOREFRONT_ROSTER.width, 1206);
-  assert.equal(STOREFRONT_ROSTER.height, 5211);
+  assert.equal(STOREFRONT_ROSTER.width, 1280);
+  assert.equal(STOREFRONT_ROSTER.height, 720);
   assert.match(STOREFRONT_ROSTER.alt, /spreadsheet, entry form/);
-  assert.ok(STOREFRONT_ROSTER.height / STOREFRONT_ROSTER.width > 3, 'the roster still is a tall screen, not a 16:9 crop');
+  assert.equal(STOREFRONT_ROSTER.width / STOREFRONT_ROSTER.height, 16 / 9);
   const hash = (path: string) => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex');
   assert.equal(
     hash('../../public/homepage/bracket-roster.webp'),

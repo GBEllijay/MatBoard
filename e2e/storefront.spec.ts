@@ -281,10 +281,10 @@ test('Bracket Roster row matches the other feature cards and stacks the picture 
   await expect(roster.locator('.sf-caption span')).toHaveText('Name, belt, division, and gym.');
   await expect(roster.locator('.sf-print source')).toHaveAttribute('srcset', '/homepage/bracket-roster.webp');
   await expect(roster.locator('.sf-print img')).toHaveAttribute('src', '/homepage/bracket-roster.jpg');
-  await expect(roster.locator('.sf-print img')).toHaveAttribute('width', '1206');
-  await expect(roster.locator('.sf-print img')).toHaveAttribute('height', '5211');
+  await expect(roster.locator('.sf-print img')).toHaveAttribute('width', '1280');
+  await expect(roster.locator('.sf-print img')).toHaveAttribute('height', '720');
   const loaded = await roster.locator('.sf-print img').evaluate((img) => (
-    img instanceof HTMLImageElement && img.naturalWidth === 1206 && img.naturalHeight === 5211
+    img instanceof HTMLImageElement && img.naturalWidth === 1280 && img.naturalHeight === 720
   ));
   expect(loaded).toBe(true);
   await expect(roster.locator('a.sf-between-copy')).toHaveAttribute('href', '/white/bracket-roster');
@@ -319,7 +319,8 @@ test('Bracket Roster row matches the other feature cards and stacks the picture 
   const rosterCaption = desktop.rosterCaption!;
   expect(Math.abs(rosterPrint.width - desktop.timerPrint!.width)).toBeLessThanOrEqual(2);
   expect(Math.abs(rosterPrint.width - desktop.bracketsPrint!.width)).toBeLessThanOrEqual(2);
-  expect(rosterPrint.height / rosterPrint.width).toBeGreaterThan(3);
+  expect(Math.abs(rosterPrint.height - desktop.timerPrint!.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rosterPrint.height - desktop.bracketsPrint!.height)).toBeLessThanOrEqual(2);
   expect(Math.abs(rosterCard.width - desktop.timerCard!.width)).toBeLessThanOrEqual(2);
   expect(Math.abs(rosterCard.width - desktop.bracketsCard!.width)).toBeLessThanOrEqual(2);
   expect(rosterPrint.left).toBeLessThan(rosterCard.left);

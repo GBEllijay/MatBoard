@@ -130,10 +130,10 @@ export const STOREFRONT_BRACKETS = {
 } as const;
 
 /**
- * Feature row after Mock tournament. Same card column as the gym TV, round
- * timer, and mock tournament rows. The picture is a tall capture of the real
- * Bracket Roster screen, so this print keeps that column width and grows with
- * the shot. Picture on the left so the rows keep alternating.
+ * Feature row after Mock tournament. Same card and 16:9 picture frame as the
+ * gym TV, round timer, and mock tournament rows. The picture is a compact
+ * capture of the spreadsheet, the entry form, and example cards. Picture on
+ * the left so the rows keep alternating.
  */
 export const STOREFRONT_ROSTER = {
   eyebrow: 'Bracket Roster',
@@ -142,9 +142,9 @@ export const STOREFRONT_ROSTER = {
   to: '/white/bracket-roster',
   webp: '/homepage/bracket-roster.webp',
   jpg: '/homepage/bracket-roster.jpg',
-  width: 1206,
-  height: 5211,
-  alt: 'Bracket Roster screen with the spreadsheet, entry form, and competitor cards showing belts',
+  width: 1280,
+  height: 720,
+  alt: 'Bracket Roster spreadsheet, entry form with belt colors, and example cards',
   caption: 'Bracket Roster',
   detail: 'Name, belt, division, and gym.',
 } as const;

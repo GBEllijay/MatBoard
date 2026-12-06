@@ -166,9 +166,11 @@ test('Brackets and Bracket Roster open their tools, and the roster preview uses 
   assert.ok(shot);
   assert.equal(shot?.getAttribute('src'), '/white/bracket-roster.jpg');
   assert.equal(roster.querySelector('.bracket-roster-preview--shot source')?.getAttribute('srcset'), '/white/bracket-roster.webp');
-  assert.equal(shot?.getAttribute('width'), '402');
-  assert.equal(shot?.getAttribute('height'), '1737');
+  assert.equal(shot?.getAttribute('width'), '1280');
+  assert.equal(shot?.getAttribute('height'), '720');
   assert.match(shot?.getAttribute('alt') ?? '', /spreadsheet, entry form/);
+  assert.equal(roster.querySelector('form'), null);
+  assert.equal(roster.querySelector('input'), null);
   assert.doesNotMatch(shot?.getAttribute('alt') ?? '', /student roster|Competitor Roster|browser|website/i);
   assert.doesNotMatch(roster.textContent ?? '', /student roster/i);
   assert.doesNotMatch(brackets.textContent ?? '', /from your phone/i);
