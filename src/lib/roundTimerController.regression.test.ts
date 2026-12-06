@@ -51,11 +51,14 @@ test('round timer keeps every control that was not replaced by a wheel', () => {
   assert.doesNotMatch(options, /HoldButton|confirm\(|window\.confirm/);
 });
 
-test('Combate is the training start, not an end-cue button, and uses the shared cue bus', () => {
+test('Combate is the training start, not an end-cue button, and stays off the synth clipper bus', () => {
   assert.match(audio, /export const BEGIN_CUE_URL = '\/sounds\/combate\.mp3'/);
   assert.match(audio, /Owner's "Combate" start call/);
   assert.match(audio, /startCue: 'combate'/);
-  assert.match(audio, /function startRecorded\(buffer: AudioBuffer, gain: number\): void \{\s*const audio = getContext\(\);\s*if \(masterGain\(\) <= 0\) return;\s*const bus = getMaster\(\);/s);
+  const recorded = audio.slice(audio.indexOf('function startRecorded'), audio.indexOf('function startParou'));
+  assert.match(recorded, /recordedCueGain\(/);
+  assert.match(recorded, /src\.connect\(amp\);\s*amp\.connect\(limiter\);\s*limiter\.connect\(audio\.destination\);/);
+  assert.doesNotMatch(recorded, /getMaster|createWaveShaper|connect\(bus\)/);
   assert.match(audio, /export function playTrainingStart\(\): void \{\s*if \(prefs\.startCue === 'beep'\) playStartCue\(\);\s*else playBeginCue\(\);/s);
   assert.doesNotMatch(cues, /preset--begin|playBeginCue|Begin/);
   const choose = cues.slice(cues.indexOf('const choose'), cues.indexOf('return ('));

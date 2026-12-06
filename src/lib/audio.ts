@@ -63,16 +63,47 @@ const PAROU_URL = '/sounds/parou-stop-gaming-mic.mp3';
  * (`public/sounds/combate.mp3`, mono, 44.1 kHz, 128 kbps, about 1.4s).
  * Loudness-limited to about -10 dB mean and -1 dB peak.
  * Swap this one constant when a new take replaces the file.
- * Playback uses the shared cue bus, so mute, volume, and extra loud apply.
+ * Playback is the clean voice path (see startRecorded): cue trim times the
+ * volume slider, then a safety limiter straight to the destination. Mute
+ * silences it. It does not enter the synth clipper bus. Extra loud is a
+ * small linear boost in front of that limiter, not the synth drive.
  */
 export const BEGIN_CUE_URL = '/sounds/combate.mp3';
 
 /**
- * Cue-only trim above the user volume slider.
- * The file is already limited to about -1 dBFS, so 1.0 leaves the bus
- * limiter room for the makeup gain. Mute and the volume slider still apply.
+ * Cue-only trim in front of the volume slider on the clean voice path.
+ * The take already peaks near -1 dBFS, so 1 plays it at its own level.
+ * Mute and the volume slider still apply. Extra loud multiplies
+ * VOICE_EXTRA_BOOST before the safety limiter. No drive, no WaveShaper.
  */
 const PAROU_CUE_GAIN = 1;
+
+/**
+ * Safety limiter for recorded voice (Combate, Parou, and any other buffer
+ * cue played by startRecorded). Threshold sits just under full scale, the
+ * ratio is high, and the attack is 1 ms (the fastest the Web Audio
+ * compressor will use). Knee is 0 so it only catches a peak. The synth
+ * bus's drive, makeup, and tanh clipper are not in this path.
+ *
+ * Chrome OfflineAudioContext render of both takes through this limiter
+ * (gain → DynamicsCompressor → destination), no sample at or above 0.98:
+ *   gain 1.00 → Combate peak -0.42 dB, Parou peak -0.38 dB
+ *   gain 1.05 → Combate peak -0.23 dB, Parou peak -0.19 dB
+ */
+export const VOICE_LIMIT = {
+  threshold: -1,
+  knee: 0,
+  ratio: 20,
+  attack: 0.001,
+  release: 0.05,
+} as const;
+
+/**
+ * Extra loud on a recorded cue. About +0.4 dB, in front of VOICE_LIMIT.
+ * The takes are already at the ceiling, so a bigger boost drives the
+ * limiter into clipping. The render above is the check that 1.05 stays clean.
+ */
+export const VOICE_EXTRA_BOOST = 1.05;
 
 const DEFAULT_PREFS: AudioPrefs = {
   muted: false,
@@ -516,6 +547,7 @@ export function loudnessMode(extraLoud: boolean, sound: 'bell' | 'other' = 'othe
  * that same makeup (chain gain 2.2 × 1.9 × 0.97). Normal is now that hot,
  * so the default slider carries on a loud mat.
  * Extra loud stays a step above it. The limiter still holds the peak.
+ * Recorded voice does not use this chain. startRecorded has its own limiter.
  */
 export const LOUDNESS = {
   normal: { drive: 2.1, clipK: 2.2 },
@@ -596,6 +628,17 @@ function makeSoftClipCurve(k: number) {
 function masterGain(): number {
   if (prefs.muted) return 0;
   return prefs.volume;
+}
+
+/**
+ * Linear gain for a recorded cue: trim × the volume slider, or 0 when muted
+ * or the slider is at 0. Extra loud multiplies VOICE_EXTRA_BOOST. The safety
+ * limiter sits after this gain, so the boost is still clean.
+ */
+export function recordedCueGain(trim: number, volume: number, muted: boolean, extraLoud: boolean): number {
+  if (muted || !(volume > 0) || !(trim > 0)) return 0;
+  const slider = Math.min(1, volume);
+  return trim * slider * (extraLoud ? VOICE_EXTRA_BOOST : 1);
 }
 
 function buzz(pattern: number[]): void {
@@ -835,7 +878,7 @@ function manualStartTooSoon(): boolean {
   return false;
 }
 
-/** Round timer start. Combate uses the same mute, volume, and extra-loud bus as Parou. */
+/** Round timer start. Combate uses the same clean voice path as Parou. The beep stays on the synth bus. */
 export function playTrainingStart(): void {
   if (prefs.startCue === 'beep') playStartCue();
   else playBeginCue();
@@ -845,8 +888,9 @@ export function playTrainingStart(): void {
  * Manual begin on the scoreboard or the round timer. The chosen start cue
  * plays at full time, or on every start when Round Start Only is off. A
  * short low beep plays on later resumes when Round Start Only is on.
- * Rest/break periods never play Combate. Mute, volume, and extra-loud
- * apply through the shared cue bus.
+ * Rest/break periods never play Combate. The beep and the resume beep stay
+ * on the synth bus. Combate uses the clean voice path: mute and the volume
+ * slider still apply, and extra loud is the small clean boost.
  */
 export function playManualStartSound(firstStart: boolean, options?: { rest?: boolean }): void {
   if (manualStartTooSoon()) return;
@@ -1076,17 +1120,28 @@ function loadBeginBuffer(): Promise<AudioBuffer | null> {
   });
 }
 
-/** Recorded cue on the shared bus. Mute is masterGain 0. Volume and extra loud are getMaster. */
+/**
+ * Recorded voice, off the synth clipper bus. Buffer source, then trim × the
+ * volume slider (0 when muted), then the safety limiter, then the destination.
+ * No drive and no WaveShaper. The synth beeps, buzzers, and bell still use getMaster.
+ */
 function startRecorded(buffer: AudioBuffer, gain: number): void {
   const audio = getContext();
-  if (masterGain() <= 0) return;
-  const bus = getMaster();
+  const level = recordedCueGain(gain, prefs.volume, prefs.muted, prefs.extraLoud);
+  if (level <= 0) return;
   const src = audio.createBufferSource();
   const amp = audio.createGain();
+  const limiter = audio.createDynamicsCompressor();
   src.buffer = buffer;
-  amp.gain.value = gain;
+  amp.gain.value = level;
+  limiter.threshold.value = VOICE_LIMIT.threshold;
+  limiter.knee.value = VOICE_LIMIT.knee;
+  limiter.ratio.value = VOICE_LIMIT.ratio;
+  limiter.attack.value = VOICE_LIMIT.attack;
+  limiter.release.value = VOICE_LIMIT.release;
   src.connect(amp);
-  amp.connect(bus);
+  amp.connect(limiter);
+  limiter.connect(audio.destination);
   src.start();
 }
 
@@ -1102,7 +1157,7 @@ function playBeginFallback(): void {
   playVoices(startCueVoices());
 }
 
-/** Owner's "Combate" start call. Same mute, volume, and extra-loud bus as Parou. */
+/** Owner's "Combate" start call. Same clean voice path as Parou: trim, volume, safety limiter. */
 export function playBeginCue(): void {
   buzz([18, 30, 18]);
   void playAfterResume(() => {
