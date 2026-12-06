@@ -258,11 +258,6 @@ export function TrainingPage() {
             )}
           </HoldButton>
           </div>
-          <p className="training__hint">
-            {IOS_WHITE_BUNDLE
-              ? 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Turn sideways to enlarge the clock. Hold the round line for 3 seconds to reset the session. During rest, Skip rest starts the next work round. Tap anywhere else for options. The FAQ lists the Siri phrases.'
-              : 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Tap the round line for fullscreen. Hold the round line for 3 seconds to reset the session. During rest, Skip rest starts the next work round. Turn on voice commands to say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Tap anywhere else for options.'}
-          </p>
           {showProgress ? (
             <div className="wt-timer-progress" style={{ '--p': String(Math.round(progressShare * 1000) / 1000) } as CSSProperties} aria-hidden="true">
               <div className="wt-timer-progress__fill" />

@@ -149,8 +149,10 @@ test('New White round timer skins persist, map Work/Break CSS, and expose mode h
   assert.match(css, /\.training\.training--wt-daylight \.training__clock \{[^}]*font-size:\s*clamp\(6rem,\s*24vw,\s*21rem\)/);
   assert.match(css, /padding:\s*0\.7rem\s+1\.75rem/);
   const phone = css.slice(css.indexOf('@media (max-width: 480px)'));
-  assert.ok(phone.length > 0 && phone.includes('display: none'), 'phone layout hides the timer help text');
-  assert.match(phone, /\.training\.training--wt-tatami \.training__hint/);
+  assert.ok(phone.length > 0, 'phone layout exists');
+  assert.match(phone, /\.training\.training--wt-tatami \.training__phase \{[^}]*white-space:\s*nowrap/);
+  assert.match(phone, /font-size:\s*clamp\(0\.72rem,\s*3\.4vw,\s*1\.15rem\)/);
+  assert.doesNotMatch(phone, /training__hint/);
   assert.match(phone, /\.wt-sf-tile \{\s*width:\s*4\.35rem;/);
   assert.match(phone, /\.wt-led-digit \{\s*width:\s*4\.15rem;/);
   assert.match(phone, /\.wt-tf-slot \{\s*width:\s*4\.25rem;/);

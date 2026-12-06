@@ -17,16 +17,23 @@ test('Skip rest is shown only during rest and is a 44px control', () => {
   assert.match(source, /advanceTrainingPeriod\(\)/);
   assert.match(source, />\s*Skip rest\s*</);
 
-  const iosHint = timer.match(/IOS_WHITE_BUNDLE\s*\?\s*'([^']+)'/)?.[1] ?? '';
-  const webHint = timer.match(/:\s*'([^']*Advantage, next round[^']*)'/)?.[1] ?? '';
-  assert.match(iosHint, /During rest, Skip rest starts the next work round/);
-  assert.match(iosHint, /Siri/);
-  assert.doesNotMatch(iosHint, /browser|website/i);
-  assert.match(webHint, /Advantage, start/);
-  assert.match(webHint, /Advantage, stop/);
-  assert.match(webHint, /Advantage, pause/);
-  assert.match(webHint, /Advantage, resume/);
-  assert.match(webHint, /Advantage, reset/);
-  assert.match(webHint, /Advantage, next round/);
-  assert.doesNotMatch(webHint, /Siri/);
+  assert.doesNotMatch(timer, /training__hint|Tap the clock to start or pause/);
+
+  const help = readFileSync(new URL('./RoundTimerInstructions.tsx', import.meta.url), 'utf8');
+  const iosAt = help.indexOf('if (IOS_WHITE_BUNDLE)');
+  const webAt = help.indexOf('return (', help.indexOf('</section>', iosAt));
+  const iosHelp = help.slice(iosAt, webAt);
+  const webHelp = help.slice(webAt);
+  assert.match(iosHelp, /During rest, Skip rest starts the next work round/);
+  assert.match(iosHelp, /Siri/);
+  assert.match(iosHelp, /Start Advantage/);
+  assert.match(iosHelp, /Skip rest on Advantage/);
+  assert.doesNotMatch(iosHelp, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
+  assert.match(webHelp, /Advantage, start/);
+  assert.match(webHelp, /Advantage, stop/);
+  assert.match(webHelp, /Advantage, pause/);
+  assert.match(webHelp, /Advantage, resume/);
+  assert.match(webHelp, /Advantage, reset/);
+  assert.match(webHelp, /Advantage, next round/);
+  assert.doesNotMatch(webHelp, /Siri/);
 });
