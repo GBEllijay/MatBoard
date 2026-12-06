@@ -26,6 +26,27 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>INAlternativeAppNames</key>
+	<array>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Advantage</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>ad van tij</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Advantage Timer</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>ad van tij timer</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
+			<string>Advantage Scoreboard</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>ad van tij score board</string>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>

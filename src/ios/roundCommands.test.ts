@@ -95,6 +95,8 @@ test('the iOS host uses the existing clock actions and the website does not moun
   assert.doesNotMatch(host, /if \(!unlocked\) return/);
   assert.match(host, /drainRoundCommands/);
   assert.match(host, /visibilitychange/);
+  assert.match(host, /setTimeout\(listen, 400\)/);
+  assert.match(host, /\[400, 1200, 2500\]/);
   assert.match(iosApp, /<RoundCommandHost \/>/);
   assert.equal(website.includes('RoundCommandHost'), false);
   assert.equal(website.includes('roundCommands'), false);
