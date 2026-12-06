@@ -369,6 +369,38 @@ test('the homepage closing card says Win. Buy Advantage. and is not a /buy link'
   assert.match(css, /\.sf-bottom-buy/);
 });
 
+test('homepage skin carousel opens on Classic, then Advantage, and ends on Arcade Fighter', () => {
+  const ids = STOREFRONT_TIMER_SKINS.map((skin) => skin.id);
+  assert.equal(ids[0], 'classic');
+  assert.equal(ids[1], 'advantage');
+  assert.equal(ids.at(-1), 'arcade-fighter');
+  assert.deepEqual(ids.slice(2, -1), [
+    'led-gym-wall',
+    'true-flip',
+    'tatami',
+    'kids-arcade',
+    'kids-sticker',
+    'stage',
+    'heavy-metal',
+    'brasil',
+    'calcadao',
+    'woodblock',
+    'reggae',
+    'psychedelic',
+    'visionary',
+    'creature-anime',
+    'idol-hunters',
+    'shinobi-anime',
+    'dungeon-quest',
+    'mech-battle',
+  ]);
+  assert.equal(ids.length, 21);
+  assert.equal(ids.indexOf('arcade-fighter'), ids.length - 1);
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  assert.match(page, /STOREFRONT_TIMER_SKINS\.map\(\(skin\)/);
+  assert.doesNotMatch(page, /STOREFRONT_TIMER_SKINS\.toSorted|STOREFRONT_TIMER_SKINS\.sort|STOREFRONT_TIMER_SKINS\.reverse/);
+});
+
 test('homepage adds a woodblock band and a 21-skin rail without touching the hero', () => {
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
@@ -391,13 +423,17 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
     'Advantage',
     ...WHITE_TIMER_SKINS.map((skin) => skin.label),
     ...POLISHED_TIMER_SKINS.filter((skin) => skin.slug !== 'arcade-fighter').map((skin) => skin.label),
+    'Arcade Fighter',
   ];
   assert.deepEqual(
     STOREFRONT_TIMER_SKINS.map((skin) => skin.label),
-    ['Arcade Fighter', ...catalog],
+    catalog,
   );
-  assert.equal(STOREFRONT_TIMER_SKINS[0]?.id, 'arcade-fighter');
-  assert.equal(STOREFRONT_TIMER_SKINS[0] && 'mark' in STOREFRONT_TIMER_SKINS[0] ? STOREFRONT_TIMER_SKINS[0].mark : '', 'COMBATE!');
+  assert.equal(STOREFRONT_TIMER_SKINS[0]?.id, 'classic');
+  assert.equal(STOREFRONT_TIMER_SKINS[1]?.id, 'advantage');
+  const lastSkin = STOREFRONT_TIMER_SKINS.at(-1);
+  assert.equal(lastSkin?.id, 'arcade-fighter');
+  assert.equal(lastSkin && 'mark' in lastSkin ? lastSkin.mark : '', 'COMBATE!');
   assert.equal(new Set(STOREFRONT_TIMER_SKINS.map((skin) => skin.file)).size, 21);
 
   const fresh = `${STOREFRONT_MAT_BAND.title}\n${STOREFRONT_MAT_BAND.alt}\n${STOREFRONT_MAT_BAND.caption}\n${STOREFRONT_MAT_BAND.detail}\n${STOREFRONT_SKIN_TITLE}\n${STOREFRONT_SKIN_BODY}\n${STOREFRONT_TIMER_SKINS.map((skin) => `${skin.label} ${skin.alt}`).join('\n')}`;
