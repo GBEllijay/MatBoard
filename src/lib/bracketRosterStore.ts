@@ -17,6 +17,8 @@ export const BRACKET_ROSTER_STORAGE_KEY = 'matboard.bracketRoster.v1';
 export const WHITE_MATCH_NAMES_IMPORT_KEY = 'matboard.bracketRoster.importedWhiteRoster.v1';
 export const BRACKET_ROSTER_MAX = 1000;
 export const BRACKET_ROSTER_CSV_HEADERS = ['name', 'gym', 'weight', 'division', 'age', 'rank'] as const;
+/** First line of an exported file. The importer skips it and still reads a plain CSV. */
+export const BRACKET_ROSTER_CSV_TITLE = 'Advantage BJJ Scoreboard · Bracket Roster';
 export const BRACKET_ROSTER_SAMPLE_PATH = '/samples/bracket-roster-sample.csv';
 export const WHITE_BRACKET_ROSTER_PATH = '/white/bracket-roster';
 export const WHITE_BRACKETS_PATH = '/white/brackets?from=white';
@@ -276,8 +278,25 @@ export function csvEscape(value: string): string {
   return value;
 }
 
-export function formatBracketRosterCsv(entries: readonly BracketRosterEntry[]): string {
+/** Local calendar date, YYYY-MM-DD. Not UTC, so the filename matches the day on the device. */
+export function bracketRosterExportDate(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function bracketRosterExportFilename(date = new Date()): string {
+  return `Advantage-Bracket-Roster-${bracketRosterExportDate(date)}.csv`;
+}
+
+export function bracketRosterCsvTitleLine(date = new Date()): string {
+  return `${BRACKET_ROSTER_CSV_TITLE} · ${bracketRosterExportDate(date)}`;
+}
+
+export function formatBracketRosterCsv(entries: readonly BracketRosterEntry[], exportedOn = new Date()): string {
   const lines = [
+    csvEscape(bracketRosterCsvTitleLine(exportedOn)),
     BRACKET_ROSTER_CSV_HEADERS.join(','),
     ...entries.map((entry) =>
       [entry.name, entry.gym, entry.weight, entry.division, entry.age, entry.rank].map(csvEscape).join(','),
@@ -324,20 +343,42 @@ function headerIndex(headers: string[], name: string): number {
   return headers.findIndex((header) => header === name);
 }
 
+function headerCells(line: string): string[] {
+  return splitCsvLine(line).map((cell) => cell.trim().toLowerCase());
+}
+
+function isRosterHeader(headers: string[]): boolean {
+  return BRACKET_ROSTER_CSV_HEADERS.every((name) => headerIndex(headers, name) >= 0);
+}
+
 /**
- * Parse a Bracket Roster CSV. Header row must be
- * name,gym,weight,division,age,rank (case-insensitive, any order).
- * Extra columns are ignored. Rows without a name are skipped.
+ * A leading title or comment, not a header attempt.
+ * A row that already names the `name` column is left for the header check.
+ */
+function isLeadingTitleOrComment(line: string): boolean {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('#') || trimmed.startsWith('//')) return true;
+  const headers = headerCells(trimmed);
+  if (isRosterHeader(headers) || headers.includes('name')) return false;
+  return true;
+}
+
+/**
+ * Parse a Bracket Roster CSV. Leading title and comment lines are skipped
+ * until the header row name,gym,weight,division,age,rank
+ * (case-insensitive, any order). A plain file that starts on that header
+ * still imports. Extra columns are ignored. Rows without a name are skipped.
  * A list longer than BRACKET_ROSTER_MAX (a safety ceiling) is truncated.
  */
 export function parseBracketRosterCsv(raw: string): BracketRosterCsvResult {
   const text = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
   if (!text) return { entries: [], skipped: 0, truncated: 0, error: 'The file is empty.' };
-  const lines = text.split('\n').map((line) => line.trimEnd()).filter((line) => line && line !== 'sep=,');
+  const lines = text.split('\n').map((line) => line.trim()).filter((line) => line && line !== 'sep=,');
   if (!lines.length) return { entries: [], skipped: 0, truncated: 0, error: 'The file is empty.' };
-  const headers = splitCsvLine(lines[0]).map((cell) => cell.trim().toLowerCase());
-  const required = [...BRACKET_ROSTER_CSV_HEADERS];
-  if (required.some((name) => headerIndex(headers, name) < 0)) {
+  let headerAt = 0;
+  while (headerAt < lines.length && isLeadingTitleOrComment(lines[headerAt])) headerAt += 1;
+  const headers = headerCells(lines[headerAt] ?? '');
+  if (!isRosterHeader(headers)) {
     return {
       entries: [],
       skipped: 0,
@@ -349,7 +390,7 @@ export function parseBracketRosterCsv(raw: string): BracketRosterCsvResult {
   const seen = new Set<string>();
   let skipped = 0;
   let truncated = 0;
-  for (const line of lines.slice(1)) {
+  for (const line of lines.slice(headerAt + 1)) {
     const cells = splitCsvLine(line);
     const name = clipName(cells[headerIndex(headers, 'name')] ?? '');
     if (!name) {

@@ -34,7 +34,7 @@ The silent switch can be on. Start a round. Combate plays. At the end of the rou
 
 ## Share sheet
 
-Bracket Roster, Brackets, and Backup need a sandbox purchase first. Make a purchase from the Unlock link on the home screen. Add a name on Bracket Roster and tap Share. The system share sheet opens with `bracket-roster.csv`, the same columns as the website file: name, gym, weight, division, age, rank. Sample CSV opens the share sheet with `bracket-roster-sample.csv`. The roster file button says Import. Home, Backup, Export backup opens the share sheet with `advantage-backup-` and the date, a JSON file of the scoreboard, timer, brackets, and roster on this device. Import still accepts an older file named `advantage-white-backup-` when the contents are an Advantage backup. The bracket screen has no results export.
+Bracket Roster, Brackets, and Backup need a sandbox purchase first. Make a purchase from the Unlock link on the home screen. Add a name on Bracket Roster and tap Share/Export. Save file opens the system share sheet; choose Save to Files. The file is named `Advantage-Bracket-Roster-` plus the date, ending in `.csv`. The first line is a title, then the columns name, gym, weight, division, age, rank. Send to someone opens the same share sheet. Sample CSV opens the share sheet with `bracket-roster-sample.csv`. The roster file button says Import. Home, Backup, Export backup opens the share sheet with `advantage-backup-` and the date, a JSON file of the scoreboard, timer, brackets, and roster on this device. Import still accepts an older file named `advantage-white-backup-` when the contents are an Advantage backup. The bracket screen has no results export.
 
 ## iPhone and iPad
 

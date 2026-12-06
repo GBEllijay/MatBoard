@@ -3,10 +3,12 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import {
   BRACKET_ROSTER_CSV_HEADERS,
+  BRACKET_ROSTER_CSV_TITLE,
   BRACKET_ROSTER_MAX,
   BRACKET_ROSTER_STORAGE_KEY,
   WHITE_MATCH_NAMES_IMPORT_KEY,
   addBracketRosterEntry,
+  bracketRosterExportFilename,
   bracketRosterPrefill,
   checkInAllBracketRoster,
   checkedInBracketRosterEntries,
@@ -66,32 +68,116 @@ function samplePeople(count: number) {
 }
 
 
-test('CSV export writes the required header and quoted cells', () => {
-  const csv = formatBracketRosterCsv([
+const exportedOn = new Date(2026, 11, 6);
+
+function rosterFields(entries: readonly { name: string; gym: string; weight: string; division: string; age: string; rank: string }[]) {
+  return entries.map((entry) => ({
+    name: entry.name,
+    gym: entry.gym,
+    weight: entry.weight,
+    division: entry.division,
+    age: entry.age,
+    rank: entry.rank,
+  }));
+}
+
+test('export filename uses the local calendar date', () => {
+  assert.equal(bracketRosterExportFilename(new Date(2026, 0, 9)), 'Advantage-Bracket-Roster-2026-01-09.csv');
+  assert.equal(bracketRosterExportFilename(exportedOn), 'Advantage-Bracket-Roster-2026-12-06.csv');
+});
+
+test('CSV export writes a title line, the required header, and quoted cells', () => {
+  const csv = formatBracketRosterCsv(
+    [
+      {
+        id: '1',
+        name: 'Atlas',
+        gym: 'Northside Academy',
+        weight: '155',
+        division: 'Adult',
+        age: '28',
+        rank: 'Purple',
+      },
+      {
+        id: '2',
+        name: 'Mina',
+        gym: 'Pinecrest, East',
+        weight: '135',
+        division: 'Adult',
+        age: '24',
+        rank: 'Blue',
+      },
+    ],
+    exportedOn,
+  );
+  assert.equal(csv.startsWith('\uFEFF'), true);
+  const lines = csv.replace(/^\uFEFF/, '').trim().split(/\r\n/);
+  assert.equal(lines[0], `${BRACKET_ROSTER_CSV_TITLE} · 2026-12-06`);
+  assert.equal(lines[1], BRACKET_ROSTER_CSV_HEADERS.join(','));
+  assert.equal(lines[2], 'Atlas,Northside Academy,155,Adult,28,Purple');
+  assert.equal(lines[3], 'Mina,"Pinecrest, East",135,Adult,24,Blue');
+  assert.doesNotMatch(csv, /data:image|<img|logo/i);
+});
+
+test('CSV parse skips leading title and comment lines', () => {
+  const raw = [
+    '# exported earlier',
+    `${BRACKET_ROSTER_CSV_TITLE}, exported 2026-12-06`,
+    '// keep this roster',
+    'name,gym,weight,division,age,rank',
+    'Atlas,Northside Academy,155,Adult,28,Purple',
+  ].join('\r\n');
+  const result = parseBracketRosterCsv(raw);
+  assert.equal(result.error, undefined);
+  assert.equal(result.skipped, 0);
+  assert.equal(result.entries.length, 1);
+  assert.equal(result.entries[0]?.name, 'Atlas');
+  assert.equal(result.entries.some((entry) => entry.name.includes('Advantage')), false);
+});
+
+test('legacy plain CSV without a title still imports', () => {
+  const raw = 'name,gym,weight,division,age,rank\nJohn Doe,Example Academy,155,Adult,28,Purple\n';
+  const result = parseBracketRosterCsv(raw);
+  assert.equal(result.error, undefined);
+  assert.equal(result.entries.length, 1);
+  assert.equal(result.skipped, 0);
+  assert.equal(result.entries[0]?.name, 'John Doe');
+  assert.equal(result.entries[0]?.gym, 'Example Academy');
+  assert.equal(result.entries[0]?.weight, '155');
+  assert.equal(result.entries[0]?.division, 'Adult');
+  assert.equal(result.entries[0]?.age, '28');
+  assert.equal(result.entries[0]?.rank, 'Purple');
+});
+
+test('export then import returns the same roster', () => {
+  const rows = [
     {
       id: '1',
-      name: 'Mat Burns',
-      gym: 'Northside Academy',
-      weight: '155',
-      division: 'Adult',
-      age: '28',
-      rank: 'Purple',
-    },
-    {
-      id: '2',
-      name: 'Justin Fulgard',
+      name: 'Mina "N" Reyes',
       gym: 'Pinecrest, East',
       weight: '135',
       division: 'Adult',
       age: '24',
       rank: 'Blue',
     },
-  ]);
-  assert.equal(csv.startsWith('\uFEFF'), true);
-  const lines = csv.replace(/^\uFEFF/, '').trim().split(/\r\n/);
-  assert.equal(lines[0], BRACKET_ROSTER_CSV_HEADERS.join(','));
-  assert.equal(lines[1], 'Mat Burns,Northside Academy,155,Adult,28,Purple');
-  assert.equal(lines[2], 'Justin Fulgard,"Pinecrest, East",135,Adult,24,Blue');
+    {
+      id: '2',
+      name: 'Atlas',
+      gym: 'Northside Academy',
+      weight: '155',
+      division: 'Adult',
+      age: '28',
+      rank: 'Purple',
+    },
+  ];
+  const csv = formatBracketRosterCsv(rows, exportedOn);
+  const result = parseBracketRosterCsv(csv);
+  assert.equal(result.error, undefined);
+  assert.equal(result.skipped, 0);
+  assert.equal(result.truncated, 0);
+  assert.deepEqual(rosterFields(result.entries), rosterFields(rows));
+  const again = parseBracketRosterCsv(formatBracketRosterCsv(result.entries, exportedOn));
+  assert.deepEqual(rosterFields(again.entries), rosterFields(rows));
 });
 
 test('CSV parse reads the official header, quoted commas, and skips blank names', () => {
@@ -420,10 +506,11 @@ test('CSV stays name, gym, weight, division, age, rank and imported rows are unc
       rank: 'Purple',
       checkedIn: true,
     },
-  ]);
+  ], exportedOn);
   const lines = checked.replace(/^\uFEFF/, '').trim().split(/\r\n/);
-  assert.equal(lines[0], 'name,gym,weight,division,age,rank');
-  assert.equal(lines[1], 'Mat Burns,Northside Academy,155,Adult,28,Purple');
+  assert.equal(lines[0], `${BRACKET_ROSTER_CSV_TITLE} · 2026-12-06`);
+  assert.equal(lines[1], 'name,gym,weight,division,age,rank');
+  assert.equal(lines[2], 'Mat Burns,Northside Academy,155,Adult,28,Purple');
   assert.doesNotMatch(checked, /checked/i);
   const parsed = parseBracketRosterCsv(
     'name,gym,weight,division,age,rank,checkedIn\nMat Burns,Northside Academy,155,Adult,28,Purple,Yes\nJustin Fulgard,Riverside,125,Adult,24,Blue,true\n',

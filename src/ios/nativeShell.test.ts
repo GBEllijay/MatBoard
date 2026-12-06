@@ -60,10 +60,21 @@ test('bracket roster download and backup export share on iOS and download otherw
   const backup = read('./WhiteBackupPage.tsx');
   const saver = read('../lib/textFile.ts');
   const tournament = read('../pages/Tournament.tsx');
+  assert.match(roster, /Share\/Export/);
+  assert.match(roster, /Save file/);
+  assert.match(roster, /Send to someone/);
   assert.match(
     roster,
-    /saveTextFile\('bracket-roster\.csv', formatBracketRosterCsv\(roster\.entries\), 'text\/csv;charset=utf-8'\)/,
+    /Import, or\s+Share\/Export a CSV with the columns name, gym, weight, division, age, rank\./,
   );
+  assert.match(
+    roster,
+    /saveTextFile\(filename, csv, 'text\/csv;charset=utf-8'\)/,
+  );
+  assert.match(roster, /bracketRosterExportFilename\(/);
+  assert.match(roster, /sendTextFile\(filename, csv, 'text\/csv;charset=utf-8'\)/);
+  assert.doesNotMatch(roster, /saveTextFile\('bracket-roster\.csv'/);
+  assert.doesNotMatch(roster, /\b(browser|website|Student|Coach|Pro|alpha)\b|second iPhone|second iPad|Competitor Roster/i);
   assert.match(roster, /download="bracket-roster-sample\.csv"/);
   assert.match(roster, /saveTextFile\('bracket-roster-sample\.csv'/);
   assert.match(roster, /IOS_WHITE_BUNDLE \? 'Import' : 'Upload'/);
