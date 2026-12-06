@@ -8227,6 +8227,20 @@ body:has(.sheet) .preview-white-badge {
   letter-spacing: 0.12em;
 }
 
+/* Empty side of a bye that can still be typed into. The label sits in the field. */
+.t-slot--bye-open .t-slot__name {
+  position: relative;
+}
+
+.t-slot--bye-open .t-slot__bye {
+  position: absolute;
+  left: 0.55rem;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 .t-bye-note {
   margin: 0;
   min-height: 38px;

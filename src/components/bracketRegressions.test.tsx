@@ -502,7 +502,6 @@ test('empty seed slots hint TBD, Undo is logo blue, and the live match wears a L
   resetTournament();
   setCompetitorCount(4);
   fillSeedNames(['Ada Cruz']);
-  setMatchOutcome('sf-0', 'a', { call: 'win', method: 'points' }, { toggle: false });
   openBracketBout('sf-1');
   setKidsEnabled(true);
   setKidsSkin('dinos');
@@ -517,12 +516,8 @@ test('empty seed slots hint TBD, Undo is logo blue, and the live match wears a L
       placeholders.some((value) => /^Competitor \d+$/.test(value || '')),
       false,
     );
-    const undo = [...mounted.host.querySelectorAll('button')].find(
-      (button) => button.textContent?.trim() === 'Undo last result',
-    );
-    assert.ok(undo);
-    assert.equal(undo.classList.contains('btn--blue'), true);
-    assert.equal(undo.disabled, false);
+    assert.equal(slotName(getTournament(), 'final-0-a'), 'Ada Cruz');
+    assert.equal(getTournament().results['sf-0'], undefined);
     const pill = mounted.host.querySelector('.t-match--live .t-live-pill');
     assert.equal(pill?.textContent?.trim(), 'LIVE');
     const names = [...mounted.host.querySelectorAll('button')].find(
@@ -534,14 +529,22 @@ test('empty seed slots hint TBD, Undo is logo blue, and the live match wears a L
     });
     await settle();
     assert.ok(document.querySelector('.sheet--names'), 'names editor uses the navy sheet');
-    const advanced = slotName(getTournament(), 'final-0-a');
-    assert.equal(advanced, 'Ada Cruz');
+    act(() => {
+      setMatchOutcome('sf-1', 'a', { call: 'win', method: 'points' }, { toggle: false });
+    });
+    await settle();
+    const undo = [...mounted.host.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Undo last result',
+    );
+    assert.ok(undo);
+    assert.equal(undo.classList.contains('btn--blue'), true);
+    assert.equal(undo.disabled, false);
     act(() => {
       undo.click();
     });
     await settle();
-    assert.equal(slotName(getTournament(), 'final-0-a'), '');
-    assert.equal(getTournament().results['sf-0'], undefined);
+    assert.equal(getTournament().results['sf-1'], undefined);
+    assert.equal(slotName(getTournament(), 'final-0-a'), 'Ada Cruz');
   } finally {
     unmount(mounted);
     resetTournament();

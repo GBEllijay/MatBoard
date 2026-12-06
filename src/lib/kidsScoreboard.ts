@@ -7,7 +7,7 @@
  */
 
 import { SUITE_FROM, UNLIMITED_FROM, WHITE_BOARD_FROM } from './productNames.ts';
-import { displayBoutName, slotName, type BoutPoints, type TournamentState } from './tournamentStore.ts';
+import { byeAdvance, displayBoutName, slotName, type BoutPoints, type TournamentState } from './tournamentStore.ts';
 
 export const KIDS_SCOREBOARDS_NAME = "Kids' Scoreboards";
 /** Footer control on Brackets. Same on/off and wallpaper chips as Kids' Scoreboards. */
@@ -213,8 +213,10 @@ export function withKidsSkin(path: string, skin: KidsSkinId | null): string {
  */
 export function kidsResolvedChampion(board: TournamentState): string {
   const stored = slotName(board, 'champion').trim();
-  if (stored) return stored;
   const result = board.results['final-0'];
+  // A bye can place the only finalist in the champion slot. That is not a match win.
+  if (!result && stored && byeAdvance(board, 'final-0')) return '';
+  if (stored) return stored;
   if (!result) return '';
   return displayBoutName(board, 'final-0', result.winnerSide);
 }
