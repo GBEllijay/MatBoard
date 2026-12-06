@@ -8681,47 +8681,36 @@ body:has(.sheet) .preview-white-badge {
   min-width: max-content;
 }
 
-/* Inner rounds need room for Win and DQ on the name pill. 11.5rem clipped DQ. */
-.tournament--bright .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem 13rem;
-}
-
+/* Each round is as wide as a ~20 character name plus WIN and DQ.
+   Fixed rem tracks left the pills with most of the row and ellipsized the name. */
+.tournament--bright .bracket__side--left,
 .tournament--bright .bracket__side--right {
-  grid-template-columns: 13rem 13rem 17.5rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
-.tournament--bright .bracket--tree-32 .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem 13rem 13rem;
-}
-
+.tournament--bright .bracket--tree-32 .bracket__side--left,
 .tournament--bright .bracket--tree-32 .bracket__side--right {
-  grid-template-columns: 13rem 13rem 13rem 17.5rem;
+  grid-template-columns: max-content max-content max-content max-content;
 }
 
-.tournament--bright .bracket--tree-64 .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem 13rem 13rem 13rem;
-}
-
+.tournament--bright .bracket--tree-64 .bracket__side--left,
 .tournament--bright .bracket--tree-64 .bracket__side--right {
-  grid-template-columns: 13rem 13rem 13rem 13rem 17.5rem;
+  grid-template-columns: max-content max-content max-content max-content max-content;
 }
 
-.tournament--bright .bracket--tree-8 .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem;
-}
-
+.tournament--bright .bracket--tree-8 .bracket__side--left,
 .tournament--bright .bracket--tree-8 .bracket__side--right {
-  grid-template-columns: 13rem 17.5rem;
+  grid-template-columns: max-content max-content;
 }
 
 .tournament--bright .bracket--tree-4 .bracket__side--left,
 .tournament--bright .bracket--tree-4 .bracket__side--right {
-  grid-template-columns: 17.5rem;
+  grid-template-columns: max-content;
 }
 
 .tournament--bright .bracket__finals {
-  width: 20rem;
-  max-width: 20rem;
+  width: max-content;
+  max-width: none;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -9260,47 +9249,34 @@ body:has(.sheet) .preview-white-badge {
   min-width: max-content;
 }
 
-/* Inner rounds need room for Win and DQ on the name pill. 11.5rem clipped DQ. */
-.tournament--dark .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem 13rem;
-}
-
+.tournament--dark .bracket__side--left,
 .tournament--dark .bracket__side--right {
-  grid-template-columns: 13rem 13rem 17.5rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
-.tournament--dark .bracket--tree-32 .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem 13rem 13rem;
-}
-
+.tournament--dark .bracket--tree-32 .bracket__side--left,
 .tournament--dark .bracket--tree-32 .bracket__side--right {
-  grid-template-columns: 13rem 13rem 13rem 17.5rem;
+  grid-template-columns: max-content max-content max-content max-content;
 }
 
-.tournament--dark .bracket--tree-64 .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem 13rem 13rem 13rem;
-}
-
+.tournament--dark .bracket--tree-64 .bracket__side--left,
 .tournament--dark .bracket--tree-64 .bracket__side--right {
-  grid-template-columns: 13rem 13rem 13rem 13rem 17.5rem;
+  grid-template-columns: max-content max-content max-content max-content max-content;
 }
 
-.tournament--dark .bracket--tree-8 .bracket__side--left {
-  grid-template-columns: 17.5rem 13rem;
-}
-
+.tournament--dark .bracket--tree-8 .bracket__side--left,
 .tournament--dark .bracket--tree-8 .bracket__side--right {
-  grid-template-columns: 13rem 17.5rem;
+  grid-template-columns: max-content max-content;
 }
 
 .tournament--dark .bracket--tree-4 .bracket__side--left,
 .tournament--dark .bracket--tree-4 .bracket__side--right {
-  grid-template-columns: 17.5rem;
+  grid-template-columns: max-content;
 }
 
 .tournament--dark .bracket__finals {
-  width: 20rem;
-  max-width: 20rem;
+  width: max-content;
+  max-width: none;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -18383,36 +18359,24 @@ a.plan-pick {
   opacity: 1;
 }
 
-.tournament--kids .bracket__side--left {
-  grid-template-columns: 19rem 16rem 16rem;
-}
-
+.tournament--kids .bracket__side--left,
 .tournament--kids .bracket__side--right {
-  grid-template-columns: 16rem 16rem 19rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
-.tournament--kids .bracket--tree-8 .bracket__side--left {
-  grid-template-columns: 19rem 16rem;
-}
-
+.tournament--kids .bracket--tree-8 .bracket__side--left,
 .tournament--kids .bracket--tree-8 .bracket__side--right {
-  grid-template-columns: 16rem 19rem;
+  grid-template-columns: max-content max-content;
 }
 
-.tournament--kids .bracket--tree-32 .bracket__side--left {
-  grid-template-columns: 18.5rem 15.5rem 15.5rem 15.5rem;
-}
-
+.tournament--kids .bracket--tree-32 .bracket__side--left,
 .tournament--kids .bracket--tree-32 .bracket__side--right {
-  grid-template-columns: 15.5rem 15.5rem 15.5rem 18.5rem;
+  grid-template-columns: max-content max-content max-content max-content;
 }
 
-.tournament--kids .bracket--tree-64 .bracket__side--left {
-  grid-template-columns: 18.5rem 15.5rem 15.5rem 15.5rem 15.5rem;
-}
-
+.tournament--kids .bracket--tree-64 .bracket__side--left,
 .tournament--kids .bracket--tree-64 .bracket__side--right {
-  grid-template-columns: 15.5rem 15.5rem 15.5rem 15.5rem 18.5rem;
+  grid-template-columns: max-content max-content max-content max-content max-content;
 }
 
 .tournament--kids .t-slot {

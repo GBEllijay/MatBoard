@@ -105,23 +105,19 @@ main.tournament.tournament--skin .t-match {
 
 /* The approved 8-person geometry: QF 1.18fr, SF .98fr, Finals 1.12fr, gaps 2.4vw (1820 x 765 at 1080p). */
 main.tournament.tournament--skin .bracket.bracket--tree-8:not(.bracket--three) {
-  width: calc(168.5 * var(--bu));
-  min-width: calc(168.5 * var(--bu));
+  width: max-content;
+  min-width: max-content;
   height: calc(70.8 * var(--bu));
   min-height: calc(70.8 * var(--bu));
-  grid-template-columns: calc(64.4 * var(--bu)) calc(31.18 * var(--bu)) calc(64.4 * var(--bu));
+  grid-template-columns: max-content max-content max-content;
   column-gap: calc(4.267 * var(--bu));
   row-gap: 0;
   gap: 0 calc(4.267 * var(--bu));
 }
 
-main.tournament.tournament--skin .bracket.bracket--tree-8:not(.bracket--three) .bracket__side--left {
-  grid-template-columns: calc(32.85 * var(--bu)) calc(27.28 * var(--bu));
-  gap: 0 calc(4.267 * var(--bu));
-}
-
+main.tournament.tournament--skin .bracket.bracket--tree-8:not(.bracket--three) .bracket__side--left,
 main.tournament.tournament--skin .bracket.bracket--tree-8:not(.bracket--three) .bracket__side--right {
-  grid-template-columns: calc(27.28 * var(--bu)) calc(32.85 * var(--bu));
+  grid-template-columns: max-content max-content;
   gap: 0 calc(4.267 * var(--bu));
 }
 
@@ -221,10 +217,22 @@ main.tournament.tournament--skin .t-slot__seed {
   -webkit-text-fill-color: currentColor;
 }
 
+main.tournament.tournament--skin .t-match:not(.t-match--final) .t-slot {
+  width: max-content;
+  min-width: max-content;
+}
+
+main.tournament.tournament--skin .t-match:not(.t-match--final) .t-slot__who,
+main.tournament.tournament--skin .t-match:not(.t-match--final) .t-slot__name {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+
 main.tournament.tournament--skin .t-slot input,
 main.tournament.tournament--skin .bracket__champ input {
-  width: 100%;
-  min-width: 0;
+  width: 20ch;
+  min-width: 20ch;
+  max-width: 20ch;
   height: auto;
   min-height: 0;
   margin: 0;
@@ -242,6 +250,13 @@ main.tournament.tournament--skin .bracket__champ input {
   -webkit-text-stroke: inherit;
   paint-order: inherit;
   text-overflow: ellipsis;
+}
+
+main.tournament.tournament--skin .t-match--final .t-slot input,
+main.tournament.tournament--skin .bracket__champ input {
+  width: 100%;
+  min-width: 20ch;
+  max-width: none;
 }
 
 main.tournament.tournament--skin .t-slot input::placeholder,
@@ -323,7 +338,7 @@ main.tournament.tournament--skin.bskin-woodblock .t-match--final::after {
 main.tournament.tournament--skin .bracket:is(.bracket--tree-16, .bracket--tree-32, .bracket--tree-64):not(.bracket--three) {
   width: max-content;
   min-width: max-content;
-  grid-template-columns: max-content calc(31.18 * var(--bu)) max-content;
+  grid-template-columns: max-content max-content max-content;
   gap: 0 calc(4.267 * var(--bu));
 }
 
@@ -335,12 +350,12 @@ main.tournament.tournament--skin .bracket--tree-16 { height: calc(96 * var(--bu)
 main.tournament.tournament--skin .bracket--tree-32 { height: calc(184 * var(--bu)); min-height: calc(184 * var(--bu)); }
 main.tournament.tournament--skin .bracket--tree-64 { height: calc(360 * var(--bu)); min-height: calc(360 * var(--bu)); }
 
-main.tournament.tournament--skin .bracket--tree-16 .bracket__side--left { grid-template-columns: calc(32.85 * var(--bu)) repeat(2, calc(27.28 * var(--bu))); }
-main.tournament.tournament--skin .bracket--tree-16 .bracket__side--right { grid-template-columns: repeat(2, calc(27.28 * var(--bu))) calc(32.85 * var(--bu)); }
-main.tournament.tournament--skin .bracket--tree-32 .bracket__side--left { grid-template-columns: calc(32.85 * var(--bu)) repeat(3, calc(27.28 * var(--bu))); }
-main.tournament.tournament--skin .bracket--tree-32 .bracket__side--right { grid-template-columns: repeat(3, calc(27.28 * var(--bu))) calc(32.85 * var(--bu)); }
-main.tournament.tournament--skin .bracket--tree-64 .bracket__side--left { grid-template-columns: calc(32.85 * var(--bu)) repeat(4, calc(27.28 * var(--bu))); }
-main.tournament.tournament--skin .bracket--tree-64 .bracket__side--right { grid-template-columns: repeat(4, calc(27.28 * var(--bu))) calc(32.85 * var(--bu)); }
+main.tournament.tournament--skin .bracket--tree-16 .bracket__side--left,
+main.tournament.tournament--skin .bracket--tree-16 .bracket__side--right { grid-template-columns: repeat(3, max-content); }
+main.tournament.tournament--skin .bracket--tree-32 .bracket__side--left,
+main.tournament.tournament--skin .bracket--tree-32 .bracket__side--right { grid-template-columns: repeat(4, max-content); }
+main.tournament.tournament--skin .bracket--tree-64 .bracket__side--left,
+main.tournament.tournament--skin .bracket--tree-64 .bracket__side--right { grid-template-columns: repeat(5, max-content); }
 
 main.tournament.tournament--skin .bracket:is(.bracket--tree-16, .bracket--tree-32, .bracket--tree-64) .bracket__matches {
   justify-content: space-around;

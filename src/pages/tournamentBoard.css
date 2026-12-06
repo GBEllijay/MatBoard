@@ -90,7 +90,9 @@ main.tournament.tournament--podium .bracket {
   min-width: max-content;
   height: auto;
   min-height: 30rem;
-  grid-template-columns: max-content 20rem max-content;
+  /* Center track grows with the Finals and Champion cards so they stay aligned
+     with the wider name columns on either side. */
+  grid-template-columns: max-content max-content max-content;
   justify-content: start;
   gap: 0.45rem;
 }
@@ -102,7 +104,7 @@ main.tournament.tournament--dark .bracket--tree-2 {
   height: auto;
   width: max-content;
   min-width: max-content;
-  grid-template-columns: 20rem;
+  grid-template-columns: max-content;
   justify-content: center;
 }
 
@@ -383,40 +385,100 @@ html.ios-white .tournament.tournament--clean .t-match__play {
 }
 
 .tournament.tournament--clean .bracket__side--left {
-  grid-template-columns: 18rem 14.5rem 14.5rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
 .tournament.tournament--clean .bracket__side--right {
-  grid-template-columns: 14.5rem 14.5rem 18rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
-.tournament.tournament--clean .bracket--tree-32 .bracket__side--left {
-  grid-template-columns: 18rem 14.5rem 14.5rem 14.5rem;
-}
-
+.tournament.tournament--clean .bracket--tree-32 .bracket__side--left,
 .tournament.tournament--clean .bracket--tree-32 .bracket__side--right {
-  grid-template-columns: 14.5rem 14.5rem 14.5rem 18rem;
+  grid-template-columns: max-content max-content max-content max-content;
 }
 
-.tournament.tournament--clean .bracket--tree-64 .bracket__side--left {
-  grid-template-columns: 18rem 14.5rem 14.5rem 14.5rem 14.5rem;
-}
-
+.tournament.tournament--clean .bracket--tree-64 .bracket__side--left,
 .tournament.tournament--clean .bracket--tree-64 .bracket__side--right {
-  grid-template-columns: 14.5rem 14.5rem 14.5rem 14.5rem 18rem;
+  grid-template-columns: max-content max-content max-content max-content max-content;
 }
 
-.tournament.tournament--clean .bracket--tree-8 .bracket__side--left {
-  grid-template-columns: 18rem 14.5rem;
-}
-
+.tournament.tournament--clean .bracket--tree-8 .bracket__side--left,
 .tournament.tournament--clean .bracket--tree-8 .bracket__side--right {
-  grid-template-columns: 14.5rem 18rem;
+  grid-template-columns: max-content max-content;
 }
 
 .tournament.tournament--clean .bracket--tree-4 .bracket__side--left,
 .tournament.tournament--clean .bracket--tree-4 .bracket__side--right {
-  grid-template-columns: 18rem;
+  grid-template-columns: max-content;
+}
+
+/* Landscape phone, desktop, and TV: the name is the wide part of the row.
+   20ch fits a typical full name (Brittney Slicer, Ezekiel Tapper, Justin Fulgard).
+   Longer names ellipsize. WIN, DQ, and SCORE stay beside and under the match.
+   Columns are max-content, so the tree grows wider and pans instead of crushing the name.
+   Portrait phones stack full-width columns and keep the flexible field below. */
+@media (min-aspect-ratio: 3/4) {
+  main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids, .tournament--comp, .tournament--skin) .t-slot {
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
+    grid-template-columns: max-content auto;
+  }
+
+  main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids, .tournament--comp, .tournament--skin) .t-slot__who,
+  main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids, .tournament--comp, .tournament--skin) .t-slot__name {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    max-width: none;
+  }
+
+  main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids, .tournament--comp, .tournament--skin) .t-slot__name input {
+    box-sizing: content-box;
+    width: 20ch;
+    min-width: 20ch;
+    max-width: 20ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  main.tournament .bracket__finals {
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
+    align-items: stretch;
+  }
+
+  main.tournament .t-match--final {
+    width: max-content;
+    min-width: max-content;
+    max-width: none;
+  }
+
+  /* Champion stretches to the Finals card so the two cards share one column. */
+  main.tournament .bracket__champ {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    align-self: stretch;
+    box-sizing: border-box;
+  }
+
+  main.tournament .t-match--final .t-slot,
+  main.tournament .t-match--final .t-slot__who,
+  main.tournament .t-match--final .t-slot__name {
+    width: 100%;
+    min-width: 20ch;
+    max-width: none;
+  }
+
+  main.tournament .t-match--final .t-slot__name input,
+  main.tournament .bracket__champ input {
+    width: 100%;
+    min-width: 20ch;
+    max-width: none;
+  }
 }
 
 

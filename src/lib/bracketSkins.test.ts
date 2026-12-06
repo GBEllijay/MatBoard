@@ -197,10 +197,11 @@ test('review: phone rows spread over the board, room above Finals, Finals and Ch
   assert.match(phone, /\.bracket--tree-8 \.bracket__champ \{\s*flex: 1 1 0;/);
 });
 
-test('larger trees keep the mockup card sizes', () => {
-  for (const tree of [16, 32, 64]) {
-    assert.match(layoutBefore, new RegExp(`\\.bracket--tree-${tree} \\.bracket__side--left \\{ grid-template-columns: calc\\(32\\.85`));
-  }
+test('larger trees grow each round with the name field and keep the mockup gaps', () => {
+  assert.match(layoutBefore, /\.bracket--tree-16 \.bracket__side--left,\s*main\.tournament\.tournament--skin \.bracket--tree-16 \.bracket__side--right \{ grid-template-columns: repeat\(3, max-content\); \}/);
+  assert.match(layoutBefore, /\.bracket--tree-32 \.bracket__side--left,\s*main\.tournament\.tournament--skin \.bracket--tree-32 \.bracket__side--right \{ grid-template-columns: repeat\(4, max-content\); \}/);
+  assert.match(layoutBefore, /\.bracket--tree-64 \.bracket__side--left,\s*main\.tournament\.tournament--skin \.bracket--tree-64 \.bracket__side--right \{ grid-template-columns: repeat\(5, max-content\); \}/);
+  assert.match(layoutBefore, /gap: 0 calc\(4\.267 \* var\(--bu\)\)/);
 });
 
 test('preview samples: 8 and 16 fictional competitors on the live match ids', () => {

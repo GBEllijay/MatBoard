@@ -36,6 +36,21 @@ main.tournament.tournament--skin.bskin-creature-anime .bracket__champ {
     margin-inline: 0;
   }
 
+  /* The phone column is already the screen. A 20ch floor would overflow it. */
+  main.tournament.tournament--skin .t-slot,
+  main.tournament.tournament--skin .t-slot__who,
+  main.tournament.tournament--skin .t-slot__name {
+    width: auto;
+    min-width: 0;
+  }
+
+  main.tournament.tournament--skin .t-slot input,
+  main.tournament.tournament--skin .bracket__champ input {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
   /* The app's Sign in pill shares the top-right corner with the title: icon only here, title kept clear of both corners. */
   body:has(main.tournament.tournament--skin) .header-account {
     padding: 0;
