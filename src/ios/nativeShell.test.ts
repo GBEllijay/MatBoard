@@ -112,7 +112,10 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /advantage\.roundCommands\.v1/);
   assert.match(intents, /retainUntilConsumed: true/);
   assert.match(intents, /NSLog\("Advantage round command:/);
-  assert.equal((intents.match(/static var openAppWhenRun: Bool \{ true \}/g) ?? []).length, 5);
+  assert.equal((intents.match(/static var openAppWhenRun: Bool \{ true \}/g) ?? []).length, 6);
+  assert.match(intents, /struct NextRoundIntent/);
+  assert.match(intents, /prepare\("next"/);
+  assert.match(intents, /dialog: "Next round\."/);
   assert.match(intents, /struct StopRoundIntent/);
   assert.match(intents, /Stop is pause/);
   const plist = read('../../ios/App/App/Info.plist');
@@ -173,16 +176,22 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     /Stop the timer in \\\(\.applicationName\)/,
     /Stop a round on \\\(\.applicationName\)/,
     /Stop the round with \\\(\.applicationName\)/,
+    /Next round in \\\(\.applicationName\)/,
+    /Next round on \\\(\.applicationName\)/,
+    /Skip the rest in \\\(\.applicationName\)/,
+    /Skip the rest on \\\(\.applicationName\)/,
+    /Skip rest on \\\(\.applicationName\)/,
+    /Next round with \\\(\.applicationName\)/,
   ]) {
     assert.match(intents, phrase);
   }
   const phraseBlocks = [...intents.matchAll(/phrases: \[([\s\S]*?)\]/g)].map((match) => match[1]);
-  assert.equal(phraseBlocks.length, 5);
+  assert.equal(phraseBlocks.length, 6);
   for (const block of phraseBlocks) {
     const count = (block.match(/\\\(\.applicationName\)/g) ?? []).length;
     assert.ok(count > 0 && count <= 10);
   }
-  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 39);
+  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 45);
   assert.match(intents, /There is no named preset list/);
   assert.doesNotMatch(intents, /AppEnum|StartPreset|remaining|score/);
   assert.match(intents, /func drainRoundCommands/);

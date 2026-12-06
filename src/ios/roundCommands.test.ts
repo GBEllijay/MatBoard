@@ -17,6 +17,7 @@ function calls() {
     start: () => log.push('start'),
     pause: () => log.push('pause'),
     reset: () => log.push('reset'),
+    next: () => log.push('next'),
   };
   return { log, actions };
 }
@@ -46,8 +47,20 @@ test('reset always restores the period, and an unknown command does nothing', ()
   assert.deepEqual(paused.log, ['reset']);
 });
 
+test('next skips rest and does nothing during a work round', () => {
+  const work = calls();
+  assert.equal(applyRoundCommand('next', { running: true, phase: 'work' }, work.actions), 'unchanged');
+  assert.equal(applyRoundCommand('next', { running: false, phase: 'work' }, work.actions), 'unchanged');
+  assert.deepEqual(work.log, []);
+
+  const rest = calls();
+  assert.equal(applyRoundCommand('next', { running: true, phase: 'break' }, rest.actions), 'next');
+  assert.equal(applyRoundCommand('next', { running: false }, rest.actions), 'unchanged');
+  assert.deepEqual(rest.log, ['next']);
+});
+
 test('a shortcut opens the round timer unless that screen is already up, and a repeat id is dropped', () => {
-  const effects: RoundCommandEffect[] = ['started', 'paused', 'resumed', 'reset', 'unchanged'];
+  const effects: RoundCommandEffect[] = ['started', 'paused', 'resumed', 'reset', 'next', 'unchanged'];
   for (const effect of effects) {
     assert.equal(roundCommandOpensTimer('/white', effect), true);
     assert.equal(roundCommandOpensTimer('/training', effect), false);
@@ -103,6 +116,8 @@ test('the iOS host uses the existing clock actions and the website does not moun
   assert.match(store, /export function toggleTrainingClock/);
   assert.match(store, /export function pauseTrainingClock/);
   assert.match(store, /export function resetTrainingPeriod/);
+  assert.match(store, /export function advanceTrainingPeriod/);
+  assert.match(host, /advanceTrainingPeriod\(\)/);
   assert.doesNotMatch(host, /remainingTraining|playSelectedEndCue/);
 });
 
@@ -115,7 +130,7 @@ test('shortcuts run during the free preview and open the purchase screen only wh
     visitCounted: false,
     clockEnded: false,
   };
-  for (const command of ['start', 'pause', 'resume', 'reset']) {
+  for (const command of ['start', 'pause', 'resume', 'reset', 'next']) {
     assert.equal(roundCommandAccess({ ...preview, command }), 'run');
   }
   assert.equal(
@@ -123,14 +138,14 @@ test('shortcuts run during the free preview and open the purchase screen only wh
     'run',
   );
   const used = { ...preview, count: 3 };
-  for (const command of ['start', 'pause', 'resume', 'reset']) {
+  for (const command of ['start', 'pause', 'resume', 'reset', 'next']) {
     assert.equal(roundCommandAccess({ ...used, command }), 'buy');
   }
   assert.equal(
     roundCommandAccess({ ...used, command: 'start', visitCounted: true, clockEnded: true }),
     'buy',
   );
-  for (const command of ['start', 'pause', 'resume', 'reset']) {
+  for (const command of ['start', 'pause', 'resume', 'reset', 'next']) {
     assert.equal(roundCommandAccess({ ...used, command, running: true, clockRunning: true }), 'run');
   }
   assert.equal(roundCommandAccess({ ...used, command: 'start', clockRunning: true }), 'skip');

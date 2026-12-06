@@ -44,6 +44,7 @@ import {
 } from '../lib/trainingSkin';
 import { timerProgress } from '../skins/polished/timerText';
 import { timerBackdropClasses, timerGymLogoSrc } from '../lib/timerBackdrop';
+import { SkipRestButton } from '../components/SkipRestButton';
 import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock } from '../lib/trainingStore';
 
 export function TrainingPage() {
@@ -132,7 +133,7 @@ export function TrainingPage() {
         const target = event.target as HTMLElement;
         if (
           target.closest(
-            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo, .ios-preview-note',
+            '.sheet, .training__clock, .training__phase, .tm-clock, .tm-phase, .chrome, .btn, .training-skip-rest, input, fieldset, label, .play-fs, .play-exit, .training__gym-logo, .ios-preview-note',
           )
         )
           return;
@@ -259,8 +260,8 @@ export function TrainingPage() {
           </div>
           <p className="training__hint">
             {IOS_WHITE_BUNDLE
-              ? 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Turn sideways to enlarge the clock. Hold the round line for 3 seconds to reset the session. Tap anywhere else for options.'
-              : 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Tap the round line for fullscreen. Hold the round line for 3 seconds to reset the session. Tap anywhere else for options.'}
+              ? 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Turn sideways to enlarge the clock. Hold the round line for 3 seconds to reset the session. During rest, Skip rest starts the next work round. Tap anywhere else for options. The FAQ lists the Siri phrases.'
+              : 'Tap the clock to start or pause. Hold the clock for 3 seconds to reset this period. Tap the round line for fullscreen. Hold the round line for 3 seconds to reset the session. During rest, Skip rest starts the next work round. Turn on voice commands to say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Tap anywhere else for options.'}
           </p>
           {showProgress ? (
             <div className="wt-timer-progress" style={{ '--p': String(Math.round(progressShare * 1000) / 1000) } as CSSProperties} aria-hidden="true">
@@ -270,6 +271,7 @@ export function TrainingPage() {
         </>
       )}
 
+      <SkipRestButton phase={training.phase} />
       <Sheet open={options} title="Training options" onClose={() => setOptions(false)} pinClose>
         <TrainingOptions onReset={() => setOptions(false)} />
       </Sheet>

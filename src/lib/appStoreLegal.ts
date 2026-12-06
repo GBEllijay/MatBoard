@@ -725,6 +725,43 @@ export const APP_STORE_FAQ: LegalDoc = {
         },
       ],
     },
+    {
+      heading: '17. How do I skip rest, and what can I say to Siri?',
+      blocks: [
+        {
+          type: 'p',
+          text: 'During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.',
+        },
+        {
+          type: 'p',
+          text: 'You can also ask Siri. The phrases register after the app is opened once following install or an update. The name in the phrase can be Advantage, Advantage Timer, Advantage Scoreboard, or the Home Screen name Advantage BJJ Scoreboard.',
+        },
+        {
+          type: 'p',
+          text: 'Start: “Start Advantage”, “Start a round in Advantage”, “Start a round on Advantage”, “Start the timer in Advantage”, “Start the timer on Advantage”, “Start the round in Advantage”, “Start the round on Advantage”, “Start round with Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Pause: “Pause Advantage”, “Pause a round in Advantage”, “Pause a round on Advantage”, “Pause the timer in Advantage”, “Pause the timer on Advantage”, “Pause the round in Advantage”, “Pause the round on Advantage”, “Pause round with Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Resume: “Resume Advantage”, “Resume a round in Advantage”, “Resume a round on Advantage”, “Resume the timer in Advantage”, “Resume the timer on Advantage”, “Resume the round in Advantage”, “Resume the round on Advantage”, “Resume round with Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Reset: “Reset Advantage”, “Reset a round in Advantage”, “Reset a round on Advantage”, “Reset the timer in Advantage”, “Reset the timer on Advantage”, “Reset the round in Advantage”, “Reset the round on Advantage”, “Reset round with Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Stop pauses a running round: “Stop Advantage”, “Stop the round on Advantage”, “Stop the round in Advantage”, “Stop the timer on Advantage”, “Stop the timer in Advantage”, “Stop a round on Advantage”, “Stop the round with Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Next round skips rest: “Next round in Advantage”, “Next round on Advantage”, “Skip the rest in Advantage”, “Skip the rest on Advantage”, “Skip rest on Advantage”, “Next round with Advantage”. During a work round, Next round does not change the clock. During rest, it starts the next work round. Siri says “Next round.”',
+        },
+      ],
+    },
   ],
 };
 
@@ -768,7 +805,7 @@ export const APP_STORE_SUPPORT: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'The App requires an iPhone running iOS 17 or later.',
+          text: 'The App requires an iPhone running iOS 17 or later. During a rest period, Skip rest on the round timer and on the controller starts the next work round. Siri phrases for Start, Pause, Resume, Reset, Stop, and Next round are in the FAQ. They register after the app is opened once following install or an update.',
         },
         {
           type: 'p',

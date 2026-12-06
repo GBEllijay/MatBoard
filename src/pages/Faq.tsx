@@ -25,7 +25,7 @@ const EMPTY_ALL = 'No questions match that. Try mat hours, backup, rank, or acad
 const EMPTY_PUBLIC = 'No questions match that. Try restore or scoreboard.';
 
 /**
- * Public /faq. Signed-out visitors see only the two scoreboard answers. The full
+ * Public /faq. Signed-out visitors see only the scoreboard answers. The full
  * Student, Instructor and Pro FAQ shows only to a signed-in alpha tester. The same
  * answers stay inside Student Edition at /student/faq (StudentFaqPage).
  */

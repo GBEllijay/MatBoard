@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Chrome } from '../components/Chrome';
+import { SkipRestButton } from '../components/SkipRestButton';
 import { HoldButton } from '../components/HoldButton';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { TrainingOptions } from '../components/TrainingOptions';
@@ -113,6 +114,7 @@ export function TrainingControllerPage() {
           <button type="button" className="btn" onClick={toggleClock}>
             {trainingClockActionLabel(training)}
           </button>
+          <SkipRestButton phase={training.phase} />
           <VoiceListeningMark placement="controller" />
         </div>
       </section>

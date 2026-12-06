@@ -2,20 +2,21 @@
 
 import { previewStartDecision } from './previewSessions.ts';
 
-export const ROUND_COMMAND_NAMES = ['start', 'pause', 'resume', 'reset'] as const;
+export const ROUND_COMMAND_NAMES = ['start', 'pause', 'resume', 'reset', 'next'] as const;
 
 export type RoundCommandName = (typeof ROUND_COMMAND_NAMES)[number];
 
-export type RoundCommandEffect = 'started' | 'paused' | 'resumed' | 'reset' | 'unchanged' | 'ignored';
+export type RoundCommandEffect = 'started' | 'paused' | 'resumed' | 'reset' | 'next' | 'unchanged' | 'ignored';
 
 export type RoundCommandMessage = { id: string; command: string };
 
-export type RoundClockGate = { running: boolean };
+export type RoundClockGate = { running: boolean; phase?: 'work' | 'break' };
 
 export type RoundCommandActions = {
   start: () => void;
   pause: () => void;
   reset: () => void;
+  next: () => void;
 };
 
 /** The Rounds card opens this path. Siri uses it when the timer is not already on screen. */
@@ -42,6 +43,10 @@ export function applyRoundCommand(
     case 'reset':
       actions.reset();
       return 'reset';
+    case 'next':
+      if (clock.phase !== 'break') return 'unchanged';
+      actions.next();
+      return 'next';
     default:
       return 'ignored';
   }
@@ -93,7 +98,8 @@ export function roundCommandAccess(input: RoundCommandAccessInput): RoundCommand
     input.command === 'start' ||
     input.command === 'resume' ||
     input.command === 'pause' ||
-    input.command === 'reset';
+    input.command === 'reset' ||
+    input.command === 'next';
   if (!known) return 'run';
   const start = previewStartDecision({
     unlocked: false,
