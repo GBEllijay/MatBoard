@@ -396,7 +396,9 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
   const notFound = readFileSync(new URL('../../public/assets/404.html', import.meta.url), 'utf8');
   assert.match(notFound, /Not found/);
   assert.doesNotMatch(notFound, /id="root"|\/assets\/|APP_SHELL/);
-  for (const dir of ['assets', 'sounds', 'fonts', 'storefront', 'homepage', 'branding', 'instructor-binders', 'preview/ancestry', 'samples', 'white']) {
+  // /white has app routes (/white/brackets, /white/bracket-roster). A 404.html in that
+  // folder replaces those pages with Not found, so the hub stills are excluded without one.
+  for (const dir of ['assets', 'sounds', 'fonts', 'storefront', 'homepage', 'branding', 'instructor-binders', 'preview/ancestry', 'samples']) {
     const page = readFileSync(new URL(`../../public/${dir}/404.html`, import.meta.url), 'utf8');
     assert.equal(page, notFound, dir);
   }
