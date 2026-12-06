@@ -13,8 +13,14 @@ import {
   minScaleForView,
   pinchScale,
   TOURNAMENT_VIEWPORT,
+  DEFAULT_VIEWPORT,
   MIN_SCALE_FLOOR,
   MAX_SCALE,
+  viewportScaleNudge,
+  viewportNeedsScaleReset,
+  writeViewportContent,
+  releaseViewportLock,
+  type ViewportMetaTarget,
 } from './pinchZoom.ts';
 
 describe('fitScale', () => {
@@ -75,10 +81,51 @@ describe('focalScroll', () => {
   });
 });
 
+function fakeMeta(initial: string | null): ViewportMetaTarget & { writes: string[] } {
+  let content = initial;
+  const writes: string[] = [];
+  return {
+    writes,
+    getAttribute(name: string) {
+      return name === 'content' ? content : null;
+    },
+    setAttribute(name: string, value: string) {
+      if (name !== 'content') return;
+      content = value;
+      writes.push(value);
+    },
+  };
+}
+
 describe('tournament viewport', () => {
   it('locks native page zoom so pinch cannot reflow the layout viewport', () => {
     assert.match(TOURNAMENT_VIEWPORT, /maximum-scale=1/);
     assert.match(TOURNAMENT_VIEWPORT, /user-scalable=no/);
+  });
+
+  it('nudges the viewport string so WebKit reapplies scale 1', () => {
+    const nudge = viewportScaleNudge(TOURNAMENT_VIEWPORT);
+    assert.notEqual(nudge, TOURNAMENT_VIEWPORT);
+    assert.match(nudge, /maximum-scale=1\.0001/);
+    assert.equal(viewportScaleNudge(DEFAULT_VIEWPORT), `${DEFAULT_VIEWPORT}, maximum-scale=1.0001`);
+  });
+
+  it('rewrites the meta when the page scale is not 1 or the lock string is missing', () => {
+    assert.equal(viewportNeedsScaleReset(TOURNAMENT_VIEWPORT, 1, TOURNAMENT_VIEWPORT), false);
+    assert.equal(viewportNeedsScaleReset(TOURNAMENT_VIEWPORT, 1.33, TOURNAMENT_VIEWPORT), true);
+    assert.equal(viewportNeedsScaleReset(DEFAULT_VIEWPORT, 1, TOURNAMENT_VIEWPORT), true);
+  });
+
+  it('writes a different string before the lock, then restores the default only after scale 1', () => {
+    const meta = fakeMeta(DEFAULT_VIEWPORT);
+    writeViewportContent(meta, TOURNAMENT_VIEWPORT);
+    assert.deepEqual(meta.writes, [viewportScaleNudge(TOURNAMENT_VIEWPORT), TOURNAMENT_VIEWPORT]);
+
+    const leaving = fakeMeta(TOURNAMENT_VIEWPORT);
+    releaseViewportLock(leaving);
+    assert.equal(leaving.writes[0], viewportScaleNudge(TOURNAMENT_VIEWPORT));
+    assert.equal(leaving.writes.at(-2), TOURNAMENT_VIEWPORT);
+    assert.equal(leaving.writes.at(-1), DEFAULT_VIEWPORT);
   });
 });
 

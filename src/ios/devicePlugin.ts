@@ -13,6 +13,11 @@ export interface AdvantageDevicePlugin {
    * non-HTTP response, and the cue then falls back to the synth.
    */
   readBundledCue(options: { file: string }): Promise<{ ok: boolean; base64?: string }>;
+  /**
+   * Hold WKWebView page zoom at 1 while the bracket is open, then put the
+   * scroll view's previous zoom range back so other pages can pinch.
+   */
+  setPageZoomLocked(options: { locked: boolean }): Promise<{ locked: boolean }>;
 }
 
 class AdvantageDeviceWeb extends WebPlugin implements AdvantageDevicePlugin {
@@ -34,6 +39,10 @@ class AdvantageDeviceWeb extends WebPlugin implements AdvantageDevicePlugin {
 
   async readBundledCue(): Promise<{ ok: boolean; base64?: string }> {
     return { ok: false };
+  }
+
+  async setPageZoomLocked(options: { locked: boolean }): Promise<{ locked: boolean }> {
+    return { locked: options.locked };
   }
 }
 
