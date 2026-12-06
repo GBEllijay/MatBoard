@@ -100,34 +100,16 @@ export function StorefrontPage() {
         </div>
       </section>
 
-      <section className="sf-matband" id="on-the-mat" aria-labelledby="store-mat">
-        <div className="sf-wrap">
-          <div className="sf-matband-copy">
-            <h2 id="store-mat">{STOREFRONT_MAT_BAND.title}</h2>
-          </div>
-          <figure className="sf-matband-figure">
-            <div className="sf-mat-print">
-              <picture>
-                <source srcSet={STOREFRONT_MAT_BAND.webp} type="image/webp" />
-                <img
-                  src={STOREFRONT_MAT_BAND.jpg}
-                  alt={STOREFRONT_MAT_BAND.alt}
-                  width={STOREFRONT_MAT_BAND.width}
-                  height={STOREFRONT_MAT_BAND.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-            </div>
-            <figcaption className="sf-caption">
-              <b>{STOREFRONT_MAT_BAND.caption}</b>
-              <span>{STOREFRONT_MAT_BAND.detail}</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
       <div className="sf-wrap">
+        <section className="sf-between sf-between--mat" id="on-the-mat" aria-labelledby="store-mat">
+          <Link className="sf-between-copy" to={STOREFRONT_ROUND_TIMER_HREF} aria-label="On the mat. On the TV.">
+            <div className="sf-eyebrow">{STOREFRONT_MAT_BAND.eyebrow}</div>
+            <h2 id="store-mat">{STOREFRONT_MAT_BAND.title}</h2>
+            <p>{STOREFRONT_MAT_BAND.body}</p>
+          </Link>
+          <Woodblock shot={STOREFRONT_MAT_BAND} to={STOREFRONT_ROUND_TIMER_HREF} />
+        </section>
+
         <section className="sf-between" id="round-timer" aria-labelledby="store-timer">
           <Woodblock shot={STOREFRONT_WOODBLOCKS.timer} to={STOREFRONT_ROUND_TIMER_HREF} />
           <Link className="sf-between-copy" to={STOREFRONT_ROUND_TIMER_HREF} aria-label="Open the round timer">
@@ -199,11 +181,21 @@ export function StorefrontPage() {
   );
 }
 
+type StorefrontPrint = {
+  webp: string;
+  jpg: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+  detail: string;
+};
+
 function Woodblock({
   shot,
   to = STOREFRONT_SCOREBOARD_HREF,
 }: {
-  shot: (typeof STOREFRONT_WOODBLOCKS)[keyof typeof STOREFRONT_WOODBLOCKS];
+  shot: StorefrontPrint;
   to?: string;
 }) {
   return (

@@ -130,11 +130,15 @@ export const STOREFRONT_BRACKETS = {
 } as const;
 
 /**
- * Band under the hero. The print is the coach-with-phone Great Wave timer
- * already shipped for the buy page (`public/homepage/woodblock-coach-wave-timer`).
+ * Feature row under the skins rail, same card-and-picture treatment as the
+ * round timer and mock tournament. The print is the coach-with-phone Great Wave
+ * timer already shipped (`public/homepage/woodblock-coach-wave-timer`).
+ * Card sits on the left so this row zigzags with the round timer under it.
  */
 export const STOREFRONT_MAT_BAND = {
-  title: 'On the mat. On the gym TV.',
+  eyebrow: 'On the gym TV',
+  title: 'On the mat. On the TV.',
+  body: 'Easily cast the round timer, scoreboard and brackets to screens near your mats.',
   webp: '/homepage/woodblock-coach-wave-timer.webp',
   jpg: '/homepage/woodblock-coach-wave-timer.jpg',
   width: 1280,
