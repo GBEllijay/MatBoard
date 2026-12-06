@@ -341,10 +341,23 @@ main.tournament > .tournament__show-menu {
   box-shadow: 0 0 0 4px rgba(0, 78, 186, 0.24);
 }
 
-/* TV Clean mode: hide WIN/DQ/SCORE/UNDO micro-buttons and enlarge competitor names */
+/* TV Clean mode: hide WIN/DQ/SCORE/UNDO micro-buttons and enlarge competitor names.
+   The website can do that because another screen can show the clean bracket.
+   On iOS the same web view is the only screen, and a saved TV Clean flag
+   (or hiding the menu while that flag is on) must not remove WIN, DQ, or SCORE. */
 .tournament.tournament--clean .t-slot__marks,
 .tournament.tournament--clean .t-match__play {
   display: none;
+}
+
+html.ios-white .tournament.tournament--clean .t-slot {
+  grid-template-columns: minmax(0, 1fr) auto;
+  overflow: visible;
+}
+
+html.ios-white .tournament.tournament--clean .t-slot__marks,
+html.ios-white .tournament.tournament--clean .t-match__play {
+  display: grid;
 }
 
 .tournament.tournament--clean .t-slot {
