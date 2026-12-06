@@ -130,8 +130,9 @@ test('a new coach assessment carries Sweeps through the file round trip onto the
 });
 
 test('a newer packet degrades safely in an older reader: same schema and kind, and the seven old faces survive', () => {
-  const built = buildCoachAssessmentUpdate({ studentId: 'stu-alex', date: '2026-11-03', scores: { ...SEVEN, sweeps: 1 }, updateId: 'assess-8' });
-  const legacy = buildCoachAssessmentUpdate({ studentId: 'stu-alex', date: '2026-11-03', scores: SEVEN, updateId: 'assess-8' });
+  const now = 1_700_000_000_000;
+  const built = buildCoachAssessmentUpdate({ studentId: 'stu-alex', date: '2026-11-03', scores: { ...SEVEN, sweeps: 1 }, updateId: 'assess-8', now });
+  const legacy = buildCoachAssessmentUpdate({ studentId: 'stu-alex', date: '2026-11-03', scores: SEVEN, updateId: 'assess-8', now });
   assert.ok(built.ok && legacy.ok);
   if (!built.ok || !legacy.ok) return;
   // No version bump: an older app checks schemaVersion and kind, and those are unchanged.
