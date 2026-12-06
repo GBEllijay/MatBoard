@@ -1441,12 +1441,16 @@
   display: flex;
   gap: 16px;
   margin: 0;
-  padding: 4px 0 18px;
+  /* Classic's gold ring is a 2px shadow outside the card. Side padding keeps
+     that ring and the rounded corners inside the overflow clip on the first
+     and last cards. scroll-padding matches so a snap does not pull them flush. */
+  padding-block: 4px 18px;
+  padding-inline: 8px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0;
+  scroll-padding-inline: 8px;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
   min-width: 0;
