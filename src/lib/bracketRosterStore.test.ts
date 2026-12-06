@@ -8,17 +8,22 @@ import {
   WHITE_MATCH_NAMES_IMPORT_KEY,
   addBracketRosterEntry,
   bracketRosterPrefill,
+  checkInAllBracketRoster,
+  checkedInBracketRosterEntries,
   clearBracketRoster,
+  clearBracketRosterCheckIns,
   findBracketRosterName,
   formatBracketRosterCsv,
   getBracketRoster,
   importWhiteMatchNamesOnce,
   parseBracketRosterCsv,
+  reloadBracketRosterForTests,
   removeBracketRosterEntry,
   replaceBracketRoster,
   resetBracketRosterForTests,
   searchBracketRoster,
   seedWhiteBracketFromRoster,
+  setBracketRosterCheckedIn,
   updateBracketRosterEntry,
   upsertBracketRosterName,
 } from './bracketRosterStore.ts';
@@ -28,7 +33,9 @@ import {
   getWhiteRoster,
   resetWhiteRoster,
 } from './whiteRosterStore.ts';
-import { getTournament, resetTournament } from './tournamentStore.ts';
+import { applyWhiteDeviceBackup, buildWhiteDeviceBackup, parseWhiteDeviceBackup } from './backup/whiteDeviceBackup.ts';
+import { getKidsScoreboard, setKidsEnabled } from './kidsScoreboard.ts';
+import { fillSeedNames, getTournament, resetTournament } from './tournamentStore.ts';
 
 function memoryStorage() {
   const store = new Map<string, string>();
@@ -54,6 +61,7 @@ function samplePeople(count: number) {
     division: 'Adult',
     age: '28',
     rank: 'Purple',
+    checkedIn: true,
   }));
 }
 
@@ -305,6 +313,224 @@ test('upsert adds a name or updates the rank, and search matches name, rank, and
   assert.equal(byRank[0]?.name, 'Atlas');
   const prefill = bracketRosterPrefill(getBracketRoster().entries.find((row) => row.name === 'Mina')!);
   assert.deepEqual(prefill, { name: 'Mina', belt: 'Blue', gym: 'Pinecrest', division: 'Adult' });
+  resetBracketRosterForTests();
+});
+
+function person(name: string, extra?: { division?: string; checkedIn?: boolean }) {
+  return {
+    name,
+    gym: 'Example Academy',
+    weight: '155',
+    division: extra?.division ?? 'Adult',
+    age: '28',
+    rank: 'Purple',
+    checkedIn: extra?.checkedIn ?? false,
+  };
+}
+
+test('check-in toggles, check in all, and clear persist on this device', () => {
+  resetBracketRosterForTests();
+  const atlas = addBracketRosterEntry({
+    name: 'Atlas',
+    gym: 'Northside Academy',
+    weight: '155',
+    division: 'Adult',
+    age: '28',
+    rank: 'Purple',
+  });
+  const mina = addBracketRosterEntry({
+    name: 'Mina',
+    gym: 'Riverside',
+    weight: '125',
+    division: 'Adult',
+    age: '24',
+    rank: 'Blue',
+  });
+  assert.ok(atlas && mina);
+  assert.equal(atlas?.checkedIn, false);
+  assert.equal(setBracketRosterCheckedIn(atlas!.id, true)?.checkedIn, true);
+  assert.equal(getBracketRoster().entries.find((row) => row.id === atlas!.id)?.checkedIn, true);
+  assert.equal(JSON.parse(localStorage.getItem(BRACKET_ROSTER_STORAGE_KEY)!).entries[0].checkedIn, true);
+  const edited = updateBracketRosterEntry(atlas!.id, {
+    name: 'Atlas',
+    gym: 'Harbor Mats',
+    weight: '160',
+    division: 'Adult',
+    age: '29',
+    rank: 'Brown',
+  });
+  assert.equal(edited?.checkedIn, true);
+  assert.equal(edited?.gym, 'Harbor Mats');
+  assert.equal(checkInAllBracketRoster(), 2);
+  assert.equal(checkedInBracketRosterEntries().length, 2);
+  clearBracketRosterCheckIns();
+  assert.equal(checkedInBracketRosterEntries().length, 0);
+  assert.equal(getBracketRoster().entries.length, 2);
+  reloadBracketRosterForTests();
+  assert.equal(getBracketRoster().entries.every((row) => row.checkedIn === false), true);
+  resetBracketRosterForTests();
+});
+
+test('saved Bracket Roster rows without a check-in flag load as unchecked', () => {
+  resetBracketRosterForTests();
+  localStorage.setItem(
+    BRACKET_ROSTER_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      entries: [
+        { id: 'old-1', name: 'Atlas', gym: 'Northside', weight: '155', division: 'Adult', age: '28', rank: 'Purple' },
+        { id: 'old-2', name: 'Mina', gym: '', weight: '', division: '', age: '', rank: '', checkedIn: true },
+        { id: 'old-3', name: 'Nope', gym: '', weight: '', division: '', age: '', rank: '', checkedIn: 'yes' },
+      ],
+    }),
+  );
+  const loaded = reloadBracketRosterForTests();
+  assert.equal(loaded.entries.find((row) => row.name === 'Atlas')?.checkedIn, false);
+  assert.equal(loaded.entries.find((row) => row.name === 'Mina')?.checkedIn, true);
+  assert.equal(loaded.entries.find((row) => row.name === 'Nope')?.checkedIn, false);
+  resetBracketRosterForTests();
+});
+
+test('CSV stays name, gym, weight, division, age, rank and imported rows are unchecked', () => {
+  const checked = formatBracketRosterCsv([
+    {
+      id: '1',
+      name: 'Atlas',
+      gym: 'Northside Academy',
+      weight: '155',
+      division: 'Adult',
+      age: '28',
+      rank: 'Purple',
+      checkedIn: true,
+    },
+  ]);
+  const lines = checked.replace(/^\uFEFF/, '').trim().split(/\r\n/);
+  assert.equal(lines[0], 'name,gym,weight,division,age,rank');
+  assert.equal(lines[1], 'Atlas,Northside Academy,155,Adult,28,Purple');
+  assert.doesNotMatch(checked, /checked/i);
+  const parsed = parseBracketRosterCsv(
+    'name,gym,weight,division,age,rank,checkedIn\nAtlas,Northside Academy,155,Adult,28,Purple,Yes\nMina,Riverside,125,Adult,24,Blue,true\n',
+  );
+  assert.equal(parsed.error, undefined);
+  assert.equal(parsed.entries.length, 2);
+  assert.equal(parsed.entries.every((row) => row.checkedIn === false), true);
+});
+
+test('Fill bracket places only checked-in names, in roster order', () => {
+  resetBracketRosterForTests();
+  resetTournament();
+  replaceBracketRoster([
+    person('Atlas', { checkedIn: true }),
+    person('Mina', { checkedIn: false }),
+    person('Kai', { checkedIn: true }),
+    person('Nori', { checkedIn: false }),
+    person('Quinn', { checkedIn: true }),
+  ]);
+  const placed = seedWhiteBracketFromRoster(16);
+  assert.equal(placed, 3);
+  const names = seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean);
+  assert.deepEqual(names, ['Atlas', 'Kai', 'Quinn']);
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('fewer than two checked in does not fill or replace the open board', () => {
+  resetBracketRosterForTests();
+  resetTournament();
+  fillSeedNames(['Keep', 'Me', 'Here', 'Too']);
+  const before = seedSlots(getTournament()).map((id) => slotName(getTournament(), id));
+  replaceBracketRoster([
+    person('Atlas', { checkedIn: true }),
+    person('Mina', { checkedIn: false }),
+    person('Kai', { checkedIn: false }),
+  ]);
+  assert.equal(seedWhiteBracketFromRoster(), 0);
+  assert.deepEqual(
+    seedSlots(getTournament()).map((id) => slotName(getTournament(), id)),
+    before,
+  );
+  clearBracketRosterCheckIns();
+  assert.equal(seedWhiteBracketFromRoster(8), 0);
+  assert.deepEqual(
+    seedSlots(getTournament()).map((id) => slotName(getTournament(), id)),
+    before,
+  );
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('adult and kids mode follow the checked-in people, and a new board still starts', () => {
+  resetBracketRosterForTests();
+  resetTournament();
+  setKidsEnabled(true);
+  fillSeedNames(['Old', 'Board', 'Has', 'Names']);
+  replaceBracketRoster([
+    person('Atlas', { division: 'Adult', checkedIn: true }),
+    person('Mina', { division: 'Adult', checkedIn: true }),
+    person('Sam', { division: 'Youth', checkedIn: false }),
+  ]);
+  const placed = seedWhiteBracketFromRoster(8);
+  assert.equal(placed, 2);
+  assert.equal(getKidsScoreboard().enabled, false);
+  assert.deepEqual(
+    seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean),
+    ['Atlas', 'Mina'],
+  );
+  setKidsEnabled(true);
+  setBracketRosterCheckedIn(getBracketRoster().entries.find((row) => row.name === 'Sam')!.id, true);
+  const mixed = seedWhiteBracketFromRoster(8);
+  assert.equal(mixed, 3);
+  assert.equal(getKidsScoreboard().enabled, true);
+  setKidsEnabled(false);
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('White device backup keeps Bracket Roster check-in and restores an older list as unchecked', () => {
+  resetBracketRosterForTests();
+  const atlas = addBracketRosterEntry({
+    name: 'Atlas',
+    gym: 'Northside Academy',
+    weight: '155',
+    division: 'Adult',
+    age: '28',
+    rank: 'Purple',
+  });
+  addBracketRosterEntry({
+    name: 'Mina',
+    gym: 'Riverside',
+    weight: '125',
+    division: 'Adult',
+    age: '24',
+    rank: 'Blue',
+  });
+  setBracketRosterCheckedIn(atlas!.id, true);
+  const backup = buildWhiteDeviceBackup(localStorage, new Date('2026-12-06T00:00:00.000Z'));
+  const rosterEntry = backup.entries.find((entry) => entry.key === BRACKET_ROSTER_STORAGE_KEY);
+  assert.ok(rosterEntry);
+  assert.match(rosterEntry.value, /"checkedIn":true/);
+  const parsed = parseWhiteDeviceBackup(JSON.stringify(backup));
+  assert.ok(parsed);
+  resetBracketRosterForTests();
+  assert.ok(applyWhiteDeviceBackup(localStorage, parsed) >= 1);
+  const restored = reloadBracketRosterForTests();
+  assert.equal(restored.entries.find((row) => row.name === 'Atlas')?.checkedIn, true);
+  assert.equal(restored.entries.find((row) => row.name === 'Mina')?.checkedIn, false);
+
+  resetBracketRosterForTests();
+  localStorage.setItem(
+    BRACKET_ROSTER_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      entries: [{ id: 'old', name: 'Atlas', gym: '', weight: '', division: '', age: '', rank: '' }],
+    }),
+  );
+  const oldBackup = buildWhiteDeviceBackup(localStorage);
+  resetBracketRosterForTests();
+  applyWhiteDeviceBackup(localStorage, oldBackup);
+  const migrated = reloadBracketRosterForTests();
+  assert.equal(migrated.entries[0]?.name, 'Atlas');
+  assert.equal(migrated.entries[0]?.checkedIn, false);
   resetBracketRosterForTests();
 });
 

@@ -20,6 +20,7 @@ import { addStudent, getRoster, resetRoster } from '../lib/rosterStore.ts';
 import { dispatchMatch, getMatch } from '../lib/matchStore.ts';
 import {
   addBracketRosterEntry,
+  checkInAllBracketRoster,
   clearBracketRoster,
   resetBracketRosterForTests,
   seedWhiteBracketFromRoster,
@@ -1260,6 +1261,7 @@ test('adult Bracket Roster fill resets stale kids mode so adult brackets default
 
   addBracketRosterEntry({ name: 'Alex Rivera', gym: 'QA Gym', weight: '170', division: 'Adult Blue Belt', age: '26', rank: 'Blue' });
   addBracketRosterEntry({ name: 'Omar Hassan', gym: 'QA Gym', weight: '170', division: 'Adult Blue Belt', age: '28', rank: 'Blue' });
+  checkInAllBracketRoster();
 
   const placed = seedWhiteBracketFromRoster(8);
   assert.equal(placed, 2);

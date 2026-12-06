@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { BeltPill } from '../components/BeltPill';
 import { RosterIndex } from '../components/rosterCard/RosterIndex';
@@ -19,19 +19,23 @@ import {
   BRACKET_ROSTER_SAMPLE_PATH,
   WHITE_BRACKETS_PATH,
   addBracketRosterEntry,
+  checkInAllBracketRoster,
+  clearBracketRosterCheckIns,
   emptyEntry,
   formatBracketRosterCsv,
   parseBracketRosterCsv,
   removeBracketRosterEntry,
   replaceBracketRoster,
   seedWhiteBracketFromRoster,
+  setBracketRosterCheckedIn,
   updateBracketRosterEntry,
   type BracketRosterEntry,
+  type BracketRosterInput,
 } from '../lib/bracketRosterStore';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { saveTextFile } from '../lib/textFile';
 
-type Draft = Omit<BracketRosterEntry, 'id'>;
+type Draft = BracketRosterInput;
 
 export function BracketRosterPage() {
   const roster = useBracketRosterState();
@@ -170,13 +174,16 @@ export function BracketRosterPage() {
     scroller.style.scrollBehavior = previous;
   };
 
-  const fillBracket = () => {
+  const checkedCount = roster.entries.filter((entry) => entry.checkedIn).length;
+
+  const fillBracket = (event: MouseEvent<HTMLAnchorElement>) => {
     const placed = seedWhiteBracketFromRoster();
-    setFileNote(
-      placed
-        ? `Placed ${placed} competitor${placed === 1 ? '' : 's'} on the bracket.`
-        : 'Add at least two names before filling a bracket.',
-    );
+    if (placed < 2) {
+      event.preventDefault();
+      setFileNote('Check in at least two people to fill the bracket.');
+      return;
+    }
+    setFileNote(`Placed ${placed} competitor${placed === 1 ? '' : 's'} on the bracket.`);
   };
 
   return (
@@ -251,9 +258,16 @@ export function BracketRosterPage() {
             </thead>
             <tbody>
               {(roster.entries.length ? roster.entries : [null]).map((entry, index) => (
-                <tr key={entry?.id ?? 'empty'}>
+                <tr key={entry?.id ?? 'empty'} data-checked={entry?.checkedIn ? 'true' : 'false'}>
                   <th>{index + 2}</th>
-                  <td>{entry?.name ?? ''}</td>
+                  <td>
+                    {entry?.checkedIn ? (
+                      <span className="bracket-roster__sheet-check" aria-hidden="true">
+                        ✓
+                      </span>
+                    ) : null}
+                    {entry?.name ?? ''}
+                  </td>
                   <td>{entry?.gym ?? ''}</td>
                   <td>{entry?.weight ?? ''}</td>
                   <td>{entry?.division ?? ''}</td>
@@ -286,8 +300,31 @@ export function BracketRosterPage() {
         <Link className="btn" to={WHITE_BRACKETS_PATH} onClick={fillBracket}>
           Fill bracket
         </Link>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() => checkInAllBracketRoster()}
+          disabled={!roster.entries.length}
+        >
+          Check in all
+        </button>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() => clearBracketRosterCheckIns()}
+          disabled={checkedCount === 0}
+        >
+          Clear check-ins
+        </button>
+        <p className="bracket-roster__checked" role="status">
+          {checkedCount} checked in
+        </p>
       </div>
-      {fileNote ? <p className="white-roster__lead">{fileNote}</p> : null}
+      {fileNote ? (
+        <p className="white-roster__lead" role="status">
+          {fileNote}
+        </p>
+      ) : null}
 
       <form
         className="white-roster__add bracket-roster__form"
@@ -464,6 +501,15 @@ export function BracketRosterPage() {
                     {entry.gym ? <span className="bracket-roster__team">{entry.gym}</span> : null}
                   </div>
                   <div className="white-roster__actions bracket-roster__actions">
+                    <button
+                      type="button"
+                      className={`btn roster-card__checkin${entry.checkedIn ? ' bracket-roster__checkin--on' : ' btn--ghost'}`}
+                      aria-pressed={entry.checkedIn}
+                      aria-label={entry.checkedIn ? `${entry.name} checked in` : `Check in ${entry.name}`}
+                      onClick={() => setBracketRosterCheckedIn(entry.id, !entry.checkedIn)}
+                    >
+                      {entry.checkedIn ? 'Checked in' : 'Check In'}
+                    </button>
                     <button type="button" className="btn btn--ghost" onClick={() => startEdit(entry)}>
                       Edit
                     </button>
