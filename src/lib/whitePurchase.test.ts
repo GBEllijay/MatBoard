@@ -8,6 +8,8 @@ import {
   WHITE_INCLUDED,
   WHITE_LAUNCH_PRICE_CENTS,
   WHITE_LIST_PRICE_CENTS,
+  WHITE_MONTHLY_EDITION,
+  WHITE_MONTHLY_PRICE_CENTS,
   WHITE_PRICE_LABEL,
   whiteBuyCtaLabel,
   WHITE_PRODUCT_ID,
@@ -22,6 +24,9 @@ test('Advantage White list price is $19.99 and the launch price is $15.99', () =
   assert.equal(formatUsdFromCents(WHITE_LIST_PRICE_CENTS), WHITE_PRICE_LABEL);
   assert.equal(formatUsdFromCents(WHITE_LIST_PRICE_CENTS), '$19.99');
   assert.equal(formatUsdFromCents(WHITE_LAUNCH_PRICE_CENTS), '$15.99');
+  assert.equal(WHITE_MONTHLY_PRICE_CENTS, 199);
+  assert.equal(WHITE_MONTHLY_EDITION, 'white-monthly');
+  assert.equal(formatUsdFromCents(WHITE_MONTHLY_PRICE_CENTS), '$1.99');
   assert.equal(whiteBuyCtaLabel(), 'Buy Advantage BJJ Scoreboard — $19.99');
   assert.equal(whiteBuyCtaLabel(WHITE_LAUNCH_PRICE_CENTS), 'Buy Advantage BJJ Scoreboard — $15.99');
 });

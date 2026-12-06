@@ -9,8 +9,17 @@ import {
   STOREFRONT_ALPHA_NOTE,
   STOREFRONT_BUY_LABEL,
   STOREFRONT_BUY_PATH,
+  STOREFRONT_APP_STORE_LABEL,
   STOREFRONT_HERO_BUY_LABEL,
   STOREFRONT_HERO_BUY_TEXT,
+  STOREFRONT_MONTHLY_EDITION,
+  STOREFRONT_MONTHLY_LABEL,
+  STOREFRONT_MONTHLY_NOTE,
+  STOREFRONT_MONTHLY_PRICE_LABEL,
+  STOREFRONT_MONTHLY_SOON,
+  STOREFRONT_OR,
+  STOREFRONT_PLAY_STORE_LABEL,
+  STOREFRONT_STORES_LEAD,
   STOREFRONT_WIN_BUY_KICKER,
   STOREFRONT_WIN_BUY_LABEL,
   STOREFRONT_WIN_BUY_PRODUCT,
@@ -190,9 +199,48 @@ test('the homepage footer has an Alpha test login link and a 44px tap target', (
 test('the homepage hero has a plain Coming soon to the App Store line, not a badge or link', () => {
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   assert.match(hero, /<p className="sfh-appstore">Coming soon to the App Store<\/p>/);
-  assert.doesNotMatch(hero, /apps\.apple\.com|App Store badge|Download on the App Store/i);
-  const around = hero.slice(hero.indexOf('sfh-appstore') - 80, hero.indexOf('sfh-appstore') + 80);
+  assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
+  const around = hero.slice(hero.indexOf('sfh-appstore') - 80, hero.indexOf('sfh-appstore') + 120);
   assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
+  assert.doesNotMatch(around, /Download on the App Store/);
+});
+
+test('monthly Advantage and store badges sit under both buy buttons', () => {
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pages/storefrontHero.css', import.meta.url), 'utf8');
+  assert.equal(STOREFRONT_MONTHLY_EDITION, 'white-monthly');
+  assert.equal(STOREFRONT_MONTHLY_LABEL, 'Monthly Subscription');
+  assert.equal(STOREFRONT_MONTHLY_PRICE_LABEL, '$1.99');
+  assert.equal(STOREFRONT_MONTHLY_NOTE, 'per month, cancel anytime');
+  assert.equal(STOREFRONT_MONTHLY_SOON, 'Coming soon');
+  assert.equal(STOREFRONT_OR, 'or');
+  assert.equal(STOREFRONT_STORES_LEAD, 'Prefer an app store?');
+  assert.equal(STOREFRONT_APP_STORE_LABEL, 'Download on the App Store');
+  assert.equal(STOREFRONT_PLAY_STORE_LABEL, 'Get it on Google Play');
+  const copy = [
+    STOREFRONT_MONTHLY_LABEL,
+    STOREFRONT_MONTHLY_NOTE,
+    STOREFRONT_OR,
+    STOREFRONT_STORES_LEAD,
+    STOREFRONT_APP_STORE_LABEL,
+    STOREFRONT_PLAY_STORE_LABEL,
+    STOREFRONT_MONTHLY_SOON,
+  ].join('\n');
+  assert.doesNotMatch(copy, /\b(alpha|student|coach|pro)\b/i);
+  assert.match(hero, /edition: STOREFRONT_MONTHLY_EDITION/);
+  assert.match(hero, /WHITE_CHECKOUT_API/);
+  assert.match(hero, /aria-disabled="true"/);
+  assert.match(hero, /href="#"/);
+  assert.match(hero, /event\.preventDefault\(\)/);
+  assert.match(hero, /STOREFRONT_MONTHLY_SOON/);
+  assert.match(page, /<StorefrontOffer placement="close" \/>/);
+  assert.match(hero, /<StorefrontOffer placement="hero" \/>/);
+  assert.match(css, /\.sfh-monthly \{[^}]*background:\s*var\(--logo-blue, #004eba\)/s);
+  assert.match(css, /\.sfh-monthly-price \{[^}]*background:\s*#fff/s);
+  assert.match(css, /\.sfh-store \{[^}]*background:\s*#000/s);
+  assert.match(css, /\.sfh-store \{[^}]*color:\s*#fff/s);
+  assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
 });
 
 test('the homepage hero has no Open my apps button, and no Open the app band under the hero', () => {
@@ -301,7 +349,7 @@ test('the homepage closing card says Win. Buy Advantage. and is not a /buy link'
   assert.match(page, /STOREFRONT_WIN_BUY_PRODUCT/);
   assert.match(page, /className="sf-win-buy-logo"/);
   assert.match(page, /src="\/advantage-icon\.png"/);
-  assert.match(page, /<StorefrontBuyButton \/>/);
+  assert.match(page, /<StorefrontOffer placement="close" \/>/);
   assert.match(css, /\.home\.home--store \.sf-win-buy \{/);
   assert.match(css, /\.sf-win-buy-logo/);
   assert.match(css, /\.sf-win-buy-product \{[^}]*white-space:\s*nowrap/s);
