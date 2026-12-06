@@ -7,6 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { KidsScoreboardSwitcher } from './KidsScoreboardSwitcher.tsx';
 import { RosterNameField } from './RosterNameField.tsx';
+import { MatchControllerPage } from '../pages/MatchController.tsx';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TournamentPage } from '../pages/Tournament.tsx';
 import { openBracketBout } from '../lib/bracketBout.ts';
@@ -1330,7 +1331,7 @@ test('matchStore penalty bump applies IBJJF adult and kids ladders, auto-DQ, and
   resetTournament();
 });
 
-test('bracket fullscreen hides the bottom menu, a bubble tap keeps it hidden, and the background brings it back', async () => {
+test('bracket fullscreen hides the bottom menu, a pan keeps it hidden, and Show menu brings it back', async () => {
   resetTournament();
   setBracketClean(true);
   setCompetitorCount(4);
@@ -1346,6 +1347,7 @@ test('bracket fullscreen hides the bottom menu, a bubble tap keeps it hidden, an
     assert.equal(main.classList.contains('tournament--clean'), true);
     assert.equal(main.classList.contains('tournament--fill'), false);
     assert.equal(tools.hidden, false);
+    assert.equal(mounted.host.querySelector('.tournament__show-menu'), null);
     const hide = tools.querySelector('.tournament__menu-x');
     const fullscreen = tools.querySelector('.play-fs');
     assert.ok(hide instanceof HTMLButtonElement);
@@ -1365,12 +1367,45 @@ test('bracket fullscreen hides the bottom menu, a bubble tap keeps it hidden, an
     assert.equal(main.classList.contains('tournament--fill'), true, 'the X fills the screen');
     assert.equal(tools.hidden, true);
     assert.equal(main.classList.contains('tournament--clean'), true, 'TV Clean stays on');
+    const restore = mounted.host.querySelector('.tournament__show-menu');
+    assert.ok(restore instanceof HTMLButtonElement);
+    assert.equal(restore.getAttribute('aria-label'), 'Show menu');
+    assert.equal(restore.textContent?.trim(), 'Menu');
 
+    const bubble = mounted.host.querySelector('.t-match');
+    const slot = mounted.host.querySelector('.t-slot');
+    const bracket = mounted.host.querySelector('.bracket');
+    assert.ok(bubble instanceof HTMLElement);
+    assert.ok(slot instanceof HTMLElement);
+    assert.ok(bracket instanceof HTMLElement);
     await act(async () => {
       press(board);
+      press(bracket);
+      press(bubble);
+      press(slot);
     });
     await settle();
-    assert.equal(tools.hidden, false);
+    assert.equal(tools.hidden, true, 'a pan or a match tap does not bring the menu back');
+    assert.equal(main.classList.contains('tournament--fill'), true);
+    assert.ok(mounted.host.querySelector('.tournament__show-menu') instanceof HTMLButtonElement);
+
+    let stopped = false;
+    reactProps(restore)?.onPointerDown?.({
+      stopPropagation() {
+        stopped = true;
+      },
+    } as never);
+    assert.equal(stopped, true, 'the restore button does not pass the press into the bracket');
+
+    await act(async () => {
+      restore.click();
+    });
+    await settle();
+    assert.equal(tools.hidden, false, 'Show menu restores the dock');
+    assert.equal(main.classList.contains('tournament--fill'), false);
+    assert.equal(mounted.host.querySelector('.tournament__show-menu'), null);
+    assert.equal(main.classList.contains('tournament--clean'), true);
+    assert.ok(tools.textContent?.includes('TV Clean'));
 
     await act(async () => {
       fullscreen.click();
@@ -1378,28 +1413,116 @@ test('bracket fullscreen hides the bottom menu, a bubble tap keeps it hidden, an
     await settle();
     assert.equal(main.classList.contains('tournament--fill'), true, 'Fullscreen fills the screen');
     assert.equal(tools.hidden, true);
-
-    const bubble = mounted.host.querySelector('.t-match');
-    const slot = mounted.host.querySelector('.t-slot');
-    assert.ok(bubble instanceof HTMLElement);
-    assert.ok(slot instanceof HTMLElement);
-    await act(async () => {
-      press(bubble);
-      press(slot);
-    });
-    await settle();
-    assert.equal(tools.hidden, true, 'a match bubble does not bring the menu back');
-    assert.equal(main.classList.contains('tournament--fill'), true);
-
     await act(async () => {
       press(board);
     });
     await settle();
-    assert.equal(tools.hidden, false, 'the background brings the menu back');
-    assert.equal(main.classList.contains('tournament--fill'), false);
-    assert.equal(main.classList.contains('tournament--clean'), true);
-    assert.ok(tools.textContent?.includes('TV Clean'));
+    assert.equal(tools.hidden, true, 'the background still does not bring the menu back');
+    const again = mounted.host.querySelector('.tournament__show-menu');
+    assert.ok(again instanceof HTMLButtonElement);
+    await act(async () => {
+      again.click();
+    });
+    await settle();
+    assert.equal(tools.hidden, false);
   } finally {
+    unmount(mounted);
+    setBracketClean(false);
+    resetTournament();
+  }
+});
+
+test('iOS white bracket runs a 4-person draw from the website page: Score, controller names, Win, DQ, Undo, champion', async () => {
+  resetTournament();
+  setBracketClean(false);
+  setCompetitorCount(4);
+  fillSeedNames(['Ada Cruz', 'Bea Ortiz', 'Cam Diaz', 'Dee Kim']);
+  const realSetInterval = window.setInterval.bind(window);
+  window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => {
+    if (ms === 100) return 0;
+    return realSetInterval(fn as () => void, ms, ...(args as []));
+  }) as typeof window.setInterval;
+
+  const mounted = mount(
+    <Routes>
+      <Route path="/white/brackets" element={<TournamentPage />} />
+      <Route path="/match" element={<MatchDisplayPage />} />
+      <Route path="/match/control" element={<MatchControllerPage />} />
+    </Routes>,
+    '/white/brackets?from=white',
+  );
+
+  const click = async (el: Element | null | undefined) => {
+    assert.ok(el instanceof HTMLElement, 'missing control');
+    await act(async () => {
+      el.click();
+    });
+    await settle();
+  };
+
+  const pick = async (label: string) => {
+    const button = [...document.querySelectorAll('.outcome-pick')].find(
+      (el) => el.querySelector('strong')?.textContent === label,
+    );
+    await click(button);
+  };
+
+  try {
+    await settle();
+    const main = document.querySelector('main.tournament');
+    assert.ok(main instanceof HTMLElement);
+    assert.equal(main.classList.contains('tournament--clean'), false);
+    const scores = [...document.querySelectorAll('button.t-score')];
+    const wins = [...document.querySelectorAll('button.t-mark--win')];
+    const dqs = [...document.querySelectorAll('button.t-mark--dq')];
+    assert.ok(scores.length >= 3, 'each match has SCORE');
+    assert.ok(wins.length >= 6, 'each competitor row has WIN');
+    assert.ok(dqs.length >= 6, 'each competitor row has DQ');
+    assert.match(scores[0].getAttribute('aria-label') ?? '', /scoreboard/i);
+
+    await click(document.querySelector('[data-match-id="sf-0"] button.t-score'));
+    assert.equal(getMatch().bracketMatchId, 'sf-0');
+    assert.equal(getMatch().blue.name, 'Ada Cruz');
+    assert.equal(getMatch().white.name, 'Dee Kim');
+    assert.ok(document.querySelector('main.display'), 'SCORE opens the scoreboard');
+    assert.match(document.body.textContent ?? '', /Ada Cruz/);
+    assert.match(document.body.textContent ?? '', /Dee Kim/);
+
+    await click([...document.querySelectorAll('a')].find((el) => el.textContent?.trim() === 'Controller'));
+    assert.ok(document.querySelector('main.controller'), 'the controller opens from the scoreboard');
+    const blueName = document.querySelector('[aria-label="Blue name"]');
+    const whiteName = document.querySelector('[aria-label="White name"]');
+    assert.ok(blueName instanceof HTMLInputElement);
+    assert.ok(whiteName instanceof HTMLInputElement);
+    assert.equal(blueName.value, 'Ada Cruz');
+    assert.equal(whiteName.value, 'Dee Kim');
+
+    await click(document.querySelector('[aria-label="Blue Win"]'));
+    await pick('Points');
+    assert.equal(slotName(getTournament(), 'final-0-a'), 'Ada Cruz', 'a win advances the winner');
+
+    await click([...document.querySelectorAll('a')].find((el) => el.textContent?.trim() === 'Back to bracket'));
+    assert.ok(document.querySelector('main.tournament'), 'Back to bracket returns to the draw');
+
+    await click(document.querySelector('[data-match-id="sf-1"] .t-mark--dq'));
+    await pick('Technical');
+    assert.equal(slotName(getTournament(), 'final-0-b'), 'Cam Diaz', 'DQ advances the other competitor');
+
+    await click([...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Undo last result'));
+    assert.equal(slotName(getTournament(), 'final-0-b'), '', 'Undo clears the DQ advance');
+    assert.equal(slotName(getTournament(), 'final-0-a'), 'Ada Cruz', 'Undo leaves the earlier win');
+    assert.equal(getTournament().results['sf-1'], undefined);
+
+    await click(document.querySelector('[data-match-id="sf-1"] .t-mark--win'));
+    await pick('Points');
+    assert.equal(slotName(getTournament(), 'final-0-b'), 'Bea Ortiz');
+
+    await click(document.querySelector('[data-match-id="final-0"] .t-mark--win'));
+    await pick('Submission');
+    assert.equal(slotName(getTournament(), 'champion'), 'Ada Cruz');
+    assert.match(document.body.textContent ?? '', /Ada Cruz/);
+  } finally {
+    window.setInterval = realSetInterval;
     unmount(mounted);
     setBracketClean(false);
     resetTournament();

@@ -10,6 +10,10 @@ On the home screen, tap Unlock to open the purchase screen without using a sessi
 
 Airplane mode after the first launch still opens the timer and the scoreboard. After a purchase, brackets open too. The screens are in the app bundle. Nothing is fetched from advantagebjjtimer.com.
 
+## Easter eggs
+
+The match controller has one Easter egg switch. It is off by default, and the line under the switch does not describe what it does. When it is on, two reactions can play on the scoreboard. Advantage-win is confetti and a thumbs-up when points are tied and advantages decide the match. DQ is a walk-off when a competitor is disqualified. Both stay off until that switch is turned on.
+
 ## Round-end alerts
 
 Open Rounds. In the timer options, Round-end alerts is off until you opt in. Start a round. The card says “Get a round-end alert if you leave the app?” Turn on asks for notification permission. Not now does not ask. Leave the app while the round is running. At the end, iOS shows one local notification, “Round ended” or “Rest ended”. It uses the default notification sound. Come back and the pending alert is cleared. There is no remote push.
