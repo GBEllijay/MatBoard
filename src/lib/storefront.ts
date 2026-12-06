@@ -22,7 +22,7 @@ export const STOREFRONT_HERO_BUY_TEXT = 'Buy Advantage';
 /** Public homepage hero buy button. Uses the White / Student one-time list price. */
 export const STOREFRONT_HERO_BUY_LABEL = `${STOREFRONT_HERO_BUY_TEXT} ${STOREFRONT_PRICE_LABEL}`;
 
-/** Homepage closing card, below Mock tournament and above the footer. */
+/** Homepage closing card, below the Bracket Roster row and above the footer. */
 export const STOREFRONT_WIN_BUY_KICKER = 'Win.';
 export const STOREFRONT_WIN_BUY_PRODUCT = 'Buy Advantage.';
 export const STOREFRONT_WIN_BUY_LABEL = `${STOREFRONT_WIN_BUY_KICKER} ${STOREFRONT_WIN_BUY_PRODUCT}`;
@@ -127,6 +127,26 @@ export const STOREFRONT_BRACKETS = {
   eyebrow: 'Brackets',
   title: 'Mock tournament',
   body: 'Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.',
+} as const;
+
+/**
+ * Feature row after Mock tournament. Same card and 16:9 picture frame as the
+ * gym TV, round timer, and mock tournament rows. The picture is a compact
+ * capture of the spreadsheet, the entry form, and example cards. Picture on
+ * the left so the rows keep alternating.
+ */
+export const STOREFRONT_ROSTER = {
+  eyebrow: 'Bracket Roster',
+  title: 'Your bracket roster, belts and all.',
+  body: 'Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.',
+  to: '/white/bracket-roster',
+  webp: '/homepage/bracket-roster.webp',
+  jpg: '/homepage/bracket-roster.jpg',
+  width: 1280,
+  height: 720,
+  alt: 'Bracket Roster spreadsheet, entry form with belt colors, and example cards',
+  caption: 'Bracket Roster',
+  detail: 'Name, belt, division, and gym.',
 } as const;
 
 /**

@@ -1325,6 +1325,14 @@
   }
 }
 
+/* Bracket Roster sits under Mock tournament. Picture left, card right, so it
+   zigzags with the card-left row above it. The picture is first in the row,
+   so a phone stacks it above the card the same way Round timer does. The
+   print uses the same .sf-print frame as the other rows. */
+.home.home--store .sf-between--roster {
+  margin-bottom: 0;
+}
+
 @media (max-width: 600px) {
   .home.home--store .sf-wrap + .sf-footer {
     margin-top: 40px;

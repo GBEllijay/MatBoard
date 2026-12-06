@@ -92,7 +92,7 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(nav.getByRole('link', { name: 'Brackets', exact: true })).toHaveAttribute('href', '/white#brackets');
 
   const shots = page.locator('.sf-print img');
-  await expect(shots).toHaveCount(4);
+  await expect(shots).toHaveCount(5);
   await expect(shots.nth(0)).toHaveAttribute(
     'alt',
     'Woodblock-style illustration of kids rolling at the gym while the Advantage scoreboard runs on the wall TV',
@@ -115,7 +115,7 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(sources.nth(1)).toHaveAttribute('srcset', '/homepage/woodblock-coach-wave-timer.webp');
   await expect(sources.nth(2)).toHaveAttribute('srcset', '/homepage/woodblock-timer.webp');
   await expect(sources.nth(3)).toHaveAttribute('srcset', '/homepage/woodblock-brackets.webp');
-  for (const image of await shots.all()) {
+  for (const image of (await shots.all()).slice(0, 4)) {
     await expect(image).toBeVisible();
     const loaded = await image.evaluate((img) => img instanceof HTMLImageElement && img.naturalWidth > 40);
     expect(loaded).toBe(true);
@@ -265,6 +265,96 @@ test('gym TV row uses the same card and picture size as the other feature rows',
   });
 
   await mat.locator('a.sf-between-copy').click();
+  await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
+});
+
+test('Bracket Roster row matches the other feature cards and stacks the picture first on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const roster = page.locator('#bracket-roster');
+  await expect(roster.getByText('Bracket Roster', { exact: true }).first()).toBeVisible();
+  await expect(roster.getByRole('heading', { name: 'Your bracket roster, belts and all.', exact: true })).toBeVisible();
+  await expect(roster).toContainText(
+    'Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.',
+  );
+  await expect(roster.locator('.sf-caption b')).toHaveText('Bracket Roster');
+  await expect(roster.locator('.sf-caption span')).toHaveText('Name, belt, division, and gym.');
+  await expect(roster.locator('.sf-print source')).toHaveAttribute('srcset', '/homepage/bracket-roster.webp');
+  await expect(roster.locator('.sf-print img')).toHaveAttribute('src', '/homepage/bracket-roster.jpg');
+  await expect(roster.locator('.sf-print img')).toHaveAttribute('width', '1280');
+  await expect(roster.locator('.sf-print img')).toHaveAttribute('height', '720');
+  const loaded = await roster.locator('.sf-print img').evaluate((img) => (
+    img instanceof HTMLImageElement && img.naturalWidth === 1280 && img.naturalHeight === 720
+  ));
+  expect(loaded).toBe(true);
+  await expect(roster.locator('a.sf-between-copy')).toHaveAttribute('href', '/white/bracket-roster');
+  await expect(roster.locator('a.sf-figure-hit')).toHaveAttribute('href', '/white/bracket-roster');
+  await expect(page.getByText('student roster', { exact: false })).toHaveCount(0);
+  await expect(page.getByText('Competitor Roster')).toHaveCount(0);
+
+  const desktop = await page.evaluate(() => {
+    const box = (sel: string) => {
+      const el = document.querySelector(sel);
+      if (!(el instanceof HTMLElement)) return null;
+      const r = el.getBoundingClientRect();
+      return { width: Math.round(r.width), height: Math.round(r.height), top: r.top, left: r.left, bottom: r.bottom };
+    };
+    return {
+      rosterPrint: box('#bracket-roster .sf-print'),
+      rosterCard: box('#bracket-roster .sf-between-copy'),
+      rosterCaption: box('#bracket-roster .sf-caption'),
+      timerPrint: box('#round-timer .sf-print'),
+      timerCard: box('#round-timer .sf-between-copy'),
+      bracketsPrint: box('#brackets .sf-print'),
+      bracketsCard: box('#brackets .sf-between-copy'),
+      bracketsBottom: box('#brackets')?.bottom ?? 0,
+      rosterTop: box('#bracket-roster')?.top ?? 0,
+    };
+  });
+  expect(desktop.rosterPrint).not.toBeNull();
+  expect(desktop.rosterCard).not.toBeNull();
+  expect(desktop.rosterCaption).not.toBeNull();
+  const rosterPrint = desktop.rosterPrint!;
+  const rosterCard = desktop.rosterCard!;
+  const rosterCaption = desktop.rosterCaption!;
+  expect(Math.abs(rosterPrint.width - desktop.timerPrint!.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rosterPrint.width - desktop.bracketsPrint!.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rosterPrint.height - desktop.timerPrint!.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rosterPrint.height - desktop.bracketsPrint!.height)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rosterCard.width - desktop.timerCard!.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rosterCard.width - desktop.bracketsCard!.width)).toBeLessThanOrEqual(2);
+  expect(rosterPrint.left).toBeLessThan(rosterCard.left);
+  expect(desktop.bracketsCard!.left).toBeLessThan(desktop.bracketsPrint!.left);
+  expect(rosterCaption.top).toBeGreaterThanOrEqual(rosterPrint.bottom - 1);
+  expect(desktop.rosterTop).toBeGreaterThan(desktop.bracketsBottom - 1);
+
+  await roster.scrollIntoViewIfNeeded();
+  await roster.screenshot({ path: '/opt/cursor/artifacts/bracket-roster-row-desktop.png' });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phone = await page.evaluate(() => {
+    const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+    const rosterPrint = r('#bracket-roster .sf-print');
+    const rosterCard = r('#bracket-roster .sf-between-copy');
+    const rosterCaption = r('#bracket-roster .sf-caption');
+    const timerPrint = r('#round-timer .sf-print');
+    const bracketsPrint = r('#brackets .sf-print');
+    return {
+      pictureFirst: rosterPrint.bottom <= rosterCard.top + 1,
+      captionUnderPicture: rosterCaption.top >= rosterPrint.bottom - 1 && rosterCaption.top <= rosterCard.top + 1,
+      rosterWidth: Math.round(rosterPrint.width),
+      timerWidth: Math.round(timerPrint.width),
+      bracketsWidth: Math.round(bracketsPrint.width),
+    };
+  });
+  expect(phone.pictureFirst).toBe(true);
+  expect(phone.captionUnderPicture).toBe(true);
+  expect(Math.abs(phone.rosterWidth - phone.timerWidth)).toBeLessThanOrEqual(2);
+  expect(Math.abs(phone.rosterWidth - phone.bracketsWidth)).toBeLessThanOrEqual(2);
+  await roster.scrollIntoViewIfNeeded();
+  await roster.screenshot({ path: '/opt/cursor/artifacts/bracket-roster-row-phone.png' });
+
+  await roster.locator('a.sf-between-copy').click();
   await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
 });
 
