@@ -8,7 +8,7 @@ import clockSkins from '../skins/polished/thumbs/woodblock-timer.jpg';
  * White build. The public homepage set is not referenced here, because that
  * folder is removed from the iOS bundle after the build.
  */
-export const IOS_BUY_HERO_ID = 'timer' as const;
+export const IOS_BUY_HERO_ID = 'scoreboard' as const;
 
 export const IOS_BUY_TILES = [
   {
