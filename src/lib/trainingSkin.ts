@@ -3,11 +3,13 @@
  * The polished skins (polishedSkins.ts) are Media Edition and above. The pick is
  * remembered on this device; a polished pick that is locked here paints Classic.
  *
- * Advantage White, and no tier above it, does not use Classic or Advantage.
- * Its picker lists the White timer skins, starting with LED Gym Wall Clock, then
- * the polished families. Scoreboard skins stay on the scoreboard picker. A saved
- * scoreboard id, or any other skin this timer does not list, paints LED Gym Wall
- * Clock. The stored value is left alone.
+ * Every timer picker starts with Classic, including Advantage White and a White
+ * route. White then lists its gym clocks (LED Gym Wall Clock first among those)
+ * and the polished families. Scoreboard skins stay on the scoreboard picker.
+ * Nothing saved, Classic, or a scoreboard id paints Classic. Storage is not
+ * rewritten on read. A saved White clock, polished family, or custom picture
+ * still paints. A saved Advantage skin stays stored; on a White board it
+ * paints LED Gym Wall Clock.
  */
 
 import { isCustomSkinId } from './customSkin.ts';
@@ -24,7 +26,7 @@ export const WHITE_TIMER_SKINS = [
 
 export type WhiteTimerSkinId = (typeof WHITE_TIMER_SKINS)[number]['id'];
 
-/** Base skin a hidden or scoreboard-only pick falls back to on White. */
+/** Paint used for Advantage on a White board. That picker lists Classic, not Advantage. */
 export const WHITE_TIMER_BASE: WhiteTimerSkinId = 'LED_GYM_WALL';
 
 export type TrainingSkin = 'classic' | 'themed' | WhiteTimerSkinId | PolishedTimerSlug | `custom:${string}`;
@@ -101,11 +103,13 @@ export function isPolishedTrainingSkin(skin: TrainingSkin): skin is PolishedTime
 
 /**
  * Skin the timer paints on this browser.
- * White (no higher tier, or a White product route) paints one of its timer skins.
- * Anything else, including Classic, Advantage, and a saved scoreboard id, falls
- * back to LED Gym Wall Clock. The stored value is left alone.
- * Every other tier paints Classic for a locked polished pick, a White-only id,
- * or a scoreboard-only id, so Student and above keep the looks they already had.
+ * Nothing saved reads as Classic before this runs. Classic, and a scoreboard id
+ * that is not a timer skin, paint Classic on every tier. The stored value is
+ * left alone.
+ * White (no higher tier, or a White product route) keeps a saved White clock,
+ * polished family, or custom picture. Advantage still paints LED Gym Wall Clock
+ * there. Every other tier paints Classic for a locked polished pick, a
+ * White-only id, or a scoreboard-only id.
  */
 export function visibleTrainingSkin(
   skin: TrainingSkin | string,
@@ -114,8 +118,7 @@ export function visibleTrainingSkin(
   whiteRoute = false,
   iosWhiteBuild = readIosWhiteBuild(),
 ): TrainingSkin {
-  // iOS White build only. The website call sites leave this false, so Classic
-  // on a White route still falls back to LED Gym Wall Clock below.
+  // iOS White build only. Classic and Advantage both paint as saved.
   if (iosWhiteBuild) {
     if (isSelectableScoreboardSkin(skin)) return 'classic';
     if (skin === 'classic' || skin === 'themed') return skin;
@@ -123,8 +126,9 @@ export function visibleTrainingSkin(
     return 'classic';
   }
   const whiteBoard = whiteBaseSkins || whiteRoute;
-  if (isSelectableScoreboardSkin(skin)) return whiteBoard ? WHITE_TIMER_BASE : DEFAULT_TRAINING_SKIN;
+  if (isSelectableScoreboardSkin(skin)) return DEFAULT_TRAINING_SKIN;
   if (whiteBoard) {
+    if (skin === 'classic') return DEFAULT_TRAINING_SKIN;
     if (isWhiteTimerSkin(skin)) return skin;
     if (isPolishedTimerSlug(skin) || isCustomSkinId(skin)) return skin;
     return WHITE_TIMER_BASE;
@@ -199,11 +203,14 @@ if (typeof window !== 'undefined') {
   });
 }
 
+const CLASSIC_PICKER_SKIN = { id: 'classic' as const, label: 'Classic', polished: false };
+
 /**
  * Everything the Timer Skin popup lists.
- * Advantage BJJ Scoreboard (White route or White-only tier): LED Gym Wall Clock,
- * True Flip-Card Interval, Work/Rest Color-Shift Tatami, then the polished families.
- * Everyone else: Classic, Advantage, then the polished skins (Calçadão after Brasil)
+ * Classic is first on every tier: White, a White route, Student, Media, and iOS.
+ * Advantage BJJ Scoreboard then lists LED Gym Wall Clock, True Flip-Card Interval,
+ * Work/Rest Color-Shift Tatami, then the polished families.
+ * Everyone else: Advantage next, then the polished skins (Calçadão after Brasil)
  * only when this browser has Media Edition or above.
  * Scoreboard skins are dropped from every list. They stay on the scoreboard picker.
  */
@@ -216,18 +223,19 @@ export function timerPickerSkins(
   const skins: { id: TrainingSkin; label: string; polished: boolean }[] =
     iosWhiteBuild
       ? [
-          { id: 'classic', label: 'Classic', polished: false },
+          CLASSIC_PICKER_SKIN,
           { id: 'themed', label: 'Advantage', polished: false },
           ...WHITE_TIMER_SKINS.map((skin) => ({ id: skin.id as TrainingSkin, label: skin.label, polished: false })),
           ...POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug as TrainingSkin, label: skin.label, polished: true })),
         ]
       : whiteBaseSkins || whiteRoute
       ? [
+          CLASSIC_PICKER_SKIN,
           ...WHITE_TIMER_SKINS.map((skin) => ({ id: skin.id, label: skin.label, polished: false })),
           ...POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug as TrainingSkin, label: skin.label, polished: true })),
         ]
       : [
-          { id: 'classic', label: 'Classic', polished: false },
+          CLASSIC_PICKER_SKIN,
           { id: 'themed', label: 'Advantage', polished: false },
           ...(polishedOpen ? POLISHED_TIMER_SKINS.map((skin) => ({ id: skin.slug, label: skin.label, polished: true })) : []),
         ];

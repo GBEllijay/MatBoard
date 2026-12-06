@@ -3,12 +3,13 @@ import test from 'node:test';
 import { POLISHED_TIMER_SKINS } from './polishedSkins.ts';
 import { timerPickerSkins, visibleTrainingSkin, WHITE_TIMER_SKINS } from './trainingSkin.ts';
 
-const websiteWhite = ['LED Gym Wall Clock', 'True Flip-Card Interval', 'Work/Rest Color-Shift Tatami', ...POLISHED_TIMER_SKINS.map((skin) => skin.label)];
+const websiteWhite = ['Classic', 'LED Gym Wall Clock', 'True Flip-Card Interval', 'Work/Rest Color-Shift Tatami', ...POLISHED_TIMER_SKINS.map((skin) => skin.label)];
 
-test('the website White timer order is unchanged', () => {
+test('the website White timer lists Classic first and paints it when nothing else is saved', () => {
   assert.deepEqual(timerPickerSkins(false, true, true, false).map((skin) => skin.label), websiteWhite);
-  assert.equal(visibleTrainingSkin('classic', false, true, true, false), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('classic', false, true, true, false), 'classic');
   assert.equal(visibleTrainingSkin('themed', false, true, true, false), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('LED_GYM_WALL', false, true, true, false), 'LED_GYM_WALL');
 });
 
 test('the iOS build lists Classic, then Advantage, then LED, Flip, and Tatami', () => {

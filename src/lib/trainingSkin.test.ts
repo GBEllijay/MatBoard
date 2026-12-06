@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { customSkinValue } from './customSkin.ts';
+import { POLISHED_TIMER_SKINS } from './polishedSkins.ts';
 import {
   DEFAULT_TRAINING_SKIN,
   TRAINING_SKIN_KEY,
   getTrainingSkin,
   setTrainingSkin,
+  timerPickerSkins,
   trainingUsesAdvantageSkin,
   visibleTrainingSkin,
   trainingUsesLedClock,
@@ -119,7 +121,7 @@ test('New White round timer skins persist, map Work/Break CSS, and expose mode h
     localStorage.setItem(TRAINING_SKIN_KEY, id);
     assert.equal(getTrainingSkin(), DEFAULT_TRAINING_SKIN, id);
     assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), id, `${id} stays stored`);
-    assert.equal(visibleTrainingSkin(id, false, true), 'LED_GYM_WALL', id);
+    assert.equal(visibleTrainingSkin(id, false, true), DEFAULT_TRAINING_SKIN, id);
     assert.equal(visibleTrainingSkin(id, true, false), DEFAULT_TRAINING_SKIN, id);
   }
   assert.equal(trainingUsesLedClock('LED_GYM_WALL'), true);
@@ -181,4 +183,62 @@ test('Saved keynote timer skin maps to Stage and rewrites the stored slug', () =
   localStorage.setItem(TRAINING_SKIN_KEY, 'keynote');
   assert.equal(getTrainingSkin(), 'stage');
   assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'stage');
+});
+
+const PICKER_SURFACES = [
+  ['White-only', false, true, false, false],
+  ['White route', true, false, true, false],
+  ['White route with the base catalog', true, true, true, false],
+  ['Student', false, false, false, false],
+  ['Media', true, false, false, false],
+  ['iOS White', false, true, true, true],
+] as const;
+
+test('Classic is the first round timer skin on every picker surface', () => {
+  for (const [name, polished, whiteBase, whiteRoute, ios] of PICKER_SURFACES) {
+    const skins = timerPickerSkins(polished, whiteBase, whiteRoute, ios);
+    assert.equal(skins[0]?.id, 'classic', name);
+    assert.equal(skins[0]?.label, 'Classic', name);
+    assert.equal(skins.filter((skin) => skin.id === 'classic').length, 1, name);
+    assert.equal(skins.some((skin) => skin.id === 'MOCK_TOURNAMENT' || skin.id === 'OLD_SCHOOL'), false, name);
+  }
+  const white = timerPickerSkins(false, true).map((skin) => skin.id);
+  assert.deepEqual(white.slice(0, 4), ['classic', 'LED_GYM_WALL', 'TRUE_FLIP_INTERVAL', 'WORK_REST_TATAMI']);
+  assert.deepEqual(white.slice(4), POLISHED_TIMER_SKINS.map((skin) => skin.slug));
+  assert.equal(white.includes('themed'), false);
+});
+
+test('a fresh profile paints Classic on White and does not write a skin', () => {
+  storage.removeItem(TRAINING_SKIN_KEY);
+  assert.equal(getTrainingSkin(), 'classic');
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), null);
+  for (const [name, polished, whiteBase, whiteRoute, ios] of PICKER_SURFACES) {
+    assert.equal(visibleTrainingSkin(getTrainingSkin(), polished, whiteBase, whiteRoute, ios), 'classic', name);
+  }
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), null, 'reading the default does not save a skin');
+  assert.equal(visibleTrainingSkin('classic', false, true, true, false), 'classic');
+});
+
+test('choosing another skin, then Classic, keeps each explicit pick', () => {
+  storage.removeItem(TRAINING_SKIN_KEY);
+  setTrainingSkin('LED_GYM_WALL');
+  assert.equal(getTrainingSkin(), 'LED_GYM_WALL');
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin(getTrainingSkin(), false, true, true, false), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin(getTrainingSkin(), true, false, false, false), 'classic', 'a White clock stays stored and paints Classic off White');
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'LED_GYM_WALL', 'painting Classic off White does not clear the saved clock');
+
+  setTrainingSkin('classic');
+  assert.equal(getTrainingSkin(), 'classic');
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), 'classic');
+  assert.equal(visibleTrainingSkin(getTrainingSkin(), false, true, true, false), 'classic');
+  assert.equal(visibleTrainingSkin(getTrainingSkin(), false, true, true, true), 'classic');
+
+  const custom = customSkinValue('skinabc12345');
+  assert.ok(custom);
+  setTrainingSkin(custom);
+  assert.equal(getTrainingSkin(), custom);
+  assert.equal(visibleTrainingSkin(getTrainingSkin(), false, true, true, false), custom);
+  assert.equal(localStorage.getItem(TRAINING_SKIN_KEY), custom);
+  setTrainingSkin('classic');
 });

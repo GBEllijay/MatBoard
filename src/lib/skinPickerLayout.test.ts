@@ -80,12 +80,14 @@ test('White sees the White Advantage skins plus the polished families, and My sk
   assert.deepEqual(
     timer.map((skin) => skin.label),
     [
+      'Classic',
       'LED Gym Wall Clock',
       'True Flip-Card Interval',
       'Work/Rest Color-Shift Tatami',
       ...POLISHED_TIMER_SKINS.map((skin) => skin.label),
     ],
   );
+  assert.equal(timer[0]?.id, 'classic');
   for (const label of ['Mock-Tournament', 'Old School', 'Quick Result', 'Clean Mat Broadcast', 'Split-Flap Pro', 'High-Contrast Daylight']) {
     assert.equal(timer.some((skin) => skin.label === label), false, label);
   }

@@ -143,9 +143,7 @@ no edition strings, routes, or modules in the iOS web bundle.
 
 iOS picker, and the default when nothing is saved: **Classic** (plain black, white digits), then **Advantage**, then **LED Gym Wall Clock**, **True Flip-Card Interval**, **Work/Rest Color-Shift Tatami**, then the polished families in the website's order (Calçadão stays after Brasil). Classic can be selected again after another skin.
 
-The website's own order is unchanged. On a White route the website still starts at LED Gym Wall Clock and does not list Classic or Advantage. That difference is intentional for this iOS build.
-
-**Open question:** should the public website use this same order, with Classic first?
+The public website uses the same rule for Classic. On a White route and on White-only, the picker starts with Classic, then the three gym clocks, then the polished families. Advantage stays on the iOS list and on Media Edition and above. Nothing saved paints Classic. A skin the user saved is left in storage.
 
 ## Layout
 
