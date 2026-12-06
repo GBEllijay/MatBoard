@@ -125,6 +125,8 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(plist, /<key>INAlternativeAppName<\/key>\s*<string>Advantage Scoreboard<\/string>/);
   assert.match(plist, /<key>INAlternativeAppNamePronunciationHint<\/key>\s*<string>ad van tij<\/string>/);
   assert.equal((plist.match(/<key>INAlternativeAppName<\/key>/g) ?? []).length, 3);
+  assert.match(plist, /<key>NSCameraUsageDescription<\/key>\s*<string>Advantage uses the camera only if you choose Take Photo to add a timer skin or background\.<\/string>/);
+  assert.doesNotMatch(plist, /browser|website/i);
   assert.match(intents, /@available\(iOS 17\.0, \*\)/);
   assert.match(intents, /shortTitle: "Start round"/);
   assert.match(intents, /systemImageName: "play\.fill"/);
