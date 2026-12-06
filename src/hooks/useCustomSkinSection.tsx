@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { PhotoTakeChoose } from '../components/PhotoTakeChoose';
 import type { SkinPickerOption } from '../components/SkinPicker';
 import {
   CUSTOM_SKIN_DELETE_FIRST,
@@ -7,6 +8,7 @@ import {
   customSkinsAtCap,
 } from '../lib/customSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { CUSTOM_SKIN_CAPTURE_ID, CUSTOM_SKIN_LIBRARY_ID } from '../lib/photoCapture';
 import { dispatchMatch, getMatch } from '../lib/matchStore';
 import { DEFAULT_SCOREBOARD_SKIN } from '../lib/scoreboardSkin';
 import { getTrainingSkin, setTrainingSkin } from '../lib/trainingSkin';
@@ -24,7 +26,7 @@ import {
 const EMPTY_THUMB =
   'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-/** Shown under Upload skin on the website and in the iOS app. */
+/** Shown under the photo controls on the website and in the iOS app. */
 export const CUSTOM_SKIN_RIGHTS_NOTICE =
   "Upload only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to.";
 
@@ -73,7 +75,6 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
   if (!enabled) return { options: [], showMine: false, mineExtra: null };
 
   const full = customSkinsAtCap(summaries.length);
-  const addLabel = IOS_WHITE_BUNDLE ? 'Add skin' : 'Upload skin';
   const rightsNotice = IOS_WHITE_BUNDLE
     ? "Use only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to."
     : CUSTOM_SKIN_RIGHTS_NOTICE;
@@ -83,8 +84,8 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
     return [{ id, label: skin.name, thumb: thumbs[skin.id] ?? EMPTY_THUMB, section: 'mine' as const }];
   });
 
-  const onFile = (file: File | undefined) => {
-    if (!file || full) return;
+  const onFile = (file: File) => {
+    if (full) return;
     void saveCustomSkinFromFile(file).then((saved) => {
       if (!saved.ok) {
         setNote(saved.error);
@@ -101,20 +102,16 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
     showMine: true,
     mineExtra: (
       <div className="skin-pick__upload-block">
-        <label className={`skin-pick__upload${full ? ' is-full' : ''}`}>
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-            disabled={full}
-            aria-label={full ? CUSTOM_SKIN_DELETE_FIRST : addLabel}
-            onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
-              event.currentTarget.value = '';
-              onFile(file);
-            }}
-          />
-          <span>{full ? CUSTOM_SKIN_DELETE_FIRST : note || addLabel}</span>
-        </label>
+        <PhotoTakeChoose
+          captureId={CUSTOM_SKIN_CAPTURE_ID}
+          libraryId={CUSTOM_SKIN_LIBRARY_ID}
+          libraryAccept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+          disabled={full}
+          nativeLabel={full ? CUSTOM_SKIN_DELETE_FIRST : note || 'Add skin'}
+          status={full ? CUSTOM_SKIN_DELETE_FIRST : note}
+          onFile={onFile}
+          look="skin"
+        />
         <p className="skin-pick__rights">{rightsNotice}</p>
       </div>
     ),

@@ -308,6 +308,8 @@ test('Upload skin is Media and above, and the tile says to delete one at the cap
     });
     assert.equal(document.querySelector('[data-skin-section="mine"]'), null);
     assert.equal(document.body.textContent?.includes('Upload skin'), false);
+    assert.equal(document.body.textContent?.includes('Take Photo'), false);
+    assert.equal(document.body.textContent?.includes('Choose Photo'), false);
   } finally {
     unmount(locked);
   }
@@ -318,12 +320,13 @@ test('Upload skin is Media and above, and the tile says to delete one at the cap
     });
     await settle();
     assert.equal(document.querySelector('[data-skin-section="mine"]')?.textContent?.includes('My skins'), true);
-    assert.equal(document.querySelector('.skin-pick__upload')?.textContent?.includes('Upload skin'), true);
-    const upload = document.querySelector('.skin-pick__upload');
+    const block = document.querySelector('.skin-pick__upload-block');
+    assert.equal(block?.textContent?.includes('Take Photo'), true);
+    assert.equal(block?.textContent?.includes('Choose Photo'), true);
     const notice = document.querySelector('.skin-pick__rights');
     assert.equal(notice?.textContent, CUSTOM_SKIN_RIGHTS_NOTICE);
-    assert.equal(upload?.nextElementSibling, notice);
-    assert.equal(notice?.closest('[data-skin-section="mine"]'), upload?.closest('[data-skin-section="mine"]'));
+    assert.equal(block?.lastElementChild, notice);
+    assert.equal(notice?.closest('[data-skin-section="mine"]'), block?.closest('[data-skin-section="mine"]'));
     assert.doesNotMatch(notice?.textContent ?? '', /Cloud|Media Edition/);
   } finally {
     unmount(open);
@@ -345,9 +348,11 @@ test('Upload skin is Media and above, and the tile says to delete one at the cap
       document.querySelector<HTMLButtonElement>('.skin-pick__btn')?.click();
     });
     await settle();
-    const upload = document.querySelector('.skin-pick__upload');
-    assert.equal(upload?.textContent?.includes(CUSTOM_SKIN_DELETE_FIRST), true);
-    assert.equal(upload?.querySelector('input')?.disabled, true);
+    const block = document.querySelector('.skin-pick__upload-block');
+    assert.equal(block?.textContent?.includes(CUSTOM_SKIN_DELETE_FIRST), true);
+    const inputs = [...(block?.querySelectorAll('input') ?? [])] as HTMLInputElement[];
+    assert.ok(inputs.length >= 1);
+    assert.equal(inputs.every((input) => input.disabled), true);
     assert.equal(document.querySelectorAll('[data-skin-section="mine"] [role="radio"]').length, 10);
   } finally {
     unmount(full);
@@ -545,7 +550,8 @@ test('the round timer picker never includes scoreboard skins and starts with Cla
     const labels = advantageLabels();
     assert.equal(document.querySelector('.skin-pick__heading')?.textContent, 'Advantage skins');
     assert.equal(document.querySelector('[data-skin-section="mine"]')?.textContent?.includes('My skins'), true);
-    assert.equal(document.querySelector('.skin-pick__upload')?.textContent?.includes('Upload skin'), true, entry);
+    assert.equal(document.body.textContent?.includes('Take Photo'), true, entry);
+    assert.equal(document.body.textContent?.includes('Choose Photo'), true, entry);
     const checked = document.querySelector('[data-skin-section="advantage"] [role="radio"][aria-checked="true"]');
     return {
       labels,

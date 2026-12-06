@@ -136,7 +136,8 @@ test('round timer controller: Background & logo lives in /training/control optio
   await prep(page);
   await page.goto('/training/control');
   await expect(page.locator('.training-control__options legend', { hasText: 'Background & logo' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Upload background' })).toBeVisible();
+  await expect(page.locator('.timer-backdrop').getByText('Take Photo', { exact: true })).toBeVisible();
+  await expect(page.locator('.timer-backdrop').getByText('Choose Photo', { exact: true })).toBeVisible();
 });
 
 for (const access of ['white', 'student'] as const) {
@@ -148,7 +149,8 @@ for (const access of ['white', 'student'] as const) {
     }
     await expect(page.locator('.sheet legend', { hasText: 'Background & logo' })).toHaveCount(0);
     await expect(page.locator('.timer-backdrop')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Upload background' })).toHaveCount(0);
+    await expect(page.getByText('Take Photo', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Choose Photo', { exact: true })).toHaveCount(0);
     await expect(page.getByText(/Unlock with Media/)).toHaveCount(0);
     await expect(page.locator('#timer-bg-library')).toHaveCount(0);
   });
