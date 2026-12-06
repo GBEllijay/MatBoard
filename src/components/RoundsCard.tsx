@@ -48,7 +48,7 @@ export function RoundsCard() {
       </div>
       <span>
         {IOS_WHITE_BUNDLE
-          ? 'Round timer for the gym TV. Mirror it with AirPlay Screen Mirroring, or open it on a second iPhone or iPad. Set round length, rest time, and how many rounds.'
+          ? 'Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.'
           : 'Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.'}
       </span>
       <span className="rounds-card__tagline">Customizable with logo and skins</span>

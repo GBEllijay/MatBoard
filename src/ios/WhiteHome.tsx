@@ -32,12 +32,10 @@ export function WhiteHome() {
           <InstructionsButton controlsId="white-instructions">
             <p className="home__hint">Advantage is the app on this iPhone or iPad.</p>
             <p className="home__hint">
-              Gym TV: mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring. Or open
-              Advantage on a second iPhone or iPad and show Display or Rounds.
+              Show the Display or Rounds on your TV with AirPlay screen mirroring.
             </p>
             <p className="home__hint">
-              Run the bout on this device. Mirror the scoreboard to the TV, or open Display on a
-              second iPhone or iPad.
+              Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.
             </p>
             <p className="home__hint">
               You can type a competitor name on the scoreboard, or pick one from your Bracket
