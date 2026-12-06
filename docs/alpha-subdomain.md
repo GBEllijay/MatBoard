@@ -40,7 +40,7 @@ The alpha host sends `X-Robots-Tag: noindex, nofollow` on every response the mid
 
 ## Pages routing
 
-`public/_routes.json` includes `/*` and excludes the static files that actually ship (hashed `/assets/*`, sounds, fonts, storefront and homepage art, branding, binder images, ancestry preview art, sample CSV, root icons, and `manifest.webmanifest`). HTML, `/paid/*`, `robots.txt`, and `sitemap.xml` are not excluded, so the alpha gate still sees them. Cloudflare counts include and exclude rules together, and this file stays under the 100-rule limit.
+`public/_routes.json` includes `/*` and excludes the static files that actually ship (hashed `/assets/*`, sounds, fonts, storefront and homepage art, White hub stills under `/white/*.jpg` and `/white/*.webp`, branding, binder images, ancestry preview art, sample CSV, root icons, and `manifest.webmanifest`). HTML, `/paid/*`, `robots.txt`, and `sitemap.xml` are not excluded, so the alpha gate still sees them. Cloudflare counts include and exclude rules together, and this file stays under the 100-rule limit.
 
 A wildcard matches every path segment, so the exclude list names root images one by one instead of `/*.png` and `/*.webp`. Those two patterns would also skip `/paid/*.png` and `/paid/*.webp`, and `/paid/*` must keep going through its Function.
 

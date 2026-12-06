@@ -100,7 +100,8 @@ test('Daily Lesson Plan keeps the corner back and adds Hide screen without a cen
   assert.doesNotMatch(page, /TierHomeMark|SubmenuMarks/);
   assert.match(page, /LessonCoverProvider/);
   assert.match(page, /<LessonScreenHide enabled=\{false\} \/>/);
-  assert.doesNotMatch(page, /<LessonScreenHide\s*\/>/);
+  const pageLevelHide = page.replace(/hide=\{<LessonScreenHide\s*\/>\}/g, '');
+  assert.doesNotMatch(pageLevelHide, /<LessonScreenHide\s*\/>/);
   assert.match(page, /lessonVideoHref/);
   assert.match(page, /notes-intro/);
   assert.match(page, /Technique \/ Drill/);

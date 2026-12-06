@@ -345,6 +345,9 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
     '/student',
     '/student/faq',
     '/student/leather-grain.png',
+    '/white',
+    '/white/brackets',
+    '/white/bracket-roster',
     '/preview/pro-home',
     '/faq',
     '/terms',
@@ -358,7 +361,7 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
   for (const path of mustRun) {
     assert.equal(excludedByRoutes(path, routes.exclude), false, path);
   }
-  for (const path of ['/sounds/nope.mp3', '/fonts/nope.woff2', '/storefront/nope.png', '/branding/nope.png', '/assets/nope.js', '/homepage/nope.webp']) {
+  for (const path of ['/sounds/nope.mp3', '/fonts/nope.woff2', '/storefront/nope.png', '/branding/nope.png', '/assets/nope.js', '/homepage/nope.webp', '/white/nope.jpg', '/white/nope.webp']) {
     assert.equal(excludedByRoutes(path, routes.exclude), true, path);
   }
 
@@ -393,7 +396,7 @@ test('static assets skip Functions, and HTML, paid chunks, robots, and sitemap d
   const notFound = readFileSync(new URL('../../public/assets/404.html', import.meta.url), 'utf8');
   assert.match(notFound, /Not found/);
   assert.doesNotMatch(notFound, /id="root"|\/assets\/|APP_SHELL/);
-  for (const dir of ['assets', 'sounds', 'fonts', 'storefront', 'homepage', 'branding', 'instructor-binders', 'preview/ancestry', 'samples']) {
+  for (const dir of ['assets', 'sounds', 'fonts', 'storefront', 'homepage', 'branding', 'instructor-binders', 'preview/ancestry', 'samples', 'white']) {
     const page = readFileSync(new URL(`../../public/${dir}/404.html`, import.meta.url), 'utf8');
     assert.equal(page, notFound, dir);
   }

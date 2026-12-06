@@ -38,6 +38,8 @@
     "/homepage/*.jpeg",
     "/homepage/*.webp",
     "/homepage/*.png",
+    "/white/*.jpg",
+    "/white/*.webp",
     "/branding/*.png",
     "/branding/*.svg",
     "/branding/*.webp",
