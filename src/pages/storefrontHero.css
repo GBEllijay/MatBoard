@@ -1435,4 +1435,8 @@
     width: 100%;
     align-self: stretch;
   }
+
+  .home.home--store a.sfh-shot-link {
+    border-radius: 14px;
+  }
 }
