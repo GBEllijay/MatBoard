@@ -20,6 +20,8 @@ import {
   viewportNeedsScaleReset,
   writeViewportContent,
   releaseViewportLock,
+  viewportIsPageLocked,
+  resetPageViewportScale,
   type ViewportMetaTarget,
 } from './pinchZoom.ts';
 
@@ -126,6 +128,25 @@ describe('tournament viewport', () => {
     assert.equal(leaving.writes[0], viewportScaleNudge(TOURNAMENT_VIEWPORT));
     assert.equal(leaving.writes.at(-2), TOURNAMENT_VIEWPORT);
     assert.equal(leaving.writes.at(-1), DEFAULT_VIEWPORT);
+  });
+
+  it('resets a stuck photo-sheet scale to the default viewport, and keeps the bracket lock', () => {
+    assert.equal(viewportIsPageLocked(TOURNAMENT_VIEWPORT), true);
+    assert.equal(viewportIsPageLocked(DEFAULT_VIEWPORT), false);
+    assert.equal(viewportIsPageLocked('width=device-width, initial-scale=2, maximum-scale=5'), false);
+    assert.equal(viewportIsPageLocked(viewportScaleNudge(TOURNAMENT_VIEWPORT)), false);
+
+    const stuck = fakeMeta('width=device-width, initial-scale=2, maximum-scale=5');
+    resetPageViewportScale(stuck);
+    assert.equal(stuck.writes.at(-1), DEFAULT_VIEWPORT);
+    assert.notEqual(stuck.writes[0], DEFAULT_VIEWPORT);
+    assert.equal(stuck.getAttribute('content'), DEFAULT_VIEWPORT);
+
+    const bracket = fakeMeta(TOURNAMENT_VIEWPORT);
+    resetPageViewportScale(bracket);
+    assert.equal(bracket.writes[0], viewportScaleNudge(TOURNAMENT_VIEWPORT));
+    assert.equal(bracket.writes.at(-1), TOURNAMENT_VIEWPORT);
+    assert.match(bracket.getAttribute('content') ?? '', /user-scalable=no/);
   });
 });
 

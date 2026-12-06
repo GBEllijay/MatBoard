@@ -452,9 +452,46 @@ test('a custom skin keeps the scoreboard and timer text and controls on top of t
     });
     await settle();
     const remove = document.querySelector<HTMLButtonElement>('[aria-label="Delete Night mat"]');
+    const radio = document.querySelector<HTMLButtonElement>('[data-skin-option="custom:skinabc12345"]');
     assert.ok(remove);
+    assert.ok(radio);
+    assert.equal(radio.contains(remove), false);
+    assert.equal(remove.closest('[role="radio"]'), null);
+    assert.equal(remove.closest('.skin-pick__cell--custom'), radio.closest('.skin-pick__cell--custom'));
+    assert.equal(remove.querySelector('.skin-pick__delete-mark')?.textContent, '×');
+    assert.equal(remove.textContent?.includes('Delete'), false);
     await act(async () => {
-      remove.click();
+      radio.click();
+    });
+    assert.equal(document.querySelector('.sheet--photo-delete'), null);
+    assert.equal(getTrainingSkin(), value);
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('.skin-pick__btn')?.click();
+    });
+    await settle();
+    const removeAgain = document.querySelector<HTMLButtonElement>('[aria-label="Delete Night mat"]');
+    assert.ok(removeAgain);
+    await act(async () => {
+      removeAgain.click();
+    });
+    const dialog = document.querySelector('.sheet--photo-delete');
+    assert.ok(dialog);
+    assert.match(dialog.textContent ?? '', /Delete this photo skin\?/);
+    assert.equal(getTrainingSkin(), value);
+    assert.ok(document.querySelector('[data-skin-option="custom:skinabc12345"]'));
+    await act(async () => {
+      dialog.querySelector<HTMLButtonElement>('.btn--ghost')?.click();
+    });
+    assert.equal(document.querySelector('.sheet--photo-delete'), null);
+    assert.equal(getTrainingSkin(), value);
+    assert.ok(document.querySelector('[data-skin-option="custom:skinabc12345"]'));
+    const removeThird = document.querySelector<HTMLButtonElement>('[aria-label="Delete Night mat"]');
+    assert.ok(removeThird);
+    await act(async () => {
+      removeThird.click();
+    });
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-photo-delete-go]')?.click();
     });
     await settle();
     assert.equal(getTrainingSkin(), 'classic');

@@ -11,10 +11,29 @@ import {
   skinPickerPopupWidth,
   skinPickerScrollMax,
   skinStackFaces,
+  SKIN_DELETE_HIT_PX,
+  skinDeleteHitBoxes,
+  skinHitBoxesOverlap,
+  skinTileHitAt,
 } from './skinPickerLayout.ts';
 import { getTrainingSkin, setTrainingSkin, TRAINING_SKIN_KEY, timerPickerSkins } from './trainingSkin.ts';
 
 const COMING_ANIME = ['Coming anime 1', 'Coming anime 2', 'Coming anime 3', 'Coming anime 4', 'Coming anime 5', 'Coming anime 6'];
+
+test('the delete badge hit box does not overlap the select target', () => {
+  assert.equal(SKIN_DELETE_HIT_PX, 44);
+  const tileW = 5.6 * 16;
+  const tileH = (4.15 + 2.15 + 0.66) * 16;
+  const boxes = skinDeleteHitBoxes(tileW, tileH);
+  assert.equal(boxes.remove.w, 44);
+  assert.equal(boxes.remove.h, 44);
+  assert.equal(skinHitBoxesOverlap(boxes.select, boxes.remove), false);
+  assert.equal(skinTileHitAt(tileW - 10, 10, tileW, tileH), 'delete');
+  assert.equal(skinTileHitAt(tileW - 50, 10, tileW, tileH), 'select');
+  assert.equal(skinTileHitAt(tileW - 10, 60, tileW, tileH), 'select');
+  assert.equal(skinTileHitAt(tileW / 2, tileH / 2, tileW, tileH), 'select');
+  assert.equal(skinTileHitAt(-1, 0, tileW, tileH), 'outside');
+});
 
 test('the picker is 3 columns on a phone and 4 or 5 on a wide screen', () => {
   assert.equal(skinPickerColumnCount(390), 3);

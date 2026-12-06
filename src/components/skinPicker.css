@@ -252,6 +252,10 @@
   visibility: visible;
 }
 
+.skin-pick input {
+  font-size: 16px;
+}
+
 .skin-pick__rename {
   position: absolute;
   left: 0.28rem;
@@ -267,25 +271,53 @@
   background: rgba(8, 12, 20, 0.72);
   color: #f7f4ee;
   -webkit-text-fill-color: #f7f4ee;
-  font-size: 0.62rem;
+  font-size: 16px;
   font-weight: 800;
   text-align: center;
 }
 
+/* The photo stays full-bleed. The top-right 44px square is not part of the
+   select target, so a tap there cannot choose the skin. */
+.skin-pick__cell--custom > .skin-pick__thumb {
+  clip-path: polygon(0 0, calc(100% - 44px) 0, calc(100% - 44px) 44px, 100% 44px, 100% 100%, 0 100%);
+}
+
 .skin-pick__delete {
   position: absolute;
-  top: 0.28rem;
-  right: 0.28rem;
-  z-index: 1;
-  min-height: 0;
-  padding: 0.08rem 0.32rem;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px;
   border: 0;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.72);
+  border-radius: 0;
+  background: transparent;
   color: #fff;
   -webkit-text-fill-color: #fff;
-  font-size: 0.62rem;
+  display: grid;
+  place-items: start end;
+  cursor: pointer;
+}
+
+.skin-pick__delete-mark {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #c8102e;
+  box-shadow: 0 0 0 2px #0e1624;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  font-size: 16px;
   font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* The next row peeks through this fade while more skins sit below. */

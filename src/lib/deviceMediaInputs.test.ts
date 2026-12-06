@@ -52,6 +52,23 @@ test('one-item photo and video inputs stay single', () => {
   assert.equal(schedule.includes('multiple'), false);
 });
 
+test('file inputs are 16px and a photo sheet return resets page scale', () => {
+  const input = source('../components/DeviceMediaInput.tsx');
+  const css = source('../index.css');
+  const page = source('./pageScale.ts');
+  const web = source('../main.tsx');
+  const ios = source('../ios/main.tsx');
+  assert.match(input, /fontSize:\s*'16px'/);
+  assert.match(input, /settlePageScaleAfterPicker\(\)/);
+  assert.match(input, /installPickerZoomReset\(\)/);
+  assert.match(css, /input\[type='file'\]\s*\{[^}]*font-size:\s*16px/);
+  assert.match(css, /\.timer-backdrop input\s*\{[^}]*font-size:\s*16px/);
+  assert.match(page, /resetPageViewportScale/);
+  assert.match(page, /resetPageZoom\(\)/);
+  assert.match(web, /installPickerZoomReset\(\)/);
+  assert.match(ios, /installPickerZoomReset\(\)/);
+});
+
 test('Media Console folders, gallery day, class history, and OneDrive are not extra select-all grids', () => {
   const toolbox = source('../components/ToolboxFolder.tsx');
   assert.match(toolbox, /Clear \{folder\.label\}/);

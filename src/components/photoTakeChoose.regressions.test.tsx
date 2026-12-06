@@ -16,6 +16,7 @@ import {
   TIMER_BG_CAPTURE_ID,
   TIMER_BG_LIBRARY_ID,
 } from '../lib/photoCapture.ts';
+import { DEFAULT_VIEWPORT, TOURNAMENT_VIEWPORT } from '../lib/pinchZoom.ts';
 
 const dom = new Window({ url: 'http://localhost/training', width: 390, height: 844 });
 const view = dom as unknown as Window & typeof globalThis;
@@ -304,6 +305,28 @@ test('a custom skin photo from the camera and from the gallery both call saveCus
   }
 });
 
+test('a photo picker return puts the page back at scale 1', async () => {
+  setPointer(false);
+  const meta = document.createElement('meta');
+  meta.setAttribute('name', 'viewport');
+  meta.setAttribute('content', 'width=device-width, initial-scale=2, maximum-scale=5');
+  document.head.appendChild(meta);
+  const view = mount(controls(() => undefined));
+  try {
+    const capture = document.getElementById(CUSTOM_SKIN_CAPTURE_ID) as HTMLInputElement;
+    assert.equal(capture.style.fontSize, '16px');
+    await pick(capture, jpeg('zoomed-return.jpg'));
+    assert.equal(meta.getAttribute('content'), DEFAULT_VIEWPORT);
+    meta.setAttribute('content', TOURNAMENT_VIEWPORT);
+    capture.dispatchEvent(new Event('cancel', { bubbles: true }));
+    assert.equal(meta.getAttribute('content'), TOURNAMENT_VIEWPORT);
+    assert.match(meta.getAttribute('content') ?? '', /user-scalable=no/);
+  } finally {
+    view.unmount();
+    meta.remove();
+  }
+});
+
 test('a timer background from the camera and from the gallery both call saveTimerBackgroundFile', async () => {
   setPointer(false);
   installMemoryIndexedDb();
@@ -329,6 +352,30 @@ test('a timer background from the camera and from the gallery both call saveTime
     await pick(library, jpeg('timer-gallery.jpg'));
     const second = backdrop.getTimerBackdrop().backgroundStamp;
     assert.ok(second && second >= first);
+    const clear = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Use default background');
+    assert.ok(clear);
+    await act(async () => {
+      clear.click();
+    });
+    const dialog = document.querySelector('.sheet--photo-delete');
+    assert.ok(dialog);
+    assert.match(dialog.textContent ?? '', /Delete this background photo\?/);
+    assert.equal(backdrop.getTimerBackdrop().backgroundStamp, second);
+    await act(async () => {
+      dialog.querySelector<HTMLButtonElement>('.btn--ghost')?.click();
+    });
+    assert.equal(document.querySelector('.sheet--photo-delete'), null);
+    assert.equal(backdrop.getTimerBackdrop().backgroundStamp, second);
+    await act(async () => {
+      [...document.querySelectorAll('button')].find((node) => node.textContent === 'Use default background')?.click();
+    });
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-photo-delete-go]')?.click();
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+    assert.equal(backdrop.getTimerBackdrop().backgroundStamp, null);
   } finally {
     view.unmount();
     clearOwnerTestGrant();

@@ -18,6 +18,11 @@ export interface AdvantageDevicePlugin {
    * scroll view's previous zoom range back so other pages can pinch.
    */
   setPageZoomLocked(options: { locked: boolean }): Promise<{ locked: boolean }>;
+  /**
+   * One-shot scale 1 after the camera or photo sheet closes.
+   * Does not change the scroll view's min or max, so pinch stays available.
+   */
+  resetPageZoom(): Promise<{ reset: boolean }>;
 }
 
 class AdvantageDeviceWeb extends WebPlugin implements AdvantageDevicePlugin {
@@ -43,6 +48,10 @@ class AdvantageDeviceWeb extends WebPlugin implements AdvantageDevicePlugin {
 
   async setPageZoomLocked(options: { locked: boolean }): Promise<{ locked: boolean }> {
     return { locked: options.locked };
+  }
+
+  async resetPageZoom(): Promise<{ reset: boolean }> {
+    return { reset: false };
   }
 }
 
