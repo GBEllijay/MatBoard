@@ -24,6 +24,7 @@ import {
   STOREFRONT_PROGRESS_EYEBROW,
   STOREFRONT_PROGRESS_HEADING,
   STOREFRONT_SKIN_BODY,
+  STOREFRONT_SKIN_EYEBROW,
   STOREFRONT_SKIN_SHOT,
   STOREFRONT_SKIN_TITLE,
   STOREFRONT_STEPS,
@@ -205,8 +206,8 @@ test('the homepage hero has no Open my apps button, and no Open the app band und
   assert.doesNotMatch(hero, /STOREFRONT_OPEN_APP|PRODUCTS_PATH/);
   assert.doesNotMatch(page, /sf-edition-entry|STOREFRONT_OPEN_APP|Open the app|Alpha testers/);
   assert.doesNotMatch(pageCss, /sf-edition-entry/);
-  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-matband"/);
-  assert.match(page, /id="on-the-mat"[\s\S]*id="skins"[\s\S]*<section className="sf-band"/);
+  assert.match(page, /<StorefrontHero \/>\s*<section className="sf-band" id="scoreboard"/);
+  assert.match(page, /id="scoreboard"[\s\S]*id="skins"[\s\S]*id="on-the-mat"/);
   assert.match(page, /<AlphaTesterLink \/>/);
 });
 
@@ -314,11 +315,14 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   assert.equal(STOREFRONT_MAT_BAND.title, 'On the mat. On the gym TV.');
   assert.equal(STOREFRONT_MAT_BAND.detail, 'The phone in hand runs the clock.');
+  assert.equal(STOREFRONT_MAT_BAND.caption, 'Round timer on the wall');
+  assert.equal('eyebrow' in STOREFRONT_MAT_BAND, false);
+  assert.equal('body' in STOREFRONT_MAT_BAND, false);
   assert.equal(STOREFRONT_MAT_BAND.webp, '/homepage/woodblock-coach-wave-timer.webp');
   assert.equal(STOREFRONT_MAT_BAND.jpg, '/homepage/woodblock-coach-wave-timer.jpg');
   assert.equal(STOREFRONT_SKIN_TITLE, 'Choose your skin. Pick your vibe.');
-  assert.match(STOREFRONT_SKIN_BODY, /21 round timer skins/);
-  assert.match(STOREFRONT_SKIN_BODY, /COMBATE!/);
+  assert.equal(STOREFRONT_SKIN_BODY, '21 round timer skins.');
+  assert.equal(STOREFRONT_SKIN_EYEBROW, 'Skins');
   assert.equal(STOREFRONT_SKIN_SHOT.width, 960);
   assert.equal(STOREFRONT_SKIN_SHOT.height, 442);
 
@@ -336,14 +340,16 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
   assert.equal(STOREFRONT_TIMER_SKINS[0] && 'mark' in STOREFRONT_TIMER_SKINS[0] ? STOREFRONT_TIMER_SKINS[0].mark : '', 'COMBATE!');
   assert.equal(new Set(STOREFRONT_TIMER_SKINS.map((skin) => skin.file)).size, 21);
 
-  const fresh = `${STOREFRONT_MAT_BAND.title}\n${STOREFRONT_MAT_BAND.body}\n${STOREFRONT_MAT_BAND.alt}\n${STOREFRONT_MAT_BAND.caption}\n${STOREFRONT_MAT_BAND.detail}\n${STOREFRONT_SKIN_TITLE}\n${STOREFRONT_SKIN_BODY}\n${STOREFRONT_TIMER_SKINS.map((skin) => `${skin.label} ${skin.alt}`).join('\n')}`;
+  const fresh = `${STOREFRONT_MAT_BAND.title}\n${STOREFRONT_MAT_BAND.alt}\n${STOREFRONT_MAT_BAND.caption}\n${STOREFRONT_MAT_BAND.detail}\n${STOREFRONT_SKIN_TITLE}\n${STOREFRONT_SKIN_BODY}\n${STOREFRONT_TIMER_SKINS.map((skin) => `${skin.label} ${skin.alt}`).join('\n')}`;
   assert.doesNotMatch(fresh, /\balpha\b|\bStudent\b|\bCoach\b|\bPro\b|Competitor Roster/);
+  assert.doesNotMatch(page, /Players on the blue mats|STOREFRONT_MAT_BAND\.body|STOREFRONT_MAT_BAND\.eyebrow/);
 
   const mat = page.indexOf('id="on-the-mat"');
   const skins = page.indexOf('id="skins"');
   const board = page.indexOf('id="scoreboard"');
   const heroAt = page.indexOf('<StorefrontHero />');
-  assert.ok(heroAt > -1 && mat > heroAt && skins > mat && board > skins);
+  const timer = page.indexOf('id="round-timer"');
+  assert.ok(heroAt > -1 && board > heroAt && skins > board && mat > skins && timer > mat);
   assert.match(page, /loading="lazy"/);
   assert.match(page, /decoding="async"/);
   assert.match(page, /\/homepage\/skins\/\$\{skin\.file\}\.webp/);
