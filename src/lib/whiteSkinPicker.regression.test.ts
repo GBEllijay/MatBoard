@@ -78,7 +78,7 @@ test('White scoreboard and round timer list the White base skins plus the polish
   const board = scoreboardPickerSkins(true, false, true);
   const timer = timerPickerSkins(false, true);
   const boardLabels = [...BASE_SCOREBOARD_LABELS, ...POLISHED_SKINS.map((skin) => skin.label)];
-  const timerLabels = [...BASE_TIMER_LABELS, ...POLISHED_TIMER_SKINS.map((skin) => skin.label)];
+  const timerLabels = ['Classic', ...BASE_TIMER_LABELS, ...POLISHED_TIMER_SKINS.map((skin) => skin.label)];
   assert.deepEqual(board.map((skin) => skin.label), boardLabels);
   assert.deepEqual(timer.map((skin) => skin.label), timerLabels);
   assert.deepEqual(
@@ -94,9 +94,10 @@ test('White scoreboard and round timer list the White base skins plus the polish
     ],
   );
   assert.equal(board.length, BASE_SCOREBOARD_LABELS.length + POLISHED_SKINS.length);
-  assert.equal(timer.length, BASE_TIMER_LABELS.length + POLISHED_TIMER_SKINS.length);
+  assert.equal(timer.length, 1 + BASE_TIMER_LABELS.length + POLISHED_TIMER_SKINS.length);
+  assert.equal(timer[0]?.id, 'classic');
   assert.equal(timer.some((skin) => skin.polished), true);
-  assert.equal(timer.some((skin) => skin.id === 'classic' || skin.id === 'themed'), false);
+  assert.equal(timer.some((skin) => skin.id === 'themed'), false);
   assert.deepEqual(scoreboardPickerSkins(false, false, true).map((skin) => skin.label), boardLabels);
   assert.deepEqual(scoreboardPickerSkins(true, false, false, true).map((skin) => skin.label), boardLabels);
 });
@@ -114,13 +115,13 @@ test('White paints Old School and Quick Result, and a hidden skin falls back to 
     visibleScoreboardSkin(SCOREBOARD_SKIN.STAGE, false, false, false, false, true),
     SCOREBOARD_SKIN.STAGE,
   );
-  assert.equal(visibleTrainingSkin('OLD_SCHOOL', false, true), 'LED_GYM_WALL');
-  assert.equal(visibleTrainingSkin('QUICK_RESULT', false, true), 'LED_GYM_WALL');
-  assert.equal(visibleTrainingSkin('CLEAN_MAT_BROADCAST', false, true), 'LED_GYM_WALL');
-  assert.equal(visibleTrainingSkin('SPLIT_FLAP_PRO', false, true), 'LED_GYM_WALL');
-  assert.equal(visibleTrainingSkin('HIGH_CONTRAST_DAYLIGHT', false, true), 'LED_GYM_WALL');
-  assert.equal(visibleTrainingSkin('MOCK_TOURNAMENT', false, true), 'LED_GYM_WALL');
-  assert.equal(visibleTrainingSkin('classic', false, true), 'LED_GYM_WALL');
+  assert.equal(visibleTrainingSkin('OLD_SCHOOL', false, true), 'classic');
+  assert.equal(visibleTrainingSkin('QUICK_RESULT', false, true), 'classic');
+  assert.equal(visibleTrainingSkin('CLEAN_MAT_BROADCAST', false, true), 'classic');
+  assert.equal(visibleTrainingSkin('SPLIT_FLAP_PRO', false, true), 'classic');
+  assert.equal(visibleTrainingSkin('HIGH_CONTRAST_DAYLIGHT', false, true), 'classic');
+  assert.equal(visibleTrainingSkin('MOCK_TOURNAMENT', false, true), 'classic');
+  assert.equal(visibleTrainingSkin('classic', false, true), 'classic');
   assert.equal(visibleTrainingSkin('themed', false, true), 'LED_GYM_WALL');
   assert.equal(visibleTrainingSkin('OLD_SCHOOL', true, false), 'classic');
   local.clear();
@@ -191,7 +192,7 @@ test('a Pages preview host lists the three White skins with no purchase flag, an
   assert.equal(whiteBaseSkinsOpen(purchased, 'advantagebjjtimer.com'), true);
   assert.equal(whiteBaseSkinsOpen(purchased, '67dd0da6.matboard.pages.dev'), true);
   const boardLabels = [...BASE_SCOREBOARD_LABELS, ...POLISHED_SKINS.map((skin) => skin.label)];
-  const timerLabels = [...BASE_TIMER_LABELS, ...POLISHED_TIMER_SKINS.map((skin) => skin.label)];
+  const timerLabels = ['Classic', ...BASE_TIMER_LABELS, ...POLISHED_TIMER_SKINS.map((skin) => skin.label)];
   assert.deepEqual(scoreboardPickerSkins(true, false, whiteBaseSkinsOpen(closed, 'abc123.matboard.pages.dev')).map((skin) => skin.label), boardLabels);
   assert.deepEqual(timerPickerSkins(false, whiteBaseSkinsOpen(closed, 'abc123.matboard.pages.dev')).map((skin) => skin.label), timerLabels);
   assert.deepEqual(scoreboardPickerSkins(true, false, whiteBaseSkinsOpen(purchased, 'advantagebjjtimer.com')).map((skin) => skin.label), boardLabels);

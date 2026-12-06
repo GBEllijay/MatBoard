@@ -12,12 +12,14 @@ import { SkinPicker, type SkinPickerOption } from './SkinPicker';
 
 /**
  * Round timer Skin popup.
- * Advantage BJJ Scoreboard: LED Gym Wall Clock, True Flip-Card Interval,
- * Work/Rest Color-Shift Tatami, then the polished families. No scoreboard skins.
+ * Classic is the first tile on every tier that shows this picker.
+ * Advantage BJJ Scoreboard then lists LED Gym Wall Clock, True Flip-Card Interval,
+ * Work/Rest Color-Shift Tatami, and the polished families. No scoreboard skins.
  * Media Edition and above, including the suite timer opened from Media Console:
  * Classic, Advantage, then the polished skins. This button replaces the Classic /
  * Advantage toggle. Anyone else keeps that toggle (no lock tiles).
- * Remembered on this device. A saved scoreboard id paints the default timer skin.
+ * Remembered on this device. Nothing saved, or a saved scoreboard id, paints Classic.
+ * A skin the user picked stays stored.
  */
 export function TimerSkinPicker({
   buttonClassName,
