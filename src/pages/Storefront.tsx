@@ -51,32 +51,20 @@ export function StorefrontPage() {
 
       <StorefrontHero />
 
-      <section className="sf-matband" id="on-the-mat" aria-labelledby="store-mat">
+      <section className="sf-band" id="scoreboard" aria-label="Scoreboard">
+        <div className="sf-tex" aria-hidden="true" />
         <div className="sf-wrap">
-          <div className="sf-matband-copy">
-            <div className="sf-eyebrow">{STOREFRONT_MAT_BAND.eyebrow}</div>
-            <h2 id="store-mat">{STOREFRONT_MAT_BAND.title}</h2>
-            <p>{STOREFRONT_MAT_BAND.body}</p>
+          <div className="sf-pair">
+            <Link className="sf-points" to="/white" aria-label="Open Advantage BJJ Scoreboard">
+              {STOREFRONT_POINTS.map((point) => (
+                <div key={point.id} className={`sf-point sf-point--${point.id}`}>
+                  <h3>{point.title}</h3>
+                  <p>{point.body}</p>
+                </div>
+              ))}
+            </Link>
+            <Woodblock shot={STOREFRONT_WOODBLOCKS.scoreboard} />
           </div>
-          <figure className="sf-matband-figure">
-            <div className="sf-mat-print">
-              <picture>
-                <source srcSet={STOREFRONT_MAT_BAND.webp} type="image/webp" />
-                <img
-                  src={STOREFRONT_MAT_BAND.jpg}
-                  alt={STOREFRONT_MAT_BAND.alt}
-                  width={STOREFRONT_MAT_BAND.width}
-                  height={STOREFRONT_MAT_BAND.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-            </div>
-            <figcaption className="sf-caption">
-              <b>{STOREFRONT_MAT_BAND.caption}</b>
-              <span>{STOREFRONT_MAT_BAND.detail}</span>
-            </figcaption>
-          </figure>
         </div>
       </section>
 
@@ -110,20 +98,30 @@ export function StorefrontPage() {
         </div>
       </section>
 
-      <section className="sf-band" id="scoreboard" aria-label="Scoreboard">
-        <div className="sf-tex" aria-hidden="true" />
+      <section className="sf-matband" id="on-the-mat" aria-labelledby="store-mat">
         <div className="sf-wrap">
-          <div className="sf-pair">
-            <Link className="sf-points" to="/white" aria-label="Open Advantage BJJ Scoreboard">
-              {STOREFRONT_POINTS.map((point) => (
-                <div key={point.id} className={`sf-point sf-point--${point.id}`}>
-                  <h3>{point.title}</h3>
-                  <p>{point.body}</p>
-                </div>
-              ))}
-            </Link>
-            <Woodblock shot={STOREFRONT_WOODBLOCKS.scoreboard} />
+          <div className="sf-matband-copy">
+            <h2 id="store-mat">{STOREFRONT_MAT_BAND.title}</h2>
           </div>
+          <figure className="sf-matband-figure">
+            <div className="sf-mat-print">
+              <picture>
+                <source srcSet={STOREFRONT_MAT_BAND.webp} type="image/webp" />
+                <img
+                  src={STOREFRONT_MAT_BAND.jpg}
+                  alt={STOREFRONT_MAT_BAND.alt}
+                  width={STOREFRONT_MAT_BAND.width}
+                  height={STOREFRONT_MAT_BAND.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <figcaption className="sf-caption">
+              <b>{STOREFRONT_MAT_BAND.caption}</b>
+              <span>{STOREFRONT_MAT_BAND.detail}</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 

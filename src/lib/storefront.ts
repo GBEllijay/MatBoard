@@ -108,9 +108,7 @@ export const STOREFRONT_BRACKETS = {
  * already shipped for the buy page (`public/homepage/woodblock-coach-wave-timer`).
  */
 export const STOREFRONT_MAT_BAND = {
-  eyebrow: 'Woodblock',
   title: 'On the mat. On the gym TV.',
-  body: 'Players on the blue mats. The round timer on the wall, with a Great Wave behind the clock. The phone in hand runs it.',
   webp: '/homepage/woodblock-coach-wave-timer.webp',
   jpg: '/homepage/woodblock-coach-wave-timer.jpg',
   width: 1280,
@@ -122,7 +120,7 @@ export const STOREFRONT_MAT_BAND = {
 
 export const STOREFRONT_SKIN_EYEBROW = 'Skins';
 export const STOREFRONT_SKIN_TITLE = 'Choose your skin. Pick your vibe.';
-export const STOREFRONT_SKIN_BODY = '21 round timer skins. Arcade Fighter leads, with COMBATE! on the clock.';
+export const STOREFRONT_SKIN_BODY = '21 round timer skins.';
 
 /** Landscape work stills, 960×442 WebP. Same frame for every skin. */
 export const STOREFRONT_SKIN_SHOT = { width: 960, height: 442 } as const;
