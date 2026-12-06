@@ -27,7 +27,11 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "preparePlayback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readBundledCue", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setPageZoomLocked", returnType: CAPPluginReturnPromise),
     ]
+
+    private var savedMinimumZoomScale: CGFloat?
+    private var savedMaximumZoomScale: CGFloat?
 
     /// One recorded cue from the web bundle. fetch() of an mp3 fails in this
     /// web view, so the page asks for the file bytes and decodes them itself.
@@ -95,6 +99,37 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             AdvantageIdleTimer.apply(disabled)
             call.resolve(["disabled": disabled])
+        }
+    }
+
+    /// Page zoom on the bracket. The diagram pinch is a CSS transform, so
+    /// holding the scroll view at scale 1 does not block that gesture.
+    /// Leaving the bracket restores the zoom range that was already there.
+    @objc func setPageZoomLocked(_ call: CAPPluginCall) {
+        let locked = call.getBool("locked") ?? false
+        DispatchQueue.main.async {
+            guard let scroll = self.bridge?.webView?.scrollView else {
+                call.resolve(["locked": locked])
+                return
+            }
+            if locked {
+                if self.savedMinimumZoomScale == nil {
+                    self.savedMinimumZoomScale = scroll.minimumZoomScale
+                    self.savedMaximumZoomScale = scroll.maximumZoomScale
+                }
+                scroll.setZoomScale(1, animated: false)
+                scroll.minimumZoomScale = 1
+                scroll.maximumZoomScale = 1
+                scroll.bouncesZoom = false
+            } else {
+                scroll.setZoomScale(1, animated: false)
+                scroll.minimumZoomScale = self.savedMinimumZoomScale ?? 1
+                scroll.maximumZoomScale = self.savedMaximumZoomScale ?? 1
+                scroll.bouncesZoom = true
+                self.savedMinimumZoomScale = nil
+                self.savedMaximumZoomScale = nil
+            }
+            call.resolve(["locked": locked])
         }
     }
 

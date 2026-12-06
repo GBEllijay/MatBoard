@@ -82,3 +82,44 @@ export const TOURNAMENT_VIEWPORT =
   'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
 
 export const DEFAULT_VIEWPORT = 'width=device-width, initial-scale=1, viewport-fit=cover';
+
+export type ViewportMetaTarget = {
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+};
+
+/**
+ * A different content string so WebKit reapplies the viewport.
+ * Assigning the same content again leaves an orientation scale in place.
+ */
+export function viewportScaleNudge(content: string): string {
+  if (/maximum-scale=1(?![\d.])/.test(content)) {
+    return content.replace(/maximum-scale=1(?![\d.])/, 'maximum-scale=1.0001');
+  }
+  return `${content}, maximum-scale=1.0001`;
+}
+
+/** True when the page scale is off 1, or the meta is not the locked string WebKit last applied. */
+export function viewportNeedsScaleReset(content: string | null, scale: number, lockedContent: string): boolean {
+  if (!Number.isFinite(scale) || Math.abs(scale - 1) > 0.01) return true;
+  return content !== lockedContent;
+}
+
+/**
+ * Write `content` in two steps. iOS WebKit ignores a repeat of the current
+ * viewport string and keeps the scale it chose on rotation.
+ */
+export function writeViewportContent(meta: ViewportMetaTarget, content: string): void {
+  const current = meta.getAttribute('content');
+  const nudge = viewportScaleNudge(content);
+  const alternate =
+    current === nudge ? content.replace('initial-scale=1', 'initial-scale=1.0001') : nudge;
+  meta.setAttribute('content', alternate);
+  meta.setAttribute('content', content);
+}
+
+/** Force scale 1 while the lock is still on, then restore pinch on the rest of the app. */
+export function releaseViewportLock(meta: ViewportMetaTarget): void {
+  writeViewportContent(meta, TOURNAMENT_VIEWPORT);
+  meta.setAttribute('content', DEFAULT_VIEWPORT);
+}

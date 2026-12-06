@@ -1,12 +1,15 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import {
-  DEFAULT_VIEWPORT,
   TOURNAMENT_VIEWPORT,
   autoFitScale,
   clampScale,
   focalScroll,
   minScaleForView,
   pinchScale,
+  releaseViewportLock,
+  viewportNeedsScaleReset,
+  writeViewportContent,
 } from '../lib/pinchZoom';
 
 export type PinchZoomApi = {
@@ -46,18 +49,71 @@ function innerViewBox(scroller: HTMLElement): { w: number; h: number } {
   };
 }
 
+function pageViewportScale(): number {
+  const scale = window.visualViewport?.scale;
+  return typeof scale === 'number' && Number.isFinite(scale) ? scale : 1;
+}
+
+/** Last native zoom request. A late lock must not win after the bracket has closed. */
+let nativeZoomTicket = 0;
+
+/** WKWebView scroll-view zoom, only in the iOS app. The website uses the meta tag. */
+function syncNativePageZoom(locked: boolean): void {
+  if (!readIosWhiteBuild()) return;
+  nativeZoomTicket += 1;
+  const ticket = nativeZoomTicket;
+  void import('../ios/devicePlugin.ts').then((mod) => {
+    if (ticket !== nativeZoomTicket) return;
+    void mod.AdvantageDevice.setPageZoomLocked({ locked });
+  });
+}
+
 /**
- * Lock Safari page zoom while the bracket is open. Pinching scales the diagram
- * with a transform. Viewport zoom changes `visualViewport` and reflows the tree.
+ * Lock page zoom while the bracket is open. Pinching scales the diagram with a
+ * transform. Viewport zoom changes `visualViewport` and reflows the tree.
+ *
+ * iOS applies its own scale on rotation. The lock meta then refuses pinch-out,
+ * and putting the old meta back does not clear that scale. Re-assign the meta
+ * (a different string, then the lock) so WebKit reapplies scale 1, including
+ * once more before the default viewport is restored.
  */
 export function useLockViewportZoom(): void {
   useLayoutEffect(() => {
     const meta = viewportMeta();
     if (!meta) return;
-    const prev = meta.getAttribute('content') ?? DEFAULT_VIEWPORT;
-    meta.setAttribute('content', TOURNAMENT_VIEWPORT);
+    let locked = true;
+    let applying = false;
+    const enforce = (force: boolean) => {
+      if (!locked || applying) return;
+      const scale = pageViewportScale();
+      if (!force && !viewportNeedsScaleReset(meta.getAttribute('content'), scale, TOURNAMENT_VIEWPORT)) {
+        return;
+      }
+      applying = true;
+      try {
+        writeViewportContent(meta, TOURNAMENT_VIEWPORT);
+      } finally {
+        applying = false;
+      }
+      if (Math.abs(pageViewportScale() - 1) > 0.01) syncNativePageZoom(true);
+    };
+    enforce(true);
+    syncNativePageZoom(true);
+    const onOrientation = () => {
+      enforce(true);
+      syncNativePageZoom(true);
+    };
+    const onResize = () => enforce(false);
+    window.addEventListener('orientationchange', onOrientation);
+    window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
     return () => {
-      meta.setAttribute('content', prev);
+      locked = false;
+      window.removeEventListener('orientationchange', onOrientation);
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+      releaseViewportLock(meta);
+      syncNativePageZoom(false);
     };
   }, []);
 }

@@ -89,6 +89,10 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(device, /UIApplication\.shared\.isIdleTimerDisabled = disabled/);
   assert.match(device, /func preparePlayback/);
   assert.match(device, /func readBundledCue/);
+  assert.match(device, /func setPageZoomLocked/);
+  assert.match(device, /scroll.setZoomScale\(1, animated: false\)/);
+  assert.match(device, /savedMaximumZoomScale/);
+  assert.match(read('./devicePlugin.ts'), /setPageZoomLocked\(options: \{ locked: boolean \}\)/);
   assert.match(device, /subdirectory: "public\/sounds"/);
   assert.match(device, /base64EncodedString\(\)/);
   assert.match(read('./devicePlugin.ts'), /readBundledCue\(options: \{ file: string \}\)/);
