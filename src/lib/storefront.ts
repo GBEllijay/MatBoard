@@ -140,13 +140,15 @@ export const STOREFRONT_SKIN_BODY = '21 round timer skins.';
 export const STOREFRONT_SKIN_SHOT = { width: 960, height: 442 } as const;
 
 /**
- * Round-timer lookbook. Arcade Fighter (COMBATE!) leads; the rest follow the
- * timer catalog: Classic, Advantage, the gym clocks, then the polished families.
+ * Round-timer lookbook for the homepage filmstrip only.
+ * Classic is first and is the card in view when the page loads. Advantage is
+ * second. The gym clocks and polished families keep their catalog order.
+ * Arcade Fighter (COMBATE!) is last.
+ * This list does not set the saved timer skin or the timer's default.
  * Stills are compressed from the marketing landscape renders so a phone does
  * not mount viewport-sized skin CSS.
  */
 export const STOREFRONT_TIMER_SKINS = [
-  { id: 'arcade-fighter', label: 'Arcade Fighter', file: 'arcade-fighter', mark: 'COMBATE!', alt: 'Arcade Fighter round timer skin, COMBATE! above a 03:42 clock' },
   { id: 'classic', label: 'Classic', file: 'classic', alt: 'Classic round timer skin, black board at 03:42' },
   { id: 'advantage', label: 'Advantage', file: 'advantage', alt: 'Advantage round timer skin at 03:42' },
   { id: 'led-gym-wall', label: 'LED Gym Wall Clock', file: 'led-gym-wall', alt: 'LED Gym Wall Clock round timer skin, red digits at 03:42' },
@@ -167,6 +169,7 @@ export const STOREFRONT_TIMER_SKINS = [
   { id: 'shinobi-anime', label: 'Shinobi Anime', file: 'shinobi-anime', alt: 'Shinobi Anime round timer skin at 03:42' },
   { id: 'dungeon-quest', label: 'Dungeon Quest', file: 'dungeon-quest', alt: 'Dungeon Quest round timer skin at 03:42' },
   { id: 'mech-battle', label: 'Mech Battle', file: 'mech-battle', alt: 'Mech Battle round timer skin at 03:42' },
+  { id: 'arcade-fighter', label: 'Arcade Fighter', file: 'arcade-fighter', mark: 'COMBATE!', alt: 'Arcade Fighter round timer skin, COMBATE! above a 03:42 clock' },
 ] as const;
 
 export const STOREFRONT_PROGRESS_EYEBROW = 'Progression';
