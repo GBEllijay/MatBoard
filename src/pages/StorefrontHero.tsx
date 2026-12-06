@@ -1,5 +1,23 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { STOREFRONT_BUY_PATH, STOREFRONT_HERO, STOREFRONT_HERO_BUY_TEXT, STOREFRONT_PRICE_LABEL } from '../lib/storefront';
+import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
+import { withCheckoutNonce } from '../lib/codeRedeemClient';
+import {
+  STOREFRONT_APP_STORE_LABEL,
+  STOREFRONT_BUY_PATH,
+  STOREFRONT_HERO,
+  STOREFRONT_HERO_BUY_TEXT,
+  STOREFRONT_MONTHLY_EDITION,
+  STOREFRONT_MONTHLY_LABEL,
+  STOREFRONT_MONTHLY_NOTE,
+  STOREFRONT_MONTHLY_PRICE_LABEL,
+  STOREFRONT_MONTHLY_SOON,
+  STOREFRONT_OR,
+  STOREFRONT_PLAY_STORE_LABEL,
+  STOREFRONT_PRICE_LABEL,
+  STOREFRONT_STORES_LEAD,
+} from '../lib/storefront';
+import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
 
@@ -70,13 +88,109 @@ export function StorefrontBuyButton() {
   );
 }
 
-function Cta() {
+function StoreBadges() {
   return (
-    <div className="sfh-cta">
-      <StorefrontBuyButton />
-      <p className="sfh-fine">{STOREFRONT_HERO.fine}</p>
+    <div className="sfh-stores">
+      <p className="sfh-stores-lead">{STOREFRONT_STORES_LEAD}</p>
+      <div className="sfh-store-row">
+        <a
+          className="sfh-store"
+          href="#"
+          aria-disabled="true"
+          aria-label={`${STOREFRONT_APP_STORE_LABEL}, ${STOREFRONT_MONTHLY_SOON}`}
+          onClick={(event) => event.preventDefault()}
+        >
+          <span className="sfh-store-kicker">Download on the</span>
+          <span className="sfh-store-name">App Store</span>
+          <span className="sfh-store-soon">{STOREFRONT_MONTHLY_SOON}</span>
+        </a>
+        <a
+          className="sfh-store"
+          href="#"
+          aria-disabled="true"
+          aria-label={`${STOREFRONT_PLAY_STORE_LABEL}, ${STOREFRONT_MONTHLY_SOON}`}
+          onClick={(event) => event.preventDefault()}
+        >
+          <span className="sfh-store-kicker">Get it on</span>
+          <span className="sfh-store-name">Google Play</span>
+          <span className="sfh-store-soon">{STOREFRONT_MONTHLY_SOON}</span>
+        </a>
+      </div>
     </div>
   );
+}
+
+function MonthlyButton() {
+  const offer = useWhiteMonthlyAvailable();
+  const ready = offer === 'ready';
+  const soon = offer === 'soon';
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function startMonthly() {
+    if (!ready || pending) return;
+    setError(null);
+    setPending(true);
+    try {
+      const response = await fetch(WHITE_CHECKOUT_API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(await withCheckoutNonce({ edition: STOREFRONT_MONTHLY_EDITION })),
+      });
+      const body = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !body.url) {
+        setError(body.error || 'Checkout could not start.');
+        setPending(false);
+        return;
+      }
+      window.location.assign(body.url);
+    } catch {
+      setError('Checkout could not start. Check your connection and try again.');
+      setPending(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        className="sfh-monthly"
+        type="button"
+        data-testid="monthly-subscribe"
+        data-monthly={ready ? 'ready' : soon ? 'soon' : 'loading'}
+        disabled={!ready || pending}
+        aria-busy={offer === 'loading' || pending ? true : undefined}
+        onClick={() => void startMonthly()}
+      >
+        <span className="sfh-monthly-label">{pending ? 'Opening checkout…' : STOREFRONT_MONTHLY_LABEL}</span>
+        <span className="sfh-monthly-price">{soon ? STOREFRONT_MONTHLY_SOON : STOREFRONT_MONTHLY_PRICE_LABEL}</span>
+      </button>
+      {ready ? <p className="sfh-monthly-note">{STOREFRONT_MONTHLY_NOTE}</p> : null}
+      {error ? (
+        <p className="sfh-monthly-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+/** Yellow one-time button, monthly subscription, then the app-store row. */
+export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) {
+  return (
+    <div className={`sfh-cta sf-offer sf-offer--${placement}`}>
+      <StorefrontBuyButton />
+      <p className="sfh-fine">{STOREFRONT_HERO.fine}</p>
+      <p className="sfh-or">
+        <span>{STOREFRONT_OR}</span>
+      </p>
+      <MonthlyButton />
+      <StoreBadges />
+    </div>
+  );
+}
+
+function Cta() {
+  return <StorefrontOffer placement="hero" />;
 }
 
 function Shot({ shot, alt, className = '' }: { shot: typeof SCOREBOARD; alt: string; className?: string }) {
