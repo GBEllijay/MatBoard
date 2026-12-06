@@ -217,6 +217,24 @@ public struct StopRoundIntent: AppIntent {
     }
 }
 
+/// Skip rest. During a work round the page leaves the clock alone.
+@available(iOS 16.0, *)
+public struct NextRoundIntent: AppIntent {
+    public init() {}
+
+    public static var title: LocalizedStringResource = "Next round"
+    public static var description = IntentDescription("Skips rest and starts the next work round.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        await AdvantageRoundRunner.prepare("next", on: self)
+        return .result(dialog: "Next round.")
+    }
+}
+
 /// Opens the app, then leaves the command for the page. A foreground failure is logged and does not fail the shortcut.
 enum AdvantageRoundRunner {
     static func prepare<Intent: AppIntent>(_ command: String, on intent: Intent) async {
@@ -351,6 +369,19 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Stop round",
             systemImageName: "stop.fill"
+        )
+        AppShortcut(
+            intent: NextRoundIntent(),
+            phrases: [
+                "Next round in \(.applicationName)",
+                "Next round on \(.applicationName)",
+                "Skip the rest in \(.applicationName)",
+                "Skip the rest on \(.applicationName)",
+                "Skip rest on \(.applicationName)",
+                "Next round with \(.applicationName)",
+            ],
+            shortTitle: "Next round",
+            systemImageName: "forward.fill"
         )
     }
 }

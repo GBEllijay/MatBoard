@@ -6030,6 +6030,30 @@ fieldset {
   min-height: 56px;
 }
 
+/* Rest only. Same gold control on every timer skin. 48px is the app button height. */
+.training-skip-rest {
+  position: relative;
+  z-index: 3;
+  min-width: 44px;
+  min-height: 48px;
+  margin-top: 0.85rem;
+  touch-action: manipulation;
+}
+
+/* The round clock is centered and can fill a desktop window. Keep Skip rest on screen. */
+.training > .training-skip-rest {
+  position: absolute;
+  left: 50%;
+  bottom: calc(2.6rem + var(--safe-b));
+  transform: translateX(-50%);
+  margin-top: 0;
+}
+
+.training-control__actions .training-skip-rest {
+  width: 100%;
+  min-height: 56px;
+}
+
 .training-control__options {
   display: grid;
   gap: 0.75rem;

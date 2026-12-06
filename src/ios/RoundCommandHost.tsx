@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unlockAudio } from '../lib/audio';
 import { getMatch } from '../lib/matchStore';
-import { getTraining, pauseTrainingClock, resetTrainingPeriod, toggleTrainingClock } from '../lib/trainingStore';
+import { advanceTrainingPeriod, getTraining, pauseTrainingClock, resetTrainingPeriod, toggleTrainingClock } from '../lib/trainingStore';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import {
   previewVisitSnapshot,
@@ -22,6 +22,7 @@ const actions: RoundCommandActions = {
   start: () => toggleTrainingClock(),
   pause: () => pauseTrainingClock(),
   reset: () => resetTrainingPeriod(),
+  next: () => advanceTrainingPeriod(),
 };
 
 /**
@@ -76,7 +77,7 @@ export function RoundCommandHost() {
         if (access === 'skip') continue;
         const effect = applyRoundCommand(command.command, training, actions);
         if (roundCommandOpensTimer(path, effect)) open = true;
-        if (effect === 'started' || effect === 'resumed') cue = true;
+        if (effect === 'started' || effect === 'resumed' || effect === 'next') cue = true;
         console.info(`Advantage round command: ${command.command} ${effect}`);
       }
       if (buy && !getTraining().running && !getMatch().running) {

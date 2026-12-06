@@ -24,10 +24,14 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 
 const {
+  advanceTrainingPeriod,
   defaultTraining,
   getTraining,
   normalizeStoredTraining,
+  resetTrainingSession,
+  setBreakMs,
   setEndSound,
+  setRounds,
   setStartSound,
   setWarningSound,
   setWorkMs,
@@ -165,6 +169,41 @@ test('a 15-second round does not warn at the start, warns once at 10 seconds lef
     assert.equal(getTraining().warned, false);
   } finally {
     Date.now = realNow;
+    setWorkMs(5 * 60_000);
+  }
+});
+
+test('skipping rest starts the next work round and keeps the round count and settings', () => {
+  const realNow = Date.now;
+  let now = 1_700_000_000_000;
+  Date.now = () => now;
+  try {
+    localStorage.removeItem('matboard.training.transition.v1');
+    setWorkMs(15_000);
+    setBreakMs(30_000);
+    setRounds(5, false);
+    toggleTrainingClock();
+    now += 15_000;
+    tickTraining();
+    const rest = getTraining();
+    assert.equal(rest.phase, 'break');
+    assert.equal(rest.currentRound, 1);
+    advanceTrainingPeriod();
+    const next = getTraining();
+    assert.equal(next.phase, 'work');
+    assert.equal(next.currentRound, 2);
+    assert.equal(next.running, true);
+    assert.equal(next.remainingMs, 15_000);
+    assert.equal(next.workMs, 15_000);
+    assert.equal(next.breakMs, 30_000);
+    assert.equal(next.rounds, 5);
+    assert.equal(next.endless, false);
+    const store = readFileSync(new URL('./trainingStore.ts', import.meta.url), 'utf8');
+    const afterBreak = store.slice(store.indexOf('function nextAfterBreak'));
+    assert.match(afterBreak, /playTrainStartCue\(\)/);
+  } finally {
+    Date.now = realNow;
+    resetTrainingSession();
     setWorkMs(5 * 60_000);
   }
 });

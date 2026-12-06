@@ -87,5 +87,11 @@ Each phrase below uses Advantage. The same words work with Advantage Timer, Adva
 - “Stop the timer in Advantage”
 - “Stop a round on Advantage”
 - “Stop the round with Advantage”
+- “Next round in Advantage”
+- “Next round on Advantage”
+- “Skip the rest in Advantage”
+- “Skip the rest on Advantage”
+- “Skip rest on Advantage”
+- “Next round with Advantage”
 
-Each one opens the app. Siri says “Round started.”, “Round paused.”, “Round resumed.”, or “Round reset.” Stop pauses a running round and Siri says “Round paused.” Start and Resume start the clock only when it is paused, and open Rounds if you were somewhere else. Pause pauses only when the clock is running. Reset sets the clock back to the full length of the period on screen and pauses, the same action as holding the clock for 3 seconds. If the app is still opening, the command waits and runs when the timer is ready. They also appear in Shortcuts and Spotlight. The Action button can be set to one of them in Settings. Siri does not read the score or the time left, and it does not announce the end of the round.
+Each one opens the app. Siri says “Round started.”, “Round paused.”, “Round resumed.”, “Round reset.”, or “Next round.” Stop pauses a running round and Siri says “Round paused.” Next round skips rest and starts the next work round. During a work round it leaves the clock as it is. During rest, Skip rest on the round timer and on the controller does the same thing. It is hidden during a work round and when the session is over. Start and Resume start the clock only when it is paused, and open Rounds if you were somewhere else. Pause pauses only when the clock is running. Reset sets the clock back to the full length of the period on screen and pauses, the same action as holding the clock for 3 seconds. If the app is still opening, the command waits and runs when the timer is ready. They also appear in Shortcuts and Spotlight. The Action button can be set to one of them in Settings. Siri does not read the score or the time left, and it does not announce the end of the round.
