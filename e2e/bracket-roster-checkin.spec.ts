@@ -12,10 +12,10 @@ test('Fill bracket places only the people checked in on the Bracket Roster', asy
       JSON.stringify({
         version: 1,
         entries: [
-          { id: 'a', name: 'Atlas', gym: 'Northside Academy', weight: '155', division: 'Adult', age: '28', rank: 'Purple', checkedIn: false },
-          { id: 'b', name: 'Mina', gym: 'Riverside', weight: '125', division: 'Adult', age: '24', rank: 'Blue', checkedIn: true },
-          { id: 'c', name: 'Kai', gym: 'Eastside Club', weight: '170', division: 'Adult', age: '36', rank: 'Brown', checkedIn: false },
-          { id: 'd', name: 'Nori', gym: 'Harbor Gym', weight: '145', division: 'Adult', age: '31', rank: 'Blue', checkedIn: false },
+          { id: 'a', name: 'Mat Burns', gym: 'Harbor Gym', weight: '170', division: 'Adult', age: '29', rank: 'Purple', checkedIn: false },
+          { id: 'b', name: 'Justin Fulgard', gym: 'Eastside Club', weight: '185', division: 'Adult', age: '32', rank: 'Brown', checkedIn: true },
+          { id: 'c', name: 'Brittney Slicer', gym: 'Riverside', weight: '125', division: 'Adult', age: '26', rank: 'Blue', checkedIn: false },
+          { id: 'd', name: 'Neonne Bellay', gym: 'Westgate', weight: '140', division: 'Masters', age: '41', rank: 'Brown', checkedIn: false },
         ],
       }),
     );
@@ -28,32 +28,32 @@ test('Fill bracket places only the people checked in on the Bracket Roster', asy
   await expect(page).toHaveURL(/\/white\/bracket-roster$/);
   await expect(page.getByText('Check in at least two people to fill the bracket.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Check in Atlas', exact: true }).click();
-  await page.getByRole('button', { name: 'Check in Nori', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Atlas checked in' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Mina checked in' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Check in Kai', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Check in Mat Burns', exact: true }).click();
+  await page.getByRole('button', { name: 'Check in Neonne Bellay', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Mat Burns checked in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Justin Fulgard checked in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check in Brittney Slicer', exact: true })).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: '3 checked in' })).toBeVisible();
   await expect(page.locator('tr[data-checked="true"] .bracket-roster__sheet-check')).toHaveCount(3);
   await expect(page.locator('tr[data-checked="false"] .bracket-roster__sheet-check')).toHaveCount(0);
 
-  const hit = await page.getByRole('button', { name: 'Check in Kai', exact: true }).boundingBox();
+  const hit = await page.getByRole('button', { name: 'Check in Brittney Slicer', exact: true }).boundingBox();
   expect(hit?.height ?? 0).toBeGreaterThanOrEqual(44);
   expect(hit?.width ?? 0).toBeGreaterThanOrEqual(44);
-  const checkedHit = await page.getByRole('button', { name: 'Atlas checked in' }).boundingBox();
+  const checkedHit = await page.getByRole('button', { name: 'Mat Burns checked in' }).boundingBox();
   expect(checkedHit?.height ?? 0).toBeGreaterThanOrEqual(44);
 
   await page.reload();
   await expect(page.getByRole('status').filter({ hasText: '3 checked in' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Check in Kai', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check in Brittney Slicer', exact: true })).toBeVisible();
   await page.screenshot({ path: '/opt/cursor/artifacts/bracket-roster-checkin-phone.png', fullPage: true });
 
   await page.getByRole('link', { name: 'Fill bracket' }).click();
   await expect(page).toHaveURL(/\/white\/brackets\?from=white$/);
-  await expect(page.locator('.t-slot--seed input[value="Atlas"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.t-slot--seed input[value="Mat Burns"]')).toBeVisible({ timeout: 20_000 });
   const names = await page.locator('.t-slot--seed input').evaluateAll((nodes) =>
     nodes.map((node) => (node as HTMLInputElement).value.trim()).filter(Boolean),
   );
-  expect([...names].sort()).toEqual(['Atlas', 'Mina', 'Nori']);
+  expect([...names].sort()).toEqual(['Justin Fulgard', 'Mat Burns', 'Neonne Bellay']);
   await page.screenshot({ path: '/opt/cursor/artifacts/bracket-roster-checkin-filled.png' });
 });

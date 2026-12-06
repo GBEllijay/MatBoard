@@ -1,16 +1,21 @@
 import { expect, test } from '@playwright/test';
 
 const ROWS = [
-  ['Arlo', 'Blue Roof Gym', '180', 'Masters', '42', 'Black'],
-  ['Atlas', 'Northside Academy', '155', 'Adult', '28', 'Purple'],
-  ['Bede', 'Cedar Hill', '170', 'Adult', '34', 'Brown'],
-  ['Cleo', 'Westgate', '125', 'Adult', '26', 'White'],
-  ['Nori', 'Harbor Gym', '145', 'Adult', '31', 'Blue'],
-  ['Mina', 'Riverside', '125', 'Adult', '24', 'Black'],
-  ['Kai', 'Eastside Club', '170', 'Master', '36', 'Brown'],
-  ['Quinn', 'Roll Rite', '160', 'Adult', '29', 'Blue'],
-  ['Reed', 'Open Mat', '190', 'Masters', '40', 'Brown'],
-  ['Jules', 'Harbor Gym', '135', 'Adult', '27', 'Purple'],
+  ['Mat Burns', 'Harbor Gym', '170', 'Adult', '29', 'Purple'],
+  ['Justin Fulgard', 'Eastside Club', '185', 'Adult', '32', 'Brown'],
+  ['Brittney Slicer', 'Riverside', '125', 'Adult', '26', 'Blue'],
+  ['Landon Topp', 'Kids Academy', '75', 'Youth', '12', 'Green'],
+  ['Flo Rolles', 'Roll Rite', '145', 'Adult', '31', 'Black'],
+  ['Sydney Barr', 'Open Mat', '135', 'Adult', '27', 'Purple'],
+  ['Neonne Bellay', 'Westgate', '140', 'Masters', '41', 'Brown'],
+  ['Kip E. Skape', 'Blue Roof Gym', '205', 'Masters', '44', 'Black'],
+  ['Barry M. Bolo', 'Eastside Club', '160', 'Adult', '34', 'Blue'],
+  ['Ezekiel Tapper', 'Cedar Hill', '175', 'Adult', '22', 'White'],
+  ['Merrick Khana', 'Riverside', '168', 'Adult', '30', 'Purple'],
+  ['Rodney Shields', 'Roll Rite', '190', 'Masters', '38', 'Brown'],
+  ['Finn Ishur', 'Kids Academy', '70', 'Youth', '11', 'Grey'],
+  ['Kay Gard', 'Kids Academy', '62', 'Youth', '9', 'Yellow'],
+  ['Anne Cullock', 'Kids Academy', '78', 'Youth', '13', 'Orange'],
 ] as const;
 
 test.beforeEach(async ({ page }) => {
@@ -75,9 +80,9 @@ test('the Bracket Roster spreadsheet scrolls inside a short sheet and stays edit
   expect(stuck.first).toBeLessThan(stuck.name);
 
   await page.getByRole('button', { name: 'Edit' }).first().click();
-  await page.getByLabel('Edit Arlo').fill('Arlo Quinn');
+  await page.getByLabel('Edit Anne Cullock').fill('Anne Cullock Jr');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expect(scroller.getByRole('cell', { name: 'Arlo Quinn' })).toBeVisible();
+  await expect(scroller.getByRole('cell', { name: 'Anne Cullock Jr' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Fill bracket' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Upload' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download' })).toBeEnabled();
