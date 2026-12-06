@@ -1,8 +1,19 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BeltPill } from '../components/BeltPill';
+import { RosterIndex } from '../components/rosterCard/RosterIndex';
 import { SubmenuMarks } from '../components/TierHomeMark';
 import { WhiteBeltPicker } from '../components/WhiteBeltPicker';
 import { useBracketRosterState } from '../hooks/useStores';
+import { beltChipKey } from '../lib/rosterStore';
+import {
+  measureStickyHeaderBottom,
+  rosterIndex,
+  rosterIndexLetter,
+  rosterJumpClearance,
+  rosterJumpTop,
+  sortRoster,
+} from '../lib/rosterIndex';
 import {
   BRACKET_ROSTER_MAX,
   BRACKET_ROSTER_SAMPLE_PATH,
@@ -121,6 +132,23 @@ export function BracketRosterPage() {
     setFileNote(`Loaded ${result.entries.length} sample competitors.`);
   };
 
+  const listed = useMemo(() => sortRoster(roster.entries, 'first'), [roster.entries]);
+  const indexLetters = useMemo(() => rosterIndex(listed, 'first'), [listed]);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const jumpToLetter = (letter: string) => {
+    const target = listRef.current?.querySelector<HTMLElement>(`[data-roster-letter="${letter}"]`);
+    if (!target) return;
+    const scroller = pageScroller(target);
+    const scrollerRect = scroller.getBoundingClientRect();
+    const clearance = rosterJumpClearance(measureStickyHeaderBottom(scroller.ownerDocument), scrollerRect.top);
+    const top = rosterJumpTop(target.getBoundingClientRect().top, scrollerRect.top, scroller.scrollTop, clearance);
+    const previous = scroller.style.scrollBehavior;
+    scroller.style.scrollBehavior = 'auto';
+    scroller.scrollTop = top;
+    scroller.style.scrollBehavior = previous;
+  };
+
   const fillBracket = () => {
     const placed = seedWhiteBracketFromRoster();
     setFileNote(
@@ -131,7 +159,7 @@ export function BracketRosterPage() {
   };
 
   return (
-    <main className="white-roster bracket-roster">
+    <main className={`white-roster bracket-roster${listed.length ? ' bracket-roster--indexed' : ''}`}>
       <SubmenuMarks to="/white" />
       <header className="white-roster__head">
         <p className="white-roster__eyebrow">Advantage BJJ Scoreboard</p>
@@ -300,7 +328,11 @@ export function BracketRosterPage() {
             />
           </label>
         </div>
-        <WhiteBeltPicker belt={draft.rank} onBelt={(rank) => setDraft((current) => ({ ...current, rank }))} />
+        <WhiteBeltPicker
+          showIcon
+          belt={draft.rank}
+          onBelt={(rank) => setDraft((current) => ({ ...current, rank }))}
+        />
         <button type="submit" className="btn" disabled={roster.entries.length >= BRACKET_ROSTER_MAX}>
           Add to Bracket Roster
         </button>
@@ -312,10 +344,18 @@ export function BracketRosterPage() {
         {addError ? <p className="roster-edit__error">{addError}</p> : null}
       </form>
 
-      {roster.entries.length ? (
-        <ul className="white-roster__list">
-          {roster.entries.map((entry) => (
-            <li key={entry.id} className="white-roster__item">
+      {listed.length ? (
+        <>
+        <RosterIndex letters={indexLetters} onJump={jumpToLetter} emptyDetail="no names" />
+        <ul className="white-roster__list" ref={listRef}>
+          {listed.map((entry) => (
+            <li
+              key={entry.id}
+              className="bracket-roster__card"
+              data-testid="bracket-roster-card"
+              data-roster-letter={rosterIndexLetter(entry.name, 'first')}
+              data-belt={entry.rank.trim() ? beltChipKey(entry.rank) : 'none'}
+            >
               {editingId === entry.id ? (
                 <form
                   className="white-roster__edit bracket-roster__form"
@@ -371,11 +411,12 @@ export function BracketRosterPage() {
                     </label>
                   </div>
                   <WhiteBeltPicker
+                    showIcon
                     belt={editDraft.rank}
                     onBelt={(rank) => setEditDraft((current) => ({ ...current, rank }))}
                   />
                   {editError ? <p className="roster-edit__error">{editError}</p> : null}
-                  <div className="white-roster__actions">
+                  <div className="white-roster__actions bracket-roster__actions">
                     <button type="submit" className="btn">
                       Save
                     </button>
@@ -385,15 +426,19 @@ export function BracketRosterPage() {
                   </div>
                 </form>
               ) : (
-                <div className="white-roster__row">
-                  <div className="white-roster__who bracket-roster__who-line">
-                    <strong>{entry.name}</strong>
-                    {entry.gym ? <span className="bracket-roster__gym">{entry.gym}</span> : null}
-                    <span className="bracket-roster__bits">
-                      {[entry.weight, entry.division, entry.age, entry.rank].filter(Boolean).join(' · ')}
-                    </span>
+                <div className="bracket-roster__row">
+                  <div className="bracket-roster__who">
+                    <strong className="bracket-roster__name">{entry.name}</strong>
+                    {entry.rank.trim() ? (
+                      <span className="bracket-roster__rank">
+                        <BeltPill belt={entry.rank} />
+                        <span className="bracket-roster__rank-name">{entry.rank}</span>
+                      </span>
+                    ) : null}
+                    {entry.division ? <span className="bracket-roster__division">{entry.division}</span> : null}
+                    {entry.gym ? <span className="bracket-roster__team">{entry.gym}</span> : null}
                   </div>
-                  <div className="white-roster__actions">
+                  <div className="white-roster__actions bracket-roster__actions">
                     <button type="button" className="btn btn--ghost" onClick={() => startEdit(entry)}>
                       Edit
                     </button>
@@ -426,6 +471,7 @@ export function BracketRosterPage() {
             </li>
           ))}
         </ul>
+        </>
       ) : (
         <p className="white-roster__empty">
           {IOS_WHITE_BUNDLE
@@ -435,4 +481,14 @@ export function BracketRosterPage() {
       )}
     </main>
   );
+}
+
+function pageScroller(node: HTMLElement): HTMLElement {
+  let current: HTMLElement | null = node.parentElement;
+  while (current) {
+    const style = getComputedStyle(current);
+    if (/(auto|scroll)/.test(`${style.overflowY} ${style.overflow}`)) return current;
+    current = current.parentElement;
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
 }

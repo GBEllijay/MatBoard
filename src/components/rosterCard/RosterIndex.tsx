@@ -8,9 +8,12 @@ import { letterInStrip, measureStickyHeaderBottom, rosterIndexTopPx, type Roster
 export function RosterIndex({
   letters,
   onJump,
+  emptyDetail = 'no students',
 }: {
   letters: readonly RosterIndexEntry[];
   onJump: (letter: string) => void;
+  /** Spoken after a letter that has no rows. The roster pages keep "no students". */
+  emptyDetail?: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -136,7 +139,7 @@ export function RosterIndex({
           data-letter={row.letter}
           data-empty={row.count === 0 ? 'true' : 'false'}
           aria-disabled={row.count === 0}
-          aria-label={row.count ? `Jump to ${row.letter}` : `${row.letter}, no students`}
+          aria-label={row.count ? `Jump to ${row.letter}` : `${row.letter}, ${emptyDetail}`}
           className={row.count ? 'roster-index__letter' : 'roster-index__letter is-empty'}
           onClick={() => {
             if (row.count) onJump(row.letter);
