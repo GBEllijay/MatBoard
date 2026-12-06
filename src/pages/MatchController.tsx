@@ -113,14 +113,18 @@ export function MatchControllerPage() {
         kidsSkin: board.kidsSkin,
       });
       setCastNote(
-        mode === 'cast'
-          ? 'Display sent to the chosen screen.'
-          : IOS_WHITE_BUNDLE
-            ? 'Mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring.'
+        IOS_WHITE_BUNDLE
+          ? 'Show the Display on your TV with AirPlay screen mirroring.'
+          : mode === 'cast'
+            ? 'Display sent to the chosen screen.'
             : 'Scoreboard opened in a new window on this computer. Press F there for fullscreen.',
       );
     } catch {
-      setCastNote('Cast canceled. Use Open Display if you want a window instead.');
+      setCastNote(
+        IOS_WHITE_BUNDLE
+          ? 'Show the Display on your TV with AirPlay screen mirroring.'
+          : 'Cast canceled. Use Open Display if you want a window instead.',
+      );
     }
   };
 
@@ -411,10 +415,7 @@ export function MatchControllerPage() {
             <h3>On a gym TV</h3>
             <p>
               {IOS_WHITE_BUNDLE ? (
-                <>
-                  Mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring. Or open Advantage on a second
-                  iPhone or iPad and show <strong>Display</strong>.
-                </>
+                <>Show the Display on your TV with AirPlay screen mirroring.</>
               ) : (
                 <>
                   Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to{' '}
@@ -429,8 +430,8 @@ export function MatchControllerPage() {
             <p>
               {IOS_WHITE_BUNDLE ? (
                 <>
-                  Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores. Keep this device
-                  as the remote while the TV shows Display.
+                  Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores. Show the Display
+                  on your TV with AirPlay screen mirroring.
                 </>
               ) : (
                 <>
@@ -444,10 +445,7 @@ export function MatchControllerPage() {
             <h3>{IOS_WHITE_BUNDLE ? 'AirPlay' : 'Casting'}</h3>
             <p>
               {IOS_WHITE_BUNDLE ? (
-                <>
-                  Mirror this iPhone or iPad to the TV with AirPlay Screen Mirroring. Or open Display on a second
-                  iPhone or iPad running the app.
-                </>
+                <>Show the Display on your TV with AirPlay screen mirroring.</>
               ) : (
                 <>
                   You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the
@@ -459,7 +457,9 @@ export function MatchControllerPage() {
           <section>
             <h3>Tip</h3>
             <p>
-              Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.
+              {IOS_WHITE_BUNDLE
+                ? 'Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.'
+                : 'Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.'}
             </p>
           </section>
         </div>

@@ -28,7 +28,8 @@ test('the iOS home and buy page talk about this device', () => {
   assert.match(buy, /Runs on this iPhone or iPad/);
   assert.doesNotMatch(home, /for this browser|your browser|this site/);
   assert.doesNotMatch(home, /computer|laptop|\bPC\b|fullscreen there/);
-  assert.match(home, /AirPlay Screen Mirroring/);
+  assert.match(home, /Show the Display or Rounds on your TV with AirPlay screen mirroring/);
+  assert.doesNotMatch(home, /second iPhone|second iPad|another device/);
   assert.doesNotMatch(buy, /for this browser|your browser|Add to Home Screen/);
   assert.match(buy, /Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring/);
   assert.doesNotMatch(buy, /Easily cast|TV or monitor|fullscreen/i);
