@@ -19,7 +19,7 @@ export function LiveBoutCard() {
       <span className="mode-card__sub">Match Timer &amp; Scoreboard</span>
       <span>
         {IOS_WHITE_BUNDLE
-          ? 'Run a tournament-style match. Mirror the scoreboard to a TV with AirPlay, or open it on a second iPhone or iPad.'
+          ? 'Run a tournament-style match. Show the Display on your TV with AirPlay screen mirroring.'
           : 'Run a tournament-style match. Open Scoreboard on a computer plugged into the TV, or control from your phone and cast.'}
       </span>
       <div className="mode-card__actions">
