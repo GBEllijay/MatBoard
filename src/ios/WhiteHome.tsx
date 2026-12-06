@@ -3,6 +3,7 @@ import { BracketRosterCard } from '../components/BracketRosterCard';
 import { BracketsCard } from '../components/BracketsCard';
 import { HomeMark } from '../components/HomeMark';
 import { InstructionsButton } from '../components/InstructionsButton';
+import { RoundTimerInstructions } from '../components/RoundTimerInstructions';
 import { LiveBoutCard } from '../components/LiveBoutCard';
 import { RoundsCard } from '../components/RoundsCard';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
@@ -41,6 +42,7 @@ export function WhiteHome() {
               You can type a competitor name on the scoreboard, or pick one from your Bracket
               Roster.
             </p>
+            <RoundTimerInstructions />
           </InstructionsButton>
           {unlocked ? (
             <p className="home__soon">

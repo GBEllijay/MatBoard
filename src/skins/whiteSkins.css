@@ -899,18 +899,6 @@
   display: none;
 }
 
-.training.training--wt-broadcast .training__hint,
-.training.training--wt-split-flap .training__hint,
-.training.training--wt-daylight .training__hint,
-.training.training--wt-led .training__hint,
-.training.training--wt-true-flip .training__hint,
-.training.training--wt-tatami .training__hint {
-  position: relative;
-  z-index: 2;
-  max-width: 44rem;
-  margin-top: 0.4rem;
-}
-
 .wt-timer-progress {
   position: fixed;
   left: 0;
@@ -1114,10 +1102,6 @@
   color: #7c2d12;
   background: #fff7ed;
   border-color: #7c2d12;
-}
-
-.training.training--wt-daylight .training__hint {
-  color: #1e293b;
 }
 
 .training.training--wt-daylight .play-fs {
@@ -1432,13 +1416,11 @@
 
 .training.training--wt-tatami .training__phase,
 .training.training--wt-tatami .training__clock-block,
-.training.training--wt-tatami .training__hint,
 .training.training--wt-tatami .wt-timer-progress {
   position: relative;
   z-index: 2;
 }
 
-.training.training--wt-tatami .training__hint,
 .training.training--wt-tatami .wt-timer-progress {
   position: absolute;
 }
@@ -1483,17 +1465,22 @@
 }
 
 /* Phone layout for the six new White timer skins only.
-   Hide the help paragraph, enlarge split-flap / LED / flip-card clocks
+   Keep the round line on one line, enlarge split-flap / LED / flip-card clocks
    to about 85–90% of a 390-wide screen, and leave TV clock sizes alone.
    Broadcast, Daylight, and Tatami clocks already fill that range on the phone. */
 @media (max-width: 480px) {
-  .training.training--wt-broadcast .training__hint,
-  .training.training--wt-split-flap .training__hint,
-  .training.training--wt-daylight .training__hint,
-  .training.training--wt-led .training__hint,
-  .training.training--wt-true-flip .training__hint,
-  .training.training--wt-tatami .training__hint {
-    display: none;
+  .training.training--wt-broadcast .training__phase,
+  .training.training--wt-split-flap .training__phase,
+  .training.training--wt-daylight .training__phase,
+  .training.training--wt-led .training__phase,
+  .training.training--wt-true-flip .training__phase,
+  .training.training--wt-tatami .training__phase {
+    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100vw - 8.5rem);
+    padding-inline: 0.7rem;
+    font-size: clamp(0.72rem, 3.4vw, 1.15rem);
+    letter-spacing: 0.06em;
   }
 
   .training.training--wt-broadcast,

@@ -354,7 +354,6 @@ label.btn {
 .home p,
 .mode-card span,
 .home__hint,
-.training__hint,
 .cast-note {
   color: var(--muted);
   line-height: 1.45;
@@ -3150,6 +3149,36 @@ span.role-plan__mark {
   line-height: 1.4;
 }
 
+.instructions__panel h3,
+.instructions__panel h4 {
+  margin: 0.85rem 0 0.3rem;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.instructions__panel h3 {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+}
+
+.instructions__panel h4 {
+  font-size: 0.95rem;
+}
+
+.instructions__panel .instructions__block > :first-child {
+  margin-top: 0.85rem;
+}
+
+.instructions__panel h4 + ul,
+.instructions__panel p + ul,
+.instructions__panel ul + p {
+  margin-top: 0.35rem;
+}
+
 .home__inner--soon {
   max-width: 28rem;
   min-height: 100dvh;
@@ -5540,6 +5569,16 @@ label {
   user-select: none;
 }
 
+/* Phone portrait: "WORK · ROUND 1 / 5" stays one line inside the Back / Fullscreen clearance. */
+@media (max-width: 480px) {
+  .training__phase {
+    white-space: nowrap;
+    font-size: clamp(0.78rem, 3.5vw, 1.05rem);
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+  }
+}
+
 /* Hold ring. Gold on the existing Advantage paint. It only mounts while the finger is down. */
 .hold-ring {
   position: absolute;
@@ -5620,13 +5659,6 @@ button.tm-phase {
   color: #e7c27a;
 }
 
-.training__hint {
-  position: absolute;
-  bottom: calc(1.2rem + var(--safe-b));
-  left: 1rem;
-  right: 1rem;
-}
-
 /* Round timer custom background (on-device picture) + gym logo corner.
    Layers: skin colour on main.training → blurred photo copy → contained photo
    → .training__scrim → controls.
@@ -5705,14 +5737,12 @@ button.tm-phase {
 }
 
 .training--custom-bg .training__clock,
-.training--custom-bg .training__phase,
-.training--custom-bg .training__hint {
+.training--custom-bg .training__phase {
   position: relative;
   z-index: 1;
 }
 
-.training--custom-bg .training__phase,
-.training--custom-bg .training__hint {
+.training--custom-bg .training__phase {
   position: absolute;
 }
 
@@ -5720,8 +5750,7 @@ button.tm-phase {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.55), 0 6px 28px rgba(0, 0, 0, 0.75);
 }
 
-.training--custom-bg .training__phase,
-.training--custom-bg .training__hint {
+.training--custom-bg .training__phase {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 
@@ -7294,9 +7323,7 @@ input[type='file'] {
 .play--landscape .chrome,
 .play--fs .chrome,
 .saver--play .chrome,
-.training .chrome,
-.play--landscape .training__hint,
-.play--fs .training__hint {
+.training .chrome {
   opacity: 0;
   pointer-events: none;
 }
