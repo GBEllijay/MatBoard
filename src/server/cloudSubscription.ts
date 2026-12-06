@@ -1,5 +1,5 @@
 import type { D1Database } from './d1.ts';
-import { API_PRODUCT_COACH, API_PRODUCT_MEDIA, API_PRODUCT_PRO } from './routes.ts';
+import { API_PRODUCT_COACH, API_PRODUCT_ID, API_PRODUCT_MEDIA, API_PRODUCT_PRO } from './routes.ts';
 import { accessForSubscription, nextPastDueSince, type BillingEventKind, type SubscriptionAccess } from './subscriptionAccess.ts';
 import { canceledSnapshot, fetchStripeSubscription, type StripeSubscriptionSnapshot } from './stripeSubscription.ts';
 import type { StripeRuntimeEnv } from './stripeCheckout.ts';
@@ -57,10 +57,14 @@ export function cloudEditionForCheckoutProduct(product: string): CloudEdition | 
   return cloudEditionForProduct(product);
 }
 
-/** SQL fragment: subscription ids on this license that are Cloud add-ons, not the Pro edition. */
+/**
+ * SQL fragment: subscription ids on this license that are not the Pro edition.
+ * Cloud add-ons, and the monthly Advantage unlock (product advantage-white), stay out of
+ * the Pro subscription lookup so token refresh does not grant Pro for them.
+ */
 export const CLOUD_SUBSCRIPTION_IDS_SQL = `SELECT source_ref FROM grants
   WHERE license_id = ? AND source = 'stripe_subscription' AND source_ref IS NOT NULL
-  AND product IN ('${CLOUD_GRANT_PRODUCT.media}', '${CLOUD_GRANT_PRODUCT.coach}', '${CLOUD_GRANT_PRODUCT.pro}')`;
+  AND product IN ('${CLOUD_GRANT_PRODUCT.media}', '${CLOUD_GRANT_PRODUCT.coach}', '${CLOUD_GRANT_PRODUCT.pro}', '${API_PRODUCT_ID}')`;
 
 type CloudGrantRow = {
   licenseId: string;

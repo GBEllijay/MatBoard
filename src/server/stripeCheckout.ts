@@ -8,7 +8,12 @@ import {
   PRO_LIST_PRICE_CENTS,
   PRO_MONTHLY_PRICE_CENTS,
 } from '../lib/productPrices.ts';
-import { WHITE_LAUNCH_PRICE_CENTS, WHITE_LIST_PRICE_CENTS } from '../lib/whitePurchase.ts';
+import {
+  WHITE_LAUNCH_PRICE_CENTS,
+  WHITE_LIST_PRICE_CENTS,
+  WHITE_MONTHLY_EDITION,
+  WHITE_MONTHLY_PRICE_CENTS,
+} from '../lib/whitePurchase.ts';
 import { whiteActivePriceCents, whiteCheckoutPriceEnvKey } from '../lib/whiteLaunchPricing.ts';
 import { normalizeEmail } from './entitlements.ts';
 import {
@@ -37,6 +42,11 @@ export type StripeRuntimeEnv = {
    * on that date until 00:00 America/New_York two calendar months later.
    */
   WHITE_LAUNCH_DATE?: string;
+  /**
+   * Monthly Advantage unlock, $1.99 USD. Recurring price on the same White product.
+   * When unset, checkout returns 503 and the homepage button stays disabled.
+   */
+  STRIPE_PRICE_WHITE_MONTHLY?: string;
   STRIPE_PRICE_STUDENT?: string;
   /** Legacy $29.99 Coach price. No longer sold by Checkout; old purchases still grant coach. */
   STRIPE_PRICE_COACH?: string;
@@ -284,6 +294,8 @@ export function checkoutFormFields(input: {
   customerEmail?: string;
   /** Advantage Cloud add-on. Metadata only; the monthly price is a separate line item. */
   cloud?: boolean;
+  /** Set for the monthly Advantage unlock (`white-monthly`). Omitted on one-time checkout. */
+  edition?: string;
 }): URLSearchParams {
   const params = new URLSearchParams();
   params.set('mode', input.mode);
@@ -294,9 +306,11 @@ export function checkoutFormFields(input: {
   params.set('success_url', input.successUrl);
   params.set('cancel_url', input.cancelUrl);
   params.set('metadata[product]', input.productId);
+  if (input.edition) params.set('metadata[edition]', input.edition);
   if (input.cloud) params.set('metadata[cloud]', '1');
   if (input.mode === 'subscription') {
     params.set('subscription_data[metadata][product]', input.productId);
+    if (input.edition) params.set('subscription_data[metadata][edition]', input.edition);
     if (input.cloud) params.set('subscription_data[metadata][cloud]', '1');
   } else {
     params.set('payment_intent_data[metadata][product]', input.productId);
@@ -378,6 +392,63 @@ export function readStripeConfig(
     priceIds,
     mode: CHECKOUT_MODE[product],
     productId: PRODUCT_META[product],
+  };
+}
+
+export { WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS };
+
+/** True when the homepage can offer monthly checkout. The price id itself stays on the server. */
+export function whiteMonthlyCheckoutAvailable(env: { STRIPE_PRICE_WHITE_MONTHLY?: string }): boolean {
+  return (env.STRIPE_PRICE_WHITE_MONTHLY ?? '').trim().startsWith('price_');
+}
+
+/**
+ * Body asks for the monthly Advantage unlock.
+ * `edition` or `product` may be `white-monthly`. One-time White is unchanged.
+ */
+export function readWhiteMonthlyCheckout(body: object): 'yes' | 'no' | { error: string } {
+  const edition = (body as { edition?: unknown }).edition;
+  const product = (body as { product?: unknown }).product;
+  const editionSet = edition !== undefined && edition !== null && edition !== '';
+  const productMonthly = product === WHITE_MONTHLY_EDITION;
+  const editionMonthly = edition === WHITE_MONTHLY_EDITION;
+  if (!productMonthly && !editionMonthly) {
+    if (editionSet) return { error: 'Unknown edition.' };
+    return 'no';
+  }
+  if (product !== undefined && product !== null && product !== '' && product !== 'white' && product !== WHITE_MONTHLY_EDITION) {
+    return { error: 'Monthly subscription is only for Advantage.' };
+  }
+  if (editionSet && !editionMonthly) return { error: 'Unknown edition.' };
+  return 'yes';
+}
+
+/**
+ * Monthly Advantage checkout. A missing price id is a 503, not a thrown error.
+ * This does not read STRIPE_PRICE_WHITE, so the one-time price stays on its own.
+ */
+export function readWhiteMonthlyConfig(
+  env: StripeRuntimeEnv,
+): { secret: string; priceIds: string[]; mode: 'subscription'; productId: string } | { error: string } {
+  const secret = env.STRIPE_SECRET_KEY?.trim() ?? '';
+  const price = env.STRIPE_PRICE_WHITE_MONTHLY?.trim() ?? '';
+  if (!price) {
+    return { error: 'Monthly subscription is not configured. Set STRIPE_PRICE_WHITE_MONTHLY. No charge was made.' };
+  }
+  if (!price.startsWith('price_')) {
+    return { error: 'STRIPE_PRICE_WHITE_MONTHLY must be a Stripe Price id (price_...). No charge was made.' };
+  }
+  if (!secret) {
+    return { error: 'Stripe is not configured. Set STRIPE_SECRET_KEY and STRIPE_PRICE_WHITE_MONTHLY. No charge was made.' };
+  }
+  if (!secret.startsWith('sk_')) {
+    return { error: 'STRIPE_SECRET_KEY must be a Stripe secret key. Use an sk_test_ key in test mode.' };
+  }
+  return {
+    secret,
+    priceIds: [price],
+    mode: 'subscription',
+    productId: API_PRODUCT_ID,
   };
 }
 
@@ -576,6 +647,15 @@ export type ProCheckoutGrant = {
   currency: string | null;
 };
 
+/** Monthly Advantage unlock. Same fields as a Pro subscription grant, product stays advantage-white. */
+export type WhiteMonthlyGrant = ProCheckoutGrant;
+
+export type WhiteMonthlySync = {
+  subscriptionId: string;
+  email: string;
+  entitled: boolean;
+};
+
 export type ProSubscriptionSync = {
   subscriptionId: string;
   email: string;
@@ -617,10 +697,13 @@ export type StripeEntitlementDecision =
   | { action: 'record-media'; purchase: CheckoutPurchase; cloud?: boolean; subscriptionId?: string }
   | { action: 'record-pro'; purchase: CheckoutPurchase; cloud?: boolean; subscriptionId?: string }
   | { action: 'grant-pro'; grant: ProCheckoutGrant; cloud?: boolean }
+  | { action: 'grant-white-monthly'; grant: WhiteMonthlyGrant }
+  | { action: 'sync-white-monthly'; sync: WhiteMonthlySync }
   | { action: 'sync-cloud'; edition: 'media' | 'coach' | 'pro'; entitled: boolean; subscriptionId: string; cloud: CloudSubscriptionSync }
   | { action: 'sync-pro'; sync: ProSubscriptionSync }
   | { action: 'revoke-onetime'; revocation: OneTimeRevocation }
   | { action: 'retry' }
+  | { action: 'retry-white-monthly' }
   | { action: 'ignore' }
   | { action: 'invalid' };
 
@@ -637,6 +720,25 @@ function readMetaCloud(row: Record<string, unknown>): boolean {
   const metadata = row.metadata;
   if (!metadata || typeof metadata !== 'object') return false;
   return (metadata as { cloud?: unknown }).cloud === '1';
+}
+
+function readMetaEdition(row: Record<string, unknown>): string {
+  const metadata = row.metadata;
+  if (!metadata || typeof metadata !== 'object') return '';
+  const edition = (metadata as { edition?: unknown }).edition;
+  return typeof edition === 'string' ? edition : '';
+}
+
+/**
+ * Monthly Advantage unlock. Edition metadata is the signal we set at checkout.
+ * The configured monthly price id is a fallback when a subscription event omits edition.
+ * A one-time White payment has no edition and is not matched here.
+ */
+export function isWhiteMonthlyStripeRow(row: Record<string, unknown>, env: StripeRuntimeEnv = {}): boolean {
+  if (readMetaCloud(row)) return false;
+  if (readMetaEdition(row) === WHITE_MONTHLY_EDITION) return true;
+  const price = (env.STRIPE_PRICE_WHITE_MONTHLY ?? '').trim();
+  return price.startsWith('price_') && readPriceIds(row).includes(price);
 }
 
 function readMetaAccount(row: Record<string, unknown>): string {
@@ -775,10 +877,26 @@ function currencyOf(row: Record<string, unknown>): string | null {
   return typeof row.currency === 'string' ? row.currency : null;
 }
 
-function checkoutDecision(row: Record<string, unknown>): StripeEntitlementDecision {
+function checkoutDecision(row: Record<string, unknown>, env: StripeRuntimeEnv = {}): StripeEntitlementDecision {
   if (row.object !== 'checkout.session') return { action: 'invalid' };
   const product = readMetaProduct(row);
   const paid = row.payment_status === 'paid' || row.payment_status === 'no_payment_required';
+  if (row.mode === 'subscription' && isWhiteMonthlyStripeRow(row, env)) {
+    if (!paid) return { action: 'ignore' };
+    if (typeof row.id !== 'string' || !row.id.startsWith('cs_')) return { action: 'invalid' };
+    const subscriptionId = readSubscriptionId(row);
+    if (!subscriptionId) return { action: 'retry-white-monthly' };
+    return {
+      action: 'grant-white-monthly',
+      grant: {
+        email: readEmail(row),
+        sessionId: row.id,
+        subscriptionId,
+        amountTotal: money(row, 'amount_total'),
+        currency: currencyOf(row),
+      },
+    };
+  }
   if (row.mode === 'payment') {
     if (
       product !== API_PRODUCT_ID &&
@@ -925,6 +1043,16 @@ function subscriptionDecision(row: Record<string, unknown>, kind: 'deleted' | 'u
   const subscriptionId = typeof row.id === 'string' && row.id.startsWith('sub_') ? row.id : '';
   if (!subscriptionId) return { action: 'invalid' };
   const status = typeof row.status === 'string' ? row.status : '';
+  if (isWhiteMonthlyStripeRow(row, env)) {
+    if (kind === 'upsert' && !ENTITLED_SUBSCRIPTION_STATUSES.has(status) && !REVOKED_SUBSCRIPTION_STATUSES.has(status)) {
+      return { action: 'ignore' };
+    }
+    const entitled = kind === 'upsert' && ENTITLED_SUBSCRIPTION_STATUSES.has(status);
+    return {
+      action: 'sync-white-monthly',
+      sync: { subscriptionId, email: readEmail(row), entitled },
+    };
+  }
   const product = readMetaProduct(row);
   const cloudEntitled = kind === 'upsert' && ENTITLED_SUBSCRIPTION_STATUSES.has(status);
   const cloud = cloudSync(row, env, cloudEntitled, {
@@ -1030,7 +1158,7 @@ export function purchaseFromStripeEvent(event: unknown, env: StripeRuntimeEnv = 
   const row = eventObject(event);
   if (row === 'invalid') return { action: 'invalid' };
   if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
-    return checkoutDecision(row);
+    return checkoutDecision(row, env);
   }
   if (type === 'invoice.paid' || type === 'invoice.payment_succeeded') return invoiceDecision(row, 'paid', env);
   if (type === 'invoice.payment_failed') return invoiceDecision(row, 'failed', env);

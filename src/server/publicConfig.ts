@@ -13,6 +13,7 @@ import {
 import { LEGACY_AMNESTY_ENDS_AT } from '../lib/legacyUnlock.ts';
 import { SEAT_SUNSET_ENDS_AT } from '../lib/seatSunset.ts';
 import { whitePublicPricing } from '../lib/whiteLaunchPricing.ts';
+import { whiteMonthlyCheckoutAvailable } from './stripeCheckout.ts';
 
 const JSON_HEADERS = {
   'content-type': 'application/json; charset=utf-8',
@@ -33,6 +34,8 @@ export type ConfigEnv = EmailEnv & {
   SEAT_SUNSET_ENDS_AT?: string;
   /** YYYY-MM-DD. Unset keeps White at the standard $19.99 price. */
   WHITE_LAUNCH_DATE?: string;
+  /** Monthly Advantage price id. The response reports only whether it is set. */
+  STRIPE_PRICE_WHITE_MONTHLY?: string;
 };
 
 function amnestyEnd(env: ConfigEnv): string {
@@ -77,6 +80,7 @@ export function handlePublicConfig(request: Request, env: ConfigEnv, db: D1Datab
     // Setup check for the unlock-code box. Counts only: no hashes, ids, or codes.
     codes: { pepperSet: Boolean(env.CODE_HASH_PEPPER?.trim()), ...codeCatalogStatus(env.CODE_CATALOG) },
     whitePricing: whitePublicPricing(env.WHITE_LAUNCH_DATE),
+    whiteMonthlyAvailable: whiteMonthlyCheckoutAvailable(env),
   };
   if (!signing) {
     body.message = 'Entitlement signing is not set up yet. Set ENTITLEMENT_SIGNING_KEY. Owner test unlock still works.';

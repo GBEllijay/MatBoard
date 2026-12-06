@@ -18,6 +18,7 @@ import { canceledSnapshot, fetchStripeSubscription, type StripeSubscriptionSnaps
 import { isHalfOffCheckoutFlag } from '../lib/halfOff.ts';
 import { API_PRODUCT_COACH, API_PRODUCT_EXTRA_PROFILE, API_PRODUCT_ID, API_PRODUCT_MEDIA, API_PRODUCT_PRO, API_PRODUCT_STUDENT } from './routes.ts';
 import { EXTRA_PROFILE_LIST_PRICE_CENTS } from '../lib/productPrices.ts';
+import { WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS } from '../lib/whitePurchase.ts';
 import { HALF_OFF_MAX_USES, INSTRUCTOR_HALF_OFF_MAX_USES } from '../lib/proBundleMath.ts';
 import { siteFaceFromRequest } from '../lib/siteHosts.ts';
 import { isPublicHostGateEnabled, type PublicHostGateEnv } from './alphaGate.ts';
@@ -47,6 +48,8 @@ import {
   readCloudAddonCart,
   type CloudSubscriptionSync,
   readStripeConfig,
+  readWhiteMonthlyCheckout,
+  readWhiteMonthlyConfig,
   verifyStripeSignature,
   type StripeRuntimeEnv,
 } from './stripeCheckout.ts';
@@ -125,6 +128,39 @@ async function startExtraProfileCheckout(
   }
 }
 
+/**
+ * Monthly Advantage unlock. Same White product as the one-time purchase.
+ * A missing STRIPE_PRICE_WHITE_MONTHLY returns 503 and does not call Stripe.
+ */
+async function startWhiteMonthlyCheckout(
+  request: Request,
+  env: StripeRuntimeEnv,
+  fetchImpl: typeof fetch,
+): Promise<Response> {
+  const config = readWhiteMonthlyConfig(env);
+  if ('error' in config) return json(503, { error: config.error });
+  const urls = checkoutReturnUrls(request.url, env, 'white');
+  if ('error' in urls) return json(503, { error: urls.error });
+  try {
+    const price = await fetchOneTimePrice(config.secret, config.priceIds[0], fetchImpl);
+    if (price.unitAmount !== WHITE_MONTHLY_PRICE_CENTS || price.currency.toLowerCase() !== 'usd') {
+      return json(503, { error: 'Advantage monthly checkout is not configured. No charge was made.' });
+    }
+    const fields = checkoutFormFields({
+      priceIds: config.priceIds,
+      mode: 'subscription',
+      productId: config.productId,
+      successUrl: urls.successUrl,
+      cancelUrl: urls.cancelUrl,
+      edition: WHITE_MONTHLY_EDITION,
+    });
+    const session = await createCheckoutSession(config.secret, fields, fetchImpl);
+    return json(200, { url: session.url, id: session.id });
+  } catch (error) {
+    return stripeFailure(error);
+  }
+}
+
 export async function handleCheckout(
   request: Request,
   env: StripeRuntimeEnv & PublicHostGateEnv,
@@ -144,6 +180,9 @@ export async function handleCheckout(
     }
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json(400, { error: 'Checkout body must be a JSON object.' });
+  const monthly = readWhiteMonthlyCheckout(body);
+  if (typeof monthly !== 'string') return json(400, { error: monthly.error });
+  if (monthly === 'yes') return startWhiteMonthlyCheckout(request, env, fetchImpl);
   if ((body as { product?: unknown }).product === 'extra-profile') {
     return startExtraProfileCheckout(request, env, fetchImpl, body);
   }
@@ -379,6 +418,45 @@ async function mirrorPurchase(
 }
 
 /**
+ * Monthly Advantage grant. source_ref is the Stripe subscription id.
+ * The subscriptions table is left alone so token refresh does not treat this as Pro.
+ * Ending the subscription marks every monthly White grant on that license inactive.
+ * A one-time White payment on the same license stays active.
+ */
+async function writeWhiteMonthlyGrant(
+  extras: WebhookExtras,
+  input: {
+    email: string;
+    sessionId: string;
+    subscriptionId: string;
+    status: 'active' | 'inactive';
+    now: Date;
+  },
+): Promise<string | null> {
+  const licenseId = await mirrorPurchase(extras, {
+    email: input.email,
+    product: API_PRODUCT_ID,
+    source: 'stripe_subscription',
+    sourceRef: input.subscriptionId,
+    sessionId: input.sessionId,
+    status: input.status,
+    now: input.now,
+  });
+  if (!extras.db || !licenseId || input.status !== 'inactive') return licenseId;
+  await extras.db
+    .prepare(
+      `UPDATE grants SET
+         status = 'inactive',
+         revoked_at = COALESCE(revoked_at, ?),
+         reason = COALESCE(reason, 'subscription-ended')
+       WHERE license_id = ? AND product = ? AND source = 'stripe_subscription'`,
+    )
+    .bind(input.now.toISOString(), licenseId, API_PRODUCT_ID)
+    .run();
+  return licenseId;
+}
+
+/**
  * Apply one Cloud subscription state to D1 and KV.
  * Clears Cloud only. The one-time edition and any R2 files stay.
  * A Pro Cloud event does not write or revoke the one-time Pro grant.
@@ -476,8 +554,12 @@ export async function handleWebhook(
   const parsed = purchaseFromStripeEvent(event, env);
   if (parsed.action === 'invalid') return json(400, { error: 'Webhook event is not valid.' });
   if (parsed.action === 'ignore') return json(200, { received: true, ignored: true });
-  if (parsed.action === 'retry') {
-    return json(500, { error: 'Pro Checkout session is missing the subscription id.' });
+  if (parsed.action === 'retry' || parsed.action === 'retry-white-monthly') {
+    const error =
+      parsed.action === 'retry-white-monthly'
+        ? 'Monthly Checkout session is missing the subscription id.'
+        : 'Pro Checkout session is missing the subscription id.';
+    return json(500, { error });
   }
   if (!store) {
     return json(500, {
@@ -724,6 +806,29 @@ export async function handleWebhook(
       eventAt: eventInstant(event, now()),
       eventId,
       stamp,
+    });
+  }
+  if (parsed.action === 'grant-white-monthly' || parsed.action === 'sync-white-monthly') {
+    if (!extras.db) return json(500, { error: 'Entitlement storage is not configured. Bind ENTITLEMENTS_DB.' });
+    const entitled = parsed.action === 'grant-white-monthly' ? true : parsed.sync.entitled;
+    const subscriptionId = parsed.action === 'grant-white-monthly' ? parsed.grant.subscriptionId : parsed.sync.subscriptionId;
+    const email = parsed.action === 'grant-white-monthly' ? parsed.grant.email : parsed.sync.email;
+    const sessionId = parsed.action === 'grant-white-monthly' ? parsed.grant.sessionId : subscriptionId;
+    const licenseId = await writeWhiteMonthlyGrant(extras, {
+      email,
+      sessionId,
+      subscriptionId,
+      status: entitled ? 'active' : 'inactive',
+      now: now(),
+    });
+    if (!licenseId) return json(500, { error: 'Entitlement storage is not configured. Bind ENTITLEMENTS_DB.' });
+    await rememberEvent(extras, eventId, stamp);
+    return json(200, {
+      received: true,
+      entitled,
+      product: API_PRODUCT_ID,
+      edition: WHITE_MONTHLY_EDITION,
+      sessionId,
     });
   }
   if (parsed.action === 'revoke-onetime') {

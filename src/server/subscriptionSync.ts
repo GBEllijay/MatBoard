@@ -1,5 +1,5 @@
 import type { D1Database } from './d1.ts';
-import { API_PRODUCT_PRO } from './routes.ts';
+import { API_PRODUCT_ID, API_PRODUCT_PRO } from './routes.ts';
 import { matchesProPrice } from './proPrices.ts';
 import { CLOUD_SUBSCRIPTION_IDS_SQL, cloudEditionForSnapshot } from './cloudSubscription.ts';
 import { recordPurchase } from './purchaseRecords.ts';
@@ -52,6 +52,12 @@ export function subscriptionIsPro(input: {
   alreadyKnown: boolean;
   productKnown: boolean;
 }): boolean {
+  // Monthly Advantage uses the White product. It must not become a Pro grant, even if the row is already stored.
+  if (input.snapshot.metadataProduct === API_PRODUCT_ID) return false;
+  const monthlyPrice = input.env.STRIPE_PRICE_WHITE_MONTHLY?.trim() ?? '';
+  if (monthlyPrice.startsWith('price_') && [...input.snapshot.priceIds, ...input.extraPriceIds].includes(monthlyPrice)) {
+    return false;
+  }
   if (input.alreadyKnown || input.productKnown) return true;
   if (input.snapshot.metadataProduct === API_PRODUCT_PRO) return true;
   return matchesProPrice([...input.snapshot.priceIds, ...input.extraPriceIds], input.env);

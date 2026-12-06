@@ -1,6 +1,15 @@
 /** Standard one-time Advantage White list price. Stripe Price id lives in STRIPE_PRICE_WHITE. */
 export const WHITE_LIST_PRICE_CENTS = 1999;
 
+/**
+ * Monthly Advantage White price. Stripe Price id lives in STRIPE_PRICE_WHITE_MONTHLY.
+ * Same unlock as the one-time purchase, billed until the subscription ends.
+ */
+export const WHITE_MONTHLY_PRICE_CENTS = 199;
+
+/** Checkout edition key for the monthly Advantage unlock. Not a separate product. */
+export const WHITE_MONTHLY_EDITION = 'white-monthly';
+
 /** Two-month launch price. Stripe Price id lives in STRIPE_PRICE_WHITE_LAUNCH. */
 export const WHITE_LAUNCH_PRICE_CENTS = 1599;
 

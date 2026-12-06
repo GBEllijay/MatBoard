@@ -12,7 +12,8 @@ import {
   type PurchaseSource,
 } from './purchaseRecords.ts';
 import { DEVICE_ACTIVE_DAYS, PRO_DEVICES_PER_LICENSE } from './paywallDecisions.ts';
-import { API_PRODUCT_PRO } from './routes.ts';
+import { API_PRODUCT_ID, API_PRODUCT_PRO } from './routes.ts';
+import { WHITE_MONTHLY_EDITION } from '../lib/whitePurchase.ts';
 import { stripeErrorMessage, type StripeRuntimeEnv } from './stripeCheckout.ts';
 import { appVersionOf } from '../lib/appCapability.ts';
 import { issueToken } from './tokenIssue.ts';
@@ -39,7 +40,7 @@ type StripeSession = {
   customer?: string | { id?: string };
   customer_details?: { email?: string };
   customer_email?: string;
-  metadata?: { product?: string; cloud?: string };
+  metadata?: { product?: string; cloud?: string; edition?: string };
   subscription?: string | { id?: string };
 };
 
@@ -131,6 +132,9 @@ export async function handleSessionRedeem(
   // Pro + Cloud is a one-time Pro payment plus a Cloud subscription. Recording
   // that Pro row as a subscription would let a Cloud cancel lock Pro.
   const proCloud = product === API_PRODUCT_PRO && cloudMeta;
+  // Monthly Advantage is a White grant keyed by the subscription id. It is not a Pro row.
+  const whiteMonthly =
+    product === API_PRODUCT_ID && session.mode === 'subscription' && session.metadata?.edition === WHITE_MONTHLY_EDITION && !cloudMeta;
   const source: PurchaseSource = session.mode === 'subscription' && !proCloud ? 'stripe_subscription' : 'stripe_payment';
   const cloudSub = subscriptionId(session);
   let licenseId: string = crypto.randomUUID();
@@ -141,9 +145,9 @@ export async function handleSessionRedeem(
       email: emailOf(session),
       product,
       source,
-      sourceRef: sessionId,
+      sourceRef: whiteMonthly && cloudSub ? cloudSub : sessionId,
       sessionId,
-      subscriptionId: proCloud ? undefined : cloudSub || undefined,
+      subscriptionId: proCloud || whiteMonthly ? undefined : cloudSub || undefined,
       stripeCustomerId: customerId(session) || undefined,
       pepper,
       now: stamp,

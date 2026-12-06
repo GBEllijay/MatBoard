@@ -18,7 +18,7 @@ import {
   STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_WOODBLOCKS,
 } from '../lib/storefront';
-import { StorefrontBuyButton, StorefrontHero } from './StorefrontHero';
+import { StorefrontHero, StorefrontOffer } from './StorefrontHero';
 import './storefront.css';
 
 export function StorefrontPage() {
@@ -101,7 +101,7 @@ export function StorefrontPage() {
       </div>
 
       <div className="sf-wrap sf-bottom-buy">
-        <StorefrontBuyButton />
+        <StorefrontOffer placement="close" />
       </div>
 
       <footer className="sf-footer">

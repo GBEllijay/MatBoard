@@ -6,7 +6,7 @@ import {
   STUDENT_HOME_DESCRIPTION,
 } from './productNames.ts';
 import { COACH_PRICE_LINE, PRO_PRICE_LINE, STUDENT_PRICE_LINE } from './productPrices.ts';
-import { WHITE_BUY_PATH, WHITE_PRICE_LABEL } from './whitePurchase.ts';
+import { formatUsdFromCents, WHITE_BUY_PATH, WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS, WHITE_PRICE_LABEL } from './whitePurchase.ts';
 
 /** Public storefront buy button. Same checkout route as the White paywall. */
 export const STOREFRONT_BUY_PATH = WHITE_BUY_PATH;
@@ -26,6 +26,17 @@ export const STOREFRONT_HERO_BUY_LABEL = `${STOREFRONT_HERO_BUY_TEXT} ${STOREFRO
 export const STOREFRONT_WIN_BUY_KICKER = 'Win.';
 export const STOREFRONT_WIN_BUY_PRODUCT = 'Buy Advantage.';
 export const STOREFRONT_WIN_BUY_LABEL = `${STOREFRONT_WIN_BUY_KICKER} ${STOREFRONT_WIN_BUY_PRODUCT}`;
+
+/** Homepage monthly Advantage button. Same unlock as the one-time price. */
+export const STOREFRONT_MONTHLY_EDITION = WHITE_MONTHLY_EDITION;
+export const STOREFRONT_MONTHLY_LABEL = 'Monthly Subscription';
+export const STOREFRONT_MONTHLY_PRICE_LABEL = formatUsdFromCents(WHITE_MONTHLY_PRICE_CENTS);
+export const STOREFRONT_MONTHLY_NOTE = 'per month, cancel anytime';
+export const STOREFRONT_MONTHLY_SOON = 'Coming soon';
+export const STOREFRONT_OR = 'or';
+export const STOREFRONT_STORES_LEAD = 'Prefer an app store?';
+export const STOREFRONT_APP_STORE_LABEL = 'Download on the App Store';
+export const STOREFRONT_PLAY_STORE_LABEL = 'Get it on Google Play';
 
 export const STOREFRONT_HERO = {
   title: 'Win by Advantage.',
