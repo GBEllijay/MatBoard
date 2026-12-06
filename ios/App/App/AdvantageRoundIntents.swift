@@ -131,36 +131,59 @@ public struct ResetRoundIntent: AppIntent {
     }
 }
 
-@available(iOS 16.0, *)
+/// The application-name token matches the Home Screen name and the three
+/// INAlternativeAppNames in Info.plist: Advantage, Advantage Timer, and
+/// Advantage Scoreboard. Each shortcut stays at five phrases, under Apple's cap.
+@available(iOS 17.0, *)
 public struct AdvantageAppShortcuts: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartRoundIntent(),
             phrases: [
+                "Start \(.applicationName)",
                 "Start a round in \(.applicationName)",
+                "Start the timer in \(.applicationName)",
+                "Start round with \(.applicationName)",
                 "Start the round in \(.applicationName)",
-            ]
+            ],
+            shortTitle: "Start round",
+            systemImageName: "play.fill"
         )
         AppShortcut(
             intent: PauseRoundIntent(),
             phrases: [
                 "Pause \(.applicationName)",
+                "Pause a round in \(.applicationName)",
+                "Pause the timer in \(.applicationName)",
+                "Pause round with \(.applicationName)",
                 "Pause the round in \(.applicationName)",
-            ]
+            ],
+            shortTitle: "Pause round",
+            systemImageName: "pause.fill"
         )
         AppShortcut(
             intent: ResumeRoundIntent(),
             phrases: [
                 "Resume \(.applicationName)",
+                "Resume a round in \(.applicationName)",
+                "Resume the timer in \(.applicationName)",
+                "Resume round with \(.applicationName)",
                 "Resume the round in \(.applicationName)",
-            ]
+            ],
+            shortTitle: "Resume round",
+            systemImageName: "play.circle"
         )
         AppShortcut(
             intent: ResetRoundIntent(),
             phrases: [
-                "Reset the round in \(.applicationName)",
                 "Reset \(.applicationName)",
-            ]
+                "Reset a round in \(.applicationName)",
+                "Reset the timer in \(.applicationName)",
+                "Reset round with \(.applicationName)",
+                "Reset the round in \(.applicationName)",
+            ],
+            shortTitle: "Reset round",
+            systemImageName: "arrow.counterclockwise"
         )
     }
 }

@@ -102,10 +102,47 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /AdvantageRoundCommandQueue\.enqueue\("reset"\)/);
   assert.match(intents, /static var openAppWhenRun: Bool = true/);
   assert.match(intents, /static var supportedModes: IntentModes \{ \.foreground\(\.immediate\) \}/);
-  assert.match(intents, /Start a round in \\\(\.applicationName\)/);
-  assert.match(intents, /Pause \\\(\.applicationName\)/);
-  assert.match(intents, /Resume \\\(\.applicationName\)/);
-  assert.match(intents, /Reset the round in \\\(\.applicationName\)/);
+  const plist = read('../../ios/App/App/Info.plist');
+  assert.match(plist, /<key>INAlternativeAppNames<\/key>/);
+  assert.match(plist, /<key>INAlternativeAppName<\/key>\s*<string>Advantage<\/string>/);
+  assert.match(plist, /<key>INAlternativeAppName<\/key>\s*<string>Advantage Timer<\/string>/);
+  assert.match(plist, /<key>INAlternativeAppName<\/key>\s*<string>Advantage Scoreboard<\/string>/);
+  assert.match(plist, /<key>INAlternativeAppNamePronunciationHint<\/key>\s*<string>ad van tij<\/string>/);
+  assert.equal((plist.match(/<key>INAlternativeAppName<\/key>/g) ?? []).length, 3);
+  assert.match(intents, /@available\(iOS 17\.0, \*\)/);
+  assert.match(intents, /shortTitle: "Start round"/);
+  assert.match(intents, /systemImageName: "play\.fill"/);
+  assert.match(intents, /shortTitle: "Pause round"/);
+  assert.match(intents, /systemImageName: "pause\.fill"/);
+  assert.match(intents, /shortTitle: "Resume round"/);
+  assert.match(intents, /systemImageName: "play\.circle"/);
+  assert.match(intents, /shortTitle: "Reset round"/);
+  assert.match(intents, /systemImageName: "arrow\.counterclockwise"/);
+  for (const phrase of [
+    /Start \\\(\.applicationName\)/,
+    /Start a round in \\\(\.applicationName\)/,
+    /Start the timer in \\\(\.applicationName\)/,
+    /Start round with \\\(\.applicationName\)/,
+    /Start the round in \\\(\.applicationName\)/,
+    /Pause \\\(\.applicationName\)/,
+    /Pause a round in \\\(\.applicationName\)/,
+    /Pause the timer in \\\(\.applicationName\)/,
+    /Pause round with \\\(\.applicationName\)/,
+    /Pause the round in \\\(\.applicationName\)/,
+    /Resume \\\(\.applicationName\)/,
+    /Resume a round in \\\(\.applicationName\)/,
+    /Resume the timer in \\\(\.applicationName\)/,
+    /Resume round with \\\(\.applicationName\)/,
+    /Resume the round in \\\(\.applicationName\)/,
+    /Reset \\\(\.applicationName\)/,
+    /Reset a round in \\\(\.applicationName\)/,
+    /Reset the timer in \\\(\.applicationName\)/,
+    /Reset round with \\\(\.applicationName\)/,
+    /Reset the round in \\\(\.applicationName\)/,
+  ]) {
+    assert.match(intents, phrase);
+  }
+  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 20);
   assert.match(intents, /There is no named preset list/);
   assert.doesNotMatch(intents, /AppEnum|StartPreset|remaining|score/);
   assert.match(intents, /func drainRoundCommands/);

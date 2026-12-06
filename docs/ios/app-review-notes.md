@@ -44,15 +44,29 @@ The layout uses the safe-area insets. On iPhone, the back mark, the round line, 
 
 The shortcuts work during the free preview and after a purchase. Start and Resume count a session the same way a tap on the clock does. When the three sessions are used and the app is not purchased, the shortcut opens the purchase screen. A running clock is not interrupted.
 
-The shortcuts are available after install. The app name in the phrase is the Home Screen name, Advantage BJJ Scoreboard.
+The shortcuts register after the app is launched once after install or an update.
 
-- “Start a round in Advantage BJJ Scoreboard”
-- “Start the round in Advantage BJJ Scoreboard”
-- “Pause Advantage BJJ Scoreboard”
-- “Pause the round in Advantage BJJ Scoreboard”
-- “Resume Advantage BJJ Scoreboard”
-- “Resume the round in Advantage BJJ Scoreboard”
-- “Reset the round in Advantage BJJ Scoreboard”
-- “Reset Advantage BJJ Scoreboard”
+Each phrase below uses Advantage. The same words work with Advantage Timer, Advantage Scoreboard, or the Home Screen name Advantage BJJ Scoreboard.
+
+- “Start Advantage”
+- “Start a round in Advantage”
+- “Start the timer in Advantage”
+- “Start round with Advantage”
+- “Start the round in Advantage”
+- “Pause Advantage”
+- “Pause a round in Advantage”
+- “Pause the timer in Advantage”
+- “Pause round with Advantage”
+- “Pause the round in Advantage”
+- “Resume Advantage”
+- “Resume a round in Advantage”
+- “Resume the timer in Advantage”
+- “Resume round with Advantage”
+- “Resume the round in Advantage”
+- “Reset Advantage”
+- “Reset a round in Advantage”
+- “Reset the timer in Advantage”
+- “Reset round with Advantage”
+- “Reset the round in Advantage”
 
 Each one opens the app. Start and Resume start the clock only when it is paused, and open Rounds if you were somewhere else. Pause pauses only when the clock is running. Reset sets the clock back to the full length of the period on screen and pauses, the same action as holding the clock for 3 seconds. They also appear in Shortcuts and Spotlight. The Action button can be set to one of them in Settings. Siri does not read the score or the time left, and it does not announce the end of the round.
