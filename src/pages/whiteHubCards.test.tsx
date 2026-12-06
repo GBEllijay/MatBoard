@@ -143,7 +143,11 @@ test('Brackets and Bracket Roster open their tools, and the roster preview uses 
   const roster = m.host.querySelector('#bracket-roster');
   assert.ok(brackets);
   assert.ok(roster);
-  assert.ok(brackets.querySelector('[data-brackets-placeholder="true"]'));
+  assert.equal(brackets.querySelector('[data-brackets-placeholder="true"]'), null);
+  assert.equal(brackets.querySelector('[data-brackets-shot="true"] img')?.getAttribute('src'), '/white/brackets-advantage.jpg');
+  assert.equal(brackets.querySelector('[data-brackets-shot="true"] img')?.getAttribute('width'), '1280');
+  assert.equal(brackets.querySelector('[data-brackets-shot="true"] img')?.getAttribute('height'), '720');
+  assert.equal(brackets.querySelector('svg'), null);
   assert.match(brackets.textContent ?? '', /up to 64/);
   assert.match(brackets.textContent ?? '', /skins and saved boards/);
   assert.doesNotMatch(brackets.textContent ?? '', /Seed the bracket/);

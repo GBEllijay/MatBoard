@@ -100,6 +100,12 @@ test('the White hub Bracket Roster card uses a compact still and stays as tall a
   expect(loaded).toBe(true);
   const brackets = page.locator('#brackets');
   await expect(brackets.getByText('Placeholder image. Final photo next week.')).toHaveCount(0);
+  const bracketShot = brackets.locator('[data-brackets-shot="true"] img');
+  await expect(bracketShot).toHaveAttribute('src', '/white/brackets-advantage.jpg');
+  const bracketLoaded = await bracketShot.evaluate((img) => (
+    img instanceof HTMLImageElement && img.naturalWidth === 1280 && img.naturalHeight === 720
+  ));
+  expect(bracketLoaded).toBe(true);
   const heights = await page.evaluate(() => {
     for (const id of ['#brackets', '#bracket-roster', '#scoreboard', '#round-timer']) {
       const card = document.querySelector(id);

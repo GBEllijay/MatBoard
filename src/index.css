@@ -14424,6 +14424,20 @@ html.lesson-cover-open body {
   margin: 0 0 0.2rem;
 }
 
+.home--white .brackets-placeholder--shot {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.home--white .brackets-placeholder--shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .home--white .brackets-placeholder__art {
   display: block;
   width: 100%;
