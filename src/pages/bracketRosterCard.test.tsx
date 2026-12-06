@@ -1,6 +1,6 @@
 /**
  * Bracket Roster cards: the small woven belt mark, kids belts, a missing belt,
- * and the A–Z rail. No stripe slots and no student-card controls.
+ * and the A–Z rail. No stripe slots. Check In is the only card action brought back.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import test from 'node:test';
 import { Window } from 'happy-dom';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 const dom = new Window({ url: 'http://localhost/white/bracket-roster', width: 390, height: 844 });
 const view = dom as unknown as Window & typeof globalThis;
@@ -34,6 +34,22 @@ installGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 const { BracketRosterPage } = await import('./BracketRoster.tsx');
 const { BeltPill } = await import('../components/BeltPill.tsx');
 const { addBracketRosterEntry, resetBracketRosterForTests } = await import('../lib/bracketRosterStore.ts');
+const { getTournament, resetTournament, seedSlots, slotName } = await import('../lib/tournamentStore.ts');
+
+function LocationEcho() {
+  const location = useLocation();
+  return <div data-testid="where">{`${location.pathname}${location.search}`}</div>;
+}
+
+function clickLabeled(host: ParentNode, label: string) {
+  const node = [...host.querySelectorAll('button, a')].find(
+    (el) => el.getAttribute('aria-label') === label || el.textContent?.trim() === label,
+  ) as HTMLElement | undefined;
+  assert.ok(node, label);
+  act(() => {
+    node.click();
+  });
+}
 
 function mount(node: ReactNode): { root: Root; host: HTMLElement } {
   const host = document.createElement('div');
@@ -92,16 +108,16 @@ test('bracket roster cards show the belt mark, division, and gym, and sort by na
   localStorage.clear();
   resetBracketRosterForTests();
   const rows = [
-    ['Zara Cole', 'Roll Rite', '140', 'Light', '22', 'Green'],
-    ['Atlas Kane', 'Northside Academy', '155', 'Adult', '28', 'White'],
-    ['Nori Hale', 'Harbor Gym', '145', 'Adult', '31', 'Blue'],
-    ['Mina Park', 'Riverside', '125', 'Feather', '24', 'Purple'],
-    ['Kai Okonkwo', 'Eastside Club', '170', 'Master', '36', 'Brown'],
-    ['Quinn Adler', 'Roll Rite', '185', 'Adult', '33', 'Black'],
-    ['Sam Rivera', 'Kids Academy', '70', 'Youth', '11', 'Grey'],
-    ['Yara Singh', 'Kids Academy', '65', 'Youth', '9', 'Yellow'],
-    ['Omar Hassan', 'Open Mat', '160', 'Adult', '29', ''],
-    ['Ivy Cho', 'Kids Academy', '60', 'Youth', '8', 'Orange'],
+    ['Landon Topp', 'Kids Academy', '75', 'Youth', '12', 'Green'],
+    ['Ezekiel Tapper', 'Cedar Hill', '175', 'Adult', '22', 'White'],
+    ['Merrick Khana', 'Riverside', '168', 'Adult', '30', 'Blue'],
+    ['Mat Burns', 'Harbor Gym', '170', 'Adult', '29', 'Purple'],
+    ['Justin Fulgard', 'Eastside Club', '185', 'Adult', '32', 'Brown'],
+    ['Flo Rolles', 'Roll Rite', '145', 'Adult', '31', 'Black'],
+    ['Finn Ishur', 'Kids Academy', '70', 'Youth', '11', 'Grey'],
+    ['Kay Gard', 'Kids Academy', '62', 'Youth', '9', 'Yellow'],
+    ['Kip E. Skape', 'Blue Roof Gym', '205', 'Masters', '44', ''],
+    ['Anne Cullock', 'Kids Academy', '78', 'Youth', '13', 'Orange'],
   ] as const;
   for (const [name, gym, weight, division, age, rank] of rows) {
     assert.ok(addBracketRosterEntry({ name, gym, weight, division, age, rank }));
@@ -110,17 +126,17 @@ test('bracket roster cards show the belt mark, division, and gym, and sort by na
   const cards = [...page.host.querySelectorAll('[data-testid="bracket-roster-card"]')];
   assert.deepEqual(
     cards.map((card) => card.querySelector('.bracket-roster__name')?.textContent),
-    ['Atlas Kane', 'Ivy Cho', 'Kai Okonkwo', 'Mina Park', 'Nori Hale', 'Omar Hassan', 'Quinn Adler', 'Sam Rivera', 'Yara Singh', 'Zara Cole'],
+    ['Anne Cullock', 'Ezekiel Tapper', 'Finn Ishur', 'Flo Rolles', 'Justin Fulgard', 'Kay Gard', 'Kip E. Skape', 'Landon Topp', 'Mat Burns', 'Merrick Khana'],
   );
-  const nori = cards.find((card) => card.textContent?.includes('Nori Hale'));
-  assert.ok(nori);
-  assert.equal(nori.querySelector('[data-testid="belt-pill"]')?.getAttribute('data-belt'), 'blue');
-  assert.equal(nori.querySelector('.bracket-roster__division')?.textContent, 'Adult');
-  assert.equal(nori.querySelector('.bracket-roster__team')?.textContent, 'Harbor Gym');
-  assert.equal(nori.textContent?.includes('145'), false, 'weight stays off the card');
-  const omar = cards.find((card) => card.textContent?.includes('Omar Hassan'));
-  assert.equal(omar?.querySelector('[data-testid="belt-pill"]'), null);
-  assert.equal(omar?.getAttribute('data-belt'), 'none');
+  const merrick = cards.find((card) => card.textContent?.includes('Merrick Khana'));
+  assert.ok(merrick);
+  assert.equal(merrick.querySelector('[data-testid="belt-pill"]')?.getAttribute('data-belt'), 'blue');
+  assert.equal(merrick.querySelector('.bracket-roster__division')?.textContent, 'Adult');
+  assert.equal(merrick.querySelector('.bracket-roster__team')?.textContent, 'Riverside');
+  assert.equal(merrick.textContent?.includes('168'), false, 'weight stays off the card');
+  const kip = cards.find((card) => card.textContent?.includes('Kip E. Skape'));
+  assert.equal(kip?.querySelector('[data-testid="belt-pill"]'), null);
+  assert.equal(kip?.getAttribute('data-belt'), 'none');
   for (const belt of ['white', 'blue', 'purple', 'brown', 'black', 'grey', 'yellow', 'orange', 'green']) {
     assert.ok(page.host.querySelector(`.bracket-roster__card [data-belt="${belt}"]`), belt);
   }
@@ -134,7 +150,8 @@ test('bracket roster cards show the belt mark, division, and gym, and sort by na
   assert.equal(index.querySelector('[data-letter="B"]')?.getAttribute('aria-label'), 'B, no names');
   const text = page.host.textContent ?? '';
   assert.equal(text.includes('STUDENT ROSTER'), false);
-  assert.equal(text.includes('Check In'), false);
+  assert.equal(text.includes('student roster'), false);
+  assert.equal(text.includes('Competitor Roster'), false);
   assert.equal(text.includes('Link to student'), false);
   assert.equal(text.includes('Open card'), false);
   assert.equal(page.host.querySelector('[role="switch"]'), null);
@@ -177,4 +194,75 @@ test('the spreadsheet stays fully on the page and scrolls inside a capped height
   assert.equal(page.host.textContent?.includes('Show less'), false);
   unmount(page);
   resetBracketRosterForTests();
+});
+
+test('Check In toggles a few cards and Fill bracket places only those people', () => {
+  localStorage.clear();
+  resetBracketRosterForTests();
+  resetTournament();
+  const source = readFileSync('src/pages/BracketRoster.tsx', 'utf8');
+  assert.doesNotMatch(source, /student roster|Competitor Roster|\battendance\b|\bmembers\b|\bbrowser\b|\bwebsite\b|second iPhone|second iPad/i);
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.match(css, /\.bracket-roster__actions \.btn\.roster-card__checkin \{[^}]*min-height:\s*44px/s);
+  assert.match(css, /bracket-roster__checkin--on[^}]*#0f6b38/s);
+  for (const name of ['Mat Burns', 'Justin Fulgard', 'Brittney Slicer', 'Neonne Bellay']) {
+    assert.ok(addBracketRosterEntry({
+      name,
+      gym: 'Example Academy',
+      weight: '155',
+      division: 'Adult',
+      age: '28',
+      rank: 'Blue',
+    }));
+  }
+  const page = mount(
+    <>
+      <LocationEcho />
+      <BracketRosterPage />
+    </>,
+  );
+  assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/bracket-roster');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in');
+  assert.equal(page.host.querySelectorAll('.roster-card__checkin').length, 4);
+  clickLabeled(page.host, 'Fill bracket');
+  assert.match(page.host.textContent ?? '', /Check in at least two people to fill the bracket\./);
+  assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/bracket-roster');
+  assert.equal(seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean).length, 0);
+
+  clickLabeled(page.host, 'Check in Mat Burns');
+  clickLabeled(page.host, 'Check in Neonne Bellay');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '2 checked in');
+  const mat = [...page.host.querySelectorAll('[data-testid="bracket-roster-card"]')].find((card) =>
+    card.textContent?.includes('Mat Burns'),
+  );
+  assert.equal(mat?.querySelector('.roster-card__checkin')?.textContent, 'Checked in');
+  assert.equal(mat?.querySelector('.roster-card__checkin')?.classList.contains('bracket-roster__checkin--on'), true);
+  assert.equal(mat?.querySelector('.roster-card__checkin')?.getAttribute('aria-pressed'), 'true');
+  const sheetMat = [...page.host.querySelectorAll('tbody tr')].find((row) => row.textContent?.includes('Mat Burns'));
+  assert.equal(sheetMat?.getAttribute('data-checked'), 'true');
+  assert.ok(sheetMat?.querySelector('.bracket-roster__sheet-check'));
+  const sheetJustin = [...page.host.querySelectorAll('tbody tr')].find((row) => row.textContent?.includes('Justin Fulgard'));
+  assert.equal(sheetJustin?.getAttribute('data-checked'), 'false');
+  assert.equal(sheetJustin?.querySelector('.bracket-roster__sheet-check'), null);
+
+  clickLabeled(page.host, 'Check in all');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '4 checked in');
+  clickLabeled(page.host, 'Clear check-ins');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in');
+  clickLabeled(page.host, 'Check in Mat Burns');
+  clickLabeled(page.host, 'Check in Neonne Bellay');
+  clickLabeled(page.host, 'Fill bracket');
+  assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/brackets?from=white');
+  assert.deepEqual(
+    seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean),
+    ['Mat Burns', 'Neonne Bellay'],
+  );
+  const shown = page.host.textContent ?? '';
+  assert.equal(/student roster/i.test(shown), false);
+  assert.equal(shown.includes('Competitor Roster'), false);
+  assert.equal(/\battendance\b/i.test(shown), false);
+  assert.equal(/\bmembers\b/i.test(shown), false);
+  unmount(page);
+  resetBracketRosterForTests();
+  resetTournament();
 });

@@ -54,14 +54,14 @@ function MatchNamesSheet() {
           </tr>
           <tr>
             <th>2</th>
-            <td>Atlas</td>
+            <td>Mat Burns</td>
             <td>Purple</td>
             <td></td>
           </tr>
           <tr>
             <th>3</th>
-            <td>Romeo</td>
-            <td>Blue</td>
+            <td>Justin Fulgard</td>
+            <td>Brown</td>
             <td></td>
           </tr>
           <tr>

@@ -20609,9 +20609,9 @@ a.plan-pick {
 .schedule-edit__confirm .btn:not(.btn--ghost):not(.btn--blue),
 .schedule-edit__confirm .btn:not(.btn--ghost):not(.btn--blue):hover,
 .schedule-edit__confirm .btn:not(.btn--ghost):not(.btn--blue):disabled,
-.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue),
-.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):hover,
-.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):disabled,
+.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin),
+.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):hover,
+.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):disabled,
 .btn--danger,
 .btn--danger:hover,
 .btn--danger:disabled {
@@ -22061,6 +22061,25 @@ a.plan-pick {
   margin: 0 0 1rem;
 }
 
+.bracket-roster .bracket-roster__files .btn {
+  min-height: 44px;
+  padding: 0.45rem 0.75rem;
+  text-align: center;
+}
+
+.bracket-roster__checked {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 750;
+  color: #d7e8ff;
+}
+
+.bracket-roster__sheet-check {
+  margin-right: 0.28rem;
+  color: #217346;
+  font-weight: 800;
+}
+
 .bracket-roster .bracket-roster__who {
   grid-template-columns: 1fr;
 }
@@ -22367,6 +22386,20 @@ body:has(main.home--buy) .header-account {
 .bracket-roster__actions .btn:not(.btn--ghost) {
   background: #1c6dff;
   color: #fff;
+  box-shadow: none;
+}
+
+.bracket-roster__actions .btn.roster-card__checkin {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.bracket-roster__actions .btn.roster-card__checkin.bracket-roster__checkin--on,
+.bracket-roster__actions .btn.roster-card__checkin.bracket-roster__checkin--on:hover {
+  background: #0f6b38;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  border: 1px solid #0f6b38;
   box-shadow: none;
 }
 
