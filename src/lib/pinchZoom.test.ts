@@ -6,6 +6,7 @@ import {
   AUTO_FIT_MAX_SCALE,
   AUTO_FIT_PORTRAIT_MIN_SCALE,
   autoFitScale,
+  isPhoneLandscapeBoard,
   isPortraitBoard,
   fitScale,
   focalScroll,
@@ -121,5 +122,14 @@ describe('autoFitScale', () => {
     const pinchOut = minScaleForView(374, 700, 1340, 560);
     assert.ok(pinchOut < 1);
     assert.ok(pinchOut >= MIN_SCALE_FLOOR);
+  });
+
+  it('does not shrink below 1 on an iPhone in landscape, so WIN, DQ, and SCORE stay full size', () => {
+    assert.equal(isPhoneLandscapeBoard(844, 390), true);
+    assert.equal(isPhoneLandscapeBoard(390, 844), false);
+    assert.equal(isPhoneLandscapeBoard(1280, 720), false);
+    assert.equal(autoFitScale(844, 390, 72 * 16, 36 * 16), 1);
+    const tv = autoFitScale(1248, 570, 1794, 800);
+    assert.ok(tv < 1);
   });
 });

@@ -340,11 +340,6 @@ export function TournamentPage() {
 
   const onBoardPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     blurTextEntry(event);
-    if (!menuHidden) return;
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    if (target.closest('.t-match, .t-slot, .bracket__champ, .t-live-pill, .comp-places')) return;
-    showBracketMenu();
   };
 
   const exitBoard = () => {
@@ -768,6 +763,29 @@ export function TournamentPage() {
             </button>
           </div>
       </div>
+
+      {menuHidden ? (
+        <button
+          type="button"
+          className="chip tournament__show-menu"
+          aria-label="Show menu"
+          onPointerDown={(event) => {
+            event.stopPropagation();
+          }}
+          onPointerMove={(event) => {
+            event.stopPropagation();
+          }}
+          onTouchStart={(event) => {
+            event.stopPropagation();
+          }}
+          onClick={(event) => {
+            event.stopPropagation();
+            showBracketMenu();
+          }}
+        >
+          Menu
+        </button>
+      ) : null}
 
       {showMascot ? <KidsMascotDock lines={kidsWinLines(kidsChampion, kidsScore)} /> : null}
 

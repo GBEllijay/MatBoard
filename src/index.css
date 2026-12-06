@@ -8918,7 +8918,9 @@ body:has(.sheet) .preview-white-badge {
 }
 
 /* iPhone / iPad landscape: fill the rotated viewport. Keep Bright/Dark column
-   mins so name pills stay horizontal; pinch-out still shrinks the whole tree. */
+   mins so name pills stay horizontal. On a short phone, auto-fit stays at
+   scale 1 so WIN, DQ, and SCORE stay tappable and the tree pans. Pinch-out
+   can still shrink the diagram. A taller landscape screen still fits the tree. */
 @media (orientation: landscape) {
   .tournament__bar {
     padding-top: calc(0.28rem + var(--safe-t));
@@ -9495,7 +9497,9 @@ body:has(.sheet) .preview-white-badge {
 }
 
 /* iPhone / iPad landscape: fill the rotated viewport. Keep Bright/Dark column
-   mins so name pills stay horizontal; pinch-out still shrinks the whole tree. */
+   mins so name pills stay horizontal. On a short phone, auto-fit stays at
+   scale 1 so WIN, DQ, and SCORE stay tappable and the tree pans. Pinch-out
+   can still shrink the diagram. A taller landscape screen still fits the tree. */
 @media (orientation: landscape) {
   .tournament__bar {
     padding-top: calc(0.28rem + var(--safe-t));
@@ -21927,8 +21931,9 @@ body:has(main.home--buy) .header-account {
 }
 
 
-/* White brackets phone tap targets: 44px hit area without changing Coach/Pro cards. */
-@media (max-width: 440px) {
+/* White brackets phone tap targets: 44px hit area without changing a desktop or TV card.
+   iPhone landscape is wider than 440px, so the short-landscape half is required there. */
+@media (max-width: 440px), ((orientation: landscape) and (max-height: 520px)) {
   .tournament--white .t-mark,
   .tournament--white .t-score,
   .tournament--white .t-undo {

@@ -62,11 +62,22 @@ describe('Easter egg toggle', () => {
     assert.equal(dqDisappointedShouldPlay({ prefs: { enabled: off, playedAt: null }, outcome: dq }), false);
   });
 
-  it('the helper line lists every included egg and grows with the registry', () => {
-    const line = easterEggHelperText(true);
-    for (const egg of EASTER_EGGS) assert.ok(line.includes(egg.name), `${egg.name} is listed`);
-    assert.match(line, /^Off by default\./);
-    assert.ok(!easterEggHelperText(false).includes('DQ reaction'));
+  it('the helper line keeps the eggs a mystery and the registry still describes them', () => {
+    const line = 'Off by default. Turn it on for a few surprises.';
+    assert.equal(easterEggHelperText(true), line);
+    assert.equal(easterEggHelperText(false), line);
+    for (const egg of EASTER_EGGS) {
+      assert.equal(line.includes(egg.name), false, `${egg.name} stays off the controller`);
+      assert.ok(egg.does.length > 0);
+    }
+    assert.equal(
+      EASTER_EGGS.find((egg) => egg.id === 'advantage-win')?.does,
+      'confetti and a thumbs-up when points are tied and advantages decide the match',
+    );
+    assert.equal(
+      EASTER_EGGS.find((egg) => egg.id === 'dq-reaction')?.does,
+      'a walk-off when a competitor is disqualified',
+    );
   });
 
   it('the controller has one Easter egg box, the DQ box is gone, and the grandmaster box is untouched', () => {

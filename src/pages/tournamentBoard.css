@@ -299,6 +299,40 @@ main.tournament.tournament--fill .bracket--tree-64 {
   line-height: 1;
 }
 
+/* Restore control. Only mounted while the bottom menu is hidden. Bottom-right:
+   the volume HUD sits on the left edge. Safe-area insets clear the home
+   indicator and a landscape notch. */
+main.tournament > .tournament__show-menu {
+  position: fixed;
+  z-index: 40;
+  right: calc(0.7rem + env(safe-area-inset-right, 0px));
+  bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  background: rgba(7, 13, 24, 0.94);
+  color: #f5f1e8;
+  -webkit-text-fill-color: #f5f1e8;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+  font-size: 0.9rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+/* Phone portrait and iPhone landscape. Desktop and TV keep the smaller website pills.
+   44px is the touch size; TV Clean still hides the row via display:none on the parents. */
+@media (max-width: 440px), ((orientation: landscape) and (max-height: 520px)) {
+  main.tournament .t-mark,
+  main.tournament .t-score,
+  main.tournament .t-undo {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Jump / auto-focus next unplayed match highlight */
 .t-match--next .t-match__bouts {
   outline: 2px solid rgba(142, 195, 239, 0.88);

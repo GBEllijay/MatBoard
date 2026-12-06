@@ -4,11 +4,18 @@ export const MIN_SCALE_FLOOR = 0.12;
 export const MAX_SCALE = 3;
 export const AUTO_FIT_MARGIN = 0.90;
 export const AUTO_FIT_MAX_SCALE = 2.2;
-/** Portrait (width/height <= 3/4, same as the stacked-tree CSS): auto-fit does not shrink; the stacked tree scrolls. Landscape still shrinks to fit, except Competition trees which are sized for a 720p board. */
+/** Portrait (width/height <= 3/4, same as the stacked-tree CSS): auto-fit does not shrink; the stacked tree scrolls. A short landscape phone does the same so WIN, DQ, and SCORE stay full size and the tree pans. Taller landscape (a TV or iPad) still shrinks to fit. */
 export const AUTO_FIT_PORTRAIT_MIN_SCALE = 1;
+/** Same cutoff as the phone landscape rules in index.css (`max-height: 520px`). */
+export const PHONE_LANDSCAPE_MAX_HEIGHT = 520;
 /** Matches the portrait stacked-tree rule in tournamentBoard.css (`max-aspect-ratio: 3/4`). */
 export function isPortraitBoard(viewW: number, viewH: number): boolean {
   return viewH > 0 && viewW / viewH <= 3 / 4;
+}
+
+/** iPhone landscape. Height is the short side, at or under 520 CSS pixels, and the board is not portrait. */
+export function isPhoneLandscapeBoard(viewW: number, viewH: number): boolean {
+  return viewH > 0 && viewH <= PHONE_LANDSCAPE_MAX_HEIGHT && !isPortraitBoard(viewW, viewH);
 }
 
 export function fitScale(viewW: number, viewH: number, contentW: number, contentH: number): number {
@@ -31,7 +38,10 @@ export function autoFitScale(
   if (contentW <= 0 || contentH <= 0 || viewW <= 0 || viewH <= 0) return 1;
   const safeMargin = Math.min(1, Math.max(0.5, margin));
   const raw = fitScale(viewW * safeMargin, viewH * safeMargin, contentW, contentH);
-  const min = isPortraitBoard(viewW, viewH) ? AUTO_FIT_PORTRAIT_MIN_SCALE : MIN_SCALE_FLOOR;
+  const min =
+    isPortraitBoard(viewW, viewH) || isPhoneLandscapeBoard(viewW, viewH)
+      ? AUTO_FIT_PORTRAIT_MIN_SCALE
+      : MIN_SCALE_FLOOR;
   return Math.min(maxScale, Math.max(min, raw));
 }
 
