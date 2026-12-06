@@ -1215,14 +1215,54 @@
 }
 
 
-/* Homepage CTAs and feature cards that open /white. */
+/* Homepage CTAs and feature cards that open /white, including the hero previews. */
 .home.home--store .sf-nav-links a,
 .home.home--store .sf-alpha,
 .home.home--store a.sf-points,
 .home.home--store a.sf-between-copy,
-.home.home--store .sf-figure-hit {
+.home.home--store .sf-figure-hit,
+.home.home--store a.sfh-shot-link {
   text-decoration: none;
   color: inherit;
+  cursor: pointer;
+}
+
+.home.home--store a.sfh-shot-link {
+  display: block;
+  border-radius: 20px;
+}
+
+@media (hover: hover) {
+  .home.home--store a.sf-points:hover,
+  .home.home--store a.sf-between-copy:hover,
+  .home.home--store a.sf-figure-hit:hover .sf-print,
+  .home.home--store a.sfh-shot-link:hover .sfh-block {
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home.home--store a.sf-points,
+  .home.home--store a.sf-between-copy,
+  .home.home--store .sf-print,
+  .home.home--store a.sfh-shot-link .sfh-block {
+    transition: border-color 160ms ease, transform 160ms ease;
+  }
+
+  .home.home--store a.sf-points:active,
+  .home.home--store a.sf-between-copy:active,
+  .home.home--store a.sf-figure-hit:active .sf-print,
+  .home.home--store a.sfh-shot-link:active .sfh-block {
+    transform: translateY(1px);
+  }
+}
+
+.home.home--store a.sf-points:focus-visible,
+.home.home--store a.sf-between-copy:focus-visible,
+.home.home--store a.sf-figure-hit:focus-visible,
+.home.home--store a.sfh-shot-link:focus-visible {
+  outline: 3px solid #f4ecd8;
+  outline-offset: 3px;
 }
 
 .home.home--store .sf-figure-hit {

@@ -28,6 +28,47 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: `/opt/cursor/artifacts/${name}.png`, fullPage: true });
 }
 
+test('hero scoreboard and round timer previews open the same routes as the other cards', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const boardPreview = page.getByRole('link', { name: 'Open the scoreboard' });
+  const timerLinks = page.getByRole('link', { name: 'Open the round timer' });
+  await expect(boardPreview).toHaveCount(1);
+  await expect(boardPreview).toHaveAttribute('href', '/white');
+  await expect(boardPreview.locator('img')).toHaveAttribute('src', '/storefront/scoreboard.png');
+  await expect(timerLinks).toHaveCount(2);
+  await expect(timerLinks.nth(0)).toHaveAttribute('href', '/white');
+  await expect(timerLinks.nth(0).locator('img')).toHaveAttribute('src', '/storefront/round-timer.png');
+  await expect(timerLinks.nth(1)).toHaveAttribute('href', '/white');
+  await expect(page.locator('#scoreboard a.sf-points')).toHaveAttribute('href', '/white');
+  await expect(page.locator('#scoreboard a.sf-figure-hit')).toHaveAttribute('href', '/white');
+  await expect(page.locator('#round-timer a.sf-figure-hit')).toHaveAttribute('href', '/white');
+  const stack = await page.evaluate(() => {
+    const top = (el: Element | null) => (el ? el.getBoundingClientRect().top + window.scrollY : -1);
+    return {
+      stores: top(document.querySelector('.sfh-stores')),
+      board: top(document.querySelector('a.sfh-shot-link')),
+      timer: top(document.querySelectorAll('a.sfh-shot-link')[1] ?? null),
+      caption: top(document.querySelector('.sfh--e .sfh-sub')),
+    };
+  });
+  expect(stack.stores).toBeLessThan(stack.board);
+  expect(stack.board).toBeLessThan(stack.timer);
+  expect(stack.timer).toBeLessThan(stack.caption);
+
+  await boardPreview.click();
+  await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
+  await page.goto('/');
+  await page.locator('a.sfh-shot-link').nth(1).click();
+  await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
+
+  await page.addInitScript(() => localStorage.setItem('advantage.whiteUnlocked', '1'));
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Open the scoreboard' }).click();
+  await expect(page).toHaveURL(/\/white$/);
+  await expect(page.getByText('Live Bout')).toBeVisible();
+});
+
 test('public homepage sells Advantage White and links coming soon to the edition picker', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');

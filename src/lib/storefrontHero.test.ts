@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { STOREFRONT_ROUND_TIMER_HREF, STOREFRONT_SCOREBOARD_HREF } from './storefront.ts';
 import { DEFAULT_HERO_VARIANT, HERO_VARIANTS, heroVariantOf } from './storefrontHero.ts';
 import { preservesAppHomeQuery } from './submenuNav.ts';
 
@@ -97,6 +98,41 @@ test('E: board and the whole black round timer stacked as two equal 16:9 blocks 
   assert.match(rule('.home.home--store .sfh--e .sfh-stage'), /flex-direction: column;[^}]*gap: 14px;/);
   // Neither block is cropped or stretched: both frames keep the shared 16:9 ratio.
   assert.match(rule('.home.home--store .sfh-frame'), /aspect-ratio: 16 \/ 9/);
+});
+
+test('E previews are links to the same routes as the other scoreboard and round timer cards', () => {
+  const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../App.tsx', import.meta.url), 'utf8');
+  assert.equal(STOREFRONT_SCOREBOARD_HREF, '/white');
+  assert.equal(STOREFRONT_ROUND_TIMER_HREF, '/white');
+
+  const board = page.slice(page.indexOf('id="scoreboard"'), page.indexOf('id="round-timer"'));
+  const timer = page.slice(page.indexOf('id="round-timer"'), page.indexOf('id="brackets"'));
+  assert.equal(board.match(/STOREFRONT_SCOREBOARD_HREF/g)?.length, 2, 'scoreboard card and picture share one target');
+  assert.match(board, /to=\{STOREFRONT_SCOREBOARD_HREF\} aria-label="Open Advantage BJJ Scoreboard"/);
+  assert.match(board, /STOREFRONT_WOODBLOCKS\.scoreboard\} to=\{STOREFRONT_SCOREBOARD_HREF\}/);
+  assert.equal(timer.match(/STOREFRONT_ROUND_TIMER_HREF/g)?.length, 2, 'round timer picture and card share one target');
+  assert.match(timer, /STOREFRONT_WOODBLOCKS\.timer\} to=\{STOREFRONT_ROUND_TIMER_HREF\}/);
+  assert.match(timer, /to=\{STOREFRONT_ROUND_TIMER_HREF\} aria-label="Open the round timer"/);
+
+  const e = tsx.slice(tsx.indexOf("variant === 'e'"));
+  const scoreLink = e.indexOf('aria-label="Open the scoreboard"');
+  const timerLink = e.indexOf('aria-label="Open the round timer"');
+  const scoreShot = e.indexOf('shot={SCOREBOARD}');
+  const timerShot = e.indexOf('shot={ROUND_TIMER}');
+  assert.match(e, /<Link className="sfh-shot-link" to=\{STOREFRONT_SCOREBOARD_HREF\} aria-label="Open the scoreboard">/);
+  assert.match(e, /<Link className="sfh-shot-link" to=\{STOREFRONT_ROUND_TIMER_HREF\} aria-label="Open the round timer">/);
+  assert.ok(scoreLink > -1 && scoreShot > scoreLink && timerLink > scoreShot && timerShot > timerLink, 'each preview sits inside its own link');
+  assert.equal(e.match(/className="sfh-shot-link"/g)?.length, 2);
+
+  const hub = app.slice(app.indexOf('function WhiteHubRoute'), app.indexOf('function WhiteLiveRoute'));
+  assert.match(hub, /if \(!whiteHubAllowed\(unlocked\)\) return <GuardRedirect to=\{WHITE_BUY_PATH\} \/>/);
+
+  assert.match(storefrontCss, /\.sfh-shot-link \{[^}]*cursor:\s*pointer/);
+  assert.match(storefrontCss, /\.sfh-shot-link \{[^}]*display:\s*block/);
+  assert.match(storefrontCss, /a\.sf-points:hover,\s*\.home\.home--store a\.sf-between-copy:hover,\s*\.home\.home--store a\.sf-figure-hit:hover \.sf-print,\s*\.home\.home--store a\.sfh-shot-link:hover \.sfh-block \{\s*border-color: rgba\(255, 255, 255, 0\.32\);/);
+  assert.match(storefrontCss, /a\.sf-points:active,\s*\.home\.home--store a\.sf-between-copy:active,\s*\.home\.home--store a\.sf-figure-hit:active \.sf-print,\s*\.home\.home--store a\.sfh-shot-link:active \.sfh-block \{\s*transform: translateY\(1px\);/);
+  assert.match(storefrontCss, /a\.sfh-shot-link:focus-visible \{\s*outline: 3px solid #f4ecd8;/);
 });
 
 test('hero e: board and timer are the text card width and share the mat picture right edge', () => {

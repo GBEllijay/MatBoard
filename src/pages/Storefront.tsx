@@ -18,6 +18,8 @@ import {
   STOREFRONT_SKIN_EYEBROW,
   STOREFRONT_SKIN_SHOT,
   STOREFRONT_SKIN_TITLE,
+  STOREFRONT_ROUND_TIMER_HREF,
+  STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_TIMER,
   STOREFRONT_TIMER_SKINS,
   STOREFRONT_WIN_BUY_KICKER,
@@ -55,7 +57,7 @@ export function StorefrontPage() {
         <div className="sf-tex" aria-hidden="true" />
         <div className="sf-wrap">
           <div className="sf-pair">
-            <Link className="sf-points" to="/white" aria-label="Open Advantage BJJ Scoreboard">
+            <Link className="sf-points" to={STOREFRONT_SCOREBOARD_HREF} aria-label="Open Advantage BJJ Scoreboard">
               {STOREFRONT_POINTS.map((point) => (
                 <div key={point.id} className={`sf-point sf-point--${point.id}`}>
                   <h3>{point.title}</h3>
@@ -63,7 +65,7 @@ export function StorefrontPage() {
                 </div>
               ))}
             </Link>
-            <Woodblock shot={STOREFRONT_WOODBLOCKS.scoreboard} />
+            <Woodblock shot={STOREFRONT_WOODBLOCKS.scoreboard} to={STOREFRONT_SCOREBOARD_HREF} />
           </div>
         </div>
       </section>
@@ -127,8 +129,8 @@ export function StorefrontPage() {
 
       <div className="sf-wrap">
         <section className="sf-between" id="round-timer" aria-labelledby="store-timer">
-          <Woodblock shot={STOREFRONT_WOODBLOCKS.timer} />
-          <Link className="sf-between-copy" to="/white" aria-label="Open the round timer">
+          <Woodblock shot={STOREFRONT_WOODBLOCKS.timer} to={STOREFRONT_ROUND_TIMER_HREF} />
+          <Link className="sf-between-copy" to={STOREFRONT_ROUND_TIMER_HREF} aria-label="Open the round timer">
             <div className="sf-eyebrow">{STOREFRONT_TIMER.eyebrow}</div>
             <h2 id="store-timer">{STOREFRONT_TIMER.title}</h2>
             <p>{STOREFRONT_TIMER.body}</p>
@@ -199,7 +201,7 @@ export function StorefrontPage() {
 
 function Woodblock({
   shot,
-  to = '/white',
+  to = STOREFRONT_SCOREBOARD_HREF,
 }: {
   shot: (typeof STOREFRONT_WOODBLOCKS)[keyof typeof STOREFRONT_WOODBLOCKS];
   to?: string;

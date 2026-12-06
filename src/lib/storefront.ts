@@ -57,6 +57,18 @@ export const STOREFRONT_NAV = [
   { href: '/white#brackets', label: 'Brackets' },
 ] as const;
 
+/**
+ * Homepage scoreboard cards, pictures, and the hero preview.
+ * `/white` opens the hub when this browser is unlocked, and the buy page when it is locked.
+ */
+export const STOREFRONT_SCOREBOARD_HREF = '/white';
+
+/**
+ * Homepage round timer cards, pictures, and the hero preview.
+ * Same hub route, and the same lock, as the scoreboard cards.
+ */
+export const STOREFRONT_ROUND_TIMER_HREF = '/white';
+
 export const STOREFRONT_POINTS = [
   {
     id: 'points',

@@ -17,6 +17,8 @@ import {
   STOREFRONT_OR,
   STOREFRONT_PLAY_STORE_LABEL,
   STOREFRONT_PRICE_LABEL,
+  STOREFRONT_ROUND_TIMER_HREF,
+  STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_STORES_LEAD,
 } from '../lib/storefront';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
@@ -305,12 +307,16 @@ export function StorefrontHero() {
             <Cta />
           </div>
           <div className="sfh-stage">
-            <div className="sfh-block">
-              <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" className="sfh-frame--block" />
-            </div>
-            <div className="sfh-block sfh-block--timer">
-              <Shot shot={ROUND_TIMER} alt="Advantage round timer showing round 1 of 5 at 05:00" className="sfh-frame--block" />
-            </div>
+            <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label="Open the scoreboard">
+              <div className="sfh-block">
+                <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" className="sfh-frame--block" />
+              </div>
+            </Link>
+            <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label="Open the round timer">
+              <div className="sfh-block sfh-block--timer">
+                <Shot shot={ROUND_TIMER} alt="Advantage round timer showing round 1 of 5 at 05:00" className="sfh-frame--block" />
+              </div>
+            </Link>
           </div>
         </div>
       ) : null}
