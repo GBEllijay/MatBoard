@@ -11,9 +11,15 @@ import {
 } from '../lib/siteFooter';
 import {
   STOREFRONT_BRACKETS,
+  STOREFRONT_MAT_BAND,
   STOREFRONT_NAV,
   STOREFRONT_POINTS,
+  STOREFRONT_SKIN_BODY,
+  STOREFRONT_SKIN_EYEBROW,
+  STOREFRONT_SKIN_SHOT,
+  STOREFRONT_SKIN_TITLE,
   STOREFRONT_TIMER,
+  STOREFRONT_TIMER_SKINS,
   STOREFRONT_WIN_BUY_KICKER,
   STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_WOODBLOCKS,
@@ -44,6 +50,65 @@ export function StorefrontPage() {
       </header>
 
       <StorefrontHero />
+
+      <section className="sf-matband" id="on-the-mat" aria-labelledby="store-mat">
+        <div className="sf-wrap">
+          <div className="sf-matband-copy">
+            <div className="sf-eyebrow">{STOREFRONT_MAT_BAND.eyebrow}</div>
+            <h2 id="store-mat">{STOREFRONT_MAT_BAND.title}</h2>
+            <p>{STOREFRONT_MAT_BAND.body}</p>
+          </div>
+          <figure className="sf-matband-figure">
+            <div className="sf-mat-print">
+              <picture>
+                <source srcSet={STOREFRONT_MAT_BAND.webp} type="image/webp" />
+                <img
+                  src={STOREFRONT_MAT_BAND.jpg}
+                  alt={STOREFRONT_MAT_BAND.alt}
+                  width={STOREFRONT_MAT_BAND.width}
+                  height={STOREFRONT_MAT_BAND.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <figcaption className="sf-caption">
+              <b>{STOREFRONT_MAT_BAND.caption}</b>
+              <span>{STOREFRONT_MAT_BAND.detail}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="sf-skins" id="skins" aria-labelledby="store-skins">
+        <div className="sf-wrap sf-skins-head">
+          <div className="sf-eyebrow">{STOREFRONT_SKIN_EYEBROW}</div>
+          <h2 id="store-skins">{STOREFRONT_SKIN_TITLE}</h2>
+          <p>{STOREFRONT_SKIN_BODY}</p>
+        </div>
+        <div className="sf-wrap sf-skin-rail">
+          <ul className="sf-skin-scroller" aria-label="Round timer skins">
+            {STOREFRONT_TIMER_SKINS.map((skin) => (
+              <li key={skin.id} className="sf-skin-card" data-skin={skin.id}>
+                <figure className="sf-skin-shot">
+                  <img
+                    src={`/homepage/skins/${skin.file}.webp`}
+                    alt={skin.alt}
+                    width={STOREFRONT_SKIN_SHOT.width}
+                    height={STOREFRONT_SKIN_SHOT.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>
+                    <b>{skin.label}</b>
+                    {'mark' in skin ? <span className="sf-skin-mark">{skin.mark}</span> : null}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className="sf-band" id="scoreboard" aria-label="Scoreboard">
         <div className="sf-tex" aria-hidden="true" />

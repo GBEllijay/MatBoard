@@ -103,6 +103,60 @@ export const STOREFRONT_BRACKETS = {
   body: 'Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.',
 } as const;
 
+/**
+ * Band under the hero. The print is the coach-with-phone Great Wave timer
+ * already shipped for the buy page (`public/homepage/woodblock-coach-wave-timer`).
+ */
+export const STOREFRONT_MAT_BAND = {
+  eyebrow: 'Woodblock',
+  title: 'On the mat. On the gym TV.',
+  body: 'Players on the blue mats. The round timer on the wall, with a Great Wave behind the clock. The phone in hand runs it.',
+  webp: '/homepage/woodblock-coach-wave-timer.webp',
+  jpg: '/homepage/woodblock-coach-wave-timer.jpg',
+  width: 1280,
+  height: 720,
+  alt: 'Woodblock print of jiu-jitsu players on blue mats, a phone in hand, and the round timer on the gym TV against a Great Wave',
+  caption: 'Round timer on the wall',
+  detail: 'The phone on the mat runs the clock.',
+} as const;
+
+export const STOREFRONT_SKIN_EYEBROW = 'Skins';
+export const STOREFRONT_SKIN_TITLE = 'Choose your skin. Pick your vibe.';
+export const STOREFRONT_SKIN_BODY = '21 round timer skins. Arcade Fighter leads, with COMBATE! on the clock.';
+
+/** Landscape work stills, 960×442 WebP. Same frame for every skin. */
+export const STOREFRONT_SKIN_SHOT = { width: 960, height: 442 } as const;
+
+/**
+ * Round-timer lookbook. Arcade Fighter (COMBATE!) leads; the rest follow the
+ * timer catalog: Classic, Advantage, the gym clocks, then the polished families.
+ * Stills are compressed from the marketing landscape renders so a phone does
+ * not mount viewport-sized skin CSS.
+ */
+export const STOREFRONT_TIMER_SKINS = [
+  { id: 'arcade-fighter', label: 'Arcade Fighter', file: 'arcade-fighter', mark: 'COMBATE!', alt: 'Arcade Fighter round timer skin, COMBATE! above a 03:42 clock' },
+  { id: 'classic', label: 'Classic', file: 'classic', alt: 'Classic round timer skin, black board at 03:42' },
+  { id: 'advantage', label: 'Advantage', file: 'advantage', alt: 'Advantage round timer skin at 03:42' },
+  { id: 'led-gym-wall', label: 'LED Gym Wall Clock', file: 'led-gym-wall', alt: 'LED Gym Wall Clock round timer skin, red digits at 03:42' },
+  { id: 'true-flip', label: 'True Flip-Card Interval', file: 'true-flip', alt: 'True Flip-Card Interval round timer skin at 03:42' },
+  { id: 'tatami', label: 'Work/Rest Color-Shift Tatami', file: 'tatami', alt: 'Work/Rest Color-Shift Tatami round timer skin at 03:42' },
+  { id: 'kids-arcade', label: 'Kids Arcade', file: 'kids-arcade', alt: 'Kids Arcade round timer skin at 03:42' },
+  { id: 'kids-sticker', label: 'Kids Sticker', file: 'kids-sticker', alt: 'Kids Sticker round timer skin at 03:42' },
+  { id: 'stage', label: 'Stage', file: 'stage', alt: 'Stage round timer skin at 03:42' },
+  { id: 'heavy-metal', label: 'Heavy Metal', file: 'heavy-metal', alt: 'Heavy Metal round timer skin at 03:42' },
+  { id: 'brasil', label: 'Brasil', file: 'brasil', alt: 'Brasil round timer skin at 03:42' },
+  { id: 'calcadao', label: 'Calçadão', file: 'calcadao', alt: 'Calçadão round timer skin at 03:42' },
+  { id: 'woodblock', label: 'Woodblock', file: 'woodblock', alt: 'Woodblock round timer skin at 03:42' },
+  { id: 'reggae', label: 'Reggae', file: 'reggae', alt: 'Reggae round timer skin at 03:42' },
+  { id: 'psychedelic', label: 'Psychedelic', file: 'psychedelic', alt: 'Psychedelic round timer skin at 03:42' },
+  { id: 'visionary', label: 'Visionary', file: 'visionary', alt: 'Visionary round timer skin at 03:42' },
+  { id: 'creature-anime', label: 'Creature Anime', file: 'creature-anime', alt: 'Creature Anime round timer skin at 03:42' },
+  { id: 'idol-hunters', label: 'Idol Hunters', file: 'idol-hunters', alt: 'Idol Hunters round timer skin at 03:42' },
+  { id: 'shinobi-anime', label: 'Shinobi Anime', file: 'shinobi-anime', alt: 'Shinobi Anime round timer skin at 03:42' },
+  { id: 'dungeon-quest', label: 'Dungeon Quest', file: 'dungeon-quest', alt: 'Dungeon Quest round timer skin at 03:42' },
+  { id: 'mech-battle', label: 'Mech Battle', file: 'mech-battle', alt: 'Mech Battle round timer skin at 03:42' },
+] as const;
+
 export const STOREFRONT_PROGRESS_EYEBROW = 'Progression';
 
 /** Owner: this heading opens the pre-Pass-2 product picker, not checkout. */
