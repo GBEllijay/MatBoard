@@ -2,10 +2,12 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DeviceMediaInput } from './DeviceMediaInput';
 import { ImageRightsGate, useImageRightsConfirm } from './ImageRightsConfirm';
+import { PhotoTakeChoose } from './PhotoTakeChoose';
 import { useGymLogo } from '../hooks/useGymBrand';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
 import { saveGymLogoFile } from '../lib/gymLogo';
 import { PHOTO_PICKER_ACCEPT } from '../lib/mediaPicker';
+import { TIMER_BG_CAPTURE_ID, TIMER_BG_LIBRARY_ID } from '../lib/photoCapture';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { quotaAddNote } from '../lib/storageQuota';
 import {
@@ -17,7 +19,6 @@ import {
   timerBackgroundStorageAvailable,
 } from '../lib/timerBackdrop';
 
-const BG_INPUT_ID = 'timer-bg-library';
 const LOGO_INPUT_ID = 'timer-logo-library';
 
 /**
@@ -31,7 +32,6 @@ export function TimerBackdropOptions() {
   const { prefs, unlocked } = useEffectiveTimerBackdrop();
   const bgUrl = useTimerBackgroundUrl(prefs.backgroundStamp);
   const gymLogo = useGymLogo();
-  const bgRef = useRef<HTMLInputElement>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -89,14 +89,17 @@ export function TimerBackdropOptions() {
           <span className="timer-backdrop__preview-clock">5:00</span>
         </div>
         <div className="timer-backdrop__actions">
-          <button
-            type="button"
-            className="btn"
+          <PhotoTakeChoose
+            captureId={TIMER_BG_CAPTURE_ID}
+            libraryId={TIMER_BG_LIBRARY_ID}
+            libraryAccept={PHOTO_PICKER_ACCEPT}
             disabled={!canStore || busy}
-            onClick={() => bgRef.current?.click()}
-          >
-            {busy ? 'Saving…' : hasBg ? 'Replace background' : IOS_WHITE_BUNDLE ? 'Add background' : 'Upload background'}
-          </button>
+            nativeLabel={busy ? 'Saving…' : hasBg ? 'Replace background' : 'Add background'}
+            status={busy ? 'Saving…' : ''}
+            onFile={(file) => void onBackground([file])}
+            look="timer"
+            portalInputs
+          />
           {hasBg ? (
             <button
               type="button"
@@ -173,13 +176,6 @@ export function TimerBackdropOptions() {
         ? null
         : createPortal(
             <>
-              <DeviceMediaInput
-                id={BG_INPUT_ID}
-                className="timer-bg-file"
-                inputRef={bgRef}
-                accept={PHOTO_PICKER_ACCEPT}
-                onFiles={onBackground}
-              />
               <DeviceMediaInput
                 id={LOGO_INPUT_ID}
                 className="timer-logo-file"

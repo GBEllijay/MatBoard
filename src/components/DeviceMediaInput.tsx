@@ -18,6 +18,9 @@ type Props = {
   capture?: CaptureFacing;
   multiple?: boolean;
   className?: string;
+  disabled?: boolean;
+  /** Desktop webcam uses a button, so the spare capture input stays out of the way. */
+  ariaHidden?: boolean;
   onFiles: (files: readonly File[]) => void | Promise<void>;
 };
 
@@ -41,6 +44,8 @@ export function DeviceMediaInput({
   capture,
   multiple = false,
   className,
+  disabled = false,
+  ariaHidden = false,
   onFiles,
 }: Props) {
   const cancelledAt = useRef(0);
@@ -92,6 +97,8 @@ export function DeviceMediaInput({
       accept={accept}
       {...(capture ? { capture } : {})}
       multiple={multiple}
+      disabled={disabled}
+      aria-hidden={ariaHidden || undefined}
       tabIndex={-1}
       onChange={onChange}
     />
