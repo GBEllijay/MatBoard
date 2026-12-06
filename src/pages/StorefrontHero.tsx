@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useWhiteBilling } from '../hooks/useWhiteBilling';
 import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
 import { withCheckoutNonce } from '../lib/codeRedeemClient';
 import {
@@ -7,6 +8,7 @@ import {
   STOREFRONT_BUY_PATH,
   STOREFRONT_HERO,
   STOREFRONT_HERO_BUY_TEXT,
+  STOREFRONT_MONTHLY_CANCEL_NOTE,
   STOREFRONT_MONTHLY_EDITION,
   STOREFRONT_MONTHLY_LABEL,
   STOREFRONT_MONTHLY_NOTE,
@@ -176,14 +178,25 @@ function MonthlyButton() {
 
 /** Yellow one-time button, monthly subscription, then the app-store row. */
 export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) {
+  const billing = useWhiteBilling();
+  const ownsUnlock = billing === 'monthly' || billing === 'onetime';
   return (
     <div className={`sfh-cta sf-offer sf-offer--${placement}`}>
       <StorefrontBuyButton />
+      {billing === 'monthly' ? (
+        <p className="sfh-switch-note" role="note" data-testid="monthly-switch-note">
+          {STOREFRONT_MONTHLY_CANCEL_NOTE}
+        </p>
+      ) : null}
       <p className="sfh-fine">{STOREFRONT_HERO.fine}</p>
-      <p className="sfh-or">
-        <span>{STOREFRONT_OR}</span>
-      </p>
-      <MonthlyButton />
+      {ownsUnlock ? null : (
+        <>
+          <p className="sfh-or">
+            <span>{STOREFRONT_OR}</span>
+          </p>
+          <MonthlyButton />
+        </>
+      )}
       <StoreBadges />
     </div>
   );

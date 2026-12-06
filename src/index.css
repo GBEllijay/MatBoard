@@ -19844,6 +19844,13 @@ a.plan-pick {
   user-select: text;
 }
 
+.home .buy p.buy__switch-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  font-size: 14px;
+}
+
 .home .buy p.buy__hint,
 .home .buy p.soon-ad__includes,
 .home .buy p.soon-ad__aside,

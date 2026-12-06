@@ -32,6 +32,9 @@ export const STOREFRONT_MONTHLY_EDITION = WHITE_MONTHLY_EDITION;
 export const STOREFRONT_MONTHLY_LABEL = 'Monthly Subscription';
 export const STOREFRONT_MONTHLY_PRICE_LABEL = formatUsdFromCents(WHITE_MONTHLY_PRICE_CENTS);
 export const STOREFRONT_MONTHLY_NOTE = 'per month, cancel anytime';
+/** Shown beside the one-time button when this browser already confirmed a monthly plan. */
+export const STOREFRONT_MONTHLY_CANCEL_NOTE =
+  "You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.";
 export const STOREFRONT_MONTHLY_SOON = 'Coming soon';
 export const STOREFRONT_OR = 'or';
 export const STOREFRONT_STORES_LEAD = 'Prefer an app store?';

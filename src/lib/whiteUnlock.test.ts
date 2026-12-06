@@ -10,7 +10,9 @@ import {
   isWhiteRestoreEmail,
   isWhiteUnlocked,
   lockWhite,
+  rememberWhiteBilling,
   rememberWhitePurchase,
+  readWhiteBilling,
   restoreWhiteByEmail,
   setWhiteUnlocked,
   whiteEntryPath,
@@ -132,4 +134,15 @@ test('restore rejects a bad email before lookup and reports a failed lookup', as
   const lookup = await restoreWhiteByEmail('buyer@gym.com');
   assert.equal(lookup.ok, false);
   assert.equal(isWhiteUnlocked(), false);
+});
+
+test('a confirmed monthly plan is remembered on this browser and cleared when White is locked', () => {
+  rememberWhiteBilling('monthly');
+  assert.equal(readWhiteBilling(), 'monthly');
+  lockWhite();
+  assert.equal(readWhiteBilling(), null);
+  rememberWhiteBilling('onetime');
+  assert.equal(readWhiteBilling(), 'onetime');
+  setWhiteUnlocked(false);
+  assert.equal(readWhiteBilling(), null);
 });
