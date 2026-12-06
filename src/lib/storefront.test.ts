@@ -12,6 +12,7 @@ import {
   STOREFRONT_APP_STORE_LABEL,
   STOREFRONT_HERO_BUY_LABEL,
   STOREFRONT_HERO_BUY_TEXT,
+  STOREFRONT_MONTHLY_CANCEL_NOTE,
   STOREFRONT_MONTHLY_EDITION,
   STOREFRONT_MONTHLY_LABEL,
   STOREFRONT_MONTHLY_NOTE,
@@ -213,6 +214,10 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   assert.equal(STOREFRONT_MONTHLY_LABEL, 'Monthly Subscription');
   assert.equal(STOREFRONT_MONTHLY_PRICE_LABEL, '$1.99');
   assert.equal(STOREFRONT_MONTHLY_NOTE, 'per month, cancel anytime');
+  assert.equal(
+    STOREFRONT_MONTHLY_CANCEL_NOTE,
+    "You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.",
+  );
   assert.equal(STOREFRONT_MONTHLY_SOON, 'Coming soon');
   assert.equal(STOREFRONT_OR, 'or');
   assert.equal(STOREFRONT_STORES_LEAD, 'Prefer an app store?');
@@ -221,6 +226,7 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   const copy = [
     STOREFRONT_MONTHLY_LABEL,
     STOREFRONT_MONTHLY_NOTE,
+    STOREFRONT_MONTHLY_CANCEL_NOTE,
     STOREFRONT_OR,
     STOREFRONT_STORES_LEAD,
     STOREFRONT_APP_STORE_LABEL,
@@ -229,6 +235,12 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   ].join('\n');
   assert.doesNotMatch(copy, /\b(alpha|student|coach|pro)\b/i);
   assert.match(hero, /edition: STOREFRONT_MONTHLY_EDITION/);
+  assert.match(hero, /billing === 'monthly'/);
+  assert.match(hero, /STOREFRONT_MONTHLY_CANCEL_NOTE/);
+  assert.match(hero, /data-testid="monthly-switch-note"/);
+  const buy = readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8');
+  assert.match(buy, /onMonthlyPlan/);
+  assert.match(buy, /STOREFRONT_MONTHLY_CANCEL_NOTE/);
   assert.match(hero, /WHITE_CHECKOUT_API/);
   assert.match(hero, /aria-disabled="true"/);
   assert.match(hero, /href="#"/);

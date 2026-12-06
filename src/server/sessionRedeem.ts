@@ -206,6 +206,7 @@ export async function handleSessionRedeem(
     source: 'stripe',
   };
   if (accountId) response.accountId = accountId;
+  if (product === API_PRODUCT_ID) response.billing = whiteMonthly ? 'monthly' : 'onetime';
   if (token) response.token = token;
   else {
     response.degraded = true;

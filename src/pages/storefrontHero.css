@@ -192,6 +192,15 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
+.home.home--store .sfh-switch-note {
+  margin: 12px 0 0;
+  max-width: 36em;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.82);
+}
+
 .home.home--store .sfh-or {
   display: flex;
   align-items: center;

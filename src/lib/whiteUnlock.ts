@@ -11,7 +11,43 @@ export const WHITE_UNLOCK_STORAGE_KEY = 'advantage.whiteUnlocked';
 /** Set when a code redeem includes an expiry. A Stripe purchase leaves this empty. */
 export const WHITE_EXPIRES_STORAGE_KEY = 'advantage.whiteExpiresAt';
 
+/** This browser's White purchase, when checkout confirmed it. Absent means unknown. */
+export const WHITE_BILLING_STORAGE_KEY = 'advantage.whiteBilling';
+
+export type WhiteBilling = 'monthly' | 'onetime';
+
 const listeners = new Set<() => void>();
+
+function notifyUnlock(): void {
+  listeners.forEach((fn) => fn());
+}
+
+function clearBilling(): void {
+  try {
+    localStorage.removeItem(WHITE_BILLING_STORAGE_KEY);
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+export function readWhiteBilling(): WhiteBilling | null {
+  try {
+    const value = localStorage.getItem(WHITE_BILLING_STORAGE_KEY);
+    return value === 'monthly' || value === 'onetime' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember a confirmed White checkout on this browser. */
+export function rememberWhiteBilling(billing: WhiteBilling): void {
+  try {
+    localStorage.setItem(WHITE_BILLING_STORAGE_KEY, billing);
+  } catch {
+    /* ignore quota / private mode */
+  }
+  notifyUnlock();
+}
 
 function writeFlag(unlocked: boolean): void {
   try {
@@ -21,12 +57,13 @@ function writeFlag(unlocked: boolean): void {
     } else {
       localStorage.removeItem(WHITE_UNLOCK_STORAGE_KEY);
       localStorage.removeItem(WHITE_EXPIRES_STORAGE_KEY);
+      clearBilling();
       localStorage.setItem(WHITE_RELOCK_KEY, '1');
     }
   } catch {
     /* ignore quota / private mode */
   }
-  listeners.forEach((fn) => fn());
+  notifyUnlock();
 }
 
 export function setWhiteExpiry(expiresAt: string | null): void {
@@ -64,11 +101,12 @@ export function setWhiteUnlocked(unlocked: boolean): void {
 export function lockWhite(): void {
   try {
     localStorage.removeItem(WHITE_UNLOCK_STORAGE_KEY);
+    clearBilling();
     localStorage.setItem(WHITE_RELOCK_KEY, '1');
   } catch {
     /* ignore quota / private mode */
   }
-  listeners.forEach((fn) => fn());
+  notifyUnlock();
   notifyEntitlement();
 }
 

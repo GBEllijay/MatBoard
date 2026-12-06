@@ -5,6 +5,7 @@ import { checkoutNonceHash, currentCheckoutNonce } from './checkoutNonce.ts';
 import { devicePublicJwk } from './deviceKey.ts';
 import { rememberAccountReference } from './accountReference.ts';
 import { acceptServerToken, clearOwnerTestToken, clearRelocksFor, readDeviceId } from './entitlement.ts';
+import { rememberWhiteBilling, type WhiteBilling } from './whiteUnlock.ts';
 import { applyOwnerTestGrant, clearOwnerTestGrant } from './ownerTestGrant.ts';
 import { applyServerGrant } from './serverGrant.ts';
 
@@ -77,7 +78,7 @@ export async function redeemAccessCode(code: string, email = ''): Promise<Redeem
 }
 
 export async function confirmCheckoutSession(sessionId: string): Promise<
-  { ok: true; product?: string; grants: string[]; accountId?: string } | { ok: false; error: string }
+  { ok: true; product?: string; grants: string[]; accountId?: string; billing?: WhiteBilling } | { ok: false; error: string }
 > {
   try {
     const publicJwk = await devicePublicJwk();
@@ -99,17 +100,26 @@ export async function confirmCheckoutSession(sessionId: string): Promise<
       grants?: string[];
       token?: string;
       accountId?: string;
+      billing?: string;
     };
     if (!response.ok || !body.entitled || !body.ok) {
       return { ok: false, error: body.error || "That payment isn't confirmed." };
     }
     const grants = Array.isArray(body.grants) ? body.grants.filter((door) => typeof door === 'string') : [];
+    const billing = body.billing === 'monthly' || body.billing === 'onetime' ? body.billing : undefined;
     if (body.accountId) rememberAccountReference(body.accountId);
+    if (billing) rememberWhiteBilling(billing);
     if (body.token) {
       // applyServerGrant clears the Lock marks on the flag path. The token path must too.
       if (await acceptServerToken(body.token)) clearRelocksFor(grants);
     } else applyServerGrant({ grants });
-    return { ok: true, product: body.product, grants, ...(body.accountId ? { accountId: body.accountId } : {}) };
+    return {
+      ok: true,
+      product: body.product,
+      grants,
+      ...(body.accountId ? { accountId: body.accountId } : {}),
+      ...(billing ? { billing } : {}),
+    };
   } catch {
     return { ok: false, error: 'Could not confirm that payment. Check your connection and try again.' };
   }

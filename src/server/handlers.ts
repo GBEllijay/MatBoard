@@ -19,6 +19,7 @@ import { isHalfOffCheckoutFlag } from '../lib/halfOff.ts';
 import { API_PRODUCT_COACH, API_PRODUCT_EXTRA_PROFILE, API_PRODUCT_ID, API_PRODUCT_MEDIA, API_PRODUCT_PRO, API_PRODUCT_STUDENT } from './routes.ts';
 import { EXTRA_PROFILE_LIST_PRICE_CENTS } from '../lib/productPrices.ts';
 import { WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS } from '../lib/whitePurchase.ts';
+import { scheduleWhiteMonthlyCancel } from './whiteMonthlyCancel.ts';
 import { HALF_OFF_MAX_USES, INSTRUCTOR_HALF_OFF_MAX_USES } from '../lib/proBundleMath.ts';
 import { siteFaceFromRequest } from '../lib/siteHosts.ts';
 import { isPublicHostGateEnabled, type PublicHostGateEnv } from './alphaGate.ts';
@@ -601,7 +602,7 @@ export async function handleWebhook(
       createdAt: stamp,
     };
     const stored = await store.save(record);
-    await mirrorPurchase(extras, {
+    const licenseId = await mirrorPurchase(extras, {
       email: stored.email,
       product: stored.product,
       source: 'stripe_payment',
@@ -609,10 +610,19 @@ export async function handleWebhook(
       sessionId: stored.sessionId,
       now: now(),
     });
+    // Stop a monthly Advantage bill at the period end. A Stripe miss does not undo this grant.
+    const monthlyCancelAtPeriodEnd = await scheduleWhiteMonthlyCancel({
+      env,
+      db: extras.db,
+      fetchImpl: extras.fetchImpl,
+      licenseId,
+      customerId: parsed.purchase.customerId,
+      sessionId: stored.sessionId,
+    });
     if (eventId && extras.db) {
       await extras.db.prepare(`INSERT OR IGNORE INTO stripe_events (event_id, received_at) VALUES (?, ?)`).bind(eventId, stamp).run();
     }
-    return json(200, { received: true, sessionId: stored.sessionId });
+    return json(200, { received: true, sessionId: stored.sessionId, monthlyCancelAtPeriodEnd });
   }
   if (parsed.action === 'record-coach') {
     const record: CoachEntitlement = {

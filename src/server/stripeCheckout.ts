@@ -89,6 +89,8 @@ export type CheckoutPurchase = {
   sessionId: string;
   amountTotal: number | null;
   currency: string | null;
+  /** Stripe customer on the Checkout Session, when Stripe sent one. */
+  customerId?: string;
 };
 
 const CHECKOUT_PLACEHOLDER = '{CHECKOUT_SESSION_ID}';
@@ -877,6 +879,16 @@ function currencyOf(row: Record<string, unknown>): string | null {
   return typeof row.currency === 'string' ? row.currency : null;
 }
 
+function customerIdOf(row: Record<string, unknown>): string {
+  const customer = row.customer;
+  if (typeof customer === 'string' && customer.startsWith('cus_')) return customer;
+  if (customer && typeof customer === 'object' && typeof (customer as { id?: unknown }).id === 'string') {
+    const id = (customer as { id: string }).id;
+    if (id.startsWith('cus_')) return id;
+  }
+  return '';
+}
+
 function checkoutDecision(row: Record<string, unknown>, env: StripeRuntimeEnv = {}): StripeEntitlementDecision {
   if (row.object !== 'checkout.session') return { action: 'invalid' };
   const product = readMetaProduct(row);
@@ -910,11 +922,13 @@ function checkoutDecision(row: Record<string, unknown>, env: StripeRuntimeEnv = 
     }
     if (!paid) return { action: 'ignore' };
     if (typeof row.id !== 'string' || !row.id.startsWith('cs_')) return { action: 'invalid' };
+    const customerId = customerIdOf(row);
     const purchase: CheckoutPurchase = {
       email: readEmail(row),
       sessionId: row.id,
       amountTotal: money(row, 'amount_total'),
       currency: currencyOf(row),
+      ...(customerId ? { customerId } : {}),
     };
     if (product === API_PRODUCT_STUDENT) {
       const promotionCodeId = promotionCodeIdFromSession(row);

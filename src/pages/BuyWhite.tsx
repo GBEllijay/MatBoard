@@ -10,6 +10,7 @@ import { useHalfOffArrival } from '../hooks/useHalfOffArrival';
 import { useCoachUnlocked } from '../hooks/useCoachUnlocked';
 import { useProUnlocked } from '../hooks/useProUnlocked';
 import { useStudentEditionUnlocked } from '../hooks/useStudentEditionUnlocked';
+import { useWhiteBilling } from '../hooks/useWhiteBilling';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { useRestoreSession } from '../hooks/useRestoreSession';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
@@ -20,6 +21,7 @@ import { STUDENT_LIST_PRICE_CENTS, WHITE_STORAGE_LINE } from '../lib/productPric
 import { PRODUCTS_PATH } from '../lib/productNames';
 import { studentEditionEntitled } from '../lib/studentEdition';
 import { buyCheckoutBody } from '../lib/halfOff';
+import { STOREFRONT_MONTHLY_CANCEL_NOTE } from '../lib/storefront';
 import {
   WHITE_CHECKOUT_API,
   WHITE_FEATURES,
@@ -61,6 +63,7 @@ export function BuyWhitePage() {
   const [studentError, setStudentError] = useState<string | null>(null);
   const halfOff = useHalfOffArrival();
   const unlocked = useWhiteUnlocked();
+  const onMonthlyPlan = useWhiteBilling() === 'monthly';
   const whitePricing = useWhitePublicPricing();
   const checkoutPriceLabel = formatUsdFromCents(whitePricing.activePriceCents);
   const studentOpen = studentEditionEntitled({
@@ -177,7 +180,7 @@ export function BuyWhitePage() {
     if (pending) return;
     setError(null);
     const typed = promoInput.trim();
-    if (unlocked && !typed) return;
+    if (unlocked && !onMonthlyPlan && !typed) return;
     if (typed) {
       setPending(true);
       const result = await redeemAlphaCode({
@@ -273,11 +276,16 @@ export function BuyWhitePage() {
                 Open Advantage BJJ Scoreboard
               </Link>
             ) : null}
-            {!unlocked || promoInput.trim() ? (
+            {onMonthlyPlan ? (
+              <p className="buy__switch-note" role="note" data-testid="monthly-switch-note">
+                {STOREFRONT_MONTHLY_CANCEL_NOTE}
+              </p>
+            ) : null}
+            {!unlocked || onMonthlyPlan || promoInput.trim() ? (
               <button className="btn btn--white" type="button" onClick={() => void onCheckoutClick()} disabled={pending}>
                 {pending
                   ? 'Opening checkout…'
-                  : unlocked
+                  : unlocked && !(onMonthlyPlan && !promoInput.trim())
                     ? 'Apply code'
                     : `Continue to checkout — ${checkoutPriceLabel}`}
               </button>
