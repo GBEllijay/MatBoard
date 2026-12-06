@@ -21853,9 +21853,10 @@ a.plan-pick {
 
 .bracket-roster .names-sheet__chrome {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
   padding: 0.35rem 0.45rem 0;
   background: linear-gradient(180deg, #2e8a56 0%, #217346 100%);
 }
@@ -21878,8 +21879,16 @@ a.plan-pick {
 
 .bracket-roster .names-sheet__tools {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  margin-left: auto;
   gap: 0.35rem;
+  /* Stay one row beside the tab when the bar is wide. On a phone, take the
+     full row so the pills wrap whole instead of clipping under the A–Z rail. */
+  min-width: min(100%, 19rem);
+  max-width: 100%;
 }
 
 .bracket-roster .names-sheet__tool {
@@ -21892,6 +21901,37 @@ a.plan-pick {
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bracket-roster__export {
+  display: inline-flex;
+}
+
+.bracket-roster__export-menu {
+  position: fixed;
+  z-index: 80;
+  display: grid;
+  gap: 0.4rem;
+  width: min(16.5rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: 0.55rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #14181f;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.bracket-roster__export-menu .btn {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.bracket-roster__export-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
 .bracket-roster .names-sheet__tool--btn {

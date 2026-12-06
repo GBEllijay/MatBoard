@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { BeltPill } from '../components/BeltPill';
 import { RosterIndex } from '../components/rosterCard/RosterIndex';
@@ -19,6 +20,7 @@ import {
   BRACKET_ROSTER_SAMPLE_PATH,
   WHITE_BRACKETS_PATH,
   addBracketRosterEntry,
+  bracketRosterExportFilename,
   emptyEntry,
   formatBracketRosterCsv,
   parseBracketRosterCsv,
@@ -29,7 +31,7 @@ import {
   type BracketRosterEntry,
 } from '../lib/bracketRosterStore';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
-import { saveTextFile } from '../lib/textFile';
+import { canShareTextFile, saveTextFile, sendTextFile } from '../lib/textFile';
 
 type Draft = Omit<BracketRosterEntry, 'id'>;
 
@@ -43,6 +45,87 @@ export function BracketRosterPage() {
   const [editDraft, setEditDraft] = useState<Draft>(emptyEntry);
   const [editError, setEditError] = useState('');
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const canSend = canShareTextFile();
+
+  useEffect(() => {
+    if (!roster.entries.length) setExportOpen(false);
+  }, [roster.entries.length]);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (exportButtonRef.current?.contains(target)) return;
+      if (exportMenuRef.current?.contains(target)) return;
+      setExportOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExportOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [exportOpen]);
+
+  useLayoutEffect(() => {
+    if (!exportOpen) return;
+    const place = () => {
+      const button = exportButtonRef.current;
+      const menu = exportMenuRef.current;
+      if (!button || !menu) return;
+      const rect = button.getBoundingClientRect();
+      const margin = 8;
+      const width = menu.offsetWidth;
+      const height = menu.offsetHeight;
+      const left = Math.max(margin, Math.min(rect.right - width, window.innerWidth - width - margin));
+      let top = rect.bottom + 6;
+      if (top + height > window.innerHeight - margin && rect.top - height - 6 >= margin) {
+        top = rect.top - height - 6;
+      }
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    };
+    place();
+    exportMenuRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [exportOpen, canSend]);
+
+  const rosterFile = () => {
+    const when = new Date();
+    return {
+      filename: bracketRosterExportFilename(when),
+      csv: formatBracketRosterCsv(roster.entries, when),
+    };
+  };
+
+  const saveRoster = () => {
+    const { filename, csv } = rosterFile();
+    setExportOpen(false);
+    void saveTextFile(filename, csv, 'text/csv;charset=utf-8').then((result) => {
+      if (result === 'downloaded') setFileNote(`Saved ${filename}.`);
+    });
+  };
+
+  const sendRoster = () => {
+    const { filename, csv } = rosterFile();
+    setExportOpen(false);
+    void sendTextFile(filename, csv, 'text/csv;charset=utf-8').then((result) => {
+      if (result === 'downloaded') setFileNote(`Saved ${filename}.`);
+      if (result === 'unavailable') setFileNote("Sending isn't available here. Save file downloads the CSV.");
+    });
+  };
 
   const addEntry = () => {
     const saved = addBracketRosterEntry(draft);
@@ -166,10 +249,8 @@ export function BracketRosterPage() {
         <h1>Bracket Roster</h1>
       </header>
       <p className="white-roster__lead">
-        Names for a mock tournament, saved on this device; the gym shows under each name.{' '}
-        {IOS_WHITE_BUNDLE
-          ? 'Import or share a CSV with the columns name, gym, weight, division, age, rank.'
-          : 'Import or download a CSV with the columns name, gym, weight, division, age, rank.'}
+        Names for a mock tournament, saved on this device; the gym shows under each name. Import, or
+        Share/Export a CSV with the columns name, gym, weight, division, age, rank.
       </p>
 
       <div className="names-sheet bracket-roster__sheet">
@@ -181,16 +262,20 @@ export function BracketRosterPage() {
             <button type="button" className="names-sheet__tool names-sheet__tool--btn" onClick={() => fileRef.current?.click()}>
               {IOS_WHITE_BUNDLE ? 'Import' : 'Upload'}
             </button>
-            <button
-              type="button"
-              className="names-sheet__tool names-sheet__tool--btn"
-              onClick={() => {
-                void saveTextFile('bracket-roster.csv', formatBracketRosterCsv(roster.entries), 'text/csv;charset=utf-8');
-              }}
-              disabled={!roster.entries.length}
-            >
-              {IOS_WHITE_BUNDLE ? 'Share' : 'Download'}
-            </button>
+            <span className="bracket-roster__export">
+              <button
+                ref={exportButtonRef}
+                type="button"
+                className="names-sheet__tool names-sheet__tool--btn"
+                aria-haspopup="menu"
+                aria-expanded={exportOpen}
+                aria-controls="bracket-roster-export-menu"
+                onClick={() => setExportOpen((open) => !open)}
+                disabled={!roster.entries.length}
+              >
+                Share/Export
+              </button>
+            </span>
             {IOS_WHITE_BUNDLE ? (
               <button type="button" className="names-sheet__tool names-sheet__tool--btn" onClick={() => void shareSample()}>
                 Sample CSV
@@ -479,6 +564,32 @@ export function BracketRosterPage() {
             : 'No competitors yet. Add a name, or upload a CSV, or load the sample list.'}
         </p>
       )}
+      {exportOpen
+        ? createPortal(
+            <div
+              ref={exportMenuRef}
+              id="bracket-roster-export-menu"
+              className="bracket-roster__export-menu"
+              role="menu"
+              aria-label="Share/Export"
+            >
+              <button type="button" role="menuitem" className="btn" onClick={saveRoster}>
+                Save file
+              </button>
+              {IOS_WHITE_BUNDLE ? <p className="bracket-roster__export-note">Then choose Save to Files.</p> : null}
+              {canSend ? (
+                <button type="button" role="menuitem" className="btn btn--ghost" onClick={sendRoster}>
+                  Send to someone
+                </button>
+              ) : (
+                <p className="bracket-roster__export-note">
+                  Sending isn&apos;t available here. Save file downloads the CSV.
+                </p>
+              )}
+            </div>,
+            document.body,
+          )
+        : null}
     </main>
   );
 }
