@@ -36,18 +36,22 @@ function tensSecondOptions(seconds: number) {
   }));
 }
 
-test('round length wheel is 1:00 to 60:00 in 15-second steps, default 5:00', () => {
+test('round length wheel is 0:15 to 60:00 in 15-second steps, default 5:00', () => {
   assert.equal(DURATION_STEP_MS, 15_000);
   assert.equal(DEFAULT_WORK_MS, 5 * 60_000);
-  assert.equal(ROUND_LENGTH_RANGE.minMs, 60_000);
+  assert.equal(ROUND_LENGTH_RANGE.minMs, 15_000);
   assert.equal(ROUND_LENGTH_RANGE.maxMs, 60 * 60_000);
   assert.equal(ROUND_LENGTH_RANGE.stepMs, DURATION_STEP_MS);
   const options = durationOptions(ROUND_LENGTH_RANGE);
-  assert.equal(options[0].label, '1:00');
-  assert.equal(options[1].label, '1:15');
-  assert.equal(options[2].label, '1:30');
+  assert.equal(options[0].label, '0:15');
+  assert.equal(options[0].value, 15_000);
+  assert.equal(options[1].label, '0:30');
+  assert.equal(options[2].label, '0:45');
+  assert.equal(options[3].label, '1:00');
+  assert.equal(options[4].label, '1:15');
+  assert.equal(options[5].label, '1:30');
   assert.equal(options.at(-1)?.label, '60:00');
-  assert.equal(options.length, ((60 * 60 - 60) / 15) + 1);
+  assert.equal(options.length, ((60 * 60 - 15) / 15) + 1);
   assert.equal(options.find((option) => option.value === 5 * 60_000)?.label, '5:00');
   assert.equal(options.find((option) => option.value === 6 * 60_000)?.label, '6:00');
   assert.equal(options.every((option) => option.detent !== true), true);
@@ -77,7 +81,10 @@ test('saved whole minutes stay put, and other values snap to 15 seconds', () => 
   assert.equal(snapDurationMs(7 * 60_000 + 7_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 7 * 60_000);
   assert.equal(snapDurationMs(7 * 60_000 + 8_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 7 * 60_000 + 15_000);
   assert.equal(snapDurationMs(7 * 60_000 + 7_600, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 7 * 60_000 + 15_000);
-  assert.equal(snapDurationMs(30_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 60_000);
+  assert.equal(snapDurationMs(15_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 15_000);
+  assert.equal(snapDurationMs(10_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 15_000);
+  assert.equal(snapDurationMs(0, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 15_000);
+  assert.equal(snapDurationMs(30_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 30_000);
   assert.equal(snapDurationMs(61 * 60_000, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), 60 * 60_000);
   assert.equal(snapDurationMs(Number.NaN, ROUND_LENGTH_RANGE, DEFAULT_WORK_MS), DEFAULT_WORK_MS);
 
@@ -219,6 +226,23 @@ test('match length steps by 15 seconds, still snaps to 3:00, 5:00, and 10:00, an
   assert.match(picker, /el\.scrollTop = active\.top - dy/);
   assert.match(picker, /option\.snap/);
   assert.match(picker, /option\.detent/);
+});
+
+test('the round-length minus button stops at 0:15 and plus steps to 0:30', () => {
+  const options = durationOptions(ROUND_LENGTH_RANGE);
+  const step = (value: number, direction: -1 | 1) => {
+    const index = options.findIndex((option) => option.value === value);
+    return options[index + direction]?.value ?? value;
+  };
+  assert.equal(step(15_000, -1), 15_000);
+  assert.equal(step(15_000, 1), 30_000);
+  assert.equal(step(30_000, -1), 15_000);
+  assert.equal(step(60 * 60_000, 1), 60 * 60_000);
+  const picker = readFileSync(new URL('../components/WheelPicker.tsx', import.meta.url), 'utf8');
+  assert.match(picker, /const prevOption = selectedIndex > 0 \? options\[selectedIndex - 1\] : undefined/);
+  assert.match(picker, /aria-label=\{`Decrease \$\{label\}`\}/);
+  assert.match(picker, /disabled=\{disabled \|\| !prevOption\}/);
+  assert.match(picker, /onClick=\{\(\) => stepTo\(prevOption\)\}/);
 });
 
 test('rounds wheel is the integers 1 through 99', () => {

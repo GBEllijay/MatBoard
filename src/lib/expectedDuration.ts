@@ -30,7 +30,7 @@
  * Competition class "Looping video" cards have no separate length control.
  * Their loop is the expected minutes (`expectedToWorkMs`). The round timer
  * opened from a block starts at those minutes (8.5 is 8:30, 8.25 is 8:15). Its own
- * wheel still clamps the work period to 1:00–60:00, so 0:30 opens at 1:00.
+ * wheel still clamps the work period to 0:15–60:00, so 0:30 opens at 0:30.
  */
 
 import { formatMss } from './format.ts';

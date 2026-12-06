@@ -47,12 +47,12 @@ export type WheelOption = {
 };
 
 /**
- * Round length. Default 5:00. 1:00 through 60:00, 15 seconds at a time.
+ * Round length. Default 5:00. 0:15 through 60:00, 15 seconds at a time.
  * No tens detent: with a 15-second row, every value is within two rows of
  * :00 or :30, so a slow-scroll catch would skip :15 and :45.
  */
 export const ROUND_LENGTH_RANGE: WheelRange = {
-  minMs: 60_000,
+  minMs: DURATION_STEP_MS,
   maxMs: 60 * 60_000,
   stepMs: DURATION_STEP_MS,
 };
@@ -91,7 +91,7 @@ export const ROUND_COUNT_OPTIONS: readonly WheelOption[] = Array.from({ length: 
 /**
  * Nearest 15-second step, then clamped to the range.
  * A saved whole minute stays that minute. A value under the minimum lands on
- * the minimum (a 0:30 round becomes 1:00). A value past the maximum lands on
+ * the minimum (a 0:10 round becomes 0:15). A value past the maximum lands on
  * the maximum.
  */
 export function snapDurationMs(ms: number, range: WheelRange, fallback: number): number {

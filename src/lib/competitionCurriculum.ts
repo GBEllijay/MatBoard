@@ -189,7 +189,7 @@ export function normalizeExpectedDuration(value: string): string {
 /**
  * Milliseconds for the round timer or the looping video.
  * Blank or unreadable text uses 5 minutes. A clock string snaps to 15 seconds.
- * The round timer still clamps this to its own 1:00–60:00 wheel.
+ * The round timer still clamps this to its own 0:15–60:00 wheel.
  */
 export function expectedToWorkMs(value: string, fallbackMs = DEFAULT_EXPECTED_MS): number {
   const trimmed = value.trim();

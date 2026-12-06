@@ -30,7 +30,9 @@ const {
   setEndSound,
   setStartSound,
   setWarningSound,
+  setWorkMs,
   tickTraining,
+  toggleTrainingClock,
 } = await import('./trainingStore.ts');
 
 test('saved round length, rest, and rounds snap onto the wheels', () => {
@@ -42,7 +44,9 @@ test('saved round length, rest, and rounds snap onto the wheels', () => {
   assert.equal(normalizeStoredTraining({ workMs: 7 * 60_000 + 15_000 }).workMs, 7 * 60_000 + 15_000);
   assert.equal(normalizeStoredTraining({ workMs: 7 * 60_000 + 7_000 }).workMs, 7 * 60_000);
   assert.equal(normalizeStoredTraining({ workMs: 7 * 60_000 + 7_400 }).workMs, 7 * 60_000);
-  assert.equal(normalizeStoredTraining({ workMs: 30_000 }).workMs, 60_000);
+  assert.equal(normalizeStoredTraining({ workMs: 15_000 }).workMs, 15_000);
+  assert.equal(normalizeStoredTraining({ workMs: 30_000 }).workMs, 30_000);
+  assert.equal(normalizeStoredTraining({ workMs: 10_000 }).workMs, 15_000);
   assert.equal(normalizeStoredTraining({ workMs: 61 * 60_000 }).workMs, 60 * 60_000);
   assert.equal(normalizeStoredTraining({ breakMs: 0 }).breakMs, 0);
   assert.equal(normalizeStoredTraining({ breakMs: 30_000 }).breakMs, 30_000);
@@ -131,4 +135,36 @@ test('warning ticks still mark warned, and cues follow the switches', () => {
   const before = getTraining().warned;
   tickTraining();
   assert.equal(getTraining().warned, before);
+});
+
+test('a 15-second round does not warn at the start, warns once at 10 seconds left, and ends without a second warning', () => {
+  const realNow = Date.now;
+  let now = 1_700_000_000_000;
+  Date.now = () => now;
+  try {
+    localStorage.removeItem('matboard.training.transition.v1');
+    setWorkMs(15_000);
+    assert.equal(getTraining().workMs, 15_000);
+    assert.equal(getTraining().remainingMs, 15_000);
+    toggleTrainingClock();
+    tickTraining();
+    assert.equal(getTraining().warned, false);
+    assert.equal(getTraining().phase, 'work');
+
+    now += 5_000;
+    tickTraining();
+    assert.equal(getTraining().warned, true);
+    assert.equal(getTraining().phase, 'work');
+    tickTraining();
+    assert.equal(getTraining().warned, true);
+    assert.equal(getTraining().phase, 'work');
+
+    now += 10_000;
+    tickTraining();
+    assert.equal(getTraining().phase, 'break');
+    assert.equal(getTraining().warned, false);
+  } finally {
+    Date.now = realNow;
+    setWorkMs(5 * 60_000);
+  }
 });

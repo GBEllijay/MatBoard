@@ -453,6 +453,6 @@ test('halves flow through export, class totals, and the round timer', () => {
   assert.equal(clampWorkMs(expectedToWorkMs('8.5')), 8 * 60_000 + 30_000);
   assert.equal(clampWorkMs(expectedToWorkMs('8')), 8 * 60_000);
   assert.equal(clampWorkMs(expectedToWorkMs('1:30')), 90_000);
-  assert.equal(clampWorkMs(expectedToWorkMs('0.5')), 60_000);
+  assert.equal(clampWorkMs(expectedToWorkMs('0.5')), 30_000);
   assert.equal(clampWorkMs(expectedToWorkMs('')), 5 * 60_000);
 });
