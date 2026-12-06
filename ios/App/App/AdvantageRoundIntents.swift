@@ -199,6 +199,24 @@ public struct ResetRoundIntent: AppIntent {
     }
 }
 
+/// Stop is pause. The clock keeps its place. There is no separate stop command.
+@available(iOS 16.0, *)
+public struct StopRoundIntent: AppIntent {
+    public init() {}
+
+    public static var title: LocalizedStringResource = "Stop round"
+    public static var description = IntentDescription("Pauses the round timer.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        await AdvantageRoundRunner.prepare("pause", on: self)
+        return .result(dialog: "Round paused.")
+    }
+}
+
 /// Opens the app, then leaves the command for the page. A foreground failure is logged and does not fail the shortcut.
 enum AdvantageRoundRunner {
     static func prepare<Intent: AppIntent>(_ command: String, on intent: Intent) async {
@@ -254,7 +272,9 @@ enum AdvantageRoundWindow {
 
 /// The application-name token matches the Home Screen name and the three
 /// INAlternativeAppNames in Info.plist: Advantage, Advantage Timer, and
-/// Advantage Scoreboard. Each shortcut stays at five phrases, under Apple's cap.
+/// Advantage Scoreboard. Apple allows 10 shortcuts and 1,000 phrases.
+/// Each shortcut here stays at 8 or fewer. The "with" phrases stay because
+/// that cap is not full.
 @available(iOS 17.0, *)
 public struct AdvantageAppShortcuts: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
@@ -263,9 +283,12 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Start \(.applicationName)",
                 "Start a round in \(.applicationName)",
+                "Start a round on \(.applicationName)",
                 "Start the timer in \(.applicationName)",
-                "Start round with \(.applicationName)",
+                "Start the timer on \(.applicationName)",
                 "Start the round in \(.applicationName)",
+                "Start the round on \(.applicationName)",
+                "Start round with \(.applicationName)",
             ],
             shortTitle: "Start round",
             systemImageName: "play.fill"
@@ -275,9 +298,12 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Pause \(.applicationName)",
                 "Pause a round in \(.applicationName)",
+                "Pause a round on \(.applicationName)",
                 "Pause the timer in \(.applicationName)",
-                "Pause round with \(.applicationName)",
+                "Pause the timer on \(.applicationName)",
                 "Pause the round in \(.applicationName)",
+                "Pause the round on \(.applicationName)",
+                "Pause round with \(.applicationName)",
             ],
             shortTitle: "Pause round",
             systemImageName: "pause.fill"
@@ -287,9 +313,12 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Resume \(.applicationName)",
                 "Resume a round in \(.applicationName)",
+                "Resume a round on \(.applicationName)",
                 "Resume the timer in \(.applicationName)",
-                "Resume round with \(.applicationName)",
+                "Resume the timer on \(.applicationName)",
                 "Resume the round in \(.applicationName)",
+                "Resume the round on \(.applicationName)",
+                "Resume round with \(.applicationName)",
             ],
             shortTitle: "Resume round",
             systemImageName: "play.circle"
@@ -299,12 +328,29 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "Reset \(.applicationName)",
                 "Reset a round in \(.applicationName)",
+                "Reset a round on \(.applicationName)",
                 "Reset the timer in \(.applicationName)",
-                "Reset round with \(.applicationName)",
+                "Reset the timer on \(.applicationName)",
                 "Reset the round in \(.applicationName)",
+                "Reset the round on \(.applicationName)",
+                "Reset round with \(.applicationName)",
             ],
             shortTitle: "Reset round",
             systemImageName: "arrow.counterclockwise"
+        )
+        AppShortcut(
+            intent: StopRoundIntent(),
+            phrases: [
+                "Stop \(.applicationName)",
+                "Stop the round on \(.applicationName)",
+                "Stop the round in \(.applicationName)",
+                "Stop the timer on \(.applicationName)",
+                "Stop the timer in \(.applicationName)",
+                "Stop a round on \(.applicationName)",
+                "Stop the round with \(.applicationName)",
+            ],
+            shortTitle: "Stop round",
+            systemImageName: "stop.fill"
         )
     }
 }

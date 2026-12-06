@@ -50,23 +50,42 @@ Each phrase below uses Advantage. The same words work with Advantage Timer, Adva
 
 - “Start Advantage”
 - “Start a round in Advantage”
+- “Start a round on Advantage”
 - “Start the timer in Advantage”
-- “Start round with Advantage”
+- “Start the timer on Advantage”
 - “Start the round in Advantage”
+- “Start the round on Advantage”
+- “Start round with Advantage”
 - “Pause Advantage”
 - “Pause a round in Advantage”
+- “Pause a round on Advantage”
 - “Pause the timer in Advantage”
-- “Pause round with Advantage”
+- “Pause the timer on Advantage”
 - “Pause the round in Advantage”
+- “Pause the round on Advantage”
+- “Pause round with Advantage”
 - “Resume Advantage”
 - “Resume a round in Advantage”
+- “Resume a round on Advantage”
 - “Resume the timer in Advantage”
-- “Resume round with Advantage”
+- “Resume the timer on Advantage”
 - “Resume the round in Advantage”
+- “Resume the round on Advantage”
+- “Resume round with Advantage”
 - “Reset Advantage”
 - “Reset a round in Advantage”
+- “Reset a round on Advantage”
 - “Reset the timer in Advantage”
-- “Reset round with Advantage”
+- “Reset the timer on Advantage”
 - “Reset the round in Advantage”
+- “Reset the round on Advantage”
+- “Reset round with Advantage”
+- “Stop Advantage”
+- “Stop the round on Advantage”
+- “Stop the round in Advantage”
+- “Stop the timer on Advantage”
+- “Stop the timer in Advantage”
+- “Stop a round on Advantage”
+- “Stop the round with Advantage”
 
-Each one opens the app. Siri says “Round started.”, “Round paused.”, “Round resumed.”, or “Round reset.” Start and Resume start the clock only when it is paused, and open Rounds if you were somewhere else. Pause pauses only when the clock is running. Reset sets the clock back to the full length of the period on screen and pauses, the same action as holding the clock for 3 seconds. If the app is still opening, the command waits and runs when the timer is ready. They also appear in Shortcuts and Spotlight. The Action button can be set to one of them in Settings. Siri does not read the score or the time left, and it does not announce the end of the round.
+Each one opens the app. Siri says “Round started.”, “Round paused.”, “Round resumed.”, or “Round reset.” Stop pauses a running round and Siri says “Round paused.” Start and Resume start the clock only when it is paused, and open Rounds if you were somewhere else. Pause pauses only when the clock is running. Reset sets the clock back to the full length of the period on screen and pauses, the same action as holding the clock for 3 seconds. If the app is still opening, the command waits and runs when the timer is ready. They also appear in Shortcuts and Spotlight. The Action button can be set to one of them in Settings. Siri does not read the score or the time left, and it does not announce the end of the round.
