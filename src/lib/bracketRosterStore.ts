@@ -35,14 +35,20 @@ export function isWhiteBoardOrigin(pathname: string, from: string | null | undef
 }
 export { WHITE_BOARD_FROM };
 
-export type BracketRosterEntry = {
-  id: string;
+/** Fields a person types in. Check-in is separate and is not part of the CSV. */
+export type BracketRosterInput = {
   name: string;
   gym: string;
   weight: string;
   division: string;
   age: string;
   rank: string;
+};
+
+export type BracketRosterEntry = BracketRosterInput & {
+  id: string;
+  /** Present for today's bracket. Missing on older saves, which load as not checked in. */
+  checkedIn: boolean;
 };
 
 export type BracketRosterState = {
@@ -74,8 +80,12 @@ function nameKey(name: string): string {
   return clipName(name).toLowerCase();
 }
 
-export function emptyEntry(): Omit<BracketRosterEntry, 'id'> {
+export function emptyEntry(): BracketRosterInput {
   return { name: '', gym: '', weight: '', division: '', age: '', rank: '' };
+}
+
+function readCheckedIn(value: unknown): boolean {
+  return value === true;
 }
 
 export function normalizeBracketRoster(raw: unknown): BracketRosterState {
@@ -101,6 +111,7 @@ export function normalizeBracketRoster(raw: unknown): BracketRosterState {
       division: clipField(typeof item.division === 'string' ? item.division : '', 40),
       age: clipField(typeof item.age === 'string' ? item.age : '', 8),
       rank: clipField(typeof item.rank === 'string' ? item.rank : '', 24),
+      checkedIn: readCheckedIn(item.checkedIn),
     });
     if (entries.length >= BRACKET_ROSTER_MAX) break;
   }
@@ -166,7 +177,7 @@ export function subscribeBracketRoster(fn: () => void): () => void {
   };
 }
 
-export function addBracketRosterEntry(input: Omit<BracketRosterEntry, 'id'>): BracketRosterEntry | null {
+export function addBracketRosterEntry(input: BracketRosterInput): BracketRosterEntry | null {
   const name = clipName(input.name);
   if (!name) return null;
   const key = nameKey(name);
@@ -180,12 +191,13 @@ export function addBracketRosterEntry(input: Omit<BracketRosterEntry, 'id'>): Br
     division: clipField(input.division, 40),
     age: clipField(input.age, 8),
     rank: clipField(input.rank, 24),
+    checkedIn: false,
   };
   write({ version: 1, entries: [...state.entries, saved] });
   return saved;
 }
 
-export function updateBracketRosterEntry(id: string, input: Omit<BracketRosterEntry, 'id'>): BracketRosterEntry | null {
+export function updateBracketRosterEntry(id: string, input: BracketRosterInput): BracketRosterEntry | null {
   const name = clipName(input.name);
   if (!name) return null;
   const key = nameKey(name);
@@ -200,12 +212,51 @@ export function updateBracketRosterEntry(id: string, input: Omit<BracketRosterEn
     division: clipField(input.division, 40),
     age: clipField(input.age, 8),
     rank: clipField(input.rank, 24),
+    checkedIn: current.checkedIn,
   };
   write({
     version: 1,
     entries: state.entries.map((entry) => (entry.id === id ? saved : entry)),
   });
   return saved;
+}
+
+export function setBracketRosterCheckedIn(id: string, checkedIn: boolean): BracketRosterEntry | null {
+  const current = state.entries.find((entry) => entry.id === id);
+  if (!current) return null;
+  if (current.checkedIn === checkedIn) return current;
+  const saved: BracketRosterEntry = { ...current, checkedIn };
+  write({
+    version: 1,
+    entries: state.entries.map((entry) => (entry.id === id ? saved : entry)),
+  });
+  return saved;
+}
+
+/** Mark every saved name present. Returns how many are checked in. */
+export function checkInAllBracketRoster(): number {
+  if (!state.entries.length || state.entries.every((entry) => entry.checkedIn)) return state.entries.length;
+  write({
+    version: 1,
+    entries: state.entries.map((entry) => (entry.checkedIn ? entry : { ...entry, checkedIn: true })),
+  });
+  return state.entries.length;
+}
+
+/** Clear every check-in. The names stay on the Bracket Roster. */
+export function clearBracketRosterCheckIns(): void {
+  if (!state.entries.some((entry) => entry.checkedIn)) return;
+  write({
+    version: 1,
+    entries: state.entries.map((entry) => (entry.checkedIn ? { ...entry, checkedIn: false } : entry)),
+  });
+}
+
+/** People marked present. Older saves with no flag are not included. */
+export function checkedInBracketRosterEntries(
+  entries: readonly BracketRosterEntry[] = state.entries,
+): BracketRosterEntry[] {
+  return entries.filter((entry) => entry.checkedIn);
 }
 
 export function removeBracketRosterEntry(id: string): void {
@@ -366,26 +417,36 @@ export function parseBracketRosterCsv(raw: string): BracketRosterCsvResult {
       division: field('division', 40),
       age: field('age', 8),
       rank: field('rank', 24),
+      checkedIn: false,
     });
   }
   return { entries, skipped, truncated };
 }
 
-/** Seed the on-device tournament board from this roster. Returns how many names were placed. */
+/**
+ * Seed the on-device tournament board from the people checked in on this roster.
+ * Fewer than two checked in leaves the open board alone. Returns how many names were placed.
+ * Adult and kids mode still follow the people being placed, and a new board is still
+ * started when this fill would overwrite a bracket that already has names.
+ */
 export function seedWhiteBracketFromRoster(
   max = WHITE_MAX_COMPETITORS,
   options?: { newBoard?: boolean },
 ): number {
-  const names = state.entries.map((entry) => entry.name).filter(Boolean);
-  if (names.length < 2) return 0;
+  const present = checkedInBracketRosterEntries();
+  if (present.length < 2) return 0;
   const adultRoster =
-    state.entries.some((entry) => /\badult\b/i.test(entry.division)) &&
-    !state.entries.some((entry) => /\b(kid|kids|youth|junior|teen)\b/i.test(entry.division));
+    present.some((entry) => /\badult\b/i.test(entry.division)) &&
+    !present.some((entry) => /\b(kid|kids|youth|junior|teen)\b/i.test(entry.division));
   if (options?.newBoard !== false && adultRoster) setKidsEnabled(false);
   if (options?.newBoard !== false && bracketHasContent(getTournament())) newBracket();
   // The roster can hold many names. A White bracket still tops out at WHITE_MAX_COMPETITORS.
   const cap = Math.min(WHITE_MAX_COMPETITORS, Math.max(2, Math.round(max) || WHITE_MAX_COMPETITORS));
-  return fillCheckedInBracket(names, cap, cap);
+  return fillCheckedInBracket(
+    present.map((entry) => entry.name),
+    cap,
+    cap,
+  );
 }
 
 export function findBracketRosterName(entries: readonly BracketRosterEntry[], name: string): BracketRosterEntry | undefined {
@@ -479,10 +540,18 @@ export function importWhiteMatchNamesOnce(): number {
     division: '',
     age: '',
     rank: clipField(row.belt, 24),
+    checkedIn: false,
   }));
   write({ version: 1, entries });
   setImportFlag();
   return entries.length;
+}
+
+/** Re-read the saved Bracket Roster. Tests use this after a backup restore. */
+export function reloadBracketRosterForTests(): BracketRosterState {
+  state = readState();
+  emit();
+  return state;
 }
 
 /** Reset in-memory state in tests. */

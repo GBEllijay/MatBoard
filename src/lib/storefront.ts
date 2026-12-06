@@ -22,7 +22,7 @@ export const STOREFRONT_HERO_BUY_TEXT = 'Buy Advantage';
 /** Public homepage hero buy button. Uses the White / Student one-time list price. */
 export const STOREFRONT_HERO_BUY_LABEL = `${STOREFRONT_HERO_BUY_TEXT} ${STOREFRONT_PRICE_LABEL}`;
 
-/** Homepage closing card, below Mock tournament and above the footer. */
+/** Homepage closing card, below the Bracket Roster row and above the footer. */
 export const STOREFRONT_WIN_BUY_KICKER = 'Win.';
 export const STOREFRONT_WIN_BUY_PRODUCT = 'Buy Advantage.';
 export const STOREFRONT_WIN_BUY_LABEL = `${STOREFRONT_WIN_BUY_KICKER} ${STOREFRONT_WIN_BUY_PRODUCT}`;
@@ -130,11 +130,35 @@ export const STOREFRONT_BRACKETS = {
 } as const;
 
 /**
- * Band under the hero. The print is the coach-with-phone Great Wave timer
- * already shipped for the buy page (`public/homepage/woodblock-coach-wave-timer`).
+ * Feature row after Mock tournament. Same card and 16:9 picture frame as the
+ * gym TV, round timer, and mock tournament rows. The picture is a compact
+ * capture of the spreadsheet, the entry form, and example cards. Picture on
+ * the left so the rows keep alternating.
+ */
+export const STOREFRONT_ROSTER = {
+  eyebrow: 'Bracket Roster',
+  title: 'Your bracket roster, belts and all.',
+  body: 'Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.',
+  to: '/white/bracket-roster',
+  webp: '/homepage/bracket-roster.webp',
+  jpg: '/homepage/bracket-roster.jpg',
+  width: 1280,
+  height: 720,
+  alt: 'Bracket Roster spreadsheet, entry form with belt colors, and example cards',
+  caption: 'Bracket Roster',
+  detail: 'Name, belt, division, and gym.',
+} as const;
+
+/**
+ * Feature row under the skins rail, same card-and-picture treatment as the
+ * round timer and mock tournament. The print is the coach-with-phone Great Wave
+ * timer already shipped (`public/homepage/woodblock-coach-wave-timer`).
+ * Card sits on the left so this row zigzags with the round timer under it.
  */
 export const STOREFRONT_MAT_BAND = {
-  title: 'On the mat. On the gym TV.',
+  eyebrow: 'On the gym TV',
+  title: 'On the mat. On the TV.',
+  body: 'Easily cast the round timer, scoreboard and brackets to screens near your mats.',
   webp: '/homepage/woodblock-coach-wave-timer.webp',
   jpg: '/homepage/woodblock-coach-wave-timer.jpg',
   width: 1280,

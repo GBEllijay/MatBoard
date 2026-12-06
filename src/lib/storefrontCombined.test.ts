@@ -17,14 +17,15 @@ test('combined homepage: hero e and belts b are the defaults with no query param
   assert.equal(beltsVariantOf(null), 'b');
 });
 
-test('combined homepage order: hero, scoreboard art, round timer art, mock tournament card, footer', () => {
+test('combined homepage order: hero, scoreboard art, round timer art, mock tournament card, bracket roster, footer', () => {
   const hero = tsx.indexOf('<StorefrontHero');
   const board = tsx.indexOf('id="scoreboard"');
   const timer = tsx.indexOf('id="round-timer"');
   const brackets = tsx.indexOf('id="brackets"');
+  const roster = tsx.indexOf('id="bracket-roster"');
   const footer = tsx.indexOf('<footer');
-  for (const at of [hero, board, timer, brackets, footer]) assert.ok(at > 0);
-  assert.ok(hero < board && board < timer && timer < brackets && brackets < footer);
+  for (const at of [hero, board, timer, brackets, roster, footer]) assert.ok(at > 0);
+  assert.ok(hero < board && board < timer && timer < brackets && brackets < roster && roster < footer);
   assert.equal(tsx.includes('id="progression"'), false);
   assert.doesNotMatch(tsx, /STOREFRONT_BELT_LADDER/);
   assert.doesNotMatch(tsx, /Start with White\. Grow into Pro\./);

@@ -20,6 +20,7 @@ import { addStudent, getRoster, resetRoster } from '../lib/rosterStore.ts';
 import { dispatchMatch, getMatch } from '../lib/matchStore.ts';
 import {
   addBracketRosterEntry,
+  checkInAllBracketRoster,
   clearBracketRoster,
   resetBracketRosterForTests,
   seedWhiteBracketFromRoster,
@@ -1258,12 +1259,13 @@ test('adult Bracket Roster fill resets stale kids mode so adult brackets default
   setKidsEnabled(true);
   setKidsSkin('dinos');
 
-  addBracketRosterEntry({ name: 'Alex Rivera', gym: 'QA Gym', weight: '170', division: 'Adult Blue Belt', age: '26', rank: 'Blue' });
-  addBracketRosterEntry({ name: 'Omar Hassan', gym: 'QA Gym', weight: '170', division: 'Adult Blue Belt', age: '28', rank: 'Blue' });
+  addBracketRosterEntry({ name: 'Mat Burns', gym: 'Harbor Gym', weight: '170', division: 'Adult Blue Belt', age: '29', rank: 'Purple' });
+  addBracketRosterEntry({ name: 'Justin Fulgard', gym: 'Eastside Club', weight: '185', division: 'Adult Blue Belt', age: '32', rank: 'Brown' });
+  checkInAllBracketRoster();
 
   const placed = seedWhiteBracketFromRoster(8);
   assert.equal(placed, 2);
-  assert.equal(slotName(getTournament(), 'qf-0-a'), 'Alex Rivera');
+  assert.equal(slotName(getTournament(), 'qf-0-a'), 'Mat Burns');
   assert.equal(
     (localStorage.getItem('matboard.kidsScoreboard.v1') ?? '').includes('"enabled":false'),
     true,

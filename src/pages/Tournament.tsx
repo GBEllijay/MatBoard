@@ -74,7 +74,11 @@ import {
   tournamentToolLabel,
   UNLIMITED_FROM,
 } from '../lib/productNames';
-import { getBracketRoster, isWhiteBoardOrigin, seedWhiteBracketFromRoster } from '../lib/bracketRosterStore';
+import {
+  checkedInBracketRosterEntries,
+  isWhiteBoardOrigin,
+  seedWhiteBracketFromRoster,
+} from '../lib/bracketRosterStore';
 import { coachLinkedWhiteBoard, withMatchOrigin } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import {
@@ -357,7 +361,7 @@ export function TournamentPage() {
     unlinkBracketBout();
     setFillPlaced(null);
     setCompetitorCount(size, sizeMax);
-    if (fromWhite && getBracketRoster().entries.length >= 2) {
+    if (fromWhite && checkedInBracketRosterEntries().length >= 2) {
       fillFromWhiteRoster(size, { newBoard: false });
     }
     setSizeOpen(false);
@@ -382,7 +386,7 @@ export function TournamentPage() {
     unlinkBracketBout();
     setFillPlaced(null);
     newBracket(clampCompetitorCount(size, sizeMax));
-    if (fromWhite && getBracketRoster().entries.length >= 2) {
+    if (fromWhite && checkedInBracketRosterEntries().length >= 2) {
       fillFromWhiteRoster(size, { newBoard: false });
     }
     setPendingSize(null);
