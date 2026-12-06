@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DeviceMediaInput } from './DeviceMediaInput';
 import { ImageRightsGate, useImageRightsConfirm } from './ImageRightsConfirm';
+import { DELETE_BACKGROUND_PHOTO_TITLE, PhotoDeleteConfirm } from './PhotoDeleteConfirm';
 import { PhotoTakeChoose } from './PhotoTakeChoose';
 import { useGymLogo } from '../hooks/useGymBrand';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
@@ -35,6 +36,7 @@ export function TimerBackdropOptions() {
   const logoRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
   const rights = useImageRightsConfirm();
   const canStore = timerBackgroundStorageAvailable();
   const hasBg = prefs.backgroundStamp != null;
@@ -107,7 +109,7 @@ export function TimerBackdropOptions() {
               disabled={busy}
               onClick={() => {
                 setNote('');
-                void clearTimerBackground();
+                setConfirmClear(true);
               }}
             >
               Use default background
@@ -187,6 +189,16 @@ export function TimerBackdropOptions() {
             document.body,
           )}
       <ImageRightsGate rights={rights} />
+      <PhotoDeleteConfirm
+        open={confirmClear}
+        title={DELETE_BACKGROUND_PHOTO_TITLE}
+        body="The round timer goes back to its default background."
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={() => {
+          setConfirmClear(false);
+          void clearTimerBackground();
+        }}
+      />
     </fieldset>
   );
 }

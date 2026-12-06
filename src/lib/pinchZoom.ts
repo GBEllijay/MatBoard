@@ -123,3 +123,20 @@ export function releaseViewportLock(meta: ViewportMetaTarget): void {
   writeViewportContent(meta, TOURNAMENT_VIEWPORT);
   meta.setAttribute('content', DEFAULT_VIEWPORT);
 }
+
+/** The bracket lock is on. A photo-sheet reset must not unlock pinch on the diagram. */
+export function viewportIsPageLocked(content: string | null): boolean {
+  if (!content) return false;
+  return /user-scalable=no\b/.test(content) && /maximum-scale=1(?![\d.])/.test(content);
+}
+
+/**
+ * Put the page back at scale 1 after the camera or photo sheet closes.
+ * iOS keeps the scale it applied for that sheet. Writing the same viewport
+ * string again does not clear it. A different string, then the real one, does.
+ * The bracket lock is written back as the lock so the diagram pinch stays put.
+ */
+export function resetPageViewportScale(meta: ViewportMetaTarget): void {
+  const locked = viewportIsPageLocked(meta.getAttribute('content'));
+  writeViewportContent(meta, locked ? TOURNAMENT_VIEWPORT : DEFAULT_VIEWPORT);
+}

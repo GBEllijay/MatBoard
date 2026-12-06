@@ -5,6 +5,7 @@ import './safeArea.css';
 import './roundEndAlerts.css';
 import './preview.css';
 import { armAudioUnlockOnFirstGesture } from '../lib/audio';
+import { installPickerZoomReset } from '../lib/pageScale';
 import { setPlaybackAudioSession } from '../lib/offlineShell';
 import { applyLaunchToWindow } from './launch';
 
@@ -13,6 +14,7 @@ import { applyLaunchToWindow } from './launch';
 // while every cue stays silent.
 setPlaybackAudioSession();
 armAudioUnlockOnFirstGesture();
+installPickerZoomReset();
 
 async function start(): Promise<void> {
   await applyLaunchToWindow();

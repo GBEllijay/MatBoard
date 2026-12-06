@@ -99,3 +99,33 @@ test('the iOS app keeps one photo control and does not say browser or website', 
   assert.doesNotMatch(timer, /Upload background/);
   assert.doesNotMatch(skin, /Upload skin/);
 });
+
+test('deleting a photo skin or a background asks first, and the badge is its own target', () => {
+  const skin = read('../hooks/useCustomSkinSection.tsx');
+  const timer = read('../components/TimerBackdropOptions.tsx');
+  const confirm = read('../components/PhotoDeleteConfirm.tsx');
+  const css = read('../components/skinPicker.css');
+  const picker = read('../components/SkinPicker.tsx');
+  assert.match(skin, /DELETE_PHOTO_SKIN_TITLE/);
+  assert.match(skin, /setPendingDeleteId\(id\)/);
+  assert.doesNotMatch(skin, /window\.confirm/);
+  assert.match(confirm, /Delete this photo skin\?/);
+  assert.match(confirm, /className="btn btn--danger"/);
+  assert.match(confirm, />\s*Cancel\s*</);
+  assert.match(confirm, />\s*Delete\s*</);
+  assert.doesNotMatch(confirm, /window\.confirm|browser|website|Student|Coach|\bPro\b|alpha|second iPhone|second iPad/i);
+  assert.match(skin, /skin-pick__delete-mark/);
+  assert.match(skin, /aria-hidden="true"/);
+  assert.match(picker, /skin-pick__cell--custom/);
+  assert.match(picker, /sheet--photo-delete/);
+  assert.match(css, /min-width:\s*44px/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /clip-path:\s*polygon\(0 0, calc\(100% - 44px\) 0, calc\(100% - 44px\) 44px, 100% 44px, 100% 100%, 0 100%\)/);
+  assert.match(css, /\.skin-pick input\s*\{[^}]*font-size:\s*16px/);
+  assert.match(css, /\.skin-pick__rename\s*\{[^}]*font-size:\s*16px/);
+  assert.match(timer, /DELETE_BACKGROUND_PHOTO_TITLE/);
+  assert.match(timer, /setConfirmClear\(true\)/);
+  assert.doesNotMatch(timer, /window\.confirm/);
+  const spoken = [confirm, skin.match(/body="[^"]*"/g)?.join('\n') ?? '', timer.match(/body="[^"]*"/g)?.join('\n') ?? ''].join('\n');
+  assert.doesNotMatch(spoken, /browser|website|Student|Coach|\bPro\b|alpha|second iPhone|second iPad/i);
+});

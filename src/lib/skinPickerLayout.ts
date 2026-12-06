@@ -22,6 +22,45 @@ export const SKIN_PICKER_SECTION_LABEL: Record<SkinPickerSectionId, string> = {
 export const SKIN_TILE_WIDTH_REM = 5.6;
 export const SKIN_TILE_IMAGE_REM = 4.15;
 
+/** Delete badge hit box. CSS `.skin-pick__delete` and the tile clip-path use this size. */
+export const SKIN_DELETE_HIT_PX = 44;
+
+export type SkinHitBox = { x: number; y: number; w: number; h: number };
+
+/** Select fills the tile except the top-right delete square. The two boxes share an edge and do not overlap. */
+export function skinDeleteHitBoxes(tileW: number, tileH: number, hit = SKIN_DELETE_HIT_PX): {
+  select: SkinHitBox;
+  remove: SkinHitBox;
+} {
+  const removeW = Math.max(0, Math.min(hit, tileW));
+  const removeH = Math.max(0, Math.min(hit, tileH));
+  return {
+    select: { x: 0, y: 0, w: Math.max(0, tileW - removeW), h: tileH },
+    remove: { x: Math.max(0, tileW - removeW), y: 0, w: removeW, h: removeH },
+  };
+}
+
+/** True when the boxes share any interior point. A shared edge is not an overlap. */
+export function skinHitBoxesOverlap(a: SkinHitBox, b: SkinHitBox): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/**
+ * Point-in-tile hit, matching the clip-path on `.skin-pick__cell--custom > .skin-pick__thumb`.
+ * The top-right square belongs to delete. Everywhere else on the tile selects.
+ */
+export function skinTileHitAt(
+  x: number,
+  y: number,
+  tileW: number,
+  tileH: number,
+  hit = SKIN_DELETE_HIT_PX,
+): 'select' | 'delete' | 'outside' {
+  if (!(x >= 0 && y >= 0 && x < tileW && y < tileH)) return 'outside';
+  if (x >= tileW - hit && y < hit) return 'delete';
+  return 'select';
+}
+
 const PHONE_COLUMNS_BELOW = 720;
 const FIVE_COLUMNS_FROM = 1100;
 

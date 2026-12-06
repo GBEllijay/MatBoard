@@ -93,6 +93,12 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(device, /scroll.setZoomScale\(1, animated: false\)/);
   assert.match(device, /savedMaximumZoomScale/);
   assert.match(read('./devicePlugin.ts'), /setPageZoomLocked\(options: \{ locked: boolean \}\)/);
+  assert.match(device, /func resetPageZoom/);
+  assert.match(read('./devicePlugin.ts'), /resetPageZoom\(\): Promise<\{ reset: boolean \}>/);
+  const resetZoom = device.slice(device.indexOf('func resetPageZoom'), device.indexOf('func shareText'));
+  assert.match(resetZoom, /setZoomScale\(1, animated: false\)/);
+  assert.doesNotMatch(resetZoom, /minimumZoomScale/);
+  assert.doesNotMatch(resetZoom, /maximumZoomScale/);
   assert.match(device, /subdirectory: "public\/sounds"/);
   assert.match(device, /base64EncodedString\(\)/);
   assert.match(read('./devicePlugin.ts'), /readBundledCue\(options: \{ file: string \}\)/);

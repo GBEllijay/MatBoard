@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ChangeEvent, type RefObject } from 'react';
 import { PICKER_CANCEL_GRACE_MS, emptyChangeWasCancel, holdPickerFiles } from '../lib/mediaPicker';
+import { installPickerZoomReset, settlePageScaleAfterPicker } from '../lib/pageScale';
 
 /** A focused file input can keep an empty frame up after the system picker closes. */
 function releasePickerFocus(node: HTMLInputElement): void {
@@ -53,10 +54,12 @@ export function DeviceMediaInput({
 
   useEffect(() => {
     alive.current = true;
+    installPickerZoomReset();
     const node = inputRef.current;
     if (!node) return;
     const markCancelled = () => {
       cancelledAt.current = Date.now();
+      settlePageScaleAfterPicker();
       releasePickerFocus(node);
     };
     node.addEventListener('cancel', markCancelled);
@@ -67,6 +70,7 @@ export function DeviceMediaInput({
   }, [inputRef]);
 
   const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    settlePageScaleAfterPicker();
     const snapshot = event.target.files ? Array.from(event.target.files) : [];
     const node = event.target;
     if (snapshot.length > 0) {
@@ -93,6 +97,7 @@ export function DeviceMediaInput({
       ref={inputRef}
       id={id}
       className={className ? `sr-only ${className}` : 'sr-only'}
+      style={{ fontSize: '16px' }}
       type="file"
       accept={accept}
       {...(capture ? { capture } : {})}

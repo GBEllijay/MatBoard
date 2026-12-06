@@ -28,6 +28,7 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "preparePlayback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readBundledCue", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setPageZoomLocked", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "resetPageZoom", returnType: CAPPluginReturnPromise),
     ]
 
     private var savedMinimumZoomScale: CGFloat?
@@ -130,6 +131,27 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
                 self.savedMaximumZoomScale = nil
             }
             call.resolve(["locked": locked])
+        }
+    }
+
+    /// One-shot page scale 1 after the camera or photo sheet closes.
+    /// Min and max stay as they are, so a bracket lock is not dropped and
+    /// other pages can still pinch.
+    @objc func resetPageZoom(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let scroll = self.bridge?.webView?.scrollView else {
+                call.resolve(["reset": false])
+                return
+            }
+            if abs(scroll.zoomScale - 1) > 0.01 {
+                scroll.setZoomScale(1, animated: false)
+            }
+            if abs(scroll.zoomScale - 1) > 0.01 {
+                let stuck = scroll.zoomScale
+                scroll.zoomScale = stuck > 1 ? stuck - 0.0001 : stuck + 0.0001
+                scroll.setZoomScale(1, animated: false)
+            }
+            call.resolve(["reset": true])
         }
     }
 

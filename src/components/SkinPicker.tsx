@@ -173,13 +173,15 @@ export function SkinPicker({
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      if (target && rootRef.current?.contains(target)) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest('.sheet--photo-delete')) return;
+      if (target instanceof Node && rootRef.current?.contains(target)) return;
       setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        // Handled here: the Options sheet underneath stays open.
+        // The delete confirm handles its own Escape. The Options sheet underneath stays open.
+        if (document.querySelector('.sheet--photo-delete')) return;
         event.preventDefault();
         setOpen(false);
         return;
@@ -283,7 +285,7 @@ export function SkinPicker({
                         </button>
                       );
                       return extra ? (
-                        <div key={option.id} className="skin-pick__cell">
+                        <div key={option.id} className="skin-pick__cell skin-pick__cell--custom">
                           {button}
                           {extra}
                         </div>

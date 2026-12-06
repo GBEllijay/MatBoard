@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { DELETE_PHOTO_SKIN_TITLE, PhotoDeleteConfirm } from '../components/PhotoDeleteConfirm';
 import { PhotoTakeChoose } from '../components/PhotoTakeChoose';
 import type { SkinPickerOption } from '../components/SkinPicker';
 import {
@@ -43,6 +44,7 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
   const summaries = useSyncExternalStore(subscribeCustomSkins, listCustomSkins, listCustomSkins);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [note, setNote] = useState('');
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -97,23 +99,44 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
     });
   };
 
+  const commitDelete = () => {
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
+    if (!id) return;
+    const value = customSkinValue(id);
+    void deleteCustomSkin(id).then(() => {
+      if (!value) return;
+      if (getTrainingSkin() === value) setTrainingSkin('classic');
+      if (getMatch().skin === value) dispatchMatch({ type: 'setSkin', value: DEFAULT_SCOREBOARD_SKIN });
+    });
+  };
+
   return {
     options,
     showMine: true,
     mineExtra: (
-      <div className="skin-pick__upload-block">
-        <PhotoTakeChoose
-          captureId={CUSTOM_SKIN_CAPTURE_ID}
-          libraryId={CUSTOM_SKIN_LIBRARY_ID}
-          libraryAccept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-          disabled={full}
-          nativeLabel={full ? CUSTOM_SKIN_DELETE_FIRST : note || 'Add skin'}
-          status={full ? CUSTOM_SKIN_DELETE_FIRST : note}
-          onFile={onFile}
-          look="skin"
+      <>
+        <div className="skin-pick__upload-block">
+          <PhotoTakeChoose
+            captureId={CUSTOM_SKIN_CAPTURE_ID}
+            libraryId={CUSTOM_SKIN_LIBRARY_ID}
+            libraryAccept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            disabled={full}
+            nativeLabel={full ? CUSTOM_SKIN_DELETE_FIRST : note || 'Add skin'}
+            status={full ? CUSTOM_SKIN_DELETE_FIRST : note}
+            onFile={onFile}
+            look="skin"
+          />
+          <p className="skin-pick__rights">{rightsNotice}</p>
+        </div>
+        <PhotoDeleteConfirm
+          open={pendingDeleteId != null}
+          title={DELETE_PHOTO_SKIN_TITLE}
+          body="This removes the picture from My skins."
+          onCancel={() => setPendingDeleteId(null)}
+          onConfirm={commitDelete}
         />
-        <p className="skin-pick__rights">{rightsNotice}</p>
-      </div>
+      </>
     ),
     renderTileExtra: (option) => {
       const id = customSkinRecordId(option.id);
@@ -138,15 +161,13 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
             aria-label={`Delete ${option.label}`}
             onClick={(event) => {
               event.stopPropagation();
-              const value = customSkinValue(id);
-              void deleteCustomSkin(id).then(() => {
-                if (!value) return;
-                if (getTrainingSkin() === value) setTrainingSkin('classic');
-                if (getMatch().skin === value) dispatchMatch({ type: 'setSkin', value: DEFAULT_SCOREBOARD_SKIN });
-              });
+              event.preventDefault();
+              setPendingDeleteId(id);
             }}
           >
-            Delete
+            <span className="skin-pick__delete-mark" aria-hidden="true">
+              ×
+            </span>
           </button>
         </>
       );

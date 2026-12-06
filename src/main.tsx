@@ -14,6 +14,7 @@ import { initRosterSync } from './lib/rosterStore';
 import { initScheduleSync } from './lib/scheduleStore';
 import { initTournamentSync } from './lib/tournamentStore';
 import { armAudioUnlockOnFirstGesture } from './lib/audio';
+import { installPickerZoomReset } from './lib/pageScale';
 import { setPlaybackAudioSession, watchInstalledPersistence } from './lib/offlineShell';
 import './index.css';
 import './skins/whiteSkins.css';
@@ -36,6 +37,7 @@ void initScheduleSync();
 registerSW({ immediate: true });
 setPlaybackAudioSession();
 armAudioUnlockOnFirstGesture();
+installPickerZoomReset();
 watchInstalledPersistence();
 
 void settleOneDriveRedirect()

@@ -5832,6 +5832,10 @@ button.tm-phase {
   flex: 1 1 auto;
 }
 
+.timer-backdrop input {
+  font-size: 16px;
+}
+
 .timer-backdrop__note,
 .timer-backdrop__hint {
   font-size: 0.85rem;
@@ -6947,6 +6951,13 @@ a.saver-folder--link {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* iOS zooms the page when a focused control is under 16px and leaves that
+   scale after the photo sheet closes. File inputs are the controls the
+   picker focuses. They stay visually hidden. */
+input[type='file'] {
+  font-size: 16px;
 }
 
 /* Portaled gym-logo file inputs. Fixed on the viewport so focus cannot scroll
@@ -10886,6 +10897,11 @@ html.schedule-fs-open body {
 
 .sheet--stack {
   z-index: 50;
+}
+
+/* Skin picker is z-index 60. The delete confirm has to sit above it. */
+.sheet--photo-delete {
+  z-index: 80;
 }
 
 /* The roster picker is portaled to document.body. Pinch-zoom scale() on the
