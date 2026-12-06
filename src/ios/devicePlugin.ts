@@ -7,6 +7,12 @@ export interface AdvantageDevicePlugin {
   shareText(options: { filename: string; text: string; mime: string }): Promise<{ shared: boolean; error?: string }>;
   /** Re-apply the playback session so the first cue is not stuck on the silent switch. */
   preparePlayback(): Promise<{ ready: boolean }>;
+  /**
+   * Bytes of one file in the app's public/sounds folder.
+   * fetch() cannot read those mp3s: the web view answers media URLs with a
+   * non-HTTP response, and the cue then falls back to the synth.
+   */
+  readBundledCue(options: { file: string }): Promise<{ ok: boolean; base64?: string }>;
 }
 
 class AdvantageDeviceWeb extends WebPlugin implements AdvantageDevicePlugin {
@@ -24,6 +30,10 @@ class AdvantageDeviceWeb extends WebPlugin implements AdvantageDevicePlugin {
 
   async preparePlayback(): Promise<{ ready: boolean }> {
     return { ready: false };
+  }
+
+  async readBundledCue(): Promise<{ ok: boolean; base64?: string }> {
+    return { ok: false };
   }
 }
 

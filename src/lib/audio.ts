@@ -1,5 +1,6 @@
 import { hapticKindForPattern } from '../ios/hapticKind.ts';
 import { startGestureAudio } from './audioGesture.ts';
+import { base64ToArrayBuffer, decodeCueData, loadCueBytes } from './cueFile.ts';
 import { readIosWhiteBuild } from './iosWhiteBuild.ts';
 import { setPlaybackAudioSession } from './offlineShell.ts';
 import { parseStartSoundWhen, startSoundKind, type StartSoundWhen } from './startSoundPolicy.ts';
@@ -957,6 +958,38 @@ export function playMatchEndBuzzer(sound: BuzzerSound = synthFor(prefs.endCue)):
   playCue(buzzerVoices(sound, 'match'), MATCH_END_VIBE, soundOf(sound));
 }
 
+const CUE_FETCH_MS = 800;
+
+function fetchCueBytes(url: string): Promise<ArrayBuffer | null> {
+  const pending = fetch(url).then(async (res) => {
+    if (!res.ok) return null;
+    const data = await res.arrayBuffer();
+    return data.byteLength > 0 ? data : null;
+  });
+  if (!readIosWhiteBuild()) return pending;
+  // A stuck media fetch must not hold the first Combate until the round is over.
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), CUE_FETCH_MS);
+    pending.then(
+      (data) => {
+        clearTimeout(timer);
+        resolve(data);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(null);
+      },
+    );
+  });
+}
+
+async function bundledCueBytes(file: string): Promise<ArrayBuffer | null> {
+  const mod = await import('../ios/devicePlugin.ts');
+  const result = await mod.AdvantageDevice.readBundledCue({ file });
+  if (!result.ok || !result.base64) return null;
+  return base64ToArrayBuffer(result.base64);
+}
+
 function loadCueBuffer(
   url: string,
   slot: { buffer: AudioBuffer | null; load: Promise<AudioBuffer | null> | null },
@@ -967,14 +1000,27 @@ function loadCueBuffer(
     slot.load = (async () => {
       try {
         const audio = getContext();
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.arrayBuffer();
+        // A load started while the context is still suspended must not stick.
+        // The next play, after resume, tries again. Decoding a suspended
+        // context is what makes WKWebView reject the mp3.
+        if (audioState(audio) !== 'running') {
+          slot.load = null;
+          return null;
+        }
+        const data = await loadCueBytes(url, {
+          fetchBytes: fetchCueBytes,
+          bundledBytes: readIosWhiteBuild() ? bundledCueBytes : undefined,
+        });
+        if (!data) {
+          noteCueMiss(url, 'no-bytes');
+          slot.load = null;
+          return null;
+        }
         if (generation !== contextGeneration) {
           slot.load = null;
           return loadCueBuffer(url, slot);
         }
-        const decoded = await audio.decodeAudioData(data.slice(0));
+        const decoded = await decodeCueData(audio, data);
         if (generation !== contextGeneration) {
           slot.load = null;
           return loadCueBuffer(url, slot);
@@ -982,12 +1028,18 @@ function loadCueBuffer(
         slot.buffer = decoded;
         return slot.buffer;
       } catch {
+        noteCueMiss(url, 'decode');
         slot.load = null;
         return null;
       }
     })();
   }
   return slot.load;
+}
+
+function noteCueMiss(url: string, reason: string): void {
+  if (!readIosWhiteBuild()) return;
+  console.info(`[advantage-audio] cue-miss ${url} ${reason}`);
 }
 
 function loadParouBuffer(): Promise<AudioBuffer | null> {

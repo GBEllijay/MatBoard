@@ -26,7 +26,29 @@ public class AdvantageDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setIdleTimerDisabled", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "preparePlayback", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readBundledCue", returnType: CAPPluginReturnPromise),
     ]
+
+    /// One recorded cue from the web bundle. fetch() of an mp3 fails in this
+    /// web view, so the page asks for the file bytes and decodes them itself.
+    @objc func readBundledCue(_ call: CAPPluginCall) {
+        let raw = call.getString("file") ?? ""
+        let name = (raw as NSString).lastPathComponent
+        let allowed = raw.range(of: #"^[A-Za-z0-9._-]+\.(mp3|wav|m4a)$"#, options: .regularExpression) != nil
+        guard name == raw, allowed else {
+            call.resolve(["ok": false])
+            return
+        }
+        let base = (name as NSString).deletingPathExtension
+        let ext = (name as NSString).pathExtension
+        let url = Bundle.main.url(forResource: base, withExtension: ext, subdirectory: "public/sounds")
+            ?? Bundle.main.resourceURL?.appendingPathComponent("public/sounds").appendingPathComponent(name)
+        guard let url, let data = try? Data(contentsOf: url), !data.isEmpty else {
+            call.resolve(["ok": false])
+            return
+        }
+        call.resolve(["ok": true, "base64": data.base64EncodedString()])
+    }
 
     /// The web layer calls this before the first cue, and again after the app
     /// returns to the foreground. Same playback category as launch.
