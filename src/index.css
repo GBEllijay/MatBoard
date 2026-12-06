@@ -5628,8 +5628,10 @@ button.tm-phase {
 }
 
 /* Round timer custom background (on-device picture) + gym logo corner.
-   Layers: skin colour on main.training → .training__backdrop → .training__scrim → controls.
-   Any skin (Classic, Advantage, a future data-skin) keeps painting main.training underneath. */
+   Layers: skin colour on main.training → blurred photo copy → contained photo
+   → .training__scrim → controls.
+   Any skin (Classic, Advantage, a future data-skin) keeps painting main.training underneath.
+   The scrim is only the readability veil. Light / Medium / Strong are the saved dim. */
 .training__backdrop,
 .training__scrim {
   position: fixed;
@@ -5639,25 +5641,59 @@ button.tm-phase {
 }
 
 .training__backdrop {
+  overflow: hidden;
   background-color: #050505;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
 }
 
-.training__scrim {
+/* Letterbox shared by the round timer and the scoreboard photo skin.
+   Same idea as the gallery screensaver (.saver__fill + .saver__img): a slightly
+   enlarged blurred copy fills the edges with the photo's own colors, and the
+   sharp photo is contained and centered. No brightness or saturate filter. */
+.photo-fit__fill,
+.photo-fit__photo {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.photo-fit__fill {
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(36px);
+  transform: scale(1.08);
+}
+
+.photo-fit__photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+
+.training__scrim,
+.display__skin-scrim {
   --scrim-edge: 0.5;
   --scrim-core: 0.62;
   background:
     radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0, 0, 0, var(--scrim-core)) 0%, rgba(0, 0, 0, var(--scrim-edge)) 100%);
 }
 
-.training--scrim-light .training__scrim {
-  --scrim-edge: 0.28;
-  --scrim-core: 0.42;
+/* Light leaves a bright photo visible. Text-shadow on the digits carries the clock. */
+.training--scrim-light .training__scrim,
+.display--scrim-light .display__skin-scrim {
+  --scrim-edge: 0.12;
+  --scrim-core: 0.22;
 }
 
-.training--scrim-strong .training__scrim {
+.training--scrim-strong .training__scrim,
+.display--scrim-strong .display__skin-scrim {
   --scrim-edge: 0.68;
   --scrim-core: 0.8;
 }
@@ -20589,17 +20625,8 @@ a.plan-pick {
 }
 
 .display__skin-bg {
+  overflow: hidden;
   background-color: #10182a;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  filter: brightness(0.55) saturate(0.85);
-}
-
-.display__skin-scrim {
-  background:
-    linear-gradient(180deg, rgba(6, 10, 18, 0.42), rgba(6, 10, 18, 0.62)),
-    radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.55));
 }
 
 .display--custom-skin > .bout,
@@ -20612,15 +20639,6 @@ a.plan-pick {
 .display--custom-skin .display__meta,
 .display--custom-skin .display__clock-hint {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), 0 8px 24px rgba(0, 0, 0, 0.75);
-}
-
-.training--skin-auto-scrim .training__backdrop {
-  filter: brightness(0.62) saturate(0.88);
-}
-
-.training--skin-auto-scrim .training__scrim {
-  --scrim-edge: 0.62;
-  --scrim-core: 0.78;
 }
 
 /* Video replay analysis card (Daily Lesson Plan). */

@@ -15,6 +15,7 @@ import { POLISHED_TIMER_SKINS } from '../lib/polishedSkins.ts';
 import { setProUnlocked } from '../lib/proUnlock.ts';
 import { SCOREBOARD_SKIN, SELECTABLE_SCOREBOARD_SKINS, scoreboardPickerSkins } from '../lib/scoreboardSkin.ts';
 import { getTrainingSkin, setTrainingSkin, timerPickerSkins, TRAINING_SKIN_KEY, visibleTrainingSkin, type TrainingSkin } from '../lib/trainingSkin.ts';
+import { setTimerScrim, TIMER_BACKDROP_KEY } from '../lib/timerBackdrop.ts';
 import { setWhiteUnlocked } from '../lib/whiteUnlock.ts';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TrainingPage } from '../pages/Training.tsx';
@@ -391,8 +392,10 @@ test('a custom skin keeps the scoreboard and timer text and controls on top of t
     assert.equal(main.classList.contains('scoreboard-skin--mock-tournament'), true);
     assert.equal(main.classList.contains('scoreboard-skin--custom'), true);
     assert.equal(main.classList.contains('display--custom-skin'), true);
+    assert.equal(main.classList.contains('display--scrim-light'), true);
     assert.equal(document.querySelector('.skin-root'), null);
-    assert.ok(document.querySelector('[data-custom-skin-bg]'));
+    assert.ok(document.querySelector('[data-custom-skin-bg] .photo-fit__fill'));
+    assert.ok(document.querySelector('[data-custom-skin-bg] .photo-fit__photo'));
     assert.ok(document.querySelector('[data-custom-skin-scrim]'));
     assert.ok(document.querySelector('.clock-btn'));
     assert.match(document.body.textContent ?? '', /Competitor 1/);
@@ -417,18 +420,33 @@ test('a custom skin keeps the scoreboard and timer text and controls on top of t
     const main = document.querySelector('main.training');
     assert.ok(main);
     assert.equal(main.classList.contains('training--polished'), false);
-    assert.equal(main.classList.contains('training--skin-auto-scrim'), true);
+    assert.equal(main.classList.contains('training--skin-auto-scrim'), false);
+    assert.equal(main.classList.contains('training--scrim-light'), true);
     assert.equal(document.querySelector('.skin-root'), null);
     assert.ok(document.querySelector('.training__clock'));
     assert.ok(document.querySelector('.training__phase'));
+    assert.ok(document.querySelector('[data-custom-skin-bg] .photo-fit__fill'));
+    assert.ok(document.querySelector('[data-custom-skin-bg] .photo-fit__photo'));
     assert.ok(document.querySelector('[data-custom-skin-scrim]'));
     const clock = document.querySelector('.training__clock');
     const scrim = document.querySelector('[data-custom-skin-scrim]');
     assert.ok(clock && scrim);
     assert.equal(scrim.contains(clock), false);
     assert.match(clock.textContent ?? '', /\d/);
+    await act(async () => {
+      setTimerScrim('medium');
+    });
+    await settle();
+    assert.equal(document.querySelector('main.training')?.classList.contains('training--scrim-medium'), true);
+    await act(async () => {
+      setTimerScrim('strong');
+    });
+    await settle();
+    assert.equal(document.querySelector('main.training')?.classList.contains('training--scrim-strong'), true);
+    assert.equal(document.querySelector('main.training')?.classList.contains('training--scrim-light'), false);
   } finally {
     unmount(timer);
+    localStorage.removeItem(TIMER_BACKDROP_KEY);
   }
 
   function Probe() {
