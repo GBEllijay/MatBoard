@@ -1,43 +1,37 @@
+import { BeltPill } from './BeltPill';
 import { ADULT_BELTS, KIDS_BELTS } from '../lib/rosterStore';
 
 type Props = {
   belt: string;
   onBelt: (belt: string) => void;
+  /** Show the small woven belt mark on each choice. Match names leave this off. */
+  showIcon?: boolean;
 };
 
 /** Adult and kids belt choices for a White match name. Rank only — no other fields. */
-export function WhiteBeltPicker({ belt, onBelt }: Props) {
+export function WhiteBeltPicker({ belt, onBelt, showIcon = false }: Props) {
+  const row = (choices: readonly string[], label: string) => (
+    <div className="presets roster-edit__belt-row" role="radiogroup" aria-label={label}>
+      {choices.map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          role="radio"
+          aria-checked={belt === choice}
+          className={`preset${showIcon ? ' preset--belt' : ''}${belt === choice ? ' preset--on' : ''}`}
+          onClick={() => onBelt(choice)}
+        >
+          {showIcon ? <BeltPill belt={choice} labelled={false} /> : null}
+          {choice}
+        </button>
+      ))}
+    </div>
+  );
   return (
     <fieldset className="roster-edit__belts">
       <legend>Belt rank</legend>
-      <div className="presets roster-edit__belt-row" role="radiogroup" aria-label="Adult belts">
-        {ADULT_BELTS.map((choice) => (
-          <button
-            key={choice}
-            type="button"
-            role="radio"
-            aria-checked={belt === choice}
-            className={`preset${belt === choice ? ' preset--on' : ''}`}
-            onClick={() => onBelt(choice)}
-          >
-            {choice}
-          </button>
-        ))}
-      </div>
-      <div className="presets roster-edit__belt-row" role="radiogroup" aria-label="Kids belts">
-        {KIDS_BELTS.map((choice) => (
-          <button
-            key={choice}
-            type="button"
-            role="radio"
-            aria-checked={belt === choice}
-            className={`preset${belt === choice ? ' preset--on' : ''}`}
-            onClick={() => onBelt(choice)}
-          >
-            {choice}
-          </button>
-        ))}
-      </div>
+      {row(ADULT_BELTS, 'Adult belts')}
+      {row(KIDS_BELTS, 'Kids belts')}
     </fieldset>
   );
 }
