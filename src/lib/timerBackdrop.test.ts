@@ -14,6 +14,8 @@ import {
   timerBackdropClasses,
   timerBackdropForAccess,
   timerGymLogoSrc,
+  displayPhotoScrimClass,
+  DEFAULT_PHOTO_SCRIM,
 } from './timerBackdrop.ts';
 import { mediaConsoleDoorOpen } from './productNames.ts';
 import { doorsThatOpen, impliedDoors } from './tierImplications.ts';
@@ -36,13 +38,15 @@ Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable
 
 const read = (path: string) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('Timer backdrop defaults: skin background, gym logo off, medium dim', () => {
+test('Timer backdrop defaults: skin background, gym logo off, light dim for a photo', () => {
   storage.removeItem(TIMER_BACKDROP_KEY);
   const prefs = getTimerBackdrop();
   assert.equal(prefs.backgroundStamp, null);
   assert.equal(prefs.showGymLogo, false);
-  assert.equal(prefs.scrim, 'medium');
+  assert.equal(prefs.scrim, 'light');
+  assert.equal(DEFAULT_PHOTO_SCRIM, 'light');
   assert.deepEqual(DEFAULT_TIMER_BACKDROP.showGymLogo, false);
+  assert.equal(timerBackdropClasses(false, prefs, false), '', 'a built-in skin adds no scrim class');
 });
 
 test('Junk stored prefs fall back to defaults', () => {
@@ -91,6 +95,36 @@ test('Display classes only appear when something custom is set', () => {
     timerBackdropClasses(true, { ...DEFAULT_TIMER_BACKDROP, scrim: 'light' }, true),
     'training--custom-bg training--scrim-light training--gym-logo',
   );
+});
+
+test('Photo scrim: custom skins and backgrounds default to light and keep a saved choice', () => {
+  const photo = { ...DEFAULT_TIMER_BACKDROP, backgroundStamp: 9 };
+  assert.equal(timerBackdropClasses(true, photo, false), 'training--custom-bg training--scrim-light');
+  assert.equal(displayPhotoScrimClass(photo.scrim), 'display--scrim-light');
+  for (const scrim of ['light', 'medium', 'strong'] as const) {
+    const picked = { ...photo, scrim };
+    assert.equal(timerBackdropClasses(true, picked, false), `training--custom-bg training--scrim-${scrim}`);
+    assert.equal(displayPhotoScrimClass(picked.scrim), `display--scrim-${scrim}`);
+  }
+  assert.equal(timerBackdropClasses(false, { ...DEFAULT_TIMER_BACKDROP, scrim: 'strong' }, false), '');
+});
+
+test('Photo skins use contain plus a blur fill, and no brightness filter', () => {
+  const training = read('../pages/Training.tsx');
+  const display = read('../pages/MatchDisplay.tsx');
+  const css = read('../index.css');
+  assert.match(training, /timerBackdropClasses\(Boolean\(photoUrl\), backdrop, Boolean\(gymLogo\)\)/);
+  assert.doesNotMatch(training, /training--skin-auto-scrim/);
+  assert.match(training, /PhotoLetterbox/);
+  assert.match(display, /displayPhotoScrimClass\(photoPrefs\.scrim\)/);
+  assert.match(display, /PhotoLetterbox/);
+  assert.doesNotMatch(css, /training--skin-auto-scrim/);
+  assert.doesNotMatch(css, /brightness\(0\.62\)|brightness\(0\.55\)/);
+  assert.match(css, /\.photo-fit__photo \{[^}]*object-fit: contain;[^}]*object-position: center;[^}]*filter: none;/);
+  assert.match(css, /\.photo-fit__fill \{[^}]*filter: blur\(36px\);[^}]*transform: scale\(1\.08\);/);
+  assert.doesNotMatch(css, /\.photo-fit__fill \{[^}]*(?:brightness|saturate)/);
+  assert.match(css, /\.training--scrim-light \.training__scrim,\s*\.display--scrim-light \.display__skin-scrim \{[^}]*--scrim-edge: 0\.12;[^}]*--scrim-core: 0\.22;/);
+  assert.match(css, /\.training--custom-bg \.training__clock \{[^}]*text-shadow:/);
 });
 
 test('Background is scaled to a TV edge before it is stored', () => {

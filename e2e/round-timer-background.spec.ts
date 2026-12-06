@@ -74,7 +74,10 @@ test('round timer: upload a background, it survives reload and shows in another 
   await expect(page.locator('.training__backdrop')).toHaveCount(1);
   await expect(page.locator('.training__scrim')).toHaveCount(1);
   await expect(page.locator('main.training')).toHaveClass(/training--custom-bg/);
-  await expect(page.locator('main.training')).toHaveClass(/training--scrim-medium/);
+  await expect(page.locator('main.training')).toHaveClass(/training--scrim-light/);
+  await expect(page.locator('.photo-fit__photo')).toHaveCSS('object-fit', 'contain');
+  await expect(page.locator('.photo-fit__fill')).toHaveCSS('filter', /blur/);
+  await expect(page.locator('.photo-fit__photo')).toHaveCSS('filter', 'none');
   await expect(page.locator('.timer-backdrop__preview.has-image')).toBeVisible();
 
   // Dim level

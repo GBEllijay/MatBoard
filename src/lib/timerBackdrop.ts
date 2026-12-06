@@ -14,9 +14,11 @@ import { shrinkImageFile, STORED_PHOTO_MAX_EDGE, STORED_PHOTO_QUALITY } from './
  *   (`matboard.gymLogo.v1`, see gymLogo.ts). It is never copied here.
  *
  * Layers on /training (bottom → top): page skin colour (Classic / Advantage /
- * future data-skin) → `.training__backdrop` picture → `.training__scrim` →
- * clock, round line, corner marks, sheets. A skin only paints `main.training`,
- * so a custom picture sits over any skin and under every control.
+ * future data-skin) → blurred copy of the photo → the whole photo, contained
+ * and centered → `.training__scrim` → clock, round line, corner marks, sheets.
+ * A skin only paints `main.training`, so a custom picture sits over any skin
+ * and under every control. Built-in skins keep their own paint; the scrim
+ * applies only when a photo is showing.
  */
 
 export const TIMER_BACKDROP_KEY = 'matboard.timerBackdrop.v1';
@@ -37,15 +39,22 @@ export type TimerBackdropPrefs = {
   backgroundStamp: number | null;
   /** Gym logo in the top-right corner. Off by default. */
   showGymLogo: boolean;
-  /** How much the picture is dimmed behind the digits. */
+  /**
+   * How much the picture is dimmed behind the digits.
+   * Photos start at Light. A saved Light / Medium / Strong choice is kept.
+   * Built-in skins do not use this.
+   */
   scrim: TimerScrim;
 };
+
+/** Dim level for a photo when the coach has not picked one. */
+export const DEFAULT_PHOTO_SCRIM: TimerScrim = 'light';
 
 export const DEFAULT_TIMER_BACKDROP: TimerBackdropPrefs = {
   version: 1,
   backgroundStamp: null,
   showGymLogo: false,
-  scrim: 'medium',
+  scrim: DEFAULT_PHOTO_SCRIM,
 };
 
 /** Background is scaled to a TV edge and saved as JPEG (WebP if JPEG encode is missing). */
@@ -159,6 +168,11 @@ export function timerBackdropClasses(hasBackground: boolean, prefs: TimerBackdro
   if (hasBackground) out.push('training--custom-bg', `training--scrim-${prefs.scrim}`);
   if (logoShown) out.push('training--gym-logo');
   return out.join(' ');
+}
+
+/** Scrim class on the scoreboard when a custom photo skin is behind the board. */
+export function displayPhotoScrimClass(scrim: TimerScrim): string {
+  return `display--scrim-${scrim}`;
 }
 
 /* ---------- IndexedDB (background picture) ---------- */

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Chrome } from '../components/Chrome';
+import { PhotoLetterbox } from '../components/PhotoLetterbox';
 import { HoldButton } from '../components/HoldButton';
 import { FullscreenChip } from '../components/FullscreenChip';
 import { PlayExitMark } from '../components/PlayExitMark';
@@ -82,9 +83,7 @@ export function TrainingPage() {
   const backgroundUrl = useTimerBackgroundUrl(backdrop.backgroundStamp);
   const gymLogo = timerGymLogoSrc(backdrop, useGymLogo());
   const photoUrl = customUrl ?? (customRecordId ? null : backgroundUrl);
-  const backdropClass = customUrl
-    ? 'training--custom-bg training--skin-auto-scrim'
-    : timerBackdropClasses(Boolean(photoUrl), backdrop, Boolean(gymLogo));
+  const backdropClass = timerBackdropClasses(Boolean(photoUrl), backdrop, Boolean(gymLogo));
 
   // Phone controller "Rounds" tap: make sure the timer is fullscreen on arrival.
   useEffect(() => {
@@ -145,12 +144,7 @@ export function TrainingPage() {
       <IosPreviewNote overlay />
       {photoUrl ? (
         <>
-          <div
-            className="training__backdrop"
-            data-custom-skin-bg={customUrl ? '' : undefined}
-            aria-hidden="true"
-            style={{ backgroundImage: `url("${photoUrl}")` }}
-          />
+          <PhotoLetterbox src={photoUrl} className="training__backdrop" customSkin={Boolean(customUrl)} />
           <div className="training__scrim" data-custom-skin-scrim={customUrl ? '' : undefined} aria-hidden="true" />
         </>
       ) : null}

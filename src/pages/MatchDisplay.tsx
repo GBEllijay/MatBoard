@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } fro
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
 import { FullscreenChip } from '../components/FullscreenChip';
+import { PhotoLetterbox } from '../components/PhotoLetterbox';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
 import { OutcomeSplash } from '../components/OutcomeSplash';
 import { TvTip } from '../components/TvTip';
@@ -18,6 +19,7 @@ import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { useBoutQuerySync, useBracketOutcomeReturn } from '../hooks/useBracketBoutReturn';
 import { useInterval } from '../hooks/useClock';
 import { useCustomSkinUrl } from '../hooks/useCustomSkinUrl';
+import { useEffectiveTimerBackdrop } from '../hooks/useTimerBackdrop';
 import { useMatchBoard } from '../hooks/useMatchBoard';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useVisibleViewportHeight } from '../hooks/useVisibleViewportHeight';
@@ -39,6 +41,7 @@ import { advantageEggDemoFromSearch, advantageEggShouldPlay, advantageEggStamp }
 import { easterEggActive } from '../lib/easterEggs';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { customSkinRecordId, isCustomSkinId } from '../lib/customSkin';
+import { displayPhotoScrimClass } from '../lib/timerBackdrop';
 import { polishedSkinById } from '../lib/polishedSkins';
 import { SCOREBOARD_SKIN, scoreboardSkinClass, scoreboardUsesFlapCards } from '../lib/scoreboardSkin';
 
@@ -107,6 +110,7 @@ export function MatchDisplayPage() {
   /** A custom skin is the Mock-Tournament board with the uploaded picture behind it. */
   const customRecordId = isCustomSkinId(skin) ? customSkinRecordId(skin) : null;
   const customUrl = useCustomSkinUrl(customRecordId);
+  const { prefs: photoPrefs } = useEffectiveTimerBackdrop();
   /** Media Edition and above. skinFor already fell back to the default when locked here. */
   const polished = customRecordId || board.kidsSkin ? null : polishedSkinById(skin);
   const grandmaster = board.showGrandmaster
@@ -169,7 +173,7 @@ export function MatchDisplayPage() {
 
   return (
     <main
-      className={`display ${scoreboardSkinClass(skin)}${customUrl ? ' display--custom-skin' : ''}${polished ? ' display--polished' : ''}${board.kidsSkin ? ` ${kidsBoardClass(board.kidsSkin)}` : ''}${linkedId ? ' display--linked' : ''}${splash ? ' display--splash' : ''}${
+      className={`display ${scoreboardSkinClass(skin)}${customUrl ? ` display--custom-skin ${displayPhotoScrimClass(photoPrefs.scrim)}` : ''}${polished ? ' display--polished' : ''}${board.kidsSkin ? ` ${kidsBoardClass(board.kidsSkin)}` : ''}${linkedId ? ' display--linked' : ''}${splash ? ' display--splash' : ''}${
         suite.fromSuite ? ' origin-suite' : ''
       }${fs.className ? ` ${fs.className}` : ''}`}
       onPointerDown={() => {
@@ -180,7 +184,7 @@ export function MatchDisplayPage() {
       <IosPreviewNote overlay />
       {customUrl ? (
         <>
-          <div className="display__skin-bg" data-custom-skin-bg="" aria-hidden="true" style={{ backgroundImage: `url("${customUrl}")` }} />
+          <PhotoLetterbox src={customUrl} className="display__skin-bg" customSkin />
           <div className="display__skin-scrim" data-custom-skin-scrim="" aria-hidden="true" />
         </>
       ) : null}
