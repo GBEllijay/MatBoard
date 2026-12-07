@@ -1,0 +1,5 @@
+﻿key,english,translation,notes
+timer:trainingTimer,Training Timer,練習用,"Sign-off fix (b): card subtitle under ラウンドタイマー. English is Training Timer. Dropped the second タイマー so the pair is ラウンドタイマー / 練習用, and so トレーニングタイマー cannot break mid-word (トレーニングタ / イマー). Alternative: スパーリング用. Previous: トレーニングタイマー [applied in white-ja.csv]"
+timerCaption,Round timer between rounds,ラウンド間のタイマー,Sign-off fix (c): English 'Round timer between rounds'. Avoided doubling ラウンドタイマー. 'Between rounds' rendered as ラウンド間. Previous: ラウンド間のラウンドタイマー [applied in site-ja.csv]
+RoundtimerEyebrow,Between rounds,ラウンド間の休憩,"Sign-off fix (c): English 'Between rounds', the eyebrow above the round-timer section (which already says ラウンドタイマー). Alternative: インターバル. Previous: ラウンドのあいだに [applied in site-ja.csv]"
+timerDetail,"Work, rest, next round.",ワーク、休憩、次のラウンド。,"Sign-off fix (c): English 'Work, rest, next round.' Work is ワーク (same as the timer phase), not a second ラウンド. Previous: ラウンド、休憩、次のラウンド。 [applied in site-ja.csv]"
