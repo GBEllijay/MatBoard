@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { htmlLang } from './config.ts';
 import { matchDeviceLanguage, resolveLanguage } from './deviceLanguage.ts';
+import { siteLine } from './site.ts';
 import { t } from './t.ts';
 import i18n from './index.ts';
 
@@ -83,6 +84,22 @@ test('colorName uses the translated side name in every locale', async () => {
       assert.equal(t('scoreboard:colorName', { color: t('scoreboard:blue') }), blueName);
       assert.equal(t('scoreboard:colorName', { color: t('scoreboard:whiteSide') }), whiteName);
     }
+  } finally {
+    await i18n.changeLanguage('en');
+  }
+});
+
+test('Japanese store badges keep a blank first line and the full phrase on the second', async () => {
+  try {
+    await i18n.changeLanguage('ja');
+    assert.equal(siteLine('Download on the'), '');
+    assert.equal(siteLine('Get it on'), '');
+    assert.equal(siteLine('App Store'), 'App Storeからダウンロード');
+    assert.equal(siteLine('Google Play'), 'Google Playで手に入れよう');
+    assert.equal(t('scoreboard:openClassShort'), '無差別');
+    await i18n.changeLanguage('pt-BR');
+    assert.equal(siteLine('Download on the'), 'Baixar na');
+    assert.equal(siteLine('App Store'), 'App Store');
   } finally {
     await i18n.changeLanguage('en');
   }

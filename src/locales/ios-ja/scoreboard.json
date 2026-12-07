@@ -160,5 +160,13 @@
   "scoreAriaPoints": "ポイント：{{value}}",
   "scoreAriaAdvantages": "アドバンテージ：{{value}}",
   "scoreAriaPenalties": "ペナルティ：{{value}}",
-  "openClassShort": "無差別"
+  "openClassShort": "無差別",
+  "advantageSkins": "Advantageのスキン",
+  "mySkins": "自分のスキン",
+  "oldSchool": "オールドスクール",
+  "quickResult": "結果速報",
+  "cleanMatBroadcast": "クリーンマット中継",
+  "splitFlapPro": "スプリットフラップPro",
+  "highContrastDaylight": "日中用ハイコントラスト",
+  "uploadRights": "ご自身が権利を持っているか、使用の許可を得た画像のみをアップロードしてください。ヌード、嫌がらせ、違法なコンテンツ、および権利のないロゴやアートワークはアップロードしないでください。"
 }

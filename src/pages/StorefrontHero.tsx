@@ -22,7 +22,7 @@ import {
   STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_STORES_LEAD,
 } from '../lib/storefront';
-import { siteT } from '../i18n/site.ts';
+import { siteLine, siteT } from '../i18n/site.ts';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
@@ -94,33 +94,45 @@ export function StorefrontBuyButton() {
   );
 }
 
+function StoreBadge({
+  kicker,
+  name,
+  label,
+}: {
+  kicker: string;
+  name: string;
+  label: string;
+}) {
+  return (
+    <a
+      className="sfh-store"
+      href="#"
+      aria-disabled="true"
+      aria-label={`${label}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
+      onClick={(event) => event.preventDefault()}
+    >
+      {kicker ? <span className="sfh-store-kicker">{kicker}</span> : null}
+      <span className="sfh-store-name">{name}</span>
+      <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
+    </a>
+  );
+}
+
 function StoreBadges() {
   return (
     <div className="sfh-stores">
       <p className="sfh-stores-lead">{siteT(STOREFRONT_STORES_LEAD)}</p>
       <div className="sfh-store-row">
-        <a
-          className="sfh-store"
-          href="#"
-          aria-disabled="true"
-          aria-label={`${siteT(STOREFRONT_APP_STORE_LABEL)}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
-          onClick={(event) => event.preventDefault()}
-        >
-          <span className="sfh-store-kicker">{siteT('Download on the')}</span>
-          <span className="sfh-store-name">{siteT('App Store')}</span>
-          <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
-        </a>
-        <a
-          className="sfh-store"
-          href="#"
-          aria-disabled="true"
-          aria-label={`${siteT(STOREFRONT_PLAY_STORE_LABEL)}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
-          onClick={(event) => event.preventDefault()}
-        >
-          <span className="sfh-store-kicker">{siteT('Get it on')}</span>
-          <span className="sfh-store-name">{siteT('Google Play')}</span>
-          <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
-        </a>
+        <StoreBadge
+          kicker={siteLine('Download on the')}
+          name={siteLine('App Store')}
+          label={siteT(STOREFRONT_APP_STORE_LABEL)}
+        />
+        <StoreBadge
+          kicker={siteLine('Get it on')}
+          name={siteLine('Google Play')}
+          label={siteT(STOREFRONT_PLAY_STORE_LABEL)}
+        />
       </div>
     </div>
   );

@@ -3905,6 +3905,17 @@ span.role-plan__mark {
   padding-inline: 0.35rem;
 }
 
+/* Open class in Japanese is the weight-class 無差別, three kanji.
+   It is about as wide as OPEN, so the phone chip keeps the whole word. */
+:lang(ja) .display__class,
+:lang(ja) .display__class a,
+:lang(ja) .display__open-short,
+:lang(ja) .display__open-long {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
 .play-exit img,
 .play-exit .back-btn img,
 .play-exit .back-btn svg {

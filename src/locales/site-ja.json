@@ -142,5 +142,9 @@
   "heroTimerAlt": "Advantageのラウンドタイマー。5ラウンド中の1ラウンド目、05:00",
   "faqbuilt-for-safariP1": "一度「ホーム画面に追加」し、それ以降はそのアイコンから開いてください。アプリのように全画面で開き、スコアボードとタイマーはこのスマートフォンに残ります。",
   "faqprivate-browsingP0": "プライベートブラウズ（Safariのプライベート、Chromeのシークレット、Braveのプライベート）では、タブを閉じると、サイトが保存した内容はすべて破棄されます。Advantageのスコアボード、ラウンドタイマー、トーナメント表はこのデバイスに保存されるため、プライベートのタブでは、タブを閉じると消えてしまいます。",
-  "faqprivate-browsingP2": "通常のタブでAdvantageを開き、「ホーム画面に追加」すると、スコアボードとタイマーがこのスマートフォンに残ります。"
+  "faqprivate-browsingP2": "通常のタブでAdvantageを開き、「ホーム画面に追加」すると、スコアボードとタイマーがこのスマートフォンに残ります。",
+  "appStoreLine1": "",
+  "appStoreLine2": "App Storeからダウンロード",
+  "playStoreLine1": "",
+  "playStoreLine2": "Google Playで手に入れよう"
 }
