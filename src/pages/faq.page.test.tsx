@@ -144,7 +144,7 @@ test('signed-out /faq on the public host matches the live copy and does not set 
   const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
   assert.deepEqual(questions, PUBLIC_FAQ_QUESTIONS);
   assert.doesNotMatch(page.host.textContent ?? '', /Student Edition|Journal and mat time|Starting out/);
-  assert.match(page.host.textContent ?? '', /Sign in or create a login/);
+  assert.doesNotMatch(page.host.textContent ?? '', /Sign in or create a login/);
   assert.match(page.host.textContent ?? '', /Alpha test login/);
   assert.doesNotMatch(page.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
@@ -166,7 +166,7 @@ test('signed-in alpha tester still sees only the public FAQ on /faq', () => {
   const page = mount(<FaqPage />);
   const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
   assert.deepEqual(questions, PUBLIC_FAQ_QUESTIONS);
-  assert.doesNotMatch(page.host.textContent ?? '', /Student Edition|Journal and mat time|Starting out/);
+  assert.doesNotMatch(page.host.textContent ?? '', /Student Edition|Journal and mat time|Starting out|Sign in or create a login/);
   assert.equal(robotsMeta(), 'noindex, nofollow');
   unmount(page);
   close();

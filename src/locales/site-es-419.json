@@ -130,7 +130,6 @@
   "faqprivate-browsingQ": "¿Por qué no se guardó lo que hice? Estaba en navegación privada.",
   "faqprivate-browsingP1": "Si ves el aviso de navegación privada en la pantalla, abre Advantage en una pestaña normal y agrégalo a tu pantalla de inicio. Lo que hayas escrito en la pestaña privada no se puede recuperar, lo sentimos.",
   "faqprivate-browsingL0": "Agrégalo a tu pantalla de inicio",
-  "faqprivate-browsingL1": "Iniciar sesión o crear un acceso",
   "faqandroid-installQ": "¿Cómo instalo Advantage en Android?",
   "faqandroid-installP0": "Abre advantagebjjtimer.com en Chrome y sigue estos pasos. Después, abre Advantage desde su icono. Otros navegadores de Android tienen una opción parecida, Agregar a pantalla de inicio, en su menú.",
   "faqandroid-installS0": "Toca el menú de tres puntos, arriba a la derecha.",
@@ -139,5 +138,8 @@
   "appStoreComingSoon": "Muy pronto en el App Store",
   "homeMark": "Inicio de Advantage",
   "heroScoreboardAlt": "Marcador de Advantage con dos atletas y el reloj del combate en 05:00",
-  "heroTimerAlt": "Temporizador de rounds de Advantage en el round 1 de 5, en 05:00"
+  "heroTimerAlt": "Temporizador de rounds de Advantage en el round 1 de 5, en 05:00",
+  "faqbuilt-for-safariP1": "Agrégalo una vez a tu pantalla de inicio y, a partir de entonces, ábrelo desde ese icono. Se abre a pantalla completa, como una app, y el marcador y el temporizador se quedan en este teléfono.",
+  "faqprivate-browsingP0": "La navegación privada (Safari Private, Chrome Incognito, Brave Private) borra todo lo que un sitio guarda en cuanto cierras la pestaña. Advantage guarda el marcador, el temporizador de rounds y la llave en este dispositivo, así que en una pestaña privada desaparecen al cerrarla.",
+  "faqprivate-browsingP2": "Abre Advantage en una pestaña normal y luego agrégalo a tu pantalla de inicio para que el marcador y el temporizador se queden en este teléfono."
 }

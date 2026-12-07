@@ -88,12 +88,9 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     paragraphs: [
       'Private browsing (Safari Private, Chrome Incognito, Brave Private) throws away everything a site saves as soon as you close the tab. Advantage keeps the scoreboard, the round timer, and the bracket on this device, so in a private tab they disappear when the tab closes.',
       'If you see the private browsing warning on the screen, open Advantage in a normal tab and add it to your Home Screen. Anything you entered in the private tab is not coming back, sorry.',
-      'Signing in does not bring a private tab back. Open Advantage in a normal tab, then add it to your Home Screen, so the scoreboard and timer stay on this phone.',
+      'Open Advantage in a normal tab, then add it to your Home Screen, so the scoreboard and timer stay on this phone.',
     ],
-    links: [
-      { label: 'Add it to your Home Screen', to: '/faq#add-to-home-screen' },
-      { label: 'Sign in or create a login', to: '/account' },
-    ],
+    links: [{ label: 'Add it to your Home Screen', to: '/faq#add-to-home-screen' }],
     keywords: 'incognito private window lost data disappeared not saved erased wiped',
   },
   {

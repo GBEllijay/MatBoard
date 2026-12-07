@@ -19,10 +19,11 @@ export type PolishedRow = {
   disadvantages: number;
 };
 
-const LABELS: Record<ScoreKind, { short: string; lab: string; tiny: string; cls: string }> = {
-  points: { short: 'Points', lab: 'POINTS', tiny: 'PTS', cls: 'pts' },
-  advantages: { short: 'Adv', lab: 'ADVANTAGES', tiny: 'ADV', cls: 'adv' },
-  disadvantages: { short: 'Pen', lab: 'PENALTIES', tiny: 'PEN', cls: 'pen' },
+/** Small tiles use the same short set as the phone pads (pts / adv / pen). The full word is the wide label. */
+const LABEL_KEYS: Record<ScoreKind, { short: string; lab: string; tiny: string; cls: string }> = {
+  points: { short: 'scoreboard:pts', lab: 'scoreboard:pointsShort', tiny: 'scoreboard:pts', cls: 'pts' },
+  advantages: { short: 'scoreboard:adv', lab: 'scoreboard:advantagesWide', tiny: 'scoreboard:adv', cls: 'adv' },
+  disadvantages: { short: 'scoreboard:pen', lab: 'scoreboard:penaltiesWide', tiny: 'scoreboard:pen', cls: 'pen' },
 };
 
 /** Same control as ScoreBox: tap adds one, hold subtracts one. Same accessible name. */
@@ -31,23 +32,26 @@ function PolishedTile({ side, kind, value, poster = false }: { side: Side; kind:
     () => dispatchMatch({ type: 'bump', side, kind, delta: 1 }),
     () => dispatchMatch({ type: 'bump', side, kind, delta: -1 }),
   );
-  const l = LABELS[kind];
+  const l = LABEL_KEYS[kind];
+  const short = t(l.short);
+  const lab = t(l.lab);
+  const tiny = t(l.tiny);
   return (
     <button
       type="button"
       className={`tile ${l.cls} sk-btn`}
-      aria-label={t('scoreboard:v0ValueTapToAddHoldToSubtract', { v0: tx(l.short), value })}
+      aria-label={t('scoreboard:v0ValueTapToAddHoldToSubtract', { v0: short, value })}
       {...handlers}
     >
       {poster ? (
         <span className="lab">
-          <span className="lab-full">{localeUpper(tx(l.lab))}</span>
+          <span className="lab-full">{localeUpper(lab)}</span>
           <span className="lab-tiny" aria-hidden="true">
-            {localeUpper(tx(l.tiny))}
+            {localeUpper(tiny)}
           </span>
         </span>
       ) : (
-        <span className="lab">{localeUpper(tx(l.lab))}</span>
+        <span className="lab">{localeUpper(lab)}</span>
       )}
       <span className="num">
         <span className={Math.abs(value) >= 10 ? 'digit digit--pair' : 'digit'}>{value}</span>

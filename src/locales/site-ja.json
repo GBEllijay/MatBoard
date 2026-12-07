@@ -130,7 +130,6 @@
   "faqprivate-browsingQ": "保存されていませんでした。プライベートブラウズを使っていました。",
   "faqprivate-browsingP1": "画面にプライベートブラウズの警告が出ている場合は、通常のタブでAdvantageを開き、「ホーム画面に追加」してください。プライベートのタブに入力した内容は戻りません。申し訳ありません。",
   "faqprivate-browsingL0": "ホーム画面に追加する",
-  "faqprivate-browsingL1": "サインイン、またはログインを作成",
   "faqandroid-installQ": "AndroidにAdvantageをインストールするには？",
   "faqandroid-installP0": "Chromeでadvantagebjjtimer.comを開き、次の手順に従ってください。その後は、アイコンからAdvantageを開きます。ほかのAndroidブラウザのメニューにも、似た「ホーム画面に追加」があります。",
   "faqandroid-installS0": "右上の「縦に3つの点」のメニューをタップします。",
@@ -141,5 +140,8 @@
   "appStoreComingSoon": "App Storeに近日公開",
   "homeMark": "Advantageのホーム",
   "heroScoreboardAlt": "Advantageのスコアボード。選手が2人、試合時計は05:00",
-  "heroTimerAlt": "Advantageのラウンドタイマー。5ラウンド中の1ラウンド目、05:00"
+  "heroTimerAlt": "Advantageのラウンドタイマー。5ラウンド中の1ラウンド目、05:00",
+  "faqbuilt-for-safariP1": "一度「ホーム画面に追加」し、それ以降はそのアイコンから開いてください。アプリのように全画面で開き、スコアボードとタイマーはこのスマートフォンに残ります。",
+  "faqprivate-browsingP0": "プライベートブラウズ（Safariのプライベート、Chromeのシークレット、Braveのプライベート）では、タブを閉じると、サイトが保存した内容はすべて破棄されます。Advantageのスコアボード、ラウンドタイマー、トーナメント表はこのデバイスに保存されるため、プライベートのタブでは、タブを閉じると消えてしまいます。",
+  "faqprivate-browsingP2": "通常のタブでAdvantageを開き、「ホーム画面に追加」すると、スコアボードとタイマーがこのスマートフォンに残ります。"
 }
