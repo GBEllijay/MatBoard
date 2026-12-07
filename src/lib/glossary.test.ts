@@ -45,8 +45,8 @@ function memory() {
   };
 }
 
-test('the core glossary is the 245-term D8-only list and every term has one of the eight faces', () => {
-  assert.equal(GLOSSARY.length, 245);
+test('the core glossary is the 244-term D8-only list and every term has one of the eight faces', () => {
+  assert.equal(GLOSSARY.length, 244);
   for (const term of GLOSSARY) {
     assert.ok((INDEX_FACE_IDS as readonly string[]).includes(term.faceId), `${term.term} has face ${term.faceId}`);
     assert.ok(term.definition.length > 0, `${term.term} has a definition`);
@@ -74,6 +74,33 @@ test('every D8 tile, its name, and its glossary key resolve to a glossary term o
     const tag = glossaryTag([line.name, line.tile], line.faceId);
     assert.ok(tag?.sameFace, `${line.name} gets a same-face glossary tag`);
   }
+});
+
+test('Toureando, Ezequiel, Mata-leão, and Flower sweep keep the old spellings', () => {
+  assert.equal(glossaryTerm('Toureando pass')?.term, 'Toureando pass');
+  assert.equal(glossaryTerm('Torreando pass')?.term, 'Toureando pass');
+  assert.equal(glossaryTerm('Torreando')?.term, 'Toureando pass');
+  assert.equal(GLOSSARY.some((term) => term.term === 'Torreando pass'), false);
+
+  assert.equal(glossaryTerm('Ezequiel choke')?.term, 'Ezequiel choke');
+  assert.equal(glossaryTerm('Ezekiel choke')?.term, 'Ezequiel choke');
+  assert.equal(glossaryTerm('Ezekiel')?.term, 'Ezequiel choke');
+  assert.equal(GLOSSARY.some((term) => term.term === 'Ezekiel choke'), false);
+
+  const rear = glossaryTerm('Rear naked choke');
+  assert.ok(rear?.aliases.includes('Mata-leão'));
+  assert.ok(rear?.aliases.includes('Mata Leão'));
+  assert.equal(glossaryTerm('Mata-leão')?.term, 'Rear naked choke');
+  assert.equal(glossaryTerm('Mata Leão')?.term, 'Rear naked choke');
+
+  const flower = glossaryTerm('Flower sweep');
+  assert.equal(flower?.term, 'Flower sweep');
+  assert.ok(flower?.aliases.includes('Pendulum sweep'));
+  assert.match(flower?.definition ?? '', /pendulum/i);
+  assert.match(flower?.definition ?? '', /hook/i);
+  assert.equal(glossaryTerm('Pendulum sweep')?.key, flower?.key);
+  assert.equal(GLOSSARY.some((term) => term.term === 'Pendulum sweep'), false);
+  assert.equal(GLOSSARY.filter((term) => term.faceId === 'sweeps').length, 20);
 });
 
 test('Mindset tiles land on their glossary terms', () => {

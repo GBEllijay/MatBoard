@@ -49,6 +49,27 @@ test('match: a drill title that is a glossary term shows that card (case, spaces
   }
 });
 
+test('retired spellings and the Pendulum sweep id still open the surviving card', () => {
+  const catalog = seeded();
+  for (const title of ['Toureando pass', 'Torreando pass', 'Torreando', 'Ezequiel choke', 'Ezekiel choke', 'Ezekiel', 'Mata-leão', 'Mata Leão', 'Flower sweep', 'Pendulum sweep']) {
+    const match = lessonGlossaryMatch({ title }, catalog);
+    assert.ok(match.card, title);
+    assert.equal(match.how, 'auto', title);
+  }
+  assert.equal(lessonGlossaryMatch({ title: 'Torreando pass' }, catalog).card?.title, 'Toureando pass');
+  assert.equal(lessonGlossaryMatch({ title: 'Ezekiel' }, catalog).card?.title, 'Ezequiel choke');
+  assert.equal(lessonGlossaryMatch({ title: 'Mata Leão' }, catalog).card?.title, 'Rear naked choke');
+  assert.equal(lessonGlossaryMatch({ title: 'Mata-leão' }, catalog).card?.title, 'Rear naked choke');
+  assert.equal(lessonGlossaryMatch({ title: 'Pendulum sweep' }, catalog).card?.id, 'gbase.flower-sweep');
+
+  const linked = lessonGlossaryMatch({ title: 'Old pendulum note', glossaryCardId: 'gbase.pendulum-sweep' }, catalog);
+  assert.equal(linked.how, 'linked');
+  assert.equal(linked.card?.id, 'gbase.flower-sweep');
+  assert.equal(lessonGlossaryMatch({ title: 'cap pass', glossaryCardId: 'gbase.torreando-pass' }, catalog).card?.id, 'gbase.toureando-pass');
+  assert.equal(lessonGlossaryMatch({ title: 'sleeve choke', glossaryCardId: 'gbase.ezekiel-choke' }, catalog).card?.id, 'gbase.ezequiel-choke');
+  assert.equal(lessonGlossaryMatch({ title: 'back choke', glossaryCardId: 'gl.rear-naked-choke' }, catalog).card?.id, 'gbase.rear-naked-choke');
+});
+
 test('match: works before the glossary was ever opened on this device (empty catalog)', () => {
   const match = lessonGlossaryMatch({ title: 'Armbar' }, emptyGlossaryBaseCatalog());
   assert.equal(match.card?.id, 'gbase.armbar');

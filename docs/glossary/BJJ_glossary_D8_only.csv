@@ -135,7 +135,7 @@ Pressure Pass,,Slow smash-style pass that pins hips and shoulders.,Passing,Press
 Sao Paulo Pass,,A named method for getting past the guard.,Passing,,
 Smash Pass,Smash / Smashing; Butterfly Smash,Pressure-oriented pass that uses weight and pins more than speed.,Passing,Smash Pass,"merged: Smash / Smashing, Butterfly Smash; sub_factor set"
 Stack Pass,Double Under Pass,"Folding them onto their shoulders, then circling past the legs.",Passing,,aliases added
-Torreando pass,Bullfighter pass; Toreando Pass; Toreando pass,Standing pass that clears the legs like a cape.,Passing,Torreando pass,sub_factor set
+Toureando pass,Bullfighter pass; Toreando Pass; Toreando pass; Torreando pass; Torreando,Standing pass that clears the legs like a cape.,Passing,Torreando pass,renamed from Torreando pass; Torreando kept as alias
 X-Pass,,Step-over style pass that clears open guard.,Passing,,
 Americana,Americana Lock; Key lock; Keylock; Ude garami,Shoulder lock bending the arm the opposite way from a kimura.,Submissions,Americana,sub_factor set
 Anaconda choke,,Front-headlock choke threaded the opposite way from a D’Arce.,Submissions,,
@@ -156,7 +156,7 @@ Cross collar choke,Cross Collar Choke from Mount Gi,Gi choke using deep crossed 
 D'Arce choke,Brabo choke,Arm-triangle style choke threaded under the near arm.,Submissions,,aliases added
 Electric Chair,,Stretch submission that splits the legs from a lockdown-style spot.,Submissions,,
 Estima Lock,,Footlock variation often hit from certain passing angles.,Submissions,,
-Ezekiel choke,,"Choke using your own sleeve, often from mount.",Submissions,,
+Ezequiel choke,Ezekiel choke; Ezekiel,"Choke using your own sleeve, often from mount.",Submissions,,renamed from Ezekiel choke; Ezekiel kept as alias
 Gogoplata,,"Shin-across-throat choke, usually from a high guard.",Submissions,,
 Guillotine,Arm-in guillotine; High-elbow guillotine,Front headlock choke under the chin.,Submissions,,aliases added
 Hammerlock,,Behind-the-back shoulder and arm control that can become a lock.,Submissions,,
@@ -172,7 +172,7 @@ North South Choke,North-south choke,A named choke that attacks the neck to force
 Omoplata,Collar Sleeve Omoplata; Omoplata From Guard; Reverse Omoplata; Rolling Omoplata; Spider Guard Omoplata; Worm Guard Omoplata,Shoulder lock applied with your legs from guard.,Submissions,,
 Paper cutter choke,,Side-control gi choke with collar grip and forearm pressure.,Submissions,,
 Peruvian necktie,,Front-headlock finish with legs draped for extra pressure.,Submissions,,
-Rear naked choke,Mata Leão,No-gi blood choke from the back without using cloth.,Submissions,Rear naked choke,aliases added; sub_factor set
+Rear naked choke,Mata-leão; Mata Leão,No-gi blood choke from the back without using cloth.,Submissions,Rear naked choke,alias Mata-leão; Mata Leão kept
 Rear Triangle,,Triangle structure applied from the back.,Submissions,,
 Short choke,,"A compact rear choke finished with the choking arm tight around the neck, often without a full deep seatbelt.",Submissions,,added
 Straight ankle lock,,Hyperextends the ankle; common first legal leg lock.,Submissions,,
@@ -186,14 +186,13 @@ Bolo Sweep,,A named guard reversal that puts you on top.,Sweeps,,
 Butterfly sweep,Elevator sweep; Hook sweep,Elevate with butterfly hooks and roll them over.,Sweeps,Butterfly sweep,aliases added; sub_factor set
 De La Riva Sweep,,Off-balance from the outside hook into a top position.,Sweeps,,
 Double Ankle Sweep,,A named guard reversal that puts you on top.,Sweeps,,
-Flower sweep,,Closed-guard sweep under a hook that loads them over the shoulder.,Sweeps,Flower sweep,sub_factor set
+Flower sweep,Pendulum sweep,"Closed-guard sweep under a hook that loads them over the shoulder, swinging the legs like a pendulum to put them on their back.",Sweeps,Flower sweep,merged: Pendulum sweep
 Hip bump sweep,Sit-up sweep,Sit-up sweep that bumps them over your posted hip.,Sweeps,Hip bump sweep,aliases added; sub_factor set
 Knee Lever Sweep,,A named guard reversal that puts you on top.,Sweeps,,
 Lumberjack Sweep,,Pull both ankles and kick through to stand them up then down.,Sweeps,,
 Muscle sweep,,A closed-guard sit-up sweep that hugs tight and rolls them over with upper-body pressure.,Sweeps,,added
 Old School Sweep,,Classic half-guard underhook sweep to the weak side.,Sweeps,,
 Omoplata Sweep,,Use omoplata shoulder control to roll into top.,Sweeps,,
-Pendulum sweep,,Pendulum swing of the legs that puts them on their back.,Sweeps,Pendulum sweep,sub_factor set
 Scissor sweep,,Closed-guard sweep that scissors the legs while pulling them over.,Sweeps,Scissor sweep,sub_factor set
 Sickle sweep,,"A reaping, sickle-like hook of the opponent's standing leg that dumps them backward or sideways.",Sweeps,,added
 Single Leg X Sweep,SLX Sweep; Single-leg X sweep,A sweep from single-leg X that off-balances the opponent and comes up on top.,Sweeps,,added

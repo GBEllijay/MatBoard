@@ -21,6 +21,8 @@
 import {
   addCustomGlossaryCard,
   buildGlossaryBaseCards,
+  emptyGlossaryBaseCatalog,
+  findBaseCard,
   type AddCustomCardResult,
   type GlossaryBaseCard,
   type GlossaryBaseCatalog,
@@ -43,7 +45,7 @@ function builtCards(): GlossaryBaseCard[] {
 }
 
 function cardById(catalog: GlossaryBaseCatalog, id: string): GlossaryBaseCard | null {
-  return catalog.cards.find((card) => card.id === id) ?? builtCards().find((card) => card.id === id) ?? null;
+  return findBaseCard(catalog, id) ?? findBaseCard({ ...emptyGlossaryBaseCatalog(), cards: builtCards() }, id);
 }
 
 /**

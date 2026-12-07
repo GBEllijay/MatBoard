@@ -14,6 +14,7 @@
 
 import { GLOSSARY, GLOSSARY_FACE_LABELS } from './glossary.ts';
 import { glossaryTermById, matchGlossary, type GlossaryMatch } from './glossaryMatch.ts';
+import { canonicalGlossaryId, canonicalGlossaryKey, isRetiredGlossaryKey } from './glossaryRedirects.ts';
 import { isIndexFaceId, termKey } from './indexCards.ts';
 import { asRecord, clampText } from './plainValue.ts';
 import { isStorageQuotaError } from './storageQuota.ts';
@@ -39,7 +40,7 @@ export type GlossaryBaseFaceId = (typeof GLOSSARY_BASE_FACE_IDS)[number];
 export const GLOSSARY_BASE_FACE_COUNTS: Record<GlossaryBaseFaceId, number> = {
   'guard-control': 75,
   passing: 21,
-  sweeps: 21,
+  sweeps: 20,
   takedowns: 42,
   'escapes-defense': 28,
   submissions: 44,
@@ -47,7 +48,7 @@ export const GLOSSARY_BASE_FACE_COUNTS: Record<GlossaryBaseFaceId, number> = {
   conditioning: 6,
 };
 
-export const GLOSSARY_BASE_CARD_TOTAL = 245;
+export const GLOSSARY_BASE_CARD_TOTAL = 244;
 
 export function isGlossaryBaseFace(faceId: string): faceId is GlossaryBaseFaceId {
   return (GLOSSARY_BASE_FACE_IDS as readonly string[]).includes(faceId);
@@ -264,22 +265,24 @@ export function cardsForFace(
   return cards.filter((card) => card.faceId === faceId);
 }
 
+function cardMatchesId(card: GlossaryBaseCard, id: string): boolean {
+  return card.id === id || card.slotId === id || card.glossaryTermId === id || card.termKey === id;
+}
+
 export function findBaseCard(
   catalog: GlossaryBaseCatalog,
   termOrId: string,
 ): GlossaryBaseCard | null {
   const raw = termOrId.trim();
   if (!raw) return null;
-  const direct = catalog.cards.find(
-    (card) =>
-      card.id === raw ||
-      card.slotId === raw ||
-      card.glossaryTermId === raw ||
-      card.termKey === raw ||
-      termKey(card.title) === termKey(raw),
-  );
+  const direct = catalog.cards.find((card) => cardMatchesId(card, raw) || termKey(card.title) === termKey(raw));
   if (direct) return direct;
-  const term = glossaryTermById(raw);
+  const redirected = canonicalGlossaryId(raw);
+  if (redirected !== raw) {
+    const viaId = catalog.cards.find((card) => cardMatchesId(card, redirected));
+    if (viaId) return viaId;
+  }
+  const term = glossaryTermById(redirected !== raw ? redirected : raw);
   if (!term) return null;
   return catalog.cards.find((card) => card.glossaryTermId === term.id || card.termKey === term.id.replace(/^gl\./, '')) ?? null;
 }
@@ -500,8 +503,9 @@ function sanitizeLink(value: unknown, cardIds: Set<string>, seen: Set<string>): 
   if (!raw) return null;
   const id = typeof raw.id === 'string' ? raw.id.trim().slice(0, 80) : '';
   const from = sanitizeSource(raw.from);
-  const toCardId = typeof raw.toCardId === 'string' ? raw.toCardId.trim() : '';
+  const toCardId = canonicalGlossaryId(typeof raw.toCardId === 'string' ? raw.toCardId.trim() : '');
   const relation = raw.relation === 'defense' || raw.relation === 'follow' || raw.relation === 'branch' ? raw.relation : '';
+  if (from?.type === 'card') from.cardId = canonicalGlossaryId(from.cardId);
   if (!id || !from || !toCardId || !relation || seen.has(id) || !cardIds.has(toCardId)) return null;
   if (from.type === 'card' && from.cardId === toCardId) return null;
   seen.add(id);
@@ -515,7 +519,7 @@ function sanitizeCollision(value: unknown): GlossaryBaseCollision | null {
     return null;
   }
   return {
-    glossaryTermId: raw.glossaryTermId,
+    glossaryTermId: canonicalGlossaryId(raw.glossaryTermId),
     title: clampText(raw.title, TITLE_MAX),
     treeId: raw.treeId,
     treeName: clampText(raw.treeName, TITLE_MAX),
@@ -537,6 +541,16 @@ export function sanitizeGlossaryBaseCatalog(
   for (const item of stored) {
     const card = sanitizeCard(item, seen);
     if (!card) continue;
+    if (!card.custom && isRetiredGlossaryKey(card.termKey)) {
+      seen.delete(card.termKey);
+      const fresh = byKey.get(canonicalGlossaryKey(card.termKey));
+      // Fold the retired row into the card that replaced it, even before missing cards are filled in.
+      if (fresh && !seen.has(fresh.termKey)) {
+        seen.add(fresh.termKey);
+        cards.push(fresh);
+      }
+      continue;
+    }
     const fresh = byKey.get(card.termKey);
     // Keep the stored card identity. Refresh title, face, aliases, and definition from the glossary.
     cards.push(
@@ -640,7 +654,8 @@ export function ensureGlossaryBaseCards(
 }
 
 export function linksTo(catalog: GlossaryBaseCatalog, cardId: string): GlossaryBaseLink[] {
-  return catalog.links.filter((link) => link.toCardId === cardId);
+  const wanted = canonicalGlossaryId(cardId);
+  return catalog.links.filter((link) => link.toCardId === cardId || canonicalGlossaryId(link.toCardId) === wanted);
 }
 
 export function linkSourceLabel(catalog: GlossaryBaseCatalog, from: GlossaryBaseLinkSource): string {

@@ -9,6 +9,7 @@
 
 import { d8Catalog } from '../indexCards/catalog.ts';
 import { GLOSSARY, GLOSSARY_FACE_LABELS, glossaryTerm, glossaryTermFor, type GlossaryTerm as CoreTerm } from './glossary.ts';
+import { canonicalGlossaryId } from './glossaryRedirects.ts';
 import { emptyIndexCards, isIndexFaceId, termIdFor, termKey, type CatalogLine, type IndexCardFile, type IndexFaceId } from './indexCards.ts';
 import { ageIllegalTechniques } from './studentBenchmarks.ts';
 import type { StudentProgressReport } from './progress/types.ts';
@@ -95,13 +96,23 @@ function indexTerm(term: GlossaryTerm): IndexedTerm {
 let lineByTerm: Map<string, string> | null = null;
 function linesByTerm(): Map<string, string> {
   if (lineByTerm) return lineByTerm;
-  const map = new Map<string, string>();
+  const map = new Map<string, { id: string; headword: boolean }>();
   for (const line of d8Catalog()) {
     const term = glossaryTermFor([line.name, line.tile]);
-    if (term && !map.has(term.key)) map.set(term.key, line.id);
+    if (!term) continue;
+    const headword = termKey(line.name) === term.key || termKey(line.tile) === term.key;
+    const prior = map.get(term.key);
+    // The headword line wins when an alias (Pendulum sweep) shares the term.
+    if (!prior || (headword && !prior.headword)) map.set(term.key, { id: line.id, headword });
   }
-  lineByTerm = map;
-  return map;
+  lineByTerm = new Map([...map].map(([key, hit]) => [key, hit.id]));
+  return lineByTerm;
+}
+
+function glossaryKeyFromPrefixedId(id: string): string | null {
+  if (id.startsWith('gl.')) return id.slice(3);
+  if (id.startsWith('gbase.') || id.startsWith('gslot.')) return id.slice(id.indexOf('.') + 1);
+  return null;
 }
 
 function lineFor(core: CoreTerm, catalog: readonly CatalogLine[]): string | null {
@@ -144,13 +155,16 @@ export function glossaryTerms(): readonly GlossaryTerm[] {
   return coreIndexed().map((row) => row.term);
 }
 
-/** A core glossary term by headword, alias, D8 line id, or `gl.` id. */
+/** A core glossary term by headword, alias, D8 line id, `gl.` id, or a retired id. */
 export function glossaryTermById(nameOrId: string): GlossaryTerm | null {
   const raw = nameOrId.trim();
-  const byId = glossaryTerms().find((term) => term.id === raw || term.cardId === raw);
+  const redirected = canonicalGlossaryId(raw);
+  const byId = glossaryTerms().find((term) => term.id === raw || term.id === redirected || term.cardId === raw);
   if (byId) return byId;
-  const core = glossaryTerm(raw);
-  return core ? glossaryTerms().find((term) => term.id === `gl.${core.key}`) ?? null : null;
+  const core = glossaryTerm(raw) ?? (redirected !== raw ? glossaryTerm(redirected) : null);
+  if (core) return glossaryTerms().find((term) => term.id === `gl.${core.key}`) ?? null;
+  const key = glossaryKeyFromPrefixedId(redirected);
+  return key ? glossaryTerms().find((term) => term.id === `gl.${key}`) ?? null : null;
 }
 
 /**
