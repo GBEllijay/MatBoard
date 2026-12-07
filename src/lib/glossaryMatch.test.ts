@@ -28,7 +28,7 @@ test('the suggestion pool is the PR 500 core glossary, not the old 56-name list'
   const terms = glossaryTerms();
   assert.equal(terms.length, GLOSSARY.length);
   assert.equal(terms.length, GLOSSARY_ROWS.length);
-  assert.equal(terms.length, 244);
+  assert.equal(terms.length, 245);
   assert.deepEqual(
     terms.map((term) => term.name),
     GLOSSARY.map((term) => term.term),

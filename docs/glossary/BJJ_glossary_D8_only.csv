@@ -172,7 +172,7 @@ North South Choke,North-south choke,A named choke that attacks the neck to force
 Omoplata,Collar Sleeve Omoplata; Omoplata From Guard; Reverse Omoplata; Rolling Omoplata; Spider Guard Omoplata; Worm Guard Omoplata,Shoulder lock applied with your legs from guard.,Submissions,,
 Paper cutter choke,,Side-control gi choke with collar grip and forearm pressure.,Submissions,,
 Peruvian necktie,,Front-headlock finish with legs draped for extra pressure.,Submissions,,
-Rear naked choke,Mata-leão; Mata Leão,No-gi blood choke from the back without using cloth.,Submissions,Rear naked choke,alias Mata-leão; Mata Leão kept
+Rear naked choke,Mata-leão; Mata Leão,"Blood choke from the back using the arm around the neck, in the gi or no-gi, without gripping cloth.",Submissions,Rear naked choke,definition covers gi and no-gi
 Rear Triangle,,Triangle structure applied from the back.,Submissions,,
 Short choke,,"A compact rear choke finished with the choking arm tight around the neck, often without a full deep seatbelt.",Submissions,,added
 Straight ankle lock,,Hyperextends the ankle; common first legal leg lock.,Submissions,,
@@ -219,12 +219,13 @@ Guard Pull,Pull Guard; Sitting Guard Pull,Sitting or pulling directly to guard f
 Hand Fighting,,"The battle for wrist, arm, head, and inside control that creates opportunities for takedowns and defensive reactions.",Takedowns,,
 Harai Goshi,Sweeping hip throw,A sweeping-hip throw that reaps the far leg while loading them over your hip.,Takedowns,,added
 High Crotch,,Deep single-leg entry higher on the thigh.,Takedowns,,
-Hip throw,O Goshi; Hip Toss; Hip toss,Load them over the hip and throw.,Takedowns,Hip throw,aliases fixed; sub_factor set
+Hip throw,Hip Toss; Hip toss,Load them over the hip and throw.,Takedowns,Hip throw,O Goshi removed; it is its own throw
 Inside Tie,,Clinch grip on the near upper arm.,Takedowns,,
 Kani Basami,,Scissors takedown into the legs; often restricted by rules.,Takedowns,,
 Knee Tap,,Tap the knee while driving to force the fall.,Takedowns,,
 Kouchi Gari,,Minor inner reap from judo.,Takedowns,,
 Level Change,,"The lowering of the body's center of gravity to improve penetration, balance, and takedown entries.",Takedowns,,
+O Goshi,Major hip throw,Major hip throw that loads them straight over the hip without reaping a leg.,Takedowns,,added
 Osoto gari,Outside Trip,Major outer reap that chops the leg while driving back.,Takedowns,Osoto gari,merged: Outside Trip; sub_factor set
 Ouchi Gari,Inside Trip,Major inner reap from judo.,Takedowns,,merged: Inside Trip
 Penetration Step,,Lead step that drives a wrestling shot in.,Takedowns,,
