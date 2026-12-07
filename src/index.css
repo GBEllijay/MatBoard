@@ -7325,7 +7325,7 @@ input[type='file'] {
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
-    padding: 0.32rem 0.36rem 0.4rem;
+    padding: 0.8rem 0.36rem 0.4rem;
     border-radius: 14px;
     align-self: stretch;
     justify-content: space-between;
@@ -7555,7 +7555,7 @@ input[type='file'] {
   .display .score {
     justify-content: space-between;
     align-items: stretch;
-    padding: 0.55rem 0.7rem 0.55rem;
+    padding: 0.95rem 0.7rem 0.55rem;
     overflow: hidden;
     box-sizing: border-box;
   }
