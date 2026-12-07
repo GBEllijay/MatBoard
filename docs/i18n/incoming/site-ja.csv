@@ -1,0 +1,120 @@
+﻿key,english,translation,notes
+heroTitle,Win by Advantage.,アドバンテージで勝つ。,Brand pun on winning by advantage and the product name. Alternative: keep 'Win by Advantage.' in English.
+heroLeadBefore,"Your Scoreboard, Round Timer and Mock Tournament Software.",スコアボード、ラウンドタイマー、模擬トーナメントソフトがひとつに。,
+heroLeadAfter,Cast to your TV from your phone or PC.,スマートフォンやパソコンからテレビにキャストできます。,Website copy; PC is fine here.
+heroSub,"Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.",ポイント、アドバンテージ、ペナルティを、道場の向こうやテレビ、もうひとつの画面からでも大きく読めます。,Full scoring words (not the short TV chips).
+heroFine,One-time purchase. Yours to keep.,買い切り。ずっと使えます。,
+heroBuy,Buy Advantage,Advantageを購入,Product name kept.
+monthlyLabel,Monthly Subscription,月額サブスクリプション,
+monthlyNote,"per month, cancel anytime",月額・いつでも解約可,
+monthlyCancel,You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.,現在は月額プランです。買い切りを購入すると、月額プランは今の請求期間の終わりに解約されます。,
+comingSoon,Coming soon,近日公開,
+or,or,または,
+storesLead,Prefer an app store?,アプリストアがよいですか？,
+appStore,Download on the App Store,App Storeからダウンロード,Official Japanese App Store badge wording.
+playStore,Get it on Google Play,Google Playで手に入れよう,"Official Google Play badge wording, without the spaces Google prints around で (guide typography)."
+openingCheckout,Opening checkout…,購入画面を開いています…,
+checkoutFailed,Checkout could not start.,購入手続きを開始できませんでした。,
+checkoutFailedRetry,Checkout could not start. Check your connection and try again.,購入手続きを開始できませんでした。接続を確認して、もう一度お試しください。,
+navScoreboard,Scoreboard,スコアボード,
+navTimer,Round timer,ラウンドタイマー,
+navBrackets,Brackets,トーナメント,Nav short form (same as the in-app tab).
+openScoreboard,Open Advantage BJJ Scoreboard,Advantage BJJスコアボードを開く,
+openTimer,Open the round timer,ラウンドタイマーを開く,
+openBrackets,Open Mock tournament,模擬トーナメントを開く,
+openRoster,Open Bracket Roster,Bracket Rosterを開く,Bracket Roster kept Latin.
+openScoreboardShot,Open the scoreboard,スコアボードを開く,
+skinRail,Round timer skins,ラウンドタイマーのスキン,
+skinEyebrow,Skins,スキン,
+skinTitle,Choose your skin. Pick your vibe.,スキンを選んで、雰囲気を変えましょう。,"Marketing line, です/ます."
+skinBody,21 round timer skins.,ラウンドタイマーのスキンは21種類。,
+winKicker,Win.,勝つ。,
+winProduct,Buy Advantage.,Advantageを購入。,
+footerNav,Footer,フッター,Accessibility label.
+privacy,Privacy Policy,プライバシーポリシー,
+terms,Terms of Service,利用規約,
+faqTitle,FAQ,よくある質問,
+searchQuestions,Search questions,質問を検索,
+topics,Topics,トピック,
+questionCount_one,{{count}} question,{{count}}件の質問,Same Japanese in _one and _other.
+questionCount_other,{{count}} questions,{{count}}件の質問,Same Japanese as _one.
+emptyPublic,No questions match that. Try restore or scoreboard.,一致する質問がありません。「復元」や「スコアボード」で探してみてください。,
+pointpointsTitle,Points,ポイント,
+pointpointsBody,Score the match from the phone in your hand.,手にしたスマートフォンから試合をスコアします。,
+pointadvantagesTitle,Advantages,アドバンテージ,
+pointadvantagesBody,Big enough to read from the back of the mat.,マットの後ろからでも大きく読めます。,
+pointpenaltiesTitle,Penalties,ペナルティ,
+pointpenaltiesBody,"On the TV or a second screen, for everyone to see.",テレビやもうひとつの画面に表示して、全員が見られます。,
+scoreboardAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage scoreboard runs on the wall TV,道場で子どもたちがスパーリングしている木版画風のイラスト。壁のテレビではAdvantageのスコアボードが動いている,
+scoreboardCaption,Scoreboard on the gym TV,道場のテレビにスコアボード,
+scoreboardDetail,Scored from a phone on the mat.,マット上のスマートフォンからスコアします。,
+timerAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage round timer runs on the wall TV,道場で子どもたちがスパーリングしている木版画風のイラスト。壁のテレビではAdvantageのラウンドタイマーが動いている,
+timerCaption,Round timer between rounds,ラウンド間のラウンドタイマー,
+timerDetail,"Work, rest, next round.",ラウンド、休憩、次のラウンド。,Work = ラウンド (timer glossary).
+bracketsAlt,Woodblock-style illustration of a gym tournament on the mats while the Advantage bracket runs on the wall TV,道場のマットでトーナメントが行われている木版画風のイラスト。壁のテレビではAdvantageのトーナメント表が動いている,
+bracketsCaption,Mock tournament on the gym TV,道場のテレビに模擬トーナメント,
+bracketsDetail,From the roster to the champion.,名簿から優勝まで。,
+RoundtimerEyebrow,Between rounds,ラウンドのあいだに,
+RoundtimerBody,Set the rounds and keep the clock on the display. Music in another app keeps playing while you train.,ラウンドを設定して、時計をディスプレイに表示したままにします。練習中も、別のアプリの音楽はそのまま流れます。,
+MocktournamentTitle,Mock tournament,模擬トーナメント,
+MocktournamentBody,"Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.",名簿からトーナメント表を作り、各試合をスコアボードで進行し、道場のテレビにキャストできます。道場での練習や模擬トーナメントのために作られています。,
+YourbracketrosterbeltsanEyebrow,Bracket Roster,Bracket Roster,Feature name kept Latin.
+YourbracketrosterbeltsanTitle,"Your bracket roster, belts and all.",帯も名前もそろう、自分のBracket Roster。,
+YourbracketrosterbeltsanBody,"Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.",選手ごとに帯、カテゴリー、体重、道場を一度登録すれば、タップひとつでトーナメント表を埋められます。,
+OnthematOntheTVEyebrow,On the gym TV,道場のテレビで,
+OnthematOntheTVTitle,On the mat. On the TV.,マットの上で。テレビの上で。,
+OnthematOntheTVBody,"Easily cast the round timer, scoreboard and brackets to screens near your mats.",ラウンドタイマー、スコアボード、トーナメント表を、マットのそばの画面にかんたんにキャストできます。,
+rosterAlt,"Bracket Roster spreadsheet, entry form with belt colors, and example cards",Bracket Rosterのスプレッドシート、帯の色付きの入力フォーム、カードの例,
+rosterDetail,"Name, belt, division, and gym.",名前、帯、カテゴリー、道場。,
+matAlt,"Woodblock print of jiu-jitsu players on blue mats, a phone in hand, and the round timer on the gym TV against a Great Wave",青いマットの上の柔術の選手、手にしたスマートフォン、道場のテレビのラウンドタイマーを、大波を背景にした木版画,"Great Wave = 大波. Blue here is the mat color, not a competitor side."
+matCaption,Round timer on the wall,壁のラウンドタイマー,
+matDetail,The phone in hand runs the clock.,手にしたスマートフォンで時計を操作します。,
+skinclassicLabel,Classic,クラシック,Same skin name as white-ja.csv.
+skinclassicAlt,"Classic round timer skin, black board at 03:42",クラシックのラウンドタイマースキン。黒いボードで03:42,
+skinadvantageAlt,Advantage round timer skin at 03:42,Advantageのラウンドタイマースキン、03:42,Skin/product name Advantage kept.
+skinledgymwallLabel,LED Gym Wall Clock,LED道場ウォールクロック,Same skin name as white-ja.csv.
+skinledgymwallAlt,"LED Gym Wall Clock round timer skin, red digits at 03:42",LED道場ウォールクロックのラウンドタイマースキン。赤い数字で03:42,"Red is digit color, not a competitor side."
+skintrueflipLabel,True Flip-Card Interval,フリップ式インターバル,Same shortened name as white-ja.csv (was 本格フリップカード式インターバル).
+skintrueflipAlt,True Flip-Card Interval round timer skin at 03:42,フリップ式インターバルのラウンドタイマースキン、03:42,
+skintatamiLabel,Work/Rest Color-Shift Tatami,ラウンド／休憩で色が変わる畳,Same skin name as white-ja.csv.
+skintatamiAlt,Work/Rest Color-Shift Tatami round timer skin at 03:42,ラウンド／休憩で色が変わる畳のラウンドタイマースキン、03:42,
+skinkidsarcadeLabel,Kids Arcade,キッズアーケード,
+skinkidsarcadeAlt,Kids Arcade round timer skin at 03:42,キッズアーケードのラウンドタイマースキン、03:42,
+skinkidsstickerLabel,Kids Sticker,キッズステッカー,
+skinkidsstickerAlt,Kids Sticker round timer skin at 03:42,キッズステッカーのラウンドタイマースキン、03:42,
+skinstageLabel,Stage,ステージ,
+skinstageAlt,Stage round timer skin at 03:42,ステージのラウンドタイマースキン、03:42,
+skinheavymetalLabel,Heavy Metal,ヘビーメタル,
+skinheavymetalAlt,Heavy Metal round timer skin at 03:42,ヘビーメタルのラウンドタイマースキン、03:42,
+skinbrasilAlt,Brasil round timer skin at 03:42,Brasilのラウンドタイマースキン、03:42,Skin name Brasil kept.
+skincalcadaoAlt,Calçadão round timer skin at 03:42,Calçadãoのラウンドタイマースキン、03:42,Skin name Calçadão kept.
+skinwoodblockLabel,Woodblock,木版画,
+skinwoodblockAlt,Woodblock round timer skin at 03:42,木版画のラウンドタイマースキン、03:42,
+skinreggaeLabel,Reggae,レゲエ,
+skinreggaeAlt,Reggae round timer skin at 03:42,レゲエのラウンドタイマースキン、03:42,
+skinpsychedelicLabel,Psychedelic,サイケデリック,
+skinpsychedelicAlt,Psychedelic round timer skin at 03:42,サイケデリックのラウンドタイマースキン、03:42,
+skinvisionaryLabel,Visionary,ビジョナリー,
+skinvisionaryAlt,Visionary round timer skin at 03:42,ビジョナリーのラウンドタイマースキン、03:42,
+skincreatureanimeLabel,Creature Anime,クリーチャーアニメ,
+skincreatureanimeAlt,Creature Anime round timer skin at 03:42,クリーチャーアニメのラウンドタイマースキン、03:42,
+skinidolhuntersLabel,Idol Hunters,アイドルハンターズ,
+skinidolhuntersAlt,Idol Hunters round timer skin at 03:42,アイドルハンターズのラウンドタイマースキン、03:42,
+skinshinobianimeLabel,Shinobi Anime,忍者アニメ,Same as white-ja.csv (Shinobi → 忍者).
+skinshinobianimeAlt,Shinobi Anime round timer skin at 03:42,忍者アニメのラウンドタイマースキン、03:42,
+skindungeonquestLabel,Dungeon Quest,ダンジョンクエスト,
+skindungeonquestAlt,Dungeon Quest round timer skin at 03:42,ダンジョンクエストのラウンドタイマースキン、03:42,
+skinmechbattleLabel,Mech Battle,メカバトル,
+skinmechbattleAlt,Mech Battle round timer skin at 03:42,メカバトルのラウンドタイマースキン、03:42,
+skinarcadefighterLabel,Arcade Fighter,アーケードファイター,
+skinarcadefighterAlt,"Arcade Fighter round timer skin, COMBATE! above a 03:42 clock",アーケードファイターのラウンドタイマースキン。時計03:42の上にCOMBATE!,COMBATE! kept Portuguese.
+faqscoreboard-opensQ,What does Advantage BJJ Scoreboard open?,Advantage BJJスコアボードでは、何が使えますか？,
+faqscoreboard-opensP0,Advantage BJJ Scoreboard opens the scoreboard and round timer.,Advantage BJJスコアボードでは、スコアボードとラウンドタイマーが使えます。,
+faqscoreboard-opensL0,Advantage BJJ Scoreboard,Advantage BJJスコアボード,
+faqCatPurchasesandaccess,Purchases and access,購入とアクセス,
+faqrestore-a-purchaseQ,How do I restore a purchase?,購入を復元するには？,
+faqrestore-a-purchaseP0,"Restore a purchase uses the email from checkout. Advantage emails a one-time code. Confirm puts the purchase on this device. The code expires and works once. If it does not arrive in a few minutes, check your spam or junk folder.",購入の復元には、購入時のメールアドレスを使います。Advantageからワンタイムコードが届きます。「確認」を行うと、このデバイスに購入が入ります。コードには有効期限があり、1回だけ使えます。数分待っても届かない場合は、迷惑メールフォルダを確認してください。,Confirm is rendered as 「確認」; Bill should match the restore-page button label.
+faqrestore-a-purchaseL0,Restore a purchase,購入を復元,
+faqround-timer-restQ,How do I skip rest on the round timer?,ラウンドタイマーで休憩をスキップするには？,
+faqround-timer-restP0,"During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.",休憩中は、ラウンドタイマーとコントローラーに「休憩をスキップ」が表示されます。ラウンド中とセッション終了後は非表示です。タップすると、すぐに次のラウンドが始まります。ラウンド数とタイマーの設定はそのまま残り、開始の合図が鳴ります。,
+faqround-timer-restP1,"Voice commands on the round timer are off until you turn them on. If you turn them on, say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.","ラウンドタイマーの音声コマンドは、オンにするまでオフです。オンにした場合は、「Advantage, start」「Advantage, stop」「Advantage, pause」「Advantage, resume」「Advantage, reset」「Advantage, next round」と話しかけてください。「start」と「resume」は一時停止中の時計を動かします。「stop」と「pause」は動いている時計を止めます。「reset」は表示中の区間を元に戻します。「next round」は表示中の区間を終了します。ラウンドなら休憩へ、休憩なら次のラウンドへ進みます。ChromeとEdgeでは、音声認識のためにブラウザが音声をGoogleまたはMicrosoftに送信します。Advantageが音声を録音・保存することはありません。","Voice-command phrases kept English (feature pending; same default Justin kept on Dec 7). Web FAQ, so mentioning the browser is fine."
