@@ -640,35 +640,157 @@ function writeSlot(next: TournamentState, id: SlotId, name: string): void {
   else delete next.entries[id];
 }
 
-function livingSideOfByeMatch(current: TournamentState, matchId: BracketMatchId): MatchSide | null {
-  const aBye = isByeSlot(current, slotId(matchId, 'a'));
-  const bBye = isByeSlot(current, slotId(matchId, 'b'));
-  if (aBye === bBye) return null;
-  return aBye ? 'b' : 'a';
+/** Which match writes this slot. First-round slots have no feeder inside the tree. */
+const FEEDER_MATCH: Partial<Record<string, BracketMatchId>> = {};
+for (const feederId of MATCH_IDS) {
+  const dest = NEXT_SLOT[feederId];
+  if (dest !== 'champion') FEEDER_MATCH[dest] = feederId;
 }
 
-/** Fill the next-round name when a first-round slot is a bye. */
-export function advanceByes(current: TournamentState): TournamentState {
-  const next = current;
-  for (const matchId of firstRoundMatchIds(treeSizeFor(next.size))) {
-    if (next.results[matchId]) continue;
-    const living = livingSideOfByeMatch(next, matchId);
-    if (!living) continue;
-    const dest = NEXT_SLOT[matchId];
-    if (dest !== 'champion') {
-      const child = matchIdFromSlot(dest);
-      if (child && next.results[child]) continue;
+type SlotPresence = 'named' | 'vacant' | 'pending';
+
+type ByeResolution =
+  | { kind: 'bye'; side: MatchSide; name: string }
+  | { kind: 'empty' }
+  | { kind: 'open'; pull: readonly string[] }
+  | { kind: 'played' };
+
+function fedName(
+  current: TournamentState,
+  matchId: BracketMatchId,
+  side: MatchSide,
+  prior: ReadonlyMap<BracketMatchId, ByeResolution>,
+): string {
+  const id = slotId(matchId, side);
+  const feeder = FEEDER_MATCH[id];
+  if (feeder) {
+    const fed = prior.get(feeder);
+    if (fed?.kind === 'bye') return fed.name.trim();
+    if (fed?.kind === 'empty') return '';
+  }
+  return slotName(current, id).trim();
+}
+
+function slotPresence(
+  current: TournamentState,
+  matchId: BracketMatchId,
+  side: MatchSide,
+  prior: ReadonlyMap<BracketMatchId, ByeResolution>,
+  inTree: ReadonlySet<string>,
+): SlotPresence {
+  const id = slotId(matchId, side);
+  const feeder = FEEDER_MATCH[id];
+  if (!feeder || !inTree.has(feeder)) {
+    return slotName(current, id).trim() ? 'named' : 'vacant';
+  }
+  const fed = prior.get(feeder);
+  if (!fed || fed.kind === 'open') return 'pending';
+  if (fed.kind === 'empty') return 'vacant';
+  if (fed.kind === 'bye') return fed.name.trim() ? 'named' : 'vacant';
+  return slotName(current, id).trim() ? 'named' : 'vacant';
+}
+
+/**
+ * Walk the tree in round order. A match with one real name and one resolved-empty
+ * side is a bye. Both empty stays empty and can create a bye later. A side still
+ * waiting on a real bout is pending, so it does not grant a bye.
+ * The 3-person bracket is a different graph and has no byes.
+ * A stored result stays a real bout: Undo is what turns it back into a bye.
+ */
+function classifyByes(current: TournamentState): Map<BracketMatchId, ByeResolution> | null {
+  if (isThreePersonBracket(current)) return null;
+  const ids = matchIdsForSize(current.size);
+  const inTree = new Set<string>(ids);
+  const prior = new Map<BracketMatchId, ByeResolution>();
+  for (const matchId of ids) {
+    if (current.results[matchId]) {
+      prior.set(matchId, { kind: 'played' });
+      continue;
     }
-    writeSlot(next, dest, slotName(next, slotId(matchId, living)));
-    if (dest !== 'champion') {
-      const child = matchIdFromSlot(dest);
-      const side = sideFromSlot(dest);
-      if (child && side && next.results[child]?.winnerSide === side) {
-        cascadeWinner(next, child, new Set());
-      }
+    const a = slotPresence(current, matchId, 'a', prior, inTree);
+    const b = slotPresence(current, matchId, 'b', prior, inTree);
+    if ((a === 'named' && b === 'vacant') || (b === 'named' && a === 'vacant')) {
+      const side: MatchSide = a === 'named' ? 'a' : 'b';
+      prior.set(matchId, { kind: 'bye', side, name: fedName(current, matchId, side, prior) });
+      continue;
+    }
+    if (a === 'vacant' && b === 'vacant') {
+      prior.set(matchId, { kind: 'empty' });
+      continue;
+    }
+    const pull: string[] = [];
+    if (a === 'named') {
+      const name = fedName(current, matchId, 'a', prior);
+      if (name) pull.push(name);
+    }
+    if (b === 'named') {
+      const name = fedName(current, matchId, 'b', prior);
+      if (name) pull.push(name);
+    }
+    prior.set(matchId, { kind: 'open', pull });
+  }
+  return prior;
+}
+
+/** The competitor a bye sends forward. Null when the match is a real bout. No result is stored. */
+export function byeAdvance(
+  current: TournamentState,
+  matchId: BracketMatchId,
+): { side: MatchSide; name: string } | null {
+  const row = classifyByes(current)?.get(matchId);
+  if (!row || row.kind !== 'bye' || !row.name.trim()) return null;
+  return { side: row.side, name: row.name };
+}
+
+function releaseDest(next: TournamentState, matchId: BracketMatchId): void {
+  const dest = NEXT_SLOT[matchId];
+  if (dest !== 'champion') {
+    const child = matchIdFromSlot(dest);
+    if (child && next.results[child]) clearChildIfFedFrom(next, dest, new Set());
+  }
+  writeSlot(next, dest, '');
+}
+
+function placeDest(next: TournamentState, matchId: BracketMatchId, name: string): void {
+  const dest = NEXT_SLOT[matchId];
+  writeSlot(next, dest, name);
+  if (dest === 'champion') return;
+  const child = matchIdFromSlot(dest);
+  const side = sideFromSlot(dest);
+  if (child && side && next.results[child]?.winnerSide === side) {
+    cascadeWinner(next, child, new Set());
+  }
+}
+
+/**
+ * Send bye winners forward and pull them back when the empty slot is filled.
+ * Does not write a bout result, so a bye is not a win, a history line, or a cheer.
+ * Structural byes (competitor count below the tree) and empty names on a full
+ * bracket use the same walk. Later rounds follow: two empty feeds leave an empty
+ * slot, and that empty slot can bye the next match.
+ */
+export function advanceByes(current: TournamentState): TournamentState {
+  const plan = classifyByes(current);
+  if (!plan) return current;
+  const dropped = new Set<string>();
+  for (const [matchId, row] of plan) {
+    const dest = NEXT_SLOT[matchId];
+    if (row.kind === 'bye') {
+      dropped.delete(row.name.trim());
+      placeDest(current, matchId, row.name);
+      continue;
+    }
+    if (row.kind === 'played') continue;
+    const sitting = slotName(current, dest).trim();
+    const pull = row.kind === 'open' ? row.pull : [];
+    const retract = Boolean(sitting) && (row.kind === 'empty' || pull.includes(sitting) || dropped.has(sitting));
+    // An already-empty feed must not erase a real result scored on placeholder names.
+    if (retract) {
+      dropped.add(sitting);
+      releaseDest(current, matchId);
     }
   }
-  return next;
+  return current;
 }
 
 /**
@@ -766,7 +888,11 @@ export function applyMatchOutcome(
   pick: BoutOutcome,
   options?: { toggle?: boolean; points?: BoutPoints },
 ): TournamentState {
-  if (!matchIdsForSize(current.size).includes(matchId) || matchHasBye(current, matchId)) {
+  if (
+    !matchIdsForSize(current.size).includes(matchId) ||
+    matchHasBye(current, matchId) ||
+    byeAdvance(current, matchId)
+  ) {
     return current;
   }
   const toggle = options?.toggle !== false;
@@ -1133,15 +1259,13 @@ export function nextPlayableMatchId(
 ): BracketMatchId | null {
   const ids = matchIdsForSize(current.size);
   if (!ids.length) return null;
-  if (
-    preferredMatchId &&
-    ids.includes(preferredMatchId) &&
-    !current.results[preferredMatchId] &&
-    !matchHasBye(current, preferredMatchId)
-  ) {
+  const plan = classifyByes(current);
+  const skipped = (id: BracketMatchId) =>
+    Boolean(current.results[id]) || matchHasBye(current, id) || plan?.get(id)?.kind === 'bye';
+  if (preferredMatchId && ids.includes(preferredMatchId) && !skipped(preferredMatchId)) {
     return preferredMatchId;
   }
-  const unplayed = ids.filter((id) => !current.results[id] && !matchHasBye(current, id));
+  const unplayed = ids.filter((id) => !skipped(id));
   const ready = unplayed.find(
     (id) =>
       slotName(current, slotId(id, 'a')).trim().length > 0 &&

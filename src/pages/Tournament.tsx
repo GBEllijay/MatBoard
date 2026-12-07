@@ -85,6 +85,7 @@ import {
   bracketHasCompetitors,
   bracketHasContent,
   bracketRoundLine,
+  byeAdvance,
   byeCountFor,
   canUndoLast,
   deleteBracket,
@@ -1261,7 +1262,7 @@ function MatchCard({
   const hasResult = Boolean(tournament.results[matchId]);
   const live = liveMatchId === matchId;
   const upNext = !live && !hasResult && nextMatchId === matchId;
-  const bye = matchHasBye(tournament, matchId);
+  const bye = matchHasBye(tournament, matchId) || Boolean(byeAdvance(tournament, matchId));
 
   const openScore = () => {
     openBracketBout(matchId);
@@ -1345,6 +1346,9 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
   const plainCoach = usePlainCoachBoard();
   const id = slotId(matchId, side);
   const bye = isByeSlot(tournament, id);
+  const advance = byeAdvance(tournament, matchId);
+  const advancedHere = advance?.side === side && advance.name.trim().length > 0;
+  const openBye = Boolean(advance) && advance?.side !== side && !bye;
   const roster = useRosterState();
   const name = slotName(tournament, id);
   const gym = rosterGymForName(
@@ -1372,8 +1376,8 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
   const otherName = slotName(tournament, slotId(matchId, side === 'a' ? 'b' : 'a'));
   const sent = result && linked?.linkedStudentId ? studentBout(side, result) : null;
   const [sheet, setSheet] = useState<OutcomeCall | null>(null);
-  const label = name.trim() || placeholder;
-  const hideMarks = bye || matchHasBye(tournament, matchId);
+  const label = name.trim() || (openBye ? 'BYE' : placeholder);
+  const hideMarks = bye || matchHasBye(tournament, matchId) || Boolean(advance);
 
   if (bye) {
     return (
@@ -1385,18 +1389,21 @@ function SlotRow({ matchId, side }: { matchId: BracketMatchId; side: MatchSide }
 
   return (
     <div
-      className={`t-slot${mark === 'win' || mark === 'advanced' ? ' t-slot--won' : ''}${
+      className={`t-slot${mark === 'win' || mark === 'advanced' || advancedHere ? ' t-slot--won' : ''}${
         mark === 'dq' ? ' t-slot--dq' : ''
-      }${mark === 'lost' ? ' t-slot--lost' : ''}${seedIndex >= 0 ? ' t-slot--seed' : ''}`}
+      }${mark === 'lost' ? ' t-slot--lost' : ''}${seedIndex >= 0 ? ' t-slot--seed' : ''}${
+        openBye ? ' t-slot--bye-open' : ''
+      }`}
     >
       <div className="t-slot__who">
         {seedIndex >= 0 ? <span className="t-slot__seed">{seedIndex + 1}.</span> : null}
         <div className="t-slot__name">
+          {openBye && !name.trim() ? <span className="t-slot__bye">BYE</span> : null}
           <RosterNameField
             value={name}
             onChange={(value) => setSlotName(id, value)}
             onPrefill={(prefill) => setSlotName(id, prefill.name)}
-            placeholder={placeholder}
+            placeholder={openBye ? '' : placeholder}
             ariaLabel={
               plainCoach && !IOS_WHITE_BUNDLE
                 ? `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} student${

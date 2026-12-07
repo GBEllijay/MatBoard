@@ -16,6 +16,7 @@ import {
   bracketHasCompetitors,
   bracketHasContent,
   bracketRoundLine,
+  byeAdvance,
   byeCountFor,
   byeSlotIds,
   DEFAULT_BRACKET_HEADLINE,
@@ -38,6 +39,9 @@ import {
   normalizeLibrary,
   seedPlaceholder,
   seedSlots,
+  slotId,
+  slotName,
+  STORAGE_KEY,
   SIZE_PRESETS,
   PRO_SIZE_PRESETS,
   WHITE_SIZE_PRESETS,
@@ -50,6 +54,8 @@ import {
   TOURNAMENT_SIZE,
   treeSizeFor,
 } from './tournamentStore.ts';
+import { buildWhiteDeviceBackup } from './backup/whiteDeviceBackup.ts';
+import { kidsWinState } from './kidsScoreboard.ts';
 
 describe('bracket empty helpers', () => {
   it('treats a fresh board as empty', () => {
@@ -227,9 +233,15 @@ describe('flexible bracket size', () => {
     assert.equal(seedSlots(board)[1], 'sf-1-a');
     assert.equal(board.entries['sf-0-a'], 'Alex');
     assert.equal(board.entries['sf-1-a'], 'Blair');
-    board = applyMatchOutcome(board, 'sf-0', 'a', { call: 'win', method: 'points' });
+    assert.equal(byeAdvance(board, 'sf-0')?.name, 'Alex');
+    assert.equal(byeAdvance(board, 'sf-1')?.name, 'Blair');
     assert.equal(board.entries['final-0-a'], 'Alex');
-    assert.equal(board.results['sf-0']?.winnerSide, 'a');
+    assert.equal(board.entries['final-0-b'], 'Blair');
+    const ignored = applyMatchOutcome(board, 'sf-0', 'a', { call: 'win', method: 'points' });
+    assert.equal(ignored.results['sf-0'], undefined);
+    board = applyMatchOutcome(board, 'final-0', 'a', { call: 'win', method: 'points' });
+    assert.equal(board.entries.champion, 'Alex');
+    assert.equal(board.results['final-0']?.winnerSide, 'a');
   });
 });
 
@@ -619,4 +631,191 @@ describe('nextPlayableMatchId', () => {
     assert.equal(nextPlayableMatchId(board, null), 'sf-0');
   });
 
+});
+
+describe('empty-slot byes', () => {
+  const people = (count: number) => Array.from({ length: count }, (_, index) => `P${index + 1}`);
+  const decision = { call: 'win' as const, method: 'decision' as const };
+  const points = { call: 'win' as const, method: 'points' as const };
+
+  it('gives seeds 1 through 6 a bye when 10 names sit in a 16-bracket', () => {
+    const board = applySeedNames(defaultTournament(16), people(10));
+    assert.equal(board.size, 16);
+    assert.deepEqual(
+      ['r16-0', 'r16-2', 'r16-3', 'r16-4', 'r16-6', 'r16-7'].map((id) => byeAdvance(board, id as 'r16-0')?.name),
+      ['P1', 'P4', 'P5', 'P2', 'P3', 'P6'],
+    );
+    assert.equal(byeAdvance(board, 'r16-1'), null);
+    assert.equal(byeAdvance(board, 'r16-5'), null);
+    assert.equal(slotName(board, 'qf-0-a'), 'P1');
+    assert.equal(slotName(board, 'qf-0-b'), '');
+    assert.equal(slotName(board, 'qf-1-a'), 'P4');
+    assert.equal(slotName(board, 'qf-1-b'), 'P5');
+    assert.equal(slotName(board, 'qf-2-a'), 'P2');
+    assert.equal(slotName(board, 'qf-3-a'), 'P3');
+    assert.equal(slotName(board, 'qf-3-b'), 'P6');
+    assert.equal(Object.keys(board.results).length, 0);
+    assert.equal(board.lastOutcomeMatchId, null);
+    assert.equal(nextPlayableMatchId(board), 'r16-1');
+    const refused = applyMatchOutcome(board, 'r16-0', 'a', decision);
+    assert.equal(refused.results['r16-0'], undefined);
+    assert.equal(slotName(refused, 'qf-0-a'), 'P1');
+  });
+
+  it('gives seeds 1, 2, and 3 a bye when 5 names sit in an 8-bracket', () => {
+    const board = applySeedNames(defaultTournament(8), people(5));
+    assert.equal(byeAdvance(board, 'qf-0')?.name, 'P1');
+    assert.equal(byeAdvance(board, 'qf-2')?.name, 'P2');
+    assert.equal(byeAdvance(board, 'qf-3')?.name, 'P3');
+    assert.equal(byeAdvance(board, 'qf-1'), null);
+    assert.equal(slotName(board, 'sf-0-a'), 'P1');
+    assert.equal(slotName(board, 'sf-1-a'), 'P2');
+    assert.equal(slotName(board, 'sf-1-b'), 'P3');
+    assert.equal(slotName(board, 'sf-0-b'), '');
+    assert.equal(nextPlayableMatchId(board), 'qf-1');
+    assert.equal(Object.keys(board.results).length, 0);
+  });
+
+  it('cascades a 3-person 8-bracket so seed 1 waits in the final and 2 meets 3', () => {
+    const board = applySeedNames(defaultTournament(8), people(3));
+    assert.equal(byeAdvance(board, 'qf-0')?.name, 'P1');
+    assert.equal(byeAdvance(board, 'qf-1'), null);
+    assert.equal(slotName(board, 'sf-0-b'), '');
+    assert.equal(byeAdvance(board, 'sf-0')?.name, 'P1');
+    assert.equal(byeAdvance(board, 'sf-1'), null);
+    assert.equal(slotName(board, 'sf-1-a'), 'P2');
+    assert.equal(slotName(board, 'sf-1-b'), 'P3');
+    assert.equal(slotName(board, 'final-0-a'), 'P1');
+    assert.equal(slotName(board, 'final-0-b'), '');
+    assert.equal(slotName(board, 'champion'), '');
+    assert.equal(Object.keys(board.results).length, 0);
+    assert.equal(kidsWinState(true, board).show, false);
+    assert.equal(nextPlayableMatchId(board), 'sf-1');
+  });
+
+  it('cascades a 3-person 16-bracket the same way', () => {
+    const board = applySeedNames(defaultTournament(16), people(3));
+    assert.equal(byeAdvance(board, 'r16-0')?.name, 'P1');
+    assert.equal(byeAdvance(board, 'qf-0')?.name, 'P1');
+    assert.equal(byeAdvance(board, 'sf-0')?.name, 'P1');
+    assert.equal(slotName(board, 'sf-1-a'), 'P2');
+    assert.equal(slotName(board, 'sf-1-b'), 'P3');
+    assert.equal(slotName(board, 'final-0-a'), 'P1');
+    assert.equal(byeAdvance(board, 'final-0'), null);
+    assert.equal(slotName(board, 'champion'), '');
+    assert.equal(Object.keys(board.results).length, 0);
+    assert.equal(kidsWinState(true, board).show, false);
+  });
+
+  it('drops the bye when a name is typed into the empty slot, and brings it back when that name is removed', () => {
+    let board = applySeedNames(defaultTournament(16), people(10));
+    assert.equal(slotName(board, 'qf-0-a'), 'P1');
+    board = applySlotName(board, 'r16-0-b', 'Paige');
+    assert.equal(byeAdvance(board, 'r16-0'), null);
+    assert.equal(slotName(board, 'r16-0-a'), 'P1');
+    assert.equal(slotName(board, 'r16-0-b'), 'Paige');
+    assert.equal(slotName(board, 'qf-0-a'), '');
+    assert.equal(Object.keys(board.results).length, 0);
+    board = applySlotName(board, 'r16-0-b', '');
+    assert.equal(byeAdvance(board, 'r16-0')?.name, 'P1');
+    assert.equal(slotName(board, 'qf-0-a'), 'P1');
+    board = applySlotName(board, 'r16-0-a', '');
+    assert.equal(byeAdvance(board, 'r16-0'), null);
+    assert.equal(slotName(board, 'qf-0-a'), '');
+  });
+
+  it('pulls a cascaded bye out of later rounds and the champion box when the empty slot is filled', () => {
+    let board = applySlotName(defaultTournament(16), slotId('r16-0', 'a'), 'Justin');
+    assert.equal(slotName(board, 'final-0-a'), 'Justin');
+    assert.equal(slotName(board, 'champion'), 'Justin');
+    assert.equal(board.results['final-0'], undefined);
+    assert.equal(kidsWinState(true, board).show, false);
+    board = applySlotName(board, slotId('r16-0', 'b'), 'Paige');
+    assert.equal(slotName(board, 'qf-0-a'), '');
+    assert.equal(slotName(board, 'final-0-a'), '');
+    assert.equal(slotName(board, 'champion'), '');
+    assert.equal(byeAdvance(board, 'r16-0'), null);
+  });
+
+  it('turns an undone referee decision back into a bye without keeping the win', () => {
+    const legacy = defaultTournament(16);
+    legacy.entries[slotId('r16-0', 'a')] = 'Justin';
+    legacy.entries['qf-0-a'] = 'Justin';
+    legacy.results['r16-0'] = { winnerSide: 'a', call: 'win', method: 'decision' };
+    legacy.lastOutcomeMatchId = 'r16-0';
+    const loaded = normalizeBoard(legacy);
+    assert.equal(loaded.results['r16-0']?.method, 'decision');
+    const undone = applyUndoOutcome(loaded, 'r16-0');
+    assert.equal(undone.results['r16-0'], undefined);
+    assert.equal(undone.lastOutcomeMatchId, null);
+    assert.equal(byeAdvance(undone, 'r16-0')?.name, 'Justin');
+    assert.equal(slotName(undone, 'qf-0-a'), 'Justin');
+    assert.equal(Object.keys(undone.results).length, 0);
+    assert.equal(kidsWinState(true, undone).show, false);
+  });
+
+  it('still crowns a champion from a real final after the byes', () => {
+    let board = applySeedNames(defaultTournament(8), people(5));
+    board = applyMatchOutcome(board, 'qf-1', 'a', points, { toggle: false });
+    board = applyMatchOutcome(board, 'sf-1', 'b', points, { toggle: false });
+    board = applyMatchOutcome(board, 'sf-0', 'a', decision, { toggle: false });
+    board = applyMatchOutcome(board, 'final-0', 'a', points, { toggle: false });
+    assert.equal(slotName(board, 'final-0-a'), 'P1');
+    assert.equal(slotName(board, 'final-0-b'), 'P3');
+    assert.equal(slotName(board, 'champion'), 'P1');
+    assert.equal(board.results['final-0']?.winnerSide, 'a');
+    assert.equal(board.results['qf-0'], undefined);
+    assert.equal(board.results['qf-2'], undefined);
+    assert.equal(board.results['qf-3'], undefined);
+    assert.equal(kidsWinState(true, board).show, true);
+    assert.equal(kidsWinState(true, board).name, 'P1');
+    board = applyUndoOutcome(board, 'final-0');
+    assert.equal(slotName(board, 'champion'), '');
+    assert.equal(slotName(board, 'final-0-a'), 'P1');
+    assert.equal(byeAdvance(board, 'qf-0')?.name, 'P1');
+    assert.equal(kidsWinState(true, board).show, false);
+  });
+
+  it('round-trips bye advances through normalize and the White device backup without a win', () => {
+    const seeded = applySeedNames(defaultTournament(16), people(10));
+    const restored = normalizeBoard(JSON.parse(JSON.stringify(seeded)));
+    assert.equal(slotName(restored, 'qf-0-a'), 'P1');
+    assert.equal(slotName(restored, 'qf-1-a'), 'P4');
+    assert.equal(restored.results['r16-0'], undefined);
+    assert.equal(byeAdvance(restored, 'r16-0')?.name, 'P1');
+
+    const bare = defaultTournament(16);
+    people(10).forEach((name, index) => {
+      bare.entries[seedSlots(bare)[index]] = name;
+    });
+    const recomputed = normalizeBoard(JSON.parse(JSON.stringify(bare)));
+    assert.equal(slotName(recomputed, 'qf-0-a'), 'P1');
+    assert.equal(recomputed.results['r16-0'], undefined);
+
+    const library = {
+      version: 2,
+      activeId: 'bracket-1',
+      saved: [{ id: 'bracket-1', name: 'Open', updatedAt: 1, board: seeded }],
+    };
+    const memory = new Map<string, string>();
+    const store = {
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        memory.set(key, value);
+      },
+      removeItem: (key: string) => {
+        memory.delete(key);
+      },
+    };
+    store.setItem(STORAGE_KEY, JSON.stringify(library));
+    const backup = buildWhiteDeviceBackup(store);
+    const raw = backup.entries.find((entry) => entry.key === STORAGE_KEY);
+    assert.ok(raw);
+    assert.match(raw.value, /"qf-0-a":"P1"/);
+    assert.match(raw.value, /"results":\{\}/);
+    const parsed = JSON.parse(raw.value) as { saved: { board: unknown }[] };
+    const fromBackup = normalizeBoard(parsed.saved[0]?.board);
+    assert.equal(slotName(fromBackup, 'qf-0-a'), 'P1');
+    assert.equal(byeAdvance(fromBackup, 'r16-4')?.name, 'P2');
+  });
 });
