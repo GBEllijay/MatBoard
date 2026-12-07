@@ -1,0 +1,120 @@
+key,english,translation,notes
+heroTitle,Win by Advantage.,Gana por Advantage.,"Transcreación del juego de palabras (ganar por ventaja / nombre del producto). Alternativas: “Gana con Advantage.” (CTA más claro) o “Victoria por ventaja.” (frase de puntuación, quita el nombre del producto)."
+heroLeadBefore,"Your Scoreboard, Round Timer and Mock Tournament Software.","Tu marcador, temporizador de rounds y software de torneo simulado.",Coincide con la primera frase de common:hubCastWeb en White.
+heroLeadAfter,Cast to your TV from your phone or PC.,Transmite a tu TV desde tu teléfono o computadora.,Coincide con common:hubCastWeb en White. “computadora” (no PC ni celular). es-ES NEW override: ordenador.
+heroSub,"Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.","Puntos, ventajas y penalizaciones lo bastante grandes para leerse desde el otro lado de la academia, en la TV o en una segunda pantalla.","“leerse” evita el género de “los/las” en una lista mixta (puntos, ventajas y penalizaciones)."
+heroFine,One-time purchase. Yours to keep.,Compra única. Tuya para siempre.,“Tuya” concuerda con “compra”. Alternativa: “Pago único. Es tuyo para siempre.”
+heroBuy,Buy Advantage,Comprar Advantage,"Botón en infinitivo. Nombre del producto sin artículo, como en la guía."
+monthlyLabel,Monthly Subscription,Suscripción mensual,
+monthlyNote,"per month, cancel anytime","al mes, cancela cuando quieras",Imperativo de tú en la instrucción. No hay precio en esta cadena.
+monthlyCancel,You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.,"Tienes el plan mensual. Si compras el desbloqueo único, tu plan mensual se cancela al final de este periodo de cobro.",Coincide con common:youReOnTheMonthlyPlanBuyingThe en White.
+comingSoon,Coming soon,Muy pronto,Coincide con las etiquetas “Coming soon” de White.
+or,or,o,
+storesLead,Prefer an app store?,¿Prefieres una tienda de apps?,
+appStore,Download on the App Store,Descargar en el App Store,Texto oficial de la insignia de Apple en español. “App Store” se queda en inglés.
+playStore,Get it on Google Play,Disponible en Google Play,Texto oficial de la insignia de Google Play en español.
+openingCheckout,Opening checkout…,Abriendo el pago…,Coincide con White. Se conserva la elipsis tipográfica.
+checkoutFailed,Checkout could not start.,No se pudo iniciar el pago.,Coincide con White.
+checkoutFailedRetry,Checkout could not start. Check your connection and try again.,No se pudo iniciar el pago. Revisa tu conexión e inténtalo de nuevo.,Coincide con White.
+navScoreboard,Scoreboard,Marcador,Coincide con White.
+navTimer,Round timer,Temporizador de rounds,Coincide con White.
+navBrackets,Brackets,Llaves,Coincide con White.
+openScoreboard,Open Advantage BJJ Scoreboard,Abrir Advantage BJJ Scoreboard,Coincide con White. Nombre del producto sin traducir.
+openTimer,Open the round timer,Abrir el temporizador de rounds,
+openBrackets,Open Mock tournament,Abrir el torneo simulado,
+openRoster,Open Bracket Roster,Abrir Bracket Roster,Coincide con White. Bracket Roster no se traduce.
+openScoreboardShot,Open the scoreboard,Abrir el marcador,
+skinRail,Round timer skins,Temas del temporizador de rounds,"Skin = tema, como en White."
+skinEyebrow,Skins,Temas,Coincide con timer:skins en White.
+skinTitle,Choose your skin. Pick your vibe.,Elige tu tema. Ponle tu estilo.,“vibe” transcreado. Alternativa: “Elige tu tema. Encuentra tu estilo.”
+skinBody,21 round timer skins.,21 temas para el temporizador de rounds.,
+winKicker,Win.,Gana.,Cierre en pareja con “Compra Advantage.” Alternativa: “Victoria.”
+winProduct,Buy Advantage.,Compra Advantage.,"Eslogan (imperativo de tú), no es botón; el botón sigue en infinitivo: “Comprar Advantage”."
+footerNav,Footer,Pie de página,Probable etiqueta de accesibilidad.
+privacy,Privacy Policy,Privacy Policy,LEGAL: se deja en inglés (Justin: las páginas legales se quedan en inglés) para que el enlace coincida con la página de destino. En la app White se usó “Política de privacidad”.
+terms,Terms of Service,Terms of Service,LEGAL: se deja en inglés (Justin: las páginas legales se quedan en inglés) para que el enlace coincida con la página de destino. En la app White se usó “Términos del servicio”.
+faqTitle,FAQ,Preguntas frecuentes,Coincide con ios:faq en White. Alternativa: dejar “FAQ”.
+searchQuestions,Search questions,Buscar preguntas,
+topics,Topics,Temas,
+questionCount_one,{{count}} question,{{count}} pregunta,Se conserva el marcador {{count}} exactamente.
+questionCount_other,{{count}} questions,{{count}} preguntas,Se conserva el marcador {{count}} exactamente.
+emptyPublic,No questions match that. Try restore or scoreboard.,Ninguna pregunta coincide. Prueba con restaurar o marcador.,"Las pistas de búsqueda usan los términos en español que escribiría quien busca (“restaurar”, “marcador”)."
+pointpointsTitle,Points,Puntos,
+pointpointsBody,Score the match from the phone in your hand.,Anota el combate desde el teléfono que tienes en la mano.,"combate, no lucha. teléfono, no celular."
+pointadvantagesTitle,Advantages,Ventajas,
+pointadvantagesBody,Big enough to read from the back of the mat.,Lo bastante grandes para leerse desde el fondo del tatami.,"“leerse” (impersonal); “ventajas” es femenino, así se evita “leerlos/leerlas”."
+pointpenaltiesTitle,Penalties,Penalizaciones,Forma completa en la web. En el chip de la app White se acortó a “Penalización” / “PEN” por el límite de espacio.
+pointpenaltiesBody,"On the TV or a second screen, for everyone to see.","En la TV o en una segunda pantalla, a la vista de todos.",
+scoreboardAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage scoreboard runs on the wall TV,"Ilustración al estilo de grabado en madera de niños practicando en la academia, con el marcador de Advantage en la TV de la pared",MASC DEFAULT: “niños” como genérico de la infancia. El estilo de arte se describe como “grabado en madera”; el nombre del tema en White es “Bloque de madera”.
+scoreboardCaption,Scoreboard on the gym TV,Marcador en la TV de la academia,
+scoreboardDetail,Scored from a phone on the mat.,Se anota desde un teléfono en el tatami.,
+timerAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage round timer runs on the wall TV,"Ilustración al estilo de grabado en madera de niños practicando en la academia, con el temporizador de rounds de Advantage en la TV de la pared",MASC DEFAULT: “niños” como genérico de la infancia.
+timerCaption,Round timer between rounds,Temporizador de rounds entre rounds,
+timerDetail,"Work, rest, next round.","Round, descanso, siguiente round.",Work = Round en el temporizador (decisión de Justin y glosario).
+bracketsAlt,Woodblock-style illustration of a gym tournament on the mats while the Advantage bracket runs on the wall TV,"Ilustración al estilo de grabado en madera de un torneo en la academia, con la llave de Advantage en la TV de la pared",
+bracketsCaption,Mock tournament on the gym TV,Torneo simulado en la TV de la academia,
+bracketsDetail,From the roster to the champion.,Del Bracket Roster al primer lugar.,Neutral: Champion = Primer lugar (Justin). Se conserva el nombre del producto Bracket Roster.
+RoundtimerEyebrow,Between rounds,Entre rounds,
+RoundtimerBody,Set the rounds and keep the clock on the display. Music in another app keeps playing while you train.,Configura los rounds y deja el reloj en la pantalla. La música de otra app sigue sonando mientras entrenas.,display = pantalla (como Display = Pantalla en White).
+MocktournamentTitle,Mock tournament,Torneo simulado,Coincide con White.
+MocktournamentBody,"Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.","Arma una llave desde tu Bracket Roster, corre cada combate en el marcador y transmítela a la TV de la academia. Hecho para la práctica en la academia y los torneos simulados.","combate, no lucha. Bracket Roster no se traduce. “transmítela” concuerda con “llave”."
+YourbracketrosterbeltsanEyebrow,Bracket Roster,Bracket Roster,"Nombre del producto, no se traduce."
+YourbracketrosterbeltsanTitle,"Your bracket roster, belts and all.","Tu Bracket Roster, cinturones y todo.","Nombre del producto, no se traduce."
+YourbracketrosterbeltsanBody,"Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.","Agrega cada atleta una vez, con cinturón, división, peso y academia, y llena la llave de un toque.",“atleta” es común de dos: no hace falta marca de género. es-ES: Agrega → Añade (anulación 3 aprobada).
+OnthematOntheTVEyebrow,On the gym TV,En la TV de la academia,
+OnthematOntheTVTitle,On the mat. On the TV.,En el tatami. En la TV.,
+OnthematOntheTVBody,"Easily cast the round timer, scoreboard and brackets to screens near your mats.","Transmite fácilmente el temporizador de rounds, el marcador y las llaves a las pantallas junto a tu tatami.","cast = transmitir, como en White."
+rosterAlt,"Bracket Roster spreadsheet, entry form with belt colors, and example cards","Hoja de cálculo de Bracket Roster, formulario con colores de cinturón y tarjetas de ejemplo",Coincide con White. Bracket Roster no se traduce.
+rosterDetail,"Name, belt, division, and gym.","Nombre, cinturón, división y academia.",
+matAlt,"Woodblock print of jiu-jitsu players on blue mats, a phone in hand, and the round timer on the gym TV against a Great Wave","Grabado en madera de practicantes de jiu-jitsu en tatamis azules, un teléfono en la mano y el temporizador de rounds en la TV de la academia, con La Gran Ola de fondo","“practicantes” es neutral. “tatamis azules” es el color del tatami, no el lado del atleta. “La Gran Ola” es el título habitual de la Gran ola de Kanagawa de Hokusai."
+matCaption,Round timer on the wall,Temporizador de rounds en la pared,
+matDetail,The phone in hand runs the clock.,El teléfono en la mano controla el reloj.,
+skinclassicLabel,Classic,Clásico,"Nombre del tema, coincide con White."
+skinclassicAlt,"Classic round timer skin, black board at 03:42","Tema Clásico del temporizador de rounds, tablero negro en 03:42",
+skinadvantageAlt,Advantage round timer skin at 03:42,Tema Advantage del temporizador de rounds en 03:42,"Nombre del producto/tema, no se traduce."
+skinledgymwallLabel,LED Gym Wall Clock,Reloj LED de pared,"Nombre del tema, coincide con White."
+skinledgymwallAlt,"LED Gym Wall Clock round timer skin, red digits at 03:42","Tema Reloj LED de pared del temporizador de rounds, dígitos rojos en 03:42","“rojos” describe el color de los dígitos LED, no un lado del atleta. Los atletas siguen siendo azul y blanco."
+skintrueflipLabel,True Flip-Card Interval,Intervalos de tarjetas,"Nombre del tema, coincide con White."
+skintrueflipAlt,True Flip-Card Interval round timer skin at 03:42,Tema Intervalos de tarjetas del temporizador de rounds en 03:42,
+skintatamiLabel,Work/Rest Color-Shift Tatami,Tatami round/descanso,"Nombre del tema, coincide con White (allí se acortó para el límite de 24)."
+skintatamiAlt,Work/Rest Color-Shift Tatami round timer skin at 03:42,Tema Tatami round/descanso del temporizador de rounds en 03:42,
+skinkidsarcadeLabel,Kids Arcade,Kids Arcade,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skinkidsarcadeAlt,Kids Arcade round timer skin at 03:42,Tema Kids Arcade del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skinkidsstickerLabel,Kids Sticker,Kids Sticker,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skinkidsstickerAlt,Kids Sticker round timer skin at 03:42,Tema Kids Sticker del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skinstageLabel,Stage,Escenario,"Nombre del tema, coincide con White."
+skinstageAlt,Stage round timer skin at 03:42,Tema Escenario del temporizador de rounds en 03:42,
+skinheavymetalLabel,Heavy Metal,Heavy Metal,"Nombre del género, igual en español. Coincide con White."
+skinheavymetalAlt,Heavy Metal round timer skin at 03:42,Tema Heavy Metal del temporizador de rounds en 03:42,
+skinbrasilAlt,Brasil round timer skin at 03:42,Tema Brasil del temporizador de rounds en 03:42,"Nombre del tema, se conserva (ya está en portugués en la app)."
+skincalcadaoAlt,Calçadão round timer skin at 03:42,Tema Calçadão del temporizador de rounds en 03:42,"Nombre del tema, se conserva (ya está en portugués en la app)."
+skinwoodblockLabel,Woodblock,Bloque de madera,"Nombre del tema, coincide con White."
+skinwoodblockAlt,Woodblock round timer skin at 03:42,Tema Bloque de madera del temporizador de rounds en 03:42,
+skinreggaeLabel,Reggae,Reggae,"Nombre del género, igual en español. Coincide con White."
+skinreggaeAlt,Reggae round timer skin at 03:42,Tema Reggae del temporizador de rounds en 03:42,
+skinpsychedelicLabel,Psychedelic,Psicodélico,"Nombre del tema, coincide con White."
+skinpsychedelicAlt,Psychedelic round timer skin at 03:42,Tema Psicodélico del temporizador de rounds en 03:42,
+skinvisionaryLabel,Visionary,Visionario,"Nombre del tema, coincide con White. Concuerda con “tema”, no con una persona."
+skinvisionaryAlt,Visionary round timer skin at 03:42,Tema Visionario del temporizador de rounds en 03:42,"Nombre del tema, coincide con White. Concuerda con “tema”, no con una persona."
+skincreatureanimeLabel,Creature Anime,Creature Anime,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skincreatureanimeAlt,Creature Anime round timer skin at 03:42,Tema Creature Anime del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skinidolhuntersLabel,Idol Hunters,Idol Hunters,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skinidolhuntersAlt,Idol Hunters round timer skin at 03:42,Tema Idol Hunters del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skinshinobianimeLabel,Shinobi Anime,Shinobi Anime,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skinshinobianimeAlt,Shinobi Anime round timer skin at 03:42,Tema Shinobi Anime del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skindungeonquestLabel,Dungeon Quest,Dungeon Quest,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skindungeonquestAlt,Dungeon Quest round timer skin at 03:42,Tema Dungeon Quest del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skinmechbattleLabel,Mech Battle,Mech Battle,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skinmechbattleAlt,Mech Battle round timer skin at 03:42,Tema Mech Battle del temporizador de rounds en 03:42,"Nombre del tema en inglés, como en la etiqueta y en White."
+skinarcadefighterLabel,Arcade Fighter,Arcade Fighter,"Nombre del tema en inglés, como en White (Justin mantuvo ese criterio)."
+skinarcadefighterAlt,"Arcade Fighter round timer skin, COMBATE! above a 03:42 clock","Tema Arcade Fighter del temporizador de rounds, con COMBATE! sobre un reloj en 03:42","COMBATE! se conserva como la voz de árbitro que ya está en la app. Nombre del tema en inglés, como en White."
+faqscoreboard-opensQ,What does Advantage BJJ Scoreboard open?,¿Qué abre Advantage BJJ Scoreboard?,"Nombre del producto, no se traduce."
+faqscoreboard-opensP0,Advantage BJJ Scoreboard opens the scoreboard and round timer.,Advantage BJJ Scoreboard abre el marcador y el temporizador de rounds.,"Nombre del producto, no se traduce. Sin artículo, como indica la guía."
+faqscoreboard-opensL0,Advantage BJJ Scoreboard,Advantage BJJ Scoreboard,"Nombre del producto, no se traduce."
+faqCatPurchasesandaccess,Purchases and access,Compras y acceso,
+faqrestore-a-purchaseQ,How do I restore a purchase?,¿Cómo restauro una compra?,
+faqrestore-a-purchaseP0,"Restore a purchase uses the email from checkout. Advantage emails a one-time code. Confirm puts the purchase on this device. The code expires and works once. If it does not arrive in a few minutes, check your spam or junk folder.","La opción Restaurar una compra usa el correo del pago. Advantage envía un código de un solo uso. Confirmar deja la compra en este dispositivo. El código expira y solo sirve una vez. Si no llega en unos minutos, revisa tu carpeta de spam o correo no deseado.",“Restaurar una compra” y “Confirmar” son nombres de opción/botón (infinitivo). “código de un solo uso” coincide con White.
+faqrestore-a-purchaseL0,Restore a purchase,Restaurar una compra,
+faqround-timer-restQ,How do I skip rest on the round timer?,¿Cómo salto el descanso en el temporizador de rounds?,"El botón en la respuesta es “Saltar descanso”, como en White."
+faqround-timer-restP0,"During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.","Durante el descanso, Saltar descanso aparece en el temporizador de rounds y en el controlador. Se oculta durante un round y cuando termina la sesión. Tócalo para pasar directo al siguiente round. El recuento de rounds y la configuración del temporizador se mantienen, y suena el aviso de inicio.","Saltar descanso, controlador, work round = round, aviso de inicio: coinciden con White. “configuración” son los valores del temporizador, no la app Ajustes/Configuración."
+faqround-timer-restP1,"Voice commands on the round timer are off until you turn them on. If you turn them on, say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.","Los comandos de voz del temporizador de rounds están desactivados hasta que los actives. Si los activas, di “Advantage, inicia”, “Advantage, detén”, “Advantage, pausa”, “Advantage, reanuda”, “Advantage, restablece” o “Advantage, siguiente round”. Inicia y reanuda ponen en marcha el reloj cuando está en pausa. Detén y pausa lo pausan cuando está en marcha. Restablece reinicia el periodo en pantalla. Siguiente round termina el periodo en pantalla: un round pasa al descanso y el descanso pasa directo al siguiente round. En Chrome y Edge, tu navegador envía la voz a Google o Microsoft para reconocerla. Advantage nunca graba ni guarda audio.","VOICE PENDING: traducción alineada con timer:voiceSwitch y help:startAndResumeStartTheClockWhenIt en White. La función aún no está lista; el plan más reciente no usa la palabra de activación “Advantage” (los comandos empezarían por el color del atleta). “navegador” es válido aquí: es copia web (Chrome y Edge), no iOS."
