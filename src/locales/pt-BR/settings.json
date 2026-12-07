@@ -1,9 +1,9 @@
 {
-  "language": "",
-  "languageSpanish": "",
-  "languageJapanese": "",
-  "light": "",
-  "medium": "",
-  "strong": "",
-  "skinsV0": ""
+  "language": "Idioma",
+  "languageSpanish": "Español (Latinoamérica)",
+  "languageJapanese": "日本語",
+  "light": "Leve",
+  "medium": "Médio",
+  "strong": "Forte",
+  "skinsV0": "Temas, {{v0}}"
 }

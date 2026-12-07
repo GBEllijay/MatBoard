@@ -2,7 +2,8 @@
  * Build pt-BR stubs, the iOS-safe catalogs, and the translator CSV
  * from src/locales/en and src/locales/meta.json.
  *
- * pt-BR, es-419, and ja values are empty so English fallback applies.
+ * Filled catalogs (pt-BR, es-419, ja, es-ES) are written by import-catalog.mjs.
+ * This script refreshes ios-en and the English CSV only.
  * es-ES is sparse and is not regenerated. Missing keys resolve es-ES, then es-419, then English.
  * Do-not-translate keys are omitted from pt-BR.
  * The iOS catalogs drop strings that the White-only bundle check rejects.
@@ -147,16 +148,8 @@ export function writeLocaleSets() {
   const meta = loadMeta();
   for (const ns of NAMESPACES) {
     const bag = english[ns];
-    const translated = emptyCopy(bag, ns, meta);
-    writeJson(path.join(root, 'src/locales/pt-BR', `${ns}.json`), translated);
-    writeJson(path.join(root, 'src/locales/es-419', `${ns}.json`), translated);
-    writeJson(path.join(root, 'src/locales/ja', `${ns}.json`), translated);
     const ios = iosCopy(bag);
-    const iosTranslated = emptyCopy(ios, ns, meta);
     writeJson(path.join(root, 'src/locales/ios-en', `${ns}.json`), ios);
-    writeJson(path.join(root, 'src/locales/ios-pt-BR', `${ns}.json`), iosTranslated);
-    writeJson(path.join(root, 'src/locales/ios-es-419', `${ns}.json`), iosTranslated);
-    writeJson(path.join(root, 'src/locales/ios-ja', `${ns}.json`), iosTranslated);
   }
   const csvPath = path.join(root, 'docs/i18n/white-en-for-translation.csv');
   mkdirSync(path.dirname(csvPath), { recursive: true });
@@ -193,11 +186,25 @@ export function localeSetsMatchDisk() {
       const dnt = isDoNotTranslate(ns, key, value, meta);
       if (!dnt && !(key in pt)) problems.push(`pt-BR ${ns}:${key} missing`);
       if (dnt && key in pt && pt[key]) problems.push(`pt-BR ${ns}:${key} should be omitted or empty`);
-      if (pt[key]) problems.push(`pt-BR ${ns}:${key} is not empty`);
       if ((forbidden(key) || forbidden(value)) && key in ios) problems.push(`ios catalog still has ${ns}:${key}`);
     }
     for (const [key, value] of Object.entries(ios)) {
       if (forbidden(key) || forbidden(String(value))) problems.push(`ios-en ${ns}:${key} is not White-safe`);
+    }
+    for (const key of Object.keys(pt)) {
+      if (!(key in english[ns])) problems.push(`pt-BR ${ns}:${key} is not in the English catalog`);
+    }
+    const iosPtPath = path.join(root, 'src/locales/ios-pt-BR', `${ns}.json`);
+    let iosPt = {};
+    try {
+      iosPt = readJson(iosPtPath);
+    } catch {
+      problems.push(`missing ios-pt-BR/${ns}.json`);
+    }
+    for (const [key, value] of Object.entries(iosPt)) {
+      if (!(key in english[ns])) problems.push(`ios-pt-BR ${ns}:${key} is not in the English catalog`);
+      if (!(key in ios)) problems.push(`ios-pt-BR ${ns}:${key} is not in the iOS catalog`);
+      if (forbidden(key) || forbidden(String(value))) problems.push(`ios-pt-BR ${ns}:${key} is not White-safe`);
     }
     for (const locale of ['es-ES', 'ios-es-ES']) {
       const file = path.join(root, 'src/locales', locale, `${ns}.json`);
@@ -215,15 +222,40 @@ export function localeSetsMatchDisk() {
         }
       }
     }
-    for (const locale of ['es-419', 'ja', 'ios-es-419', 'ios-ja']) {
+    for (const locale of ['ja', 'ios-ja']) {
       const file = path.join(root, 'src/locales', locale, `${ns}.json`);
+      let bag;
       try {
-        const bag = readJson(file);
-        for (const [key, value] of Object.entries(bag)) {
-          if (value) problems.push(`${locale} ${ns}:${key} should be empty until translated`);
-        }
+        bag = readJson(file);
       } catch {
         problems.push(`missing ${locale}/${ns}.json`);
+        continue;
+      }
+      const allowed = locale === 'ios-ja' ? ios : english[ns];
+      for (const [key, value] of Object.entries(bag)) {
+        if (!(key in english[ns])) problems.push(`${locale} ${ns}:${key} is not in the English catalog`);
+        if (locale === 'ios-ja' && !(key in allowed)) problems.push(`ios-ja ${ns}:${key} is not in the iOS catalog`);
+        if (locale === 'ios-ja' && (forbidden(key) || forbidden(String(value)))) {
+          problems.push(`ios-ja ${ns}:${key} is not White-safe`);
+        }
+      }
+    }
+    for (const locale of ['es-419', 'ios-es-419']) {
+      const file = path.join(root, 'src/locales', locale, `${ns}.json`);
+      let bag;
+      try {
+        bag = readJson(file);
+      } catch {
+        problems.push(`missing ${locale}/${ns}.json`);
+        continue;
+      }
+      const allowed = locale.startsWith('ios-') ? ios : english[ns];
+      for (const [key, value] of Object.entries(bag)) {
+        if (!(key in english[ns])) problems.push(`${locale} ${ns}:${key} is not in the English catalog`);
+        if (locale.startsWith('ios-') && !(key in allowed)) problems.push(`${locale} ${ns}:${key} is not in the iOS catalog`);
+        if (locale.startsWith('ios-') && (forbidden(key) || forbidden(String(value)))) {
+          problems.push(`${locale} ${ns}:${key} is not White-safe`);
+        }
       }
     }
   }

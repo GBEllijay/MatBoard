@@ -1,1 +1,12 @@
-{}
+{
+  "winnerConsolation": "Quien gane repesca {{n}}",
+  "madeWeight": "Ha dado el peso",
+  "missedWeight": "No ha dado el peso",
+  "addToBracketRoster": "Añadir al roster",
+  "v0MadeWeight": "{{v0}} ha dado el peso",
+  "madeWeightForV0": "Ha dado el peso: {{v0}}",
+  "noCompetitorsYetAddANameOrImport": "Todavía no hay atletas. Añade un nombre, importa un CSV o carga la lista de ejemplo.",
+  "noCompetitorsYetAddANameOrUpload": "Todavía no hay atletas. Añade un nombre, sube un CSV o carga la lista de ejemplo.",
+  "consolation": "Repesca",
+  "consolationSeeds": "Repesca, quien pierda contra la cabeza de serie 1"
+}

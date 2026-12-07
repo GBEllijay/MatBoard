@@ -223,8 +223,7 @@
     "maxLength": 16
   },
   "timer:voiceSwitch": {
-    "context": "Round timer · voice helper. Web only; not in the iOS bundle",
-    "maxLength": 120
+    "context": "Round timer · voice helper. Web only; not in the iOS bundle"
   },
   "brackets:winnerSemifinal": {
     "context": "Bracket · empty slot",
@@ -241,18 +240,6 @@
   "brackets:winnerMatch": {
     "context": "Bracket · empty slot",
     "maxLength": 28
-  },
-  "brackets:placedFrom": {
-    "context": "Bracket · toast",
-    "maxLength": 80
-  },
-  "brackets:sourceBracketRoster": {
-    "context": "Bracket · toast placeholder. glossary: keep the words Bracket Roster",
-    "maxLength": 28
-  },
-  "brackets:sourceCheckIn": {
-    "context": "Bracket · toast placeholder",
-    "maxLength": 24
   },
   "roster:loadedCompetitors_one": {
     "context": "Bracket Roster · toast. pt-BR: 0 and 1 use one",
@@ -321,8 +308,7 @@
     "context": "White hub · heading"
   },
   "common:hubCastWeb": {
-    "context": "White hub · website cast line",
-    "maxLength": 120
+    "context": "White hub · website cast line"
   },
   "common:launchPrice": {
     "context": "Buy White · launch price",
@@ -330,11 +316,10 @@
   },
   "common:buyCta": {
     "context": "White hub · buy button",
-    "maxLength": 18
+    "maxLength": 31
   },
   "ios:hubCast": {
-    "context": "iOS White hub · cast line. No browser or website",
-    "maxLength": 120
+    "context": "iOS White hub · cast line. No browser or website"
   },
   "ios:roundEndAlerts": {
     "context": "RoundEndAlertsToggle · shared label"
@@ -344,435 +329,6 @@
   },
   "ios:openSettings": {
     "context": "RoundEndAlertsToggle · shared label"
-  },
-  "common:branch": {
-    "context": "workingTechniques.ts · option label",
-    "maxLength": 24
-  },
-  "common:defense": {
-    "context": "workingTechniques.ts · option label",
-    "maxLength": 24
-  },
-  "common:followUp": {
-    "context": "workingTechniques.ts · option label",
-    "maxLength": 24
-  },
-  "common:1stDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:2ndDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:3rdDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:4thDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:5thDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:6thDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:7thDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:8thDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:9thDegree": {
-    "context": "blackBeltDegrees.ts · option label",
-    "maxLength": 24
-  },
-  "common:notStarted": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:introduced": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:drilling": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:liveWithResistance": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:hittingInRolls": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:canTeachIt": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:notYet": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:meetingIt": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:practicingIt": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:playingIt": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:showingIt": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:teachingIt": {
-    "context": "fundamentals.ts · option label",
-    "maxLength": 24
-  },
-  "common:class": {
-    "context": "journalIndex.ts · option label",
-    "maxLength": 24
-  },
-  "common:howItWent": {
-    "context": "journalIndex.ts · option label",
-    "maxLength": 24
-  },
-  "common:addedLater": {
-    "context": "journalIndex.ts · option label",
-    "maxLength": 24
-  },
-  "common:medicalFormsOnFile": {
-    "context": "rosterStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:giInspectionPassed": {
-    "context": "rosterStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:divisionConfirmed": {
-    "context": "rosterStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:travelLodgingBooked": {
-    "context": "rosterStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:waiverSigned": {
-    "context": "rosterStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:weighInReady": {
-    "context": "rosterStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:guard": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:passing": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:takedowns": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:escapes": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:submissions": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:conditioning": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:mindset": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:guardControl": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:sweeps": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:escapesDefense": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:iVeFormedARoutineAndHabitThat": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:iWasIntentionalWithMyDecisionsThroughoutThe": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:iDrilledWithMyGamePlanInMind": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:iVeDoneEverythingICouldToBe": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:iListenedToAndFollowedMyLeadS": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:iApproachTrainingWithAnOpenMindReady": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:warmUpDifficultyAbilityToCompleteTheWarm": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:recoveryTimeTrackedOnlyNoBenchmark": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:speed": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:staminaDuringLiveRolls": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:power": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:flexibility": {
-    "context": "studentAssessment.ts · option label",
-    "maxLength": 24
-  },
-  "common:openMat": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:tournament": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:promotionTest": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:none": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:weekly": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:every2Weeks": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:monthly": {
-    "context": "studentTools.ts · option label",
-    "maxLength": 24
-  },
-  "common:fundamentals": {
-    "context": "gymCalendar.ts · option label",
-    "maxLength": 24
-  },
-  "common:intermediate": {
-    "context": "gymCalendar.ts · option label",
-    "maxLength": 24
-  },
-  "common:advanced": {
-    "context": "gymCalendar.ts · option label",
-    "maxLength": 24
-  },
-  "common:expert": {
-    "context": "gymCalendar.ts · option label",
-    "maxLength": 24
-  },
-  "common:allLevels": {
-    "context": "gymCalendar.ts · option label",
-    "maxLength": 24
-  },
-  "common:noLevel": {
-    "context": "gymCalendar.ts · option label",
-    "maxLength": 24
-  },
-  "common:advantageCloud": {
-    "context": "advantageCloudMedia.ts · option label",
-    "maxLength": 24
-  },
-  "common:thisGym": {
-    "context": "advantageCloudMedia.ts · option label",
-    "maxLength": 24
-  },
-  "common:galleryUpload": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:dailyTrainingLessonPlanAccess": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:rosterSubmit": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:rosterPull": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:downloadTodaySVideos": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:uploadForStaffDistribution": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:eventsAccess": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:proShopAccess": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:sendVideosToTodaySVideos": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:assistantLead": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:programDirector": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:Lead": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24,
-    "doNotTranslate": true
-  },
-  "common:Staffs": {
-    "context": "instructorSeats.ts · option label",
-    "maxLength": 24
-  },
-  "common:dailyTrainingVideos": {
-    "context": "techniqueStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:gallery": {
-    "context": "photoStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:proShop": {
-    "context": "photoStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:events": {
-    "context": "photoStore.ts · option label",
-    "maxLength": 24
-  },
-  "common:imagesOnly": {
-    "context": "shopSlides.ts · option label",
-    "maxLength": 24
-  },
-  "common:imagesQr": {
-    "context": "shopSlides.ts · option label",
-    "maxLength": 24
-  },
-  "common:imagesQrLogo": {
-    "context": "shopSlides.ts · option label",
-    "maxLength": 24
-  },
-  "common:cardRatings": {
-    "context": "instructorD12Cards.ts · option label",
-    "maxLength": 24
-  },
-  "common:checkIns": {
-    "context": "instructorD12Cards.ts · option label",
-    "maxLength": 24
-  },
-  "common:publicSpeaking": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:preparation": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:energy": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:technicalDemonstration": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:safety": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:classGrowth": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:studentLeadershipDevelopment": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:onMatPresence": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:offMatPresence": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:studentRetention": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:personalDevelopment": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:timeManagement": {
-    "context": "instructorD12.ts · option label",
-    "maxLength": 24
-  },
-  "common:connectsTo": {
-    "context": "instructorD12Mastery.ts · option label",
-    "maxLength": 24
-  },
-  "common:buildsOn": {
-    "context": "instructorD12Mastery.ts · option label",
-    "maxLength": 24
-  },
-  "common:supports": {
-    "context": "instructorD12Mastery.ts · option label",
-    "maxLength": 24
   },
   "common:buzzer": {
     "context": "audio.ts · option label",
@@ -927,48 +483,29 @@
     "context": "IosBuyPage · title",
     "maxLength": 40
   },
-  "ios:advantageUnlockIs": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 120
-  },
-  "ios:oneTime": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 120
-  },
   "ios:unlockAdvantageBjjScoreboardUnlockshown": {
     "context": "IosBuyPage · primary button",
-    "maxLength": 18
+    "maxLength": 34
   },
   "ios:advantageMonthly": {
     "context": "IosBuyPage · title",
     "maxLength": 40
   },
-  "ios:advantageMonthlyIs": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 120
-  },
-  "ios:oneMonthTheSubscriptionAutoRenewsUnlessYou": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 120
-  },
   "ios:advantageMonthlyMonthlyshown": {
     "context": "IosBuyPage · primary button",
-    "maxLength": 18
+    "maxLength": 20
   },
   "ios:advantageBjjScoreboardIsUnlockedOnThisDevice": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 80
+    "context": "IosBuyPage · helper"
   },
   "ios:open": {
     "context": "IosBuyPage · Link"
   },
   "ios:3FreeSessionsOfTheLiveBoutScoreboard": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 120
+    "context": "IosBuyPage · helper"
   },
   "ios:advantageMonthlyIsActiveItAutoRenewsUntil": {
-    "context": "IosBuyPage · helper",
-    "maxLength": 120
+    "context": "IosBuyPage · helper"
   },
   "ios:restorePurchases": {
     "context": "IosBuyPage · secondary button",
@@ -994,7 +531,7 @@
   },
   "common:workRestColorShiftTatami": {
     "context": "trainingSkin.ts · option label",
-    "maxLength": 24
+    "maxLength": 28
   },
   "common:classic": {
     "context": "trainingSkin.ts · option label",
@@ -1010,8 +547,7 @@
     "maxLength": 12
   },
   "ios:scoreboardRoundTimerBracketsAndBracketRosterOn": {
-    "context": "WhiteBackupPage · helper",
-    "maxLength": 120
+    "context": "WhiteBackupPage · helper"
   },
   "ios:exportBackup": {
     "context": "WhiteBackupPage · primary button",
@@ -1024,20 +560,16 @@
     "context": "WhiteBackupPage · Link"
   },
   "ios:advantageIsTheAppOnThisIphoneOr": {
-    "context": "WhiteHome · helper",
-    "maxLength": 120
+    "context": "WhiteHome · helper"
   },
   "ios:showTheDisplayOrRoundsOnYourTv": {
-    "context": "WhiteHome · helper",
-    "maxLength": 120
+    "context": "WhiteHome · helper"
   },
   "ios:runTheBoutOnThisIphoneShowThe": {
-    "context": "WhiteHome · helper",
-    "maxLength": 120
+    "context": "WhiteHome · helper"
   },
   "ios:youCanTypeACompetitorNameOnThe": {
-    "context": "WhiteHome · helper",
-    "maxLength": 120
+    "context": "WhiteHome · helper"
   },
   "timer:openRounds": {
     "context": "RoundsCard · accessibility"
@@ -1115,16 +647,14 @@
     "maxLength": 120
   },
   "help:holdTheClockFor3SecondsToReset": {
-    "context": "RoundTimerInstructions · helper",
-    "maxLength": 120
+    "context": "RoundTimerInstructions · helper"
   },
   "help:turnSidewaysToEnlargeTheClock": {
     "context": "RoundTimerInstructions · helper",
     "maxLength": 120
   },
   "help:holdTheRoundLineFor3SecondsTo": {
-    "context": "RoundTimerInstructions · helper",
-    "maxLength": 120
+    "context": "RoundTimerInstructions · helper"
   },
   "help:tapAnywhereElseForOptions": {
     "context": "RoundTimerInstructions · helper",
@@ -1135,15 +665,13 @@
     "maxLength": 18
   },
   "help:duringRestSkipRestStartsTheNextWork": {
-    "context": "RoundTimerInstructions · helper",
-    "maxLength": 120
+    "context": "RoundTimerInstructions · helper"
   },
   "help:siri": {
     "context": "RoundTimerInstructions · h4"
   },
   "help:askSiriThePhrasesRegisterAfterTheApp": {
-    "context": "RoundTimerInstructions · helper",
-    "maxLength": 120
+    "context": "RoundTimerInstructions · helper"
   },
   "help:startAdvantage": {
     "context": "RoundTimerInstructions · helper",
@@ -1174,8 +702,7 @@
     "maxLength": 120
   },
   "help:stopPausesARunningRoundDuringRestNext": {
-    "context": "RoundTimerInstructions · helper",
-    "maxLength": 120
+    "context": "RoundTimerInstructions · helper"
   },
   "help:tapTheRoundLineForFullscreen": {
     "context": "RoundTimerInstructions · helper",
@@ -1183,7 +710,7 @@
   },
   "help:voiceCommands": {
     "context": "RoundTimerInstructions · h4",
-    "maxLength": 12
+    "maxLength": 14
   },
   "help:turnOnVoiceCommandsThenSay": {
     "context": "RoundTimerInstructions · helper",
@@ -1214,8 +741,7 @@
     "maxLength": 120
   },
   "help:startAndResumeStartTheClockWhenIt": {
-    "context": "RoundTimerInstructions · helper",
-    "maxLength": 120
+    "context": "RoundTimerInstructions · helper"
   },
   "help:instructions": {
     "context": "InstructionsButton · primary button",
@@ -1293,12 +819,10 @@
     "maxLength": 120
   },
   "timer:theBrowserBlockedTheMicrophoneTapTheSwitch": {
-    "context": "VoiceCommandsToggle · helper",
-    "maxLength": 120
+    "context": "VoiceCommandsToggle · helper"
   },
   "timer:tapTheSwitchToListenDuringThisVisit": {
-    "context": "VoiceCommandsToggle · helper",
-    "maxLength": 120
+    "context": "VoiceCommandsToggle · helper"
   },
   "timer:roundLength": {
     "context": "TrainingOptions · chip",
@@ -1417,7 +941,7 @@
   },
   "timer:backgroundLogo": {
     "context": "TimerBackdropOptions · chip",
-    "maxLength": 12
+    "maxLength": 17
   },
   "timer:currentCustomBackground": {
     "context": "TimerBackdropOptions · accessibility"
@@ -1436,9 +960,6 @@
   "timer:showGymLogoTopRight": {
     "context": "TimerBackdropOptions · label"
   },
-  "timer:usesTheGymLogoSavedInProMedia": {
-    "context": "TimerBackdropOptions · span"
-  },
   "timer:replaceLogo": {
     "context": "TimerBackdropOptions · secondary button",
     "maxLength": 24
@@ -1447,24 +968,17 @@
     "context": "TimerBackdropOptions · secondary button",
     "maxLength": 24
   },
-  "timer:noGymLogoSavedYetItIsShared": {
-    "context": "TimerBackdropOptions · span"
-  },
   "timer:savedOnThisIphoneOrIpadTheRound": {
-    "context": "TimerBackdropOptions · helper",
-    "maxLength": 120
+    "context": "TimerBackdropOptions · helper"
   },
   "timer:savedOnThisDeviceOnlyOtherTabsAnd": {
-    "context": "TimerBackdropOptions · helper",
-    "maxLength": 120
+    "context": "TimerBackdropOptions · helper"
   },
   "timer:thisIphoneOrIpadCannotSaveABackground": {
-    "context": "TimerBackdropOptions · helper",
-    "maxLength": 120
+    "context": "TimerBackdropOptions · helper"
   },
   "timer:thisBrowserCannotSaveABackgroundPicture": {
-    "context": "TimerBackdropOptions · helper",
-    "maxLength": 120
+    "context": "TimerBackdropOptions · helper"
   },
   "timer:deleteThisBackgroundPhoto": {
     "context": "TimerBackdropOptions · shared label"
@@ -1542,52 +1056,24 @@
   "timer:openRoundsOnThisDevice": {
     "context": "TrainingController · Link"
   },
-  "brackets:advantageStaffEdition": {
-    "context": "Tournament · helper",
-    "maxLength": 24
-  },
   "brackets:kidsBracketsSkins": {
     "context": "Tournament · shared label"
-  },
-  "brackets:paintsThisBracketTheSkinsMenuUnderThe": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:tap": {
-    "context": "Tournament · helper",
-    "maxLength": 120
   },
   "brackets:score": {
     "context": "Tournament · strong",
     "maxLength": 18
   },
-  "brackets:toOpenTheMatchBoard": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
   "brackets:win": {
     "context": "Tournament · strong",
     "maxLength": 18
-  },
-  "brackets:or": {
-    "context": "Tournament · helper",
-    "maxLength": 120
   },
   "brackets:dq": {
     "context": "Tournament · strong",
     "maxLength": 18
   },
-  "brackets:flashTheWinner": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
   "brackets:undoLastResult": {
     "context": "Tournament · strong",
     "maxLength": 18
-  },
-  "brackets:backsOutAMistakenTapAndClearsLater": {
-    "context": "Tournament · helper",
-    "maxLength": 120
   },
   "brackets:3CompetitorBracket2ndSeedVersus3rdSeed": {
     "context": "Tournament · accessibility"
@@ -1669,45 +1155,21 @@
     "context": "Tournament · chip",
     "maxLength": 12
   },
-  "brackets:studentNames": {
-    "context": "Tournament · Sheet"
-  },
   "brackets:competitorNames": {
     "context": "Tournament · Sheet"
   },
-  "brackets:student": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:competitor": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:s": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:oneBracket": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
   "brackets:theSemifinalIs2Vs3TheLoser": {
-    "context": "Tournament · helper",
-    "maxLength": 120
+    "context": "Tournament · helper"
   },
   "brackets:semifinalIs2ndSeedVs3rdSeedThe": {
-    "context": "Tournament · helper",
-    "maxLength": 120
+    "context": "Tournament · helper"
   },
   "brackets:pasteAList": {
     "context": "Tournament · span"
   },
   "brackets:oneNamePerLineOrCommasAnaBen": {
     "context": "Tournament · textarea placeholder",
-    "maxLength": 28
-  },
-  "brackets:pasteStudentNames": {
-    "context": "Tournament · accessibility"
+    "maxLength": 43
   },
   "brackets:pasteCompetitorNames": {
     "context": "Tournament · accessibility"
@@ -1716,21 +1178,9 @@
     "context": "Tournament · primary button",
     "maxLength": 18
   },
-  "brackets:youReEditingTheSavedBracketLdquo": {
-    "context": "Tournament · span"
-  },
-  "brackets:rdquoFilling": {
-    "context": "Tournament · span"
-  },
-  "brackets:name": {
-    "context": "Tournament · span"
-  },
-  "brackets:willOverwriteIt": {
-    "context": "Tournament · span"
-  },
   "brackets:makeANewOneInstead": {
     "context": "Tournament · primary button",
-    "maxLength": 18
+    "maxLength": 22
   },
   "brackets:overwrite": {
     "context": "Tournament · secondary button",
@@ -1740,36 +1190,8 @@
     "context": "Tournament · RosterNameField placeholder",
     "maxLength": 28
   },
-  "brackets:studentName": {
-    "context": "Tournament · RosterNameField placeholder",
-    "maxLength": 28
-  },
   "brackets:bracketSize": {
     "context": "Tournament · Sheet"
-  },
-  "brackets:anyCountFrom2To": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:aFieldOf3Plays2Vs3": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:competitorsOnThisDevice": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:seededIsTheDefaultAFieldOf3": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:bracketsSaveUpTo64CompetitorsOnThis": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
-  "brackets:mockTournamentStaysAt16": {
-    "context": "Tournament · helper",
-    "maxLength": 120
   },
   "brackets:placement": {
     "context": "Tournament · helper",
@@ -1783,8 +1205,7 @@
     "maxLength": 12
   },
   "brackets:lineupIsTheOverrideNamesFillTheBracket": {
-    "context": "Tournament · helper",
-    "maxLength": 120
+    "context": "Tournament · helper"
   },
   "brackets:sizePresets": {
     "context": "Tournament · accessibility"
@@ -1805,15 +1226,6 @@
     "context": "Tournament · primary button",
     "maxLength": 18
   },
-  "brackets:rdquoChangingSizeTo": {
-    "context": "Tournament · span"
-  },
-  "brackets:switchingTo": {
-    "context": "Tournament · span"
-  },
-  "brackets:clearsResultsAndRebuildsTheDrawNamesStay": {
-    "context": "Tournament · span"
-  },
   "brackets:changePlacement": {
     "context": "Tournament · primary button",
     "maxLength": 18
@@ -1826,8 +1238,7 @@
     "context": "Tournament · Sheet"
   },
   "brackets:nameThisBoardGiBlueBeltKidsNo": {
-    "context": "Tournament · helper",
-    "maxLength": 120
+    "context": "Tournament · helper"
   },
   "brackets:name2": {
     "context": "Tournament · span"
@@ -1850,10 +1261,6 @@
     "context": "Tournament · secondary button",
     "maxLength": 24
   },
-  "brackets:LeadSavesStayOnThisDeviceNothingIs": {
-    "context": "Tournament · helper",
-    "maxLength": 120
-  },
   "brackets:resetThisBracket": {
     "context": "Tournament · Sheet"
   },
@@ -1866,8 +1273,7 @@
     "maxLength": 24
   },
   "brackets:thisClearsNamesAndResultsOnTheOpen": {
-    "context": "Tournament · helper",
-    "maxLength": 120
+    "context": "Tournament · helper"
   },
   "brackets:live": {
     "context": "Tournament · chip",
@@ -1903,10 +1309,6 @@
   },
   "brackets:labelWin": {
     "context": "Tournament · OutcomePickSheet"
-  },
-  "brackets:sendToStudent": {
-    "context": "Tournament · secondary button",
-    "maxLength": 18
   },
   "brackets:matchesInPlayOrder": {
     "context": "Tournament · accessibility"
@@ -1945,22 +1347,15 @@
   "brackets:podium": {
     "context": "BracketPodium · accessibility"
   },
-  "roster:pickAStudent": {
-    "context": "RosterNameField · Sheet"
-  },
   "roster:pickACompetitor": {
     "context": "RosterNameField · Sheet"
   },
   "roster:typeANameOrPickOneAlreadyOn": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
+    "context": "RosterNameField · helper"
   },
   "roster:typeANameNotOnTheRoster": {
     "context": "RosterNameField · input placeholder",
-    "maxLength": 28
-  },
-  "roster:addStudentToRoster": {
-    "context": "RosterNameField · label"
+    "maxLength": 29
   },
   "roster:addCompetitorToRoster": {
     "context": "RosterNameField · label"
@@ -1970,8 +1365,7 @@
     "maxLength": 12
   },
   "roster:neededToSaveThisNameOnTheLocal": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
+    "context": "RosterNameField · helper"
   },
   "roster:adultBelts": {
     "context": "RosterNameField · accessibility"
@@ -1981,7 +1375,7 @@
   },
   "roster:useNameAndAddToRoster": {
     "context": "RosterNameField · primary button",
-    "maxLength": 18
+    "maxLength": 26
   },
   "roster:useThisName": {
     "context": "RosterNameField · primary button",
@@ -1991,28 +1385,14 @@
     "context": "RosterNameField · secondary button",
     "maxLength": 24
   },
-  "roster:pickABeltToAddThisStudentTo": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
-  },
   "roster:pickABeltToAddThisCompetitorTo": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
+    "context": "RosterNameField · helper"
   },
   "roster:noMatchOnThisDeviceUseTheName": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
-  },
-  "roster:noStudentsYetTypeANameAboveOr": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
+    "context": "RosterNameField · helper"
   },
   "roster:noCompetitorsYetTypeANameAboveOr": {
-    "context": "RosterNameField · helper",
-    "maxLength": 120
-  },
-  "roster:openStudentRoster": {
-    "context": "RosterNameField · Link"
+    "context": "RosterNameField · helper"
   },
   "roster:open": {
     "context": "RosterNameField · Link"
@@ -2021,8 +1401,7 @@
     "context": "RosterNameField · shared label"
   },
   "roster:typeACompetitorNameOrPickOneFrom": {
-    "context": "WhiteNamePicker · helper",
-    "maxLength": 120
+    "context": "WhiteNamePicker · helper"
   },
   "roster:competitorName": {
     "context": "WhiteNamePicker · label"
@@ -2036,19 +1415,17 @@
   },
   "roster:saveAndUseThisName": {
     "context": "WhiteNamePicker · primary button",
-    "maxLength": 18
+    "maxLength": 22
   },
   "roster:theBracketRosterIsFull": {
     "context": "WhiteNamePicker · helper",
     "maxLength": 120
   },
   "roster:pickABeltToSaveThisNameOn": {
-    "context": "WhiteNamePicker · helper",
-    "maxLength": 120
+    "context": "WhiteNamePicker · helper"
   },
   "roster:noMatchOnThisDeviceUseTheName2": {
-    "context": "WhiteNamePicker · helper",
-    "maxLength": 120
+    "context": "WhiteNamePicker · helper"
   },
   "roster:noNamesOnTheBracketRosterYet": {
     "context": "WhiteNamePicker · helper",
@@ -2060,76 +1437,8 @@
   "roster:canonicalBelt": {
     "context": "BeltPill · accessibility"
   },
-  "help:nothingIsSentUntilYouTapSendTo": {
-    "context": "SendCompetitionSheet · helper",
-    "maxLength": 120
-  },
-  "help:tournament": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:tournamentName": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:date": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:tournamentDate": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:location": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:tournamentLocation": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:round": {
-    "context": "SendCompetitionSheet · helper",
-    "maxLength": 120
-  },
   "help:division": {
     "context": "SendCompetitionSheet · label"
-  },
-  "help:competitionDivision": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:weightClass": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:weightClass2": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:opponent": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:opponent2": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:result": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:matchResult": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:loss": {
-    "context": "SendCompetitionSheet · option"
-  },
-  "help:draw": {
-    "context": "SendCompetitionSheet · option"
-  },
-  "help:method": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:matchMethod": {
-    "context": "SendCompetitionSheet · accessibility"
-  },
-  "help:notSet": {
-    "context": "SendCompetitionSheet · option"
-  },
-  "help:matchNote": {
-    "context": "SendCompetitionSheet · label"
-  },
-  "help:matchNote2": {
-    "context": "SendCompetitionSheet · accessibility"
   },
   "scoreboard:sidelabelWinCondition": {
     "context": "OutcomeCalls · accessibility"
@@ -2144,44 +1453,20 @@
     "context": "CheckInFillSheet · primary button",
     "maxLength": 18
   },
-  "help:nobodyIsCheckedInOnThe": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
   "help:studentRoster": {
     "context": "CheckInFillSheet · shared label"
   },
-  "help:orThe": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:tapCheckInForEachPersonWhoIs": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:checkedInAndNoneAreIn": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:clearTheDivisionTitleToFillEveryoneWho": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
   "help:divisionFilterDivisionfilterV1OfV2CheckedIn": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:v0CheckedInThisTitleDoesNotMatch": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:v0CheckedInNoDivisionOnThisBracket": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:rankedNamesFollowTheRankingListAnyoneIn": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:rankingList": {
     "context": "CheckInFillSheet · accessibility"
@@ -2195,24 +1480,13 @@
     "maxLength": 18
   },
   "help:pickARankingListToPreviewTheSeed": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:size": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:byesV1": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:thisBoardHoldsSizeSoTheFirstSize": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:theSmallestBracketIs2SoOneSlot": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
+    "context": "CheckInFillSheet · helper"
   },
   "help:unranked": {
     "context": "CheckInFillSheet · em"
@@ -2220,107 +1494,7 @@
   "help:placeV0": {
     "context": "CheckInFillSheet · em"
   },
-  "help:thisReplacesNamesOnTheOpenBracket": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:resultsOnThisBoardClear": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "help:otherSavedBracketsStayPut": {
-    "context": "CheckInFillSheet · helper",
-    "maxLength": 120
-  },
-  "common:beltProgress": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:myRank": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:selfAssessment": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:todaySPage": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:journalCards": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:calendar": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:videoLibrary": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:techniquesIMWorkingOn": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:crossTraining": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:myProfile": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:techniqueTree": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:upcomingTournaments": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:weightManagement": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:results": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:connectToMyAcademy": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:importFromLead": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:printProgressReport": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:printSelfAssessment": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:connections": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:journal": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:competitor": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
   "common:weight": {
-    "context": "studentHubMenu.ts · option label",
-    "maxLength": 24
-  },
-  "common:sendToLead": {
     "context": "studentHubMenu.ts · option label",
     "maxLength": 24
   },
@@ -2343,7 +1517,7 @@
   },
   "scoreboard:grandmasterCheer": {
     "context": "KidsScoreboardSwitcher · primary button",
-    "maxLength": 12
+    "maxLength": 17
   },
   "scoreboard:tournamentTitle": {
     "context": "KidsBracketChrome · accessibility"
@@ -2360,7 +1534,7 @@
   },
   "scoreboard:backToBracket": {
     "context": "MatchDisplay · accessibility",
-    "maxLength": 12
+    "maxLength": 15
   },
   "scoreboard:editRoundOnController": {
     "context": "MatchDisplay · ControllerFocusLink"
@@ -2429,8 +1603,7 @@
     "context": "TvTip · span"
   },
   "common:thisScoreboardIsStillShowingTheLastBracket": {
-    "context": "LinkedBoutBanner · helper",
-    "maxLength": 120
+    "context": "LinkedBoutBanner · helper"
   },
   "common:showAPlainMatch": {
     "context": "LinkedBoutBanner · primary button",
@@ -2543,7 +1716,7 @@
   },
   "scoreboard:instructionsSuggestions": {
     "context": "MatchController · primary button",
-    "maxLength": 18
+    "maxLength": 26
   },
   "scoreboard:openScoreboardOnThisDevice": {
     "context": "MatchController · Link"
@@ -2557,59 +1730,31 @@
     "maxLength": 40
   },
   "scoreboard:turnOnAirplayScreenMirroringToYourTv": {
-    "context": "MatchController · helper",
-    "maxLength": 120
-  },
-  "scoreboard:plugAComputerOrStickIntoTheTv": {
-    "context": "MatchController · helper",
-    "maxLength": 120
+    "context": "MatchController · helper"
   },
   "scoreboard:f": {
     "context": "MatchController · strong"
   },
-  "scoreboard:orUseTheFullscreenControlSoTheBoard": {
-    "context": "MatchController · helper",
-    "maxLength": 120
-  },
   "scoreboard:onYourPhone": {
     "context": "MatchController · title",
     "maxLength": 40
-  },
-  "scoreboard:use": {
-    "context": "MatchController · helper",
-    "maxLength": 120
-  },
-  "scoreboard:onThisIphoneOrIpadToRunThe": {
-    "context": "MatchController · helper",
-    "maxLength": 120
-  },
-  "scoreboard:openAdvantageAndUse": {
-    "context": "MatchController · helper",
-    "maxLength": 120
-  },
-  "scoreboard:orMatchToRunTheClockAndScores": {
-    "context": "MatchController · helper",
-    "maxLength": 120
   },
   "scoreboard:casting": {
     "context": "MatchController · title",
     "maxLength": 40
   },
   "scoreboard:youCanAlsoCastFromYourPhoneTo": {
-    "context": "MatchController · helper",
-    "maxLength": 120
+    "context": "MatchController · helper"
   },
   "scoreboard:tip": {
     "context": "MatchController · title",
     "maxLength": 40
   },
   "scoreboard:runTheBoutOnThisIphoneWhileThe": {
-    "context": "MatchController · helper",
-    "maxLength": 120
+    "context": "MatchController · helper"
   },
   "scoreboard:useOnePhoneAsControllerAndOneScreen": {
-    "context": "MatchController · helper",
-    "maxLength": 120
+    "context": "MatchController · helper"
   },
   "scoreboard:showOnTheScoreboard": {
     "context": "MatchController · label"
@@ -2647,8 +1792,7 @@
     "context": "BracketRoster · copy"
   },
   "brackets:sendingIsnTAvailableHereSaveFileDownloads": {
-    "context": "BracketRoster · copy",
-    "maxLength": 120
+    "context": "BracketRoster · copy"
   },
   "brackets:enterANameThatNameMayAlreadyBe": {
     "context": "BracketRoster · copy"
@@ -2666,8 +1810,7 @@
     "context": "BracketRoster · copy"
   },
   "brackets:namesForAMockTournamentSavedOnThis": {
-    "context": "BracketRoster · helper",
-    "maxLength": 120
+    "context": "BracketRoster · helper"
   },
   "brackets:bracketRosterCsv": {
     "context": "BracketRoster · span"
@@ -2749,7 +1892,7 @@
   },
   "brackets:addToBracketRoster": {
     "context": "BracketRoster · primary button",
-    "maxLength": 18
+    "maxLength": 21
   },
   "brackets:editV0": {
     "context": "BracketRoster · accessibility"
@@ -2804,12 +1947,10 @@
     "maxLength": 18
   },
   "brackets:noCompetitorsYetAddANameOrImport": {
-    "context": "BracketRoster · helper",
-    "maxLength": 120
+    "context": "BracketRoster · helper"
   },
   "brackets:noCompetitorsYetAddANameOrUpload": {
-    "context": "BracketRoster · helper",
-    "maxLength": 120
+    "context": "BracketRoster · helper"
   },
   "brackets:saveFile": {
     "context": "BracketRoster · primary button",
@@ -2870,20 +2011,17 @@
     "maxLength": 120
   },
   "common:thatPaymentIsnTConfirmedNothingWasUnlocked": {
-    "context": "BuyWhite · helper",
-    "maxLength": 120
+    "context": "BuyWhite · helper"
   },
   "common:checkoutCanceledNoChargeWasMade": {
     "context": "BuyWhite · helper",
     "maxLength": 120
   },
   "common:advantageBjjScoreboardIsUnlockedAt0No": {
-    "context": "BuyWhite · helper",
-    "maxLength": 120
+    "context": "BuyWhite · helper"
   },
   "common:optionalAnUnlockCodeOpensAdvantageBjjScoreboard": {
-    "context": "BuyWhite · helper",
-    "maxLength": 120
+    "context": "BuyWhite · helper"
   },
   "common:openAdvantageBjjScoreboard": {
     "context": "BuyWhite · Link"
@@ -2901,7 +2039,7 @@
   },
   "common:continueToCheckoutCheckoutpricelabel": {
     "context": "BuyWhite · primary button",
-    "maxLength": 18
+    "maxLength": 23
   },
   "common:appStoreComingSoon": {
     "context": "BuyWhite · accessibility"
@@ -2941,65 +2079,7 @@
   },
   "common:continueToCheckoutV0": {
     "context": "BuyWhite · primary button",
-    "maxLength": 18
-  },
-  "common:advantageProCloud": {
-    "context": "TierBuyParts · shared label"
-  },
-  "common:thisProductIsInNote": {
-    "context": "TierBuyParts · span"
-  },
-  "common:599Month": {
-    "context": "TierBuyParts · shared label"
-  },
-  "common:usdMonthlyWhenItLaunches": {
-    "context": "TierBuyParts · span"
-  },
-  "common:advantageHostedCrossPlatformCommunicationEasiest": {
-    "context": "TierBuyParts · shared label"
-  },
-  "common:alreadyPurchased2": {
-    "context": "TierBuyParts · title",
-    "maxLength": 40
-  },
-  "common:sendAOneTimeCodeToTheEmail": {
-    "context": "TierBuyParts · helper",
-    "maxLength": 120
-  },
-  "common:weWillEmail": {
-    "context": "TierBuyParts · helper",
-    "maxLength": 120
-  },
-  "common:sending": {
-    "context": "TierBuyParts · secondary button",
-    "maxLength": 24
-  },
-  "common:enterTheEmailFromCheckoutThenOpenThe": {
-    "context": "TierBuyParts · helper",
-    "maxLength": 120
-  },
-  "common:purchaseEmail": {
-    "context": "TierBuyParts · span"
-  },
-  "common:learnMoreAboutAdvantageBjjScoreboard": {
-    "context": "learnMore.ts · option label",
-    "maxLength": 24
-  },
-  "common:learnMoreAboutStudentEdition": {
-    "context": "learnMore.ts · option label",
-    "maxLength": 24
-  },
-  "common:learnMoreAboutMediaEdition": {
-    "context": "learnMore.ts · option label",
-    "maxLength": 24
-  },
-  "common:learnMoreAboutStaffEdition": {
-    "context": "learnMore.ts · option label",
-    "maxLength": 24
-  },
-  "common:learnMoreAboutAdvantagePro": {
-    "context": "learnMore.ts · option label",
-    "maxLength": 24
+    "maxLength": 23
   },
   "common:account": {
     "context": "SiteFooter · Link"
@@ -3020,14 +2100,8 @@
     "context": "UpdateToLatestButton · helper",
     "maxLength": 120
   },
-  "common:NoteTestLogin": {
-    "context": "AlphaTesterLink · shared label"
-  },
   "common:halfOffCodeMeiaAppliedAtCheckout": {
     "context": "HalfOffCheckoutNote · shared label"
-  },
-  "common:requestAnNoteCode": {
-    "context": "AlphaCodeEntry · shared label"
   },
   "common:email": {
     "context": "AlphaCodeEntry · label"
@@ -3036,8 +2110,7 @@
     "context": "AlphaCodeEntry · accessibility"
   },
   "common:optionalSentWithTheCodeAndFilledIn": {
-    "context": "AlphaCodeEntry · helper",
-    "maxLength": 120
+    "context": "AlphaCodeEntry · helper"
   },
   "common:checking": {
     "context": "AlphaCodeEntry · primary button",
@@ -3054,8 +2127,7 @@
     "maxLength": 40
   },
   "roster:competitorNamesAndBeltRanksForTheScoreboard": {
-    "context": "WhiteRoster · helper",
-    "maxLength": 120
+    "context": "WhiteRoster · helper"
   },
   "roster:nameForAMatch": {
     "context": "WhiteRoster · input placeholder",
@@ -3066,20 +2138,16 @@
     "maxLength": 18
   },
   "roster:noNamesYetAddACompetitorNameAnd": {
-    "context": "WhiteRoster · helper",
-    "maxLength": 120
+    "context": "WhiteRoster · helper"
   },
   "common:installAdvantageAsAnAppFromYourBrowser": {
-    "context": "White · helper",
-    "maxLength": 120
+    "context": "White · helper"
   },
   "common:gymTvOpenThisSiteOnAComputer": {
-    "context": "White · helper",
-    "maxLength": 120
+    "context": "White · helper"
   },
   "common:controlFromYourPhoneCastTheScoreboardTo": {
-    "context": "White · helper",
-    "maxLength": 120
+    "context": "White · helper"
   },
   "common:advantageBjjScoreboardIsOnForThisPreview": {
     "context": "White · toast",
@@ -3094,7 +2162,7 @@
   },
   "common:lockAdvantageBjjScoreboard": {
     "context": "White · primary button",
-    "maxLength": 18
+    "maxLength": 29
   },
   "scoreboard:pointsShort": {
     "context": "Scoreboard · tile",
@@ -3115,7 +2183,7 @@
   },
   "scoreboard:advLab": {
     "context": "Scoreboard · TV column heading",
-    "maxLength": 8
+    "maxLength": 10
   },
   "scoreboard:advTiny": {
     "context": "Scoreboard · TV column. glossary: VANT",
@@ -3127,15 +2195,11 @@
   },
   "scoreboard:penLab": {
     "context": "Scoreboard · TV column heading",
-    "maxLength": 8
+    "maxLength": 9
   },
   "scoreboard:penTiny": {
     "context": "Scoreboard · TV column. glossary: PUN",
     "maxLength": 8
-  },
-  "scoreboard:scoreboardScreenPress": {
-    "context": "Scoreboard help · between Display and F",
-    "maxLength": 40
   },
   "scoreboard:clockRunning": {
     "context": "Scoreboard · clock status",
@@ -3171,8 +2235,7 @@
     "maxLength": 12
   },
   "scoreboard:easterHelper": {
-    "context": "Controller · helper under Easter egg",
-    "maxLength": 120
+    "context": "Controller · helper under Easter egg"
   },
   "roster:beltWhite": {
     "context": "Belt chip. Stored value stays White.",
@@ -3274,13 +2337,6 @@
     "context": "Bracket · round line",
     "maxLength": 80
   },
-  "brackets:slotStudentNumbered": {
-    "context": "Bracket · accessibility. Whole sentence.",
-    "maxLength": 80
-  },
-  "brackets:slotStudent": {
-    "context": "Bracket · accessibility. Whole sentence."
-  },
   "brackets:slotCompetitor": {
     "context": "Bracket · accessibility. Whole sentence."
   },
@@ -3305,8 +2361,7 @@
     "maxLength": 12
   },
   "brackets:emptyBody": {
-    "context": "Bracket · empty state helper",
-    "maxLength": 120
+    "context": "Bracket · empty state helper"
   },
   "brackets:semifinalSeeds": {
     "context": "Bracket · 3-person accessibility"
@@ -3338,10 +2393,6 @@
     "context": "Bracket · accessibility",
     "maxLength": 24
   },
-  "brackets:studentNameN": {
-    "context": "Bracket · accessibility",
-    "maxLength": 24
-  },
   "timer:clockHold": {
     "context": "Round timer · accessibility"
   },
@@ -3369,8 +2420,7 @@
     "maxLength": 80
   },
   "common:legacyNotice": {
-    "context": "Unlock notice · helper",
-    "maxLength": 120
+    "context": "Unlock notice · helper"
   },
   "common:dismiss": {
     "context": "Unlock notice · button",
@@ -3427,5 +2477,86 @@
   "brackets:presenceReady": {
     "context": "Bracket · accessibility",
     "maxLength": 12
+  },
+  "scoreboard:gymTvHelp": {
+    "context": "MatchController · gym TV help"
+  },
+  "scoreboard:phoneHelpIos": {
+    "context": "MatchController · phone help, iOS"
+  },
+  "scoreboard:phoneHelpWeb": {
+    "context": "MatchController · phone help, web"
+  },
+  "brackets:kidsSkinPaints": {
+    "context": "Tournament · kids skin hint"
+  },
+  "brackets:tapScoreHint": {
+    "context": "Tournament · score hint"
+  },
+  "brackets:fieldCount_one": {
+    "context": "Tournament · field count"
+  },
+  "brackets:fieldCount_other": {
+    "context": "Tournament · field count"
+  },
+  "brackets:byeExtra_one": {
+    "context": "Tournament · bye count"
+  },
+  "brackets:byeExtra_other": {
+    "context": "Tournament · bye count"
+  },
+  "brackets:fillOverwrite_one": {
+    "context": "Tournament · fill confirm"
+  },
+  "brackets:fillOverwrite_other": {
+    "context": "Tournament · fill confirm"
+  },
+  "brackets:sizeOverwrite": {
+    "context": "Tournament · size confirm"
+  },
+  "brackets:whiteSizeHelp": {
+    "context": "Tournament · White size help"
+  },
+  "brackets:coachSizeSaveHelp": {
+    "context": "Tournament · size help"
+  },
+  "brackets:coachSizeMockHelp": {
+    "context": "Tournament · size help"
+  },
+  "brackets:switchingClears": {
+    "context": "Tournament · placement confirm"
+  },
+  "brackets:placedFromRoster": {
+    "context": "Tournament · fill toast"
+  },
+  "brackets:placedFromCheckIn": {
+    "context": "Tournament · fill toast"
+  },
+  "help:nobodyCheckedIn": {
+    "context": "CheckInFillSheet · empty"
+  },
+  "help:noneInDivision": {
+    "context": "CheckInFillSheet · empty division"
+  },
+  "help:seedLine": {
+    "context": "CheckInFillSheet · seed line"
+  },
+  "help:byesLine_one": {
+    "context": "CheckInFillSheet · byes"
+  },
+  "help:byesLine_other": {
+    "context": "CheckInFillSheet · byes"
+  },
+  "help:replacesNames": {
+    "context": "CheckInFillSheet · replace names"
+  },
+  "help:replacesNamesClears": {
+    "context": "CheckInFillSheet · replace names"
+  },
+  "ios:advantageUnlockFine": {
+    "context": "iOS buy · unlock price"
+  },
+  "ios:advantageMonthlyFine": {
+    "context": "iOS buy · monthly price"
   }
 }

@@ -21,6 +21,7 @@ import {
   STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_STORES_LEAD,
 } from '../lib/storefront';
+import { siteT } from '../i18n/site.ts';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
@@ -63,9 +64,9 @@ function HeroTop() {
 function RevealCopy() {
   return (
     <div className="sfh-reveal-copy">
-      <h1 className="sfh-title">{STOREFRONT_HERO.title}</h1>
+      <h1 className="sfh-title">{siteT(STOREFRONT_HERO.title)}</h1>
       <p className="sfh-lead">
-        {STOREFRONT_HERO.leadBeforeBreak} {STOREFRONT_HERO.leadAfterBreak}
+        {siteT(STOREFRONT_HERO.leadBeforeBreak)} {siteT(STOREFRONT_HERO.leadAfterBreak)}
       </p>
     </div>
   );
@@ -74,11 +75,11 @@ function RevealCopy() {
 function Copy() {
   return (
     <>
-      <h1 className="sfh-title">{STOREFRONT_HERO.title}</h1>
+      <h1 className="sfh-title">{siteT(STOREFRONT_HERO.title)}</h1>
       <p className="sfh-lead">
-        {STOREFRONT_HERO.leadBeforeBreak} {STOREFRONT_HERO.leadAfterBreak}
+        {siteT(STOREFRONT_HERO.leadBeforeBreak)} {siteT(STOREFRONT_HERO.leadAfterBreak)}
       </p>
-      <p className="sfh-sub">{STOREFRONT_HERO.sub}</p>
+      <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
     </>
   );
 }
@@ -86,7 +87,7 @@ function Copy() {
 export function StorefrontBuyButton() {
   return (
     <Link className="sf-buy sfh-buy" to={STOREFRONT_BUY_PATH}>
-      <span className="sfh-buy-label">{STOREFRONT_HERO_BUY_TEXT}</span>
+      <span className="sfh-buy-label">{siteT(STOREFRONT_HERO_BUY_TEXT)}</span>
       <span className="sfh-buy-price">{STOREFRONT_PRICE_LABEL}</span>
     </Link>
   );
@@ -95,29 +96,29 @@ export function StorefrontBuyButton() {
 function StoreBadges() {
   return (
     <div className="sfh-stores">
-      <p className="sfh-stores-lead">{STOREFRONT_STORES_LEAD}</p>
+      <p className="sfh-stores-lead">{siteT(STOREFRONT_STORES_LEAD)}</p>
       <div className="sfh-store-row">
         <a
           className="sfh-store"
           href="#"
           aria-disabled="true"
-          aria-label={`${STOREFRONT_APP_STORE_LABEL}, ${STOREFRONT_MONTHLY_SOON}`}
+          aria-label={`${siteT(STOREFRONT_APP_STORE_LABEL)}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
           onClick={(event) => event.preventDefault()}
         >
           <span className="sfh-store-kicker">Download on the</span>
           <span className="sfh-store-name">App Store</span>
-          <span className="sfh-store-soon">{STOREFRONT_MONTHLY_SOON}</span>
+          <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
         </a>
         <a
           className="sfh-store"
           href="#"
           aria-disabled="true"
-          aria-label={`${STOREFRONT_PLAY_STORE_LABEL}, ${STOREFRONT_MONTHLY_SOON}`}
+          aria-label={`${siteT(STOREFRONT_PLAY_STORE_LABEL)}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
           onClick={(event) => event.preventDefault()}
         >
           <span className="sfh-store-kicker">Get it on</span>
           <span className="sfh-store-name">Google Play</span>
-          <span className="sfh-store-soon">{STOREFRONT_MONTHLY_SOON}</span>
+          <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
         </a>
       </div>
     </div>
@@ -143,13 +144,13 @@ function MonthlyButton() {
       });
       const body = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !body.url) {
-        setError(body.error || 'Checkout could not start.');
+        setError(body.error || siteT('Checkout could not start.'));
         setPending(false);
         return;
       }
       window.location.assign(body.url);
     } catch {
-      setError('Checkout could not start. Check your connection and try again.');
+      setError(siteT('Checkout could not start. Check your connection and try again.'));
       setPending(false);
     }
   }
@@ -165,10 +166,10 @@ function MonthlyButton() {
         aria-busy={offer === 'loading' || pending ? true : undefined}
         onClick={() => void startMonthly()}
       >
-        <span className="sfh-monthly-label">{pending ? 'Opening checkout…' : STOREFRONT_MONTHLY_LABEL}</span>
-        <span className="sfh-monthly-price">{soon ? STOREFRONT_MONTHLY_SOON : STOREFRONT_MONTHLY_PRICE_LABEL}</span>
+        <span className="sfh-monthly-label">{pending ? siteT('Opening checkout…') : siteT(STOREFRONT_MONTHLY_LABEL)}</span>
+        <span className="sfh-monthly-price">{soon ? siteT(STOREFRONT_MONTHLY_SOON) : STOREFRONT_MONTHLY_PRICE_LABEL}</span>
       </button>
-      {ready ? <p className="sfh-monthly-note">{STOREFRONT_MONTHLY_NOTE}</p> : null}
+      {ready ? <p className="sfh-monthly-note">{siteT(STOREFRONT_MONTHLY_NOTE)}</p> : null}
       {error ? (
         <p className="sfh-monthly-error" role="alert">
           {error}
@@ -187,14 +188,14 @@ export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) 
       <StorefrontBuyButton />
       {billing === 'monthly' ? (
         <p className="sfh-switch-note" role="note" data-testid="monthly-switch-note">
-          {STOREFRONT_MONTHLY_CANCEL_NOTE}
+          {siteT(STOREFRONT_MONTHLY_CANCEL_NOTE)}
         </p>
       ) : null}
-      <p className="sfh-fine">{STOREFRONT_HERO.fine}</p>
+      <p className="sfh-fine">{siteT(STOREFRONT_HERO.fine)}</p>
       {ownsUnlock ? null : (
         <>
           <p className="sfh-or">
-            <span>{STOREFRONT_OR}</span>
+            <span>{siteT(STOREFRONT_OR)}</span>
           </p>
           <MonthlyButton />
         </>
@@ -307,12 +308,12 @@ export function StorefrontHero() {
             <Cta />
           </div>
           <div className="sfh-stage">
-            <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label="Open the scoreboard">
+            <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label={siteT('Open the scoreboard')}>
               <div className="sfh-block">
                 <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" className="sfh-frame--block" />
               </div>
             </Link>
-            <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label="Open the round timer">
+            <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label={siteT('Open the round timer')}>
               <div className="sfh-block sfh-block--timer">
                 <Shot shot={ROUND_TIMER} alt="Advantage round timer showing round 1 of 5 at 05:00" className="sfh-frame--block" />
               </div>

@@ -1,1 +1,10 @@
-{}
+{
+  "addCompetitorToRoster": "¿Añadir atleta a la lista?",
+  "useNameAndAddToRoster": "Usar y añadir",
+  "pickABeltToAddThisCompetitorTo": "Elige un cinturón para añadir a este atleta a la lista.",
+  "noMatchOnThisDeviceUseTheName": "No hay coincidencias en este dispositivo. Usa el nombre de arriba o añádelo a la lista.",
+  "noCompetitorsYetTypeANameAboveOr": "Todavía no hay atletas. Escribe un nombre arriba o añádelos en {{COMPETITOR_ROSTER_LABEL}}.",
+  "addName": "Añadir nombre",
+  "noNamesYetAddACompetitorNameAnd": "Todavía no hay nombres. Añade el nombre y el cinturón de un atleta para el marcador.",
+  "beltBrown": "Marrón"
+}

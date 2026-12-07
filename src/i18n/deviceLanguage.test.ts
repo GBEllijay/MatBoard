@@ -35,11 +35,12 @@ test('a saved choice wins over the device, and the query wins over both', () => 
   assert.equal(resolveLanguage({ languages: ['en-GB'] }), 'en');
 });
 
-test('an empty catalog still renders the English string', async () => {
+test('a filled catalog translates, and an empty string still falls back to English', async () => {
   await i18n.changeLanguage('pt-BR');
   try {
-    assert.equal(t('scoreboard:blue'), 'Blue');
-    assert.equal(t('scoreboard:whiteSide'), 'White');
+    assert.equal(t('scoreboard:blue'), 'Azul');
+    assert.equal(t('scoreboard:whiteSide'), 'Branco');
+    assert.equal(t('help:startAdvantage'), 'Start Advantage');
   } finally {
     await i18n.changeLanguage('en');
   }

@@ -6,6 +6,7 @@ import roster from '../locales/en/roster.json' with { type: 'json' };
 import settings from '../locales/en/settings.json' with { type: 'json' };
 import help from '../locales/en/help.json' with { type: 'json' };
 import ios from '../locales/en/ios.json' with { type: 'json' };
+import site from '../locales/site-en.json' with { type: 'json' };
 import commonPt from '../locales/pt-BR/common.json' with { type: 'json' };
 import scoreboardPt from '../locales/pt-BR/scoreboard.json' with { type: 'json' };
 import timerPt from '../locales/pt-BR/timer.json' with { type: 'json' };
@@ -41,7 +42,7 @@ import iosJa from '../locales/ja/ios.json' with { type: 'json' };
 
 /** Website catalog. The iOS build resolves this module to catalog.ios.ts. */
 export const resources = {
-  en: { common, scoreboard, timer, brackets, roster, settings, help, ios },
+  en: { common, scoreboard, timer, brackets, roster, settings, help, ios, site },
   'pt-BR': {
     common: commonPt,
     scoreboard: scoreboardPt,

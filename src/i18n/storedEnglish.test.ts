@@ -116,7 +116,7 @@ test('es-419 plural is singular only for 1, and Japanese has no plural split', a
   }
   try {
     assert.equal(t('roster:loadedCompetitors', { count: 1 }), '1人を読み込みました。');
-    assert.equal(t('brackets:winnerMatch', { n: 7 }), 'Winner of Match 7');
+    assert.equal(t('brackets:winnerMatch', { n: 7 }), '第7試合の勝者');
   } finally {
     await i18n.changeLanguage('en');
   }

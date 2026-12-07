@@ -74,12 +74,12 @@ export function ProCloudBuyCard() {
           <span className="belt-tip__bar belt-tip__bar--red" />
         </span>
         <span>
-          <span className="buy__kicker">{t('common:thisProductIsInNote')}</span>
+          <span className="buy__kicker">This product is in alpha</span>
           <h2>{tx(PRO_PLUS_CLOUD_NAME)}</h2>
         </span>
       </div>
       <p className="buy__price">
-        {tx(PRO_PLUS_CLOUD_PRICE_LINE)} <span>{t('common:usdMonthlyWhenItLaunches')}</span>
+        {tx(PRO_PLUS_CLOUD_PRICE_LINE)} <span>USD — monthly, when it launches</span>
       </p>
       <p>{tx(PRO_PLUS_CLOUD_DESCRIPTION)}</p>
       <AlphaAccessNote note={EDITION_ALPHA_NOTE} display={EDITION_EMAIL_DISPLAY} />
@@ -140,17 +140,17 @@ export function TierRestoreCard({ label }: { label: string }) {
   if (signedIn) {
     return (
       <section className="buy__card buy__restore" aria-label={t('common:alreadyPurchased')}>
-        <h3>{t('common:alreadyPurchased2')}</h3>
+        <h3>Already purchased?</h3>
         <p>
-          {t('common:sendAOneTimeCodeToTheEmail')}</p>
-        {hint ? <p className="buy__status">{t('common:weWillEmail')}{hint}.</p> : null}
+          Send a one-time code to the email on file for this session. You will land on the restore page to enter the code. The full address is never shown.</p>
+        {hint ? <p className="buy__status">We will email {hint}.</p> : null}
         {error ? (
           <p className="buy__status buy__status--bad" role="alert">
             {error}
           </p>
         ) : null}
         <button className="btn btn--ghost" type="button" onClick={() => void onSignedInRestore()} disabled={pending}>
-          {pending ? t('common:sending') : label}
+          {pending ? 'Sending…' : label}
         </button>
       </section>
     );
@@ -158,11 +158,11 @@ export function TierRestoreCard({ label }: { label: string }) {
 
   return (
     <section className="buy__card buy__restore" aria-label={t('common:alreadyPurchased')}>
-      <h3>{t('common:alreadyPurchased2')}</h3>
+      <h3>Already purchased?</h3>
       <p>
-        {t('common:enterTheEmailFromCheckoutThenOpenThe')}</p>
+        Enter the email from checkout, then open the restore page. That page has the person check and emails a one-time code. This page does not say whether that address bought anything.</p>
       <label className="buy__field">
-        <span>{t('common:purchaseEmail')}</span>
+        <span>Purchase email</span>
         <input
           type="email"
           name="email"

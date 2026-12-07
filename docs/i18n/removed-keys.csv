@@ -1,0 +1,187 @@
+key,english,reason
+brackets:LeadSavesStayOnThisDeviceNothingIs,Coach saves stay on this device. Nothing is uploaded.,Coach bracket save note only
+brackets:advantageStaffEdition,Advantage Instructor Edition,Coach/Instructor tournament eyebrow only
+common:599Month,$5.99/month,leaked through TierBuyParts; not shown on White
+common:Lead,Coach,leaked through instructorSeats.ts; not shown on White
+common:NoteTestLogin,Alpha test login,leaked through AlphaTesterLink; not shown on White
+common:Staffs,Instructors,leaked through instructorSeats.ts; not shown on White
+common:advanced,Advanced,leaked through gymCalendar.ts; not shown on White
+common:advantageHostedCrossPlatformCommunicationEasiest,Advantage hosted cross-platform communication. Easiest way to use Advantage.,leaked through TierBuyParts; not shown on White
+common:advantageProCloud,Advantage Pro + Cloud,leaked through TierBuyParts; not shown on White
+common:allLevels,All Levels,leaked through gymCalendar.ts; not shown on White
+common:alreadyPurchased2,Already purchased?,leaked through TierBuyParts; not shown on White
+common:assistantLead,Assistant coach,leaked through instructorSeats.ts; not shown on White
+common:beltProgress,Belt progress,leaked through studentHubMenu.ts; not shown on White
+common:calendar,Calendar,leaked through studentHubMenu.ts; not shown on White
+common:competitor,Competitor,leaked through studentHubMenu.ts; not shown on White
+common:conditioning,Conditioning,leaked through studentAssessment.ts; not shown on White
+common:connectToMyAcademy,Connect to my academy,leaked through studentHubMenu.ts; not shown on White
+common:connections,Connections,leaked through studentHubMenu.ts; not shown on White
+common:crossTraining,Cross-training,leaked through studentHubMenu.ts; not shown on White
+common:dailyTrainingLessonPlanAccess,Daily training lesson plan access,leaked through instructorSeats.ts; not shown on White
+common:downloadTodaySVideos,Download today's videos,leaked through instructorSeats.ts; not shown on White
+common:enterTheEmailFromCheckoutThenOpenThe,"Enter the email from checkout, then open the restore page. That page has the person check and emails a one-time code. This page does not say whether that address bought anything.",leaked through TierBuyParts; not shown on White
+common:escapes,Escapes,leaked through studentAssessment.ts; not shown on White
+common:escapesDefense,Escapes/Defense,leaked through studentAssessment.ts; not shown on White
+common:events,Events,leaked through photoStore.ts; not shown on White
+common:eventsAccess,Events access,leaked through instructorSeats.ts; not shown on White
+common:expert,Expert,leaked through gymCalendar.ts; not shown on White
+common:flexibility,Flexibility,leaked through studentAssessment.ts; not shown on White
+common:fundamentals,Fundamentals,leaked through gymCalendar.ts; not shown on White
+common:gallery,Gallery,leaked through photoStore.ts; not shown on White
+common:galleryUpload,Gallery upload,leaked through instructorSeats.ts; not shown on White
+common:guard,Guard,leaked through studentAssessment.ts; not shown on White
+common:guardControl,Guard/Control,leaked through studentAssessment.ts; not shown on White
+common:iApproachTrainingWithAnOpenMindReady,"I approach training with an open mind, ready to receive new information",leaked through studentAssessment.ts; not shown on White
+common:iDrilledWithMyGamePlanInMind,I drilled with my game plan in mind,leaked through studentAssessment.ts; not shown on White
+common:iListenedToAndFollowedMyLeadS,I listened to and followed my coach's instructions,leaked through studentAssessment.ts; not shown on White
+common:iVeDoneEverythingICouldToBe,I've done everything I could to be prepared for my challenge,leaked through studentAssessment.ts; not shown on White
+common:iVeFormedARoutineAndHabitThat,I've formed a routine and habit that keeps me calm and focused,leaked through studentAssessment.ts; not shown on White
+common:iWasIntentionalWithMyDecisionsThroughoutThe,I was intentional with my decisions throughout the roll,leaked through studentAssessment.ts; not shown on White
+common:importFromLead,Import from coach,leaked through studentHubMenu.ts; not shown on White
+common:intermediate,Intermediate,leaked through gymCalendar.ts; not shown on White
+common:journal,Journal,leaked through studentHubMenu.ts; not shown on White
+common:journalCards,Journal cards,leaked through studentHubMenu.ts; not shown on White
+common:learnMoreAboutAdvantageBjjScoreboard,Learn more about Advantage BJJ Scoreboard,leaked through learnMore.ts; not shown on White
+common:learnMoreAboutAdvantagePro,Learn more about Advantage Pro,leaked through learnMore.ts; not shown on White
+common:learnMoreAboutMediaEdition,Learn more about Media Edition,leaked through learnMore.ts; not shown on White
+common:learnMoreAboutStaffEdition,Learn more about Instructor Edition,leaked through learnMore.ts; not shown on White
+common:learnMoreAboutStudentEdition,Learn more about Student Edition,leaked through learnMore.ts; not shown on White
+common:mindset,Mindset,leaked through studentAssessment.ts; not shown on White
+common:myProfile,My profile,leaked through studentHubMenu.ts; not shown on White
+common:myRank,My rank,leaked through studentHubMenu.ts; not shown on White
+common:noLevel,No level,leaked through gymCalendar.ts; not shown on White
+common:passing,Passing,leaked through studentAssessment.ts; not shown on White
+common:power,Power,leaked through studentAssessment.ts; not shown on White
+common:printProgressReport,Print progress report,leaked through studentHubMenu.ts; not shown on White
+common:printSelfAssessment,Print self-assessment,leaked through studentHubMenu.ts; not shown on White
+common:proShop,Pro Shop,leaked through photoStore.ts; not shown on White
+common:proShopAccess,Pro Shop access,leaked through instructorSeats.ts; not shown on White
+common:programDirector,Program director,leaked through instructorSeats.ts; not shown on White
+common:purchaseEmail,Purchase email,leaked through TierBuyParts; not shown on White
+common:recoveryTimeTrackedOnlyNoBenchmark,"Recovery time — tracked only, no benchmark",leaked through studentAssessment.ts; not shown on White
+common:requestAnNoteCode,Request an alpha code,leaked through AlphaCodeEntry; not shown on White
+common:results,Results,leaked through studentHubMenu.ts; not shown on White
+common:rosterPull,Roster pull,leaked through instructorSeats.ts; not shown on White
+common:rosterSubmit,Roster submit,leaked through instructorSeats.ts; not shown on White
+common:selfAssessment,Self-assessment,leaked through studentHubMenu.ts; not shown on White
+common:sendAOneTimeCodeToTheEmail,Send a one-time code to the email on file for this session. You will land on the restore page to enter the code. The full address is never shown.,leaked through TierBuyParts; not shown on White
+common:sendToLead,Send to coach,leaked through studentHubMenu.ts; not shown on White
+common:sendVideosToTodaySVideos,Send videos to today's videos,leaked through instructorSeats.ts; not shown on White
+common:sending,Sending…,leaked through TierBuyParts; not shown on White
+common:speed,Speed,leaked through studentAssessment.ts; not shown on White
+common:staminaDuringLiveRolls,Stamina during live rolls,leaked through studentAssessment.ts; not shown on White
+common:submissions,Submissions,leaked through studentAssessment.ts; not shown on White
+common:sweeps,Sweeps,leaked through studentAssessment.ts; not shown on White
+common:takedowns,Takedowns,leaked through studentAssessment.ts; not shown on White
+common:techniqueTree,Technique tree,leaked through studentHubMenu.ts; not shown on White
+common:techniquesIMWorkingOn,Techniques I'm working on,leaked through studentHubMenu.ts; not shown on White
+common:thisProductIsInNote,This product is in alpha,leaked through TierBuyParts; not shown on White
+common:todaySPage,Today's page,leaked through studentHubMenu.ts; not shown on White
+common:upcomingTournaments,Upcoming tournaments,leaked through studentHubMenu.ts; not shown on White
+common:uploadForStaffDistribution,Upload for instructor distribution,leaked through instructorSeats.ts; not shown on White
+common:usdMonthlyWhenItLaunches,"USD — monthly, when it launches",leaked through TierBuyParts; not shown on White
+common:videoLibrary,Video Library,leaked through studentHubMenu.ts; not shown on White
+common:warmUpDifficultyAbilityToCompleteTheWarm,Warm-up difficulty — ability to complete the warm-up,leaked through studentAssessment.ts; not shown on White
+common:weWillEmail,We will email ,leaked through TierBuyParts; not shown on White
+common:weightManagement,Weight management,leaked through studentHubMenu.ts; not shown on White
+timer:noGymLogoSavedYetItIsShared,No gym logo saved yet. It is shared with Pro / Media Console.,Shown only when Pro/Media logo tools are unlocked
+timer:usesTheGymLogoSavedInProMedia,Uses the gym logo saved in Pro / Media Console.,Shown only when Pro/Media logo tools are unlocked
+common:branch,Branch,blank in pt-BR as skipped alpha scope; White does not call this key
+common:defense,Defense,blank in pt-BR as skipped alpha scope; White does not call this key
+common:followUp,Follow-up,blank in pt-BR as skipped alpha scope; White does not call this key
+common:1stDegree,1st degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:2ndDegree,2nd degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:3rdDegree,3rd degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:4thDegree,4th degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:5thDegree,5th degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:6thDegree,6th degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:7thDegree,7th degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:8thDegree,8th degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:9thDegree,9th degree,blank in pt-BR as skipped alpha scope; White does not call this key
+common:notStarted,Not started,blank in pt-BR as skipped alpha scope; White does not call this key
+common:introduced,Introduced,blank in pt-BR as skipped alpha scope; White does not call this key
+common:drilling,Drilling,blank in pt-BR as skipped alpha scope; White does not call this key
+common:liveWithResistance,Live with resistance,blank in pt-BR as skipped alpha scope; White does not call this key
+common:hittingInRolls,Hitting in rolls,blank in pt-BR as skipped alpha scope; White does not call this key
+common:canTeachIt,Can teach it,blank in pt-BR as skipped alpha scope; White does not call this key
+common:notYet,Not yet,blank in pt-BR as skipped alpha scope; White does not call this key
+common:meetingIt,Meeting it,blank in pt-BR as skipped alpha scope; White does not call this key
+common:practicingIt,Practicing it,blank in pt-BR as skipped alpha scope; White does not call this key
+common:playingIt,Playing it,blank in pt-BR as skipped alpha scope; White does not call this key
+common:showingIt,Showing it,blank in pt-BR as skipped alpha scope; White does not call this key
+common:teachingIt,Teaching it,blank in pt-BR as skipped alpha scope; White does not call this key
+common:class,Class,blank in pt-BR as skipped alpha scope; White does not call this key
+common:howItWent,How it went,blank in pt-BR as skipped alpha scope; White does not call this key
+common:addedLater,Added later,blank in pt-BR as skipped alpha scope; White does not call this key
+common:medicalFormsOnFile,Medical forms on file,blank in pt-BR as skipped alpha scope; White does not call this key
+common:giInspectionPassed,Gi inspection passed,blank in pt-BR as skipped alpha scope; White does not call this key
+common:divisionConfirmed,Division confirmed,blank in pt-BR as skipped alpha scope; White does not call this key
+common:travelLodgingBooked,Travel / lodging booked,blank in pt-BR as skipped alpha scope; White does not call this key
+common:waiverSigned,Waiver signed,blank in pt-BR as skipped alpha scope; White does not call this key
+common:weighInReady,Weigh-in ready,blank in pt-BR as skipped alpha scope; White does not call this key
+common:openMat,Open mat,blank in pt-BR as skipped alpha scope; White does not call this key
+common:tournament,Tournament,blank in pt-BR as skipped alpha scope; White does not call this key
+common:promotionTest,Promotion test,blank in pt-BR as skipped alpha scope; White does not call this key
+common:none,None,blank in pt-BR as skipped alpha scope; White does not call this key
+common:weekly,Weekly,blank in pt-BR as skipped alpha scope; White does not call this key
+common:every2Weeks,Every 2 weeks,blank in pt-BR as skipped alpha scope; White does not call this key
+common:monthly,Monthly,blank in pt-BR as skipped alpha scope; White does not call this key
+common:advantageCloud,Advantage Cloud,blank in pt-BR as skipped alpha scope; White does not call this key
+common:thisGym,This gym,blank in pt-BR as skipped alpha scope; White does not call this key
+common:dailyTrainingVideos,Daily Training Videos,blank in pt-BR as skipped alpha scope; White does not call this key
+common:imagesOnly,Images only,blank in pt-BR as skipped alpha scope; White does not call this key
+common:imagesQr,Images + QR,blank in pt-BR as skipped alpha scope; White does not call this key
+common:imagesQrLogo,Images + QR + logo,blank in pt-BR as skipped alpha scope; White does not call this key
+common:cardRatings,Card ratings,blank in pt-BR as skipped alpha scope; White does not call this key
+common:checkIns,Check-ins,blank in pt-BR as skipped alpha scope; White does not call this key
+common:publicSpeaking,Public Speaking,blank in pt-BR as skipped alpha scope; White does not call this key
+common:preparation,Preparation,blank in pt-BR as skipped alpha scope; White does not call this key
+common:energy,Energy,blank in pt-BR as skipped alpha scope; White does not call this key
+common:technicalDemonstration,Technical Demonstration,blank in pt-BR as skipped alpha scope; White does not call this key
+common:safety,Safety,blank in pt-BR as skipped alpha scope; White does not call this key
+common:classGrowth,Class Growth,blank in pt-BR as skipped alpha scope; White does not call this key
+common:studentLeadershipDevelopment,Student Leadership Development,blank in pt-BR as skipped alpha scope; White does not call this key
+common:onMatPresence,On-Mat Presence,blank in pt-BR as skipped alpha scope; White does not call this key
+common:offMatPresence,Off-Mat Presence,blank in pt-BR as skipped alpha scope; White does not call this key
+common:studentRetention,Student Retention,blank in pt-BR as skipped alpha scope; White does not call this key
+common:personalDevelopment,Personal Development,blank in pt-BR as skipped alpha scope; White does not call this key
+common:timeManagement,Time Management,blank in pt-BR as skipped alpha scope; White does not call this key
+common:connectsTo,Connects to,blank in pt-BR as skipped alpha scope; White does not call this key
+common:buildsOn,Builds on,blank in pt-BR as skipped alpha scope; White does not call this key
+common:supports,Supports,blank in pt-BR as skipped alpha scope; White does not call this key
+brackets:studentNames,Student names,student or send-competition copy; White does not show it
+brackets:student,student,student or send-competition copy; White does not show it
+brackets:pasteStudentNames,Paste student names,student or send-competition copy; White does not show it
+brackets:studentName,Student name,student or send-competition copy; White does not show it
+brackets:slotStudentNumbered,"{{round}}, {{edge}} student {{n}}",student or send-competition copy; White does not show it
+brackets:slotStudent,"{{round}}, {{edge}} student",student or send-competition copy; White does not show it
+brackets:sendToStudent,Send to student,student or send-competition copy; White does not show it
+roster:pickAStudent,Pick a student,student or send-competition copy; White does not show it
+roster:addStudentToRoster,Add student to roster,student or send-competition copy; White does not show it
+roster:pickABeltToAddThisStudentTo,Pick a belt to add this student to the roster.,student or send-competition copy; White does not show it
+roster:noStudentsYetTypeANameAboveOr,"No students yet. Type a name above, or add them on {{STUDENT_ROSTER_LABEL}}.",student or send-competition copy; White does not show it
+roster:openStudentRoster,Open student roster,student or send-competition copy; White does not show it
+help:nothingIsSentUntilYouTapSendTo,"Nothing is sent until you tap Send to student. Check-in, readiness, roster notes, and photos stay on this card. When Advantage Cloud is connected, this goes to the student’s inbox. Otherwise Send saves a file.",student or send-competition copy; White does not show it
+help:tournament,Tournament ,student or send-competition copy; White does not show it
+help:tournamentName,Tournament name,student or send-competition copy; White does not show it
+help:date,Date ,student or send-competition copy; White does not show it
+help:tournamentDate,Tournament date,student or send-competition copy; White does not show it
+help:location,Location ,student or send-competition copy; White does not show it
+help:tournamentLocation,Tournament location,student or send-competition copy; White does not show it
+help:competitionDivision,Competition division,student or send-competition copy; White does not show it
+help:weightClass,Weight class ,student or send-competition copy; White does not show it
+help:weightClass2,Weight class,student or send-competition copy; White does not show it
+help:opponent,Opponent ,student or send-competition copy; White does not show it
+help:opponent2,Opponent,student or send-competition copy; White does not show it
+help:matchResult,Match result,student or send-competition copy; White does not show it
+help:loss,Loss,student or send-competition copy; White does not show it
+help:draw,Draw,student or send-competition copy; White does not show it
+help:method,Method ,student or send-competition copy; White does not show it
+help:matchMethod,Match method,student or send-competition copy; White does not show it
+help:notSet,Not set,student or send-competition copy; White does not show it
+help:matchNote,Match note ,student or send-competition copy; White does not show it
+help:matchNote2,Match note,student or send-competition copy; White does not show it
+help:round,Round: ,student or send-competition copy; White does not show it
+help:result,Result ,student or send-competition copy; White does not show it
+brackets:studentNameN,Student name {{n}},student seed label; White shows competitor name

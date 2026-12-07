@@ -149,7 +149,7 @@ export function TimerBackdropOptions() {
       {gymLogo ? (
         <div className="timer-backdrop__logo">
           <img className="timer-backdrop__logo-thumb" src={gymLogo} alt={t('timer:gymLogo')} />
-          <span>{t('timer:usesTheGymLogoSavedInProMedia')}</span>
+          <span>Uses the gym logo saved in Pro / Media Console.</span>
           <button type="button" className="btn btn--ghost" onClick={() => logoRef.current?.click()}>
             {t('timer:replaceLogo')}</button>
         </div>
@@ -157,7 +157,7 @@ export function TimerBackdropOptions() {
         <div className="timer-backdrop__logo">
           <button type="button" className="btn btn--ghost" onClick={() => logoRef.current?.click()}>
             {t('timer:addGymLogo')}</button>
-          <span>{t('timer:noGymLogoSavedYetItIsShared')}</span>
+          <span>No gym logo saved yet. It is shared with Pro / Media Console.</span>
         </div>
       )}
 

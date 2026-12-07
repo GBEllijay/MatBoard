@@ -166,7 +166,7 @@ export function IosBuyPage() {
                   <section className="ios-buy__offer ios-buy__offer--unlock">
                     <h3>{t('ios:advantageUnlock')}</h3>
                     <p className="ios-buy__offer-price">{unlockShown}</p>
-                    <p className="ios-buy__fine">{t('ios:advantageUnlockIs')}{unlockShown} {t('ios:oneTime')}</p>
+                    <p className="ios-buy__fine">{t('ios:advantageUnlockFine', { price: unlockShown })}</p>
                     <button
                       type="button"
                       className="btn"
@@ -183,7 +183,7 @@ export function IosBuyPage() {
                     <h3>{t('ios:advantageMonthly')}</h3>
                     <p className="ios-buy__offer-price">{monthlyShown}</p>
                     <p className="ios-buy__fine">
-                      {t('ios:advantageMonthlyIs')}{monthlyShown}{t('ios:oneMonthTheSubscriptionAutoRenewsUnlessYou')}</p>
+                      {t('ios:advantageMonthlyFine', { price: monthlyShown })}</p>
                     <button
                       type="button"
                       className="btn"

@@ -12,7 +12,15 @@ for (const ns of namespaces) {
 
 /** Put the English catalog back into source that calls t('ns:key'), for wording tests. */
 export function resolveEnglish(source: string): string {
-  return source.replace(/\{?\s*t\(\s*'([a-zA-Z]+):([^']+)'\s*(?:,\s*\{[^}]*\})?\s*\)\s*\}?/g, (full, ns: string, key: string) => {
+  const withTrans = source.replace(
+    /<Trans\s+i18nKey="([a-zA-Z]+):([^"]+)"\s+components=\{\{[\s\S]*?\}\}\s*\/>/g,
+    (full, ns: string, key: string) => {
+      const value = bags[ns]?.[key];
+      if (typeof value !== 'string') return full;
+      return value.replace(/<([A-Za-z0-9]+)>/g, '<strong>').replace(/<\/[A-Za-z0-9]+>/g, '</strong>');
+    },
+  );
+  return withTrans.replace(/\{?\s*t\(\s*'([a-zA-Z]+):([^']+)'\s*(?:,\s*\{[^}]*\})?\s*\)\s*\}?/g, (full, ns: string, key: string) => {
     const value = bags[ns]?.[key];
     return typeof value === 'string' ? value : full;
   });

@@ -42,7 +42,6 @@
   "penShort": "Pen",
   "penLab": "PENALTIES",
   "penTiny": "PEN",
-  "scoreboardScreenPress": " / the scoreboard screen. Press ",
   "dinos": "Dinos",
   "starsUnicorns": "Stars & unicorns",
   "robots": "Robots",
@@ -130,14 +129,8 @@
   "howToShowTheScoreboardOnAGym": "How to show the scoreboard on a gym TV",
   "onAGymTv": "On a gym TV",
   "turnOnAirplayScreenMirroringToYourTv": "Turn on AirPlay screen mirroring to your TV, then open Display.",
-  "plugAComputerOrStickIntoTheTv": "Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to",
   "f": "F",
-  "orUseTheFullscreenControlSoTheBoard": "(or use the fullscreen control) so the board fills the TV.",
   "onYourPhone": "On your phone",
-  "use": "Use ",
-  "onThisIphoneOrIpadToRunThe": "on this iPhone or iPad to run the clock and scores.",
-  "openAdvantageAndUse": "Open Advantage and use ",
-  "orMatchToRunTheClockAndScores": "(or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display.",
   "casting": "Casting",
   "youCanAlsoCastFromYourPhoneTo": "You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.",
   "tip": "Tip",
@@ -161,5 +154,8 @@
   "liveBoutPlain": "Live bout",
   "advantagesWide": "Advantages",
   "penaltiesWide": "Penalties",
-  "easterHelper": "Off by default. Turn it on for a few surprises."
+  "easterHelper": "Off by default. Turn it on for a few surprises.",
+  "gymTvHelp": "Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to <display>Display</display> / the scoreboard screen. Press <fkey>F</fkey> (or use the fullscreen control) so the board fills the TV.",
+  "phoneHelpIos": "Use <controller>Controller</controller> on this iPhone or iPad to run the clock and scores.",
+  "phoneHelpWeb": "Open Advantage and use <controller>Controller</controller> (or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display."
 }

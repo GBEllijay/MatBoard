@@ -48,6 +48,7 @@ const MATCH_LENGTH_OPTIONS = durationOptions(MATCH_LENGTH_RANGE);
 import { scoreboardSkinClass } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { LanguageSetting } from '../components/LanguageSetting.tsx';
+import { Trans } from 'react-i18next';
 import { t, tx } from '../i18n/t.ts';
 
 
@@ -402,8 +403,7 @@ export function MatchControllerPage() {
                 <>{t('scoreboard:turnOnAirplayScreenMirroringToYourTv')}</>
               ) : (
                 <>
-                  {t('scoreboard:plugAComputerOrStickIntoTheTv')}{' '}
-                  <strong>{t('scoreboard:display')}</strong>{t('scoreboard:scoreboardScreenPress')}<strong>{t('scoreboard:f')}</strong> {t('scoreboard:orUseTheFullscreenControlSoTheBoard')}</>
+                  <Trans i18nKey="scoreboard:gymTvHelp" components={{ display: <strong />, fkey: <strong /> }} /></>
               )}
             </p>
           </section>
@@ -412,10 +412,10 @@ export function MatchControllerPage() {
             <p>
               {IOS_WHITE_BUNDLE ? (
                 <>
-                  {t('scoreboard:use')}<strong>{t('timer:controller')}</strong> {t('scoreboard:onThisIphoneOrIpadToRunThe')}</>
+                  <Trans i18nKey="scoreboard:phoneHelpIos" components={{ controller: <strong /> }} /></>
               ) : (
                 <>
-                  {t('scoreboard:openAdvantageAndUse')}<strong>{t('timer:controller')}</strong> {t('scoreboard:orMatchToRunTheClockAndScores')}</>
+                  <Trans i18nKey="scoreboard:phoneHelpWeb" components={{ controller: <strong /> }} /></>
               )}
             </p>
           </section>

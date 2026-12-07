@@ -10,6 +10,37 @@ import { KEEP_LITERAL, localeSetsMatchDisk } from './locale-sets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
+function parseRemoved() {
+  const text = readFileSync(path.join(root, 'docs/i18n/removed-keys.csv'), 'utf8').replace(/^\uFEFF/, '');
+  const values = new Set();
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const push = () => {
+    row.push(cell);
+    cell = '';
+  };
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') push();
+    else if (ch === '\n') {
+      push();
+      if (row[1]) values.add(row[1].trim());
+      row = [];
+    } else if (ch !== '\r') cell += ch;
+  }
+  return values;
+}
+
+const removedEnglish = parseRemoved();
+
 const USER_ATTR = new Set([
   'alt',
   'title',
@@ -26,6 +57,7 @@ function skip(text) {
   const trimmed = text.trim();
   if (!trimmed || !/[A-Za-zÀ-ÿ]/.test(trimmed)) return true;
   if (KEEP_LITERAL.has(trimmed)) return true;
+  if (removedEnglish.has(trimmed)) return true;
   if (/^PAROU!|^COMBATE!/.test(trimmed)) return true;
   if (trimmed.includes('://') || trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('matboard.')) return true;
   if (trimmed.includes('@') && !trimmed.includes(' ')) return true;

@@ -163,7 +163,7 @@ export function RosterNameField({
       <div className="roster-field__row">{input}</div>
       <Sheet
         open={pickOpen}
-        title={studentNames ? t('roster:pickAStudent') : t('roster:pickACompetitor')}
+        title={studentNames ? 'Pick a student' : t('roster:pickACompetitor')}
         onClose={closePicker}
         stacked
         portal
@@ -293,7 +293,7 @@ function RosterPicker({
         {t('roster:typeANameOrPickOneAlreadyOn')}</p>
       <div className="roster-pick__manual">
         <label>
-          {studentList ? t('brackets:studentName') : t('brackets:competitorName')}
+          {studentList ? 'Student name' : t('brackets:competitorName')}
           <input
             ref={inputRef}
             className="roster-pick__name"
@@ -312,7 +312,7 @@ function RosterPicker({
               onKeepTyped(typedRef.current);
             }}
             placeholder={t('roster:typeANameNotOnTheRoster')}
-            aria-label={studentList ? t('brackets:studentName') : t('brackets:competitorName')}
+            aria-label={studentList ? 'Student name' : t('brackets:competitorName')}
             autoComplete="off"
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return;
@@ -329,7 +329,7 @@ function RosterPicker({
             checked={addToRoster}
             onChange={(event) => onAddToRoster(event.target.checked)}
           />
-          {studentList ? t('roster:addStudentToRoster') : t('roster:addCompetitorToRoster')}
+          {studentList ? 'Add student to roster' : t('roster:addCompetitorToRoster')}
         </label>
         {addToRoster ? (
           <fieldset className="roster-edit__belts">
@@ -380,7 +380,7 @@ function RosterPicker({
         {addToRoster && canUseTyped && !canAdd ? (
           <p className="roster-edit__error">
             {studentList
-              ? t('roster:pickABeltToAddThisStudentTo')
+              ? 'Pick a belt to add this student to the roster.'
               : t('roster:pickABeltToAddThisCompetitorTo')}
           </p>
         ) : null}
@@ -415,13 +415,13 @@ function RosterPicker({
           {listed.length
             ? t('roster:noMatchOnThisDeviceUseTheName')
             : studentList
-              ? t('roster:noStudentsYetTypeANameAboveOr', { STUDENT_ROSTER_LABEL: STUDENT_ROSTER_LABEL })
+              ? `No students yet. Type a name above, or add them on ${STUDENT_ROSTER_LABEL}.`
               : t('roster:noCompetitorsYetTypeANameAboveOr', { COMPETITOR_ROSTER_LABEL: COMPETITOR_ROSTER_LABEL })}
         </p>
       )}
       {studentList ? (
         <Link className="text-link" to={STUDENT_ROSTER_PATH}>
-          {t('roster:openStudentRoster')}</Link>
+          Open student roster</Link>
       ) : (
         <Link className="text-link" to="/roster?from=competitors">
           {t('roster:open')}{tx(COMPETITOR_ROSTER_LABEL)}

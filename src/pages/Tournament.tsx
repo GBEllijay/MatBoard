@@ -93,6 +93,7 @@ import {
 } from '../lib/bracketRosterStore';
 import { coachLinkedWhiteBoard, withMatchOrigin } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { Trans } from 'react-i18next';
 import { t, tx } from '../i18n/t.ts';
 import {
   bracketHasCompetitors,
@@ -514,7 +515,7 @@ export function TournamentPage() {
             {IOS_WHITE_BUNDLE || fromWhite
               ? t('ios:advantageBjjScoreboard')
               : plainCoach
-                ? t('brackets:advantageStaffEdition')
+                ? 'Advantage Instructor Edition'
                 : parent.eyebrow}
           </p>
           <h1>{fromWhite ? t('brackets:brackets') : plainCoach ? MOCK_TOURNAMENT_NAME : tournamentToolLabel(competitionSuite)}</h1>
@@ -525,11 +526,13 @@ export function TournamentPage() {
       <p className="tournament__hint">
         {kidsOn ? (
           <>
-            {tx(KIDS_BRACKETS_SKINS_LABEL)} {t('brackets:paintsThisBracketTheSkinsMenuUnderThe')}</>
+            {t('brackets:kidsSkinPaints', { skin: tx(KIDS_BRACKETS_SKINS_LABEL) })}</>
         ) : (
           <>
-            {t('brackets:tap')}<strong>{t('brackets:score')}</strong> {t('brackets:toOpenTheMatchBoard')}<strong>{t('brackets:win')}</strong> {t('brackets:or')}<strong>{t('brackets:dq')}</strong>{' '}
-            {t('brackets:flashTheWinner')}<strong>{t('brackets:undoLastResult')}</strong> {t('brackets:backsOutAMistakenTapAndClearsLater')}</>
+            <Trans
+              i18nKey="brackets:tapScoreHint"
+              components={{ score: <strong />, win: <strong />, dq: <strong />, undo: <strong /> }}
+            /></>
         )}
       </p>
 
@@ -646,9 +649,8 @@ export function TournamentPage() {
           {fillPlaced != null ? (
             <p className="tournament__fill-note" role="status">
               <span>
-                {t('brackets:placedFrom', {
+                {t(fromWhite ? 'brackets:placedFromRoster' : 'brackets:placedFromCheckIn', {
                   count: fillPlaced,
-                  source: fromWhite ? t('brackets:sourceBracketRoster') : t('brackets:sourceCheckIn'),
                 })}
               </span>
               <button
@@ -819,15 +821,16 @@ export function TournamentPage() {
       <Sheet
         className="sheet--names"
         open={namesOpen}
-        title={plainCoach && !IOS_WHITE_BUNDLE ? t('brackets:studentNames') : t('brackets:competitorNames')}
+        title={plainCoach && !IOS_WHITE_BUNDLE ? 'Student names' : t('brackets:competitorNames')}
         onClose={() => {
           setPendingPasteNames(null);
           setNamesOpen(false);
         }}
       >
         <p className="tournament__sheet-copy">
-          {tournament.size} {plainCoach && !IOS_WHITE_BUNDLE ? t('brackets:student') : t('brackets:competitor')}
-          {tournament.size === 1 ? '' : t('brackets:s')}{t('brackets:oneBracket')}{byeCountHint(tournament)}.
+          {plainCoach && !IOS_WHITE_BUNDLE
+            ? `${tournament.size} ${tournament.size === 1 ? 'student' : 'students'}, one bracket ${byeCountHint(tournament)}.`
+            : t('brackets:fieldCount', { count: tournament.size, extra: translatedByeExtra(tournament) })}
           {threePerson
             ? fromWhite
               ? t('brackets:theSemifinalIs2Vs3TheLoser')
@@ -840,7 +843,7 @@ export function TournamentPage() {
             value={pasteDraft}
             rows={4}
             placeholder={t('brackets:oneNamePerLineOrCommasAnaBen')}
-            aria-label={plainCoach && !IOS_WHITE_BUNDLE ? t('brackets:pasteStudentNames') : t('brackets:pasteCompetitorNames')}
+            aria-label={plainCoach && !IOS_WHITE_BUNDLE ? 'Paste student names' : t('brackets:pasteCompetitorNames')}
             onChange={(event) => setPasteDraft(event.target.value)}
             onPaste={(event) => {
               const names = parseNameList(event.clipboardData.getData('text'));
@@ -864,8 +867,7 @@ export function TournamentPage() {
         {pendingPasteNames != null ? (
           <div className="tournament__confirm" role="alert">
             <span>
-              {t('brackets:youReEditingTheSavedBracketLdquo')}{savedLabel}{t('brackets:rdquoFilling')}{pendingPasteNames.length}{' '}
-              {t('brackets:name')}{pendingPasteNames.length === 1 ? '' : t('brackets:s')} {t('brackets:willOverwriteIt')}</span>
+              {t('brackets:fillOverwrite', { count: pendingPasteNames.length, board: savedLabel })}</span>
             <button type="button" className="btn" onClick={() => makeNewForPaste(pendingPasteNames)}>
               {t('brackets:makeANewOneInstead')}</button>
             <button
@@ -902,13 +904,13 @@ export function TournamentPage() {
                   onChange={(value) => setSlotName(id, value)}
                   onPrefill={(prefill) => setSlotName(id, prefill.name)}
                   placeholder={
-                    fromWhite || IOS_WHITE_BUNDLE ? t('brackets:competitorName') : plainCoach ? t('brackets:studentName') : seedPlaceholder(index)
+                    fromWhite || IOS_WHITE_BUNDLE ? t('brackets:competitorName') : plainCoach ? 'Student name' : seedPlaceholder(index)
                   }
                   ariaLabel={
                     fromWhite || IOS_WHITE_BUNDLE
                       ? t('brackets:competitorN', { n: index + 1 })
                       : plainCoach
-                        ? t('brackets:studentNameN', { n: index + 1 })
+                        ? `Student name ${index + 1}`
                         : t('brackets:competitorN', { n: index + 1 })
                   }
                   names={fromWhite ? 'white' : plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
@@ -950,12 +952,10 @@ export function TournamentPage() {
         <p className="tournament__sheet-copy">
           {fromWhite ? (
             <>
-              {t('brackets:anyCountFrom2To')}{sizeMax}{t('brackets:aFieldOf3Plays2Vs3')}{sizeMax} {t('brackets:competitorsOnThisDevice')}</>
+              {t('brackets:whiteSizeHelp', { max: sizeMax })}</>
           ) : (
             <>
-              {t('brackets:anyCountFrom2To')}{sizeMax}{t('brackets:seededIsTheDefaultAFieldOf3')}{competitionSuite && !plainCoach
-                ? t('brackets:bracketsSaveUpTo64CompetitorsOnThis')
-                : t('brackets:mockTournamentStaysAt16')}
+              {t(competitionSuite && !plainCoach ? 'brackets:coachSizeSaveHelp' : 'brackets:coachSizeMockHelp', { max: sizeMax })}
             </>
           )}
         </p>
@@ -1022,7 +1022,7 @@ export function TournamentPage() {
         {pendingSize != null ? (
           <div className="tournament__confirm" role="alert">
             <span>
-              {t('brackets:youReEditingTheSavedBracketLdquo')}{savedLabel}{t('brackets:rdquoChangingSizeTo')}{pendingSize} {t('brackets:willOverwriteIt')}</span>
+              {t('brackets:sizeOverwrite', { board: savedLabel, size: pendingSize })}</span>
             <button type="button" className="btn" onClick={() => makeNewForSize(pendingSize)}>
               {t('brackets:makeANewOneInstead')}</button>
             <button
@@ -1043,7 +1043,7 @@ export function TournamentPage() {
         {pendingPlacement != null ? (
           <div className="tournament__confirm">
             <span>
-              {t('brackets:switchingTo')}{tx(placementLabel(pendingPlacement))} {t('brackets:clearsResultsAndRebuildsTheDrawNamesStay')}</span>
+              {t('brackets:switchingClears', { placement: tx(placementLabel(pendingPlacement)) })}</span>
             <button type="button" className="btn" onClick={() => applyPlacementNow(pendingPlacement)}>
               {t('brackets:changePlacement')}</button>
             <button type="button" className="btn btn--ghost" onClick={() => setPendingPlacement(null)}>
@@ -1105,7 +1105,7 @@ export function TournamentPage() {
           {/* No tier syncs brackets yet; every save is local (OWNER_BRACKET_CLOUD in tournamentStore). */}
           {IOS_WHITE_BUNDLE || fromWhite || competitionSuite
             ? OWNER_BRACKET_CLOUD_NOTE
-            : t('brackets:LeadSavesStayOnThisDeviceNothingIs')}
+            : 'Coach saves stay on this device. Nothing is uploaded.'}
         </p>
       </Sheet>
       <Sheet
@@ -1156,6 +1156,12 @@ function byeCountHint(current: { size: number; placement?: string }): string {
   const byes = byeCountFor(current.size, placementOf(current));
   if (!byes) return '';
   return `, plus ${byes} ${byes === 1 ? 'bye' : 'byes'}`;
+}
+
+function translatedByeExtra(current: { size: number; placement?: string }): string {
+  const byes = byeCountFor(current.size, placementOf(current));
+  if (!byes) return '';
+  return t('brackets:byeExtra', { count: byes, byes });
 }
 
 function sideRoundLabel(threePerson: boolean, prefix: RoundPrefix, side: 'left' | 'right'): string {
@@ -1432,7 +1438,7 @@ function SlotRow({
       ? t('brackets:loser')
       : seedIndex >= 0
         ? plainCoach && !IOS_WHITE_BUNDLE
-          ? t('brackets:studentName')
+          ? 'Student name'
           : tx(seedPlaceholder(seedIndex))
         : winnerLabel ?? t('brackets:slotWinner');
   const onBracketRoster = slotFromWhite || IOS_WHITE_BUNDLE;
@@ -1501,16 +1507,9 @@ function SlotRow({
             placeholder={openBye ? '' : placeholder}
             ariaLabel={
               plainCoach && !IOS_WHITE_BUNDLE
-                ? seedIndex >= 0
-                  ? t('brackets:slotStudentNumbered', {
-                      round: tx(roundLabel(matchId)),
-                      edge: side === 'a' ? t('brackets:edgeTop') : t('brackets:edgeBottom'),
-                      n: seedIndex + 1,
-                    })
-                  : t('brackets:slotStudent', {
-                      round: tx(roundLabel(matchId)),
-                      edge: side === 'a' ? t('brackets:edgeTop') : t('brackets:edgeBottom'),
-                    })
+                ? `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} student${
+                    seedIndex >= 0 ? ` ${seedIndex + 1}` : ''
+                  }`
                 : t('brackets:slotCompetitor', {
                     round: tx(roundLabel(matchId)),
                     edge: side === 'a' ? t('brackets:edgeTop') : t('brackets:edgeBottom'),
@@ -1564,7 +1563,7 @@ function SlotRow({
       />
       {IOS_WHITE_BUNDLE || !(sent && linked?.linkedStudentId) ? null : (
         <button type="button" className="btn btn--ghost" onClick={() => setSendOpen(true)}>
-          {t('brackets:sendToStudent')}</button>
+          Send to student</button>
       )}
       {IOS_WHITE_BUNDLE || !(sent && linked?.linkedStudentId) ? null : (
         <SendCompetitionSheet

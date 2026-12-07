@@ -19,12 +19,8 @@
   "bjjScoreboardRoundTimerAndMockTournamentSoftware": "BJJ scoreboard, round timer, and mock tournament software",
   "included": "Included",
   "advantageUnlock": "Advantage Unlock",
-  "advantageUnlockIs": "Advantage Unlock is ",
-  "oneTime": "one time.",
   "unlockAdvantageBjjScoreboardUnlockshown": "Unlock Advantage BJJ Scoreboard — {{unlockShown}}",
   "advantageMonthly": "Advantage Monthly",
-  "advantageMonthlyIs": "Advantage Monthly is ",
-  "oneMonthTheSubscriptionAutoRenewsUnlessYou": ". One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.",
   "advantageMonthlyMonthlyshown": "Advantage Monthly — {{monthlyShown}}",
   "advantageBjjScoreboardIsUnlockedOnThisDevice": "Advantage BJJ Scoreboard is unlocked on this device.",
   "open": "Open",
@@ -41,5 +37,7 @@
   "advantageIsTheAppOnThisIphoneOr": "Advantage is the app on this iPhone or iPad.",
   "showTheDisplayOrRoundsOnYourTv": "Show the Display or Rounds on your TV with AirPlay screen mirroring.",
   "runTheBoutOnThisIphoneShowThe": "Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.",
-  "youCanTypeACompetitorNameOnThe": "You can type a competitor name on the scoreboard, or pick one from your Bracket Roster."
+  "youCanTypeACompetitorNameOnThe": "You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",
+  "advantageUnlockFine": "Advantage Unlock is {{price}} one time.",
+  "advantageMonthlyFine": "Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions."
 }

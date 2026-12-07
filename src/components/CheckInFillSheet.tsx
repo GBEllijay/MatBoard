@@ -108,7 +108,10 @@ export function CheckInFillSheet({
       {allChecked.length === 0 ? (
         <>
           <p className="tournament__sheet-copy">
-            {t('help:nobodyIsCheckedInOnThe')}{tx(STUDENT_ROSTER_LABEL)} {t('help:orThe')}{tx(COMPETITOR_ROSTER_LABEL)}{t('help:tapCheckInForEachPersonWhoIs')}</p>
+            {t('help:nobodyCheckedIn', {
+              studentRoster: tx(STUDENT_ROSTER_LABEL),
+              competitorRoster: tx(COMPETITOR_ROSTER_LABEL),
+            })}</p>
           <p className="tournament__sheet-copy">
             <Link className="text-link" to={STUDENT_ROSTER_PATH}>
               {t('roster:open')}{tx(STUDENT_ROSTER_LABEL)}
@@ -121,7 +124,7 @@ export function CheckInFillSheet({
         </>
       ) : checked.length === 0 ? (
         <p className="tournament__sheet-copy">
-          {allChecked.length} {t('help:checkedInAndNoneAreIn')}{divisionFilter}{t('help:clearTheDivisionTitleToFillEveryoneWho')}</p>
+          {t('help:noneInDivision', { count: allChecked.length, division: divisionFilter })}</p>
       ) : (
         <>
           <p className="tournament__sheet-copy">
@@ -163,12 +166,14 @@ export function CheckInFillSheet({
             <>
               <p className="tournament__sheet-copy">{orderingLabel}</p>
               <p className="tournament__sheet-copy">
-                {firstRoundLabel(size)} {t('help:size')}{size}
-                {byes ? t('help:byesV1', { byes: byes, v1: byes === 1 ? 'bye' : 'byes' }) : ''}
-                {ordered.length > placed.length
-                  ? t('help:thisBoardHoldsSizeSoTheFirstSize', { size })
-                  : ''}
-                {ordered.length === 1 ? t('help:theSmallestBracketIs2SoOneSlot') : ''}
+                {t('help:seedLine', {
+                  round: tx(firstRoundLabel(size)),
+                  size,
+                  byesLine: byes ? t('help:byesLine', { count: byes, byes }) : '',
+                  limitLine: `${
+                    ordered.length > placed.length ? t('help:thisBoardHoldsSizeSoTheFirstSize', { size }) : ''
+                  }${ordered.length === 1 ? t('help:theSmallestBracketIs2SoOneSlot') : ''}`,
+                })}
               </p>
               <ol className="checkin-seeds">
                 {placed.map((seed, index) => {
@@ -187,7 +192,7 @@ export function CheckInFillSheet({
               </ol>
               {replaces ? (
                 <p className="tournament__sheet-copy">
-                  {t('help:thisReplacesNamesOnTheOpenBracket')}{hasResults ? t('help:resultsOnThisBoardClear') : ''} {t('help:otherSavedBracketsStayPut')}</p>
+                  {t(hasResults ? 'help:replacesNamesClears' : 'help:replacesNames')}</p>
               ) : null}
             </>
           )}
