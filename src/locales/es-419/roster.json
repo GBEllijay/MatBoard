@@ -50,5 +50,14 @@
   "competitorNamesAndBeltRanksForTheScoreboard": "",
   "nameForAMatch": "",
   "addName": "",
-  "noNamesYetAddACompetitorNameAnd": ""
+  "noNamesYetAddACompetitorNameAnd": "",
+  "beltWhite": "",
+  "beltBlue": "",
+  "beltPurple": "",
+  "beltBrown": "",
+  "beltBlack": "",
+  "beltGrey": "",
+  "beltYellow": "",
+  "beltOrange": "",
+  "beltGreen": ""
 }

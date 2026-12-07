@@ -82,7 +82,9 @@ describe('Easter egg toggle', () => {
 
   it('the controller has one Easter egg box, the DQ box is gone, and the grandmaster box is untouched', () => {
     const controller = readFileSync('src/pages/MatchController.tsx', 'utf8');
-    assert.match(controller, /<legend>Easter egg<\/legend>/);
+    assert.match(controller, /<legend>\{t\('scoreboard:easterEgg'\)\}<\/legend>/);
+    const scoreboard = JSON.parse(readFileSync('src/locales/en/scoreboard.json', 'utf8'));
+    assert.equal(scoreboard.easterEgg, 'Easter egg');
     assert.doesNotMatch(controller, /<legend>DQ reaction<\/legend>/);
     assert.match(controller, /<GrandmasterControls prefs=\{match\.grandmaster\} \/>/);
     const display = readFileSync('src/pages/MatchDisplay.tsx', 'utf8');

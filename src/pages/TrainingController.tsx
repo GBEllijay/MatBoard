@@ -22,7 +22,7 @@ import { ROUNDS_FULLSCREEN_STATE, readRoundsDeviceEnv, roundsChipAction, roundsD
 import { trainingUsesAdvantageSkin, visibleTrainingSkin, whiteTimerControllerClass } from '../lib/trainingSkin';
 import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockActionLabel } from '../lib/trainingStore';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
-import { t } from '../i18n/t.ts';
+import { t, tx } from '../i18n/t.ts';
 
 
 function openRoundsWindow(fromSuite: boolean): void {
@@ -48,8 +48,8 @@ export function TrainingControllerPage() {
   useVoiceSession();
 
   const roundLabel = training.endless
-    ? `Round ${training.currentRound} · Endless`
-    : `Round ${training.currentRound} / ${training.rounds}`;
+    ? t('timer:roundEndless', { current: training.currentRound })
+    : t('timer:roundCounted', { current: training.currentRound, rounds: training.rounds });
 
   const toggleClock = () => {
     void unlockAudio()
@@ -85,7 +85,7 @@ export function TrainingControllerPage() {
       <Chrome
         title={t('timer:rounds')}
         onTitleClick={openRounds}
-        titleLabel={IOS_WHITE_BUNDLE ? 'Rounds: open the round timer' : 'Rounds: open the round timer fullscreen'}
+        titleLabel={IOS_WHITE_BUNDLE ? t('timer:roundsOpen') : t('timer:roundsOpenFullscreen')}
         right={
           <button type="button" className="chip chip--gold" onClick={openRounds}>
             {t('timer:rounds')}</button>
@@ -96,7 +96,10 @@ export function TrainingControllerPage() {
         <HoldButton
           className="training-control__phase"
           dataHold="round"
-          ariaLabel={`${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. Hold 3 seconds to reset the session.`}
+          ariaLabel={t('timer:phaseAriaIos', {
+            phase: training.phase === 'work' ? t('timer:work') : t('timer:break'),
+            round: roundLabel,
+          })}
           onComplete={() => resetTrainingSession()}
         >
           {training.phase === 'work' ? t('timer:work') : t('timer:break')} · {roundLabel}
@@ -105,7 +108,7 @@ export function TrainingControllerPage() {
         <HoldButton
           className="clock-btn clock-btn--control"
           dataHold="timer"
-          ariaLabel={`${formatMmSs(remaining)}. Tap to start or pause. Hold 3 seconds to reset this period.`}
+          ariaLabel={t('timer:clockHold', { time: formatMmSs(remaining) })}
           onTap={() => toggleClock()}
           onComplete={() => resetTrainingPeriod()}
         >
@@ -113,7 +116,7 @@ export function TrainingControllerPage() {
         </HoldButton>
         <div className="training-control__actions">
           <button type="button" className="btn" onClick={toggleClock}>
-            {trainingClockActionLabel(training)}
+            {tx(trainingClockActionLabel(training))}
           </button>
           <SkipRestButton phase={training.phase} />
           <VoiceListeningMark placement="controller" />

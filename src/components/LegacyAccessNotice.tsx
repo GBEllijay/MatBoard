@@ -6,6 +6,7 @@ import {
   LEGACY_NOTICE_KEY,
   legacyUnlockPresent,
 } from '../lib/legacyUnlock';
+import { t } from '../i18n/t.ts';
 
 function showNotice(): boolean {
   const snapshot = entitlementSnapshot();
@@ -25,8 +26,8 @@ export function LegacyAccessNotice() {
   if (!visible) return null;
   return (
     <p className="buy__status legacy-access-notice" role="status">
-      Confirm your access before the saved unlock on this browser stops counting.{' '}
-      <Link to="/restore">Restore</Link>
+      {t('common:legacyNotice')}{' '}
+      <Link to="/restore">{t('common:restore')}</Link>
       {' · '}
       <button
         type="button"
@@ -40,7 +41,7 @@ export function LegacyAccessNotice() {
           window.dispatchEvent(new Event('advantage-access'));
         }}
       >
-        Dismiss
+        {t('common:dismiss')}
       </button>
     </p>
   );

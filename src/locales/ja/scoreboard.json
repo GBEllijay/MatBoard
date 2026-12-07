@@ -150,5 +150,15 @@
   "pointThreshold": "",
   "points": "",
   "name": "",
-  "gym": ""
+  "gym": "",
+  "clockRunning": "",
+  "clockEnded": "",
+  "clockPaused": "",
+  "pauseMatchClock": "",
+  "restartMatchClock": "",
+  "startMatchClock": "",
+  "liveBoutPlain": "",
+  "advantagesWide": "",
+  "penaltiesWide": "",
+  "easterHelper": ""
 }

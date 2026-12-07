@@ -46,7 +46,7 @@ function MiniScoreboard() {
 }
 
 function BoardLane({ side }: { side: 'blue' | 'white' }) {
-  const label = side === 'blue' ? 'Blue' : 'White';
+  const label = side === 'blue' ? t('scoreboard:blue') : t('scoreboard:whiteSide');
   return (
     <div className={`white-board__lane white-board__lane--${side}`}>
       <div className="white-board__side">{label}</div>

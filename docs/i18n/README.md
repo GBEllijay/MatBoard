@@ -40,7 +40,9 @@ Count sentences use i18next suffixes `_one`, `_other`, and `_many`. Portuguese t
 
 ## Language switch
 
-`LANGUAGES_ENABLED` in `src/i18n/config.ts` is false, so the White settings control is hidden and a saved choice is not applied on a normal visit. Add `?lang=pt-BR`, `?lang=es-419`, `?lang=ja`, or `?lang=pseudo` to show the control and preview. `pseudo` wraps extracted copy in ⟦ ⟧ so missing strings are obvious. `<html lang>` follows the active language.
+The Settings control stays hidden until a translation ships (`LANGUAGES_ENABLED` is false). The language still follows the browser or phone: the first match in `navigator.languages` wins (`pt-BR` and other Portuguese tags, `es-419` and other Spanish tags, `ja`), and everything else stays English. A saved choice in `advantage.language` overrides that. `?lang=` overrides the saved choice for that visit and shows the control. `pseudo` wraps extracted copy in ⟦ ⟧. `<html lang>` follows the active language. Empty catalogs still fall back to the English words.
+
+The iPhone project lists `en`, `pt-BR`, `es-419`, and `ja` so Settings can offer a per-app language. WKWebView then reports that choice through `navigator.languages`.
 
 TV uppercase goes through `localeUpper` or CSS `text-transform: uppercase`, which uses that `lang`.
 

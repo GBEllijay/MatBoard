@@ -1,5 +1,6 @@
 import { BeltPill } from './BeltPill';
 import { ADULT_BELTS, KIDS_BELTS } from '../lib/rosterStore';
+import { beltLabel } from '../i18n/labels.ts';
 import { t } from '../i18n/t.ts';
 
 
@@ -24,7 +25,7 @@ export function WhiteBeltPicker({ belt, onBelt, showIcon = false }: Props) {
           onClick={() => onBelt(choice)}
         >
           {showIcon ? <BeltPill belt={choice} labelled={false} /> : null}
-          {choice}
+          {beltLabel(choice)}
         </button>
       ))}
     </div>
@@ -32,8 +33,8 @@ export function WhiteBeltPicker({ belt, onBelt, showIcon = false }: Props) {
   return (
     <fieldset className="roster-edit__belts">
       <legend>{t('roster:beltRank')}</legend>
-      {row(ADULT_BELTS, 'Adult belts')}
-      {row(KIDS_BELTS, 'Kids belts')}
+      {row(ADULT_BELTS, t('roster:adultBelts'))}
+      {row(KIDS_BELTS, t('roster:kidsBelts'))}
     </fieldset>
   );
 }

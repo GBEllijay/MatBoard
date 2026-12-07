@@ -241,5 +241,17 @@
   "advantageBjjScoreboardIsOnForThisPreview": "Advantage BJJ Scoreboard is on for this preview.",
   "allProducts": "All products",
   "advantageBjjScoreboardIsOnForThisBrowser": "Advantage BJJ Scoreboard is on for this browser.",
-  "lockAdvantageBjjScoreboard": "Lock Advantage BJJ Scoreboard"
+  "lockAdvantageBjjScoreboard": "Lock Advantage BJJ Scoreboard",
+  "backHoldForHome": "Back. Hold for Home.",
+  "signIn": "Sign in",
+  "signInWithEmail": "Sign in with your email",
+  "signedInAs": "Signed in as {{hint}}",
+  "legacyNotice": "Confirm your access before the saved unlock on this browser stops counting.",
+  "dismiss": "Dismiss",
+  "unlockOrPromoCode": "Unlock or promo code",
+  "featureTournamentBoard": "Tournament Style BJJ Scoreboard",
+  "featureCustomTimer": "Fully Customizable Round Timer",
+  "featureInstall": "Installs on Phone or Desktop from your browser — Add to Home Screen or Install.",
+  "featureCast": "Easily cast the scoreboard or timer to a TV or monitor.",
+  "featureMusic": "Keep a music app playing while you train."
 }

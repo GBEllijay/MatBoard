@@ -120,11 +120,11 @@
     "maxLength": 12
   },
   "scoreboard:blue": {
-    "context": "Scoreboard · competitor side (not the edition)",
+    "context": "Scoreboard corner and competitor side (not the edition). Hub mini board, scoreboard, controller.",
     "maxLength": 12
   },
   "scoreboard:whiteSide": {
-    "context": "Scoreboard · competitor side. Edition name White stays English",
+    "context": "Scoreboard corner and competitor side. Edition name White stays English. Hub mini board, scoreboard, controller.",
     "maxLength": 12
   },
   "scoreboard:sideCompetitor": {
@@ -1774,8 +1774,8 @@
     "context": "Tournament · accessibility"
   },
   "brackets:lineup": {
-    "context": "Tournament · primary button",
-    "maxLength": 18
+    "context": "Bracket · draw style",
+    "maxLength": 12
   },
   "brackets:lineupIsTheOverrideNamesFillTheBracket": {
     "context": "Tournament · helper",
@@ -3131,5 +3131,296 @@
   "scoreboard:scoreboardScreenPress": {
     "context": "Scoreboard help · between Display and F",
     "maxLength": 40
+  },
+  "scoreboard:clockRunning": {
+    "context": "Scoreboard · clock status",
+    "maxLength": 16
+  },
+  "scoreboard:clockEnded": {
+    "context": "Scoreboard · clock status",
+    "maxLength": 16
+  },
+  "scoreboard:clockPaused": {
+    "context": "Scoreboard · clock status",
+    "maxLength": 16
+  },
+  "scoreboard:pauseMatchClock": {
+    "context": "Scoreboard · accessibility"
+  },
+  "scoreboard:restartMatchClock": {
+    "context": "Scoreboard · accessibility"
+  },
+  "scoreboard:startMatchClock": {
+    "context": "Scoreboard · accessibility"
+  },
+  "scoreboard:liveBoutPlain": {
+    "context": "Scoreboard · mat line when no round is set",
+    "maxLength": 16
+  },
+  "scoreboard:advantagesWide": {
+    "context": "Scoreboard · score chip",
+    "maxLength": 12
+  },
+  "scoreboard:penaltiesWide": {
+    "context": "Scoreboard · score chip",
+    "maxLength": 12
+  },
+  "scoreboard:easterHelper": {
+    "context": "Controller · helper under Easter egg",
+    "maxLength": 120
+  },
+  "roster:beltWhite": {
+    "context": "Belt chip. Stored value stays White.",
+    "maxLength": 12
+  },
+  "roster:beltBlue": {
+    "context": "Belt chip. Stored value stays Blue.",
+    "maxLength": 12
+  },
+  "roster:beltPurple": {
+    "context": "Belt chip. Stored value stays Purple.",
+    "maxLength": 12
+  },
+  "roster:beltBrown": {
+    "context": "Belt chip. Stored value stays Brown.",
+    "maxLength": 12
+  },
+  "roster:beltBlack": {
+    "context": "Belt chip. Stored value stays Black.",
+    "maxLength": 12
+  },
+  "roster:beltGrey": {
+    "context": "Belt chip. Stored value stays Grey.",
+    "maxLength": 12
+  },
+  "roster:beltYellow": {
+    "context": "Belt chip. Stored value stays Yellow.",
+    "maxLength": 12
+  },
+  "roster:beltOrange": {
+    "context": "Belt chip. Stored value stays Orange.",
+    "maxLength": 12
+  },
+  "roster:beltGreen": {
+    "context": "Belt chip. Stored value stays Green.",
+    "maxLength": 12
+  },
+  "brackets:roundOf64": {
+    "context": "Bracket · round header",
+    "maxLength": 16
+  },
+  "brackets:roundOf32": {
+    "context": "Bracket · round header",
+    "maxLength": 16
+  },
+  "brackets:roundOf16": {
+    "context": "Bracket · round header",
+    "maxLength": 16
+  },
+  "brackets:quarterfinals": {
+    "context": "Bracket · round header",
+    "maxLength": 16
+  },
+  "brackets:semifinals": {
+    "context": "Bracket · round header",
+    "maxLength": 16
+  },
+  "brackets:consolation": {
+    "context": "Bracket · round header",
+    "maxLength": 16
+  },
+  "brackets:seeded": {
+    "context": "Bracket · draw style",
+    "maxLength": 12
+  },
+  "brackets:people_one": {
+    "context": "Bracket · count line",
+    "maxLength": 24
+  },
+  "brackets:people_other": {
+    "context": "Bracket · count line",
+    "maxLength": 24
+  },
+  "brackets:people_many": {
+    "context": "Bracket · count line",
+    "maxLength": 24
+  },
+  "brackets:threePersonLine": {
+    "context": "Bracket · round line",
+    "maxLength": 40
+  },
+  "brackets:roundPeople": {
+    "context": "Bracket · round line. Whole sentence so word order can move.",
+    "maxLength": 40
+  },
+  "brackets:roundPeopleBye_one": {
+    "context": "Bracket · round line",
+    "maxLength": 80
+  },
+  "brackets:roundPeopleBye_other": {
+    "context": "Bracket · round line",
+    "maxLength": 80
+  },
+  "brackets:roundPeopleBye_many": {
+    "context": "Bracket · round line",
+    "maxLength": 80
+  },
+  "brackets:placementLine": {
+    "context": "Bracket · round line",
+    "maxLength": 80
+  },
+  "brackets:slotStudentNumbered": {
+    "context": "Bracket · accessibility. Whole sentence.",
+    "maxLength": 80
+  },
+  "brackets:slotStudent": {
+    "context": "Bracket · accessibility. Whole sentence."
+  },
+  "brackets:slotCompetitor": {
+    "context": "Bracket · accessibility. Whole sentence."
+  },
+  "brackets:edgeTop": {
+    "context": "Bracket · slot edge",
+    "maxLength": 12
+  },
+  "brackets:edgeBottom": {
+    "context": "Bracket · slot edge",
+    "maxLength": 12
+  },
+  "brackets:loser": {
+    "context": "Bracket · empty slot",
+    "maxLength": 12
+  },
+  "brackets:slotWinner": {
+    "context": "Bracket · empty slot placeholder",
+    "maxLength": 12
+  },
+  "brackets:tbd": {
+    "context": "Bracket · empty seed placeholder",
+    "maxLength": 12
+  },
+  "brackets:emptyBody": {
+    "context": "Bracket · empty state helper",
+    "maxLength": 120
+  },
+  "brackets:semifinalSeeds": {
+    "context": "Bracket · 3-person accessibility"
+  },
+  "brackets:consolationSeeds": {
+    "context": "Bracket · 3-person accessibility"
+  },
+  "brackets:secondVsThird": {
+    "context": "Bracket · 3-person detail",
+    "maxLength": 40
+  },
+  "brackets:loserVsFirst": {
+    "context": "Bracket · 3-person detail",
+    "maxLength": 40
+  },
+  "brackets:roundDotMatch": {
+    "context": "Portrait bracket · match line. Whole sentence.",
+    "maxLength": 40
+  },
+  "brackets:matchN": {
+    "context": "Portrait bracket · match number",
+    "maxLength": 16
+  },
+  "brackets:championshipFinals": {
+    "context": "Portrait bracket · final line",
+    "maxLength": 40
+  },
+  "brackets:competitorN": {
+    "context": "Bracket · accessibility",
+    "maxLength": 24
+  },
+  "brackets:studentNameN": {
+    "context": "Bracket · accessibility",
+    "maxLength": 24
+  },
+  "timer:clockHold": {
+    "context": "Round timer · accessibility"
+  },
+  "timer:roundsOpen": {
+    "context": "Round timer controller · accessibility",
+    "maxLength": 40
+  },
+  "timer:roundsOpenFullscreen": {
+    "context": "Round timer controller · accessibility",
+    "maxLength": 80
+  },
+  "common:backHoldForHome": {
+    "context": "Play screens · accessibility"
+  },
+  "common:signIn": {
+    "context": "Account button",
+    "maxLength": 18
+  },
+  "common:signInWithEmail": {
+    "context": "Account button · accessibility",
+    "maxLength": 40
+  },
+  "common:signedInAs": {
+    "context": "Account button · accessibility. hint is the email.",
+    "maxLength": 80
+  },
+  "common:legacyNotice": {
+    "context": "Unlock notice · helper",
+    "maxLength": 120
+  },
+  "common:dismiss": {
+    "context": "Unlock notice · button",
+    "maxLength": 18
+  },
+  "common:unlockOrPromoCode": {
+    "context": "Buy page · button",
+    "maxLength": 24
+  },
+  "common:featureTournamentBoard": {
+    "context": "Buy page · feature",
+    "maxLength": 40
+  },
+  "common:featureCustomTimer": {
+    "context": "Buy page · feature",
+    "maxLength": 40
+  },
+  "common:featureInstall": {
+    "context": "Buy page · feature. Website only.",
+    "maxLength": 120
+  },
+  "common:featureCast": {
+    "context": "Buy page · feature",
+    "maxLength": 80
+  },
+  "common:featureMusic": {
+    "context": "Buy page · feature",
+    "maxLength": 80
+  },
+  "brackets:bullpenWait": {
+    "context": "Bracket · accessibility",
+    "maxLength": 16
+  },
+  "brackets:bullpenHot": {
+    "context": "Bracket · accessibility",
+    "maxLength": 16
+  },
+  "brackets:bullpenReady": {
+    "context": "Bracket · accessibility",
+    "maxLength": 16
+  },
+  "brackets:bullpenDone": {
+    "context": "Bracket · accessibility",
+    "maxLength": 16
+  },
+  "brackets:presenceOut": {
+    "context": "Bracket · accessibility",
+    "maxLength": 24
+  },
+  "brackets:presenceIn": {
+    "context": "Bracket · accessibility",
+    "maxLength": 16
+  },
+  "brackets:presenceReady": {
+    "context": "Bracket · accessibility",
+    "maxLength": 12
   }
 }

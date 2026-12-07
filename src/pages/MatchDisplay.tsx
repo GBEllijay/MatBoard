@@ -46,6 +46,13 @@ import { polishedSkinById } from '../lib/polishedSkins';
 import { SCOREBOARD_SKIN, scoreboardSkinClass, scoreboardUsesFlapCards } from '../lib/scoreboardSkin';
 import { t } from '../i18n/t.ts';
 
+/** Default scoreboard names stay stored in English. The screen shows the catalog label. */
+function displayCompetitorName(name: string, key: 'scoreboard:competitor1' | 'scoreboard:competitor2', english: string): string {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed === english) return t(key);
+  return name;
+}
+
 
 export function MatchDisplayPage() {
   const match = useMatchState();
@@ -64,8 +71,11 @@ export function MatchDisplayPage() {
   const flashing = Boolean(match.outcomeFlash);
   const outcomeSheet = useOutcomeSheet();
   const splashName = splash
-    ? (splash.side === 'blue' ? match.blue.name : match.white.name).trim() ||
-      (splash.side === 'blue' ? 'Competitor 1' : 'Competitor 2')
+    ? displayCompetitorName(
+        splash.side === 'blue' ? match.blue.name : match.white.name,
+        splash.side === 'blue' ? 'scoreboard:competitor1' : 'scoreboard:competitor2',
+        splash.side === 'blue' ? 'Competitor 1' : 'Competitor 2',
+      )
     : '';
 
   useBoutQuerySync();
@@ -103,8 +113,19 @@ export function MatchDisplayPage() {
   };
 
   const roundLine = roundDisplay(match.round, Boolean(linkedId));
-  const clockStatus = match.running ? 'Running' : remaining <= 0 ? 'Ended' : 'Paused';
-  const clockStatusAction = match.running ? 'Pause match clock' : remaining <= 0 ? 'Restart match clock' : 'Start match clock';
+  const clockPhase = match.running ? 'running' : remaining <= 0 ? 'ended' : 'paused';
+  const clockStatus =
+    clockPhase === 'running'
+      ? t('scoreboard:clockRunning')
+      : clockPhase === 'ended'
+        ? t('scoreboard:clockEnded')
+        : t('scoreboard:clockPaused');
+  const clockStatusAction =
+    clockPhase === 'running'
+      ? t('scoreboard:pauseMatchClock')
+      : clockPhase === 'ended'
+        ? t('scoreboard:restartMatchClock')
+        : t('scoreboard:startMatchClock');
   const skin = board.skinFor(match.skin);
   const flap = scoreboardUsesFlapCards(skin);
   const flapVariant: 'old-school' | 'split-flap' = skin === SCOREBOARD_SKIN.SPLIT_FLAP_PRO ? 'split-flap' : 'old-school';
@@ -167,7 +188,7 @@ export function MatchDisplayPage() {
     >
       {t('scoreboard:winHint_decision')}</button>
   ) : (
-    <button type="button" className={`display__clock-hint${clockStatus === 'Paused' ? ' display__clock-hint--paused' : ''}`} onClick={toggleClock} aria-label={clockStatusAction}>
+    <button type="button" className={`display__clock-hint${clockPhase === 'paused' ? ' display__clock-hint--paused' : ''}`} onClick={toggleClock} aria-label={clockStatusAction}>
       {clockStatus}
     </button>
   );
@@ -241,7 +262,7 @@ export function MatchDisplayPage() {
                 {roundLine}
               </ControllerFocusLink>
             ) : (
-              'Live bout'
+              t('scoreboard:liveBoutPlain')
             )
           }
           division={
@@ -275,7 +296,7 @@ export function MatchDisplayPage() {
               side: 'blue',
               name: (
                 <ControllerFocusLink focus={competitorFocus('blue', 'name')} label={t('scoreboard:editBlueNameOnController')} onOpen={openController}>
-                  {match.blue.name || t('scoreboard:competitor1')}
+                  {displayCompetitorName(match.blue.name, 'scoreboard:competitor1', 'Competitor 1')}
                 </ControllerFocusLink>
               ),
               gym: (
@@ -292,7 +313,7 @@ export function MatchDisplayPage() {
               side: 'white',
               name: (
                 <ControllerFocusLink focus={competitorFocus('white', 'name')} label={t('scoreboard:editWhiteNameOnController')} onOpen={openController}>
-                  {match.white.name || t('scoreboard:competitor2')}
+                  {displayCompetitorName(match.white.name, 'scoreboard:competitor2', 'Competitor 2')}
                 </ControllerFocusLink>
               ),
               gym: (
@@ -327,8 +348,8 @@ export function MatchDisplayPage() {
                 ? {
                     disabled: flashing,
                     highlight: refNeeded,
-                    onWin: () => outcomeSheet.openWin('blue', 'Blue'),
-                    onDq: () => outcomeSheet.openDq('blue', 'Blue'),
+                    onWin: () => outcomeSheet.openWin('blue', t('scoreboard:blue')),
+                    onDq: () => outcomeSheet.openDq('blue', t('scoreboard:blue')),
                   }
                 : undefined
             }
@@ -366,8 +387,8 @@ export function MatchDisplayPage() {
                 ? {
                     disabled: flashing,
                     highlight: refNeeded,
-                    onWin: () => outcomeSheet.openWin('white', 'White'),
-                    onDq: () => outcomeSheet.openDq('white', 'White'),
+                    onWin: () => outcomeSheet.openWin('white', t('scoreboard:whiteSide')),
+                    onDq: () => outcomeSheet.openDq('white', t('scoreboard:whiteSide')),
                   }
                 : undefined
             }
@@ -455,7 +476,7 @@ function CompetitorBand({
     onDq: () => void;
   };
 }) {
-  const label = side === 'blue' ? 'Blue' : 'White';
+  const label = side === 'blue' ? t('scoreboard:blue') : t('scoreboard:whiteSide');
 
   return (
     <section className={`bout bout--${side}${linked ? ' bout--linked' : ''}`} aria-label={t('scoreboard:labelCompetitor', { label: label })}>
@@ -466,7 +487,7 @@ function CompetitorBand({
             label={t('scoreboard:editLabelNameOnController', { label: label })}
             onOpen={onOpenController}
           >
-            {name || fallbackName}
+            {displayCompetitorName(name, side === 'blue' ? 'scoreboard:competitor1' : 'scoreboard:competitor2', fallbackName)}
           </ControllerFocusLink>
           {rank ? <RankChip belt={rank} /> : null}
         </h1>

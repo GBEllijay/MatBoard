@@ -50,5 +50,14 @@
   "competitorNamesAndBeltRanksForTheScoreboard": "Competitor names and belt ranks for the scoreboard. Saved on this device only.",
   "nameForAMatch": "Name for a match",
   "addName": "Add name",
-  "noNamesYetAddACompetitorNameAnd": "No names yet. Add a competitor name and belt for the scoreboard."
+  "noNamesYetAddACompetitorNameAnd": "No names yet. Add a competitor name and belt for the scoreboard.",
+  "beltWhite": "White",
+  "beltBlue": "Blue",
+  "beltPurple": "Purple",
+  "beltBrown": "Brown",
+  "beltBlack": "Black",
+  "beltGrey": "Grey",
+  "beltYellow": "Yellow",
+  "beltOrange": "Orange",
+  "beltGreen": "Green"
 }

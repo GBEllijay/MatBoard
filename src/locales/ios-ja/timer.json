@@ -93,5 +93,8 @@
   "fullscreen": "",
   "fullscreenF": "",
   "openRoundsOnThisDevice": "",
-  "matchStartCue": ""
+  "matchStartCue": "",
+  "clockHold": "",
+  "roundsOpen": "",
+  "roundsOpenFullscreen": ""
 }

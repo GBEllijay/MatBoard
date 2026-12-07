@@ -220,7 +220,7 @@ export function TrainingPage() {
           <HoldButton
             className="training__clock"
             dataHold="timer"
-            ariaLabel={`${formattedClock}. Tap to start or pause. Hold 3 seconds to reset this period.`}
+            ariaLabel={t('timer:clockHold', { time: formattedClock })}
             onTap={onClock}
             onComplete={() => resetTrainingPeriod()}
           >

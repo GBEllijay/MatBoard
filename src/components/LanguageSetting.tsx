@@ -10,8 +10,9 @@ const OPTIONS = [
 ] as const;
 
 /**
- * White settings language control. Hidden in production until LANGUAGES_ENABLED.
- * ?lang= on the URL shows it for previews (English, pt-BR fallback, or pseudo).
+ * White settings language control. Hidden until a translation ships.
+ * A click saves an override. The device language applies when nothing is saved.
+ * ?lang= shows the control and wins for that visit.
  */
 export function LanguageSetting() {
   const { i18n } = useTranslation();

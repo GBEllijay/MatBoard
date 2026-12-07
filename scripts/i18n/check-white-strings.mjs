@@ -121,6 +121,19 @@ for (const rel of list) {
   visit(sf);
 }
 
+const card = readFileSync(path.join(root, 'src/components/LiveBoutCard.tsx'), 'utf8');
+if (!card.includes("t('scoreboard:blue')") || !card.includes("t('scoreboard:whiteSide')")) {
+  problems.push('LiveBoutCard corner labels must use scoreboard:blue and scoreboard:whiteSide');
+}
+const scoreboardEn = JSON.parse(readFileSync(path.join(root, 'src/locales/en/scoreboard.json'), 'utf8'));
+const meta = JSON.parse(readFileSync(path.join(root, 'src/locales/meta.json'), 'utf8'));
+if (scoreboardEn.blue !== 'Blue' || scoreboardEn.whiteSide !== 'White') {
+  problems.push('scoreboard corner labels must stay the English words Blue and White');
+}
+for (const id of ['scoreboard:blue', 'scoreboard:whiteSide']) {
+  if (!meta[id]?.context || !meta[id]?.maxLength) problems.push(`${id} needs context and max_length`);
+}
+
 problems.push(...localeSetsMatchDisk());
 
 if (problems.length) {

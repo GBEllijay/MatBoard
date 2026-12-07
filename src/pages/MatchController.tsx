@@ -25,7 +25,6 @@ import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { EndCueControls } from '../components/EndCueControls';
 import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
 import { StartCueControls } from '../components/StartCueControls';
-import { easterEggHelperText } from '../lib/easterEggs';
 import { declareMatchOutcome, isLeftoverLinkedBout, scoreboardPath, visibleOutcomeBanner } from '../lib/bracketBout';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
 import { openDisplayWindow, openOrCastDisplay } from '../lib/cast';
@@ -310,7 +309,7 @@ export function MatchControllerPage() {
               onChange={(e) => dispatchMatch({ type: 'setEasterEggs', value: e.target.checked })}
             />
             {t('scoreboard:easterEgg')}</label>
-          <p className="cast-note">{easterEggHelperText(board.showGrandmaster)}</p>
+          <p className="cast-note">{t('scoreboard:easterHelper')}</p>
         </fieldset>
         {castNote ? <p className="cast-note">{castNote}</p> : null}
       </section>
@@ -335,8 +334,8 @@ export function MatchControllerPage() {
         banner={banner?.side === 'blue' ? banner : null}
         reason={banner?.side === 'blue' ? outcomeSubtitle(match.outcome) : null}
         names={plainWhite ? 'white' : 'competitor'}
-        onWin={() => outcomeSheet.openWin('blue', 'Blue')}
-        onDq={() => outcomeSheet.openDq('blue', 'Blue')}
+        onWin={() => outcomeSheet.openWin('blue', t('scoreboard:blue'))}
+        onDq={() => outcomeSheet.openDq('blue', t('scoreboard:blue'))}
       />
 
       <CompetitorPad
@@ -353,8 +352,8 @@ export function MatchControllerPage() {
         banner={banner?.side === 'white' ? banner : null}
         reason={banner?.side === 'white' ? outcomeSubtitle(match.outcome) : null}
         names={plainWhite ? 'white' : 'competitor'}
-        onWin={() => outcomeSheet.openWin('white', 'White')}
-        onDq={() => outcomeSheet.openDq('white', 'White')}
+        onWin={() => outcomeSheet.openWin('white', t('scoreboard:whiteSide'))}
+        onDq={() => outcomeSheet.openDq('white', t('scoreboard:whiteSide'))}
       />
 
       <OutcomePickSheet

@@ -272,7 +272,7 @@ export function BuyWhitePage() {
               onCodeChange={setPromoInput}
               codeId="promotion-code"
               codeName="promotionCode"
-              codeLabel="Unlock or promo code"
+              codeLabel={t('common:unlockOrPromoCode')}
               onPromoCheckout={startCheckout}
             />
             <p className="buy__hint">
@@ -328,7 +328,7 @@ export function BuyWhitePage() {
               <h3>{t('ios:included')}</h3>
               <ul>
                 {WHITE_INCLUDED.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{tx(item)}</li>
                 ))}
               </ul>
             </div>
@@ -336,7 +336,7 @@ export function BuyWhitePage() {
               <h3>{t('common:features')}</h3>
               <ul>
                 {WHITE_FEATURES.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{tx(item)}</li>
                 ))}
               </ul>
             </div>

@@ -1,9 +1,12 @@
-/** Production stays English until pt-BR copy is filled in. Previews pass ?lang= */
+/**
+ * The Settings picker stays hidden until a real translation ships.
+ * The device language is still applied. A saved picker choice overrides it.
+ */
 export const LANGUAGES_ENABLED = false;
 
 export const LANGUAGE_QUERY = 'lang';
 
-/** Persisted language. Read only when LANGUAGES_ENABLED is on. */
+/** Saved Settings override. Written only by the picker. Read on every visit. */
 export const LANGUAGE_STORAGE_KEY = 'advantage.language';
 
 export const SUPPORTED_LANGUAGES = ['en', 'pt-BR', 'es-419', 'ja', 'pseudo'] as const;

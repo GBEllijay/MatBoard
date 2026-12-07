@@ -239,5 +239,17 @@
   "advantageBjjScoreboardIsOnForThisPreview": "",
   "allProducts": "",
   "advantageBjjScoreboardIsOnForThisBrowser": "",
-  "lockAdvantageBjjScoreboard": ""
+  "lockAdvantageBjjScoreboard": "",
+  "backHoldForHome": "",
+  "signIn": "",
+  "signInWithEmail": "",
+  "signedInAs": "",
+  "legacyNotice": "",
+  "dismiss": "",
+  "unlockOrPromoCode": "",
+  "featureTournamentBoard": "",
+  "featureCustomTimer": "",
+  "featureInstall": "",
+  "featureCast": "",
+  "featureMusic": ""
 }

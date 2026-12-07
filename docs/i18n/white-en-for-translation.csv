@@ -242,6 +242,18 @@ common:advantageBjjScoreboardIsOnForThisPreview,Advantage BJJ Scoreboard is on f
 common:allProducts,All products,White · Link,
 common:advantageBjjScoreboardIsOnForThisBrowser,Advantage BJJ Scoreboard is on for this browser.,White · toast,80
 common:lockAdvantageBjjScoreboard,Lock Advantage BJJ Scoreboard,White · primary button,18
+common:backHoldForHome,Back. Hold for Home.,Play screens · accessibility,
+common:signIn,Sign in,Account button,18
+common:signInWithEmail,Sign in with your email,Account button · accessibility,40
+common:signedInAs,Signed in as {{hint}},Account button · accessibility. hint is the email.,80
+common:legacyNotice,Confirm your access before the saved unlock on this browser stops counting.,Unlock notice · helper,120
+common:dismiss,Dismiss,Unlock notice · button,18
+common:unlockOrPromoCode,Unlock or promo code,Buy page · button,24
+common:featureTournamentBoard,Tournament Style BJJ Scoreboard,Buy page · feature,40
+common:featureCustomTimer,Fully Customizable Round Timer,Buy page · feature,40
+common:featureInstall,Installs on Phone or Desktop from your browser — Add to Home Screen or Install.,Buy page · feature. Website only.,120
+common:featureCast,Easily cast the scoreboard or timer to a TV or monitor.,Buy page · feature,80
+common:featureMusic,Keep a music app playing while you train.,Buy page · feature,80
 scoreboard:winMethod_submission,Submission,Scoreboard · outcome button,18
 scoreboard:winMethod_points,Points,Scoreboard · outcome button,18
 scoreboard:winMethod_decision,Decision,Scoreboard · outcome button,18
@@ -272,8 +284,8 @@ scoreboard:round_Semifinal,Semifinal,Scoreboard · round menu. Stored value stay
 scoreboard:round_Final,Final,Scoreboard · round menu. Stored value stays Final,12
 scoreboard:round_ThirdPlace,Third place,Scoreboard · round menu. Stored value stays Third place,12
 scoreboard:round_Superfight,Superfight,Scoreboard · round menu. Stored value stays Superfight,12
-scoreboard:blue,Blue,Scoreboard · competitor side (not the edition),12
-scoreboard:whiteSide,White,Scoreboard · competitor side. Edition name White stays English,12
+scoreboard:blue,Blue,"Scoreboard corner and competitor side (not the edition). Hub mini board, scoreboard, controller.",12
+scoreboard:whiteSide,White,"Scoreboard corner and competitor side. Edition name White stays English. Hub mini board, scoreboard, controller.",12
 scoreboard:sideCompetitor,{{side}} competitor,Scoreboard · accessibility. side is Blue or White,40
 scoreboard:beltWithWord,{{belt}} BELT,Scoreboard · TV belt line,24
 scoreboard:pointsShort,Points,Scoreboard · tile,12
@@ -395,6 +407,16 @@ scoreboard:pointThreshold,Point threshold,MatchController · accessibility,
 scoreboard:points,points,MatchController · label,
 scoreboard:name,Name ,MatchController · span,
 scoreboard:gym,Gym ,MatchController · label,
+scoreboard:clockRunning,Running,Scoreboard · clock status,16
+scoreboard:clockEnded,Ended,Scoreboard · clock status,16
+scoreboard:clockPaused,Paused,Scoreboard · clock status,16
+scoreboard:pauseMatchClock,Pause match clock,Scoreboard · accessibility,
+scoreboard:restartMatchClock,Restart match clock,Scoreboard · accessibility,
+scoreboard:startMatchClock,Start match clock,Scoreboard · accessibility,
+scoreboard:liveBoutPlain,Live bout,Scoreboard · mat line when no round is set,16
+scoreboard:advantagesWide,Advantages,Scoreboard · score chip,12
+scoreboard:penaltiesWide,Penalties,Scoreboard · score chip,12
+scoreboard:easterHelper,Off by default. Turn it on for a few surprises.,Controller · helper under Easter egg,120
 timer:nextRest,NEXT · REST {{time}},Round timer · TV next line,34
 timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},Round timer · TV next line,34
 timer:reggaeRest,Rest Easy,Reggae timer skin title,16
@@ -493,6 +515,9 @@ timer:fullscreen,Fullscreen,FullscreenChip · primary button,18
 timer:fullscreenF,Fullscreen · F,FullscreenChip · primary button,18
 timer:openRoundsOnThisDevice,Open rounds on this device,TrainingController · Link,
 timer:matchStartCue,Match start cue,StartCueControls · helper,120
+timer:clockHold,{{time}}. Tap to start or pause. Hold 3 seconds to reset this period.,Round timer · accessibility,
+timer:roundsOpen,Rounds: open the round timer,Round timer controller · accessibility,40
+timer:roundsOpenFullscreen,Rounds: open the round timer fullscreen,Round timer controller · accessibility,80
 brackets:winnerSemifinal,Winner of Semifinal {{n}},Bracket · empty slot,28
 brackets:winnerConsolation,Winner of Consolation {{n}},Bracket · empty slot,28
 brackets:winnerFinals,Winner of Finals,Bracket · empty slot,28
@@ -575,7 +600,7 @@ brackets:bracketsSaveUpTo64CompetitorsOnThis, Brackets save up to 64 competitors
 brackets:mockTournamentStaysAt16, Mock Tournament stays at 16.,Tournament · helper,120
 brackets:placement,Placement,Tournament · helper,120
 brackets:placementRules,Placement rules,Tournament · accessibility,
-brackets:lineup,Lineup,Tournament · primary button,18
+brackets:lineup,Lineup,Bracket · draw style,12
 brackets:lineupIsTheOverrideNamesFillTheBracket,"Lineup is the override. Names fill the bracket from the top, and byes sit on the last first-round cards.",Tournament · helper,120
 brackets:sizePresets,Size presets,Tournament · accessibility,
 brackets:custom2Sizemax,Custom 2–{{sizeMax}},Tournament · span,
@@ -678,6 +703,47 @@ brackets:noCompetitorsYetAddANameOrUpload,"No competitors yet. Add a name, or up
 brackets:saveFile,Save file,BracketRoster · primary button,18
 brackets:thenChooseSaveToFiles,Then choose Save to Files.,BracketRoster · helper,120
 brackets:sendToSomeone,Send to someone,BracketRoster · secondary button,24
+brackets:roundOf64,Round of 64,Bracket · round header,16
+brackets:roundOf32,Round of 32,Bracket · round header,16
+brackets:roundOf16,Round of 16,Bracket · round header,16
+brackets:quarterfinals,Quarterfinals,Bracket · round header,16
+brackets:semifinals,Semifinals,Bracket · round header,16
+brackets:consolation,Consolation,Bracket · round header,16
+brackets:seeded,Seeded,Bracket · draw style,12
+brackets:people_one,{{count}} competitor,Bracket · count line,24
+brackets:people_other,{{count}} competitors,Bracket · count line,24
+brackets:people_many,{{count}} competitors,Bracket · count line,24
+brackets:threePersonLine,3-person · {{people}},Bracket · round line,40
+brackets:roundPeople,{{round}} · {{people}},Bracket · round line. Whole sentence so word order can move.,40
+brackets:roundPeopleBye_one,{{round}} · {{people}} · {{count}} bye,Bracket · round line,80
+brackets:roundPeopleBye_other,{{round}} · {{people}} · {{count}} byes,Bracket · round line,80
+brackets:roundPeopleBye_many,{{round}} · {{people}} · {{count}} byes,Bracket · round line,80
+brackets:placementLine,{{placement}} · {{body}},Bracket · round line,80
+brackets:slotStudentNumbered,"{{round}}, {{edge}} student {{n}}",Bracket · accessibility. Whole sentence.,80
+brackets:slotStudent,"{{round}}, {{edge}} student",Bracket · accessibility. Whole sentence.,
+brackets:slotCompetitor,"{{round}}, {{edge}} competitor",Bracket · accessibility. Whole sentence.,
+brackets:edgeTop,top,Bracket · slot edge,12
+brackets:edgeBottom,bottom,Bracket · slot edge,12
+brackets:loser,Loser,Bracket · empty slot,12
+brackets:slotWinner,Winner,Bracket · empty slot placeholder,12
+brackets:tbd,TBD,Bracket · empty seed placeholder,12
+brackets:emptyBody,"Tap Edit names to fill this bracket, then Score a bout.",Bracket · empty state helper,120
+brackets:semifinalSeeds,"Semifinal, 2nd seed vs 3rd seed",Bracket · 3-person accessibility,
+brackets:consolationSeeds,"Consolation, loser vs 1st seed",Bracket · 3-person accessibility,
+brackets:secondVsThird,2nd seed vs 3rd seed,Bracket · 3-person detail,40
+brackets:loserVsFirst,Loser vs 1st seed,Bracket · 3-person detail,40
+brackets:roundDotMatch,{{round}} · {{match}},Portrait bracket · match line. Whole sentence.,40
+brackets:matchN,Match {{n}},Portrait bracket · match number,16
+brackets:championshipFinals,Championship match · Finals,Portrait bracket · final line,40
+brackets:competitorN,Competitor {{n}},Bracket · accessibility,24
+brackets:studentNameN,Student name {{n}},Bracket · accessibility,24
+brackets:bullpenWait,Waiting,Bracket · accessibility,16
+brackets:bullpenHot,Next or live,Bracket · accessibility,16
+brackets:bullpenReady,Both ready,Bracket · accessibility,16
+brackets:bullpenDone,Match done,Bracket · accessibility,16
+brackets:presenceOut,not checked in,Bracket · accessibility,24
+brackets:presenceIn,checked in,Bracket · accessibility,16
+brackets:presenceReady,ready,Bracket · accessibility,12
 roster:loadedCompetitors_one,Loaded {{count}} competitor.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
 roster:loadedCompetitors_other,Loaded {{count}} competitors.,Bracket Roster · toast,80
 roster:loadedCompetitors_many,Loaded {{count}} competitors.,Bracket Roster · toast. rare CLDR many,80
@@ -730,6 +796,15 @@ roster:competitorNamesAndBeltRanksForTheScoreboard,Competitor names and belt ran
 roster:nameForAMatch,Name for a match,WhiteRoster · input placeholder,28
 roster:addName,Add name,WhiteRoster · primary button,18
 roster:noNamesYetAddACompetitorNameAnd,No names yet. Add a competitor name and belt for the scoreboard.,WhiteRoster · helper,120
+roster:beltWhite,White,Belt chip. Stored value stays White.,12
+roster:beltBlue,Blue,Belt chip. Stored value stays Blue.,12
+roster:beltPurple,Purple,Belt chip. Stored value stays Purple.,12
+roster:beltBrown,Brown,Belt chip. Stored value stays Brown.,12
+roster:beltBlack,Black,Belt chip. Stored value stays Black.,12
+roster:beltGrey,Grey,Belt chip. Stored value stays Grey.,12
+roster:beltYellow,Yellow,Belt chip. Stored value stays Yellow.,12
+roster:beltOrange,Orange,Belt chip. Stored value stays Orange.,12
+roster:beltGreen,Green,Belt chip. Stored value stays Green.,12
 settings:language,Language,White settings · legend,24
 settings:languageEnglish,English,White settings · language name | do-not-translate,24
 settings:languagePortuguese,Português (Brasil),White settings · language name | do-not-translate,24

@@ -151,5 +151,15 @@
   "pointThreshold": "Point threshold",
   "points": "points",
   "name": "Name ",
-  "gym": "Gym "
+  "gym": "Gym ",
+  "clockRunning": "Running",
+  "clockEnded": "Ended",
+  "clockPaused": "Paused",
+  "pauseMatchClock": "Pause match clock",
+  "restartMatchClock": "Restart match clock",
+  "startMatchClock": "Start match clock",
+  "liveBoutPlain": "Live bout",
+  "advantagesWide": "Advantages",
+  "penaltiesWide": "Penalties",
+  "easterHelper": "Off by default. Turn it on for a few surprises."
 }
