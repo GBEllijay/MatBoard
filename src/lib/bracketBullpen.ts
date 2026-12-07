@@ -1,7 +1,7 @@
 /**
  * Bullpen marks for the portrait bracket list.
- * Ready, check-in, weigh-in, and the preview-only Finals / compact variants.
- * Green is readiness only. Advantage rows are blue and white, never red.
+ * Ready, check-in, and weigh-in. Green is readiness only.
+ * Advantage rows are blue and white, never red.
  */
 
 import type { BracketMatchId } from './tournamentStore.ts';
@@ -17,17 +17,6 @@ export type BullpenPerson = {
   ready?: boolean;
   madeWeight?: boolean;
 };
-
-/** URL-only previews. Anything else, including a missing param, stays the shipped look. */
-export function bracketPreviewVariants(params: { get(name: string): string | null }): {
-  navyFinals: boolean;
-  compactCards: boolean;
-} {
-  return {
-    navyFinals: params.get('finals') === 'navy',
-    compactCards: params.get('cards') === 'compact',
-  };
-}
 
 /**
  * Header dot. A finished bout is a gray check. Both Ready is green.

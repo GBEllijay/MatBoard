@@ -291,8 +291,9 @@ test('Weigh-ins hides the made-weight check until the tournament toggle is on', 
   assert.equal(getTournament().weighIns, true);
   assert.equal(page.host.textContent?.includes('Weigh-in weight'), true);
   assert.ok(page.host.querySelector('[aria-label="Weigh-in weight"]'));
-  const made = [...page.host.querySelectorAll('button')].filter((button) => button.textContent?.trim() === 'Made weight');
+  const made = [...page.host.querySelectorAll('button')].filter((button) => button.textContent?.trim() === 'Made weight?');
   assert.ok(made.length >= 1);
+  assert.equal(made[0]?.classList.contains('btn--ghost'), true);
   const card = page.host.querySelector('[data-testid="bracket-roster-card"]');
   assert.equal(card?.textContent?.includes('Missed weight'), true);
   assert.equal(card?.textContent?.includes('172'), false, 'the weigh-in number stays off the card');

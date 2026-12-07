@@ -22,7 +22,7 @@ async function unlock(page: Page) {
   }, ROSTER);
 }
 
-test('roster cards and portrait bracket variants at 390x844', async ({ page }) => {
+test('roster cards and the portrait bracket at 390x844', async ({ page }) => {
   await unlock(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/white/bracket-roster');
@@ -34,6 +34,9 @@ test('roster cards and portrait bracket variants at 390x844', async ({ page }) =
   await justin.scrollIntoViewIfNeeded();
   await expect(justin.getByRole('button', { name: 'Justin Fulgard ready' })).toBeVisible();
   await expect(justin.getByText('Missed weight')).toBeVisible();
+  const madeOff = justin.getByRole('button', { name: 'Made weight for Justin Fulgard' });
+  await expect(madeOff).toHaveText('Made weight?');
+  await expect(madeOff).toHaveClass(/btn--ghost/);
   const landon = page.locator('[data-testid="bracket-roster-card"]').filter({ hasText: 'Landon Topp' });
   await expect(landon.getByRole('button', { name: 'Check in Landon Topp' })).toBeVisible();
   await expect(landon.getByRole('button', { name: 'Mark Landon Topp ready' })).toBeVisible();
@@ -74,43 +77,16 @@ test('roster cards and portrait bracket variants at 390x844', async ({ page }) =
   expect(saved).toContain('Justin Fulgard');
   expect(saved).toContain('"weighIns":true');
 
-  const shots: { file: string; search: string }[] = [
-    { file: 'portrait-bracket-default-390x844.png', search: 'from=white' },
-    { file: 'portrait-bracket-finals-navy-390x844.png', search: 'from=white&finals=navy' },
-    { file: 'portrait-bracket-cards-compact-390x844.png', search: 'from=white&cards=compact' },
-    { file: 'portrait-bracket-navy-compact-390x844.png', search: 'from=white&finals=navy&cards=compact' },
-  ];
-
-  for (const shot of shots) {
-    await page.evaluate((search) => {
-      window.history.pushState({}, '', `/white/brackets?${search}`);
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    }, shot.search);
-    await expect(page.locator('[data-testid="portrait-bracket-list"]')).toBeVisible();
-    const list = page.locator('[data-testid="portrait-bracket-list"]');
-    if (shot.search.includes('finals=navy')) {
-      await expect(page.locator('main')).toHaveAttribute('data-preview-finals', 'navy');
-      await expect(list.locator('.t-match--finals-navy')).toBeVisible();
-      await expect(list.locator('.bracket__medal')).toBeVisible();
-    } else {
-      await expect(page.locator('main')).toHaveAttribute('data-preview-finals', 'gold');
-      await expect(list.locator('.t-match--finals-navy')).toHaveCount(0);
-    }
-    if (shot.search.includes('cards=compact')) {
-      await expect(page.locator('main')).toHaveAttribute('data-preview-cards', 'compact');
-      await expect(list.locator('[data-match-id="qf-1"]')).toHaveAttribute('data-folded', 'true');
-      await expect(list.locator('[data-match-id="qf-1"] .t-mark--win')).toHaveCount(0);
-      await expect(list.locator('[data-match-id="qf-2"] .t-score')).toBeVisible();
-      await expect(list.locator('[data-match-id="qf-1"] .t-slot--muted')).toBeVisible();
-    } else {
-      await expect(page.locator('main')).toHaveAttribute('data-preview-cards', 'full');
-      await expect(list.locator('[data-match-id="qf-1"] .t-mark--win')).toHaveCount(2);
-    }
-    if (shot.search.includes('finals=navy')) {
-      await list.locator('.bracket__champ').evaluate((el) => el.scrollIntoView({ block: 'end', inline: 'nearest' }));
-    } else {
-      await list.locator('[data-match-id="qf-0"]').evaluate((el) => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
-    }
-    await page.screenshot({ path: `/opt/cursor/artifacts/${shot.file}` });
-  }
+  const list = page.locator('[data-testid="portrait-bracket-list"]');
+  await expect(list.locator('[data-match-id="qf-1"]')).toHaveAttribute('data-folded', 'true');
+  await expect(list.locator('[data-match-id="qf-1"] .t-mark--win')).toHaveCount(0);
+  await expect(list.locator('[data-match-id="qf-2"] .t-score')).toBeVisible();
+  await expect(list.locator('[data-match-id="qf-1"] .t-slot--muted')).toBeVisible();
+  await expect(list.locator('.t-match--final')).toBeVisible();
+  await expect(list.locator('.bracket__medal')).toBeVisible();
+  await expect(list.locator('.t-match--final')).toHaveCSS('background-color', 'rgb(14, 23, 38)');
+  const finalsLabel = list.locator('.t-match--final .t-match__finals-label strong');
+  await expect(finalsLabel).toHaveCSS('color', 'rgb(224, 176, 74)');
+  await list.locator('.bracket__champ').evaluate((el) => el.scrollIntoView({ block: 'end', inline: 'nearest' }));
+  await page.screenshot({ path: '/opt/cursor/artifacts/portrait-bracket-390x844.png' });
 });

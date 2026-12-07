@@ -806,11 +806,22 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     scroll-margin-block: 0.75rem;
   }
 
-  /* Advantage, Dark, Podium, and Kids keep the gold Championship card. Competition skins keep theirs. */
-  main.tournament:not(.tournament--comp) .bracket-list .t-match--final {
-    background: var(--logo-yellow);
-    color: #14161c;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+  /* Portrait list Finals. Navy card, gold label. The landscape tree is unchanged. */
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .t-match--final {
+    background: #0e1726;
+    color: #f4f1ea;
+    outline: 2px solid #e0b04a;
+    box-shadow: none;
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .t-match--final .t-match__finals-label span {
+    color: rgba(244, 241, 234, 0.72);
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .t-match--final .t-match__finals-label strong {
+    color: #e0b04a;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 
   main.tournament .bracket-list .t-match__bouts::before,
@@ -1029,26 +1040,25 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     grid-column: 1 / -1;
   }
 
-  /* Default gold Finals card stays. Navy is the ?finals=navy preview only. */
-  main.tournament:not(.tournament--comp) .bracket-list .t-match--final.t-match--finals-navy {
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .bracket__champ.bracket__champ--medal {
     background: #0e1726;
     color: #f4f1ea;
-    outline: 2px solid #e0b04a;
+    border: 1px solid #e0b04a;
     box-shadow: none;
   }
 
-  main.tournament .bracket-list .t-match--finals-navy .t-match__finals-label span {
-    color: rgba(244, 241, 234, 0.72);
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .bracket__champ--medal > .bracket__champ-title,
+  main.tournament.tournament--bright:not(.tournament--kids) .bracket-list .bracket__champ--medal > .bracket__champ-title {
+    color: #e0b04a;
   }
 
-  main.tournament .bracket-list .t-match--finals-navy .t-match__finals-label strong {
-    color: #e0b04a;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .bracket__champ--medal input {
+    color: #f4f1ea;
+    -webkit-text-fill-color: #f4f1ea;
   }
 }
 
-/* Bullpen chip, header dot, and the navy Finals preview. Green is readiness only. */
+/* Bullpen chip and header dot. Green is readiness only. */
 .t-bullpen {
   display: grid;
   place-items: center;
@@ -1156,23 +1166,4 @@ html.ios-white .tournament.tournament--clean .t-match__play {
 .bracket__medal {
   display: inline-flex;
   color: #e0b04a;
-}
-
-main.tournament.tournament--bright .bracket__champ.bracket__champ--navy,
-main.tournament .bracket__champ.bracket__champ--navy {
-  background: #0e1726;
-  color: #f4f1ea;
-  border: 1px solid #e0b04a;
-  box-shadow: none;
-}
-
-main.tournament .bracket__champ--navy > .bracket__champ-title,
-main.tournament.tournament--bright .bracket__champ--navy > .bracket__champ-title {
-  color: #e0b04a;
-}
-
-main.tournament .bracket__champ--navy input,
-main.tournament.tournament--bright .bracket__champ--navy input {
-  color: #f4f1ea;
-  -webkit-text-fill-color: #f4f1ea;
 }

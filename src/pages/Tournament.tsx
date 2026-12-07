@@ -78,7 +78,6 @@ import {
 } from '../lib/productNames';
 import {
   bothCompetitorsReady,
-  bracketPreviewVariants,
   headerMark,
   matchMetaParts,
   missedWeight,
@@ -180,7 +179,6 @@ export function TournamentPage() {
   const competitionSuite = useCompetitionSuite();
   const from = searchParams.get('from');
   const fromWhite = isWhiteBoardOrigin(pathname, from);
-  const { navyFinals, compactCards } = bracketPreviewVariants(searchParams);
   const whiteProductOpen = whiteProductFeaturesOpen(fromWhite, whiteBaseSkins, whiteUnlocked);
   const plainCoach = isPlainCoachTournament(from, competitionSuite);
   const sizeMax = fromWhite ? WHITE_MAX_COMPETITORS : maxCompetitors(competitionSuite);
@@ -503,8 +501,6 @@ export function TournamentPage() {
   return (
     <main
       className={`tournament ${themeClass}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${menuHidden ? ' tournament--fill' : ''}${fs.className ? ` ${fs.className}` : ''}`}
-      data-preview-finals={navyFinals ? 'navy' : 'gold'}
-      data-preview-cards={compactCards ? 'compact' : 'full'}
       data-weigh-ins={tournament.weighIns ? 'on' : 'off'}
     >
       {shownTheme === 'podium' ? <BracketMatEdges /> : null}
@@ -553,8 +549,6 @@ export function TournamentPage() {
             <PortraitBracketList
               liveMatchId={liveMatchId}
               nextMatchId={nextMatchId}
-              compact={compactCards}
-              navy={navyFinals}
               champion={
                 <ChampionCard
                   shownTheme={shownTheme}
@@ -567,7 +561,7 @@ export function TournamentPage() {
                   fromWhite={fromWhite}
                   forStudents={plainCoach}
                   emptyPlaceholder="Winner of Finals"
-                  navy={navyFinals}
+                  medal
                 />
               }
               places={compSkin === 'comp-podium' ? <PlaceTabs second={places.second} third={places.third} /> : null}
@@ -606,7 +600,7 @@ export function TournamentPage() {
           ) : null}
 
           <div className="bracket__finals">
-            <MatchCard matchId="final-0" liveMatchId={liveMatchId} nextMatchId={nextMatchId} navy={navyFinals} />
+            <MatchCard matchId="final-0" liveMatchId={liveMatchId} nextMatchId={nextMatchId} />
             <ChampionCard
               shownTheme={shownTheme}
               champLabel={champLabel}
@@ -617,7 +611,6 @@ export function TournamentPage() {
               champion={champion}
               fromWhite={fromWhite}
               forStudents={plainCoach}
-              navy={navyFinals}
             />
             {compSkin === 'comp-podium' ? <PlaceTabs second={places.second} third={places.third} /> : null}
           </div>
@@ -1287,8 +1280,6 @@ function MatchCard({
   listLabel,
   listRound,
   listMatch,
-  compact = false,
-  navy = false,
 }: {
   matchId: BracketMatchId;
   liveMatchId: BracketMatchId | null;
@@ -1297,10 +1288,6 @@ function MatchCard({
   listLabel?: string;
   listRound?: string;
   listMatch?: string;
-  /** Preview only (?cards=compact). Full WIN/DQ/SCORE stay on the live and next cards. */
-  compact?: boolean;
-  /** Preview only (?finals=navy). The default Finals card stays gold. */
-  navy?: boolean;
 }) {
   const tournament = useTournamentState();
   const roster = useBracketRosterState();
@@ -1327,7 +1314,7 @@ function MatchCard({
   const readyTogether = bothCompetitorsReady([nameA, nameB], [entryA, entryB]);
   const dot = headerMark({ done: hasResult, bothReady: readyTogether, live, upNext });
   const meta = portrait ? matchMetaParts([entryA, entryB]) : { belts: [], detail: '' };
-  const folded = portrait && compact && !live && !upNext;
+  const folded = portrait && !live && !upNext;
   const bothKnown = Boolean(nameA.trim() && nameB.trim());
 
   const openScore = () => {
@@ -1358,11 +1345,9 @@ function MatchCard({
       data-match-id={matchId}
       data-dot={dot}
       data-folded={folded ? 'true' : 'false'}
-      className={`t-match${finals ? ' t-match--final' : ''}${navy && finals ? ' t-match--finals-navy' : ''}${
-        live ? ' t-match--live' : ''
-      }${upNext ? ' t-match--next' : ''}${hasResult ? ' t-match--done' : ''}${bye ? ' t-match--bye' : ''}${
-        folded ? ' t-match--fold' : ''
-      }`}
+      className={`t-match${finals ? ' t-match--final' : ''}${live ? ' t-match--live' : ''}${
+        upNext ? ' t-match--next' : ''
+      }${hasResult ? ' t-match--done' : ''}${bye ? ' t-match--bye' : ''}${folded ? ' t-match--fold' : ''}`}
       aria-label={listLabel ?? matchAriaLabel(isThreePersonBracket(tournament), matchId)}
     >
       {portrait && !finals ? (
@@ -1406,7 +1391,7 @@ function MatchCard({
           beltDot={portrait}
           portrait={portrait}
           showMarks={portrait ? !folded && bothKnown : true}
-          compact={compact}
+          compact={portrait}
         />
         <SlotRow
           matchId={matchId}
@@ -1414,7 +1399,7 @@ function MatchCard({
           beltDot={portrait}
           portrait={portrait}
           showMarks={portrait ? !folded && bothKnown : true}
-          compact={compact}
+          compact={portrait}
         />
       </div>
       {folded ? null : (
@@ -1705,15 +1690,11 @@ function PortraitBracketList({
   nextMatchId,
   champion,
   places,
-  compact = false,
-  navy = false,
 }: {
   liveMatchId: BracketMatchId | null;
   nextMatchId: BracketMatchId | null;
   champion: ReactNode;
   places: ReactNode;
-  compact?: boolean;
-  navy?: boolean;
 }) {
   const tournament = useTournamentState();
   const groups = portraitRoundGroups(tournament);
@@ -1732,8 +1713,6 @@ function PortraitBracketList({
                 listLabel={match.label}
                 listRound={match.round}
                 listMatch={match.match}
-                compact={compact}
-                navy={navy}
               />
             ))}
           </div>
@@ -1759,7 +1738,7 @@ function ChampionCard({
   fromWhite,
   forStudents,
   emptyPlaceholder,
-  navy = false,
+  medal = false,
 }: {
   shownTheme: string;
   champLabel: string;
@@ -1771,12 +1750,12 @@ function ChampionCard({
   fromWhite: boolean;
   forStudents: boolean;
   emptyPlaceholder?: string;
-  navy?: boolean;
+  medal?: boolean;
 }) {
   const nameList = fromWhite ? 'white' : forStudents && !IOS_WHITE_BUNDLE ? 'student' : 'competitor';
   const placeholder = emptyPlaceholder ?? 'Winner';
   return (
-    <div className={`bracket__champ${champLabel ? ' is-filled' : ''}${kidsWin ? ' is-kids-win' : ''}${shownTheme === 'podium' ? ' bracket__champ--podium' : ''}${navy ? ' bracket__champ--navy' : ''}`}>
+    <div className={`bracket__champ${champLabel ? ' is-filled' : ''}${kidsWin ? ' is-kids-win' : ''}${shownTheme === 'podium' ? ' bracket__champ--podium' : ''}${medal ? ' bracket__champ--medal' : ''}`}>
       {shownTheme === 'podium' ? (
         <BracketPodiumBanner
           places={{ first: champLabel, second: places.second, third: places.third }}
@@ -1797,7 +1776,7 @@ function ChampionCard({
         <>
           <BeltRail kind="tournament" />
           <span className="bracket__champ-title">
-            {navy ? <MedalMark /> : null}
+            {medal ? <MedalMark /> : null}
             {kidsWin ? 'Winner' : 'Champion'}
           </span>
           {champLabel ? (

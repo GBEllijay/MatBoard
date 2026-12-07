@@ -2,24 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   bothCompetitorsReady,
-  bracketPreviewVariants,
   headerMark,
   matchMetaParts,
   missedWeight,
   rowPresence,
   winnerOfLabel,
 } from './bracketBullpen.ts';
-
-test('preview params stay off unless the exact variant is in the URL', () => {
-  const params = new URLSearchParams('from=white');
-  assert.deepEqual(bracketPreviewVariants(params), { navyFinals: false, compactCards: false });
-  params.set('finals', 'gold');
-  params.set('cards', 'full');
-  assert.deepEqual(bracketPreviewVariants(params), { navyFinals: false, compactCards: false });
-  params.set('finals', 'navy');
-  params.set('cards', 'compact');
-  assert.deepEqual(bracketPreviewVariants(params), { navyFinals: true, compactCards: true });
-});
 
 test('the header dot is green only when both are ready, blue when next or live, and a check when done', () => {
   assert.equal(headerMark({ done: false, bothReady: false, live: false, upNext: false }), 'wait');

@@ -93,12 +93,13 @@ test('portrait 390x844 lists a 16-person bracket in play order without overlap',
     await expect(list.locator(`input[value="${name}"]`)).toHaveCount(2);
   }
 
-  const firstWinner = await list.locator(`[data-match-id="${toPlay[0]}"] input`).first().inputValue();
-  await list.locator(`[data-match-id="${toPlay[0]}"] button.t-undo`).click();
-  await expect(list.locator(`input[value="${firstWinner}"]`)).toHaveCount(1);
-  await list.locator(`[data-match-id="${toPlay[0]}"] .t-mark--win`).first().click();
+  const lastId = toPlay[2];
+  const lastWinner = await list.locator(`[data-match-id="${lastId}"] input`).first().inputValue();
+  await page.getByRole('button', { name: 'Undo last result' }).click();
+  await expect(list.locator(`input[value="${lastWinner}"]`)).toHaveCount(1);
+  await list.locator(`[data-match-id="${lastId}"] .t-mark--win`).first().click();
   await page.getByRole('button', { name: /^Points/ }).click();
-  await expect(list.locator(`input[value="${firstWinner}"]`)).toHaveCount(2);
+  await expect(list.locator(`input[value="${lastWinner}"]`)).toHaveCount(2);
 
   const boxes = await list.locator('[data-match-id], .bracket__champ').evaluateAll((els) =>
     els.map((el) => {
