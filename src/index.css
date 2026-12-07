@@ -7398,8 +7398,8 @@ input[type='file'] {
 }
 
 /* Spelled-out Advantages / Penalties only on a tall landscape board (gym TV).
-   A phone on its side keeps the short set: Pts / Adv / Pen, and the same trio in each locale. */
-@media (orientation: landscape) and (min-height: 520px) {
+   A phone keeps one short set: PTS / VANT / PUN in Portuguese, never Pontos beside Vant. */
+@media (orientation: landscape) and (min-height: 520px) and (min-width: 900px) {
   .display .score__label--short {
     display: none;
   }
