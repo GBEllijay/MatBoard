@@ -29,6 +29,7 @@ const {
   getTraining,
   normalizeStoredTraining,
   resetTrainingSession,
+  trainingClockActionLabel,
   setBreakMs,
   setEndSound,
   setRounds,
@@ -60,6 +61,28 @@ test('saved round length, rest, and rounds snap onto the wheels', () => {
   assert.equal(normalizeStoredTraining({ rounds: 5.6 }).rounds, 6);
   assert.equal(normalizeStoredTraining({ rounds: 0 }).rounds, 1);
   assert.equal(normalizeStoredTraining({ rounds: 120 }).rounds, 99);
+});
+
+test('a saved 00:00 clock reopens at the full period and Start', () => {
+  const done = normalizeStoredTraining({
+    workMs: 5 * 60_000,
+    breakMs: 30_000,
+    remainingMs: 0,
+    running: false,
+    phase: 'work',
+    currentRound: 5,
+  });
+  assert.equal(done.remainingMs, 5 * 60_000);
+  assert.equal(done.running, false);
+  assert.equal(trainingClockActionLabel(done), 'Start');
+  const paused = normalizeStoredTraining({
+    workMs: 5 * 60_000,
+    remainingMs: 2 * 60_000,
+    running: false,
+    phase: 'work',
+  });
+  assert.equal(paused.remainingMs, 2 * 60_000);
+  assert.equal(trainingClockActionLabel(paused), 'Resume');
 });
 
 test('round timer start and warning sounds default on', () => {
@@ -128,10 +151,10 @@ test('warning ticks still mark warned, and cues follow the switches', () => {
   assert.doesNotMatch(parou, /requestAnimationFrame\(|setTimeout\(/);
   assert.match(parou, /startParou\(buffer\)/);
   const options = readFileSync(new URL('../components/TrainingOptions.tsx', import.meta.url), 'utf8');
-  const soundAt = options.indexOf('<legend>Sound</legend>');
-  const endAt = options.indexOf('Training end sound');
-  const startAt = options.indexOf('Start sound');
-  const warnAt = options.indexOf('10-second warning');
+  const soundAt = options.indexOf("{t('timer:sound')}");
+  const endAt = options.indexOf("{t('timer:trainingEndSound')}");
+  const startAt = options.indexOf("{t('timer:startSound')}");
+  const warnAt = options.indexOf("{t('timer:10SecondWarning')}");
   assert.ok(soundAt >= 0 && startAt > soundAt && warnAt > startAt && endAt > warnAt);
   assert.doesNotMatch(options, /disabled=\{!training\.startSound\}/);
   assert.doesNotMatch(options, /disabled=\{!training\.warningSound\}/);
