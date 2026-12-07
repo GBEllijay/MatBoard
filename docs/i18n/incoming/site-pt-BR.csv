@@ -1,0 +1,120 @@
+key,english,translation,notes
+heroTitle,Win by Advantage.,Vitória por Advantage.,"Transcreation of the English pun (win by advantage / product name). In Portuguese the scoring phrase is “vitória por vantagens”, so the pun is weaker for readers with limited English. Alts for Justin: “Vença com o Advantage.” (clear CTA) or “Vitória por vantagens.” (scoring phrase, drops the product name from the headline)."
+heroLeadBefore,"Your Scoreboard, Round Timer and Mock Tournament Software.","Seu placar, cronômetro de rounds e software de torneio simulado.",Matches the in-app hub tagline.
+heroLeadAfter,Cast to your TV from your phone or PC.,Transmita para a TV pelo celular ou pelo PC.,Matches the in-app hub line.
+heroSub,"Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.","Pontos, vantagens e punições grandes o bastante para ler do outro lado da academia, na TV ou numa segunda tela.",
+heroFine,One-time purchase. Yours to keep.,Compra única. Seu para sempre.,In-app White used “pagamento único” for “One Time Purchase”; here “compra única” follows “purchase”. Alt: “Pagamento único. Seu para sempre.”
+heroBuy,Buy Advantage,Comprar o Advantage,Button infinitive. Product name kept.
+monthlyLabel,Monthly Subscription,Assinatura mensal,
+monthlyNote,"per month, cancel anytime","por mês, cancele quando quiser",No price in this string. “cancele” is você-imperative.
+monthlyCancel,You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.,"Você está no plano mensal. Se comprar o desbloqueio único, a assinatura mensal é cancelada no fim deste período de cobrança.",Matches the in-app White string.
+comingSoon,Coming soon,Em breve,
+or,or,ou,
+storesLead,Prefer an app store?,Prefere uma loja de apps?,
+appStore,Download on the App Store,Baixar na App Store,Official Apple pt-BR badge wording.
+playStore,Get it on Google Play,Disponível no Google Play,Official Google Play pt-BR badge wording.
+openingCheckout,Opening checkout…,Abrindo pagamento…,Matches the in-app White string. Ellipsis kept.
+checkoutFailed,Checkout could not start.,Não foi possível iniciar o pagamento.,Matches the in-app White string.
+checkoutFailedRetry,Checkout could not start. Check your connection and try again.,Não foi possível iniciar o pagamento. Confira sua conexão e tente de novo.,Matches the in-app White string.
+navScoreboard,Scoreboard,Placar,
+navTimer,Round timer,Cronômetro de rounds,
+navBrackets,Brackets,Chaves,
+openScoreboard,Open Advantage BJJ Scoreboard,Abrir o Advantage BJJ Scoreboard,Product name kept. Matches the in-app White string.
+openTimer,Open the round timer,Abrir o cronômetro de rounds,
+openBrackets,Open Mock tournament,Abrir o torneio simulado,
+openRoster,Open Bracket Roster,Abrir o Bracket Roster,Product name kept. Matches the in-app White string.
+openScoreboardShot,Open the scoreboard,Abrir o placar,
+skinRail,Round timer skins,Temas do cronômetro de rounds,"Skin = tema, per the glossary."
+skinEyebrow,Skins,Temas,
+skinTitle,Choose your skin. Pick your vibe.,Escolha seu tema. Escolha sua vibe.,“vibe” is widely used in pt-BR marketing and keeps the parallel punch. Alt: “Escolha seu tema. Monte o clima.”
+skinBody,21 round timer skins.,21 temas para o cronômetro de rounds.,
+winKicker,Win.,Vença.,Closer slogan paired with “Compre o Advantage.” Alt: “Vitória.”
+winProduct,Buy Advantage.,Compre o Advantage.,"Slogan (você-imperative), not a button; the buy button stays “Comprar o Advantage”."
+footerNav,Footer,Rodapé,Likely an accessibility label.
+privacy,Privacy Policy,Privacy Policy,Legal pages stay English (Justin); link label left in English to match the destination page. In-app White used “Política de Privacidade”.
+terms,Terms of Service,Terms of Service,Legal pages stay English (Justin); link label left in English to match the destination page. In-app White used “Termos de Serviço”.
+faqTitle,FAQ,Perguntas frequentes,Matches the in-app iOS FAQ label. Alt: keep “FAQ”.
+searchQuestions,Search questions,Buscar perguntas,
+topics,Topics,Tópicos,
+questionCount_one,{{count}} question,{{count}} pergunta,Placeholder {{count}} kept exactly.
+questionCount_other,{{count}} questions,{{count}} perguntas,Placeholder {{count}} kept exactly.
+emptyPublic,No questions match that. Try restore or scoreboard.,Nenhuma pergunta combina com isso. Tente restaurar ou placar.,"Search hints use the Portuguese terms a reader would type (“restaurar”, “placar”)."
+pointpointsTitle,Points,Pontos,
+pointpointsBody,Score the match from the phone in your hand.,Marque o placar no celular que está na sua mão.,“Marcar o placar” avoids the “marcar a luta” reading (schedule a match).
+pointadvantagesTitle,Advantages,Vantagens,
+pointadvantagesBody,Big enough to read from the back of the mat.,Grandes o bastante para ler do fundo do tatame.,
+pointpenaltiesTitle,Penalties,Punições,
+pointpenaltiesBody,"On the TV or a second screen, for everyone to see.","Na TV ou numa segunda tela, para todo mundo ver.",
+scoreboardAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage scoreboard runs on the wall TV,"Ilustração em estilo xilogravura de crianças rolando na academia, com o placar do Advantage na TV da parede","“rolando” is the natural BJJ verb. Woodblock = xilogravura, matching the skin name."
+scoreboardCaption,Scoreboard on the gym TV,Placar na TV da academia,
+scoreboardDetail,Scored from a phone on the mat.,Pontuação pelo celular no tatame.,
+timerAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage round timer runs on the wall TV,"Ilustração em estilo xilogravura de crianças rolando na academia, com o cronômetro de rounds do Advantage na TV da parede",
+timerCaption,Round timer between rounds,Cronômetro de rounds no intervalo,Avoids repeating “rounds… rounds”; “no intervalo” is the natural rest-break phrasing.
+timerDetail,"Work, rest, next round.","Treino, descanso, próximo round.","WORK = Treino, REST = Descanso, per the glossary and Justin’s defaults."
+bracketsAlt,Woodblock-style illustration of a gym tournament on the mats while the Advantage bracket runs on the wall TV,"Ilustração em estilo xilogravura de um torneio na academia, com a chave do Advantage na TV da parede",
+bracketsCaption,Mock tournament on the gym TV,Torneio simulado na TV da academia,
+bracketsDetail,From the roster to the champion.,Do Bracket Roster até o pódio.,Gender-neutral: avoids “campeão/campeã”. Product name kept. Alt: “Do Bracket Roster até o 1º lugar.”
+RoundtimerEyebrow,Between rounds,Entre os rounds,
+RoundtimerBody,Set the rounds and keep the clock on the display. Music in another app keeps playing while you train.,Defina os rounds e mantenha o relógio no painel. A música de outro app continua tocando enquanto você treina.,"Display = painel, per the glossary. “mantenha” (keep visible), not “deixe” (leave)."
+MocktournamentTitle,Mock tournament,Torneio simulado,
+MocktournamentBody,"Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.","Monte uma chave a partir do seu Bracket Roster, controle cada luta no placar e transmita para a TV da academia. Feito para o treino na academia e para torneios simulados.",“roster” rendered as the product name Bracket Roster. “controle” = run/score each bout.
+YourbracketrosterbeltsanEyebrow,Bracket Roster,Bracket Roster,Product name kept.
+YourbracketrosterbeltsanTitle,"Your bracket roster, belts and all.","Seu Bracket Roster, faixas e tudo.",Product name kept.
+YourbracketrosterbeltsanBody,"Add each competitor once with belt, division, weight and gym, then fill the bracket in one tap.","Adicione cada atleta uma vez, com faixa, divisão, peso e academia, e monte a chave num toque.","“atleta” is gender-neutral, per the tone guide."
+OnthematOntheTVEyebrow,On the gym TV,Na TV da academia,
+OnthematOntheTVTitle,On the mat. On the TV.,No tatame. Na TV.,
+OnthematOntheTVBody,"Easily cast the round timer, scoreboard and brackets to screens near your mats.","Transmita com facilidade o cronômetro de rounds, o placar e as chaves para telas perto dos seus tatames.",
+rosterAlt,"Bracket Roster spreadsheet, entry form with belt colors, and example cards","Planilha do Bracket Roster, formulário de inscrição com cores de faixa e cartões de exemplo",Product name kept. “cards” → “cartões” for readers with limited English.
+rosterDetail,"Name, belt, division, and gym.","Nome, faixa, divisão e academia.",
+matAlt,"Woodblock print of jiu-jitsu players on blue mats, a phone in hand, and the round timer on the gym TV against a Great Wave","Xilogravura de praticantes de jiu-jitsu em tatames azuis, um celular na mão e o cronômetro de rounds na TV da academia, com A Grande Onda ao fundo","“praticantes” is gender-neutral (avoids “lutadores/jogadores”). “tatames azuis” is mat color, not competitor color. “A Grande Onda” is the usual Portuguese title of Hokusai’s Great Wave."
+matCaption,Round timer on the wall,Cronômetro de rounds na parede,
+matDetail,The phone in hand runs the clock.,O celular na mão controla o relógio.,
+skinclassicLabel,Classic,Clássico,"Skin name, matches in-app White."
+skinclassicAlt,"Classic round timer skin, black board at 03:42","Tema Clássico do cronômetro de rounds, painel preto em 03:42",
+skinadvantageAlt,Advantage round timer skin at 03:42,Tema Advantage do cronômetro de rounds em 03:42,Skin/product name kept.
+skinledgymwallLabel,LED Gym Wall Clock,Relógio LED de academia,"Skin name, matches in-app White."
+skinledgymwallAlt,"LED Gym Wall Clock round timer skin, red digits at 03:42","Tema Relógio LED de academia do cronômetro de rounds, dígitos vermelhos em 03:42","“vermelhos” describes the LED digit color, not a competitor. Competitors stay azul/branco."
+skintrueflipLabel,True Flip-Card Interval,Relógio de placas,"Skin name, matches in-app White (flip-card clock)."
+skintrueflipAlt,True Flip-Card Interval round timer skin at 03:42,Tema Relógio de placas do cronômetro de rounds em 03:42,
+skintatamiLabel,Work/Rest Color-Shift Tatami,Tatame que muda de cor,"Skin name, matches in-app White. “Tatame” (pt-BR), not “tatami”."
+skintatamiAlt,Work/Rest Color-Shift Tatami round timer skin at 03:42,Tema Tatame que muda de cor do cronômetro de rounds em 03:42,
+skinkidsarcadeLabel,Kids Arcade,Arcade infantil,"Skin name, matches in-app White."
+skinkidsarcadeAlt,Kids Arcade round timer skin at 03:42,Tema Arcade infantil do cronômetro de rounds em 03:42,
+skinkidsstickerLabel,Kids Sticker,Adesivos infantis,"Skin name, matches in-app White."
+skinkidsstickerAlt,Kids Sticker round timer skin at 03:42,Tema Adesivos infantis do cronômetro de rounds em 03:42,
+skinstageLabel,Stage,Palco,"Skin name, matches in-app White."
+skinstageAlt,Stage round timer skin at 03:42,Tema Palco do cronômetro de rounds em 03:42,
+skinheavymetalLabel,Heavy Metal,Heavy Metal,"Music genre, same in pt-BR. Matches in-app White."
+skinheavymetalAlt,Heavy Metal round timer skin at 03:42,Tema Heavy Metal do cronômetro de rounds em 03:42,
+skinbrasilAlt,Brasil round timer skin at 03:42,Tema Brasil do cronômetro de rounds em 03:42,"Skin name “Brasil” kept, already Portuguese in the app."
+skincalcadaoAlt,Calçadão round timer skin at 03:42,Tema Calçadão do cronômetro de rounds em 03:42,"Skin name “Calçadão” kept, already Portuguese in the app."
+skinwoodblockLabel,Woodblock,Xilogravura,"Skin name, matches in-app White."
+skinwoodblockAlt,Woodblock round timer skin at 03:42,Tema Xilogravura do cronômetro de rounds em 03:42,
+skinreggaeLabel,Reggae,Reggae,"Genre name, same in pt-BR."
+skinreggaeAlt,Reggae round timer skin at 03:42,Tema Reggae do cronômetro de rounds em 03:42,
+skinpsychedelicLabel,Psychedelic,Psicodélico,"Skin name, matches in-app White."
+skinpsychedelicAlt,Psychedelic round timer skin at 03:42,Tema Psicodélico do cronômetro de rounds em 03:42,
+skinvisionaryLabel,Visionary,Visionário,"Skin name, matches in-app White. Agrees with implied “tema”, not a person."
+skinvisionaryAlt,Visionary round timer skin at 03:42,Tema Visionário do cronômetro de rounds em 03:42,
+skincreatureanimeLabel,Creature Anime,Anime de criaturas,"Skin name, matches in-app White."
+skincreatureanimeAlt,Creature Anime round timer skin at 03:42,Tema Anime de criaturas do cronômetro de rounds em 03:42,
+skinidolhuntersLabel,Idol Hunters,Idol Hunters,"Skin title kept in English, matching in-app White (reads as a show title). Alt: “Caçadores de ídolos”."
+skinidolhuntersAlt,Idol Hunters round timer skin at 03:42,Tema Idol Hunters do cronômetro de rounds em 03:42,"Skin title kept in English, matching the label."
+skinshinobianimeLabel,Shinobi Anime,Anime shinobi,"Skin name, matches in-app White."
+skinshinobianimeAlt,Shinobi Anime round timer skin at 03:42,Tema Anime shinobi do cronômetro de rounds em 03:42,
+skindungeonquestLabel,Dungeon Quest,Aventura na masmorra,"Skin name, matches in-app White."
+skindungeonquestAlt,Dungeon Quest round timer skin at 03:42,Tema Aventura na masmorra do cronômetro de rounds em 03:42,
+skinmechbattleLabel,Mech Battle,Batalha de mechas,"Skin name, matches in-app White."
+skinmechbattleAlt,Mech Battle round timer skin at 03:42,Tema Batalha de mechas do cronômetro de rounds em 03:42,
+skinarcadefighterLabel,Arcade Fighter,Luta de fliperama,"Skin name, matches in-app White."
+skinarcadefighterAlt,"Arcade Fighter round timer skin, COMBATE! above a 03:42 clock","Tema Luta de fliperama do cronômetro de rounds, com COMBATE! acima do relógio em 03:42",COMBATE! kept as the existing referee cue.
+faqscoreboard-opensQ,What does Advantage BJJ Scoreboard open?,O que o Advantage BJJ Scoreboard abre?,Product name kept.
+faqscoreboard-opensP0,Advantage BJJ Scoreboard opens the scoreboard and round timer.,O Advantage BJJ Scoreboard abre o placar e o cronômetro de rounds.,Product name kept.
+faqscoreboard-opensL0,Advantage BJJ Scoreboard,Advantage BJJ Scoreboard,Product name kept.
+faqCatPurchasesandaccess,Purchases and access,Compras e acesso,
+faqrestore-a-purchaseQ,How do I restore a purchase?,Como restauro uma compra?,
+faqrestore-a-purchaseP0,"Restore a purchase uses the email from checkout. Advantage emails a one-time code. Confirm puts the purchase on this device. The code expires and works once. If it does not arrive in a few minutes, check your spam or junk folder.","A opção Restaurar uma compra usa o e-mail do pagamento. O Advantage envia um código de uso único por e-mail. Ao tocar em Confirmar, a compra fica neste aparelho. O código expira e vale uma vez só. Se não chegar em alguns minutos, confira a pasta de spam ou lixo eletrônico.",“Confirmar” is the button name (infinitive). “código de uso único” matches in-app White.
+faqrestore-a-purchaseL0,Restore a purchase,Restaurar uma compra,
+faqround-timer-restQ,How do I skip rest on the round timer?,Como pulo o descanso no cronômetro de rounds?,"Button name in the answer is “Pular descanso”, matching in-app White."
+faqround-timer-restP0,"During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.","No período de descanso, Pular descanso aparece no cronômetro de rounds e no controle. Fica oculto durante um round de treino e quando a sessão termina. Toque para ir direto ao próximo round de treino. A contagem de rounds e as configurações do cronômetro permanecem, e o sinal de início toca.",Skip rest = Pular descanso; controller = controle; work round = round de treino; start cue = sinal de início. Matches in-app White.
+faqround-timer-restP1,"Voice commands on the round timer are off until you turn them on. If you turn them on, say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.","Os comandos de voz no cronômetro de rounds ficam desligados até você ativá-los. Se ativar, diga ""Advantage, iniciar"", ""Advantage, parar"", ""Advantage, pausar"", ""Advantage, continuar"", ""Advantage, zerar"" ou ""Advantage, próximo round"". Iniciar e continuar ligam o relógio quando está pausado. Parar e pausar pausam quando está rodando. Zerar volta o período na tela ao início. Próximo round encerra o período na tela: um round de treino vai para o descanso, e o descanso vai direto para o próximo round de treino. No Chrome e no Edge, o navegador envia a fala para o Google ou a Microsoft reconhecer. O Advantage nunca grava nem guarda áudio.","VOICE COPY PENDING: literal translation only, matching in-app White. Feature is not built; the “Advantage” wake word was dropped in the latest plan (commands will start with the competitor color). Quoted command phrases kept as localized verb forms used in the app (iniciar, parar, pausar, continuar, zerar, próximo round)."
