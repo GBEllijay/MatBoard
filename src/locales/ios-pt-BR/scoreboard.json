@@ -158,5 +158,6 @@
   "openClass": "Absoluto",
   "scoreAriaPoints": "Pontos: {{value}}",
   "scoreAriaAdvantages": "Vantagens: {{value}}",
-  "scoreAriaPenalties": "Punições: {{value}}"
+  "scoreAriaPenalties": "Punições: {{value}}",
+  "openClassShort": ""
 }

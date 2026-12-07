@@ -204,5 +204,6 @@
   "seededSizeMockHelp": "Qualquer número de 2 a {{max}}. Por ranking é o padrão. Com 3 atletas, é cabeça de chave 2 x 3, quem perder enfrenta quem é cabeça de chave 1, e quem vencer se encontra na final. Com 5, abre com 4 x 5, e as posições 1, 2 e 3 ganham Bye. Com 7, o Bye vai para quem é cabeça de chave 1. De 8 para cima, e em qualquer outro número, a chave completa até a próxima potência de dois com esses mesmos Byes. Toque num tamanho para aplicar. Os nomes que couberem ficam. Os resultados desta chave são apagados. O Torneio simulado fica em 16.",
   "switchingClears": "Mudar para {{placement}} apaga os resultados e refaz o sorteio. Os nomes ficam na ordem da chave.",
   "placedFromRoster": "Colocamos {{count}} do Bracket Roster na chave.",
-  "placedFromCheckIn": "Colocamos {{count}} do check-in na chave."
+  "placedFromCheckIn": "Colocamos {{count}} do check-in na chave.",
+  "athleteNamePlaceholder": "Nome para a chave"
 }

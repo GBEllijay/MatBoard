@@ -205,5 +205,5 @@
   "switchingClears": "Mudar para {{placement}} apaga os resultados e refaz o sorteio. Os nomes ficam na ordem da chave.",
   "placedFromRoster": "Colocamos {{count}} do Bracket Roster na chave.",
   "placedFromCheckIn": "Colocamos {{count}} do check-in na chave.",
-  "athleteNamePlaceholder": ""
+  "athleteNamePlaceholder": "Nome para a chave"
 }
