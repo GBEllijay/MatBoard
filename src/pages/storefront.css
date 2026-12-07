@@ -1281,14 +1281,24 @@
 }
 
 @media (max-width: 600px) {
+  .home.home--store .sf-topbar,
+  .home.home--store .sf-nav {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
   .home.home--store .sf-nav-links {
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 8px;
     row-gap: 4px;
     font-size: 12px;
+    width: 100%;
     max-width: 100%;
-    padding-inline: 12px;
+    box-sizing: border-box;
+    padding-inline: 12px 5rem;
   }
 }
 

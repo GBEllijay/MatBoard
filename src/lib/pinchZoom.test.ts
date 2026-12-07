@@ -200,4 +200,10 @@ describe('autoFitScale', () => {
     const tv = autoFitScale(1248, 570, 1794, 800);
     assert.ok(tv < 1);
   });
+
+  it('does not shrink a wide tree below 1 on a desktop, so bracket chips stay readable', () => {
+    assert.equal(autoFitScale(1440, 900, 3000, 2000), 1);
+    const tv = autoFitScale(1248, 570, 3000, 2000);
+    assert.ok(tv < 1);
+  });
 });

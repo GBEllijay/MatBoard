@@ -244,13 +244,13 @@ main.tournament > .tournament__tools .tournament__actions {
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    scrollbar-width: thin;
     gap: 0.35rem;
-    padding-bottom: 0.08rem;
+    padding-bottom: 0.35rem;
   }
 
   main.tournament > .tournament__tools .tournament__actions::-webkit-scrollbar {
-    display: none;
+    height: 6px;
   }
 
   main.tournament > .tournament__tools .tournament__actions > *,
