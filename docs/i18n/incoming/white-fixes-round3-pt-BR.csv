@@ -1,0 +1,2 @@
+key,english,translation,notes
+brackets:namesForAMockTournamentSavedOnThis,"Names for a mock tournament, saved on this device; the gym shows under each name. Import, or Share/Export a CSV with the columns name, gym, weight, division, age, rank.","Nomes para um torneio simulado, salvos neste aparelho; a academia aparece embaixo de cada nome. Importe ou compartilhe/exporte um CSV com as colunas name, gym, weight, division, age, rank.",Fix: capitalization and stray comma (sign-off review).
