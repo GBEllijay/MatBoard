@@ -38,4 +38,14 @@ test('phone landscape keeps bracket pills at full size and gives them a 44px tar
   assert.match(board, /env\(safe-area-inset-bottom, 0px\)/);
   assert.match(board, /min-width: 44px/);
   assert.match(board, /\.tournament\.tournament--clean \.t-slot__marks/);
+  assert.match(board, /html\.ios-white \.tournament\.tournament--clean \.t-slot__marks/);
+});
+
+test('bracket name fields stay about 20 characters wide beside WIN and DQ', () => {
+  const board = read('../pages/tournamentBoard.css');
+  assert.match(board, /min-aspect-ratio: 3\/4/);
+  assert.match(board, /\.t-slot__name input \{\s*box-sizing: content-box;\s*width: 20ch;\s*min-width: 20ch;\s*max-width: 20ch;/);
+  assert.match(board, /grid-template-columns: max-content auto;/);
+  assert.match(board, /text-overflow: ellipsis;/);
+  assert.match(board, /html\.ios-white \.tournament\.tournament--clean \.t-slot__marks,\s*html\.ios-white \.tournament\.tournament--clean \.t-match__play \{\s*display: grid;/);
 });

@@ -115,12 +115,12 @@ main.tournament.tournament--comp .bracket__side--right .t-match {
 }
 
 main.tournament.tournament--comp .t-slot {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: max-content auto;
   padding: 0.1rem 0.28rem 0.1rem 0.45rem;
 }
 
 main.tournament.tournament--comp .t-slot__who {
-  min-width: 0;
+  min-width: max-content;
 }
 
 main.tournament.tournament--comp .t-slot__marks {
@@ -160,7 +160,7 @@ main.tournament.tournament--comp .bracket__champ input {
    Auto-fit then stays near 1 at 720, with 16px names, and upscales slightly at 1080.
    Advantage / Dark / White keep their existing tracks and still shrink-to-fit on landscape TVs. */
 main.tournament.tournament--comp .bracket {
-  grid-template-columns: max-content 13.2rem max-content;
+  grid-template-columns: max-content max-content max-content;
   gap: 0.28rem;
 }
 
@@ -195,53 +195,41 @@ main.tournament.tournament--comp .bracket--tree-64 {
 
 
 main.tournament.tournament--comp .bracket--tree-2 {
-  grid-template-columns: 13.2rem;
+  grid-template-columns: max-content;
 }
 
 main.tournament.tournament--comp .bracket__finals {
-  width: 13.2rem;
-  max-width: 13.2rem;
+  width: max-content;
+  max-width: none;
 }
 
 main.tournament.tournament--comp .bracket__side {
   gap: 0.55rem;
 }
 
-main.tournament.tournament--comp .bracket__side--left {
-  grid-template-columns: 14.2rem 8.7rem 8.7rem;
-}
-
+main.tournament.tournament--comp .bracket__side--left,
 main.tournament.tournament--comp .bracket__side--right {
-  grid-template-columns: 8.7rem 8.7rem 14.2rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
-main.tournament.tournament--comp .bracket--tree-32 .bracket__side--left {
-  grid-template-columns: 14.2rem 8.7rem 8.7rem 8.7rem;
-}
-
+main.tournament.tournament--comp .bracket--tree-32 .bracket__side--left,
 main.tournament.tournament--comp .bracket--tree-32 .bracket__side--right {
-  grid-template-columns: 8.7rem 8.7rem 8.7rem 14.2rem;
+  grid-template-columns: max-content max-content max-content max-content;
 }
 
-main.tournament.tournament--comp .bracket--tree-64 .bracket__side--left {
-  grid-template-columns: 14.2rem 8.7rem 8.7rem 8.7rem 8.7rem;
-}
-
+main.tournament.tournament--comp .bracket--tree-64 .bracket__side--left,
 main.tournament.tournament--comp .bracket--tree-64 .bracket__side--right {
-  grid-template-columns: 8.7rem 8.7rem 8.7rem 8.7rem 14.2rem;
+  grid-template-columns: max-content max-content max-content max-content max-content;
 }
 
-main.tournament.tournament--comp .bracket--tree-8 .bracket__side--left {
-  grid-template-columns: 14.2rem 8.7rem;
-}
-
+main.tournament.tournament--comp .bracket--tree-8 .bracket__side--left,
 main.tournament.tournament--comp .bracket--tree-8 .bracket__side--right {
-  grid-template-columns: 8.7rem 14.2rem;
+  grid-template-columns: max-content max-content;
 }
 
 main.tournament.tournament--comp .bracket--tree-4 .bracket__side--left,
 main.tournament.tournament--comp .bracket--tree-4 .bracket__side--right {
-  grid-template-columns: 14.2rem;
+  grid-template-columns: max-content;
 }
 
 main.tournament.tournament--comp .bracket__matches {
@@ -265,36 +253,24 @@ main.tournament.tournament--comp .t-match__finals-label strong {
   font-size: clamp(1.25rem, 2.6vw, 1.85rem);
 }
 
-main.tournament.tournament--clean.tournament--comp .bracket__side--left {
-  grid-template-columns: 14.8rem 9.2rem 9.2rem;
-}
-
+main.tournament.tournament--clean.tournament--comp .bracket__side--left,
 main.tournament.tournament--clean.tournament--comp .bracket__side--right {
-  grid-template-columns: 9.2rem 9.2rem 14.8rem;
+  grid-template-columns: max-content max-content max-content;
 }
 
-main.tournament.tournament--clean.tournament--comp .bracket--tree-32 .bracket__side--left {
-  grid-template-columns: 14.8rem 9.2rem 9.2rem 9.2rem;
-}
-
+main.tournament.tournament--clean.tournament--comp .bracket--tree-32 .bracket__side--left,
 main.tournament.tournament--clean.tournament--comp .bracket--tree-32 .bracket__side--right {
-  grid-template-columns: 9.2rem 9.2rem 9.2rem 14.8rem;
+  grid-template-columns: max-content max-content max-content max-content;
 }
 
-main.tournament.tournament--clean.tournament--comp .bracket--tree-64 .bracket__side--left {
-  grid-template-columns: 14.8rem 9.2rem 9.2rem 9.2rem 9.2rem;
-}
-
+main.tournament.tournament--clean.tournament--comp .bracket--tree-64 .bracket__side--left,
 main.tournament.tournament--clean.tournament--comp .bracket--tree-64 .bracket__side--right {
-  grid-template-columns: 9.2rem 9.2rem 9.2rem 9.2rem 14.8rem;
+  grid-template-columns: max-content max-content max-content max-content max-content;
 }
 
-main.tournament.tournament--clean.tournament--comp .bracket--tree-8 .bracket__side--left {
-  grid-template-columns: 14.8rem 9.2rem;
-}
-
+main.tournament.tournament--clean.tournament--comp .bracket--tree-8 .bracket__side--left,
 main.tournament.tournament--clean.tournament--comp .bracket--tree-8 .bracket__side--right {
-  grid-template-columns: 9.2rem 14.8rem;
+  grid-template-columns: max-content max-content;
 }
 
 }
@@ -637,6 +613,22 @@ main.tournament.tournament--comp-mat .tournament__board .empty-hint {
 
   main.tournament.tournament--comp .bracket__round > h2 {
     margin: 0 0 0.25rem;
+  }
+
+  /* Stacked columns already span the phone. Let the name use that width. */
+  main.tournament.tournament--comp .t-slot,
+  main.tournament.tournament--comp .t-slot__who,
+  main.tournament.tournament--comp .t-slot__name {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  main.tournament.tournament--comp .t-slot__name input {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
   }
 
   main.tournament.tournament--comp-podium .bracket__finals > .t-match--final::before {

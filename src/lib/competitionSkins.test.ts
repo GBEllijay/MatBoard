@@ -36,17 +36,18 @@ test('Arena on a portrait phone keeps a Finals spotlight after the wires are hid
   assert.match(css, /radial-gradient\(closest-side, rgba\(244, 241, 234/);
 });
 
-test('Competition tree is sized for a 16:9 720 board so auto-fit can keep names readable', () => {
-  assert.match(css, /grid-template-columns: 14\.2rem 8\.7rem 8\.7rem/);
+test('Competition tree keeps its 720 heights and grows columns with the name field', () => {
+  assert.match(css, /grid-template-columns: max-content max-content max-content;/);
   assert.match(css, /bracket--tree-16 \{\s*min-height: 30rem;/);
+  assert.doesNotMatch(css, /8\.7rem/);
 });
 
-test('Competition pills keep a round cap and whole WIN/DQ marks: stub padding is gone and the name can shrink', () => {
+test('Competition pills keep a round cap and whole WIN/DQ marks beside a name that does not shrink', () => {
   assert.match(
     css,
     /tournament--comp \.bracket__side--left \.t-match,\s*main\.tournament\.tournament--comp \.bracket__side--right \.t-match \{\s*padding-left: 0\.15rem;\s*padding-right: 0\.15rem;/,
   );
-  assert.match(css, /tournament--comp \.t-slot \{\s*grid-template-columns: minmax\(0, 1fr\) auto;/);
-  assert.match(css, /tournament--comp \.t-slot__who \{\s*min-width: 0;/);
+  assert.match(css, /tournament--comp \.t-slot \{\s*grid-template-columns: max-content auto;/);
+  assert.match(css, /tournament--comp \.t-slot__who \{\s*min-width: max-content;/);
   assert.match(css, /tournament--comp \.t-mark \{\s*min-width: 1\.5rem;/);
 });
