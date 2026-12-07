@@ -415,23 +415,23 @@ scoreboard:restartMatchClock,Restart match clock,試合時計を最初から,
 scoreboard:startMatchClock,Start match clock,試合時計を開始,
 scoreboard:liveBoutPlain,Live bout,ライブ試合,
 scoreboard:advantagesWide,Advantages,アドバ,12 cells; full アドバンテージ is 14 cells. Justin Dec 6 chip.
-scoreboard:penaltiesWide,Penalties,ペナルティ,10 cells.
+scoreboard:penaltiesWide,Penalties,ペナ,"Preview fix: TV score chip showed ペナルティ (10 cells, fits max 12) while the controller/home chips used ペナ. Justin Dec 6: TV chips are ポイント / アドバ / ペナ. Full ペナルティ stays on long-label keys (scoreReason_penalties = ペナルティ差, marketing/FAQ). Previous: ペナルティ"
 scoreboard:easterHelper,Off by default. Turn it on for a few surprises.,初期設定はオフです。オンにすると、ちょっとした仕掛けが楽しめます。,
 timer:nextRest,NEXT · REST {{time}},次 · 休憩 {{time}},
-timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},次 · ラウンド{{round}} {{time}},Placeholders reordered; WORK = ラウンド.
+timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},次 · ワーク {{time}} · ラウンド{{round}},"Preview fix: WORK → ワーク, distinct from ラウンド{{round}}. Previous: 次 · ラウンド{{round}} {{time}}"
 timer:reggaeRest,Rest Easy,ゆっくり休もう,Q14 still open (Justin to confirm).
 timer:reggaeRound,Round {{round}},ラウンド{{round}},
 timer:psychedelicRest,Far Out,いい感じ,Q14 still open.
 timer:visionaryRest,Breathe,深呼吸,Q14 still open.
-timer:workRoundEndless,WORK · ROUND {{current}},ラウンド{{current}},WORK and ROUND both render as ラウンド; collapsed to one word.
-timer:workRoundOf,WORK · ROUND {{current}} / {{rounds}},ラウンド{{current}} / {{rounds}},WORK and ROUND collapsed.
+timer:workRoundEndless,WORK · ROUND {{current}},ワーク · ラウンド{{current}},Preview fix: restored WORK · ROUND now that WORK ≠ ラウンド. Was collapsed to ラウンド{{current}}. Previous: ラウンド{{current}}
+timer:workRoundOf,WORK · ROUND {{current}} / {{rounds}},ワーク · ラウンド{{current}} / {{rounds}},Preview fix: restored WORK · ROUND now that WORK ≠ ラウンド. Was collapsed to ラウンド{{current}} / {{rounds}}. Previous: ラウンド{{current}} / {{rounds}}
 timer:restEndless,REST {{rest}} · ENDLESS,休憩 {{rest}} · 無制限,
 timer:restRounds,REST {{rest}} · {{rounds}} ROUNDS,休憩 {{rest}} · {{rounds}}ラウンド,
 timer:roundTime,ROUND TIME,ラウンド時間,
 timer:phaseJoin,{{phase}} · {{round}},{{phase}} · {{round}},
-timer:phaseWork,WORK,ラウンド,
+timer:phaseWork,WORK,ワーク,"Preview fix: WORK was ラウンド, so the TV line read ラウンド · ラウンド1 / 5. ワーク is the work-interval loanword, distinct from ラウンド N. 3 w, fits max 16. Previous: ラウンド"
 timer:phaseRest,REST,休憩,
-timer:work,Work,ラウンド,
+timer:work,Work,ワーク,Preview fix: same as phaseWork. Label for the Work phase. Previous: ラウンド
 timer:break,Break,休憩,
 timer:roundEndless,Round {{current}} · Endless,ラウンド{{current}} · 無制限,
 timer:roundCounted,Round {{current}} / {{rounds}},ラウンド{{current}} / {{rounds}},
@@ -441,8 +441,8 @@ timer:phaseAriaWebEnter,{{phase}} · {{round}}. Tap for fullscreen Hold 3 second
 timer:phaseLabelExit,{{phase}} · {{round}}. Tap to exit fullscreen,{{phase}} · {{round}}。タップで全画面を終了,
 timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,{{phase}} · {{round}}。タップで全画面表示,
 timer:voiceSwitch,"Say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.","「Advantage, start」「Advantage, stop」「Advantage, pause」「Advantage, resume」「Advantage, reset」「Advantage, next round」と話しかけてください。ChromeとEdgeでは、音声認識のためにブラウザが音声をGoogleまたはMicrosoftに送信します。Advantageが音声を録音・保存することはありません。",Voice commands are pending/not built; command phrases left in English because the recognizer listens for them. Revisit when the feature ships. Web only. EN over its own 120 limit.
-timer:openRounds,Open Rounds,ラウンドを開く,
-timer:rounds,Rounds,ラウンド,
+timer:openRounds,Open Rounds,ラウンドタイマーを開く,Preview fix: align with timer:rounds (was ラウンドを開く). Previous: ラウンドを開く
+timer:rounds,Rounds,ラウンドタイマー,"Preview fix: was ラウンド, which repeated in the controller header. English is Rounds (card/page title and likely the top-right control). ラウンドタイマー is 7 w / 14 cells vs max_length 12; short fallback: タイマー (3 w). Previous: ラウンド"
 timer:trainingTimer,Training Timer,トレーニングタイマー,Q14 open.
 timer:openRoundTimerSkins,Open round timer skins,ラウンドタイマーのスキンを開く,
 timer:skins,Skins,スキン,
@@ -451,7 +451,7 @@ timer:roundTimerForTheGymTvOpenIt,"Round timer for the gym TV. Open it on a comp
 timer:customizableWithLogoAndSkins,Customizable with logo and skins,ロゴやスキンでカスタマイズ可能,
 timer:controller,Controller,コントローラー,Link chip: 7 w (14 cells) vs 12 limit; glossary term kept. Short fallback: 操作. Flagged.
 timer:roundTimerPreviewV0,Round timer preview. {{v0}},ラウンドタイマーのプレビュー。{{v0}},
-timer:roundTimerOnAGymTvShowingWork,"Round timer on a gym TV, showing work, round 1 of 5, and a 5:00 round time",道場のテレビに表示されたラウンドタイマー。ラウンド中、5ラウンド中の1ラウンド目、ラウンド時間5:00,
+timer:roundTimerOnAGymTvShowingWork,"Round timer on a gym TV, showing work, round 1 of 5, and a 5:00 round time",道場のテレビに表示されたラウンドタイマー。ワーク中、5ラウンド中の1ラウンド目、ラウンド時間5:00,"Preview fix: ""showing work"" → ワーク中, not ラウンド中. Previous: 道場のテレビに表示されたラウンドタイマー。ラウンド中、5ラウンド中の1ラウンド目、ラウンド時間5:00"
 timer:gymLogo,Gym logo,道場のロゴ,
 timer:backToCurriculum,Back to curriculum,カリキュラムに戻る,
 timer:roundTime2,Round time,ラウンド時間,
@@ -465,8 +465,8 @@ timer:roundMode,Round mode,ラウンドモード,
 timer:counted,Counted,回数指定,
 timer:endless,Endless,無制限,
 timer:sound,Sound,サウンド,
-timer:startSound,Start sound,開始の音,
-timer:trainingStartSound,Training start sound,トレーニング開始の音,
+timer:startSound,Start sound,スタート音,Preview fix: checkbox sat directly above トレーニング開始の音. English is Start sound; スタート音 keeps it distinct from the helper. Previous: 開始の音
+timer:trainingStartSound,Training start sound,トレーニング開始時の音,Preview fix: helper under the Start sound checkbox. Added 時 to distinguish from the checkbox (スタート音). Previous: トレーニング開始の音
 timer:10SecondWarning,10-second warning,10秒前の合図,
 timer:trainingEndSound,Training end sound,トレーニング終了の音,
 timer:trainingEndCue,Training end cue,トレーニング終了の合図,
@@ -500,24 +500,24 @@ timer:deleteThisBackgroundPhoto,Delete this background photo?,この背景写真
 timer:roundStartOnly,Round Start Only,ラウンド開始時のみ,
 timer:extraLoudForRoomsWithMusic,Extra loud (for rooms with music),特大音量（音楽を流している部屋向け）,
 timer:endless2,· ENDLESS,· 無制限,
-timer:work2,WORK ,ラウンド ,
+timer:work2,WORK ,ワーク ,Preview fix: same as phaseWork. Trailing space kept. Previous: ラウンド 
 timer:rest,REST ,休憩 ,
-timer:nextWorkV0,NEXT: WORK {{v0}},次 ラウンド{{v0}},"12-cell chip: text is 6 w (12 cells) before {{v0}}; with the time it overflows, as English does (EN 16+ chars). Flagged. Fallback: 次 {{v0}}."
+timer:nextWorkV0,NEXT: WORK {{v0}},次 ワーク{{v0}},Preview fix: WORK → ワーク. 12-cell chip; may still overflow once {{v0}} (the time) is filled. Previous: 次 ラウンド{{v0}}
 timer:nextRestV0,NEXT: REST {{v0}},次 休憩{{v0}},12-cell chip: text 3.5 w + time.
 timer:paused,PAUSED,一時停止中,
 timer:ordemEProgresso,ORDEM E PROGRESSO,ORDEM E PROGRESSO,"Portuguese skin line, kept."
-timer:次WorkV0,次 · WORK {{v0}},次 · ラウンド {{v0}},Woodblock skin already uses 次; WORK now ラウンド.
+timer:次WorkV0,次 · WORK {{v0}},次 · ワーク {{v0}},Preview fix: woodblock skin; WORK → ワーク. Previous: 次 · ラウンド {{v0}}
 timer:次RestV0,次 · REST {{v0}},次 · 休憩 {{v0}},
 timer:secondsOf3Seconds,{{seconds}} of 3 seconds,3秒中{{seconds}}秒,
 timer:holdProgress,Hold progress,長押しの進み具合,
 timer:exitFullscreen,Exit fullscreen,全画面を終了,
 timer:fullscreen,Fullscreen,全画面表示,
 timer:fullscreenF,Fullscreen · F,全画面表示 · F,
-timer:openRoundsOnThisDevice,Open rounds on this device,このデバイスでラウンドを開く,
+timer:openRoundsOnThisDevice,Open rounds on this device,このデバイスでラウンドタイマーを開く,Preview fix: align with timer:rounds (was このデバイスでラウンドを開く). Previous: このデバイスでラウンドを開く
 timer:matchStartCue,Match start cue,試合開始の合図,
 timer:clockHold,{{time}}. Tap to start or pause. Hold 3 seconds to reset this period.,{{time}}。タップで開始／一時停止、3秒長押しでこの区間をリセットします。,
-timer:roundsOpen,Rounds: open the round timer,ラウンド：ラウンドタイマーを開く,
-timer:roundsOpenFullscreen,Rounds: open the round timer fullscreen,ラウンド：ラウンドタイマーを全画面で開く,
+timer:roundsOpen,Rounds: open the round timer,ラウンドタイマーを開く,Preview fix: was ラウンド：ラウンドタイマーを開く. Dropped the redundant ラウンド： prefix. Previous: ラウンド：ラウンドタイマーを開く
+timer:roundsOpenFullscreen,Rounds: open the round timer fullscreen,ラウンドタイマーを全画面で開く,Preview fix: was ラウンド：ラウンドタイマーを全画面で開く. Previous: ラウンド：ラウンドタイマーを全画面で開く
 brackets:winnerSemifinal,Winner of Semifinal {{n}},準決勝{{n}}の勝者,
 brackets:winnerConsolation,Winner of Consolation {{n}},敗者復活戦{{n}}の勝者,Consolation = 敗者復活戦. Verify vs 順位決定戦 for the app's consolation bracket.
 brackets:winnerFinals,Winner of Finals,決勝の勝者,
