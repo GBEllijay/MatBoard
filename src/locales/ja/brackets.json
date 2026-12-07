@@ -205,5 +205,5 @@
   "switchingClears": "{{placement}}に切り替えると、結果が消去され、組み合わせが作り直されます。名前はシード順のまま残ります。",
   "placedFromRoster": "Bracket Rosterから{{count}}人を配置しました。",
   "placedFromCheckIn": "チェックインから{{count}}人を配置しました。",
-  "athleteNamePlaceholder": ""
+  "athleteNamePlaceholder": "選手名"
 }

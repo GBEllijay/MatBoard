@@ -158,8 +158,8 @@
   "phoneHelpIos": "このiPhoneまたはiPadの<controller>コントローラー</controller>で、時計とスコアを操作します。",
   "phoneHelpWeb": "Advantageを開き、<controller>コントローラー</controller>（または試合）で時計とスコアを操作します。テレビにディスプレイを表示している間、このスマートフォンをリモコンとして使います。",
   "openClass": "無差別",
-  "scoreAriaPoints": "ポイント: {{value}}",
-  "scoreAriaAdvantages": "アドバンテージ: {{value}}",
-  "scoreAriaPenalties": "ペナルティ: {{value}}",
+  "scoreAriaPoints": "ポイント：{{value}}",
+  "scoreAriaAdvantages": "アドバンテージ：{{value}}",
+  "scoreAriaPenalties": "ペナルティ：{{value}}",
   "openClassShort": ""
 }
