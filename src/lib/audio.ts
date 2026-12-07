@@ -49,19 +49,21 @@ export const MATCH_START_CUE_OPTIONS: { id: 'none' | StartCue; label: string }[]
 ];
 
 /**
- * Approved gaming-mic take: full “Parou… stop”.
+ * Owner's re-recorded “Parou… stop” take (Dec 6, 2026). The filename is kept
+ * from the old gaming-mic take so caches and tests stay stable.
  * File: `public/sounds/parou-stop-gaming-mic.mp3` (served as this URL).
- * The file is trimmed at 0.90s with a 10 ms fade-in, so the call starts with
- * the clock instead of after the old ~0.92s of leading silence. The clip is
- * about 2.6s, loudness-limited to about -10 dB mean and -1 dB peak.
+ * Trimmed to the speech with a 10 ms fade-in, mono 44.1 kHz 192 kbps, about
+ * 1.65s. Gently compressed and normalized (about -19 dB mean, -1.5 dB peak)
+ * with no hard limiting: the old -10 dB limited files crackled.
  * The chip label stays PAROU! ("STOP!"); both words are spoken.
  */
 const PAROU_URL = '/sounds/parou-stop-gaming-mic.mp3';
 
 /**
  * Begin cue. The owner's own recorded tournament start call, "Combate"
- * (`public/sounds/combate.mp3`, mono, 44.1 kHz, 128 kbps, about 1.4s).
- * Loudness-limited to about -10 dB mean and -1 dB peak.
+ * (`public/sounds/combate.mp3`, mono, 44.1 kHz, 192 kbps, about 1.7s),
+ * rebuilt Dec 6, 2026 from the clean original recording. Gently compressed
+ * and normalized (about -21 dB mean, -1.8 dB peak), no hard limiting.
  * Swap this one constant when a new take replaces the file.
  * Playback is the clean voice path (see startRecorded): cue trim times the
  * volume slider, then a safety limiter straight to the destination. Mute
@@ -1201,8 +1203,8 @@ export function playSelectedEndCue(kind: 'match' | 'training' = 'match', cue: En
 export const END_BUZZER_MS = 1250;
 
 /**
- * Trimmed Parou take is about 2.6s (the old file was ~3.5s plus 0.92s of
- * leading silence). Wait the speech out before the next start cue.
+ * Parou take is about 1.65s. The wait keeps the earlier 2.8s margin so the
+ * next start cue never steps on it.
  */
 export const PAROU_FOLLOW_MS = 2800;
 
