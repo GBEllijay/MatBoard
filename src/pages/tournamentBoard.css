@@ -686,3 +686,235 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     font-size: 1.15rem;
   }
 }
+
+/* Portrait phone and a narrow portrait web view: one scrolling list in play order.
+   The two-sided tree is not mounted here (see Tournament.tsx). Landscape is unchanged.
+   Query matches PORTRAIT_BRACKET_QUERY in src/lib/portraitBracket.ts. */
+@media (orientation: portrait) and (max-width: 900px) {
+  main.tournament .bracket-viewport:has(> .bracket-list) {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  main.tournament .bracket-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    width: 100%;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  main.tournament .bracket-list__group,
+  main.tournament .bracket-list__matches {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  main.tournament .bracket-list__group {
+    gap: 0.55rem;
+  }
+
+  main.tournament .bracket-list__matches {
+    gap: 0.75rem;
+  }
+
+  main.tournament .bracket-list__round {
+    margin: 0;
+    color: var(--gold-2);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  main.tournament.tournament--comp .bracket-list__round,
+  main.tournament.tournament--dark .bracket-list__round,
+  main.tournament.tournament--skin .bracket-list__round {
+    color: rgba(244, 236, 216, 0.88);
+  }
+
+  main.tournament .bracket-list__label {
+    margin: 0;
+    color: #14161c;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+
+  main.tournament .bracket-list .t-match {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.75rem 0.75rem 0.7rem;
+    border-radius: 18px;
+    background: #fff;
+    color: #14161c;
+    box-shadow: 0 8px 18px rgba(16, 24, 40, 0.16);
+    scroll-margin-block: 0.75rem;
+  }
+
+  /* Advantage, Dark, Podium, and Kids keep the gold Championship card. Competition skins keep theirs. */
+  main.tournament:not(.tournament--comp) .bracket-list .t-match--final {
+    background: var(--logo-yellow);
+    color: #14161c;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+  }
+
+  main.tournament .bracket-list .t-match__bouts::before,
+  main.tournament .bracket-list .t-match__bouts::after,
+  main.tournament .bracket-list .t-match::after,
+  main.tournament .bracket-list .bracket__pair::before,
+  main.tournament .bracket-list .bracket__pair::after {
+    content: none;
+  }
+
+  main.tournament .bracket-list .t-live-pill,
+  main.tournament.tournament--skin .bracket-list .t-live-pill {
+    position: static;
+    top: auto;
+    right: auto;
+    justify-self: start;
+    margin: 0;
+  }
+
+  main.tournament .bracket-list .t-slot {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 0.55rem 0.7rem 0.6rem;
+    overflow: visible;
+    background: #f4f6f8;
+    color: #14161c;
+    border-radius: 16px;
+    box-shadow: none;
+  }
+
+  main.tournament .bracket-list .t-slot__who,
+  main.tournament .bracket-list .t-slot__name,
+  main.tournament .bracket-list .t-slot .roster-field,
+  main.tournament .bracket-list .t-slot input {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  main.tournament .bracket-list .t-slot__who {
+    gap: 0.45rem;
+  }
+
+  main.tournament .bracket-list .t-slot input {
+    box-sizing: border-box;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 0.1rem 0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    color: #14161c;
+    -webkit-text-fill-color: #14161c;
+    caret-color: #14161c;
+    background: transparent;
+    border: 0;
+  }
+
+  main.tournament .bracket-list .t-slot input::placeholder {
+    color: #2a3140;
+    -webkit-text-fill-color: #2a3140;
+    opacity: 1;
+  }
+
+  main.tournament .bracket-list .t-slot__marks {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  main.tournament .bracket-list .t-mark,
+  main.tournament .bracket-list .t-score,
+  main.tournament .bracket-list .t-undo {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.82rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  main.tournament .bracket-list .t-mark {
+    background: #eef1f6;
+    color: #1d2430;
+    border-color: transparent;
+  }
+
+  main.tournament .bracket-list .t-match__play {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem;
+  }
+
+  main.tournament .bracket-list .t-score {
+    width: 100%;
+    background: #004eba;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+    border-color: transparent;
+  }
+
+  main.tournament .bracket-list .t-slot--bye {
+    justify-items: center;
+    background: rgba(20, 22, 28, 0.06);
+    color: #3b4252;
+  }
+
+  main.tournament .bracket-list .bracket__champ,
+  main.tournament .bracket-list .comp-places {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  main.tournament .bracket-list .t-slot__belt {
+    width: 0.72rem;
+    height: 0.72rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--belt-cloth, #6a6f7a);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  }
+
+  main.tournament .bracket-list .t-slot__belt--white { --belt-cloth: #f7f7f5; box-shadow: 0 0 0 1px rgba(20, 22, 28, 0.45); }
+  main.tournament .bracket-list .t-slot__belt--blue { --belt-cloth: #1d4ed8; }
+  main.tournament .bracket-list .t-slot__belt--purple { --belt-cloth: #7a3ec8; }
+  main.tournament .bracket-list .t-slot__belt--brown { --belt-cloth: #a56b45; }
+  main.tournament .bracket-list .t-slot__belt--black { --belt-cloth: #161616; }
+  main.tournament .bracket-list .t-slot__belt--grey { --belt-cloth: #c5c8d0; }
+  main.tournament .bracket-list .t-slot__belt--yellow { --belt-cloth: #e0bc12; }
+  main.tournament .bracket-list .t-slot__belt--orange { --belt-cloth: #e06a00; }
+  main.tournament .bracket-list .t-slot__belt--green { --belt-cloth: #2d7a3a; }
+  main.tournament .bracket-list .t-slot__belt--custom { --belt-cloth: #c9a227; }
+
+  /* A real belt dot replaces the kids theme's generic purple mark on that row. */
+  main.tournament .bracket-list .t-slot__who:has(.t-slot__belt)::before {
+    content: none;
+  }
+
+  /* The website can hide WIN/DQ/SCORE in TV Clean. On iOS the list is the only screen, so the pills stay. */
+  html.ios-white .tournament.tournament--clean .bracket-list .t-slot__marks,
+  html.ios-white .tournament.tournament--clean .bracket-list .t-match__play {
+    display: grid;
+  }
+}

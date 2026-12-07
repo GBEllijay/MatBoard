@@ -48,4 +48,8 @@ test('bracket name fields stay about 20 characters wide beside WIN and DQ', () =
   assert.match(board, /grid-template-columns: max-content auto;/);
   assert.match(board, /text-overflow: ellipsis;/);
   assert.match(board, /html\.ios-white \.tournament\.tournament--clean \.t-slot__marks,\s*html\.ios-white \.tournament\.tournament--clean \.t-match__play \{\s*display: grid;/);
+  assert.match(
+    board,
+    /html\.ios-white \.tournament\.tournament--clean \.bracket-list \.t-slot__marks,\s*html\.ios-white \.tournament\.tournament--clean \.bracket-list \.t-match__play \{\s*display: grid;/,
+  );
 });

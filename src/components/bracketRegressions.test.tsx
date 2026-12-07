@@ -11,6 +11,7 @@ import { MatchControllerPage } from '../pages/MatchController.tsx';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TournamentPage } from '../pages/Tournament.tsx';
 import { openBracketBout } from '../lib/bracketBout.ts';
+import { portraitMatchOrder } from '../lib/portraitBracket.ts';
 import { BRACKET_CLEAN_KEY, setBracketClean } from '../lib/bracketCleanMode.ts';
 import { setBracketTheme } from '../lib/bracketTheme.ts';
 import { setWhiteUnlocked, lockWhite } from '../lib/whiteUnlock.ts';
@@ -38,6 +39,7 @@ import {
   STORAGE_KEY,
   renameActiveBracket,
   getLibrary,
+  nextSlot,
   switchBracket,
 } from '../lib/tournamentStore.ts';
 
@@ -1530,6 +1532,121 @@ test('iOS white bracket runs a 4-person draw from the website page: Score, contr
     window.setInterval = realSetInterval;
     unmount(mounted);
     setBracketClean(false);
+    resetTournament();
+  }
+});
+
+test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, and undo', async () => {
+  resetTournament();
+  resetBracketRosterForTests();
+  setBracketClean(true);
+  setCompetitorCount(15);
+  const names = [
+    'Mat Burns',
+    'Justin Fulgard',
+    'Brittney Slicer',
+    'Landon Topp',
+    'Flo Rolles',
+    'Sydney Barr',
+    'Neonne Bellay',
+    'Kip E. Skape',
+    'Barry M. Bolo',
+    'Ezekiel Tapper',
+    'Merrick Khana',
+    'Rodney Shields',
+    'Finn Ishur',
+    'Kay Gard',
+    'Anne Cullock',
+  ];
+  addBracketRosterEntry({ name: 'Brittney Slicer', gym: 'Riverside', weight: '125', division: 'Adult', age: '26', rank: 'Blue' });
+  fillSeedNames(names);
+  const previousWidth = window.innerWidth;
+  const previousHeight = window.innerHeight;
+  const previousMatchMedia = window.matchMedia.bind(window);
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+  window.matchMedia = (query: string) => {
+    const matches = query === '(orientation: portrait) and (max-width: 900px)';
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent() {
+        return false;
+      },
+    } as MediaQueryList;
+  };
+
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  const click = async (el: Element | null | undefined) => {
+    assert.ok(el instanceof HTMLElement, 'missing control');
+    await act(async () => {
+      el.click();
+    });
+    await settle();
+  };
+  try {
+    await settle();
+    const list = document.querySelector('[data-testid="portrait-bracket-list"]');
+    assert.ok(list instanceof HTMLElement, 'portrait list is mounted');
+    assert.equal(document.querySelector('.bracket'), null, 'the two-sided tree is not mounted in portrait');
+    const ids = [...list.querySelectorAll('[data-match-id]')].map((el) => el.getAttribute('data-match-id'));
+    assert.deepEqual(ids, portraitMatchOrder(getTournament()));
+    assert.equal(ids[2], 'r16-2');
+    assert.match(list.textContent ?? '', /Round of 16 · Match 3/);
+    const headers = [...list.querySelectorAll('.bracket-list__round')].map((el) => el.textContent);
+    assert.deepEqual(headers, ['Round of 16', 'Quarterfinals', 'Semifinals', 'Finals', 'Champion']);
+    const finals = list.querySelector('[data-match-id="final-0"]');
+    assert.ok(finals instanceof HTMLElement);
+    assert.equal(finals.classList.contains('t-match--final'), true);
+    assert.match(finals.textContent ?? '', /Championship match/);
+    assert.match(finals.textContent ?? '', /Finals/);
+    const rounds = [...list.querySelectorAll('[data-round]')].map((el) => el.getAttribute('data-round'));
+    assert.ok(rounds.indexOf('final') < rounds.indexOf('champion'));
+
+    const bye = [...list.querySelectorAll('[data-match-id]')].find((el) => el.querySelector('.t-slot__bye'));
+    assert.ok(bye instanceof HTMLElement, 'a derived bye shows BYE');
+    assert.equal(bye.querySelectorAll('.t-mark--win').length, 0);
+    assert.match(bye.textContent ?? '', /BYE/);
+
+    const playable = [...list.querySelectorAll('[data-match-id]')].find(
+      (el) => el.querySelectorAll('.t-mark--win').length === 2 && el.getAttribute('data-match-id') !== 'final-0',
+    );
+    assert.ok(playable instanceof HTMLElement);
+    assert.equal(playable.querySelectorAll('.t-mark--dq').length, 2);
+    assert.ok(playable.querySelector('button.t-score'));
+    const belt = list.querySelector('.t-slot__belt--blue');
+    assert.ok(belt instanceof HTMLElement, 'roster belt stays a dot on the name row');
+    assert.equal(belt.getAttribute('aria-label'), 'Blue belt');
+
+    const playedId = playable.getAttribute('data-match-id');
+    assert.ok(playedId);
+    const winnerName = slotName(getTournament(), `${playedId}-a`);
+    assert.ok(winnerName.trim(), 'the winning row has a name');
+    const advancedSlot = nextSlot(playedId as 'r16-0');
+    assert.equal(slotName(getTournament(), advancedSlot), '', 'the next card is empty before the win');
+    await click(playable.querySelector('.t-mark--win'));
+    const points = [...document.querySelectorAll('.outcome-pick')].find((el) => el.querySelector('strong')?.textContent === 'Points');
+    await click(points);
+    assert.ok(getTournament().results[playedId as 'r16-0'], 'WIN records the bout');
+    assert.equal(slotName(getTournament(), advancedSlot), winnerName, 'the winner flows into the next match card');
+    const shown = [...list.querySelectorAll('input')].filter((el) => el instanceof HTMLInputElement && el.value === winnerName);
+    assert.equal(shown.length, 2, 'the winner is on this card and the next one');
+
+    await click(playable.querySelector('button.t-undo'));
+    assert.equal(getTournament().results[playedId as 'r16-0'], undefined, 'undo clears that bout');
+    assert.equal(slotName(getTournament(), advancedSlot), '', 'undo pulls the winner back out of the next card');
+  } finally {
+    unmount(mounted);
+    window.matchMedia = previousMatchMedia;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: previousWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: previousHeight });
+    setBracketClean(false);
+    resetBracketRosterForTests();
     resetTournament();
   }
 });
