@@ -20278,8 +20278,11 @@ a.plan-pick {
 
 .white-roster__lead,
 .white-roster__empty {
-  color: #e7edf6;
+  color: #f5f8fc;
   line-height: 1.45;
+  background: #0b1220;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
 }
 
 .white-roster__add,
