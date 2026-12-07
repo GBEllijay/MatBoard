@@ -240,5 +240,9 @@
   "faqandroid-installP0": "Abre advantagebjjtimer.com en Chrome y sigue estos pasos. Después, abre Advantage desde su icono. Otros navegadores de Android tienen una opción parecida, Agregar a pantalla de inicio, en su menú.",
   "faqandroid-installS0": "Toca el menú de tres puntos, arriba a la derecha.",
   "faqandroid-installS1": "Toca Instalar app (en algunos teléfonos dice Agregar a pantalla de inicio).",
-  "faqandroid-installS2": "Toca Instalar. Advantage aparece junto a tus otras apps."
+  "faqandroid-installS2": "Toca Instalar. Advantage aparece junto a tus otras apps.",
+  "appStoreComingSoon": "Muy pronto en el App Store",
+  "homeMark": "Inicio de Advantage",
+  "heroScoreboardAlt": "Marcador de Advantage con dos atletas y el reloj del combate en 05:00",
+  "heroTimerAlt": "Temporizador de rounds de Advantage en el round 1 de 5, en 05:00"
 }

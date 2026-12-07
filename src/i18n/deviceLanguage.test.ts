@@ -40,6 +40,8 @@ test('a filled catalog translates, and an empty string still falls back to Engli
   try {
     assert.equal(t('scoreboard:blue'), 'Azul');
     assert.equal(t('scoreboard:whiteSide'), 'Branco');
+    assert.equal(t('scoreboard:colorName', { color: t('scoreboard:blue') }), 'Nome (Azul)');
+    assert.equal(t('scoreboard:colorName', { color: t('scoreboard:whiteSide') }), 'Nome (Branco)');
     assert.equal(t('help:startAdvantage'), 'Start Advantage');
   } finally {
     await i18n.changeLanguage('en');
@@ -64,4 +66,24 @@ test('es-ES uses a Spain string, then es-419, then English', async () => {
     await i18n.changeLanguage('en');
   }
   assert.equal(t('scoreboard:blue'), 'Blue');
+});
+
+test('colorName uses the translated side name in every locale', async () => {
+  const cases = [
+    ['es-419', 'Nombre ({{color}})', 'Azul', 'Blanco', 'Nombre (Azul)', 'Nombre (Blanco)'],
+    ['pt-BR', 'Nome ({{color}})', 'Azul', 'Branco', 'Nome (Azul)', 'Nome (Branco)'],
+    ['ja', '{{color}}の選手名', '青', '白', '青の選手名', '白の選手名'],
+  ] as const;
+  try {
+    for (const [lng, pattern, blue, white, blueName, whiteName] of cases) {
+      i18n.addResource(lng, 'scoreboard', 'colorName', pattern);
+      i18n.addResource(lng, 'scoreboard', 'blue', blue);
+      i18n.addResource(lng, 'scoreboard', 'whiteSide', white);
+      await i18n.changeLanguage(lng);
+      assert.equal(t('scoreboard:colorName', { color: t('scoreboard:blue') }), blueName);
+      assert.equal(t('scoreboard:colorName', { color: t('scoreboard:whiteSide') }), whiteName);
+    }
+  } finally {
+    await i18n.changeLanguage('en');
+  }
 });

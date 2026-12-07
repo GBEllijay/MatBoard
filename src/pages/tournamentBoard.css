@@ -236,8 +236,11 @@ main.tournament > .tournament__tools .tournament__actions {
 
   main.tournament > .tournament__tools .tournament__actions {
     display: flex;
+    flex: 1 1 auto;
     flex-wrap: nowrap;
     justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;

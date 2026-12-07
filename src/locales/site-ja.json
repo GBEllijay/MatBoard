@@ -152,5 +152,9 @@
   "faqandroid-installS1": "「アプリをインストール」をタップします（機種によっては「ホーム画面に追加」と表示されます）。",
   "faqandroid-installS2": "「インストール」をタップします。Advantageが、ほかのアプリと並んで表示されます。",
   "privacy": "プライバシーポリシー",
-  "terms": "利用規約"
+  "terms": "利用規約",
+  "appStoreComingSoon": "App Storeに近日公開",
+  "homeMark": "Advantageのホーム",
+  "heroScoreboardAlt": "Advantageのスコアボード。選手が2人、試合時計は05:00",
+  "heroTimerAlt": "Advantageのラウンドタイマー。5ラウンド中の1ラウンド目、05:00"
 }

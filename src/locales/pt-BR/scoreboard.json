@@ -143,7 +143,7 @@
   "pointThreshold": "Limite de pontos",
   "points": "pontos",
   "name": "Nome ",
-  "colorName": "Nome {{color}}",
+  "colorName": "Nome ({{color}})",
   "gym": "Academia ",
   "clockRunning": "Rodando",
   "clockEnded": "Encerrado",

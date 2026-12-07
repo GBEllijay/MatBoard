@@ -5302,7 +5302,13 @@ label {
 .toggle {
   grid-template-columns: auto 1fr;
   align-items: center;
+  gap: 0.75rem;
   margin: 0.55rem 0;
+}
+
+.toggle input[type='range'] {
+  width: 100%;
+  min-width: 8rem;
 }
 
 .controller .toggle input[type='checkbox'],
@@ -14532,10 +14538,14 @@ html.lesson-cover-open body {
 
 .home--white .names-sheet__grid thead th {
   background: #e8eee6;
-  color: #4a5a48;
+  color: #243028;
   font-weight: 700;
   text-align: center;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .home--white .names-sheet__corner,
@@ -15075,6 +15085,10 @@ html:not(:lang(en)) .home--white .rounds-card__titles > strong {
   text-wrap: balance;
   line-height: 1.15;
   font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .home--white .rounds-card__titles > .mode-card__sub {
@@ -22161,10 +22175,14 @@ a.plan-pick {
   top: 0;
   z-index: 3;
   background: #e8eee6;
-  color: #4a5a48;
+  color: #243028;
   font-weight: 700;
   text-align: center;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .bracket-roster .names-sheet__corner,
