@@ -540,7 +540,7 @@ export function TournamentPage() {
                   places={places}
                   champion={champion}
                   fromWhite={fromWhite}
-                  plainCoach={plainCoach}
+                  forStudents={plainCoach}
                 />
               }
               places={compSkin === 'comp-podium' ? <PlaceTabs second={places.second} third={places.third} /> : null}
@@ -589,7 +589,7 @@ export function TournamentPage() {
               places={places}
               champion={champion}
               fromWhite={fromWhite}
-              plainCoach={plainCoach}
+              forStudents={plainCoach}
             />
             {compSkin === 'comp-podium' ? <PlaceTabs second={places.second} third={places.third} /> : null}
           </div>
@@ -1392,7 +1392,7 @@ function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; 
   const belt = beltDot
     ? slotBelt(name, {
         fromWhite: slotFromWhite,
-        plainCoach,
+        forStudents: plainCoach,
         students: roster.students,
         entries: bracketRoster.entries,
       })
@@ -1544,7 +1544,7 @@ function slotBelt(
   name: string,
   source: {
     fromWhite: boolean;
-    plainCoach: boolean;
+    forStudents: boolean;
     students: Parameters<typeof studentRosterCards>[0];
     entries: Parameters<typeof findBracketRosterName>[0];
   },
@@ -1553,7 +1553,7 @@ function slotBelt(
   if (!trimmed) return '';
   if (source.fromWhite || IOS_WHITE_BUNDLE) return findBracketRosterName(source.entries, trimmed)?.rank ?? '';
   const cards =
-    source.plainCoach && !IOS_WHITE_BUNDLE ? studentRosterCards(source.students) : competitorCards(source.students);
+    source.forStudents && !IOS_WHITE_BUNDLE ? studentRosterCards(source.students) : competitorCards(source.students);
   return findStudentByName(cards, trimmed)?.belt ?? '';
 }
 
@@ -1606,7 +1606,7 @@ function ChampionCard({
   places,
   champion,
   fromWhite,
-  plainCoach,
+  forStudents,
 }: {
   shownTheme: string;
   champLabel: string;
@@ -1616,9 +1616,9 @@ function ChampionCard({
   places: PodiumPlaces;
   champion: string;
   fromWhite: boolean;
-  plainCoach: boolean;
+  forStudents: boolean;
 }) {
-  const nameList = fromWhite ? 'white' : plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor';
+  const nameList = fromWhite ? 'white' : forStudents && !IOS_WHITE_BUNDLE ? 'student' : 'competitor';
   return (
     <div className={`bracket__champ${champLabel ? ' is-filled' : ''}${kidsWin ? ' is-kids-win' : ''}${shownTheme === 'podium' ? ' bracket__champ--podium' : ''}`}>
       {shownTheme === 'podium' ? (
