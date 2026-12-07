@@ -1,0 +1,4 @@
+﻿key,english,translation,notes
+brackets:athleteNames,Athlete names,選手の名前,"White bracket “Edit names” heading. Contrasts with Student names (生徒の名前). Same wording as brackets:competitorNames. 選手, not アスリート."
+brackets:athleteName,Athlete name,選手名,"Empty seed field. Shorter than the heading, same as brackets:athleteNamePlaceholder. Alternative: 選手の名前."
+brackets:athleteNameN,Athlete {{n}},選手{{n}},Accessible name for seed {{n}}. Same pattern as brackets:competitorN. Placeholder kept.
