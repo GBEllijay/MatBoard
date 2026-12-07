@@ -5395,14 +5395,17 @@ label {
   border-radius: 14px;
   padding: 0.85rem 0.95rem;
   min-height: 44px;
-  font: inherit;
+  font-family: inherit;
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .controller__meta select option {
+  font-family: inherit;
   font-size: 1.05rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .language-setting {
