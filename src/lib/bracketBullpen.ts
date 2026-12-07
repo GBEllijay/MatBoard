@@ -5,6 +5,7 @@
  */
 
 import type { BracketMatchId } from './tournamentStore.ts';
+import { t } from '../i18n/t.ts';
 
 export type HeaderMark = 'wait' | 'hot' | 'ready' | 'done';
 export type RowPresence = 'empty' | 'out' | 'in' | 'ready';
@@ -94,9 +95,9 @@ export function winnerOfLabel(feederId: BracketMatchId | string, threePerson = f
   const prefix = dash >= 0 ? feederId.slice(0, dash) : feederId;
   const index = Number(feederId.slice(dash + 1));
   const n = Number.isFinite(index) ? index + 1 : 1;
-  if (threePerson && feederId === 'sf-0') return 'Winner of Semifinal 1';
-  if (threePerson && feederId === 'sf-1') return 'Winner of Consolation 1';
-  if (prefix === 'sf') return `Winner of Semifinal ${n}`;
-  if (prefix === 'final') return 'Winner of Finals';
-  return `Winner of Match ${n}`;
+  if (threePerson && feederId === 'sf-0') return t('brackets:winnerSemifinal', { n: 1 });
+  if (threePerson && feederId === 'sf-1') return t('brackets:winnerConsolation', { n: 1 });
+  if (prefix === 'sf') return t('brackets:winnerSemifinal', { n });
+  if (prefix === 'final') return t('brackets:winnerFinals');
+  return t('brackets:winnerMatch', { n });
 }

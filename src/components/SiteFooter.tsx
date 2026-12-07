@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom';
 import { isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
+import { tx, t } from '../i18n/t.ts';
 import {
+
   SITE_FEEDBACK_EMAIL,
   SITE_FEEDBACK_LEAD,
   SITE_OWNER_LINE,
@@ -14,17 +16,17 @@ export function SiteFooter({
   const trimPublic = isPublicHostGateInBrowser();
   return (
     <footer className="site-footer">
-      <p>{SITE_OWNER_LINE}</p>
+      <p>{tx(SITE_OWNER_LINE)}</p>
       <p>
-        {SITE_FEEDBACK_LEAD}{' '}
+        {tx(SITE_FEEDBACK_LEAD)}{' '}
         <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>
       </p>
-      <nav className="site-footer__legal" aria-label="Help and legal">
-        {hideAccount ? null : <Link to="/account">Account</Link>}
+      <nav className="site-footer__legal" aria-label={t('ios:helpAndLegal')}>
+        {hideAccount ? null : <Link to="/account">{t('common:account')}</Link>}
         {trimPublic ? null : <AlphaTesterLink />}
-        <Link to="/faq">FAQ</Link>
-        <Link to="/privacy">Privacy Policy</Link>
-        <Link to="/terms">Terms of Service</Link>
+        <Link to="/faq">{t('ios:faq')}</Link>
+        <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
+        <Link to="/terms">{t('common:termsOfService')}</Link>
       </nav>
       {/* TEMPORARY UPDATE BUTTON — delete this line with src/components/UpdateToLatestButton.tsx */}
       <UpdateToLatestButton />

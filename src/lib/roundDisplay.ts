@@ -1,3 +1,4 @@
+import { t, tx } from '../i18n/t.ts';
 import { roundChoiceLabel } from './matchRound.ts';
 
 /**
@@ -10,10 +11,10 @@ export function roundDisplay(round: string, linked: boolean): string {
   const value = round.trim();
   if (!value) return '';
   const known = roundChoiceLabel(value);
-  if (known) return known;
+  if (known) return tx(known);
   if (linked) return value;
   const body = value.replace(/^(?:round\s+)+/i, '').trim();
-  if (!body) return 'Round';
+  if (!body) return t('scoreboard:roundWord');
   if (NAMED_ROUND.test(body)) return body;
-  return `Round ${body}`;
+  return t('scoreboard:roundWithBody', { body });
 }

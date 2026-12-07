@@ -1,4 +1,6 @@
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   supported: boolean;
@@ -20,12 +22,12 @@ export function FullscreenChip({ supported, active, nudge, shortcut, onToggle }:
       }}
     >
       {active
-        ? 'Exit fullscreen'
+        ? t('timer:exitFullscreen')
         : IOS_WHITE_BUNDLE
-          ? 'Fullscreen'
+          ? t('timer:fullscreen')
           : shortcut
-            ? 'Fullscreen · F'
-            : 'Fullscreen'}
+            ? t('timer:fullscreenF')
+            : t('timer:fullscreen')}
     </button>
   );
 }

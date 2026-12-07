@@ -14,6 +14,8 @@
  * flags, and Drive / OneDrive sign-in on this origin stay put.
  */
 import { useEffect, useId, useState } from 'react';
+import { t } from '../i18n/t.ts';
+
 
 /** Flip to false to hide the button. The mounts can stay until the file is deleted. */
 export const SHOW_UPDATE_TO_LATEST = true;
@@ -122,7 +124,7 @@ export function UpdateToLatestButton() {
       <button
         type="button"
         className="update-latest__button"
-        aria-label="Update to latest"
+        aria-label={t('common:updateToLatest')}
         aria-describedby={noteId}
         disabled={busy}
         onClick={() => {
@@ -131,13 +133,12 @@ export function UpdateToLatestButton() {
           void applyLatestBuild().catch(() => setBusy(false));
         }}
       >
-        <span className="update-latest__label">{busy ? 'Updating…' : 'Update to latest'}</span>
-        <small className="update-latest__stamp">This build: {label}</small>
-        {newer ? <small className="update-latest__ready">Newer build is ready</small> : null}
+        <span className="update-latest__label">{busy ? t('common:updating') : t('common:updateToLatest')}</span>
+        <small className="update-latest__stamp">{t('common:thisBuild')}{label}</small>
+        {newer ? <small className="update-latest__ready">{t('common:newerBuildIsReady')}</small> : null}
       </button>
       <p id={noteId} className="update-latest__note">
-        Saved data on this device stays.
-      </p>
+        {t('common:savedDataOnThisDeviceStays')}</p>
     </div>
   );
 }

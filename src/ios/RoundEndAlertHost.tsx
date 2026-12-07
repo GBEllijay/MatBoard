@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { getTraining, remainingTraining, subscribeTraining } from '../lib/trainingStore';
 import { AdvantageRoundEndAlerts } from './roundEndAlertsPlugin';
+import { tx, t } from '../i18n/t.ts';
 import {
+
   ROUND_END_ALERT_CARD_COPY,
   ROUND_END_ALERT_NOT_NOW,
   ROUND_END_ALERT_TURN_ON,
@@ -109,7 +111,7 @@ export function RoundEndAlertHost() {
 
   return (
     <aside className="ios-round-alert" role="dialog" aria-modal="false" aria-labelledby="ios-round-alert-title">
-      <p id="ios-round-alert-title">{ROUND_END_ALERT_CARD_COPY}</p>
+      <p id="ios-round-alert-title">{tx(ROUND_END_ALERT_CARD_COPY)}</p>
       <div className="ios-round-alert__actions">
         <button
           type="button"
@@ -119,15 +121,14 @@ export function RoundEndAlertHost() {
             void turnOnRoundEndAlerts(localStorage, AdvantageRoundEndAlerts);
           }}
         >
-          {ROUND_END_ALERT_TURN_ON}
+          {tx(ROUND_END_ALERT_TURN_ON)}
         </button>
         <button type="button" className="btn btn--ghost" onClick={close}>
-          {ROUND_END_ALERT_NOT_NOW}
+          {tx(ROUND_END_ALERT_NOT_NOW)}
         </button>
       </div>
-      <button type="button" className="ios-round-alert__dismiss" aria-label="Dismiss" onClick={close}>
-        ×
-      </button>
+      <button type="button" className="ios-round-alert__dismiss" aria-label={t('ios:dismiss')} onClick={close}>
+        {t('ios:text')}</button>
     </aside>
   );
 }

@@ -2,6 +2,8 @@ import type { ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useTimedHold, type HoldClock } from '../hooks/useTimedHold';
 import { HOLD_MS } from '../lib/holdDuration';
+import { t } from '../i18n/t.ts';
+
 
 const RING_R = 42;
 const RING_C = 2 * Math.PI * RING_R;
@@ -19,8 +21,8 @@ export function HoldRing({ progress }: { progress: number }) {
       aria-valuemin={0}
       aria-valuemax={3}
       aria-valuenow={seconds}
-      aria-valuetext={`${seconds} of 3 seconds`}
-      aria-label="Hold progress"
+      aria-valuetext={t('timer:secondsOf3Seconds', { seconds: seconds })}
+      aria-label={t('timer:holdProgress')}
       data-progress={shown.toFixed(3)}
     >
       <circle className="hold-ring__halo" cx="50" cy="50" r={RING_R} />

@@ -1,4 +1,6 @@
 import { beltChipKey, beltTipRankBar, canonicalBelt } from '../lib/rosterStore';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   belt: string;
@@ -24,7 +26,7 @@ export function BeltPill({ belt, labelled = true }: Props) {
       data-belt={key}
       data-bar={bar}
       role={labelled ? 'img' : undefined}
-      aria-label={labelled ? `${canonical} belt` : undefined}
+      aria-label={labelled ? t('roster:canonicalBelt', { canonical: canonical }) : undefined}
       aria-hidden={labelled ? undefined : true}
     >
       <span className={`belt-tip__bar belt-tip__bar--${bar}`} />

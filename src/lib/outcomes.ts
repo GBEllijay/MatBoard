@@ -1,5 +1,12 @@
 /** Shared bout outcomes for live Match and Mock Tournament. */
 
+import { t } from '../i18n/t.ts';
+
+/**
+ * Labels are translated. The enum values (submission, points, technical, …)
+ * stay English and are what gets stored and parsed.
+ */
+
 export type Side = 'blue' | 'white';
 
 export type OutcomeCall = 'win' | 'dq';
@@ -50,31 +57,57 @@ export type MatchOutcome = BoutOutcome & {
 };
 
 export const WIN_METHOD_LABELS: Record<WinMethod, string> = {
-  submission: 'Submission',
-  points: 'Points',
-  decision: 'Decision',
+  get submission() {
+    return t('scoreboard:winMethod_submission');
+  },
+  get points() {
+    return t('scoreboard:winMethod_points');
+  },
+  get decision() {
+    return t('scoreboard:winMethod_decision');
+  },
 };
 
 export const WIN_METHOD_HINTS: Record<WinMethod, string> = {
-  submission: 'Tap out',
-  points: 'Scoreboard decision',
-  decision: 'Referee decision',
+  get submission() {
+    return t('scoreboard:winHint_submission');
+  },
+  get points() {
+    return t('scoreboard:winHint_points');
+  },
+  get decision() {
+    return t('scoreboard:winHint_decision');
+  },
 };
 
 export const DQ_REASON_LABELS: Record<DqReason, string> = {
-  technical: 'Technical',
-  medical: 'Medical',
+  get technical() {
+    return t('scoreboard:dqReason_technical');
+  },
+  get medical() {
+    return t('scoreboard:dqReason_medical');
+  },
 };
 
 export const DQ_REASON_HINTS: Record<DqReason, string> = {
-  technical: 'Rules or conduct',
-  medical: 'Can’t continue',
+  get technical() {
+    return t('scoreboard:dqHint_technical');
+  },
+  get medical() {
+    return t('scoreboard:dqHint_medical');
+  },
 };
 
 export const SCORE_REASON_LABELS: Record<ScoreDecisionReason, string> = {
-  points: 'By points',
-  advantages: 'By advantages',
-  penalties: 'By penalties',
+  get points() {
+    return t('scoreboard:scoreReason_points');
+  },
+  get advantages() {
+    return t('scoreboard:scoreReason_advantages');
+  },
+  get penalties() {
+    return t('scoreboard:scoreReason_penalties');
+  },
 };
 
 export function isWinMethod(value: unknown): value is WinMethod {
@@ -191,9 +224,9 @@ export function outcomeBanner(
 ): { side: Side; kind: 'win' | 'dq'; text: string } | null {
   if (!outcome) return null;
   if (outcome.call === 'win') {
-    return { side: outcome.side, kind: 'win', text: 'Winner' };
+    return { side: outcome.side, kind: 'win', text: t('scoreboard:bannerWinner') };
   }
-  return { side: outcome.side, kind: 'dq', text: 'Disqualification' };
+  return { side: outcome.side, kind: 'dq', text: t('scoreboard:bannerDq') };
 }
 
 export function outcomeSubtitle(outcome: MatchOutcome | null): string | null {
@@ -209,11 +242,11 @@ export function outcomeSubtitle(outcome: MatchOutcome | null): string | null {
 export function outcomeSplashLine(outcome: MatchOutcome | null): string | null {
   if (!outcome) return null;
   if (outcome.call === 'win') {
-    if (outcome.method === 'submission') return 'Winner by submission';
-    if (outcome.method === 'decision') return 'Winner by decision';
-    return 'Winner by points';
+    if (outcome.method === 'submission') return t('scoreboard:splashSubmission');
+    if (outcome.method === 'decision') return t('scoreboard:splashDecision');
+    return t('scoreboard:splashPoints');
   }
-  return outcome.reason === 'medical' ? 'Disqualified — Medical' : 'Disqualified — Technical';
+  return outcome.reason === 'medical' ? t('scoreboard:splashDqMedical') : t('scoreboard:splashDqTechnical');
 }
 
 export function needsRefDecision(match: {

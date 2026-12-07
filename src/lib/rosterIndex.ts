@@ -1,3 +1,5 @@
+import { activeLocale } from '../i18n/t.ts';
+
 /**
  * Student and Competitor roster order and the A–Z jump index.
  * Stored roster order stays first-name (`sortStudents`). The list on screen
@@ -18,7 +20,7 @@ export type RosterIndexEntry = {
 };
 
 export function rosterNameParts(name: string): { first: string; last: string } {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name.normalize('NFKC').replace(/\u3000/g, ' ').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return { first: '', last: '' };
   if (parts.length === 1) return { first: parts[0], last: parts[0] };
   return { first: parts.slice(0, -1).join(' '), last: parts[parts.length - 1] };
@@ -47,11 +49,8 @@ export function compareRosterNames(a: string, b: string, mode: RosterSortMode): 
   const primaryB = mode === 'last' ? pb.last : pb.first;
   const secondaryA = mode === 'last' ? pa.first : pa.last;
   const secondaryB = mode === 'last' ? pb.first : pb.last;
-  return (
-    primaryA.localeCompare(primaryB, undefined, { sensitivity: 'base' }) ||
-    secondaryA.localeCompare(secondaryB, undefined, { sensitivity: 'base' }) ||
-    a.localeCompare(b, undefined, { sensitivity: 'base' })
-  );
+  const collator = new Intl.Collator(activeLocale(), { sensitivity: 'base' });
+  return collator.compare(primaryA, primaryB) || collator.compare(secondaryA, secondaryB) || collator.compare(a, b);
 }
 
 export function sortRoster<T extends { name: string }>(rows: readonly T[], mode: RosterSortMode): T[] {

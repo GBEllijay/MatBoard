@@ -1,3 +1,4 @@
+import { localeUpper, t } from '../i18n/t.ts';
 import { formatMss } from './format.ts';
 import type { TrainingState } from './trainingStore.ts';
 
@@ -10,7 +11,7 @@ export type RoundsCardPreview = {
   work: string;
   header: string;
   restLine: string;
-  roundTimeLabel: 'ROUND TIME';
+  roundTimeLabel: string;
 };
 
 /** Copy for the White hub Rounds TV preview. Uses saved timer settings. */
@@ -18,7 +19,13 @@ export function roundsCardPreview(input: RoundsCardPreviewInput): RoundsCardPrev
   const work = formatMss(Math.max(0, Math.round(input.workMs / 1000)));
   const rest = formatMss(Math.max(0, Math.round(input.breakMs / 1000)));
   const current = Math.max(1, Math.floor(input.currentRound) || 1);
-  const header = input.endless ? `WORK · ROUND ${current}` : `WORK · ROUND ${current} / ${input.rounds}`;
-  const restLine = input.endless ? `REST ${rest} · ENDLESS` : `REST ${rest} · ${input.rounds} ROUNDS`;
-  return { work, header, restLine, roundTimeLabel: 'ROUND TIME' };
+  const header = localeUpper(
+    input.endless
+      ? t('timer:workRoundEndless', { current })
+      : t('timer:workRoundOf', { current, rounds: input.rounds }),
+  );
+  const restLine = localeUpper(
+    input.endless ? t('timer:restEndless', { rest }) : t('timer:restRounds', { rest, rounds: input.rounds }),
+  );
+  return { work, header, restLine, roundTimeLabel: localeUpper(t('timer:roundTime')) };
 }

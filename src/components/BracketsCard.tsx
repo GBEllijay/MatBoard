@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { BeltRail } from './BeltRail';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Brackets card for the White hub and the iOS home.
@@ -11,18 +13,15 @@ export function BracketsCard() {
   return (
     <article className="mode-card mode-card--brackets" id="brackets">
       <BeltRail kind="white" />
-      <Link className="mode-card__hit" to={WHITE_BRACKETS_PATH} tabIndex={-1} aria-label="Open Brackets" />
+      <Link className="mode-card__hit" to={WHITE_BRACKETS_PATH} tabIndex={-1} aria-label={t('brackets:openBrackets')} />
       <BracketsPreview />
-      <strong>Brackets</strong>
-      <span className="mode-card__sub">Mock tournament</span>
+      <strong>{t('brackets:brackets')}</strong>
+      <span className="mode-card__sub">{t('brackets:mockTournament')}</span>
       <span>
-        Run a mock tournament on a gym TV or device. Fill the bracket and advance winners right on the screen.
-        Supports brackets of up to 64 competitors, with skins and saved boards.
-      </span>
+        {t('brackets:runAMockTournamentOnAGymTv')}</span>
       <div className="mode-card__actions">
         <Link className="btn" to={WHITE_BRACKETS_PATH}>
-          Brackets
-        </Link>
+          {t('brackets:brackets')}</Link>
       </div>
     </article>
   );
@@ -36,7 +35,7 @@ function BracketsPreview() {
         <source srcSet="/white/brackets-advantage.webp" type="image/webp" />
         <img
           src="/white/brackets-advantage.jpg"
-          alt="Advantage bracket, 16 competitors, championship match in the center"
+          alt={t('brackets:advantageBracket16CompetitorsChampionshipMatchIn')}
           width={1280}
           height={720}
           decoding="async"

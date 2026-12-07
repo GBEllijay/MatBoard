@@ -4,6 +4,8 @@ import { releaseTextFocus } from '../lib/keepFieldVisible';
 import { lockPageScroll, unlockPageScroll } from '../lib/pageScrollLock';
 import { armOptionsCloseGuard, swallowLeftoverClick } from '../lib/optionsReopenGuard';
 import { popSheetLayer, pushSheetLayer } from '../lib/sheetLayer';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   open: boolean;
@@ -116,7 +118,7 @@ export function Sheet({
       aria-modal="true"
       aria-labelledby={titleId}
     >
-      <button className="sheet__backdrop" aria-label="Close options" onClick={() => closeFromPointer({ currentTarget: null })} />
+      <button className="sheet__backdrop" aria-label={t('help:closeOptions')} onClick={() => closeFromPointer({ currentTarget: null })} />
       <div className="sheet__panel" onClick={(event) => event.stopPropagation()}>
         <div className="sheet__head">
           <h2 id={titleId}>{title}</h2>
@@ -131,8 +133,7 @@ export function Sheet({
               closeFromPointer(event);
             }}
           >
-            Close
-          </button>
+            {t('help:close')}</button>
         </div>
         <div className="sheet__body">{children}</div>
         {footer ? <div className="sheet__footer">{footer}</div> : null}

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
+import { I18nRoot } from './i18n/I18nRoot.tsx';
 import App from './App';
 import { installStudentMockGuard } from './lib/studentDemo';
 import { installStudentProfileScope } from './lib/studentProfiles';
@@ -17,6 +18,7 @@ import { armAudioUnlockOnFirstGesture } from './lib/audio';
 import { installPickerZoomReset } from './lib/pageScale';
 import { setPlaybackAudioSession, watchInstalledPersistence } from './lib/offlineShell';
 import './index.css';
+import './i18n/locale.css';
 import './skins/whiteSkins.css';
 
 installStudentMockGuard();
@@ -46,7 +48,9 @@ void settleOneDriveRedirect()
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <BrowserRouter>
-          <App />
+          <I18nRoot>
+            <App />
+          </I18nRoot>
         </BrowserRouter>
       </StrictMode>,
     );

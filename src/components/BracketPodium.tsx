@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import type { PodiumPlaces } from '../lib/bracketPodium';
+import { t } from '../i18n/t.ts';
+
 
 export function BracketMatEdgeBottom() {
   return <div className="mat-edge mat-edge--bottom" aria-hidden="true" />;
@@ -30,7 +32,7 @@ function Step({
   return (
     <div
       className={`podium-banner__step podium-banner__step--${label} ${filled ? 'is-filled' : ''}`}
-      aria-label={filled ? `${rank}: ${names.join(' and ')}` : rank}
+      aria-label={filled ? t('brackets:rankV1', { rank: rank, v1: names.join(' and ') }) : rank}
     >
       <span className="podium-banner__place">{label}</span>
       {filled ? (
@@ -61,7 +63,7 @@ export function BracketPodiumBanner({
     <div
       className={`podium-banner${showSecond || showThird ? ' podium-banner--places' : ' podium-banner--champ-only'}`}
       role="group"
-      aria-label="Podium"
+      aria-label={t('brackets:podium')}
     >
       {showSecond ? <Step place={2} names={[places.second]} /> : null}
       <Step place={1} names={places.first ? [places.first] : []}>

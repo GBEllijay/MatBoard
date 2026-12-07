@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Sheet } from './Sheet';
+import { t } from '../i18n/t.ts';
 import {
+
   DQ_REASON_HINTS,
   DQ_REASON_LABELS,
   DQ_REASONS,
@@ -87,7 +89,7 @@ export function OutcomeCalls({
       id={focusDomId}
       className={`${groupClass}${highlight ? ` ${groupClass}--needed` : ''}`}
       role="group"
-      aria-label={`${sideLabel} win condition`}
+      aria-label={t('scoreboard:sidelabelWinCondition', { sideLabel: sideLabel })}
       tabIndex={focusId ? -1 : undefined}
     >
       <button
@@ -95,21 +97,19 @@ export function OutcomeCalls({
         className={`${btnClass} ${variant === 'pad' ? 'pad-call' : 'bout-call'}--win`}
         disabled={disabled}
         aria-haspopup="dialog"
-        aria-label={`${sideLabel} Win`}
+        aria-label={t('scoreboard:sidelabelWin', { sideLabel: sideLabel })}
         onClick={onWin}
       >
-        Win
-      </button>
+        {t('brackets:win')}</button>
       <button
         type="button"
         className={`${btnClass} ${variant === 'pad' ? 'pad-call' : 'bout-call'}--dq`}
         disabled={disabled}
         aria-haspopup="dialog"
-        aria-label={`${sideLabel} DQ`}
+        aria-label={t('scoreboard:sidelabelDq', { sideLabel: sideLabel })}
         onClick={onDq}
       >
-        DQ
-      </button>
+        {t('brackets:dq')}</button>
     </div>
   );
 }

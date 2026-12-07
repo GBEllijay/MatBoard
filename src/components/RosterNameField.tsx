@@ -19,6 +19,8 @@ import { RankChip } from './RankChip';
 import { Sheet } from './Sheet';
 import { WhiteNamePicker } from './WhiteNamePicker';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { t, tx } from '../i18n/t.ts';
+
 
 type NameList = 'competitor' | 'white' | 'student';
 
@@ -161,7 +163,7 @@ export function RosterNameField({
       <div className="roster-field__row">{input}</div>
       <Sheet
         open={pickOpen}
-        title={studentNames ? 'Pick a student' : 'Pick a competitor'}
+        title={studentNames ? t('roster:pickAStudent') : t('roster:pickACompetitor')}
         onClose={closePicker}
         stacked
         portal
@@ -288,12 +290,10 @@ function RosterPicker({
   return (
     <>
       <p className="roster-pick__copy">
-        Type a name or pick one already on this device. Division, notes, and last promotion date and
-        detail stay on the roster card.
-      </p>
+        {t('roster:typeANameOrPickOneAlreadyOn')}</p>
       <div className="roster-pick__manual">
         <label>
-          {studentList ? 'Student name' : 'Competitor name'}
+          {studentList ? t('brackets:studentName') : t('brackets:competitorName')}
           <input
             ref={inputRef}
             className="roster-pick__name"
@@ -311,8 +311,8 @@ function RosterPicker({
               if (holdCommit()) return;
               onKeepTyped(typedRef.current);
             }}
-            placeholder="Type a name not on the roster"
-            aria-label={studentList ? 'Student name' : 'Competitor name'}
+            placeholder={t('roster:typeANameNotOnTheRoster')}
+            aria-label={studentList ? t('brackets:studentName') : t('brackets:competitorName')}
             autoComplete="off"
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return;
@@ -329,13 +329,13 @@ function RosterPicker({
             checked={addToRoster}
             onChange={(event) => onAddToRoster(event.target.checked)}
           />
-          {studentList ? 'Add student to roster' : 'Add Competitor to Roster?'}
+          {studentList ? t('roster:addStudentToRoster') : t('roster:addCompetitorToRoster')}
         </label>
         {addToRoster ? (
           <fieldset className="roster-edit__belts">
-            <legend>Belt rank</legend>
-            <p className="roster-edit__hint">Needed to save this name on the local roster.</p>
-            <div className="presets roster-edit__belt-row" role="radiogroup" aria-label="Adult belts">
+            <legend>{t('roster:beltRank')}</legend>
+            <p className="roster-edit__hint">{t('roster:neededToSaveThisNameOnTheLocal')}</p>
+            <div className="presets roster-edit__belt-row" role="radiogroup" aria-label={t('roster:adultBelts')}>
               {ADULT_BELTS.map((choice) => (
                 <button
                   key={choice}
@@ -349,7 +349,7 @@ function RosterPicker({
                 </button>
               ))}
             </div>
-            <div className="presets roster-edit__belt-row" role="radiogroup" aria-label="Kids belts">
+            <div className="presets roster-edit__belt-row" role="radiogroup" aria-label={t('roster:kidsBelts')}>
               {KIDS_BELTS.map((choice) => (
                 <button
                   key={choice}
@@ -371,18 +371,17 @@ function RosterPicker({
           disabled={!canUseTyped || (addToRoster && !canAdd)}
           onClick={useTypedName}
         >
-          {addToRoster ? 'Use name and add to roster' : 'Use this name'}
+          {addToRoster ? t('roster:useNameAndAddToRoster') : t('roster:useThisName')}
         </button>
         {defaultName && onClear ? (
           <button type="button" className="btn btn--ghost roster-pick__clear" onClick={onClear}>
-            Clear name
-          </button>
+            {t('roster:clearName')}</button>
         ) : null}
         {addToRoster && canUseTyped && !canAdd ? (
           <p className="roster-edit__error">
             {studentList
-              ? 'Pick a belt to add this student to the roster.'
-              : 'Pick a belt to add this competitor to the roster.'}
+              ? t('roster:pickABeltToAddThisStudentTo')
+              : t('roster:pickABeltToAddThisCompetitorTo')}
           </p>
         ) : null}
       </div>
@@ -414,19 +413,18 @@ function RosterPicker({
       ) : (
         <p className="roster-pick__empty">
           {listed.length
-            ? 'No match on this device. Use the name above, or add it to the roster.'
+            ? t('roster:noMatchOnThisDeviceUseTheName')
             : studentList
-              ? `No students yet. Type a name above, or add them on ${STUDENT_ROSTER_LABEL}.`
-              : `No competitors yet. Type a name above, or add them on ${COMPETITOR_ROSTER_LABEL}.`}
+              ? t('roster:noStudentsYetTypeANameAboveOr', { STUDENT_ROSTER_LABEL: STUDENT_ROSTER_LABEL })
+              : t('roster:noCompetitorsYetTypeANameAboveOr', { COMPETITOR_ROSTER_LABEL: COMPETITOR_ROSTER_LABEL })}
         </p>
       )}
       {studentList ? (
         <Link className="text-link" to={STUDENT_ROSTER_PATH}>
-          Open student roster
-        </Link>
+          {t('roster:openStudentRoster')}</Link>
       ) : (
         <Link className="text-link" to="/roster?from=competitors">
-          Open {COMPETITOR_ROSTER_LABEL}
+          {t('roster:open')}{tx(COMPETITOR_ROSTER_LABEL)}
         </Link>
       )}
     </>

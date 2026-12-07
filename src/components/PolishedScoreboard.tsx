@@ -4,7 +4,8 @@ import { usePolishedSkinModule } from '../hooks/usePolishedSkins';
 import { dispatchMatch, type ScoreKind, type Side } from '../lib/matchStore';
 import type { PolishedSkinSlug } from '../lib/polishedSkins';
 import { beltChipKey, canonicalBelt } from '../lib/rosterStore';
-import { metalBoardState, metalFaceParts, metalRoundLabel, sideChipLabel } from '../skins/polished/heavyMetal';
+import { localeUpper, t, tx } from '../i18n/t.ts';
+import { metalBoardState, metalFaceParts, metalRoundLabel } from '../skins/polished/heavyMetal';
 import { fitNamesIn } from '../skins/polished/fitNames';
 import { arcadePipCount, isPosterSkin, posterFitLineFloor } from '../skins/polished/posterSkins';
 
@@ -35,18 +36,18 @@ function PolishedTile({ side, kind, value, poster = false }: { side: Side; kind:
     <button
       type="button"
       className={`tile ${l.cls} sk-btn`}
-      aria-label={`${l.short} ${value}. Tap to add, hold to subtract.`}
+      aria-label={t('scoreboard:v0ValueTapToAddHoldToSubtract', { v0: tx(l.short), value })}
       {...handlers}
     >
       {poster ? (
         <span className="lab">
-          <span className="lab-full">{l.lab}</span>
+          <span className="lab-full">{localeUpper(tx(l.lab))}</span>
           <span className="lab-tiny" aria-hidden="true">
-            {l.tiny}
+            {localeUpper(tx(l.tiny))}
           </span>
         </span>
       ) : (
-        <span className="lab">{l.lab}</span>
+        <span className="lab">{localeUpper(tx(l.lab))}</span>
       )}
       <span className="num">
         <span className={Math.abs(value) >= 10 ? 'digit digit--pair' : 'digit'}>{value}</span>
@@ -118,11 +119,12 @@ function Belt({ rank, metal, poster }: { rank: string; metal: boolean; poster: b
   const canonical = canonicalBelt(label) || label;
   const key = beltChipKey(canonical).replace(/[^a-z]+/g, '-');
   const first = key.split('-')[0] || 'custom';
-  const upper = canonical.toUpperCase();
+  const upper = localeUpper(canonical);
+  const withWord = localeUpper(t('scoreboard:beltWithWord', { belt: tx(canonical) }));
   const text = metal
-    ? !/\bBELT\b/.test(upper) ? `${upper} BELT` : upper
+    ? !/\bBELT\b/.test(upper) ? withWord : upper
     : poster && !upper.includes('BELT')
-      ? `${upper} BELT`
+      ? withWord
       : upper;
   return (
     <span className={`belt ${first} belt--${key}`}>
@@ -133,16 +135,16 @@ function Belt({ rank, metal, poster }: { rank: string; metal: boolean; poster: b
 }
 
 function Row({ row, cls, extra, metal, poster, arcade }: { row: PolishedRow; cls: string; extra: string; metal: boolean; poster: boolean; arcade: boolean }) {
-  const label = row.side === 'blue' ? 'Blue' : 'White';
+  const label = tx(row.side === 'blue' ? 'Blue' : 'White');
   return (
-    <section className={`row ${cls}`} aria-label={`${label} competitor`}>
+    <section className={`row ${cls}`} aria-label={t('scoreboard:sideCompetitor', { side: label })}>
       {extra ? <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: extra }} /> : null}
       <div className="id">
-        {arcade ? <span className="ptag">{row.side === 'blue' ? '1P' : '2P'}</span> : null}
+        {arcade ? <span className="ptag">{row.side === 'blue' ? t('scoreboard:1p') : t('scoreboard:2p')}</span> : null}
         {arcade ? <i className="sil" aria-hidden="true" /> : null}
         {metal || poster ? (
           <div className="side">
-            <b>{metal ? sideChipLabel(row.side) : label.toUpperCase()}</b>
+            <b>{localeUpper(label)}</b>
           </div>
         ) : null}
         <div className="name">{row.name}</div>
@@ -223,14 +225,13 @@ export function PolishedScoreboard({
         <header className="hdr">
           {metal || poster ? (
             <div className="lead">
-              <img className="logo" src="/card-logo.png" alt="Advantage" />
+              <img className="logo" src="/card-logo.png" alt={t('common:advantage')} />
               <span className="wm">
-                Advantage
-                {poster && spec?.wordmarkExtra ? <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: spec.wordmarkExtra }} /> : null}
+                {t('scoreboard:advantage')}{poster && spec?.wordmarkExtra ? <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: spec.wordmarkExtra }} /> : null}
               </span>
             </div>
           ) : (
-            <img className="logo" src="/card-logo.png" alt="Advantage" />
+            <img className="logo" src="/card-logo.png" alt={t('common:advantage')} />
           )}
           {metal ? <i className="crest" aria-hidden="true" /> : null}
           {poster ? (
@@ -267,7 +268,7 @@ export function PolishedScoreboard({
             </div>
           ) : null}
           {poster && spec?.bandDeco ? <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: spec.bandDeco }} /> : null}
-          {arcade ? <b className="vs">MATCH</b> : null}
+          {arcade ? <b className="vs">{t('scoreboard:match')}</b> : null}
           <span className="state">{stateLabel}</span>
           {pips != null ? (
             <span className="pips" aria-hidden="true">

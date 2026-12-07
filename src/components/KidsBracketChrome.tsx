@@ -4,6 +4,8 @@ import { formatMss } from '../lib/format';
 import { remainingNow, type MatchState } from '../lib/matchStore';
 import { BRACKET_NAME_MAX } from '../lib/tournamentStore';
 import { GrandmasterCheer } from './GrandmasterCheer';
+import { t } from '../i18n/t.ts';
+
 
 function KidsLiveClock({
   match,
@@ -30,7 +32,7 @@ export function BracketHeadline({
         <input
           value={value}
           maxLength={BRACKET_NAME_MAX}
-          aria-label="Tournament title"
+          aria-label={t('scoreboard:tournamentTitle')}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="done"
@@ -53,8 +55,8 @@ export function KidsBracketChrome({
   return (
     <div className="kids-banner">
       <p className="kids-live" role="status">
-        <span className="kids-live__badge">LIVE</span>
-        <span>Current Match: {liveLine}</span>
+        <span className="kids-live__badge">{t('brackets:live')}</span>
+        <span>{t('scoreboard:currentMatch')}{liveLine}</span>
         <KidsLiveClock match={liveMatch} />
       </p>
     </div>

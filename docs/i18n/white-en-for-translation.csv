@@ -1,0 +1,864 @@
+key,english,context,max_length
+common:hubToolsLine,"BJJ Scoreboard, Round Timer & Mock Tournament Software",White hub · heading,
+common:hubCastWeb,"Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.",White hub · website cast line,120
+common:launchPrice,"Launch price {{launch}} through {{date}}, then {{list}}",Buy White · launch price,120
+common:buyCta,Buy Advantage BJJ Scoreboard — {{price}},White hub · buy button,18
+common:branch,Branch,workingTechniques.ts · option label,24
+common:defense,Defense,workingTechniques.ts · option label,24
+common:followUp,Follow-up,workingTechniques.ts · option label,24
+common:1stDegree,1st degree,blackBeltDegrees.ts · option label,24
+common:2ndDegree,2nd degree,blackBeltDegrees.ts · option label,24
+common:3rdDegree,3rd degree,blackBeltDegrees.ts · option label,24
+common:4thDegree,4th degree,blackBeltDegrees.ts · option label,24
+common:5thDegree,5th degree,blackBeltDegrees.ts · option label,24
+common:6thDegree,6th degree,blackBeltDegrees.ts · option label,24
+common:7thDegree,7th degree,blackBeltDegrees.ts · option label,24
+common:8thDegree,8th degree,blackBeltDegrees.ts · option label,24
+common:9thDegree,9th degree,blackBeltDegrees.ts · option label,24
+common:notStarted,Not started,fundamentals.ts · option label,24
+common:introduced,Introduced,fundamentals.ts · option label,24
+common:drilling,Drilling,fundamentals.ts · option label,24
+common:liveWithResistance,Live with resistance,fundamentals.ts · option label,24
+common:hittingInRolls,Hitting in rolls,fundamentals.ts · option label,24
+common:canTeachIt,Can teach it,fundamentals.ts · option label,24
+common:notYet,Not yet,fundamentals.ts · option label,24
+common:meetingIt,Meeting it,fundamentals.ts · option label,24
+common:practicingIt,Practicing it,fundamentals.ts · option label,24
+common:playingIt,Playing it,fundamentals.ts · option label,24
+common:showingIt,Showing it,fundamentals.ts · option label,24
+common:teachingIt,Teaching it,fundamentals.ts · option label,24
+common:class,Class,journalIndex.ts · option label,24
+common:howItWent,How it went,journalIndex.ts · option label,24
+common:addedLater,Added later,journalIndex.ts · option label,24
+common:medicalFormsOnFile,Medical forms on file,rosterStore.ts · option label,24
+common:giInspectionPassed,Gi inspection passed,rosterStore.ts · option label,24
+common:divisionConfirmed,Division confirmed,rosterStore.ts · option label,24
+common:travelLodgingBooked,Travel / lodging booked,rosterStore.ts · option label,24
+common:waiverSigned,Waiver signed,rosterStore.ts · option label,24
+common:weighInReady,Weigh-in ready,rosterStore.ts · option label,24
+common:guard,Guard,studentAssessment.ts · option label,24
+common:passing,Passing,studentAssessment.ts · option label,24
+common:takedowns,Takedowns,studentAssessment.ts · option label,24
+common:escapes,Escapes,studentAssessment.ts · option label,24
+common:submissions,Submissions,studentAssessment.ts · option label,24
+common:conditioning,Conditioning,studentAssessment.ts · option label,24
+common:mindset,Mindset,studentAssessment.ts · option label,24
+common:guardControl,Guard/Control,studentAssessment.ts · option label,24
+common:sweeps,Sweeps,studentAssessment.ts · option label,24
+common:escapesDefense,Escapes/Defense,studentAssessment.ts · option label,24
+common:iVeFormedARoutineAndHabitThat,I've formed a routine and habit that keeps me calm and focused,studentAssessment.ts · option label,24
+common:iWasIntentionalWithMyDecisionsThroughoutThe,I was intentional with my decisions throughout the roll,studentAssessment.ts · option label,24
+common:iDrilledWithMyGamePlanInMind,I drilled with my game plan in mind,studentAssessment.ts · option label,24
+common:iVeDoneEverythingICouldToBe,I've done everything I could to be prepared for my challenge,studentAssessment.ts · option label,24
+common:iListenedToAndFollowedMyLeadS,I listened to and followed my coach's instructions,studentAssessment.ts · option label,24
+common:iApproachTrainingWithAnOpenMindReady,"I approach training with an open mind, ready to receive new information",studentAssessment.ts · option label,24
+common:warmUpDifficultyAbilityToCompleteTheWarm,Warm-up difficulty — ability to complete the warm-up,studentAssessment.ts · option label,24
+common:recoveryTimeTrackedOnlyNoBenchmark,"Recovery time — tracked only, no benchmark",studentAssessment.ts · option label,24
+common:speed,Speed,studentAssessment.ts · option label,24
+common:staminaDuringLiveRolls,Stamina during live rolls,studentAssessment.ts · option label,24
+common:power,Power,studentAssessment.ts · option label,24
+common:flexibility,Flexibility,studentAssessment.ts · option label,24
+common:openMat,Open mat,studentTools.ts · option label,24
+common:tournament,Tournament,studentTools.ts · option label,24
+common:promotionTest,Promotion test,studentTools.ts · option label,24
+common:none,None,studentTools.ts · option label,24
+common:weekly,Weekly,studentTools.ts · option label,24
+common:every2Weeks,Every 2 weeks,studentTools.ts · option label,24
+common:monthly,Monthly,studentTools.ts · option label,24
+common:fundamentals,Fundamentals,gymCalendar.ts · option label,24
+common:intermediate,Intermediate,gymCalendar.ts · option label,24
+common:advanced,Advanced,gymCalendar.ts · option label,24
+common:expert,Expert,gymCalendar.ts · option label,24
+common:allLevels,All Levels,gymCalendar.ts · option label,24
+common:noLevel,No level,gymCalendar.ts · option label,24
+common:advantageCloud,Advantage Cloud,advantageCloudMedia.ts · option label,24
+common:thisGym,This gym,advantageCloudMedia.ts · option label,24
+common:galleryUpload,Gallery upload,instructorSeats.ts · option label,24
+common:dailyTrainingLessonPlanAccess,Daily training lesson plan access,instructorSeats.ts · option label,24
+common:rosterSubmit,Roster submit,instructorSeats.ts · option label,24
+common:rosterPull,Roster pull,instructorSeats.ts · option label,24
+common:downloadTodaySVideos,Download today's videos,instructorSeats.ts · option label,24
+common:uploadForStaffDistribution,Upload for instructor distribution,instructorSeats.ts · option label,24
+common:eventsAccess,Events access,instructorSeats.ts · option label,24
+common:proShopAccess,Pro Shop access,instructorSeats.ts · option label,24
+common:sendVideosToTodaySVideos,Send videos to today's videos,instructorSeats.ts · option label,24
+common:assistantLead,Assistant coach,instructorSeats.ts · option label,24
+common:programDirector,Program director,instructorSeats.ts · option label,24
+common:Lead,Coach,instructorSeats.ts · option label | do-not-translate,24
+common:Staffs,Instructors,instructorSeats.ts · option label,24
+common:dailyTrainingVideos,Daily Training Videos,techniqueStore.ts · option label,24
+common:gallery,Gallery,photoStore.ts · option label,24
+common:proShop,Pro Shop,photoStore.ts · option label,24
+common:events,Events,photoStore.ts · option label,24
+common:imagesOnly,Images only,shopSlides.ts · option label,24
+common:imagesQr,Images + QR,shopSlides.ts · option label,24
+common:imagesQrLogo,Images + QR + logo,shopSlides.ts · option label,24
+common:cardRatings,Card ratings,instructorD12Cards.ts · option label,24
+common:checkIns,Check-ins,instructorD12Cards.ts · option label,24
+common:publicSpeaking,Public Speaking,instructorD12.ts · option label,24
+common:preparation,Preparation,instructorD12.ts · option label,24
+common:energy,Energy,instructorD12.ts · option label,24
+common:technicalDemonstration,Technical Demonstration,instructorD12.ts · option label,24
+common:safety,Safety,instructorD12.ts · option label,24
+common:classGrowth,Class Growth,instructorD12.ts · option label,24
+common:studentLeadershipDevelopment,Student Leadership Development,instructorD12.ts · option label,24
+common:onMatPresence,On-Mat Presence,instructorD12.ts · option label,24
+common:offMatPresence,Off-Mat Presence,instructorD12.ts · option label,24
+common:studentRetention,Student Retention,instructorD12.ts · option label,24
+common:personalDevelopment,Personal Development,instructorD12.ts · option label,24
+common:timeManagement,Time Management,instructorD12.ts · option label,24
+common:connectsTo,Connects to,instructorD12Mastery.ts · option label,24
+common:buildsOn,Builds on,instructorD12Mastery.ts · option label,24
+common:supports,Supports,instructorD12Mastery.ts · option label,24
+common:buzzer,Buzzer,audio.ts · option label,24
+common:bell,Bell,audio.ts · option label,24
+common:beep,Beep,audio.ts · option label,24
+common:mockTournament,Mock-Tournament,scoreboardSkin.ts · option label,24
+common:kidsArcade,Kids Arcade,polishedSkins.ts · option label,24
+common:kidsSticker,Kids Sticker,polishedSkins.ts · option label,24
+common:stage,Stage,polishedSkins.ts · option label,24
+common:heavyMetal,Heavy Metal,polishedSkins.ts · option label,24
+common:woodblock,Woodblock,polishedSkins.ts · option label,24
+common:reggae,Reggae,polishedSkins.ts · option label,24
+common:psychedelic,Psychedelic,polishedSkins.ts · option label,24
+common:visionary,Visionary,polishedSkins.ts · option label,24
+common:creatureAnime,Creature Anime,polishedSkins.ts · option label,24
+common:idolHunters,Idol Hunters,polishedSkins.ts · option label,24
+common:shinobiAnime,Shinobi Anime,polishedSkins.ts · option label,24
+common:dungeonQuest,Dungeon Quest,polishedSkins.ts · option label,24
+common:mechBattle,Mech Battle,polishedSkins.ts · option label,24
+common:arcadeFighter,Arcade Fighter,polishedSkins.ts · option label,24
+common:ledGymWallClock,LED Gym Wall Clock,trainingSkin.ts · option label,24
+common:trueFlipCardInterval,True Flip-Card Interval,trainingSkin.ts · option label,24
+common:workRestColorShiftTatami,Work/Rest Color-Shift Tatami,trainingSkin.ts · option label,24
+common:classic,Classic,trainingSkin.ts · option label,18
+common:advantage,Advantage,trainingSkin.ts · option label | do-not-translate,18
+common:home,Home,HomeMark · accessibility,12
+common:editionProgression,Edition progression,EditionLadder · accessibility,
+common:upgrade,Upgrade,EditionLadder · primary button,18
+common:deleteThisPhotoSkin,Delete this photo skin?,useCustomSkinSection · shared label,
+common:renameV0,Rename {{v0}},useCustomSkinSection · accessibility,
+common:deleteV0,Delete {{v0}},useCustomSkinSection · accessibility,
+common:takePhoto,Take Photo,PhotoTakeChoose · shared label,
+common:choosePhoto,Choose Photo,PhotoTakeChoose · shared label,
+common:usePhoto,Use photo,PhotoTakeChoose · primary button,18
+common:cancel,Cancel,PhotoTakeChoose · primary button,18
+common:delete,Delete,PhotoDeleteConfirm · primary button,18
+common:useThisImage,Use this image?,ImageRightsConfirm · shared label,
+common:use,Use,ImageRightsConfirm · primary button,18
+common:selectedImagePreview,Selected image preview,ImageRightsConfirm · accessibility,
+common:iOwnTheRightsToThisImageOr,I own the rights to this image or have permission to use it,ImageRightsConfirm · shared label,
+common:beltProgress,Belt progress,studentHubMenu.ts · option label,24
+common:myRank,My rank,studentHubMenu.ts · option label,24
+common:selfAssessment,Self-assessment,studentHubMenu.ts · option label,24
+common:todaySPage,Today's page,studentHubMenu.ts · option label,24
+common:journalCards,Journal cards,studentHubMenu.ts · option label,24
+common:calendar,Calendar,studentHubMenu.ts · option label,24
+common:videoLibrary,Video Library,studentHubMenu.ts · option label,24
+common:techniquesIMWorkingOn,Techniques I'm working on,studentHubMenu.ts · option label,24
+common:crossTraining,Cross-training,studentHubMenu.ts · option label,24
+common:myProfile,My profile,studentHubMenu.ts · option label,24
+common:techniqueTree,Technique tree,studentHubMenu.ts · option label,24
+common:upcomingTournaments,Upcoming tournaments,studentHubMenu.ts · option label,24
+common:weightManagement,Weight management,studentHubMenu.ts · option label,24
+common:results,Results,studentHubMenu.ts · option label,24
+common:connectToMyAcademy,Connect to my academy,studentHubMenu.ts · option label,24
+common:importFromLead,Import from coach,studentHubMenu.ts · option label,24
+common:printProgressReport,Print progress report,studentHubMenu.ts · option label,24
+common:printSelfAssessment,Print self-assessment,studentHubMenu.ts · option label,24
+common:connections,Connections,studentHubMenu.ts · option label,24
+common:journal,Journal,studentHubMenu.ts · option label,24
+common:competitor,Competitor,studentHubMenu.ts · option label,24
+common:weight,Weight,studentHubMenu.ts · option label,24
+common:sendToLead,Send to coach,studentHubMenu.ts · option label,24
+common:thisScoreboardIsStillShowingTheLastBracket,This scoreboard is still showing the last bracket bout.,LinkedBoutBanner · helper,120
+common:showAPlainMatch,Show a plain match,LinkedBoutBanner · primary button,18
+common:lastUpdated,Last updated: ,AppStoreLegal · helper,120
+common:december52026,"December 5, 2026",AppStoreLegal · shared label,
+common:appStoreLegalPages,App Store legal pages,AppStoreLegal · accessibility,
+common:support,Support,appStoreLegal.ts · option label,24
+common:checkoutCouldNotStart,Checkout could not start.,BuyWhite · copy,
+common:checkoutCouldNotStartCheckYourConnectionAnd,Checkout could not start. Check your connection and try again.,BuyWhite · copy,
+common:availableNow,Available now,BuyWhite · helper,120
+common:usdOneTimePurchase,USD — One Time Purchase,BuyWhite · shared label,
+common:paymentsProcessedThroughStripeCardDetailsAreEnte,"Payments processed through Stripe. Card details are entered on Stripe, not on this page.",BuyWhite · shared label,
+common:everythingRunsRightOnThisDeviceSoYou,"Everything runs right on this device, so you don't need Google Drive or OneDrive.",BuyWhite · shared label,
+common:checkout,Checkout,BuyWhite · accessibility,
+common:confirmingThatPaymentWithStripe,Confirming that payment with Stripe.,BuyWhite · helper,120
+common:thatPaymentIsnTConfirmedNothingWasUnlocked,That payment isn't confirmed. Nothing was unlocked.,BuyWhite · helper,120
+common:checkoutCanceledNoChargeWasMade,Checkout canceled. No charge was made.,BuyWhite · helper,120
+common:advantageBjjScoreboardIsUnlockedAt0No,Advantage BJJ Scoreboard is unlocked at $0. No card was charged.,BuyWhite · helper,120
+common:optionalAnUnlockCodeOpensAdvantageBjjScoreboard,Optional. An unlock code opens Advantage BJJ Scoreboard on this device. A promo code applies at Stripe checkout.,BuyWhite · helper,120
+common:openAdvantageBjjScoreboard,Open Advantage BJJ Scoreboard,BuyWhite · Link,
+common:youReOnTheMonthlyPlanBuyingThe,You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.,BuyWhite · shared label,
+common:openingCheckout,Opening checkout…,BuyWhite · primary button,18
+common:applyCode,Apply code,BuyWhite · primary button,18
+common:continueToCheckoutCheckoutpricelabel,Continue to checkout — {{checkoutPriceLabel}},BuyWhite · primary button,18
+common:appStoreComingSoon,"App Store, coming soon",BuyWhite · accessibility,
+common:appStoreComingSoon2,App Store · Coming soon,BuyWhite · a,
+common:googlePlayComingSoon,"Google Play, coming soon",BuyWhite · accessibility,
+common:googlePlayComingSoon2,Google Play · Coming soon,BuyWhite · a,
+common:termsOfService,Terms of Service,BuyWhite · Link,
+common:allEditions,All editions,BuyWhite · Link,
+common:features,Features,BuyWhite · title,40
+common:alreadyPurchased,Already purchased,BuyWhite · accessibility,
+common:alreadyPurchasedEnterTheEmailFromCheckoutIf,"Already purchased? Enter the email from checkout. If it matches the purchase, we will email a one-time code.",BuyWhite · shared label,
+common:restore,Restore,BuyWhite · primary button,18
+common:notForSaleOnThisPage,Not for sale on this page.,BuyWhite · helper,120
+common:continueToCheckoutV0,Continue to checkout — {{v0}},BuyWhite · primary button,18
+common:advantageProCloud,Advantage Pro + Cloud,TierBuyParts · shared label,
+common:thisProductIsInNote,This product is in alpha,TierBuyParts · span,
+common:599Month,$5.99/month,TierBuyParts · shared label,
+common:usdMonthlyWhenItLaunches,"USD — monthly, when it launches",TierBuyParts · span,
+common:advantageHostedCrossPlatformCommunicationEasiest,Advantage hosted cross-platform communication. Easiest way to use Advantage.,TierBuyParts · shared label,
+common:alreadyPurchased2,Already purchased?,TierBuyParts · title,40
+common:sendAOneTimeCodeToTheEmail,Send a one-time code to the email on file for this session. You will land on the restore page to enter the code. The full address is never shown.,TierBuyParts · helper,120
+common:weWillEmail,We will email ,TierBuyParts · helper,120
+common:sending,Sending…,TierBuyParts · secondary button,24
+common:enterTheEmailFromCheckoutThenOpenThe,"Enter the email from checkout, then open the restore page. That page has the person check and emails a one-time code. This page does not say whether that address bought anything.",TierBuyParts · helper,120
+common:purchaseEmail,Purchase email,TierBuyParts · span,
+common:learnMoreAboutAdvantageBjjScoreboard,Learn more about Advantage BJJ Scoreboard,learnMore.ts · option label,24
+common:learnMoreAboutStudentEdition,Learn more about Student Edition,learnMore.ts · option label,24
+common:learnMoreAboutMediaEdition,Learn more about Media Edition,learnMore.ts · option label,24
+common:learnMoreAboutStaffEdition,Learn more about Instructor Edition,learnMore.ts · option label,24
+common:learnMoreAboutAdvantagePro,Learn more about Advantage Pro,learnMore.ts · option label,24
+common:account,Account,SiteFooter · Link,
+common:updateToLatest,Update to latest,UpdateToLatestButton · accessibility,
+common:updating,Updating…,UpdateToLatestButton · span,
+common:thisBuild,This build: ,UpdateToLatestButton · small,
+common:newerBuildIsReady,Newer build is ready,UpdateToLatestButton · small,
+common:savedDataOnThisDeviceStays,Saved data on this device stays.,UpdateToLatestButton · helper,120
+common:NoteTestLogin,Alpha test login,AlphaTesterLink · shared label,
+common:halfOffCodeMeiaAppliedAtCheckout,Half off code MEIA applied at checkout,HalfOffCheckoutNote · shared label,
+common:requestAnNoteCode,Request an alpha code,AlphaCodeEntry · shared label,
+common:email,Email ,AlphaCodeEntry · label,
+common:email2,Email,AlphaCodeEntry · accessibility,
+common:optionalSentWithTheCodeAndFilledIn,"Optional. Sent with the code, and filled in if you restore a purchase.",AlphaCodeEntry · helper,120
+common:checking,Checking…,AlphaCodeEntry · primary button,18
+common:installAdvantageAsAnAppFromYourBrowser,Install Advantage as an app from your browser menu.,White · helper,120
+common:gymTvOpenThisSiteOnAComputer,"Gym TV: open this site on a computer plugged into the TV, then fullscreen Display or Rounds. Press F for fullscreen.",White · helper,120
+common:controlFromYourPhoneCastTheScoreboardTo,"Control from your phone. Cast the scoreboard to your TV, or open Display on a second screen or computer.",White · helper,120
+common:advantageBjjScoreboardIsOnForThisPreview,Advantage BJJ Scoreboard is on for this preview.,White · toast,80
+common:allProducts,All products,White · Link,
+common:advantageBjjScoreboardIsOnForThisBrowser,Advantage BJJ Scoreboard is on for this browser.,White · toast,80
+common:lockAdvantageBjjScoreboard,Lock Advantage BJJ Scoreboard,White · primary button,18
+scoreboard:winMethod_submission,Submission,Scoreboard · outcome button,18
+scoreboard:winMethod_points,Points,Scoreboard · outcome button,18
+scoreboard:winMethod_decision,Decision,Scoreboard · outcome button,18
+scoreboard:winHint_submission,Tap out,Scoreboard · outcome hint,24
+scoreboard:winHint_points,Scoreboard decision,Scoreboard · outcome hint,24
+scoreboard:winHint_decision,Referee decision,Scoreboard · outcome hint,18
+scoreboard:dqReason_technical,Technical,Scoreboard · outcome button,18
+scoreboard:dqReason_medical,Medical,Scoreboard · outcome button,18
+scoreboard:dqHint_technical,Rules or conduct,Scoreboard · outcome hint,24
+scoreboard:dqHint_medical,Can’t continue,Scoreboard · outcome hint,24
+scoreboard:scoreReason_points,By points,Scoreboard · outcome hint,24
+scoreboard:scoreReason_advantages,By advantages,Scoreboard · outcome hint,24
+scoreboard:scoreReason_penalties,By penalties,Scoreboard · outcome hint,24
+scoreboard:splashSubmission,Winner by submission,Match display · TV result splash,34
+scoreboard:splashDecision,Winner by decision,Match display · TV result splash,34
+scoreboard:splashPoints,Winner by points,Match display · TV result splash,34
+scoreboard:splashDqTechnical,Disqualified — Technical,Match display · TV result splash,34
+scoreboard:splashDqMedical,Disqualified — Medical,Match display · TV result splash,34
+scoreboard:bannerWinner,Winner,Scoreboard · result chip,12
+scoreboard:bannerDq,Disqualification,Scoreboard · result chip,18
+scoreboard:roundWithBody,Round {{body}},Scoreboard · round line,30
+scoreboard:roundWord,Round,Scoreboard · round line,12
+scoreboard:round_1,Round 1,Scoreboard · round menu. Stored value stays 1,12
+scoreboard:round_2,Round 2,Scoreboard · round menu. Stored value stays 2,12
+scoreboard:round_3,Round 3,Scoreboard · round menu. Stored value stays 3,12
+scoreboard:round_Quarterfinal,Quarterfinal,Scoreboard · round menu. Stored value stays Quarterfinal,12
+scoreboard:round_Semifinal,Semifinal,Scoreboard · round menu. Stored value stays Semifinal,12
+scoreboard:round_Final,Final,Scoreboard · round menu. Stored value stays Final,12
+scoreboard:round_ThirdPlace,Third place,Scoreboard · round menu. Stored value stays Third place,12
+scoreboard:round_Superfight,Superfight,Scoreboard · round menu. Stored value stays Superfight,12
+scoreboard:blue,Blue,Scoreboard · competitor side (not the edition),12
+scoreboard:whiteSide,White,Scoreboard · competitor side. Edition name White stays English,12
+scoreboard:sideCompetitor,{{side}} competitor,Scoreboard · accessibility. side is Blue or White,40
+scoreboard:beltWithWord,{{belt}} BELT,Scoreboard · TV belt line,24
+scoreboard:pointsShort,Points,Scoreboard · tile,12
+scoreboard:pointsLab,POINTS,Scoreboard · TV column heading,8
+scoreboard:pointsTiny,PTS,Scoreboard · TV column. glossary: keep PTS | do-not-translate,8
+scoreboard:advShort,Adv,Scoreboard · tile,12
+scoreboard:advLab,ADVANTAGES,Scoreboard · TV column heading,8
+scoreboard:advTiny,ADV,Scoreboard · TV column. glossary: VANT,8
+scoreboard:penShort,Pen,Scoreboard · tile,12
+scoreboard:penLab,PENALTIES,Scoreboard · TV column heading,8
+scoreboard:penTiny,PEN,Scoreboard · TV column. glossary: PUN,8
+scoreboard:scoreboardScreenPress, / the scoreboard screen. Press ,Scoreboard help · between Display and F,40
+scoreboard:dinos,Dinos,kidsScoreboard.ts · option label,24
+scoreboard:starsUnicorns,Stars & unicorns,kidsScoreboard.ts · option label,24
+scoreboard:robots,Robots,kidsScoreboard.ts · option label,24
+scoreboard:space,Space,kidsScoreboard.ts · option label,24
+scoreboard:ocean,Ocean,kidsScoreboard.ts · option label,24
+scoreboard:superheroes,Superheroes,kidsScoreboard.ts · option label,24
+scoreboard:openScoreboard,Open Scoreboard,LiveBoutCard · accessibility,
+scoreboard:liveBout,Live Bout,LiveBoutCard · strong,
+scoreboard:matchTimerScoreboard,Match Timer & Scoreboard,LiveBoutCard · span,
+scoreboard:runATournamentStyleMatchShowTheDisplay,Run a tournament-style match. Show the Display on your TV with AirPlay screen mirroring.,LiveBoutCard · span,
+scoreboard:runATournamentStyleMatchOpenScoreboardOn,"Run a tournament-style match. Open Scoreboard on a computer plugged into the TV, or control from your phone and cast.",LiveBoutCard · span,
+scoreboard:scoreboard,Scoreboard,LiveBoutCard · Link,24
+scoreboard:pts,Pts,LiveBoutCard · small,
+scoreboard:adv,Adv,LiveBoutCard · small,
+scoreboard:pen,Pen,LiveBoutCard · small,
+scoreboard:v0ValueTapToAddHoldToSubtract,"{{v0}} {{value}}. Tap to add, hold to subtract.",ScoreBox · accessibility,
+scoreboard:sidelabelWinCondition,{{sideLabel}} win condition,OutcomeCalls · accessibility,
+scoreboard:sidelabelWin,{{sideLabel}} Win,OutcomeCalls · accessibility,
+scoreboard:sidelabelDq,{{sideLabel}} DQ,OutcomeCalls · accessibility,
+scoreboard:skinsCurrentlabel,"Skins, {{currentLabel}}",KidsScoreboardSwitcher · accessibility,
+scoreboard:themes,Themes,KidsScoreboardSwitcher · helper,120
+scoreboard:bracketTheme,Bracket theme,KidsScoreboardSwitcher · accessibility,
+scoreboard:kidsBracketsSkinsLabelBackground,{{KIDS_BRACKETS_SKINS_LABEL}} background,KidsScoreboardSwitcher · accessibility,
+scoreboard:off,Off,KidsScoreboardSwitcher · primary button,18
+scoreboard:grandmasterCheer,Grandmaster cheer,KidsScoreboardSwitcher · primary button,12
+scoreboard:tournamentTitle,Tournament title,KidsBracketChrome · accessibility,
+scoreboard:currentMatch,Current Match: ,KidsBracketChrome · span,
+scoreboard:gotIt,Got it,GrandmasterCheer · primary button,18
+scoreboard:startOrPauseMatchClock,Start or pause match clock,MatchDisplay · accessibility,
+scoreboard:backToBracket,Back to bracket,MatchDisplay · accessibility,12
+scoreboard:editRoundOnController,Edit round on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:editBlueNameOnController,Edit Blue name on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:competitor1,Competitor 1,MatchDisplay · ControllerFocusLink,
+scoreboard:editBlueGymOnController,Edit Blue gym on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:editWhiteNameOnController,Edit White name on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:competitor2,Competitor 2,MatchDisplay · ControllerFocusLink,
+scoreboard:editWhiteGymOnController,Edit White gym on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:v0Dq,{{v0}} DQ,MatchDisplay · OutcomePickSheet,
+scoreboard:v0Win,{{v0}} win,MatchDisplay · OutcomePickSheet,
+scoreboard:labelCompetitor,{{label}} competitor,MatchDisplay · accessibility,
+scoreboard:editLabelNameOnController,Edit {{label}} name on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:editLabelGymOnController,Edit {{label}} gym on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:editDivisionOnController,Edit division on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:editWeightOnController,Edit weight on Controller,MatchDisplay · ControllerFocusLink,
+scoreboard:scoreboardSkins,Scoreboard skins,ScoreboardSkinPicker · SkinPicker,
+scoreboard:1p,1P,PolishedScoreboard · span,
+scoreboard:2p,2P,PolishedScoreboard · span,
+scoreboard:advantage,Advantage ,PolishedScoreboard · span,
+scoreboard:match,MATCH,PolishedScoreboard · b,
+scoreboard:wonByAdvantageTapAnywhereToDismiss,Won by advantage. Tap anywhere to dismiss.,AdvantageWinEgg · accessibility,
+scoreboard:dqReaction,DQ reaction,DqDisappointedPopup · accessibility,
+scoreboard:showTheDisplayOnYourTvWithAirplay,Show the Display on your TV with AirPlay screen mirroring.,MatchController · copy,
+scoreboard:displaySentToTheChosenScreen,Display sent to the chosen screen.,MatchController · copy,
+scoreboard:scoreboardOpenedInANewWindowOnThis,Scoreboard opened in a new window on this computer. Press F there for fullscreen.,MatchController · copy,
+scoreboard:castCanceledUseOpenDisplayIfYouWant,Cast canceled. Use Open Display if you want a window instead.,MatchController · copy,
+scoreboard:display,Display,MatchController · chip,12
+scoreboard:cast,Cast,MatchController · chip,12
+scoreboard:scoreboardSkin,Scoreboard skin,MatchController · accessibility,120
+scoreboard:adjustRemainingTime,Adjust remaining time,MatchController · accessibility,
+scoreboard:subtractOneMinute,Subtract one minute,MatchController · SecondStep,
+scoreboard:1m,−1m,MatchController · SecondStep,
+scoreboard:subtractOneSecond,Subtract one second,MatchController · SecondStep,
+scoreboard:1s,−1s,MatchController · SecondStep,
+scoreboard:addOneSecond,Add one second,MatchController · SecondStep,
+scoreboard:1s2,+1s,MatchController · SecondStep,
+scoreboard:addOneMinute,Add one minute,MatchController · SecondStep,
+scoreboard:1m2,+1m,MatchController · SecondStep,
+scoreboard:pause,Pause,MatchController · primary button,18
+scoreboard:restart,Restart,MatchController · primary button,18
+scoreboard:resume,Resume,MatchController · primary button,18
+scoreboard:start,Start,MatchController · primary button,18
+scoreboard:resetScores,Reset scores,MatchController · secondary button,24
+scoreboard:matchLength,Match length,MatchController · WheelPicker,
+scoreboard:round,Round ,MatchController · label,
+scoreboard:optional,Optional,MatchController · option,28
+scoreboard:weight,Weight ,MatchController · label,
+scoreboard:matchSounds,Match sounds,MatchController · chip,12
+scoreboard:matchEndSound,Match end sound,MatchController · label,
+scoreboard:matchEndCue,Match end cue,MatchController · EndCueControls,
+scoreboard:autoAnnounceWinner,Auto-announce winner,MatchController · label,
+scoreboard:easterEgg,Easter egg,MatchController · chip,12
+scoreboard:clockEndedInATiePickWinOr,Clock ended in a tie. Pick Win or DQ next to a name.,MatchController · toast,80
+scoreboard:instructionsSuggestions,Instructions / Suggestions,MatchController · primary button,18
+scoreboard:openScoreboardOnThisDevice,Open scoreboard on this device,MatchController · Link,
+scoreboard:howToShowTheScoreboardOnAGym,How to show the scoreboard on a gym TV,MatchController · helper,120
+scoreboard:onAGymTv,On a gym TV,MatchController · title,40
+scoreboard:turnOnAirplayScreenMirroringToYourTv,"Turn on AirPlay screen mirroring to your TV, then open Display.",MatchController · helper,120
+scoreboard:plugAComputerOrStickIntoTheTv,Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to,MatchController · helper,120
+scoreboard:f,F,MatchController · strong,
+scoreboard:orUseTheFullscreenControlSoTheBoard,(or use the fullscreen control) so the board fills the TV.,MatchController · helper,120
+scoreboard:onYourPhone,On your phone,MatchController · title,40
+scoreboard:use,Use ,MatchController · helper,120
+scoreboard:onThisIphoneOrIpadToRunThe,on this iPhone or iPad to run the clock and scores.,MatchController · helper,120
+scoreboard:openAdvantageAndUse,Open Advantage and use ,MatchController · helper,120
+scoreboard:orMatchToRunTheClockAndScores,(or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display.,MatchController · helper,120
+scoreboard:casting,Casting,MatchController · title,40
+scoreboard:youCanAlsoCastFromYourPhoneTo,"You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.",MatchController · helper,120
+scoreboard:tip,Tip,MatchController · title,40
+scoreboard:runTheBoutOnThisIphoneWhileThe,Run the bout on this iPhone while the TV shows the Display.,MatchController · helper,120
+scoreboard:useOnePhoneAsControllerAndOneScreen,Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.,MatchController · helper,120
+scoreboard:showOnTheScoreboard,Show on the scoreboard,MatchController · label,
+scoreboard:slidesInAfterAWinOrWhenThe,"Slides in after a win, or when the score passes the total.",MatchController · toast,80
+scoreboard:onAMatchWin,On a match win,MatchController · label,
+scoreboard:atMatchEndIfPointsWentOverA,"At match end, if points went over a total",MatchController · label,
+scoreboard:over,Over ,MatchController · label,
+scoreboard:pointThreshold,Point threshold,MatchController · accessibility,
+scoreboard:points,points,MatchController · label,
+scoreboard:name,Name ,MatchController · span,
+scoreboard:gym,Gym ,MatchController · label,
+timer:nextRest,NEXT · REST {{time}},Round timer · TV next line,34
+timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},Round timer · TV next line,34
+timer:reggaeRest,Rest Easy,Reggae timer skin title,16
+timer:reggaeRound,Round {{round}},Reggae timer skin title,16
+timer:psychedelicRest,Far Out,Psychedelic timer skin title,16
+timer:visionaryRest,Breathe,Visionary timer skin title,16
+timer:workRoundEndless,WORK · ROUND {{current}},Rounds card · TV readout,34
+timer:workRoundOf,WORK · ROUND {{current}} / {{rounds}},Rounds card · TV readout,34
+timer:restEndless,REST {{rest}} · ENDLESS,Rounds card · TV readout,34
+timer:restRounds,REST {{rest}} · {{rounds}} ROUNDS,Rounds card · TV readout,34
+timer:roundTime,ROUND TIME,Rounds card · TV column,16
+timer:phaseJoin,{{phase}} · {{round}},Round timer · TV phase line,34
+timer:phaseWork,WORK,Round timer · TV phase,16
+timer:phaseRest,REST,Round timer · TV phase,16
+timer:work,Work,Round timer · phase label,16
+timer:break,Break,Round timer · phase label,12
+timer:roundEndless,Round {{current}} · Endless,Round timer · round line,30
+timer:roundCounted,Round {{current}} / {{rounds}},Round timer · round line,30
+timer:phaseAriaIos,{{phase}} · {{round}}. Hold 3 seconds to reset the session.,Round timer · iOS accessibility,
+timer:phaseAriaWebExit,{{phase}} · {{round}}. Tap to exit fullscreen Hold 3 seconds to reset the session.,Round timer · accessibility,
+timer:phaseAriaWebEnter,{{phase}} · {{round}}. Tap for fullscreen Hold 3 seconds to reset the session.,Round timer · accessibility,
+timer:phaseLabelExit,{{phase}} · {{round}}. Tap to exit fullscreen,Round timer · phase label,
+timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,Round timer · phase label,
+timer:voiceSwitch,"Say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Round timer · voice helper. Web only; not in the iOS bundle,120
+timer:openRounds,Open Rounds,RoundsCard · accessibility,
+timer:rounds,Rounds,RoundsCard · strong,12
+timer:trainingTimer,Training Timer,RoundsCard · span,
+timer:openRoundTimerSkins,Open round timer skins,RoundsCard · accessibility,
+timer:skins,Skins,RoundsCard · span,18
+timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.",RoundsCard · span,
+timer:roundTimerForTheGymTvOpenIt,"Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.",RoundsCard · span,
+timer:customizableWithLogoAndSkins,Customizable with logo and skins,RoundsCard · span,
+timer:controller,Controller,RoundsCard · Link,12
+timer:roundTimerPreviewV0,Round timer preview. {{v0}},RoundsCard · accessibility,
+timer:roundTimerOnAGymTvShowingWork,"Round timer on a gym TV, showing work, round 1 of 5, and a 5:00 round time",RoundsCard · accessibility,
+timer:gymLogo,Gym logo,Training · accessibility,
+timer:backToCurriculum,Back to curriculum,Training · Link,
+timer:roundTime2,Round time,Training · helper,120
+timer:trainingOptions,Training options,Training · Sheet,
+timer:listening,Listening,VoiceCommandsToggle · helper,120
+timer:theBrowserBlockedTheMicrophoneTapTheSwitch,The browser blocked the microphone. Tap the switch to try again.,VoiceCommandsToggle · helper,120
+timer:tapTheSwitchToListenDuringThisVisit,Tap the switch to listen during this visit.,VoiceCommandsToggle · helper,120
+timer:roundLength,Round length,TrainingOptions · chip,12
+timer:resetClock,Reset clock,TrainingOptions · secondary button,24
+timer:roundMode,Round mode,TrainingOptions · accessibility,
+timer:counted,Counted,TrainingOptions · primary button,18
+timer:endless,Endless,TrainingOptions · primary button,18
+timer:sound,Sound,TrainingOptions · chip,12
+timer:startSound,Start sound,TrainingOptions · label,
+timer:trainingStartSound,Training start sound,TrainingOptions · helper,120
+timer:10SecondWarning,10-second warning,TrainingOptions · label,
+timer:trainingEndSound,Training end sound,TrainingOptions · label,
+timer:trainingEndCue,Training end cue,TrainingOptions · EndCueControls,
+timer:mute,Mute,TrainingOptions · label,
+timer:volume,Volume ,TrainingOptions · label,
+timer:vibrate,Vibrate,TrainingOptions · label,
+timer:skin,Skin,TrainingOptions · chip,12
+timer:timerSkin,Timer skin,TrainingOptions · accessibility,
+timer:resetSession,Reset session,TrainingOptions · primary button,18
+timer:decreaseLabel,Decrease {{label}},WheelPicker · accessibility,
+timer:labelV1,"{{label}}, {{v1}}",WheelPicker · accessibility,
+timer:increaseLabel,Increase {{label}},WheelPicker · accessibility,
+timer:labelSnapPoints,{{label}} snap points,WheelPicker · accessibility,
+timer:done,Done,WheelPicker · primary button,18
+timer:timerSkins,Timer skins,TimerSkinPicker · SkinPicker,
+timer:backgroundLogo,Background & logo,TimerBackdropOptions · chip,12
+timer:currentCustomBackground,Current custom background,TimerBackdropOptions · accessibility,
+timer:defaultBackground,Default background,TimerBackdropOptions · accessibility,
+timer:useDefaultBackground,Use default background,TimerBackdropOptions · secondary button,24
+timer:dimBackground,Dim background,TimerBackdropOptions · helper,120
+timer:showGymLogoTopRight,Show gym logo (top right),TimerBackdropOptions · label,
+timer:usesTheGymLogoSavedInProMedia,Uses the gym logo saved in Pro / Media Console.,TimerBackdropOptions · span,
+timer:replaceLogo,Replace logo,TimerBackdropOptions · secondary button,24
+timer:addGymLogo,Add gym logo,TimerBackdropOptions · secondary button,24
+timer:noGymLogoSavedYetItIsShared,No gym logo saved yet. It is shared with Pro / Media Console.,TimerBackdropOptions · span,
+timer:savedOnThisIphoneOrIpadTheRound,Saved on this iPhone or iPad. The round timer on this device shows it too. Other phones and TVs need their own picture.,TimerBackdropOptions · helper,120
+timer:savedOnThisDeviceOnlyOtherTabsAnd,Saved on this device only. Other tabs and the Rounds TV window on this device show it too. Other phones and TVs need their own upload.,TimerBackdropOptions · helper,120
+timer:thisIphoneOrIpadCannotSaveABackground,This iPhone or iPad cannot save a background picture.,TimerBackdropOptions · helper,120
+timer:thisBrowserCannotSaveABackgroundPicture,This browser cannot save a background picture.,TimerBackdropOptions · helper,120
+timer:deleteThisBackgroundPhoto,Delete this background photo?,TimerBackdropOptions · shared label,
+timer:roundStartOnly,Round Start Only,RoundStartOnlyToggle · label,
+timer:extraLoudForRoomsWithMusic,Extra loud (for rooms with music),EndCueControls · label,
+timer:endless2,· ENDLESS,PolishedTimer · TV phase,16
+timer:work2,WORK ,PolishedTimer · span,
+timer:rest,REST ,PolishedTimer · span,
+timer:nextWorkV0,NEXT: WORK {{v0}},PolishedTimer · chip,12
+timer:nextRestV0,NEXT: REST {{v0}},PolishedTimer · chip,12
+timer:paused,PAUSED,PolishedTimer · div,
+timer:ordemEProgresso,ORDEM E PROGRESSO,PolishedTimer · span,
+timer:次WorkV0,次 · WORK {{v0}},PolishedTimer · div,
+timer:次RestV0,次 · REST {{v0}},PolishedTimer · div,
+timer:secondsOf3Seconds,{{seconds}} of 3 seconds,HoldButton · accessibility,
+timer:holdProgress,Hold progress,HoldButton · accessibility,
+timer:exitFullscreen,Exit fullscreen,FullscreenChip · primary button,18
+timer:fullscreen,Fullscreen,FullscreenChip · primary button,18
+timer:fullscreenF,Fullscreen · F,FullscreenChip · primary button,18
+timer:openRoundsOnThisDevice,Open rounds on this device,TrainingController · Link,
+timer:matchStartCue,Match start cue,StartCueControls · helper,120
+brackets:winnerSemifinal,Winner of Semifinal {{n}},Bracket · empty slot,28
+brackets:winnerConsolation,Winner of Consolation {{n}},Bracket · empty slot,28
+brackets:winnerFinals,Winner of Finals,Bracket · empty slot,28
+brackets:winnerMatch,Winner of Match {{n}},Bracket · empty slot,28
+brackets:placedFrom,Placed {{count}} from {{source}}.,Bracket · toast,80
+brackets:sourceBracketRoster,the Bracket Roster,Bracket · toast placeholder. glossary: keep the words Bracket Roster | glossary: keep the words Bracket Roster,28
+brackets:sourceCheckIn,check-in,Bracket · toast placeholder,24
+brackets:openBrackets,Open Brackets,BracketsCard · accessibility,
+brackets:brackets,Brackets,BracketsCard · strong,24
+brackets:mockTournament,Mock tournament,BracketsCard · span,
+brackets:runAMockTournamentOnAGymTv,"Run a mock tournament on a gym TV or device. Fill the bracket and advance winners right on the screen. Supports brackets of up to 64 competitors, with skins and saved boards.",BracketsCard · span,
+brackets:advantageBracket16CompetitorsChampionshipMatchIn,"Advantage bracket, 16 competitors, championship match in the center",BracketsCard · accessibility,
+brackets:openBracketRoster,Open Bracket Roster,BracketRosterCard · accessibility | glossary: keep the words Bracket Roster,
+brackets:bracketRoster,Bracket Roster,BracketRosterCard · strong | glossary: keep the words Bracket Roster,40
+brackets:mockTournamentList,Mock tournament list,BracketRosterCard · span,
+brackets:buildTheListYouSeedIntoABracket,"Build the list you seed into a bracket. Add a name, then the gym under it, the same way Competitor 1 is entered on the scoreboard.",BracketRosterCard · span,
+brackets:roster,Roster,BracketRosterCard · Link,
+brackets:bracketRosterSpreadsheetEntryFormWithBeltColors,"Bracket Roster spreadsheet, entry form with belt colors, and example cards",BracketRosterCard · accessibility | glossary: keep the words Bracket Roster,
+brackets:advantageStaffEdition,Advantage Instructor Edition,Tournament · helper,24
+brackets:kidsBracketsSkins,Kids Brackets Skins,Tournament · shared label,
+brackets:paintsThisBracketTheSkinsMenuUnderThe,"paints this bracket. The Skins menu under the bracket opens the backgrounds. Grandmaster cheer stays in the corner after a champion, with ""Bom trabalho!"" Turn it off from Skins.",Tournament · helper,120
+brackets:tap,Tap ,Tournament · helper,120
+brackets:score,Score,Tournament · strong,18
+brackets:toOpenTheMatchBoard,to open the match board. ,Tournament · helper,120
+brackets:win,Win,Tournament · strong,18
+brackets:or,or ,Tournament · helper,120
+brackets:dq,DQ,Tournament · strong,18
+brackets:flashTheWinner,flash the winner. ,Tournament · helper,120
+brackets:undoLastResult,Undo last result,Tournament · strong,18
+brackets:backsOutAMistakenTapAndClearsLater,"backs out a mistaken tap and clears later rounds that came from it. Save a named bracket on this device, then switch without losing progress. Reset asks first so a demo cannot wipe the bracket by accident.",Tournament · helper,120
+brackets:3CompetitorBracket2ndSeedVersus3rdSeed,"3-competitor bracket, 2nd seed versus 3rd seed, loser faces 1st seed, winners meet in the final",Tournament · accessibility,
+brackets:v0CompetitorSingleEliminationBracket,{{v0}}-competitor single-elimination bracket,Tournament · accessibility,
+brackets:emptyBracket,Empty bracket,Tournament · shared label,
+brackets:editNames,Edit names,Tournament · primary button,18
+brackets:bracketControls,Bracket controls,Tournament · accessibility,
+brackets:undo,Undo,Tournament · primary button,18
+brackets:division,Division,Tournament · span,
+brackets:divisionOrClassOptional,Division or class (optional),Tournament · input placeholder,28
+brackets:divisionOrClassName,Division or class name,Tournament · accessibility,
+brackets:tvClean,TV Clean,Tournament · primary button,18
+brackets:currentMatch,Current match,Tournament · secondary button,24
+brackets:fit,Fit,Tournament · secondary button,24
+brackets:lineupV0,Lineup {{v0}},Tournament · secondary button,24
+brackets:save,Save,Tournament · secondary button,18
+brackets:fillFromBracketRoster,Fill from Bracket Roster,Tournament · secondary button | glossary: keep the words Bracket Roster,24
+brackets:fillFromCheckIn,Fill from check-in,Tournament · secondary button,24
+brackets:reset,Reset,Tournament · secondary button,24
+brackets:hideBracketMenu,Hide bracket menu,Tournament · accessibility,
+brackets:hideMenu,Hide menu,Tournament · primary button,18
+brackets:weighIns,Weigh-ins,Tournament · primary button,18
+brackets:showMenu,Show menu,Tournament · accessibility,
+brackets:menu,Menu,Tournament · chip,12
+brackets:studentNames,Student names,Tournament · Sheet,
+brackets:competitorNames,Competitor names,Tournament · Sheet,
+brackets:student,student,Tournament · helper,120
+brackets:competitor,competitor,Tournament · helper,120
+brackets:s,s,Tournament · helper,120
+brackets:oneBracket,", one bracket ",Tournament · helper,120
+brackets:theSemifinalIs2Vs3TheLoser, The semifinal is 2 vs 3. The loser faces 1. Winners of those two matches meet in the final.,Tournament · helper,120
+brackets:semifinalIs2ndSeedVs3rdSeedThe, Semifinal is 2nd seed vs 3rd seed. The loser faces the 1st seed. Winners of those two matches meet in the final.,Tournament · helper,120
+brackets:pasteAList,Paste a list,Tournament · span,
+brackets:oneNamePerLineOrCommasAnaBen,"One name per line, or commas: Ana, Ben, Cam",Tournament · textarea placeholder,28
+brackets:pasteStudentNames,Paste student names,Tournament · accessibility,
+brackets:pasteCompetitorNames,Paste competitor names,Tournament · accessibility,
+brackets:fillBracket,Fill bracket,Tournament · primary button,18
+brackets:youReEditingTheSavedBracketLdquo,You're editing the saved bracket &ldquo;,Tournament · span,
+brackets:rdquoFilling,&rdquo;. Filling ,Tournament · span,
+brackets:name,name,Tournament · span,
+brackets:willOverwriteIt,will overwrite it.,Tournament · span,
+brackets:makeANewOneInstead,Make a new one instead,Tournament · primary button,18
+brackets:overwrite,Overwrite ,Tournament · secondary button,24
+brackets:competitorName,Competitor name,Tournament · RosterNameField placeholder,28
+brackets:studentName,Student name,Tournament · RosterNameField placeholder,28
+brackets:bracketSize,Bracket size,Tournament · Sheet,
+brackets:anyCountFrom2To,Any count from 2 to ,Tournament · helper,120
+brackets:aFieldOf3Plays2Vs3,". A field of 3 plays 2 vs 3, the loser faces 1, and those winners meet in the final. A field of 5 opens with 4 vs 5, and 1, 2, and 3 receive byes. A field of 7 gives the bye to 1. Eight and up, and every other custom count, fill to the next power of two with byes. Tap a size to apply it. Names that fit stay. Results on this board clear. Brackets hold up to ",Tournament · helper,120
+brackets:competitorsOnThisDevice,competitors on this device.,Tournament · helper,120
+brackets:seededIsTheDefaultAFieldOf3,". Seeded is the default. A field of 3 plays 2nd vs 3rd, the loser faces the 1st seed, and those winners meet in the final. A field of 5 opens with 4th vs 5th, and 1st, 2nd, and 3rd receive byes. A field of 7 gives the bye to the 1st seed. Eight and up, and every other custom count, fill to the next power of two with those same seeded byes. Tap a size to apply it. Names that fit stay. Results on this board clear. ",Tournament · helper,120
+brackets:bracketsSaveUpTo64CompetitorsOnThis, Brackets save up to 64 competitors on this device.,Tournament · helper,120
+brackets:mockTournamentStaysAt16, Mock Tournament stays at 16.,Tournament · helper,120
+brackets:placement,Placement,Tournament · helper,120
+brackets:placementRules,Placement rules,Tournament · accessibility,
+brackets:lineup,Lineup,Tournament · primary button,18
+brackets:lineupIsTheOverrideNamesFillTheBracket,"Lineup is the override. Names fill the bracket from the top, and byes sit on the last first-round cards.",Tournament · helper,120
+brackets:sizePresets,Size presets,Tournament · accessibility,
+brackets:custom2Sizemax,Custom 2–{{sizeMax}},Tournament · span,
+brackets:custom264,Custom 2–64,Tournament · span,
+brackets:custom315,Custom 3–15,Tournament · span,
+brackets:customCompetitorCount,Custom competitor count,Tournament · accessibility,
+brackets:useCustomSize,Use custom size,Tournament · primary button,18
+brackets:rdquoChangingSizeTo,&rdquo;. Changing size to ,Tournament · span,
+brackets:switchingTo,Switching to ,Tournament · span,
+brackets:clearsResultsAndRebuildsTheDrawNamesStay,clears results and rebuilds the draw. Names stay in seed order.,Tournament · span,
+brackets:changePlacement,Change placement,Tournament · primary button,18
+brackets:keepPlacement,Keep placement,Tournament · secondary button,24
+brackets:savedBrackets,Saved brackets,Tournament · Sheet,
+brackets:nameThisBoardGiBlueBeltKidsNo,"Name this board (Gi Blue Belt, Kids, No-Gi) and keep several on this device. Switching leaves every saved bracket as you left it.",Tournament · helper,120
+brackets:name2,Name,Tournament · span,
+brackets:giBlueBelt,Gi Blue Belt,Tournament · input placeholder,28
+brackets:savedBracketName,Saved bracket name,Tournament · accessibility,
+brackets:newBracket,New bracket,Tournament · secondary button,24
+brackets:open, · Open,Tournament · span,
+brackets:remove,Remove,Tournament · secondary button,24
+brackets:LeadSavesStayOnThisDeviceNothingIs,Coach saves stay on this device. Nothing is uploaded.,Tournament · helper,120
+brackets:resetThisBracket,Reset this bracket?,Tournament · Sheet,
+brackets:yesClearBracket,"Yes, clear bracket",Tournament · primary button,18
+brackets:keepBracket,Keep bracket,Tournament · secondary button,24
+brackets:thisClearsNamesAndResultsOnTheOpen,This clears names and results on the open board. Other saved brackets stay put. Keep this one unless you mean to start over.,Tournament · helper,120
+brackets:live,LIVE,Tournament · chip,12
+brackets:championshipMatch,Championship match,Tournament · span,
+brackets:finals,Finals,Tournament · strong,
+brackets:advances,Advances,Tournament · helper,120
+brackets:openV0OnScoreboard,Open {{v0}} on scoreboard,Tournament · accessibility,
+brackets:undoV0Result,Undo {{v0}} result,Tournament · accessibility,
+brackets:bye,BYE,Tournament · span,
+brackets:v0Belt,{{v0}} belt,Tournament · accessibility,
+brackets:boutResult,Bout result,Tournament · accessibility,
+brackets:labelDq,{{label}} DQ,Tournament · OutcomePickSheet,
+brackets:labelWin,{{label}} win,Tournament · OutcomePickSheet,
+brackets:sendToStudent,Send to student,Tournament · secondary button,18
+brackets:matchesInPlayOrder,Matches in play order,Tournament · accessibility,
+brackets:champion,Champion,Tournament · accessibility,40
+brackets:kidschampionKidsscore,"{{kidsChampion}}, {{kidsScore}}",Tournament · accessibility,
+brackets:secondAndThirdPlace,Second and third place,Tournament · accessibility,
+brackets:2nd,2nd,Tournament · b,
+brackets:3rd,3rd,Tournament · b,
+brackets:nameV1,{{name}} {{v1}},BracketBullpenMarks · accessibility,
+brackets:madeWeight,Made weight,BracketBullpenMarks · accessibility,
+brackets:missedWeight,Missed weight,BracketBullpenMarks · accessibility,
+brackets:beltBelt,{{belt}} belt,BracketBullpenMarks · accessibility,
+brackets:rankV1,{{rank}}: {{v1}},BracketPodium · accessibility,
+brackets:podium,Podium,BracketPodium · accessibility,
+brackets:savedFilename,Saved {{filename}}.,BracketRoster · copy,
+brackets:sendingIsnTAvailableHereSaveFileDownloads,Sending isn't available here. Save file downloads the CSV.,BracketRoster · copy,120
+brackets:enterANameThatNameMayAlreadyBe,Enter a name. That name may already be on the list.,BracketRoster · copy,
+brackets:noNamedRowsWereInThatFile,No named rows were in that file.,BracketRoster · copy,
+brackets:theSampleFileCouldNotBeLoaded,The sample file could not be loaded.,BracketRoster · copy,
+brackets:theSampleFileCouldNotBeRead,The sample file could not be read.,BracketRoster · copy,
+brackets:checkInAtLeastTwoPeopleToFill,Check in at least two people to fill the bracket.,BracketRoster · copy,
+brackets:namesForAMockTournamentSavedOnThis,"Names for a mock tournament, saved on this device; the gym shows under each name. Import, or Share/Export a CSV with the columns name, gym, weight, division, age, rank.",BracketRoster · helper,120
+brackets:bracketRosterCsv,bracket-roster.csv,BracketRoster · span,
+brackets:import,Import,BracketRoster · primary button,18
+brackets:upload,Upload,BracketRoster · primary button,18
+brackets:shareExport,Share/Export,BracketRoster · primary button,18
+brackets:sampleCsv,Sample CSV,BracketRoster · primary button,18
+brackets:a,A,BracketRoster · th,
+brackets:b,B,BracketRoster · th,
+brackets:c,C,BracketRoster · th,
+brackets:d,D,BracketRoster · th,
+brackets:e,E,BracketRoster · th,
+brackets:gym,Gym,BracketRoster · td,
+brackets:age,Age,BracketRoster · td,
+brackets:rank,Rank,BracketRoster · td,
+brackets:importBracketRosterCsv,Import Bracket Roster CSV,BracketRoster · accessibility | glossary: keep the words Bracket Roster,
+brackets:uploadBracketRosterCsv,Upload Bracket Roster CSV,BracketRoster · accessibility | glossary: keep the words Bracket Roster,
+brackets:loadSampleList,Load sample list,BracketRoster · secondary button,24
+brackets:checkInAll,Check in all,BracketRoster · secondary button,24
+brackets:clearCheckIns,Clear check-ins,BracketRoster · secondary button,24
+brackets:checkedIn,checked in,BracketRoster · helper,120
+brackets:nameForTheBracket,Name for the bracket,BracketRoster · input placeholder,28
+brackets:gymName,Gym name,BracketRoster · accessibility,
+brackets:weighInWeight,Weigh-in weight,BracketRoster · label,
+brackets:age2,Age ,BracketRoster · label,
+brackets:addToBracketRoster,Add to Bracket Roster,BracketRoster · primary button | glossary: keep the words Bracket Roster,18
+brackets:editV0,Edit {{v0}},BracketRoster · accessibility,
+brackets:editGymForV0,Edit gym for {{v0}},BracketRoster · accessibility,
+brackets:editWeighInWeightForV0,Edit weigh-in weight for {{v0}},BracketRoster · accessibility,
+brackets:editWeightForV0,Edit weight for {{v0}},BracketRoster · accessibility,
+brackets:editDivisionForV0,Edit division for {{v0}},BracketRoster · accessibility,
+brackets:editAgeForV0,Edit age for {{v0}},BracketRoster · accessibility,
+brackets:v0CheckedIn,{{v0}} checked in,BracketRoster · accessibility,
+brackets:checkInV0,Check in {{v0}},BracketRoster · accessibility,
+brackets:checkedIn2,Checked In,BracketRoster · primary button,18
+brackets:v0Ready,{{v0}} ready,BracketRoster · accessibility,
+brackets:markV0Ready,Mark {{v0}} ready,BracketRoster · accessibility,
+brackets:ready,Ready,BracketRoster · primary button,18
+brackets:v0MadeWeight,{{v0}} made weight,BracketRoster · accessibility,
+brackets:madeWeightForV0,Made weight for {{v0}},BracketRoster · accessibility,
+brackets:edit,Edit,BracketRoster · secondary button,24
+brackets:confirmRemove,Confirm remove,BracketRoster · primary button,18
+brackets:noCompetitorsYetAddANameOrImport,"No competitors yet. Add a name, or import a CSV, or load the sample list.",BracketRoster · helper,120
+brackets:noCompetitorsYetAddANameOrUpload,"No competitors yet. Add a name, or upload a CSV, or load the sample list.",BracketRoster · helper,120
+brackets:saveFile,Save file,BracketRoster · primary button,18
+brackets:thenChooseSaveToFiles,Then choose Save to Files.,BracketRoster · helper,120
+brackets:sendToSomeone,Send to someone,BracketRoster · secondary button,24
+roster:loadedCompetitors_one,Loaded {{count}} competitor.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
+roster:loadedCompetitors_other,Loaded {{count}} competitors.,Bracket Roster · toast,80
+roster:loadedCompetitors_many,Loaded {{count}} competitors.,Bracket Roster · toast. rare CLDR many,80
+roster:loadedSample_one,Loaded {{count}} sample competitors.,Bracket Roster · toast. English stays plural,80
+roster:loadedSample_other,Loaded {{count}} sample competitors.,Bracket Roster · toast,80
+roster:loadedSample_many,Loaded {{count}} sample competitors.,Bracket Roster · toast,80
+roster:placedOnBracket_one,Placed {{count}} competitor on the bracket.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
+roster:placedOnBracket_other,Placed {{count}} competitors on the bracket.,Bracket Roster · toast,80
+roster:placedOnBracket_many,Placed {{count}} competitors on the bracket.,Bracket Roster · toast,80
+roster:skippedRows,Skipped {{count}}.,Bracket Roster · toast,80
+roster:keptFirst,Kept the first {{count}}.,Bracket Roster · toast,80
+roster:pickAStudent,Pick a student,RosterNameField · Sheet,
+roster:pickACompetitor,Pick a competitor,RosterNameField · Sheet,
+roster:typeANameOrPickOneAlreadyOn,"Type a name or pick one already on this device. Division, notes, and last promotion date and detail stay on the roster card.",RosterNameField · helper,120
+roster:typeANameNotOnTheRoster,Type a name not on the roster,RosterNameField · input placeholder,28
+roster:addStudentToRoster,Add student to roster,RosterNameField · label,
+roster:addCompetitorToRoster,Add Competitor to Roster?,RosterNameField · label,
+roster:beltRank,Belt rank,RosterNameField · chip,12
+roster:neededToSaveThisNameOnTheLocal,Needed to save this name on the local roster.,RosterNameField · helper,120
+roster:adultBelts,Adult belts,RosterNameField · accessibility,
+roster:kidsBelts,Kids belts,RosterNameField · accessibility,
+roster:useNameAndAddToRoster,Use name and add to roster,RosterNameField · primary button,18
+roster:useThisName,Use this name,RosterNameField · primary button,18
+roster:clearName,Clear name,RosterNameField · secondary button,24
+roster:pickABeltToAddThisStudentTo,Pick a belt to add this student to the roster.,RosterNameField · helper,120
+roster:pickABeltToAddThisCompetitorTo,Pick a belt to add this competitor to the roster.,RosterNameField · helper,120
+roster:noMatchOnThisDeviceUseTheName,"No match on this device. Use the name above, or add it to the roster.",RosterNameField · helper,120
+roster:noStudentsYetTypeANameAboveOr,"No students yet. Type a name above, or add them on {{STUDENT_ROSTER_LABEL}}.",RosterNameField · helper,120
+roster:noCompetitorsYetTypeANameAboveOr,"No competitors yet. Type a name above, or add them on {{COMPETITOR_ROSTER_LABEL}}.",RosterNameField · helper,120
+roster:openStudentRoster,Open student roster,RosterNameField · Link,
+roster:open,Open ,RosterNameField · Link,
+roster:competitorRoster,Competitor Roster,RosterNameField · shared label,
+roster:typeACompetitorNameOrPickOneFrom,Type a competitor name or pick one from your Bracket Roster. A belt rank is saved with the name.,WhiteNamePicker · helper | glossary: keep the words Bracket Roster,120
+roster:competitorName,Competitor name ,WhiteNamePicker · label,
+roster:typeAName,Type a name,WhiteNamePicker · input placeholder,28
+roster:saveNameAndBeltToTheBracketRoster,Save name and belt to the Bracket Roster,WhiteNamePicker · label | glossary: keep the words Bracket Roster,
+roster:saveAndUseThisName,Save and use this name,WhiteNamePicker · primary button,18
+roster:theBracketRosterIsFull,The Bracket Roster is full.,WhiteNamePicker · helper | glossary: keep the words Bracket Roster,120
+roster:pickABeltToSaveThisNameOn,Pick a belt to save this name on this device.,WhiteNamePicker · helper,120
+roster:noMatchOnThisDeviceUseTheName2,"No match on this device. Use the name above, or save it.",WhiteNamePicker · helper,120
+roster:noNamesOnTheBracketRosterYet,No names on the Bracket Roster yet.,WhiteNamePicker · helper | glossary: keep the words Bracket Roster,120
+roster:editBracketRoster,Edit Bracket Roster,WhiteNamePicker · Link | glossary: keep the words Bracket Roster,
+roster:canonicalBelt,{{canonical}} belt,BeltPill · accessibility,
+roster:jumpToV0,Jump to {{v0}},RosterIndex · accessibility,
+roster:v0Emptydetail,"{{v0}}, {{emptyDetail}}",RosterIndex · accessibility,
+roster:enterANameAndPickABelt,Enter a name and pick a belt.,WhiteRoster · copy,
+roster:enterANameAndBeltThatNameMay,Enter a name and belt. That name may already be saved.,WhiteRoster · copy,
+roster:matchNames,Match names,WhiteRoster · title,40
+roster:competitorNamesAndBeltRanksForTheScoreboard,Competitor names and belt ranks for the scoreboard. Saved on this device only.,WhiteRoster · helper,120
+roster:nameForAMatch,Name for a match,WhiteRoster · input placeholder,28
+roster:addName,Add name,WhiteRoster · primary button,18
+roster:noNamesYetAddACompetitorNameAnd,No names yet. Add a competitor name and belt for the scoreboard.,WhiteRoster · helper,120
+settings:language,Language,White settings · legend,24
+settings:languageEnglish,English,White settings · language name | do-not-translate,24
+settings:languagePortuguese,Português (Brasil),White settings · language name | do-not-translate,24
+settings:languageSpanish,Español (Latinoamérica),,
+settings:languageJapanese,日本語,,
+settings:light,Light,timerBackdrop.ts · option label,24
+settings:medium,Medium,timerBackdrop.ts · option label,24
+settings:strong,Strong,timerBackdrop.ts · option label,24
+settings:skinsV0,"Skins, {{v0}}",SkinPicker · accessibility,
+help:roundTimer,Round timer,RoundTimerInstructions · accessibility,24
+help:gestures,Gestures,RoundTimerInstructions · h4,
+help:tapTheClockToStartOrPause,Tap the clock to start or pause.,RoundTimerInstructions · helper,120
+help:holdTheClockFor3SecondsToReset,Hold the clock for 3 seconds to reset this period.,RoundTimerInstructions · helper,120
+help:turnSidewaysToEnlargeTheClock,Turn sideways to enlarge the clock.,RoundTimerInstructions · helper,120
+help:holdTheRoundLineFor3SecondsTo,Hold the round line for 3 seconds to reset the session.,RoundTimerInstructions · helper,120
+help:tapAnywhereElseForOptions,Tap anywhere else for options.,RoundTimerInstructions · helper,120
+help:skipRest,Skip rest,RoundTimerInstructions · h4,18
+help:duringRestSkipRestStartsTheNextWork,"During rest, Skip rest starts the next work round.",RoundTimerInstructions · helper,120
+help:siri,Siri,RoundTimerInstructions · h4,
+help:askSiriThePhrasesRegisterAfterTheApp,"Ask Siri. The phrases register after the app is opened once. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard.",RoundTimerInstructions · helper,120
+help:startAdvantage,Start Advantage,RoundTimerInstructions · helper,120
+help:pauseAdvantage,Pause Advantage,RoundTimerInstructions · helper,120
+help:resumeAdvantage,Resume Advantage,RoundTimerInstructions · helper,120
+help:resetAdvantage,Reset Advantage,RoundTimerInstructions · helper,120
+help:stopAdvantage,Stop Advantage,RoundTimerInstructions · helper,120
+help:nextRoundOnAdvantage,Next round on Advantage,RoundTimerInstructions · helper,120
+help:skipRestOnAdvantage,Skip rest on Advantage,RoundTimerInstructions · helper,120
+help:stopPausesARunningRoundDuringRestNext,"Stop pauses a running round. During rest, Next round and Skip rest start the next work round. During a work round, they leave the clock.",RoundTimerInstructions · helper,120
+help:tapTheRoundLineForFullscreen,Tap the round line for fullscreen.,RoundTimerInstructions · helper,120
+help:voiceCommands,Voice commands,RoundTimerInstructions · h4,12
+help:turnOnVoiceCommandsThenSay,"Turn on voice commands, then say:",RoundTimerInstructions · helper,120
+help:advantageStart,"Advantage, start",RoundTimerInstructions · helper,120
+help:advantageStop,"Advantage, stop",RoundTimerInstructions · helper,120
+help:advantagePause,"Advantage, pause",RoundTimerInstructions · helper,120
+help:advantageResume,"Advantage, resume",RoundTimerInstructions · helper,120
+help:advantageReset,"Advantage, reset",RoundTimerInstructions · helper,120
+help:advantageNextRound,"Advantage, next round",RoundTimerInstructions · helper,120
+help:startAndResumeStartTheClockWhenIt,"Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores this period. Next round ends the period on screen: a work round goes on to rest, and rest starts the next work round.",RoundTimerInstructions · helper,120
+help:instructions,Instructions,InstructionsButton · primary button,18
+help:closeOptions,Close options,Sheet · accessibility,
+help:close,Close,Sheet · secondary button,24
+help:nothingIsSentUntilYouTapSendTo,"Nothing is sent until you tap Send to student. Check-in, readiness, roster notes, and photos stay on this card. When Advantage Cloud is connected, this goes to the student’s inbox. Otherwise Send saves a file.",SendCompetitionSheet · helper,120
+help:tournament,Tournament ,SendCompetitionSheet · label,
+help:tournamentName,Tournament name,SendCompetitionSheet · accessibility,
+help:date,Date ,SendCompetitionSheet · label,
+help:tournamentDate,Tournament date,SendCompetitionSheet · accessibility,
+help:location,Location ,SendCompetitionSheet · label,
+help:tournamentLocation,Tournament location,SendCompetitionSheet · accessibility,
+help:round,Round: ,SendCompetitionSheet · helper,120
+help:division,Division ,SendCompetitionSheet · label,
+help:competitionDivision,Competition division,SendCompetitionSheet · accessibility,
+help:weightClass,Weight class ,SendCompetitionSheet · label,
+help:weightClass2,Weight class,SendCompetitionSheet · accessibility,
+help:opponent,Opponent ,SendCompetitionSheet · label,
+help:opponent2,Opponent,SendCompetitionSheet · accessibility,
+help:result,Result ,SendCompetitionSheet · label,
+help:matchResult,Match result,SendCompetitionSheet · accessibility,
+help:loss,Loss,SendCompetitionSheet · option,
+help:draw,Draw,SendCompetitionSheet · option,
+help:method,Method ,SendCompetitionSheet · label,
+help:matchMethod,Match method,SendCompetitionSheet · accessibility,
+help:notSet,Not set,SendCompetitionSheet · option,
+help:matchNote,Match note ,SendCompetitionSheet · label,
+help:matchNote2,Match note,SendCompetitionSheet · accessibility,
+help:replaceNames,Replace names,CheckInFillSheet · primary button,18
+help:nobodyIsCheckedInOnThe,Nobody is checked in. On the ,CheckInFillSheet · helper,120
+help:studentRoster,Student Roster,CheckInFillSheet · shared label,
+help:orThe,or the ,CheckInFillSheet · helper,120
+help:tapCheckInForEachPersonWhoIs,", tap Check In for each person who is here today. Check-in is the only selection for this fill. It does not change the roster.",CheckInFillSheet · helper,120
+help:checkedInAndNoneAreIn,"checked in, and none are in ",CheckInFillSheet · helper,120
+help:clearTheDivisionTitleToFillEveryoneWho,. Clear the division title to fill everyone who is checked in. Check-in stays as it is.,CheckInFillSheet · helper,120
+help:divisionFilterDivisionfilterV1OfV2CheckedIn,Division filter: {{divisionFilter}}. {{v1}} of {{v2}} checked in. Age group and weight class live in that division.,CheckInFillSheet · helper,120
+help:v0CheckedInThisTitleDoesNotMatch,"{{v0}} checked in. This title does not match a checked-in division, so everyone checked in is included.",CheckInFillSheet · helper,120
+help:v0CheckedInNoDivisionOnThisBracket,"{{v0}} checked in. No division on this bracket, so everyone checked in is included.",CheckInFillSheet · helper,120
+help:rankedNamesFollowTheRankingListAnyoneIn,"Ranked names follow the ranking list. Anyone in this fill who is not on that list follows by division, then by name. A blank division goes last. Check-in stays as it is.",CheckInFillSheet · helper,120
+help:rankingList,Ranking list,CheckInFillSheet · accessibility,
+help:divisionThenName,Division then name,CheckInFillSheet · primary button,18
+help:v0V1,{{v0}} · {{v1}},CheckInFillSheet · primary button,18
+help:pickARankingListToPreviewTheSeed,Pick a ranking list to preview the seed order.,CheckInFillSheet · helper,120
+help:size,· size ,CheckInFillSheet · helper,120
+help:byesV1, · {{byes}} {{v1}},CheckInFillSheet · helper,120
+help:thisBoardHoldsSizeSoTheFirstSize,". This board holds {{size}}, so the first {{size}} are placed.",CheckInFillSheet · helper,120
+help:theSmallestBracketIs2SoOneSlot,". The smallest bracket is 2, so one slot stays open.",CheckInFillSheet · helper,120
+help:unranked,Unranked,CheckInFillSheet · em,
+help:placeV0,Place {{v0}},CheckInFillSheet · em,
+help:thisReplacesNamesOnTheOpenBracket,This replaces names on the open bracket. ,CheckInFillSheet · helper,120
+help:resultsOnThisBoardClear, Results on this board clear.,CheckInFillSheet · helper,120
+help:otherSavedBracketsStayPut,Other saved brackets stay put.,CheckInFillSheet · helper,120
+help:plugThisComputerIntoTheTvPressF,Plug this computer into the TV · Press F for fullscreen,TvTip · span,
+ios:hubCast,"Your Scoreboard, Round Timer and Mock Tournament Software. Show the Display on your TV with AirPlay screen mirroring.",iOS White hub · cast line. No browser or website,120
+ios:roundEndAlerts,Round-end alerts,RoundEndAlertsToggle · shared label,
+ios:roundEndAlertsAreOffInIosSettings,"Round-end alerts are off in iOS Settings. Turn them on for Advantage, then come back.",RoundEndAlertsToggle · shared label,
+ios:openSettings,Open Settings,RoundEndAlertsToggle · shared label,
+ios:getARoundEndAlertIfYouLeave,Get a round-end alert if you leave the app?,RoundEndAlertHost · shared label,
+ios:turnOn,Turn on,RoundEndAlertHost · shared label,
+ios:notNow,Not now,RoundEndAlertHost · shared label,24
+ios:dismiss,Dismiss,RoundEndAlertHost · accessibility,
+ios:text,×,RoundEndAlertHost · primary button,12
+ios:unlock,Unlock,IosPreviewNote · Link,18
+ios:theAdvantageAppIsThePropertyOfAdvantage,"The Advantage app is the property of Advantage App, LLC.",IosFooter · shared label,
+ios:feedbackIsAppreciatedAndEncouraged,Feedback is appreciated and encouraged.,IosFooter · shared label,
+ios:helpAndLegal,Help and legal,IosFooter · accessibility,
+ios:faq,FAQ,IosFooter · Link,24
+ios:privacyPolicy,Privacy Policy,IosFooter · Link,24
+ios:termsOfUse,Terms of Use,IosFooter · Link,24
+ios:advantageBjjScoreboard,Advantage BJJ Scoreboard,IosBuyPage · title,40
+ios:bjjScoreboardRoundTimerAndMockTournamentSoftware,"BJJ scoreboard, round timer, and mock tournament software",IosBuyPage · shared label,
+ios:included,Included,IosBuyPage · accessibility,40
+ios:advantageUnlock,Advantage Unlock,IosBuyPage · title,40
+ios:advantageUnlockIs,Advantage Unlock is ,IosBuyPage · helper,120
+ios:oneTime,one time.,IosBuyPage · helper,120
+ios:unlockAdvantageBjjScoreboardUnlockshown,Unlock Advantage BJJ Scoreboard — {{unlockShown}},IosBuyPage · primary button,18
+ios:advantageMonthly,Advantage Monthly,IosBuyPage · title,40
+ios:advantageMonthlyIs,Advantage Monthly is ,IosBuyPage · helper,120
+ios:oneMonthTheSubscriptionAutoRenewsUnlessYou,. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.,IosBuyPage · helper,120
+ios:advantageMonthlyMonthlyshown,Advantage Monthly — {{monthlyShown}},IosBuyPage · primary button,18
+ios:advantageBjjScoreboardIsUnlockedOnThisDevice,Advantage BJJ Scoreboard is unlocked on this device.,IosBuyPage · helper,80
+ios:open,Open,IosBuyPage · Link,
+ios:3FreeSessionsOfTheLiveBoutScoreboard,"3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup need a purchase.",IosBuyPage · helper | glossary: keep the words Bracket Roster,120
+ios:advantageMonthlyIsActiveItAutoRenewsUntil,Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.,IosBuyPage · helper,120
+ios:restorePurchases,Restore Purchases,IosBuyPage · secondary button,24
+ios:manageSubscriptions,Manage subscriptions,IosBuyPage · a,
+ios:backup,Backup,IosBuyPage · Link,40
+ios:termsOfUseEula,Terms of Use (EULA),IosBuyPage · Link,
+ios:scoreboardRoundTimerBracketsAndBracketRosterOn,"Scoreboard, round timer, brackets, and bracket roster on this device.",WhiteBackupPage · helper,120
+ios:exportBackup,Export backup,WhiteBackupPage · primary button,18
+ios:importBackup,Import backup ,WhiteBackupPage · label,
+ios:back,Back,WhiteBackupPage · Link,
+ios:advantageIsTheAppOnThisIphoneOr,Advantage is the app on this iPhone or iPad.,WhiteHome · helper,120
+ios:showTheDisplayOrRoundsOnYourTv,Show the Display or Rounds on your TV with AirPlay screen mirroring.,WhiteHome · helper,120
+ios:runTheBoutOnThisIphoneShowThe,Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.,WhiteHome · helper,120
+ios:youCanTypeACompetitorNameOnThe,"You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",WhiteHome · helper | glossary: keep the words Bracket Roster,120

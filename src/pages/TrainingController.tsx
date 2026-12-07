@@ -22,6 +22,8 @@ import { ROUNDS_FULLSCREEN_STATE, readRoundsDeviceEnv, roundsChipAction, roundsD
 import { trainingUsesAdvantageSkin, visibleTrainingSkin, whiteTimerControllerClass } from '../lib/trainingSkin';
 import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockActionLabel } from '../lib/trainingStore';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { t } from '../i18n/t.ts';
+
 
 function openRoundsWindow(fromSuite: boolean): void {
   window.open(roundsDisplayPath(fromSuite), 'matboard-rounds', 'popup,noopener,noreferrer,width=1280,height=720');
@@ -81,13 +83,12 @@ export function TrainingControllerPage() {
       <IosPreviewNote overlay />
       <PlayExitMark to={suite.homePath} />
       <Chrome
-        title="Rounds"
+        title={t('timer:rounds')}
         onTitleClick={openRounds}
         titleLabel={IOS_WHITE_BUNDLE ? 'Rounds: open the round timer' : 'Rounds: open the round timer fullscreen'}
         right={
           <button type="button" className="chip chip--gold" onClick={openRounds}>
-            Rounds
-          </button>
+            {t('timer:rounds')}</button>
         }
       />
 
@@ -98,9 +99,9 @@ export function TrainingControllerPage() {
           ariaLabel={`${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. Hold 3 seconds to reset the session.`}
           onComplete={() => resetTrainingSession()}
         >
-          {training.phase === 'work' ? 'Work' : 'Break'} · {roundLabel}
+          {training.phase === 'work' ? t('timer:work') : t('timer:break')} · {roundLabel}
         </HoldButton>
-        <p className="clock-field-label">Round time</p>
+        <p className="clock-field-label">{t('timer:roundTime2')}</p>
         <HoldButton
           className="clock-btn clock-btn--control"
           dataHold="timer"
@@ -125,8 +126,7 @@ export function TrainingControllerPage() {
 
       <p className="training-control__open">
         <Link className="text-link" to={suite.withFrom('/training')}>
-          Open rounds on this device
-        </Link>
+          {t('timer:openRoundsOnThisDevice')}</Link>
       </p>
     </main>
   );

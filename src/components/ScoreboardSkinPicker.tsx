@@ -5,6 +5,8 @@ import { dispatchMatch } from '../lib/matchStore';
 import { parseScoreboardSkin, scoreboardPickerSkins } from '../lib/scoreboardSkin';
 import { EXISTING_SKIN_THUMBS, polishedThumb } from '../skins/thumbs';
 import { SkinPicker, type SkinPickerOption } from './SkinPicker';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Scoreboard Skin popup for the Display and Controller.
@@ -38,7 +40,7 @@ export function ScoreboardSkinPicker({
   ];
   return (
     <SkinPicker
-      label="Scoreboard skins"
+      label={t('scoreboard:scoreboardSkins')}
       value={board.skinFor(match.skin)}
       options={options}
       buttonClassName={buttonClassName}

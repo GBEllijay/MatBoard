@@ -1,5 +1,7 @@
 import type { HeaderMark, RowPresence } from '../lib/bracketBullpen.ts';
 import { beltChipKey } from '../lib/rosterStore.ts';
+import { t } from '../i18n/t.ts';
+
 
 const DOT_LABEL: Record<HeaderMark, string> = {
   wait: 'Waiting',
@@ -24,7 +26,7 @@ export function BullpenDot({ mark }: { mark: HeaderMark }) {
 
 export function PresenceChip({ presence, name }: { presence: Exclude<RowPresence, 'empty'>; name: string }) {
   return (
-    <span className={`t-slot__chip t-slot__chip--${presence}`} aria-label={`${name} ${PRESENCE_LABEL[presence]}`}>
+    <span className={`t-slot__chip t-slot__chip--${presence}`} aria-label={t('brackets:nameV1', { name: name, v1: PRESENCE_LABEL[presence] })}>
       {presence === 'out' ? '' : '✓'}
     </span>
   );
@@ -35,7 +37,7 @@ export function WeighInMark({ made }: { made: boolean }) {
   return (
     <span
       className={`weigh-mark${made ? ' weigh-mark--made' : ' weigh-mark--missed'}`}
-      aria-label={made ? 'Made weight' : 'Missed weight'}
+      aria-label={made ? t('brackets:madeWeight') : t('brackets:missedWeight')}
     >
       <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
         <path
@@ -62,7 +64,7 @@ export function BeltChips({ belts }: { belts: readonly string[] }) {
           key={belt}
           className={`t-slot__belt t-slot__belt--${beltChipKey(belt)}`}
           title={belt}
-          aria-label={`${belt} belt`}
+          aria-label={t('brackets:beltBelt', { belt: belt })}
         />
       ))}
     </>

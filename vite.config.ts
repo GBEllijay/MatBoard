@@ -73,6 +73,22 @@ function iosVoiceStub(): Plugin {
   };
 }
 
+/** iOS bundle loads the White-safe catalog, not website strings that fail the edition grep. */
+function iosI18nCatalog(): Plugin {
+  const iosCatalog = fileURLToPath(new URL('./src/i18n/catalog.ios.ts', import.meta.url));
+  return {
+    name: 'ios-i18n-catalog',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!iosWhiteBuild || !importer) return undefined;
+      const normalized = source.replaceAll('\\', '/');
+      if (!importer.replaceAll('\\', '/').includes('/src/i18n/')) return undefined;
+      if (normalized === './catalog.web' || normalized === './catalog.web.ts') return iosCatalog;
+      return undefined;
+    },
+  };
+}
+
 function iosIndexHtml(): Plugin {
   return {
     name: 'ios-white-index-html',
@@ -92,7 +108,7 @@ export default defineConfig({
     matboardBuildStamp(),
     ...(iosWhiteBuild ? [] : [whitePurchaseApiPlugin(), halfOffPagePlugin(), paidChunkPlugin()]),
     react(),
-    ...(iosWhiteBuild ? [iosDormantStubPlugin(), iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
+    ...(iosWhiteBuild ? [iosI18nCatalog(), iosDormantStubPlugin(), iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
     VitePWA({
       // The service worker fights Capacitor's local web view. Website builds keep it.
       disable: iosWhiteBuild,

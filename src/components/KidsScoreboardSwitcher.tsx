@@ -6,7 +6,9 @@ import {
   type BracketTheme,
 } from '../lib/bracketTheme';
 import { BRACKET_SKIN_THUMBS } from '../skins/bracket/thumbs';
+import { t, tx } from '../i18n/t.ts';
 import {
+
   KIDS_BRACKETS_SKINS_LABEL,
   KIDS_SKINS,
   kidsSkinLabel,
@@ -127,17 +129,16 @@ export function KidsScoreboardSwitcher({
         aria-haspopup="dialog"
         aria-controls={pickerId}
         disabled={suppressed}
-        aria-label={currentLabel ? `Skins, ${currentLabel}` : 'Skins'}
+        aria-label={currentLabel ? t('scoreboard:skinsCurrentlabel', { currentLabel: currentLabel }) : t('timer:skins')}
         onClick={() => setOpen((value) => !value)}
       >
-        Skins
-      </button>
+        {t('timer:skins')}</button>
       {showing ? (
-        <div id={pickerId} ref={pickerRef} className="kids-skin__picker" role="dialog" aria-label="Skins">
+        <div id={pickerId} ref={pickerRef} className="kids-skin__picker" role="dialog" aria-label={t('timer:skins')}>
           {themes.length ? (
             <div className="kids-skin__section">
-              {showKids ? <p className="kids-skin__heading">Themes</p> : null}
-              <div className="kids-skin__themes" role="radiogroup" aria-label="Bracket theme">
+              {showKids ? <p className="kids-skin__heading">{t('scoreboard:themes')}</p> : null}
+              <div className="kids-skin__themes" role="radiogroup" aria-label={t('scoreboard:bracketTheme')}>
                 {themes.map((id) => {
                   const selected = !kidsOn && theme === id;
                   return (
@@ -164,8 +165,8 @@ export function KidsScoreboardSwitcher({
           {showKids ? (
             <>
               <div className="kids-skin__section">
-                {themes.length ? <p className="kids-skin__heading">{KIDS_BRACKETS_SKINS_LABEL}</p> : null}
-                <div className="kids-skin__grid" role="radiogroup" aria-label={`${KIDS_BRACKETS_SKINS_LABEL} background`}>
+                {themes.length ? <p className="kids-skin__heading">{tx(KIDS_BRACKETS_SKINS_LABEL)}</p> : null}
+                <div className="kids-skin__grid" role="radiogroup" aria-label={t('scoreboard:kidsBracketsSkinsLabelBackground', { KIDS_BRACKETS_SKINS_LABEL: KIDS_BRACKETS_SKINS_LABEL })}>
                   {KIDS_SKINS.map((skin) => {
                     const selected = kidsOn && prefs.skin === skin.id;
                     return (
@@ -178,7 +179,7 @@ export function KidsScoreboardSwitcher({
                         onClick={() => chooseKids(skin.id)}
                       >
                         <img src={kidsWallpaperPath(skin.id)} alt="" />
-                        <span>{skin.label}</span>
+                        <span>{tx(skin.label)}</span>
                       </button>
                     );
                   })}
@@ -194,16 +195,14 @@ export function KidsScoreboardSwitcher({
                     setOpen(false);
                   }}
                 >
-                  Off
-                </button>
+                  {t('scoreboard:off')}</button>
                 <button
                   type="button"
                   className={`kids-skin__choice${prefs.mascot ? ' is-on' : ''}`}
                   aria-pressed={prefs.mascot}
                   onClick={() => setKidsMascot(!prefs.mascot)}
                 >
-                  Grandmaster cheer
-                </button>
+                  {t('scoreboard:grandmasterCheer')}</button>
               </div>
             </>
           ) : null}

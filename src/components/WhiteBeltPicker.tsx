@@ -1,5 +1,7 @@
 import { BeltPill } from './BeltPill';
 import { ADULT_BELTS, KIDS_BELTS } from '../lib/rosterStore';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   belt: string;
@@ -29,7 +31,7 @@ export function WhiteBeltPicker({ belt, onBelt, showIcon = false }: Props) {
   );
   return (
     <fieldset className="roster-edit__belts">
-      <legend>Belt rank</legend>
+      <legend>{t('roster:beltRank')}</legend>
       {row(ADULT_BELTS, 'Adult belts')}
       {row(KIDS_BELTS, 'Kids belts')}
     </fieldset>

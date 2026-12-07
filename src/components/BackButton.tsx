@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { t } from '../i18n/t.ts';
+
 
 /** Raised-fist (penalty) version of the Advantage badge, used only as the Back mark. */
 export const PENALTY_BACK_SRC = '/advantage-penalty-icon.png';
@@ -14,7 +16,7 @@ export function BackButton(): ReactNode {
   return (
     <span className="back-btn" aria-hidden="true">
       <img src={PENALTY_BACK_SRC} alt="" width={44} height={44} draggable={false} />
-      <span className="back-btn__label">Back</span>
+      <span className="back-btn__label">{t('ios:back')}</span>
     </span>
   );
 }

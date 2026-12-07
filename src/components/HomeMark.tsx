@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   /** Quiet line under Advantage. Omit when the page title below is enough. */
@@ -14,7 +16,7 @@ export function HomeMark({ tagline, motto, to }: Props) {
   const brand = (
     <>
       <img className="home__logo" src="/advantage-icon.png" alt="" width={713} height={713} />
-      <h1>Advantage</h1>
+      <h1>{t('common:advantage')}</h1>
       {motto ? <p className="home__motto">{motto}</p> : null}
     </>
   );
@@ -22,7 +24,7 @@ export function HomeMark({ tagline, motto, to }: Props) {
   return (
     <div className="home__mark">
       {to ? (
-        <Link className="home__brand" to={to} aria-label="Home">
+        <Link className="home__brand" to={to} aria-label={t('common:home')}>
           {brand}
         </Link>
       ) : (

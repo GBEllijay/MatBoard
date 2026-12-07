@@ -9,6 +9,8 @@ import type { PolishedTimerSlug } from '../lib/polishedSkins';
 import { setTrainingSkin, timerPickerSkins, visibleTrainingSkin, type TrainingSkin } from '../lib/trainingSkin';
 import { EXISTING_SKIN_THUMBS, polishedThumb } from '../skins/thumbs';
 import { SkinPicker, type SkinPickerOption } from './SkinPicker';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Round timer Skin popup.
@@ -48,7 +50,7 @@ export function TimerSkinPicker({
   ];
   return (
     <SkinPicker
-      label="Timer skins"
+      label={t('timer:timerSkins')}
       value={visibleTrainingSkin(skin, open, whiteBase, whiteProductOpen)}
       options={options}
       buttonClassName={buttonClassName}

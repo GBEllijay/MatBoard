@@ -48,6 +48,9 @@ import { needsRefDecision, outcomeSubtitle } from '../lib/outcomes';
 const MATCH_LENGTH_OPTIONS = durationOptions(MATCH_LENGTH_RANGE);
 import { scoreboardSkinClass } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { LanguageSetting } from '../components/LanguageSetting.tsx';
+import { t, tx } from '../i18n/t.ts';
+
 
 export function MatchControllerPage() {
   const match = useMatchState();
@@ -114,16 +117,16 @@ export function MatchControllerPage() {
       });
       setCastNote(
         IOS_WHITE_BUNDLE
-          ? 'Show the Display on your TV with AirPlay screen mirroring.'
+          ? t('scoreboard:showTheDisplayOnYourTvWithAirplay')
           : mode === 'cast'
-            ? 'Display sent to the chosen screen.'
-            : 'Scoreboard opened in a new window on this computer. Press F there for fullscreen.',
+            ? t('scoreboard:displaySentToTheChosenScreen')
+            : t('scoreboard:scoreboardOpenedInANewWindowOnThis'),
       );
     } catch {
       setCastNote(
         IOS_WHITE_BUNDLE
-          ? 'Show the Display on your TV with AirPlay screen mirroring.'
-          : 'Cast canceled. Use Open Display if you want a window instead.',
+          ? t('scoreboard:showTheDisplayOnYourTvWithAirplay')
+          : t('scoreboard:castCanceledUseOpenDisplayIfYouWant'),
       );
     }
   };
@@ -138,8 +141,7 @@ export function MatchControllerPage() {
           <>
             {linkedId ? (
               <Link to={suite.withFrom('/tournament')} className="chip chip--keep">
-                Back to bracket
-              </Link>
+                {t('scoreboard:backToBracket')}</Link>
             ) : null}
             <button
               type="button"
@@ -158,26 +160,24 @@ export function MatchControllerPage() {
                 });
               }}
             >
-              Display
-            </button>
+              {t('scoreboard:display')}</button>
             {IOS_WHITE_BUNDLE ? null : (
               <button type="button" className="chip chip--gold" onClick={() => void onCast()}>
-                Cast
-              </button>
+                {t('scoreboard:cast')}</button>
             )}
           </>
         }
       />
 
       {!board.kidsSkin && !plainWhite && !board.skinsOpen ? (
-        <section className="kids-switch-panel" aria-label="Scoreboard skin">
-          <p className="cue-preview-label">Scoreboard skin</p>
+        <section className="kids-switch-panel" aria-label={t('scoreboard:scoreboardSkin')}>
+          <p className="cue-preview-label">{t('scoreboard:scoreboardSkin')}</p>
           <ScoreboardSkinSwitcher skin={match.skin} />
         </section>
       ) : null}
 
       <section className="controller__clock">
-        <p className="clock-field-label">Round time</p>
+        <p className="clock-field-label">{t('timer:roundTime2')}</p>
         <button
           type="button"
           className="clock-btn clock-btn--control"
@@ -188,49 +188,43 @@ export function MatchControllerPage() {
         >
           {formatMmSs(remaining)}
         </button>
-        <div className="clock-seconds" role="group" aria-label="Adjust remaining time">
+        <div className="clock-seconds" role="group" aria-label={t('scoreboard:adjustRemainingTime')}>
           <SecondStep
             deltaMs={-60_000}
-            label="Subtract one minute"
+            label={t('scoreboard:subtractOneMinute')}
             disabled={remaining <= 0}
           >
-            −1m
-          </SecondStep>
+            {t('scoreboard:1m')}</SecondStep>
           <SecondStep
             deltaMs={-1_000}
-            label="Subtract one second"
+            label={t('scoreboard:subtractOneSecond')}
             disabled={remaining <= 0}
           >
-            −1s
-          </SecondStep>
+            {t('scoreboard:1s')}</SecondStep>
           <SecondStep
             deltaMs={1_000}
-            label="Add one second"
+            label={t('scoreboard:addOneSecond')}
             disabled={remaining >= remainingCapMs(match.durationMs)}
           >
-            +1s
-          </SecondStep>
+            {t('scoreboard:1s2')}</SecondStep>
           <SecondStep
             deltaMs={60_000}
-            label="Add one minute"
+            label={t('scoreboard:addOneMinute')}
             disabled={remaining >= remainingCapMs(match.durationMs)}
           >
-            +1m
-          </SecondStep>
+            {t('scoreboard:1m2')}</SecondStep>
         </div>
         <div className="controller__clock-actions">
           <button type="button" className="btn" onClick={() => dispatchMatch({ type: 'toggleClock' })}>
-            {match.running ? 'Pause' : remaining <= 0 ? 'Restart' : remaining < match.durationMs ? 'Resume' : 'Start'}
+            {match.running ? t('scoreboard:pause') : remaining <= 0 ? t('scoreboard:restart') : remaining < match.durationMs ? t('scoreboard:resume') : t('scoreboard:start')}
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => dispatchMatch({ type: 'resetClock' })}>
-            Reset clock
-          </button>
+            {t('timer:resetClock')}</button>
           <button type="button" className="btn btn--ghost" onClick={() => dispatchMatch({ type: 'resetScores' })}>
-            Reset scores
-          </button>
+            {t('scoreboard:resetScores')}</button>
         </div>
         <WheelPicker
-          label="Match length"
+          label={t('scoreboard:matchLength')}
           value={match.durationMs}
           options={MATCH_LENGTH_OPTIONS}
           onChange={(durationMs) => dispatchMatch({ type: 'setDuration', durationMs })}
@@ -238,46 +232,43 @@ export function MatchControllerPage() {
 
         <div className="controller__meta">
           <label>
-            Round
-            <select
+            {t('scoreboard:round')}<select
               id={displayFocusId('round')}
-              aria-label="Round"
+              aria-label={t('scoreboard:roundWord')}
               value={match.round}
               onChange={(e) => dispatchMatch({ type: 'setField', field: 'round', value: e.target.value })}
             >
-              <option value="">Optional</option>
+              <option value="">{t('scoreboard:optional')}</option>
               {MATCH_ROUND_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {tx(option.label)}
                 </option>
               ))}
               {match.round && !isListedRound(match.round) ? <option value={match.round}>{match.round}</option> : null}
             </select>
           </label>
           <label>
-            Division
-            <input
+            {t('help:division')}<input
               id={displayFocusId('division')}
-              aria-label="Division"
+              aria-label={t('brackets:division')}
               value={match.division}
               onChange={(e) => dispatchMatch({ type: 'setField', field: 'division', value: e.target.value })}
-              placeholder="Optional"
+              placeholder={t('scoreboard:optional')}
             />
           </label>
           <label>
-            Weight
-            <input
+            {t('scoreboard:weight')}<input
               id={displayFocusId('weight')}
-              aria-label="Weight"
+              aria-label={t('common:weight')}
               value={match.weight}
               onChange={(e) => dispatchMatch({ type: 'setField', field: 'weight', value: e.target.value })}
-              placeholder="Optional"
+              placeholder={t('scoreboard:optional')}
             />
           </label>
         </div>
 
         <fieldset>
-          <legend>Match sounds</legend>
+          <legend>{t('scoreboard:matchSounds')}</legend>
           <StartCueControls startBeep={match.startBeep} />
           <RoundStartOnlyToggle />
           <label className="toggle">
@@ -286,17 +277,15 @@ export function MatchControllerPage() {
               checked={match.warningBeep}
               onChange={(e) => dispatchMatch({ type: 'setWarningBeep', value: e.target.checked })}
             />
-            10-second warning
-          </label>
+            {t('timer:10SecondWarning')}</label>
           <label className="toggle">
             <input
               type="checkbox"
               checked={match.endBuzzer}
               onChange={(e) => dispatchMatch({ type: 'setEndBuzzer', value: e.target.checked })}
             />
-            Match end sound
-          </label>
-          <EndCueControls label="Match end cue" value={match.endCue} />
+            {t('scoreboard:matchEndSound')}</label>
+          <EndCueControls label={t('scoreboard:matchEndCue')} value={match.endCue} />
           {board.skinsOpen ? <ScoreboardSkinPicker appearance="stack" /> : null}
         </fieldset>
         <label className="toggle">
@@ -305,23 +294,22 @@ export function MatchControllerPage() {
             checked={match.autoAnnounce}
             onChange={(e) => dispatchMatch({ type: 'setAutoAnnounce', value: e.target.checked })}
           />
-          Auto-announce winner
-        </label>
+          {t('scoreboard:autoAnnounceWinner')}</label>
         {board.showGrandmaster ? (
           <div className="reaction-settings">
             <GrandmasterControls prefs={match.grandmaster} />
           </div>
         ) : null}
+        <LanguageSetting />
         <fieldset className="grandmaster-controls">
-          <legend>Easter egg</legend>
+          <legend>{t('scoreboard:easterEgg')}</legend>
           <label className="toggle">
             <input
               type="checkbox"
               checked={match.easterEggs}
               onChange={(e) => dispatchMatch({ type: 'setEasterEggs', value: e.target.checked })}
             />
-            Easter egg
-          </label>
+            {t('scoreboard:easterEgg')}</label>
           <p className="cast-note">{easterEggHelperText(board.showGrandmaster)}</p>
         </fieldset>
         {castNote ? <p className="cast-note">{castNote}</p> : null}
@@ -329,13 +317,12 @@ export function MatchControllerPage() {
 
       {refNeeded ? (
         <p className="cast-note controller__ref-note" role="status">
-          Clock ended in a tie. Pick Win or DQ next to a name.
-        </p>
+          {t('scoreboard:clockEndedInATiePickWinOr')}</p>
       ) : null}
 
       <CompetitorPad
         side="blue"
-        title="Blue"
+        title={t('scoreboard:blue')}
         name={match.blue.name}
         gym={match.blue.gym}
         rank={match.blue.rank}
@@ -354,7 +341,7 @@ export function MatchControllerPage() {
 
       <CompetitorPad
         side="white"
-        title="White"
+        title={t('scoreboard:whiteSide')}
         name={match.white.name}
         gym={match.white.gym}
         rank={match.white.rank}
@@ -374,8 +361,8 @@ export function MatchControllerPage() {
         open={outcomeSheet.sheet?.call ?? null}
         title={
           outcomeSheet.sheet?.call === 'dq'
-            ? `${outcomeSheet.sheet.label} DQ`
-            : `${outcomeSheet.sheet?.label ?? ''} win`
+            ? t('scoreboard:v0Dq', { v0: outcomeSheet.sheet.label })
+            : t('scoreboard:v0Win', { v0: outcomeSheet.sheet?.label ?? '' })
         }
         onClose={outcomeSheet.close}
         onPickWin={(method) => {
@@ -397,64 +384,55 @@ export function MatchControllerPage() {
           aria-haspopup="dialog"
           onClick={() => setTvHelpOpen(true)}
         >
-          Instructions / Suggestions
-        </button>
+          {t('scoreboard:instructionsSuggestions')}</button>
         <Link className="text-link" to={board.originPath(scoreboardPath(linkedId))}>
-          Open scoreboard on this device
-        </Link>
+          {t('scoreboard:openScoreboardOnThisDevice')}</Link>
       </section>
       <Sheet
         className="sheet--help"
         pinClose
         open={tvHelpOpen}
-        title="How to show the scoreboard on a gym TV"
+        title={t('scoreboard:howToShowTheScoreboardOnAGym')}
         onClose={() => setTvHelpOpen(false)}
       >
         <div className="controller-help">
           <section>
-            <h3>On a gym TV</h3>
+            <h3>{t('scoreboard:onAGymTv')}</h3>
             <p>
               {IOS_WHITE_BUNDLE ? (
-                <>Turn on AirPlay screen mirroring to your TV, then open Display.</>
+                <>{t('scoreboard:turnOnAirplayScreenMirroringToYourTv')}</>
               ) : (
                 <>
-                  Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to{' '}
-                  <strong>Display</strong> / the scoreboard screen. Press <strong>F</strong> (or use the fullscreen
-                  control) so the board fills the TV.
-                </>
+                  {t('scoreboard:plugAComputerOrStickIntoTheTv')}{' '}
+                  <strong>{t('scoreboard:display')}</strong>{t('scoreboard:scoreboardScreenPress')}<strong>{t('scoreboard:f')}</strong> {t('scoreboard:orUseTheFullscreenControlSoTheBoard')}</>
               )}
             </p>
           </section>
           <section>
-            <h3>On your phone</h3>
+            <h3>{t('scoreboard:onYourPhone')}</h3>
             <p>
               {IOS_WHITE_BUNDLE ? (
                 <>
-                  Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores.
-                </>
+                  {t('scoreboard:use')}<strong>{t('timer:controller')}</strong> {t('scoreboard:onThisIphoneOrIpadToRunThe')}</>
               ) : (
                 <>
-                  Open Advantage and use <strong>Controller</strong> (or Match) to run the clock and scores. Keep this
-                  phone as the remote while the TV shows Display.
-                </>
+                  {t('scoreboard:openAdvantageAndUse')}<strong>{t('timer:controller')}</strong> {t('scoreboard:orMatchToRunTheClockAndScores')}</>
               )}
             </p>
           </section>
           {IOS_WHITE_BUNDLE ? null : (
             <section>
-              <h3>Casting</h3>
+              <h3>{t('scoreboard:casting')}</h3>
               <p>
-                You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the
-                cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.
-              </p>
+                {t('scoreboard:youCanAlsoCastFromYourPhoneTo')}</p>
             </section>
           )}
           <section>
-            <h3>Tip</h3>
+            <h3>{t('scoreboard:tip')}</h3>
             <p>
               {IOS_WHITE_BUNDLE
-                ? 'Run the bout on this iPhone while the TV shows the Display.'
-                : 'Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.'}
+                ? t('scoreboard:runTheBoutOnThisIphoneWhileThe')
+                : t('scoreboard:useOnePhoneAsControllerAndOneScreen')}
             </p>
           </section>
         </div>
@@ -518,16 +496,15 @@ function GrandmasterControls({ prefs }: { prefs: GrandmasterCelebrationPrefs }) 
 
   return (
     <fieldset className="grandmaster-controls">
-      <legend>Grandmaster cheer</legend>
+      <legend>{t('scoreboard:grandmasterCheer')}</legend>
       <label className="toggle">
         <input
           type="checkbox"
           checked={prefs.enabled}
           onChange={(e) => dispatchMatch({ type: 'setGrandmaster', value: { enabled: e.target.checked } })}
         />
-        Show on the scoreboard
-      </label>
-      <p className="cast-note">Slides in after a win, or when the score passes the total.</p>
+        {t('scoreboard:showOnTheScoreboard')}</label>
+      <p className="cast-note">{t('scoreboard:slidesInAfterAWinOrWhenThe')}</p>
       {prefs.enabled ? (
         <>
           <label className="toggle">
@@ -536,21 +513,18 @@ function GrandmasterControls({ prefs }: { prefs: GrandmasterCelebrationPrefs }) 
               checked={prefs.onWin}
               onChange={(e) => dispatchMatch({ type: 'setGrandmaster', value: { onWin: e.target.checked } })}
             />
-            On a match win
-          </label>
+            {t('scoreboard:onAMatchWin')}</label>
           <label className="toggle">
             <input
               type="checkbox"
               checked={prefs.onPoints}
               onChange={(e) => dispatchMatch({ type: 'setGrandmaster', value: { onPoints: e.target.checked } })}
             />
-            At match end, if points went over a total
-          </label>
+            {t('scoreboard:atMatchEndIfPointsWentOverA')}</label>
           <label className="grandmaster-threshold">
-            Over
-            <input
+            {t('scoreboard:over')}<input
               inputMode="numeric"
-              aria-label="Point threshold"
+              aria-label={t('scoreboard:pointThreshold')}
               value={draft}
               onChange={(e) => {
                 const next = e.target.value.replace(/\D/g, '').slice(0, 2);
@@ -567,8 +541,7 @@ function GrandmasterControls({ prefs }: { prefs: GrandmasterCelebrationPrefs }) 
                 }
               }}
             />
-            points
-          </label>
+            {t('scoreboard:points')}</label>
         </>
       ) : null}
     </fieldset>
@@ -617,8 +590,7 @@ function CompetitorPad({
       <div className="pad__fields">
         <label>
           <span className="pad__name-label">
-            Name
-            {rank ? <RankChip belt={rank} compact /> : null}
+            {t('scoreboard:name')}{rank ? <RankChip belt={rank} compact /> : null}
           </span>
           <RosterNameField
             id={displayFocusId(competitorFocus(side, 'name'))}
@@ -635,11 +607,10 @@ function CompetitorPad({
           />
         </label>
         <label>
-          Gym
-          <input
+          {t('scoreboard:gym')}<input
             id={displayFocusId(competitorFocus(side, 'gym'))}
             value={gym}
-            placeholder="Optional"
+            placeholder={t('scoreboard:optional')}
             onChange={(e) => dispatchMatch({ type: 'setCompetitor', side, field: 'gym', value: e.target.value })}
           />
         </label>
@@ -655,9 +626,9 @@ function CompetitorPad({
         onDq={onDq}
       />
       <div className="pad__scores">
-        <FatScore side={side} kind="points" label="Points" value={points} />
-        <FatScore side={side} kind="advantages" label="Adv" value={advantages} />
-        <FatScore side={side} kind="disadvantages" label="Pen" value={disadvantages} />
+        <FatScore side={side} kind="points" label={t('scoreboard:winMethod_points')} value={points} />
+        <FatScore side={side} kind="advantages" label={t('scoreboard:adv')} value={advantages} />
+        <FatScore side={side} kind="disadvantages" label={t('scoreboard:pen')} value={disadvantages} />
       </div>
       {banner ? (
         <p className="pad__banner" aria-live="polite">

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { resolveEnglish } from '../i18n/resolveEnglish.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -58,12 +59,12 @@ function ternaryElse(source: string, start: number): number {
 }
 
 test('iOS Display copy does not send the scoreboard to a second iPhone, iPad, or another device', () => {
-  const home = read('src/ios/WhiteHome.tsx');
+  const home = resolveEnglish(read('src/ios/WhiteHome.tsx'));
   const cast = read('src/ios/whiteCopy.ts');
-  const buy = read('src/ios/IosBuyPage.tsx');
-  const live = iosTrueBranches(read('src/components/LiveBoutCard.tsx'));
-  const rounds = iosTrueBranches(read('src/components/RoundsCard.tsx'));
-  const controller = iosTrueBranches(read('src/pages/MatchController.tsx'));
+  const buy = resolveEnglish(read('src/ios/IosBuyPage.tsx'));
+  const live = resolveEnglish(iosTrueBranches(read('src/components/LiveBoutCard.tsx')));
+  const rounds = resolveEnglish(iosTrueBranches(read('src/components/RoundsCard.tsx')));
+  const controller = resolveEnglish(iosTrueBranches(read('src/pages/MatchController.tsx')));
   const shown = [home, cast, buy, live, rounds, controller].join('\n');
 
   assert.doesNotMatch(shown, /second iPhone/i);
@@ -79,8 +80,8 @@ test('iOS Display copy does not send the scoreboard to a second iPhone, iPad, or
   assert.match(rounds, /Show it on your TV with AirPlay screen mirroring\./);
   assert.doesNotMatch(rounds, /second iPhone/);
 
-  const website = read('src/pages/White.tsx');
-  const websiteCard = read('src/components/LiveBoutCard.tsx');
+  const website = resolveEnglish(read('src/pages/White.tsx'));
+  const websiteCard = resolveEnglish(read('src/components/LiveBoutCard.tsx'));
   assert.match(website, /open Display on a second/);
   assert.match(website, /open this site on a computer/);
   assert.match(websiteCard, /computer plugged into the TV/);
@@ -88,11 +89,12 @@ test('iOS Display copy does not send the scoreboard to a second iPhone, iPad, or
 
 test('the iOS gym TV help sheet is three sections and the website sheet stays', () => {
   const source = read('src/pages/MatchController.tsx');
-  const helpAt = source.indexOf('title="How to show the scoreboard on a gym TV"');
+  const helpAt = source.indexOf('howToShowTheScoreboardOnAGym');
   const helpEnd = source.indexOf('</Sheet>', helpAt);
   assert.ok(helpAt > 0 && helpEnd > helpAt);
-  const help = source.slice(helpAt, helpEnd);
-  const ios = iosTrueBranches(help);
+  const raw = source.slice(helpAt, helpEnd);
+  const help = resolveEnglish(raw);
+  const ios = resolveEnglish(iosTrueBranches(raw));
 
   assert.match(ios, /Turn on AirPlay screen mirroring to your TV, then open Display\./);
   assert.match(ios, /Use <strong>Controller<\/strong> on this iPhone or iPad to run the clock and scores\./);

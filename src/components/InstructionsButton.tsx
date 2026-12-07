@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   children: ReactNode;
@@ -57,13 +59,12 @@ export function InstructionsButton({ children, controlsId, align = 'center' }: P
           setPinned((value) => !value);
         }}
       >
-        Instructions
-      </button>
+        {t('help:instructions')}</button>
       <div
         id={controlsId}
         className="instructions__panel"
         role="region"
-        aria-label="Instructions"
+        aria-label={t('help:instructions')}
         hidden={!open}
       >
         {children}

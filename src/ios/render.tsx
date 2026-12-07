@@ -7,6 +7,7 @@ import { initRosterSync } from '../lib/rosterStore.ts';
 import { initTournamentSync } from '../lib/tournamentStore.ts';
 import { initTrainingSync } from '../lib/trainingStore.ts';
 import { applyIosShotStores } from './applyShot';
+import { I18nRoot } from '../i18n/I18nRoot.tsx';
 import { IosApp } from './App';
 
 export function renderIosWhite(): void {
@@ -19,7 +20,9 @@ export function renderIosWhite(): void {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <BrowserRouter>
-        <IosApp />
+        <I18nRoot>
+          <IosApp />
+        </I18nRoot>
       </BrowserRouter>
     </StrictMode>,
   );

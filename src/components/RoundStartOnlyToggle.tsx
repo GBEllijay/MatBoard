@@ -1,5 +1,7 @@
 import { useAudioPrefs } from '../hooks/useStores';
 import { patchAudioPrefs } from '../lib/audio';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Shared by the scoreboard controller and the round-timer options so both
@@ -16,7 +18,6 @@ export function RoundStartOnlyToggle() {
         checked={audio.startSoundWhen === 'first'}
         onChange={(e) => patchAudioPrefs({ startSoundWhen: e.target.checked ? 'first' : 'every' })}
       />
-      Round Start Only
-    </label>
+      {t('timer:roundStartOnly')}</label>
   );
 }

@@ -16,6 +16,7 @@ export const BRACKET_ROSTER_STORAGE_KEY = 'matboard.bracketRoster.v1';
 /** Set after a one-time copy of Match names into an empty Bracket Roster. */
 export const WHITE_MATCH_NAMES_IMPORT_KEY = 'matboard.bracketRoster.importedWhiteRoster.v1';
 export const BRACKET_ROSTER_MAX = 1000;
+/** English column names on purpose, so a file saved in one language imports in another. */
 export const BRACKET_ROSTER_CSV_HEADERS = ['name', 'gym', 'weight', 'division', 'age', 'rank'] as const;
 /** First line of an exported file. The importer skips it and still reads a plain CSV. */
 export const BRACKET_ROSTER_CSV_TITLE = 'Advantage BJJ Scoreboard · Bracket Roster';

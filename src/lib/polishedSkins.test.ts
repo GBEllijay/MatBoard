@@ -438,10 +438,16 @@ test('poster tiles show PTS / ADV / PEN below 480px; full labels and accessible 
   assert.match(board, /points:\s*\{\s*short:\s*'Points',\s*lab:\s*'POINTS',\s*tiny:\s*'PTS'/);
   assert.match(board, /advantages:\s*\{\s*short:\s*'Adv',\s*lab:\s*'ADVANTAGES',\s*tiny:\s*'ADV'/);
   assert.match(board, /disadvantages:\s*\{\s*short:\s*'Pen',\s*lab:\s*'PENALTIES',\s*tiny:\s*'PEN'/);
-  assert.match(board, /aria-label=\{`\$\{l\.short\} \$\{value\}\. Tap to add, hold to subtract\.`\}/, 'accessible name unchanged');
-  assert.match(board, /className="lab-full">\{l\.lab\}/);
+  assert.match(
+    board,
+    /aria-label=\{t\('scoreboard:v0ValueTapToAddHoldToSubtract', \{ v0: tx\(l\.short\), value \}\)\}/,
+    'accessible name unchanged',
+  );
+  const catalog = JSON.parse(await readFile(new URL('../locales/en/scoreboard.json', import.meta.url), 'utf8'));
+  assert.equal(catalog.v0ValueTapToAddHoldToSubtract, '{{v0}} {{value}}. Tap to add, hold to subtract.');
+  assert.match(board, /className="lab-full">\{localeUpper\(tx\(l\.lab\)\)\}/);
   assert.match(board, /className="lab-tiny" aria-hidden="true"/);
-  assert.match(board, /<span className="lab">\{l\.lab\}<\/span>/, 'non-poster skins keep the single full label');
+  assert.match(board, /<span className="lab">\{localeUpper\(tx\(l\.lab\)\)\}<\/span>/, 'non-poster skins keep the single full label');
   assert.equal((board.match(/<PolishedTile [^>]*poster=\{poster\} \/>/g) ?? []).length, 3, 'all three tiles get the poster flag');
   const fit = await readFile(new URL('../skins/polished/poster-fit.css', import.meta.url), 'utf8');
   assert.match(fit, /\.skin-root--poster \.lab \.lab-tiny\s*\{\s*display:\s*none/, 'short label hidden by default');

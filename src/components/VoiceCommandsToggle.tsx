@@ -1,9 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import './voiceCommands.css';
-import {
-  VOICE_COMMANDS_SWITCH_COPY,
-  voiceCommandsOffered,
-} from '../lib/voiceCommands';
+import { t } from '../i18n/t.ts';
+import { voiceCommandsOffered } from '../lib/voiceCommands';
 import { applyVoiceSwitchTap, getVoiceUi, retainVoiceSession, subscribeVoiceUi } from '../lib/voiceSession';
 
 function useVoiceUi() {
@@ -22,8 +20,7 @@ export function VoiceListeningMark({ placement }: { placement: 'timer' | 'contro
   const className = placement === 'timer' ? 'chip voice-commands__live' : 'cue-preview-hint voice-commands__listening';
   return (
     <p className={className} role="status">
-      Listening
-    </p>
+      {t('timer:listening')}</p>
   );
 }
 
@@ -33,7 +30,7 @@ export function VoiceCommandsField() {
   if (!voiceCommandsOffered()) return null;
   return (
     <fieldset>
-      <legend>Voice commands</legend>
+      <legend>{t('help:voiceCommands')}</legend>
       <label className="toggle">
         <input
           type="checkbox"
@@ -41,21 +38,18 @@ export function VoiceCommandsField() {
           aria-describedby="voice-commands-hint"
           onChange={() => applyVoiceSwitchTap()}
         />
-        Voice commands
-      </label>
+        {t('help:voiceCommands')}</label>
       <p id="voice-commands-hint" className="cue-preview-hint">
-        {VOICE_COMMANDS_SWITCH_COPY}
+        {t('timer:voiceSwitch')}
       </p>
       {blocked ? (
         <p className="cue-preview-hint" role="status">
-          The browser blocked the microphone. Tap the switch to try again.
-        </p>
+          {t('timer:theBrowserBlockedTheMicrophoneTapTheSwitch')}</p>
       ) : listening ? (
         <p className="cue-preview-hint voice-commands__listening" role="status">
-          Listening
-        </p>
+          {t('timer:listening')}</p>
       ) : enabled ? (
-        <p className="cue-preview-hint">Tap the switch to listen during this visit.</p>
+        <p className="cue-preview-hint">{t('timer:tapTheSwitchToListenDuringThisVisit')}</p>
       ) : null}
     </fieldset>
   );

@@ -1,0 +1,35 @@
+/** Production stays English until pt-BR copy is filled in. Previews pass ?lang= */
+export const LANGUAGES_ENABLED = false;
+
+export const LANGUAGE_QUERY = 'lang';
+
+/** Persisted language. Read only when LANGUAGES_ENABLED is on. */
+export const LANGUAGE_STORAGE_KEY = 'advantage.language';
+
+export const SUPPORTED_LANGUAGES = ['en', 'pt-BR', 'es-419', 'ja', 'pseudo'] as const;
+
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+export function isSupportedLanguage(value: string | null | undefined): value is SupportedLanguage {
+  return value === 'en' || value === 'pt-BR' || value === 'es-419' || value === 'ja' || value === 'pseudo';
+}
+
+/** The switcher is hidden until translations ship, unless a preview query opts in. */
+export function showLanguageSwitcher(): boolean {
+  if (LANGUAGES_ENABLED) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).has(LANGUAGE_QUERY);
+  } catch {
+    return false;
+  }
+}
+
+/** BCP 47 tag for <html lang>. Pseudo is an English preview, so the document stays en. */
+export function htmlLang(lng: string | undefined): string {
+  if (!lng) return 'en';
+  if (lng === 'pt-BR' || lng.toLowerCase().startsWith('pt')) return 'pt-BR';
+  if (lng === 'es-419' || lng.toLowerCase().startsWith('es')) return 'es-419';
+  if (lng === 'ja' || lng.toLowerCase().startsWith('ja')) return 'ja';
+  return 'en';
+}

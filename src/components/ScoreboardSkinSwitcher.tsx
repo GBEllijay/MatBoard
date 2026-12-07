@@ -1,5 +1,7 @@
 import { dispatchMatch } from '../lib/matchStore';
+import { t, tx } from '../i18n/t.ts';
 import {
+
   SELECTABLE_SCOREBOARD_SKINS,
   type StoredScoreboardSkin,
 } from '../lib/scoreboardSkin';
@@ -7,7 +9,7 @@ import {
 /** Mock-Tournament, Old School, and Quick Result. The choice is stored with the match so Display follows. */
 export function ScoreboardSkinSwitcher({ skin }: { skin: StoredScoreboardSkin }) {
   return (
-    <div className="kids-switch" role="radiogroup" aria-label="Scoreboard skin">
+    <div className="kids-switch" role="radiogroup" aria-label={t('scoreboard:scoreboardSkin')}>
       {SELECTABLE_SCOREBOARD_SKINS.map((option) => (
         <button
           key={option.id}
@@ -17,7 +19,7 @@ export function ScoreboardSkinSwitcher({ skin }: { skin: StoredScoreboardSkin })
           className={`chip${skin === option.id ? ' chip--on' : ''}`}
           onClick={() => dispatchMatch({ type: 'setSkin', value: option.id })}
         >
-          {option.label}
+          {tx(option.label)}
         </button>
       ))}
     </div>

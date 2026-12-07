@@ -14,6 +14,8 @@ import {
 import { clipName } from '../lib/rosterStore';
 import { BeltTip } from './BeltTip';
 import { WhiteBeltPicker } from './WhiteBeltPicker';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   query: string;
@@ -79,19 +81,16 @@ export function WhiteNamePicker({
   return (
     <>
       <p className="roster-pick__copy">
-        Type a competitor name or pick one from your Bracket Roster. A belt rank is saved with the
-        name.
-      </p>
+        {t('roster:typeACompetitorNameOrPickOneFrom')}</p>
       <div className="roster-pick__manual">
         <label>
-          Competitor name
-          <input
+          {t('roster:competitorName')}<input
             ref={inputRef}
             className="roster-pick__name"
             value={query}
             onChange={(event) => onQuery(event.target.value)}
-            placeholder="Type a name"
-            aria-label="Competitor name"
+            placeholder={t('roster:typeAName')}
+            aria-label={t('brackets:competitorName')}
             autoComplete="off"
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return;
@@ -108,8 +107,7 @@ export function WhiteNamePicker({
             checked={saveOnPhone}
             onChange={(event) => onSaveOnPhone(event.target.checked)}
           />
-          Save name and belt to the Bracket Roster
-        </label>
+          {t('roster:saveNameAndBeltToTheBracketRoster')}</label>
         {saveOnPhone ? <WhiteBeltPicker belt={belt} onBelt={onBelt} /> : null}
         <button
           type="button"
@@ -117,17 +115,16 @@ export function WhiteNamePicker({
           disabled={!canUseTyped || (saveOnPhone && (!canSave || rosterFull))}
           onClick={useTypedName}
         >
-          {saveOnPhone ? 'Save and use this name' : 'Use this name'}
+          {saveOnPhone ? t('roster:saveAndUseThisName') : t('roster:useThisName')}
         </button>
         {defaultName && onClear ? (
           <button type="button" className="btn btn--ghost roster-pick__clear" onClick={onClear}>
-            Clear name
-          </button>
+            {t('roster:clearName')}</button>
         ) : null}
         {saveOnPhone && canUseTyped && rosterFull ? (
-          <p className="roster-edit__error">The Bracket Roster is full.</p>
+          <p className="roster-edit__error">{t('roster:theBracketRosterIsFull')}</p>
         ) : saveOnPhone && canUseTyped && !canSave ? (
-          <p className="roster-edit__error">Pick a belt to save this name on this device.</p>
+          <p className="roster-edit__error">{t('roster:pickABeltToSaveThisNameOn')}</p>
         ) : null}
       </div>
       {matches.length ? (
@@ -151,13 +148,12 @@ export function WhiteNamePicker({
       ) : (
         <p className="roster-pick__empty">
           {roster.entries.length
-            ? 'No match on this device. Use the name above, or save it.'
-            : 'No names on the Bracket Roster yet.'}
+            ? t('roster:noMatchOnThisDeviceUseTheName2')
+            : t('roster:noNamesOnTheBracketRosterYet')}
         </p>
       )}
       <Link className="text-link" to={WHITE_BRACKET_ROSTER_PATH}>
-        Edit Bracket Roster
-      </Link>
+        {t('roster:editBracketRoster')}</Link>
     </>
   );
 }

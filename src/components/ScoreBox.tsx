@@ -2,6 +2,8 @@ import { useId } from 'react';
 import { useHoldPress } from '../hooks/useHoldPress';
 import { dispatchMatch, type ScoreKind, type Side } from '../lib/matchStore';
 import { OLD_SCHOOL_FLAP_PLACES, flapDigits } from '../lib/scoreboardSkin';
+import { t } from '../i18n/t.ts';
+
 
 const SHORT_LABELS: Record<ScoreKind, string> = {
   points: 'Points',
@@ -138,7 +140,7 @@ export function ScoreBox({ side, kind, value, compact, flap = false, flapVariant
     <button
       type="button"
       className={`score score--${kind}${compact ? ' score--compact' : ''}${flap ? ' score--flap' : ''}`}
-      aria-label={`${SHORT_LABELS[kind]} ${value}. Tap to add, hold to subtract.`}
+      aria-label={t('scoreboard:v0ValueTapToAddHoldToSubtract', { v0: SHORT_LABELS[kind], value: value })}
       {...handlers}
     >
       <span className="score__label score__label--short">{SHORT_LABELS[kind]}</span>

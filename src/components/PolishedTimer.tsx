@@ -7,6 +7,8 @@ import { brasilRing, stageRing } from '../skins/polished/ring';
 import { METAL_METER_SEGMENTS, metalMeterLit, metalPhaseParts, metalTimerTitle } from '../skins/polished/heavyMetal';
 import { isPosterSkin, posterSplitsNums, posterTimerTitle } from '../skins/polished/posterSkins';
 import { psychedelicTimerTitle, reggaeTimerTitle, timerNextLine, timerProgress, visionaryTimerTitle } from '../skins/polished/timerText';
+import { t } from '../i18n/t.ts';
+
 
 /** Hide the endless tag on a narrow poster timer. The accessible name stays the full line. */
 function posterPhaseLine(phaseLine: string): ReactNode {
@@ -15,7 +17,7 @@ function posterPhaseLine(phaseLine: string): ReactNode {
   return (
     <>
       {match[1]}
-      <span className="phase-endless"> · ENDLESS</span>
+      <span className="phase-endless"> {t('timer:endless2')}</span>
     </>
   );
 }
@@ -124,8 +126,8 @@ export function PolishedTimer({
             </div>
           </div>
           <div className="sub">
-            <span className={`chip work${rest ? '' : ' on'}`}>WORK {formatMmSs(workMs)}</span>
-            <span className={`chip rest${rest ? ' on' : ''}`}>REST {formatMmSs(breakMs)}</span>
+            <span className={`chip work${rest ? '' : ' on'}`}>{t('timer:work2')}{formatMmSs(workMs)}</span>
+            <span className={`chip rest${rest ? ' on' : ''}`}>{t('timer:rest')}{formatMmSs(breakMs)}</span>
           </div>
         </>
       );
@@ -148,7 +150,7 @@ export function PolishedTimer({
               <i />
             </div>
             <span className="chip">
-              {rest ? `NEXT: WORK ${formatMss(workMs / 1000)}` : `NEXT: REST ${formatMss(breakMs / 1000)}`}
+              {rest ? t('timer:nextWorkV0', { v0: formatMss(workMs / 1000) }) : t('timer:nextRestV0', { v0: formatMss(breakMs / 1000) })}
             </span>
           </div>
         </>
@@ -182,8 +184,7 @@ export function PolishedTimer({
           </div>
           <div className="next">{next}</div>
           <div className="paused-tag" aria-hidden="true">
-            PAUSED
-          </div>
+            {t('timer:paused')}</div>
         </>
       );
       break;
@@ -194,7 +195,7 @@ export function PolishedTimer({
           <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: brasilRing(view.w, view.h, ringP) }} />
           <div className="globe">
             <div className="band">
-              <span>ORDEM E PROGRESSO</span>
+              <span>{t('timer:ordemEProgresso')}</span>
             </div>
             {mod?.GLOBE_STARS ? <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: mod.GLOBE_STARS }} /> : null}
             {clockBtn(digits, 'digits', undefined, ringHostRef)}
@@ -209,7 +210,7 @@ export function PolishedTimer({
           <div className="wbar">
             <i />
           </div>
-          <div className="sub">{rest ? `次 · WORK ${formatMmSs(workMs)}` : `次 · REST ${formatMmSs(breakMs)}`}</div>
+          <div className="sub">{rest ? t('timer:次WorkV0', { v0: formatMmSs(workMs) }) : t('timer:次RestV0', { v0: formatMmSs(breakMs) })}</div>
         </div>
       );
       break;
@@ -313,7 +314,7 @@ export function PolishedTimer({
     <div className={`skin-root skin-root--timer${isPosterSkin(slug) ? ' skin-root--poster' : ''}${slug === 'arcade-fighter' ? ' skin-root--arcade' : ''}${mod ? '' : ' skin-root--loading'}`} data-skin={slug}>
       <div className={`tm${rest ? ' rest' : ''}${metalPaused ? ' is-paused' : ''}`} style={{ ['--p' as string]: p.toFixed(4) }}>
         {deco ? <div className="skin-deco" dangerouslySetInnerHTML={{ __html: deco }} /> : null}
-        <img className="logo" src="/card-logo.png" alt="Advantage" />
+        <img className="logo" src="/card-logo.png" alt={t('common:advantage')} />
         <HoldButton
           className="phase sk-btn tm-phase"
           dataHold="round"

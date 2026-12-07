@@ -11,6 +11,8 @@ import {
   type WheelSample,
 } from '../lib/timeWheel';
 import { Sheet } from './Sheet';
+import { t, tx } from '../i18n/t.ts';
+
 
 /**
  * Large tappable value that opens an iOS-style wheel.
@@ -245,7 +247,7 @@ export function WheelPicker({
         <button
           type="button"
           className="wheel-step"
-          aria-label={`Decrease ${label}`}
+          aria-label={t('timer:decreaseLabel', { label: label })}
           disabled={disabled || !prevOption}
           onClick={() => stepTo(prevOption)}
         >
@@ -256,18 +258,18 @@ export function WheelPicker({
         className="wheel-value"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${label}, ${selected?.label ?? ''}`}
+        aria-label={t('timer:labelV1', { label: label, v1: selected?.label ?? '' })}
         disabled={disabled}
         onClick={() => {
           if (!disabled) setOpen(true);
         }}
       >
-        <span className="wheel-value__readout">{selected?.label}</span>
+        <span className="wheel-value__readout">{tx(selected?.label)}</span>
       </button>
         <button
           type="button"
           className="wheel-step"
-          aria-label={`Increase ${label}`}
+          aria-label={t('timer:increaseLabel', { label: label })}
           disabled={disabled || !nextOption}
           onClick={() => stepTo(nextOption)}
         >
@@ -283,7 +285,7 @@ export function WheelPicker({
         className="sheet--wheel"
       >
         {snaps.length ? (
-          <div className="wheel-snaps" role="group" aria-label={`${label} snap points`}>
+          <div className="wheel-snaps" role="group" aria-label={t('timer:labelSnapPoints', { label: label })}>
             {snaps.map((option) => (
               <button
                 key={option.value}
@@ -295,7 +297,7 @@ export function WheelPicker({
                   scrollTo(option.value, 'smooth');
                 }}
               >
-                {option.label}
+                {tx(option.label)}
               </button>
             ))}
           </div>
@@ -361,14 +363,13 @@ export function WheelPicker({
                 }}
               >
                 <span className="wheel-tick" aria-hidden="true" />
-                <span className="wheel-item__label">{option.label}</span>
+                <span className="wheel-item__label">{tx(option.label)}</span>
               </button>
             ))}
           </div>
         </div>
         <button type="button" className="btn" onClick={() => setOpen(false)}>
-          Done
-        </button>
+          {t('timer:done')}</button>
       </Sheet>
     </>
   );

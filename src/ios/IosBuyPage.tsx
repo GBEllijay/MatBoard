@@ -7,7 +7,9 @@ import { IOS_BUY_HERO_ID, IOS_BUY_TILES, type IosBuyTileId } from './buyArt';
 import './buyPage.css';
 import { applyStoreEntitlement } from './launch';
 import { IosFooter } from './IosFooter';
+import { t, tx } from '../i18n/t.ts';
 import {
+
   AdvantagePurchases,
   IOS_WHITE_MONTHLY_PRODUCT_ID,
   IOS_WHITE_UNLOCK_PRODUCT_ID,
@@ -138,11 +140,11 @@ export function IosBuyPage() {
                 <img src={hero.src} alt={hero.alt} width={1280} height={720} data-buy-hero="true" />
               </figure>
               <header className="ios-buy__headline">
-                <h2>Advantage BJJ Scoreboard</h2>
-                <p className="ios-buy__sub">{SUBTITLE}</p>
+                <h2>{t('ios:advantageBjjScoreboard')}</h2>
+                <p className="ios-buy__sub">{tx(SUBTITLE)}</p>
                 <p className="ios-buy__price-line">{priceLine}</p>
               </header>
-              <ul className="ios-buy__tiles" aria-label="Included">
+              <ul className="ios-buy__tiles" aria-label={t('ios:included')}>
                 {IOS_BUY_TILES.map((tile) => (
                   <li key={tile.id}>
                     <button
@@ -162,9 +164,9 @@ export function IosBuyPage() {
               <div className="ios-buy__offers" data-buy-offers="true">
                 {showUnlockOffer ? (
                   <section className="ios-buy__offer ios-buy__offer--unlock">
-                    <h3>Advantage Unlock</h3>
+                    <h3>{t('ios:advantageUnlock')}</h3>
                     <p className="ios-buy__offer-price">{unlockShown}</p>
-                    <p className="ios-buy__fine">Advantage Unlock is {unlockShown} one time.</p>
+                    <p className="ios-buy__fine">{t('ios:advantageUnlockIs')}{unlockShown} {t('ios:oneTime')}</p>
                     <button
                       type="button"
                       className="btn"
@@ -172,19 +174,16 @@ export function IosBuyPage() {
                       disabled={pending}
                       onClick={() => void onPurchaseUnlock()}
                     >
-                      {`Unlock Advantage BJJ Scoreboard — ${unlockShown}`}
+                      {t('ios:unlockAdvantageBjjScoreboardUnlockshown', { unlockShown: unlockShown })}
                     </button>
                   </section>
                 ) : null}
                 {showMonthly ? (
                   <section className="ios-buy__offer ios-buy__offer--month">
-                    <h3>Advantage Monthly</h3>
+                    <h3>{t('ios:advantageMonthly')}</h3>
                     <p className="ios-buy__offer-price">{monthlyShown}</p>
                     <p className="ios-buy__fine">
-                      Advantage Monthly is {monthlyShown}. One month. The subscription auto-renews unless you cancel at
-                      least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or
-                      cancel it in Apple ID subscriptions.
-                    </p>
+                      {t('ios:advantageMonthlyIs')}{monthlyShown}{t('ios:oneMonthTheSubscriptionAutoRenewsUnlessYou')}</p>
                     <button
                       type="button"
                       className="btn"
@@ -192,26 +191,23 @@ export function IosBuyPage() {
                       disabled={pending}
                       onClick={() => void onPurchaseMonthly()}
                     >
-                      {`Advantage Monthly — ${monthlyShown}`}
+                      {t('ios:advantageMonthlyMonthlyshown', { monthlyShown: monthlyShown })}
                     </button>
                   </section>
                 ) : null}
               </div>
               {unlocked ? (
                 <p className="ios-buy__note">
-                  Advantage BJJ Scoreboard is unlocked on this device.{' '}
+                  {t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')}{' '}
                   <Link className="home__text-btn" to="/white">
-                    Open
-                  </Link>
+                    {t('ios:open')}</Link>
                 </p>
               ) : (
                 <p className="ios-buy__note">
-                  3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup
-                  need a purchase.
-                </p>
+                  {t('ios:3FreeSessionsOfTheLiveBoutScoreboard')}</p>
               )}
               {monthlyActive && !ownsUnlock ? (
-                <p className="ios-buy__note">Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.</p>
+                <p className="ios-buy__note">{t('ios:advantageMonthlyIsActiveItAutoRenewsUntil')}</p>
               ) : null}
               <ul className="ios-buy__points">
                 {INCLUDED.map((line) => (
@@ -225,16 +221,15 @@ export function IosBuyPage() {
               </ul>
               <p className="ios-buy__restore">
                 <button type="button" className="btn btn--ghost" disabled={pending} onClick={() => void onRestore()}>
-                  Restore Purchases
-                </button>
-                <a href="https://apps.apple.com/account/subscriptions">Manage subscriptions</a>
+                  {t('ios:restorePurchases')}</button>
+                <a href="https://apps.apple.com/account/subscriptions">{t('ios:manageSubscriptions')}</a>
               </p>
               {note ? <p className="ios-buy__note" role="status">{note}</p> : null}
               {error ? <p className="ios-buy__alert" role="alert">{error}</p> : null}
               <p className="ios-buy__links">
-                <Link to="/white/backup">Backup</Link>
-                <Link to="/app-store/terms">Terms of Use (EULA)</Link>
-                <Link to="/app-store/privacy">Privacy Policy</Link>
+                <Link to="/white/backup">{t('ios:backup')}</Link>
+                <Link to="/app-store/terms">{t('ios:termsOfUseEula')}</Link>
+                <Link to="/app-store/privacy">{t('ios:privacyPolicy')}</Link>
               </p>
             </div>
           </div>

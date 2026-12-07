@@ -1,3 +1,5 @@
+import { tx } from '../i18n/t.ts';
+
 /**
  * Division and weight class on a student tournament or competitor profile.
  * Older files stored both in `division`. A clear pair is split on read.
@@ -11,6 +13,15 @@
  */
 
 export type FieldKind = 'division' | 'weight';
+
+/**
+ * Screen label for a stored English division or weight class.
+ * Parsers (splitCombinedDivision, isKnownWeightClass, the penalty ladder)
+ * must keep receiving the stored English value, never this label.
+ */
+export function storedClassLabel(stored: string): string {
+  return tx(stored.trim());
+}
 
 type Suggestion = {
   value: string;
@@ -72,6 +83,21 @@ const KIDS_LBS: Record<(typeof CLASS_NAMES)[number], readonly number[] | null> =
   'Super Heavy': [73, 77.6, 82.6, 87, 93.6, 100, 106.6, 114, 133.6, 143.6, 152.6, 161],
   'Ultra Heavy': null,
 };
+
+/**
+ * Longest phrase wins, including when a shorter name is a substring
+ * (Light Feather / ライトフェザー). No \\b: that boundary is ASCII-only.
+ * Callers that parse a saved division must pass the stored English value.
+ */
+export function matchLongestFirst(text: string, keys: readonly string[]): string | null {
+  const folded = text.normalize('NFKC').toLowerCase();
+  const ordered = [...keys].sort((a, b) => b.length - a.length);
+  for (const key of ordered) {
+    const needle = key.normalize('NFKC').toLowerCase();
+    if (needle && folded.includes(needle)) return key;
+  }
+  return null;
+}
 
 /** Longer names first so "Light Feather" is not read as "Light" or "Feather". */
 const WEIGHT_CLASS_KEYS = [

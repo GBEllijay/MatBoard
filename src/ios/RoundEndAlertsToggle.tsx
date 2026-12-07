@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AdvantageRoundEndAlerts } from './roundEndAlertsPlugin';
+import { tx } from '../i18n/t.ts';
 import {
+
   ROUND_END_ALERT_OPEN_SETTINGS,
   ROUND_END_ALERT_SETTINGS_COPY,
   ROUND_END_ALERT_TOGGLE_LABEL,
@@ -47,13 +49,13 @@ export function RoundEndAlertsToggle() {
     <div className="round-end-alerts">
       <label className="toggle">
         <input type="checkbox" checked={enabled} disabled={busy} onChange={(event) => onChange(event.target.checked)} />
-        {ROUND_END_ALERT_TOGGLE_LABEL}
+        {tx(ROUND_END_ALERT_TOGGLE_LABEL)}
       </label>
       {explain ? (
         <div className="cue-preview-hint ios-round-alert-settings" role="status">
-          <p>{ROUND_END_ALERT_SETTINGS_COPY}</p>
+          <p>{tx(ROUND_END_ALERT_SETTINGS_COPY)}</p>
           <button type="button" className="btn btn--ghost" onClick={() => void AdvantageRoundEndAlerts.openSettings()}>
-            {ROUND_END_ALERT_OPEN_SETTINGS}
+            {tx(ROUND_END_ALERT_OPEN_SETTINGS)}
           </button>
         </div>
       ) : null}

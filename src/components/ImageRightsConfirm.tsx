@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { IMAGE_RIGHTS_LABEL, IMAGE_RIGHTS_TITLE } from '../lib/imageRights';
 import { Sheet } from './Sheet';
 import './imageRights.css';
+import { tx, t } from '../i18n/t.ts';
+
 
 export type ImageRightsConfirmState = {
   pending: File | null;
@@ -91,7 +93,7 @@ export function ImageRightsConfirm({ pending, preview, owned, onOwnedChange, onC
   return (
     <Sheet
       open={Boolean(pending)}
-      title={IMAGE_RIGHTS_TITLE}
+      title={tx(IMAGE_RIGHTS_TITLE)}
       onClose={onCancel}
       portal
       stacked
@@ -99,16 +101,14 @@ export function ImageRightsConfirm({ pending, preview, owned, onOwnedChange, onC
       footer={
         <>
           <button type="button" className="btn btn--ghost" onClick={onCancel}>
-            Cancel
-          </button>
+            {t('common:cancel')}</button>
           <button type="button" className="btn" data-testid="image-rights-use" disabled={!owned} onClick={onUse}>
-            Use
-          </button>
+            {t('common:use')}</button>
         </>
       }
     >
       <div data-testid="image-rights-confirm">
-        {preview ? <img className="image-rights__preview" src={preview} alt="Selected image preview" /> : null}
+        {preview ? <img className="image-rights__preview" src={preview} alt={t('common:selectedImagePreview')} /> : null}
         <label className="image-rights__check">
           <input
             type="checkbox"
@@ -116,7 +116,7 @@ export function ImageRightsConfirm({ pending, preview, owned, onOwnedChange, onC
             checked={owned}
             onChange={(event) => onOwnedChange(event.target.checked)}
           />
-          <span>{IMAGE_RIGHTS_LABEL}</span>
+          <span>{tx(IMAGE_RIGHTS_LABEL)}</span>
         </label>
       </div>
     </Sheet>

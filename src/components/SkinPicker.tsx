@@ -9,6 +9,8 @@ import {
   type SkinPickerSectionId,
 } from '../lib/skinPickerLayout';
 import './skinPicker.css';
+import { t, tx } from '../i18n/t.ts';
+
 
 export type SkinPickerOption = {
   id: string;
@@ -229,7 +231,7 @@ export function SkinPicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? pickerId : undefined}
-        aria-label={current ? `Skins, ${current.label}` : 'Skins'}
+        aria-label={current ? t('settings:skinsV0', { v0: current.label }) : t('timer:skins')}
         onClick={() => setOpen((v) => !v)}
       >
         {appearance === 'stack' ? (
@@ -244,10 +246,10 @@ export function SkinPicker({
                 />
               ))}
             </span>
-            <span className="skin-stack__label">Skins</span>
+            <span className="skin-stack__label">{t('timer:skins')}</span>
           </>
         ) : (
-          'Skins'
+          t('timer:skins')
         )}
       </button>
       {open ? (
@@ -256,7 +258,7 @@ export function SkinPicker({
             {groups.map((group) => (
               <section key={group.id} className="skin-pick__section" data-skin-section={group.id}>
                 <h2 className="skin-pick__heading" id={`${pickerId}-${group.id}`}>
-                  {group.label}
+                  {tx(group.label)}
                 </h2>
                 <div className="skin-pick__grid">
                   {group.id === 'mine' ? mineExtra : null}
@@ -269,7 +271,7 @@ export function SkinPicker({
                           type="button"
                           role="radio"
                           aria-checked={selected}
-                          aria-label={option.label}
+                          aria-label={tx(option.label)}
                           tabIndex={selected ? 0 : -1}
                           data-skin-option={option.id}
                           className={`skin-pick__thumb${selected ? ' is-on' : ''}`}
@@ -281,7 +283,7 @@ export function SkinPicker({
                           <span className="skin-pick__img">
                             <img src={option.thumb} alt="" loading="lazy" />
                           </span>
-                          <span className="skin-pick__name">{option.label}</span>
+                          <span className="skin-pick__name">{tx(option.label)}</span>
                         </button>
                       );
                       return extra ? (

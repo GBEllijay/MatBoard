@@ -1,6 +1,8 @@
 import { useAudioPrefs } from '../hooks/useStores';
 import { END_CUE_OPTIONS, patchAudioPrefs, type EndCue } from '../lib/audio';
 import { dispatchMatch } from '../lib/matchStore';
+import { tx, t } from '../i18n/t.ts';
+
 
 /**
  * End cue (Buzzer / Bell / Parou) plus Extra loud. Shared by the round timer
@@ -29,7 +31,7 @@ export function EndCueControls({ label, value }: { label: string; value: EndCue 
               className={`preset${value === option.id ? ' preset--on' : ''}`}
               onClick={() => choose(option.id)}
             >
-              {option.label}
+              {tx(option.label)}
             </button>
           ))}
         </div>
@@ -40,8 +42,7 @@ export function EndCueControls({ label, value }: { label: string; value: EndCue 
           checked={audio.extraLoud}
           onChange={(e) => patchAudioPrefs({ extraLoud: e.target.checked })}
         />
-        Extra loud (for rooms with music)
-      </label>
+        {t('timer:extraLoudForRoomsWithMusic')}</label>
     </>
   );
 }

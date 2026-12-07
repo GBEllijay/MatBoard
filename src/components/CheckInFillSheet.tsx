@@ -18,6 +18,8 @@ import { COMPETITOR_ROSTER_PATH, STUDENT_ROSTER_PATH } from '../lib/productNames
 import type { Student } from '../lib/rosterStore';
 import { byeCountFor, firstRoundLabel } from '../lib/tournamentStore';
 import { Sheet } from './Sheet';
+import { t, tx } from '../i18n/t.ts';
+
 
 type Props = {
   open: boolean;
@@ -84,7 +86,7 @@ export function CheckInFillSheet({
   return (
     <Sheet
       open={open}
-      title="Fill from check-in"
+      title={t('brackets:fillFromCheckIn')}
       onClose={onClose}
       footer={
         checked.length ? (
@@ -95,11 +97,10 @@ export function CheckInFillSheet({
               disabled={!canFill}
               onClick={() => onApply(namesForBracket(ordered, sizeMax))}
             >
-              {replaces ? 'Replace names' : 'Fill bracket'}
+              {replaces ? t('help:replaceNames') : t('brackets:fillBracket')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={onClose}>
-              Cancel
-            </button>
+              {t('common:cancel')}</button>
           </>
         ) : null
       }
@@ -107,38 +108,31 @@ export function CheckInFillSheet({
       {allChecked.length === 0 ? (
         <>
           <p className="tournament__sheet-copy">
-            Nobody is checked in. On the {STUDENT_ROSTER_LABEL} or the {COMPETITOR_ROSTER_LABEL}, tap Check In
-            for each person who is here today. Check-in is the only selection for this fill. It does not change
-            the roster.
-          </p>
+            {t('help:nobodyIsCheckedInOnThe')}{tx(STUDENT_ROSTER_LABEL)} {t('help:orThe')}{tx(COMPETITOR_ROSTER_LABEL)}{t('help:tapCheckInForEachPersonWhoIs')}</p>
           <p className="tournament__sheet-copy">
             <Link className="text-link" to={STUDENT_ROSTER_PATH}>
-              Open {STUDENT_ROSTER_LABEL}
+              {t('roster:open')}{tx(STUDENT_ROSTER_LABEL)}
             </Link>{' '}
             ·{' '}
             <Link className="text-link" to={COMPETITOR_ROSTER_PATH}>
-              Open {COMPETITOR_ROSTER_LABEL}
+              {t('roster:open')}{tx(COMPETITOR_ROSTER_LABEL)}
             </Link>
           </p>
         </>
       ) : checked.length === 0 ? (
         <p className="tournament__sheet-copy">
-          {allChecked.length} checked in, and none are in {divisionFilter}. Clear the division title to
-          fill everyone who is checked in. Check-in stays as it is.
-        </p>
+          {allChecked.length} {t('help:checkedInAndNoneAreIn')}{divisionFilter}{t('help:clearTheDivisionTitleToFillEveryoneWho')}</p>
       ) : (
         <>
           <p className="tournament__sheet-copy">
             {divisionFilter
-              ? `Division filter: ${divisionFilter}. ${checked.length} of ${allChecked.length} checked in. Age group and weight class live in that division.`
+              ? t('help:divisionFilterDivisionfilterV1OfV2CheckedIn', { divisionFilter: divisionFilter, v1: checked.length, v2: allChecked.length })
               : bracketTitle.trim()
-                ? `${allChecked.length} checked in. This title does not match a checked-in division, so everyone checked in is included.`
-                : `${allChecked.length} checked in. No division on this bracket, so everyone checked in is included.`}{' '}
-            Ranked names follow the ranking list. Anyone in this fill who is not on that list follows by
-            division, then by name. A blank division goes last. Check-in stays as it is.
-          </p>
+                ? t('help:v0CheckedInThisTitleDoesNotMatch', { v0: allChecked.length })
+                : t('help:v0CheckedInNoDivisionOnThisBracket', { v0: allChecked.length })}{' '}
+            {t('help:rankedNamesFollowTheRankingListAnyoneIn')}</p>
           {files.length ? (
-            <div className="tournament__size-presets" role="radiogroup" aria-label="Ranking list">
+            <div className="tournament__size-presets" role="radiogroup" aria-label={t('help:rankingList')}>
               <button
                 type="button"
                 role="radio"
@@ -146,8 +140,7 @@ export function CheckInFillSheet({
                 className={`chip${rankingId === '' ? ' chip--on' : ''}`}
                 onClick={() => setRankingId('')}
               >
-                Division then name
-              </button>
+                {t('help:divisionThenName')}</button>
               {files.map((file) => (
                 <button
                   key={file.id}
@@ -158,24 +151,24 @@ export function CheckInFillSheet({
                   onClick={() => setRankingId(file.id)}
                 >
                   {file.division && file.division.trim().toLowerCase() !== file.name.trim().toLowerCase()
-                    ? `${file.name} · ${file.division}`
+                    ? t('help:v0V1', { v0: file.name, v1: file.division })
                     : file.name}
                 </button>
               ))}
             </div>
           ) : null}
           {rankingId === null ? (
-            <p className="tournament__sheet-copy">Pick a ranking list to preview the seed order.</p>
+            <p className="tournament__sheet-copy">{t('help:pickARankingListToPreviewTheSeed')}</p>
           ) : (
             <>
               <p className="tournament__sheet-copy">{orderingLabel}</p>
               <p className="tournament__sheet-copy">
-                {firstRoundLabel(size)} · size {size}
-                {byes ? ` · ${byes} ${byes === 1 ? 'bye' : 'byes'}` : ''}
+                {firstRoundLabel(size)} {t('help:size')}{size}
+                {byes ? t('help:byesV1', { byes: byes, v1: byes === 1 ? 'bye' : 'byes' }) : ''}
                 {ordered.length > placed.length
-                  ? `. This board holds ${size}, so the first ${size} are placed.`
+                  ? t('help:thisBoardHoldsSizeSoTheFirstSize', { size })
                   : ''}
-                {ordered.length === 1 ? '. The smallest bracket is 2, so one slot stays open.' : ''}
+                {ordered.length === 1 ? t('help:theSmallestBracketIs2SoOneSlot') : ''}
               </p>
               <ol className="checkin-seeds">
                 {placed.map((seed, index) => {
@@ -186,7 +179,7 @@ export function CheckInFillSheet({
                     <li key={seed.id}>
                       <span>{index + 1}</span>
                       <strong>{seed.name}</strong>
-                      <em className="checkin-seeds__place">{seed.place == null ? 'Unranked' : `Place ${seed.place}`}</em>
+                      <em className="checkin-seeds__place">{seed.place == null ? t('help:unranked') : t('help:placeV0', { v0: seed.place })}</em>
                       {line ? <em className="checkin-seeds__plan">{line}</em> : null}
                     </li>
                   );
@@ -194,9 +187,7 @@ export function CheckInFillSheet({
               </ol>
               {replaces ? (
                 <p className="tournament__sheet-copy">
-                  This replaces names on the open bracket.
-                  {hasResults ? ' Results on this board clear.' : ''} Other saved brackets stay put.
-                </p>
+                  {t('help:thisReplacesNamesOnTheOpenBracket')}{hasResults ? t('help:resultsOnThisBoardClear') : ''} {t('help:otherSavedBracketsStayPut')}</p>
               ) : null}
             </>
           )}
