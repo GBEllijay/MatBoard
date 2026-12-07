@@ -13,12 +13,14 @@ import { lockWhite } from '../lib/whiteUnlock';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
 import { formatUsdFromCents } from '../lib/whitePurchase';
 import { tx, t } from '../i18n/t.ts';
+import { useTranslation } from 'react-i18next';
 
 export const WHITE_HUB_TOOLS_LINE = 'BJJ Scoreboard, Round Timer & Mock Tournament Software';
 export const WHITE_HUB_CAST_LINE =
   'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.';
 
 export function WhitePage() {
+  useTranslation();
   const navigate = useNavigate();
   const whitePricing = useWhitePublicPricing();
   return (
