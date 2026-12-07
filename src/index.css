@@ -15112,6 +15112,17 @@ html:not(:lang(en)) .home--white .rounds-card__titles > strong {
   overflow: hidden;
 }
 
+/* ラウンドタイマー must stay one word. Line-clamp above would split it as ラウンドタ / イマー. */
+:lang(ja) .home--white .rounds-card__titles > strong {
+  display: block;
+  -webkit-line-clamp: unset;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+
 .home--white .rounds-card__titles > .mode-card__sub {
   display: block;
   margin-top: 0.12rem;
