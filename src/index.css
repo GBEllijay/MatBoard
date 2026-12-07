@@ -22447,6 +22447,14 @@ body:has(main.home--buy) .header-account {
 
 .bracket-roster__actions {
   gap: 0.4rem;
+  /* .white-roster__actions is content-sized (flex: 0 0 auto), so Checked In,
+     Ready, Made weight, Edit, and Remove stay one line and run past the card
+     once the A–Z rail takes the right edge. Stay content-sized when the card
+     is wide. On a phone, shrink to the card and wrap whole pills. */
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .bracket-roster__actions .btn {
@@ -22454,6 +22462,12 @@ body:has(main.home--buy) .header-account {
   padding: 0.35rem 0.85rem;
   font-size: 0.82rem;
   border-radius: 999px;
+  /* Keep each label whole. The row wraps; a pill does not clip or ellipsize. */
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .bracket-roster__actions .btn--ghost {
