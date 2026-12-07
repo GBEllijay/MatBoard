@@ -1,0 +1,940 @@
+﻿key,english,translation,notes
+common:hubToolsLine,"BJJ Scoreboard, Round Timer & Mock Tournament Software",BJJスコアボード・ラウンドタイマー・模擬トーナメントソフト,
+common:hubCastWeb,"Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.",スコアボード、ラウンドタイマー、模擬トーナメントソフトがひとつに。スマートフォンやパソコンからテレビに映せます。,Web-only line (mentions PC casting); not for iOS.
+common:launchPrice,"Launch price {{launch}} through {{date}}, then {{list}}",発売記念価格{{launch}}（{{date}}まで）、その後{{list}},
+common:buyCta,Buy Advantage BJJ Scoreboard — {{price}},購入 {{price}},English (40 chars) is over its own 18 limit; shortened to 購入 + price. Full form if room: Advantage BJJスコアボードを購入（{{price}}）
+common:branch,Branch,分岐,
+common:defense,Defense,ディフェンス,
+common:followUp,Follow-up,フォローアップ,
+common:1stDegree,1st degree,1度,Black-belt degree.
+common:2ndDegree,2nd degree,2度,
+common:3rdDegree,3rd degree,3度,
+common:4thDegree,4th degree,4度,
+common:5thDegree,5th degree,5度,
+common:6thDegree,6th degree,6度,
+common:7thDegree,7th degree,7度,
+common:8thDegree,8th degree,8度,
+common:9thDegree,9th degree,9度,
+common:notStarted,Not started,未着手,
+common:introduced,Introduced,導入済み,
+common:drilling,Drilling,ドリル中,
+common:liveWithResistance,Live with resistance,抵抗ありで練習,
+common:hittingInRolls,Hitting in rolls,スパーリングで決まる,
+common:canTeachIt,Can teach it,教えられる,
+common:notYet,Not yet,まだ,
+common:meetingIt,Meeting it,出会った,Learning stage ladder (meeting → teaching). Verify tone.
+common:practicingIt,Practicing it,練習中,
+common:playingIt,Playing it,使えている,
+common:showingIt,Showing it,見せられる,
+common:teachingIt,Teaching it,教えている,
+common:class,Class,クラス,
+common:howItWent,How it went,手応え,"""How it went"" journal field."
+common:addedLater,Added later,後から追加,
+common:medicalFormsOnFile,Medical forms on file,医療書類提出済み,
+common:giInspectionPassed,Gi inspection passed,道着チェック合格,JBJJF term 道着チェック.
+common:divisionConfirmed,Division confirmed,カテゴリー確認済み,
+common:travelLodgingBooked,Travel / lodging booked,移動・宿泊予約済み,
+common:waiverSigned,Waiver signed,同意書署名済み,
+common:weighInReady,Weigh-in ready,計量準備OK,
+common:guard,Guard,ガード,
+common:passing,Passing,パス,
+common:takedowns,Takedowns,テイクダウン,
+common:escapes,Escapes,エスケープ,
+common:submissions,Submissions,サブミッション,
+common:conditioning,Conditioning,コンディショニング,
+common:mindset,Mindset,メンタル,
+common:guardControl,Guard/Control,ガード／コントロール,
+common:sweeps,Sweeps,スイープ,
+common:escapesDefense,Escapes/Defense,エスケープ／ディフェンス,
+common:iVeFormedARoutineAndHabitThat,I've formed a routine and habit that keeps me calm and focused,落ち着いて集中できる習慣がある,English is over its own 24 limit; Japanese 15 w.
+common:iWasIntentionalWithMyDecisionsThroughoutThe,I was intentional with my decisions throughout the roll,スパーリング中、意図を持って判断した,
+common:iDrilledWithMyGamePlanInMind,I drilled with my game plan in mind,ゲームプランを意識してドリルした,
+common:iVeDoneEverythingICouldToBe,I've done everything I could to be prepared for my challenge,試合に向けてできる準備はすべてした,"""Challenge"" rendered as 試合 (competition); verify if non-competition challenges count."
+common:iListenedToAndFollowedMyLeadS,I listened to and followed my coach's instructions,コーチの指示を聞いて従った,
+common:iApproachTrainingWithAnOpenMindReady,"I approach training with an open mind, ready to receive new information",新しいことを素直に受け入れて練習している,
+common:warmUpDifficultyAbilityToCompleteTheWarm,Warm-up difficulty — ability to complete the warm-up,ウォームアップの強度（最後までできるか）,
+common:recoveryTimeTrackedOnlyNoBenchmark,"Recovery time — tracked only, no benchmark",回復時間（記録のみ・基準なし）,
+common:speed,Speed,スピード,
+common:staminaDuringLiveRolls,Stamina during live rolls,スパーリング中のスタミナ,
+common:power,Power,パワー,
+common:flexibility,Flexibility,柔軟性,
+common:openMat,Open mat,オープンマット,
+common:tournament,Tournament,大会,
+common:promotionTest,Promotion test,昇級審査,BJJ promotion test; 昇帯審査 also seen. Verify.
+common:none,None,なし,
+common:weekly,Weekly,毎週,
+common:every2Weeks,Every 2 weeks,2週間ごと,
+common:monthly,Monthly,毎月,
+common:fundamentals,Fundamentals,基礎,
+common:intermediate,Intermediate,中級,
+common:advanced,Advanced,上級,
+common:expert,Expert,エキスパート,
+common:allLevels,All Levels,全レベル,
+common:noLevel,No level,レベルなし,
+common:advantageCloud,Advantage Cloud,Advantage Cloud,Product name.
+common:thisGym,This gym,この道場,
+common:galleryUpload,Gallery upload,ギャラリー投稿,
+common:dailyTrainingLessonPlanAccess,Daily training lesson plan access,デイリーレッスンプランの閲覧,
+common:rosterSubmit,Roster submit,名簿の送信,
+common:rosterPull,Roster pull,名簿の取得,
+common:downloadTodaySVideos,Download today's videos,今日の動画をダウンロード,
+common:uploadForStaffDistribution,Upload for instructor distribution,インストラクター配布用にアップロード,
+common:eventsAccess,Events access,イベントの閲覧,
+common:proShopAccess,Pro Shop access,Pro Shopの閲覧,Pro Shop kept as feature name.
+common:sendVideosToTodaySVideos,Send videos to today's videos,今日の動画に送る,
+common:assistantLead,Assistant coach,アシスタントコーチ,
+common:programDirector,Program director,プログラムディレクター,
+common:Lead,Coach,Coach,do-not-translate.
+common:Staffs,Instructors,インストラクター,
+common:dailyTrainingVideos,Daily Training Videos,デイリートレーニング動画,
+common:gallery,Gallery,ギャラリー,
+common:proShop,Pro Shop,Pro Shop,"Feature name, kept Latin (like Bracket Roster). Alt: プロショップ."
+common:events,Events,イベント,
+common:imagesOnly,Images only,画像のみ,
+common:imagesQr,Images + QR,画像＋QR,
+common:imagesQrLogo,Images + QR + logo,画像＋QR＋ロゴ,
+common:cardRatings,Card ratings,カード評価,
+common:checkIns,Check-ins,チェックイン,
+common:publicSpeaking,Public Speaking,人前で話す力,
+common:preparation,Preparation,準備,
+common:energy,Energy,エネルギー,
+common:technicalDemonstration,Technical Demonstration,技術デモ,
+common:safety,Safety,安全,
+common:classGrowth,Class Growth,クラスの成長,
+common:studentLeadershipDevelopment,Student Leadership Development,生徒のリーダー育成,
+common:onMatPresence,On-Mat Presence,マット上の存在感,
+common:offMatPresence,Off-Mat Presence,マット外の存在感,
+common:studentRetention,Student Retention,生徒の定着,
+common:personalDevelopment,Personal Development,自己成長,
+common:timeManagement,Time Management,時間管理,
+common:connectsTo,Connects to,つながる技,
+common:buildsOn,Builds on,土台となる技,
+common:supports,Supports,サポートする技,
+common:buzzer,Buzzer,ブザー,
+common:bell,Bell,ベル,
+common:beep,Beep,ビープ,
+common:mockTournament,Mock-Tournament,模擬トーナメント,
+common:kidsArcade,Kids Arcade,キッズアーケード,Skin name.
+common:kidsSticker,Kids Sticker,キッズステッカー,
+common:stage,Stage,ステージ,
+common:heavyMetal,Heavy Metal,ヘビーメタル,
+common:woodblock,Woodblock,木版画,Woodblock skin; Japanese woodblock print = 木版画.
+common:reggae,Reggae,レゲエ,
+common:psychedelic,Psychedelic,サイケデリック,
+common:visionary,Visionary,ビジョナリー,
+common:creatureAnime,Creature Anime,クリーチャーアニメ,
+common:idolHunters,Idol Hunters,アイドルハンターズ,
+common:shinobiAnime,Shinobi Anime,忍者アニメ,Shinobi skin; 忍者 reads better than シノビ. Alt: シノビアニメ.
+common:dungeonQuest,Dungeon Quest,ダンジョンクエスト,
+common:mechBattle,Mech Battle,メカバトル,
+common:arcadeFighter,Arcade Fighter,アーケードファイター,
+common:ledGymWallClock,LED Gym Wall Clock,LED道場ウォールクロック,
+common:trueFlipCardInterval,True Flip-Card Interval,フリップ式インターバル,Shortened from 本格フリップカード式インターバル to fit 24.
+common:workRestColorShiftTatami,Work/Rest Color-Shift Tatami,ラウンド／休憩で色が変わる畳,Skin name; 畳 is the tatami visual itself.
+common:classic,Classic,クラシック,
+common:advantage,Advantage,Advantage,do-not-translate.
+common:home,Home,ホーム,
+common:editionProgression,Edition progression,エディションの段階,
+common:upgrade,Upgrade,アップグレード,
+common:deleteThisPhotoSkin,Delete this photo skin?,この写真スキンを削除しますか？,
+common:renameV0,Rename {{v0}},{{v0}}の名前を変更,
+common:deleteV0,Delete {{v0}},{{v0}}を削除,
+common:takePhoto,Take Photo,写真を撮る,
+common:choosePhoto,Choose Photo,写真を選ぶ,
+common:usePhoto,Use photo,この写真を使う,
+common:cancel,Cancel,キャンセル,
+common:delete,Delete,削除,
+common:useThisImage,Use this image?,この画像を使いますか？,
+common:use,Use,使う,
+common:selectedImagePreview,Selected image preview,選択した画像のプレビュー,
+common:iOwnTheRightsToThisImageOr,I own the rights to this image or have permission to use it,この画像の権利を持っているか、使用の許可を得ています,
+common:beltProgress,Belt progress,帯の進捗,
+common:myRank,My rank,自分の帯,
+common:selfAssessment,Self-assessment,自己評価,
+common:todaySPage,Today's page,今日のページ,
+common:journalCards,Journal cards,ジャーナルカード,
+common:calendar,Calendar,カレンダー,
+common:videoLibrary,Video Library,動画ライブラリ,
+common:techniquesIMWorkingOn,Techniques I'm working on,練習中のテクニック,
+common:crossTraining,Cross-training,クロストレーニング,
+common:myProfile,My profile,マイプロフィール,
+common:techniqueTree,Technique tree,Technique Tree,Feature name kept English (guide Q8 default).
+common:upcomingTournaments,Upcoming tournaments,今後の大会,
+common:weightManagement,Weight management,体重管理,
+common:results,Results,試合結果,
+common:connectToMyAcademy,Connect to my academy,自分の道場とつなぐ,
+common:importFromLead,Import from coach,コーチから取り込む,
+common:printProgressReport,Print progress report,進捗レポートを印刷,
+common:printSelfAssessment,Print self-assessment,自己評価を印刷,
+common:connections,Connections,つながり,
+common:journal,Journal,ジャーナル,
+common:competitor,Competitor,試合,"Student hub ""Competitor"" section; 試合 reads naturally as the menu item. Alt: 選手."
+common:weight,Weight,体重,
+common:sendToLead,Send to coach,コーチに送る,
+common:thisScoreboardIsStillShowingTheLastBracket,This scoreboard is still showing the last bracket bout.,このスコアボードには、まだ前回のトーナメントの試合が表示されています。,
+common:showAPlainMatch,Show a plain match,通常の試合を表示,
+common:lastUpdated,Last updated: ,最終更新日：,Trailing full-width colon; app appends the date.
+common:december52026,"December 5, 2026",2026年12月5日,
+common:appStoreLegalPages,App Store legal pages,App Storeの規約ページ,
+common:support,Support,サポート,
+common:checkoutCouldNotStart,Checkout could not start.,購入手続きを開始できませんでした。,
+common:checkoutCouldNotStartCheckYourConnectionAnd,Checkout could not start. Check your connection and try again.,購入手続きを開始できませんでした。接続を確認して、もう一度お試しください。,
+common:availableNow,Available now,発売中,
+common:usdOneTimePurchase,USD — One Time Purchase,USD・買い切り,
+common:paymentsProcessedThroughStripeCardDetailsAreEnte,"Payments processed through Stripe. Card details are entered on Stripe, not on this page.",決済はStripeで行われます。カード情報はこのページではなく、Stripe上で入力します。,
+common:everythingRunsRightOnThisDeviceSoYou,"Everything runs right on this device, so you don't need Google Drive or OneDrive.",すべてこのデバイス上で動くので、Google DriveやOneDriveは必要ありません。,
+common:checkout,Checkout,購入手続き,
+common:confirmingThatPaymentWithStripe,Confirming that payment with Stripe.,Stripeで支払いを確認しています。,
+common:thatPaymentIsnTConfirmedNothingWasUnlocked,That payment isn't confirmed. Nothing was unlocked.,支払いが確認できませんでした。ロックは解除されていません。,
+common:checkoutCanceledNoChargeWasMade,Checkout canceled. No charge was made.,購入手続きをキャンセルしました。請求は発生していません。,
+common:advantageBjjScoreboardIsUnlockedAt0No,Advantage BJJ Scoreboard is unlocked at $0. No card was charged.,Advantage BJJスコアボードを$0で解除しました。カードへの請求はありません。,
+common:optionalAnUnlockCodeOpensAdvantageBjjScoreboard,Optional. An unlock code opens Advantage BJJ Scoreboard on this device. A promo code applies at Stripe checkout.,任意。解除コードで、このデバイスのAdvantage BJJスコアボードが使えます。プロモコードはStripeの購入手続きで入力します。,
+common:openAdvantageBjjScoreboard,Open Advantage BJJ Scoreboard,Advantage BJJスコアボードを開く,
+common:youReOnTheMonthlyPlanBuyingThe,You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.,現在は月額プランです。買い切りを購入すると、月額プランは今の請求期間の終わりに解約されます。,
+common:openingCheckout,Opening checkout…,購入画面へ…,Shortened to fit 18 (full: 購入画面を開いています…).
+common:applyCode,Apply code,コードを適用,
+common:continueToCheckoutCheckoutpricelabel,Continue to checkout — {{checkoutPriceLabel}},購入へ進む（{{checkoutPriceLabel}}）,English over its own 18 limit; Japanese text 7 w + price.
+common:appStoreComingSoon,"App Store, coming soon",App Store、近日公開,
+common:appStoreComingSoon2,App Store · Coming soon,App Store・近日公開,
+common:googlePlayComingSoon,"Google Play, coming soon",Google Play、近日公開,
+common:googlePlayComingSoon2,Google Play · Coming soon,Google Play・近日公開,
+common:termsOfService,Terms of Service,利用規約,
+common:allEditions,All editions,すべてのエディション,
+common:features,Features,機能,
+common:alreadyPurchased,Already purchased,購入済み,
+common:alreadyPurchasedEnterTheEmailFromCheckoutIf,"Already purchased? Enter the email from checkout. If it matches the purchase, we will email a one-time code.",購入済みですか？購入時のメールアドレスを入力してください。購入記録と一致すれば、ワンタイムコードをメールでお送りします。,
+common:restore,Restore,復元,
+common:notForSaleOnThisPage,Not for sale on this page.,このページでは販売していません。,
+common:continueToCheckoutV0,Continue to checkout — {{v0}},購入へ進む（{{v0}}）,English over its own 18 limit.
+common:advantageProCloud,Advantage Pro + Cloud,Advantage Pro + Cloud,Product names.
+common:thisProductIsInNote,This product is in alpha,この製品はアルファ版です,
+common:599Month,$5.99/month,月額$5.99,
+common:usdMonthlyWhenItLaunches,"USD — monthly, when it launches",USD・月額（提供開始時）,
+common:advantageHostedCrossPlatformCommunicationEasiest,Advantage hosted cross-platform communication. Easiest way to use Advantage.,Advantageが提供する、デバイスをまたいだ連携機能。Advantageをいちばん手軽に使う方法です。,
+common:alreadyPurchased2,Already purchased?,購入済みですか？,
+common:sendAOneTimeCodeToTheEmail,Send a one-time code to the email on file for this session. You will land on the restore page to enter the code. The full address is never shown.,このセッションに登録されたメールアドレスにワンタイムコードを送ります。復元ページに移動するので、そこでコードを入力してください。メールアドレス全体は表示されません。,Over 120 English limit too (EN 150). Japanese 74 w.
+common:weWillEmail,We will email ,送信先：,"English ""We will email "" precedes the masked address; Japanese uses 送信先： + address."
+common:sending,Sending…,送信中…,
+common:enterTheEmailFromCheckoutThenOpenThe,"Enter the email from checkout, then open the restore page. That page has the person check and emails a one-time code. This page does not say whether that address bought anything.",購入時のメールアドレスを入力して、復元ページを開いてください。そのページで本人確認を行い、ワンタイムコードをメールで送ります。このページでは、そのアドレスで購入があったかどうかは表示しません。,EN 176 chars over its own 120 limit; Japanese ~95 w.
+common:purchaseEmail,Purchase email,購入時のメールアドレス,
+common:learnMoreAboutAdvantageBjjScoreboard,Learn more about Advantage BJJ Scoreboard,Advantage BJJスコアボードの詳細,
+common:learnMoreAboutStudentEdition,Learn more about Student Edition,Student Editionの詳細,
+common:learnMoreAboutMediaEdition,Learn more about Media Edition,Media Editionの詳細,Edition name kept Latin.
+common:learnMoreAboutStaffEdition,Learn more about Instructor Edition,Instructor Editionの詳細,Edition name kept Latin (not on the fixed list; treat like other edition names).
+common:learnMoreAboutAdvantagePro,Learn more about Advantage Pro,Advantage Proの詳細,
+common:account,Account,アカウント,
+common:updateToLatest,Update to latest,最新版に更新,
+common:updating,Updating…,更新中…,
+common:thisBuild,This build: ,このビルド：,
+common:newerBuildIsReady,Newer build is ready,新しいビルドがあります,
+common:savedDataOnThisDeviceStays,Saved data on this device stays.,このデバイスに保存したデータはそのまま残ります。,
+common:NoteTestLogin,Alpha test login,アルファテスト用ログイン,
+common:halfOffCodeMeiaAppliedAtCheckout,Half off code MEIA applied at checkout,半額コードMEIAを購入時に適用済み,
+common:requestAnNoteCode,Request an alpha code,アルファ版コードをリクエスト,
+common:email,Email ,メールアドレス ,Trailing space kept as in source.
+common:email2,Email,メールアドレス,
+common:optionalSentWithTheCodeAndFilledIn,"Optional. Sent with the code, and filled in if you restore a purchase.",任意。コードと一緒に送られ、購入を復元するときに自動入力されます。,
+common:checking,Checking…,確認中…,
+common:installAdvantageAsAnAppFromYourBrowser,Install Advantage as an app from your browser menu.,ブラウザのメニューから、Advantageをアプリとしてインストールできます。,Web-only helper (mentions browser).
+common:gymTvOpenThisSiteOnAComputer,"Gym TV: open this site on a computer plugged into the TV, then fullscreen Display or Rounds. Press F for fullscreen.",道場のテレビ：テレビにつないだパソコンでこのサイトを開き、ディスプレイかラウンドを全画面に。Fキーで全画面表示。,Web-only (mentions site/computer).
+common:controlFromYourPhoneCastTheScoreboardTo,"Control from your phone. Cast the scoreboard to your TV, or open Display on a second screen or computer.",スマートフォンで操作します。スコアボードをテレビにキャストするか、別の画面やパソコンでディスプレイを開いてください。,"Web copy; avoids ""second iPhone""."
+common:advantageBjjScoreboardIsOnForThisPreview,Advantage BJJ Scoreboard is on for this preview.,このプレビューではAdvantage BJJスコアボードが有効です。,
+common:allProducts,All products,すべての製品,
+common:advantageBjjScoreboardIsOnForThisBrowser,Advantage BJJ Scoreboard is on for this browser.,このブラウザでAdvantage BJJスコアボードが有効です。,Web-only (browser).
+common:lockAdvantageBjjScoreboard,Lock Advantage BJJ Scoreboard,Advantage BJJスコアボードをロック,EN over its own 18 limit; Japanese 17.5 w. Short: ロックする
+common:backHoldForHome,Back. Hold for Home.,戻る。長押しでホームへ。,
+common:signIn,Sign in,サインイン,
+common:signInWithEmail,Sign in with your email,メールアドレスでサインイン,
+common:signedInAs,Signed in as {{hint}},{{hint}}でサインイン中,
+common:legacyNotice,Confirm your access before the saved unlock on this browser stops counting.,このブラウザに保存された解除が無効になる前に、アクセスを確認してください。,Web-only.
+common:dismiss,Dismiss,閉じる,
+common:unlockOrPromoCode,Unlock or promo code,解除コード／プロモコード,
+common:featureTournamentBoard,Tournament Style BJJ Scoreboard,大会形式のBJJスコアボード,
+common:featureCustomTimer,Fully Customizable Round Timer,自由にカスタマイズできるラウンドタイマー,
+common:featureInstall,Installs on Phone or Desktop from your browser — Add to Home Screen or Install.,ブラウザからスマートフォンやパソコンにインストール。「ホーム画面に追加」または「インストール」を選ぶだけです。,Website only.
+common:featureCast,Easily cast the scoreboard or timer to a TV or monitor.,スコアボードやタイマーをテレビやモニターにかんたんにキャスト。,
+common:featureMusic,Keep a music app playing while you train.,練習中も音楽アプリを流したまま使えます。,
+scoreboard:winMethod_submission,Submission,一本,"Outcome button ""Submission""; 一本勝ち family (Justin Dec 6). Alt full: サブミッション."
+scoreboard:winMethod_points,Points,ポイント,
+scoreboard:winMethod_decision,Decision,判定,
+scoreboard:winHint_submission,Tap out,タップ,
+scoreboard:winHint_points,Scoreboard decision,スコアボード判定,
+scoreboard:winHint_decision,Referee decision,レフリー判定,
+scoreboard:dqReason_technical,Technical,テクニカル,
+scoreboard:dqReason_medical,Medical,メディカル,
+scoreboard:dqHint_technical,Rules or conduct,ルール違反・行為,
+scoreboard:dqHint_medical,Can’t continue,続行不能,
+scoreboard:scoreReason_points,By points,ポイント差,
+scoreboard:scoreReason_advantages,By advantages,アドバンテージ差,
+scoreboard:scoreReason_penalties,By penalties,ペナルティ差,
+scoreboard:splashSubmission,Winner by submission,一本勝ち,Justin Dec 6.
+scoreboard:splashDecision,Winner by decision,判定勝ち,
+scoreboard:splashPoints,Winner by points,ポイント勝ち,
+scoreboard:splashDqTechnical,Disqualified — Technical,テクニカル失格,
+scoreboard:splashDqMedical,Disqualified — Medical,メディカル失格,
+scoreboard:bannerWinner,Winner,勝者,
+scoreboard:bannerDq,Disqualification,失格,Justin Dec 6.
+scoreboard:roundWithBody,Round {{body}},ラウンド {{body}},
+scoreboard:roundWord,Round,ラウンド,
+scoreboard:round_1,Round 1,ラウンド1,
+scoreboard:round_2,Round 2,ラウンド2,
+scoreboard:round_3,Round 3,ラウンド3,
+scoreboard:round_Quarterfinal,Quarterfinal,準々決勝,
+scoreboard:round_Semifinal,Semifinal,準決勝,
+scoreboard:round_Final,Final,決勝,
+scoreboard:round_ThirdPlace,Third place,3位決定戦,
+scoreboard:round_Superfight,Superfight,スーパーファイト,Menu item: 8 w (16 cells) vs 12 limit. Short fallback: スーパー. Flagged.
+scoreboard:blue,Blue,青,
+scoreboard:whiteSide,White,白,
+scoreboard:sideCompetitor,{{side}} competitor,{{side}}の選手,{{side}} becomes 青 or 白.
+scoreboard:beltWithWord,{{belt}} BELT,{{belt}},"Japanese belt names already end in 帯 (青帯), so ""BELT"" is dropped. If {{belt}} is a bare color, use {{belt}}帯."
+scoreboard:pointsShort,Points,ポイント,
+scoreboard:pointsLab,POINTS,ポイント,
+scoreboard:pointsTiny,PTS,PTS,do-not-translate (Latin overflow fallback).
+scoreboard:advShort,Adv,アドバ,
+scoreboard:advLab,ADVANTAGES,アドバ,Full アドバンテージ is 14 cells > 8. Justin Dec 6: アドバ on tiles.
+scoreboard:advTiny,ADV,ADV,Latin overflow fallback (Justin Dec 6).
+scoreboard:penShort,Pen,ペナ,
+scoreboard:penLab,PENALTIES,ペナ,
+scoreboard:penTiny,PEN,PEN,Latin overflow fallback.
+scoreboard:scoreboardScreenPress, / the scoreboard screen. Press ,／スコアボード画面。キー：,"Fragment between ""Display"" and ""F""; Japanese word order may need the whole sentence as one key (see guide 11.5). Flagged for Bill."
+scoreboard:dinos,Dinos,恐竜,
+scoreboard:starsUnicorns,Stars & unicorns,星とユニコーン,
+scoreboard:robots,Robots,ロボット,
+scoreboard:space,Space,宇宙,
+scoreboard:ocean,Ocean,海,
+scoreboard:superheroes,Superheroes,スーパーヒーロー,
+scoreboard:openScoreboard,Open Scoreboard,スコアボードを開く,
+scoreboard:liveBout,Live Bout,ライブ試合,
+scoreboard:matchTimerScoreboard,Match Timer & Scoreboard,試合タイマー＆スコアボード,
+scoreboard:runATournamentStyleMatchShowTheDisplay,Run a tournament-style match. Show the Display on your TV with AirPlay screen mirroring.,大会形式の試合を行えます。AirPlayの画面ミラーリングで、ディスプレイをテレビに表示できます。,
+scoreboard:runATournamentStyleMatchOpenScoreboardOn,"Run a tournament-style match. Open Scoreboard on a computer plugged into the TV, or control from your phone and cast.",大会形式の試合を行えます。テレビにつないだパソコンでスコアボードを開くか、スマートフォンで操作してキャストします。,Web copy.
+scoreboard:scoreboard,Scoreboard,スコアボード,
+scoreboard:pts,Pts,ポイント,
+scoreboard:adv,Adv,アドバ,
+scoreboard:pen,Pen,ペナ,
+scoreboard:v0ValueTapToAddHoldToSubtract,"{{v0}} {{value}}. Tap to add, hold to subtract.",{{v0}} {{value}}。タップで加点、長押しで減点。,
+scoreboard:sidelabelWinCondition,{{sideLabel}} win condition,{{sideLabel}}の勝利条件,
+scoreboard:sidelabelWin,{{sideLabel}} Win,{{sideLabel}}の勝ち,
+scoreboard:sidelabelDq,{{sideLabel}} DQ,{{sideLabel}}の失格,
+scoreboard:skinsCurrentlabel,"Skins, {{currentLabel}}",スキン：{{currentLabel}},
+scoreboard:themes,Themes,テーマ,
+scoreboard:bracketTheme,Bracket theme,トーナメントのテーマ,
+scoreboard:kidsBracketsSkinsLabelBackground,{{KIDS_BRACKETS_SKINS_LABEL}} background,{{KIDS_BRACKETS_SKINS_LABEL}}の背景,
+scoreboard:off,Off,オフ,
+scoreboard:grandmasterCheer,Grandmaster cheer,グランドマスター応援,"12 cells limit: 9 w = 18 cells, over (EN 17 chars also over). Short: 応援 (2 w). Flagged."
+scoreboard:tournamentTitle,Tournament title,大会名,
+scoreboard:currentMatch,Current Match: ,現在の試合：,
+scoreboard:gotIt,Got it,OK,
+scoreboard:startOrPauseMatchClock,Start or pause match clock,試合時計を開始／一時停止,
+scoreboard:backToBracket,Back to bracket,トーナメント表に戻る,"12 limit, accessibility label so fine; visible short: 戻る."
+scoreboard:editRoundOnController,Edit round on Controller,コントローラーでラウンドを編集,
+scoreboard:editBlueNameOnController,Edit Blue name on Controller,コントローラーで青側の名前を編集,
+scoreboard:competitor1,Competitor 1,選手1,
+scoreboard:editBlueGymOnController,Edit Blue gym on Controller,コントローラーで青側の道場を編集,
+scoreboard:editWhiteNameOnController,Edit White name on Controller,コントローラーで白側の名前を編集,
+scoreboard:competitor2,Competitor 2,選手2,
+scoreboard:editWhiteGymOnController,Edit White gym on Controller,コントローラーで白側の道場を編集,
+scoreboard:v0Dq,{{v0}} DQ,{{v0}}の失格,
+scoreboard:v0Win,{{v0}} win,{{v0}}の勝ち,
+scoreboard:labelCompetitor,{{label}} competitor,{{label}}の選手,
+scoreboard:editLabelNameOnController,Edit {{label}} name on Controller,コントローラーで{{label}}の名前を編集,
+scoreboard:editLabelGymOnController,Edit {{label}} gym on Controller,コントローラーで{{label}}の道場を編集,
+scoreboard:editDivisionOnController,Edit division on Controller,コントローラーでカテゴリーを編集,
+scoreboard:editWeightOnController,Edit weight on Controller,コントローラーで体重を編集,
+scoreboard:scoreboardSkins,Scoreboard skins,スコアボードのスキン,
+scoreboard:1p,1P,1P,Arcade-style player tag; kept.
+scoreboard:2p,2P,2P,
+scoreboard:advantage,Advantage ,アドバンテージ ,"Trailing space kept. If this is the brand word in the skin header, keep ""Advantage "" instead (check skin)."
+scoreboard:match,MATCH,試合,
+scoreboard:wonByAdvantageTapAnywhereToDismiss,Won by advantage. Tap anywhere to dismiss.,アドバンテージで勝利。どこかをタップして閉じます。,
+scoreboard:dqReaction,DQ reaction,失格リアクション,
+scoreboard:showTheDisplayOnYourTvWithAirplay,Show the Display on your TV with AirPlay screen mirroring.,AirPlayの画面ミラーリングで、ディスプレイをテレビに表示します。,
+scoreboard:displaySentToTheChosenScreen,Display sent to the chosen screen.,選んだ画面にディスプレイを送りました。,
+scoreboard:scoreboardOpenedInANewWindowOnThis,Scoreboard opened in a new window on this computer. Press F there for fullscreen.,このパソコンの新しいウィンドウでスコアボードを開きました。そのウィンドウでFキーを押すと全画面になります。,Web-only.
+scoreboard:castCanceledUseOpenDisplayIfYouWant,Cast canceled. Use Open Display if you want a window instead.,キャストをキャンセルしました。ウィンドウで表示したい場合は「ディスプレイを開く」を使ってください。,Web-only.
+scoreboard:display,Display,ディスプレイ,"12 cells limit: 6 w = 12 cells, at limit."
+scoreboard:cast,Cast,キャスト,
+scoreboard:scoreboardSkin,Scoreboard skin,スコアボードのスキン,
+scoreboard:adjustRemainingTime,Adjust remaining time,残り時間を調整,
+scoreboard:subtractOneMinute,Subtract one minute,1分減らす,
+scoreboard:1m,−1m,−1分,
+scoreboard:subtractOneSecond,Subtract one second,1秒減らす,
+scoreboard:1s,−1s,−1秒,
+scoreboard:addOneSecond,Add one second,1秒増やす,
+scoreboard:1s2,+1s,+1秒,
+scoreboard:addOneMinute,Add one minute,1分増やす,
+scoreboard:1m2,+1m,+1分,
+scoreboard:pause,Pause,一時停止,
+scoreboard:restart,Restart,最初から,
+scoreboard:resume,Resume,再開,
+scoreboard:start,Start,開始,
+scoreboard:resetScores,Reset scores,スコアをリセット,
+scoreboard:matchLength,Match length,試合時間,
+scoreboard:round,Round ,ラウンド ,Trailing space kept.
+scoreboard:optional,Optional,任意,
+scoreboard:weight,Weight ,体重 ,Trailing space kept.
+scoreboard:matchSounds,Match sounds,試合サウンド,
+scoreboard:matchEndSound,Match end sound,試合終了の音,
+scoreboard:matchEndCue,Match end cue,試合終了の合図,
+scoreboard:autoAnnounceWinner,Auto-announce winner,勝者を自動で発表,
+scoreboard:easterEgg,Easter egg,隠し要素,Justin Dec 7.
+scoreboard:clockEndedInATiePickWinOr,Clock ended in a tie. Pick Win or DQ next to a name.,同点で時間切れです。名前の横の「勝ち」か「失格」を選んでください。,Assumes the buttons read 勝ち / 失格 (keys 337/336).
+scoreboard:instructionsSuggestions,Instructions / Suggestions,使い方・ヒント,
+scoreboard:openScoreboardOnThisDevice,Open scoreboard on this device,このデバイスでスコアボードを開く,
+scoreboard:howToShowTheScoreboardOnAGym,How to show the scoreboard on a gym TV,道場のテレビにスコアボードを映す方法,
+scoreboard:onAGymTv,On a gym TV,道場のテレビで,
+scoreboard:turnOnAirplayScreenMirroringToYourTv,"Turn on AirPlay screen mirroring to your TV, then open Display.",テレビへのAirPlay画面ミラーリングをオンにしてから、ディスプレイを開きます。,
+scoreboard:plugAComputerOrStickIntoTheTv,Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to,テレビにパソコンかスティック端末をつなぎ（テレビのブラウザでも可）、Advantageを開いて次へ進みます：,Web-only. Fragment before a link to Display; check order in context (guide 11.5).
+scoreboard:f,F,F,
+scoreboard:orUseTheFullscreenControlSoTheBoard,(or use the fullscreen control) so the board fills the TV.,（または全画面ボタン）で、テレビいっぱいに表示します。,"Fragment; follows ""Press F""."
+scoreboard:onYourPhone,On your phone,スマートフォンで,
+scoreboard:use,Use ,次を使います：,"Fragment ""Use "" before a link label; Japanese order differs. Flagged: whole-sentence key preferred."
+scoreboard:onThisIphoneOrIpadToRunThe,on this iPhone or iPad to run the clock and scores.,をこのiPhoneまたはiPadで使い、時計とスコアを操作します。,Fragment after the link label. Flagged with 390.
+scoreboard:openAdvantageAndUse,Open Advantage and use ,Advantageを開いて、次を使います：,Fragment; flagged with 393.
+scoreboard:orMatchToRunTheClockAndScores,(or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display.,（または試合）で時計とスコアを操作します。テレビにディスプレイを映している間、このスマートフォンがリモコンです。,Fragment.
+scoreboard:casting,Casting,キャスト,
+scoreboard:youCanAlsoCastFromYourPhoneTo,"You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.",テレビが対応していれば、スマートフォンからAirPlayやChromecastでテレビにキャストすることもできます。小さく映る場合は、テレビ側のブラウザでディスプレイを開いて全画面にすると、いちばん見やすくなります。,"Web copy. EN 202 chars, over its own 120; Japanese ~104 w."
+scoreboard:tip,Tip,ヒント,
+scoreboard:runTheBoutOnThisIphoneWhileThe,Run the bout on this iPhone while the TV shows the Display.,テレビにディスプレイを映しながら、このiPhoneで試合を進行します。,
+scoreboard:useOnePhoneAsControllerAndOneScreen,Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.,スマートフォン1台をコントローラー、画面1つをディスプレイとして使います。マット上ではこの組み合わせがいちばんです。,Guide wording.
+scoreboard:showOnTheScoreboard,Show on the scoreboard,スコアボードに表示,
+scoreboard:slidesInAfterAWinOrWhenThe,"Slides in after a win, or when the score passes the total.",勝利したとき、またはスコアが設定値を超えたときに表示されます。,
+scoreboard:onAMatchWin,On a match win,試合に勝ったとき,
+scoreboard:atMatchEndIfPointsWentOverA,"At match end, if points went over a total",試合終了時にポイントが設定値を超えていたら,
+scoreboard:over,Over ,超過 ,"Label before the threshold number; Japanese would read ""{n}ポイント超"". Trailing space kept."
+scoreboard:pointThreshold,Point threshold,ポイントのしきい値,
+scoreboard:points,points,ポイント,
+scoreboard:name,Name ,名前 ,
+scoreboard:gym,Gym ,道場 ,
+scoreboard:clockRunning,Running,進行中,
+scoreboard:clockEnded,Ended,終了,
+scoreboard:clockPaused,Paused,一時停止中,
+scoreboard:pauseMatchClock,Pause match clock,試合時計を一時停止,
+scoreboard:restartMatchClock,Restart match clock,試合時計を最初から,
+scoreboard:startMatchClock,Start match clock,試合時計を開始,
+scoreboard:liveBoutPlain,Live bout,ライブ試合,
+scoreboard:advantagesWide,Advantages,アドバ,12 cells; full アドバンテージ is 14 cells. Justin Dec 6 chip.
+scoreboard:penaltiesWide,Penalties,ペナルティ,10 cells.
+scoreboard:easterHelper,Off by default. Turn it on for a few surprises.,初期設定はオフです。オンにすると、ちょっとした仕掛けが楽しめます。,
+timer:nextRest,NEXT · REST {{time}},次 · 休憩 {{time}},
+timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},次 · ラウンド{{round}} {{time}},Placeholders reordered; WORK = ラウンド.
+timer:reggaeRest,Rest Easy,ゆっくり休もう,Q14 still open (Justin to confirm).
+timer:reggaeRound,Round {{round}},ラウンド{{round}},
+timer:psychedelicRest,Far Out,いい感じ,Q14 still open.
+timer:visionaryRest,Breathe,深呼吸,Q14 still open.
+timer:workRoundEndless,WORK · ROUND {{current}},ラウンド{{current}},WORK and ROUND both render as ラウンド; collapsed to one word.
+timer:workRoundOf,WORK · ROUND {{current}} / {{rounds}},ラウンド{{current}} / {{rounds}},WORK and ROUND collapsed.
+timer:restEndless,REST {{rest}} · ENDLESS,休憩 {{rest}} · 無制限,
+timer:restRounds,REST {{rest}} · {{rounds}} ROUNDS,休憩 {{rest}} · {{rounds}}ラウンド,
+timer:roundTime,ROUND TIME,ラウンド時間,
+timer:phaseJoin,{{phase}} · {{round}},{{phase}} · {{round}},
+timer:phaseWork,WORK,ラウンド,
+timer:phaseRest,REST,休憩,
+timer:work,Work,ラウンド,
+timer:break,Break,休憩,
+timer:roundEndless,Round {{current}} · Endless,ラウンド{{current}} · 無制限,
+timer:roundCounted,Round {{current}} / {{rounds}},ラウンド{{current}} / {{rounds}},
+timer:phaseAriaIos,{{phase}} · {{round}}. Hold 3 seconds to reset the session.,{{phase}} · {{round}}。3秒長押しでセッションをリセットします。,
+timer:phaseAriaWebExit,{{phase}} · {{round}}. Tap to exit fullscreen Hold 3 seconds to reset the session.,{{phase}} · {{round}}。タップで全画面を終了、3秒長押しでセッションをリセットします。,"Source is missing a period after ""fullscreen""; fixed in Japanese."
+timer:phaseAriaWebEnter,{{phase}} · {{round}}. Tap for fullscreen Hold 3 seconds to reset the session.,{{phase}} · {{round}}。タップで全画面表示、3秒長押しでセッションをリセットします。,Same missing period in source.
+timer:phaseLabelExit,{{phase}} · {{round}}. Tap to exit fullscreen,{{phase}} · {{round}}。タップで全画面を終了,
+timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,{{phase}} · {{round}}。タップで全画面表示,
+timer:voiceSwitch,"Say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.","「Advantage, start」「Advantage, stop」「Advantage, pause」「Advantage, resume」「Advantage, reset」「Advantage, next round」と話しかけてください。ChromeとEdgeでは、音声認識のためにブラウザが音声をGoogleまたはMicrosoftに送信します。Advantageが音声を録音・保存することはありません。",Voice commands are pending/not built; command phrases left in English because the recognizer listens for them. Revisit when the feature ships. Web only. EN over its own 120 limit.
+timer:openRounds,Open Rounds,ラウンドを開く,
+timer:rounds,Rounds,ラウンド,
+timer:trainingTimer,Training Timer,トレーニングタイマー,Q14 open.
+timer:openRoundTimerSkins,Open round timer skins,ラウンドタイマーのスキンを開く,
+timer:skins,Skins,スキン,
+timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.",道場のテレビ用ラウンドタイマー。AirPlayの画面ミラーリングでテレビに表示できます。ラウンド時間、休憩時間、ラウンド数を設定できます。,iOS copy.
+timer:roundTimerForTheGymTvOpenIt,"Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.",道場のテレビ用ラウンドタイマー。テレビにつないだパソコンで開くか、スマートフォンからキャストします。ラウンド時間、休憩時間、ラウンド数を設定できます。,Web copy.
+timer:customizableWithLogoAndSkins,Customizable with logo and skins,ロゴやスキンでカスタマイズ可能,
+timer:controller,Controller,コントローラー,Link chip: 7 w (14 cells) vs 12 limit; glossary term kept. Short fallback: 操作. Flagged.
+timer:roundTimerPreviewV0,Round timer preview. {{v0}},ラウンドタイマーのプレビュー。{{v0}},
+timer:roundTimerOnAGymTvShowingWork,"Round timer on a gym TV, showing work, round 1 of 5, and a 5:00 round time",道場のテレビに表示されたラウンドタイマー。ラウンド中、5ラウンド中の1ラウンド目、ラウンド時間5:00,
+timer:gymLogo,Gym logo,道場のロゴ,
+timer:backToCurriculum,Back to curriculum,カリキュラムに戻る,
+timer:roundTime2,Round time,ラウンド時間,
+timer:trainingOptions,Training options,トレーニング設定,
+timer:listening,Listening,聞き取り中,Voice feature (pending).
+timer:theBrowserBlockedTheMicrophoneTapTheSwitch,The browser blocked the microphone. Tap the switch to try again.,ブラウザがマイクをブロックしました。スイッチをタップして、もう一度お試しください。,Web only; voice (pending).
+timer:tapTheSwitchToListenDuringThisVisit,Tap the switch to listen during this visit.,スイッチをタップすると、このページを開いている間だけ音声を聞き取ります。,Voice (pending).
+timer:roundLength,Round length,ラウンド時間,
+timer:resetClock,Reset clock,時計をリセット,
+timer:roundMode,Round mode,ラウンドモード,
+timer:counted,Counted,回数指定,
+timer:endless,Endless,無制限,
+timer:sound,Sound,サウンド,
+timer:startSound,Start sound,開始の音,
+timer:trainingStartSound,Training start sound,トレーニング開始の音,
+timer:10SecondWarning,10-second warning,10秒前の合図,
+timer:trainingEndSound,Training end sound,トレーニング終了の音,
+timer:trainingEndCue,Training end cue,トレーニング終了の合図,
+timer:mute,Mute,ミュート,
+timer:volume,Volume ,音量 ,
+timer:vibrate,Vibrate,バイブレーション,
+timer:skin,Skin,スキン,
+timer:timerSkin,Timer skin,タイマーのスキン,
+timer:resetSession,Reset session,全体をリセット,Shortened to fit 18 (full: セッションをリセット).
+timer:decreaseLabel,Decrease {{label}},{{label}}を減らす,
+timer:labelV1,"{{label}}, {{v1}}",{{label}}、{{v1}},
+timer:increaseLabel,Increase {{label}},{{label}}を増やす,
+timer:labelSnapPoints,{{label}} snap points,{{label}}の目盛り,
+timer:done,Done,完了,
+timer:timerSkins,Timer skins,タイマーのスキン,
+timer:backgroundLogo,Background & logo,背景とロゴ,
+timer:currentCustomBackground,Current custom background,現在のカスタム背景,
+timer:defaultBackground,Default background,デフォルトの背景,
+timer:useDefaultBackground,Use default background,デフォルトの背景を使う,
+timer:dimBackground,Dim background,背景を暗くする,
+timer:showGymLogoTopRight,Show gym logo (top right),道場のロゴを表示（右上）,
+timer:usesTheGymLogoSavedInProMedia,Uses the gym logo saved in Pro / Media Console.,Pro / Media Consoleに保存された道場のロゴを使います。,
+timer:replaceLogo,Replace logo,ロゴを変更,
+timer:addGymLogo,Add gym logo,道場のロゴを追加,
+timer:noGymLogoSavedYetItIsShared,No gym logo saved yet. It is shared with Pro / Media Console.,道場のロゴはまだ保存されていません。ロゴはPro / Media Consoleと共有されます。,
+timer:savedOnThisIphoneOrIpadTheRound,Saved on this iPhone or iPad. The round timer on this device shows it too. Other phones and TVs need their own picture.,このiPhoneまたはiPadに保存され、このデバイスのラウンドタイマーにも表示されます。ほかの端末やテレビは個別に設定します。,iOS copy.
+timer:savedOnThisDeviceOnlyOtherTabsAnd,Saved on this device only. Other tabs and the Rounds TV window on this device show it too. Other phones and TVs need their own upload.,このデバイスにのみ保存されます。このデバイスのほかのタブやラウンドのテレビ用ウィンドウにも表示されます。ほかのスマートフォンやテレビには、それぞれアップロードが必要です。,Web copy. EN over its own 120 limit.
+timer:thisIphoneOrIpadCannotSaveABackground,This iPhone or iPad cannot save a background picture.,このiPhoneまたはiPadには背景画像を保存できません。,
+timer:thisBrowserCannotSaveABackgroundPicture,This browser cannot save a background picture.,このブラウザには背景画像を保存できません。,Web only.
+timer:deleteThisBackgroundPhoto,Delete this background photo?,この背景写真を削除しますか？,
+timer:roundStartOnly,Round Start Only,ラウンド開始時のみ,
+timer:extraLoudForRoomsWithMusic,Extra loud (for rooms with music),特大音量（音楽を流している部屋向け）,
+timer:endless2,· ENDLESS,· 無制限,
+timer:work2,WORK ,ラウンド ,
+timer:rest,REST ,休憩 ,
+timer:nextWorkV0,NEXT: WORK {{v0}},次 ラウンド{{v0}},"12-cell chip: text is 6 w (12 cells) before {{v0}}; with the time it overflows, as English does (EN 16+ chars). Flagged. Fallback: 次 {{v0}}."
+timer:nextRestV0,NEXT: REST {{v0}},次 休憩{{v0}},12-cell chip: text 3.5 w + time.
+timer:paused,PAUSED,一時停止中,
+timer:ordemEProgresso,ORDEM E PROGRESSO,ORDEM E PROGRESSO,"Portuguese skin line, kept."
+timer:次WorkV0,次 · WORK {{v0}},次 · ラウンド {{v0}},Woodblock skin already uses 次; WORK now ラウンド.
+timer:次RestV0,次 · REST {{v0}},次 · 休憩 {{v0}},
+timer:secondsOf3Seconds,{{seconds}} of 3 seconds,3秒中{{seconds}}秒,
+timer:holdProgress,Hold progress,長押しの進み具合,
+timer:exitFullscreen,Exit fullscreen,全画面を終了,
+timer:fullscreen,Fullscreen,全画面表示,
+timer:fullscreenF,Fullscreen · F,全画面表示 · F,
+timer:openRoundsOnThisDevice,Open rounds on this device,このデバイスでラウンドを開く,
+timer:matchStartCue,Match start cue,試合開始の合図,
+timer:clockHold,{{time}}. Tap to start or pause. Hold 3 seconds to reset this period.,{{time}}。タップで開始／一時停止、3秒長押しでこの区間をリセットします。,
+timer:roundsOpen,Rounds: open the round timer,ラウンド：ラウンドタイマーを開く,
+timer:roundsOpenFullscreen,Rounds: open the round timer fullscreen,ラウンド：ラウンドタイマーを全画面で開く,
+brackets:winnerSemifinal,Winner of Semifinal {{n}},準決勝{{n}}の勝者,
+brackets:winnerConsolation,Winner of Consolation {{n}},敗者復活戦{{n}}の勝者,Consolation = 敗者復活戦. Verify vs 順位決定戦 for the app's consolation bracket.
+brackets:winnerFinals,Winner of Finals,決勝の勝者,
+brackets:winnerMatch,Winner of Match {{n}},第{{n}}試合の勝者,
+brackets:placedFrom,Placed {{count}} from {{source}}.,{{source}}から{{count}}人を配置しました。,"Counter 人; if count can be non-people, Bill should advise."
+brackets:sourceBracketRoster,the Bracket Roster,Bracket Roster,Kept Latin per glossary.
+brackets:sourceCheckIn,check-in,チェックイン,
+brackets:openBrackets,Open Brackets,トーナメント表を開く,
+brackets:brackets,Brackets,トーナメント,Tab short form.
+brackets:mockTournament,Mock tournament,模擬トーナメント,
+brackets:runAMockTournamentOnAGymTv,"Run a mock tournament on a gym TV or device. Fill the bracket and advance winners right on the screen. Supports brackets of up to 64 competitors, with skins and saved boards.",道場のテレビやデバイスで模擬トーナメントを開催。画面上でトーナメント表を埋めて、勝者を勝ち上がらせます。最大64人のトーナメントに対応し、スキンや保存機能もあります。,
+brackets:advantageBracket16CompetitorsChampionshipMatchIn,"Advantage bracket, 16 competitors, championship match in the center",Advantageのトーナメント表、16人、中央に決勝戦,
+brackets:openBracketRoster,Open Bracket Roster,Bracket Rosterを開く,
+brackets:bracketRoster,Bracket Roster,Bracket Roster,
+brackets:mockTournamentList,Mock tournament list,模擬トーナメントの名簿,
+brackets:buildTheListYouSeedIntoABracket,"Build the list you seed into a bracket. Add a name, then the gym under it, the same way Competitor 1 is entered on the scoreboard.",トーナメント表に組み込む名簿を作ります。スコアボードの選手1と同じように、名前を入力し、その下に道場を入力します。,
+brackets:roster,Roster,名簿,
+brackets:bracketRosterSpreadsheetEntryFormWithBeltColors,"Bracket Roster spreadsheet, entry form with belt colors, and example cards",Bracket Rosterのスプレッドシート、帯の色付きの入力フォーム、カードの例,
+brackets:advantageStaffEdition,Advantage Instructor Edition,Advantage Instructor Edition,Edition name.
+brackets:kidsBracketsSkins,Kids Brackets Skins,キッズ用トーナメントスキン,
+brackets:paintsThisBracketTheSkinsMenuUnderThe,"paints this bracket. The Skins menu under the bracket opens the backgrounds. Grandmaster cheer stays in the corner after a champion, with ""Bom trabalho!"" Turn it off from Skins.",がこのトーナメント表を彩ります。表の下の「スキン」メニューから背景を選べます。優勝が決まると、グランドマスターが「Bom trabalho!」と隅で応援します。オフにするには「スキン」から。,"Fragment (starts after a skin name). ""Bom trabalho!"" kept Portuguese."
+brackets:tap,Tap ,次をタップ：,Fragment chain 540-548 (Tap [Score] … [Win] or [DQ] … [Undo last result] …). Japanese word order is forced; whole-sentence keys with <0> tags would be better (guide 11.5). Flagged for Bill.
+brackets:score,Score,スコア,
+brackets:toOpenTheMatchBoard,to open the match board. ,で試合ボードが開きます。,Fragment.
+brackets:win,Win,勝ち,
+brackets:or,or ,または,
+brackets:dq,DQ,失格,Justin Dec 6.
+brackets:flashTheWinner,flash the winner. ,で勝者を表示します。,Fragment.
+brackets:undoLastResult,Undo last result,直前の結果を戻す,
+brackets:backsOutAMistakenTapAndClearsLater,"backs out a mistaken tap and clears later rounds that came from it. Save a named bracket on this device, then switch without losing progress. Reset asks first so a demo cannot wipe the bracket by accident.",で、誤ったタップを取り消し、そこから進んだ後のラウンドもクリアします。名前を付けてこのデバイスにトーナメント表を保存すれば、進行状況を失わずに切り替えられます。リセットは確認してから実行するので、デモ中にうっかり消えることはありません。,Fragment. EN over its own 120 limit.
+brackets:3CompetitorBracket2ndSeedVersus3rdSeed,"3-competitor bracket, 2nd seed versus 3rd seed, loser faces 1st seed, winners meet in the final",3人のトーナメント表。第2シードと第3シードが対戦し、敗者が第1シードと対戦、勝者同士が決勝で対戦,
+brackets:v0CompetitorSingleEliminationBracket,{{v0}}-competitor single-elimination bracket,{{v0}}人のシングルエリミネーション・トーナメント表,
+brackets:emptyBracket,Empty bracket,空のトーナメント表,
+brackets:editNames,Edit names,名前を編集,
+brackets:bracketControls,Bracket controls,トーナメント表の操作,
+brackets:undo,Undo,元に戻す,
+brackets:division,Division,カテゴリー,
+brackets:divisionOrClassOptional,Division or class (optional),カテゴリー・クラス（任意）,
+brackets:divisionOrClassName,Division or class name,カテゴリー・クラス名,
+brackets:tvClean,TV Clean,テレビ表示,"""TV Clean"" = clean TV view. Alt: テレビ用. Verify."
+brackets:currentMatch,Current match,現在の試合,
+brackets:fit,Fit,全体表示,"""Fit"" (fit bracket to screen)."
+brackets:lineupV0,Lineup {{v0}},組み合わせ {{v0}},
+brackets:save,Save,保存,
+brackets:fillFromBracketRoster,Fill from Bracket Roster,Bracket Rosterから入力,
+brackets:fillFromCheckIn,Fill from check-in,チェックインから入力,
+brackets:reset,Reset,リセット,
+brackets:hideBracketMenu,Hide bracket menu,トーナメントメニューを隠す,
+brackets:hideMenu,Hide menu,メニューを隠す,
+brackets:weighIns,Weigh-ins,計量,
+brackets:showMenu,Show menu,メニューを表示,
+brackets:menu,Menu,メニュー,
+brackets:studentNames,Student names,生徒の名前,
+brackets:competitorNames,Competitor names,選手の名前,
+brackets:student,student,人の生徒,"Fragment chain 573-576 (""{n} student"" + ""s"" + "", one bracket ""). Japanese reorders: {n}人の生徒、トーナメント表1つ. Flagged for Bill: needs a single key with {{count}}."
+brackets:competitor,competitor,人の選手,"Fragment, see 573."
+brackets:s,s,、,"Plural ""s"" has no Japanese equivalent; carries the comma instead (count is always 2+). Fragment, see 573."
+brackets:oneBracket,", one bracket ",トーナメント表1つ ,Fragment; leading comma moved into 575. See 573.
+brackets:theSemifinalIs2Vs3TheLoser, The semifinal is 2 vs 3. The loser faces 1. Winners of those two matches meet in the final., 準決勝は2対3。敗者は1と対戦します。その2試合の勝者同士が決勝で対戦します。,Leading space kept from source.
+brackets:semifinalIs2ndSeedVs3rdSeedThe, Semifinal is 2nd seed vs 3rd seed. The loser faces the 1st seed. Winners of those two matches meet in the final., 準決勝は第2シード対第3シード。敗者は第1シードと対戦します。その2試合の勝者同士が決勝で対戦します。,
+brackets:pasteAList,Paste a list,リストを貼り付け,
+brackets:oneNamePerLineOrCommasAnaBen,"One name per line, or commas: Ana, Ben, Cam","1行に1人、またはカンマ区切り：Ana, Ben, Cam","Example names kept Latin; could localize (例：佐藤, 鈴木, 高橋)."
+brackets:pasteStudentNames,Paste student names,生徒の名前を貼り付け,
+brackets:pasteCompetitorNames,Paste competitor names,選手の名前を貼り付け,
+brackets:fillBracket,Fill bracket,表を埋める,
+brackets:youReEditingTheSavedBracketLdquo,You're editing the saved bracket &ldquo;,保存済みのトーナメント表「,Fragment chain 584-588 with HTML quote entities replaced by 「」. Flagged for Bill.
+brackets:rdquoFilling,&rdquo;. Filling ,」を編集中です。入力すると,Fragment.
+brackets:name,name,名前,Fragment (unclear what this word is in the sentence; Bill to confirm).
+brackets:willOverwriteIt,will overwrite it.,が上書きされます。,Fragment.
+brackets:makeANewOneInstead,Make a new one instead,新しく作る,
+brackets:overwrite,Overwrite ,上書き ,
+brackets:competitorName,Competitor name,選手の名前,
+brackets:studentName,Student name,生徒の名前,
+brackets:bracketSize,Bracket size,トーナメント表のサイズ,
+brackets:anyCountFrom2To,Any count from 2 to ,2〜,"Fragment: ""Any count from 2 to {max}"" → 2〜{max}人まで…."
+brackets:aFieldOf3Plays2Vs3,". A field of 3 plays 2 vs 3, the loser faces 1, and those winners meet in the final. A field of 5 opens with 4 vs 5, and 1, 2, and 3 receive byes. A field of 7 gives the bye to 1. Eight and up, and every other custom count, fill to the next power of two with byes. Tap a size to apply it. Names that fit stay. Results on this board clear. Brackets hold up to ",人まで自由に設定できます。3人の場合は2対3で戦い、敗者が1と対戦し、その勝者同士が決勝で対戦します。5人の場合は4対5から始まり、1・2・3は不戦勝です。7人の場合は1が不戦勝です。8人以上やその他の人数は、不戦勝を入れて次の2のべき乗まで埋めます。サイズをタップすると適用されます。入る名前はそのまま残り、このボードの結果は消去されます。トーナメント表に入れられるのは最大,Fragment; byes = 不戦勝 (Justin). EN over its own limit.
+brackets:competitorsOnThisDevice,competitors on this device.,人まで（このデバイス上）です。,Fragment after the max number.
+brackets:seededIsTheDefaultAFieldOf3,". Seeded is the default. A field of 3 plays 2nd vs 3rd, the loser faces the 1st seed, and those winners meet in the final. A field of 5 opens with 4th vs 5th, and 1st, 2nd, and 3rd receive byes. A field of 7 gives the bye to the 1st seed. Eight and up, and every other custom count, fill to the next power of two with those same seeded byes. Tap a size to apply it. Names that fit stay. Results on this board clear. ",。シード順が初期設定です。3人の場合は第2シード対第3シードで戦い、敗者が第1シードと対戦し、その勝者同士が決勝で対戦します。5人の場合は第4シード対第5シードから始まり、第1〜第3シードは不戦勝です。7人の場合は第1シードが不戦勝です。8人以上やその他の人数は、同じシード順の不戦勝を入れて次の2のべき乗まで埋めます。サイズをタップすると適用されます。入る名前はそのまま残り、このボードの結果は消去されます。,"Fragment, starts with the period after a number. EN far over its limit."
+brackets:bracketsSaveUpTo64CompetitorsOnThis, Brackets save up to 64 competitors on this device., このデバイスには最大64人までトーナメント表を保存できます。,
+brackets:mockTournamentStaysAt16, Mock Tournament stays at 16., 模擬トーナメントは16人のままです。,
+brackets:placement,Placement,配置,
+brackets:placementRules,Placement rules,配置ルール,
+brackets:lineup,Lineup,並び順,"Draw style ""Lineup"" (names in list order)."
+brackets:lineupIsTheOverrideNamesFillTheBracket,"Lineup is the override. Names fill the bracket from the top, and byes sit on the last first-round cards.",並び順は優先設定です。名前は上から順にトーナメント表に入り、不戦勝は1回戦の最後のカードに入ります。,
+brackets:sizePresets,Size presets,サイズのプリセット,
+brackets:custom2Sizemax,Custom 2–{{sizeMax}},カスタム 2〜{{sizeMax}},
+brackets:custom264,Custom 2–64,カスタム 2〜64,
+brackets:custom315,Custom 3–15,カスタム 3〜15,
+brackets:customCompetitorCount,Custom competitor count,カスタム人数,
+brackets:useCustomSize,Use custom size,サイズを適用,Shortened to fit 18 (full: カスタムサイズを使う).
+brackets:rdquoChangingSizeTo,&rdquo;. Changing size to ,」。サイズを次に変更：,Fragment with &rdquo; replaced by 」.
+brackets:switchingTo,Switching to ,次に切り替え：,Fragment.
+brackets:clearsResultsAndRebuildsTheDrawNamesStay,clears results and rebuilds the draw. Names stay in seed order.,と結果が消去され、組み合わせが作り直されます。名前はシード順のまま残ります。,Fragment.
+brackets:changePlacement,Change placement,配置を変更,
+brackets:keepPlacement,Keep placement,配置をそのままにする,
+brackets:savedBrackets,Saved brackets,保存したトーナメント表,
+brackets:nameThisBoardGiBlueBeltKidsNo,"Name this board (Gi Blue Belt, Kids, No-Gi) and keep several on this device. Switching leaves every saved bracket as you left it.",このボードに名前を付けて（道着 青帯、キッズ、ノーギなど）、このデバイスに複数保存できます。切り替えても、保存したトーナメント表はそのまま残ります。,
+brackets:name2,Name,名前,
+brackets:giBlueBelt,Gi Blue Belt,道着 青帯,
+brackets:savedBracketName,Saved bracket name,保存するトーナメント表の名前,
+brackets:newBracket,New bracket,新しいトーナメント表,
+brackets:open, · Open, · 開く,
+brackets:remove,Remove,削除,
+brackets:LeadSavesStayOnThisDeviceNothingIs,Coach saves stay on this device. Nothing is uploaded.,Coachの保存データはこのデバイスに残ります。アップロードはされません。,Coach = product name.
+brackets:resetThisBracket,Reset this bracket?,このトーナメント表をリセットしますか？,
+brackets:yesClearBracket,"Yes, clear bracket",はい、消去します,
+brackets:keepBracket,Keep bracket,そのままにする,
+brackets:thisClearsNamesAndResultsOnTheOpen,This clears names and results on the open board. Other saved brackets stay put. Keep this one unless you mean to start over.,開いているボードの名前と結果が消去されます。ほかの保存済みトーナメント表はそのままです。最初からやり直す場合以外は、このまま残してください。,
+brackets:live,LIVE,LIVE,Kept as a broadcast-style chip. Alt: ライブ.
+brackets:championshipMatch,Championship match,決勝戦,
+brackets:finals,Finals,決勝,
+brackets:advances,Advances,勝ち上がり,
+brackets:openV0OnScoreboard,Open {{v0}} on scoreboard,{{v0}}をスコアボードで開く,
+brackets:undoV0Result,Undo {{v0}} result,{{v0}}の結果を取り消す,
+brackets:bye,BYE,不戦,"Bye on the bracket: 不戦勝, short form 不戦 (Justin Dec 6). Full 不戦勝 if space allows."
+brackets:v0Belt,{{v0}} belt,{{v0}}帯,
+brackets:boutResult,Bout result,試合結果,
+brackets:labelDq,{{label}} DQ,{{label}}の失格,
+brackets:labelWin,{{label}} win,{{label}}の勝ち,
+brackets:sendToStudent,Send to student,生徒に送る,
+brackets:matchesInPlayOrder,Matches in play order,試合順の一覧,
+brackets:champion,Champion,優勝,
+brackets:kidschampionKidsscore,"{{kidsChampion}}, {{kidsScore}}",{{kidsChampion}}、{{kidsScore}},
+brackets:secondAndThirdPlace,Second and third place,準優勝と3位,
+brackets:2nd,2nd,準優勝,
+brackets:3rd,3rd,3位,
+brackets:nameV1,{{name}} {{v1}},{{name}} {{v1}},
+brackets:madeWeight,Made weight,計量クリア,
+brackets:missedWeight,Missed weight,体重オーバー,Per research doc (everyday Japanese); glossary updated.
+brackets:beltBelt,{{belt}} belt,{{belt}}帯,
+brackets:rankV1,{{rank}}: {{v1}},{{rank}}：{{v1}},
+brackets:podium,Podium,表彰台,
+brackets:savedFilename,Saved {{filename}}.,{{filename}}を保存しました。,
+brackets:sendingIsnTAvailableHereSaveFileDownloads,Sending isn't available here. Save file downloads the CSV.,ここでは送信できません。「ファイルに保存」でCSVをダウンロードできます。,
+brackets:enterANameThatNameMayAlreadyBe,Enter a name. That name may already be on the list.,名前を入力してください。その名前はすでにリストにあるかもしれません。,
+brackets:noNamedRowsWereInThatFile,No named rows were in that file.,そのファイルには名前のある行がありませんでした。,
+brackets:theSampleFileCouldNotBeLoaded,The sample file could not be loaded.,サンプルファイルを読み込めませんでした。,
+brackets:theSampleFileCouldNotBeRead,The sample file could not be read.,サンプルファイルを読み取れませんでした。,
+brackets:checkInAtLeastTwoPeopleToFill,Check in at least two people to fill the bracket.,トーナメント表を埋めるには、2人以上チェックインしてください。,
+brackets:namesForAMockTournamentSavedOnThis,"Names for a mock tournament, saved on this device; the gym shows under each name. Import, or Share/Export a CSV with the columns name, gym, weight, division, age, rank.","模擬トーナメント用の名簿で、このデバイスに保存されます。各名前の下に道場が表示されます。インポートするか、name, gym, weight, division, age, rankの列があるCSVを共有／書き出しできます。",CSV column headers stay English.
+brackets:bracketRosterCsv,bracket-roster.csv,bracket-roster.csv,Filename kept.
+brackets:import,Import,インポート,
+brackets:upload,Upload,アップロード,
+brackets:shareExport,Share/Export,共有／書き出し,
+brackets:sampleCsv,Sample CSV,サンプルCSV,
+brackets:a,A,A,Spreadsheet column letter.
+brackets:b,B,B,
+brackets:c,C,C,
+brackets:d,D,D,
+brackets:e,E,E,
+brackets:gym,Gym,道場,
+brackets:age,Age,年齢,
+brackets:rank,Rank,帯,"""Rank"" = belt rank."
+brackets:importBracketRosterCsv,Import Bracket Roster CSV,Bracket Roster CSVをインポート,
+brackets:uploadBracketRosterCsv,Upload Bracket Roster CSV,Bracket Roster CSVをアップロード,
+brackets:loadSampleList,Load sample list,サンプルリストを読み込む,
+brackets:checkInAll,Check in all,全員チェックイン,
+brackets:clearCheckIns,Clear check-ins,チェックインを解除,
+brackets:checkedIn,checked in,チェックイン済み,
+brackets:nameForTheBracket,Name for the bracket,トーナメント表での名前,
+brackets:gymName,Gym name,道場名,
+brackets:weighInWeight,Weigh-in weight,計量時の体重,
+brackets:age2,Age ,年齢 ,
+brackets:addToBracketRoster,Add to Bracket Roster,Bracket Rosterに追加,EN over its own 18 limit; Japanese text 10.5 w (21 cells). Short: 追加. Flagged.
+brackets:editV0,Edit {{v0}},{{v0}}を編集,
+brackets:editGymForV0,Edit gym for {{v0}},{{v0}}の道場を編集,
+brackets:editWeighInWeightForV0,Edit weigh-in weight for {{v0}},{{v0}}の計量時の体重を編集,
+brackets:editWeightForV0,Edit weight for {{v0}},{{v0}}の体重を編集,
+brackets:editDivisionForV0,Edit division for {{v0}},{{v0}}のカテゴリーを編集,
+brackets:editAgeForV0,Edit age for {{v0}},{{v0}}の年齢を編集,
+brackets:v0CheckedIn,{{v0}} checked in,{{v0}}はチェックイン済み,
+brackets:checkInV0,Check in {{v0}},{{v0}}をチェックイン,
+brackets:checkedIn2,Checked In,チェックイン済み,
+brackets:v0Ready,{{v0}} ready,{{v0}}は準備完了,
+brackets:markV0Ready,Mark {{v0}} ready,{{v0}}を準備完了にする,
+brackets:ready,Ready,準備完了,
+brackets:v0MadeWeight,{{v0}} made weight,{{v0}}は計量クリア,
+brackets:madeWeightForV0,Made weight for {{v0}},{{v0}}を計量クリアにする,
+brackets:edit,Edit,編集,
+brackets:confirmRemove,Confirm remove,削除を確定,
+brackets:noCompetitorsYetAddANameOrImport,"No competitors yet. Add a name, or import a CSV, or load the sample list.",まだ選手がいません。名前を追加するか、CSVをインポートするか、サンプルリストを読み込んでください。,
+brackets:noCompetitorsYetAddANameOrUpload,"No competitors yet. Add a name, or upload a CSV, or load the sample list.",まだ選手がいません。名前を追加するか、CSVをアップロードするか、サンプルリストを読み込んでください。,
+brackets:saveFile,Save file,ファイルに保存,
+brackets:thenChooseSaveToFiles,Then choose Save to Files.,次に「ファイルに保存」を選んでください。,iOS share sheet label.
+brackets:sendToSomeone,Send to someone,ほかの人に送る,
+brackets:roundOf64,Round of 64,ベスト64,
+brackets:roundOf32,Round of 32,ベスト32,
+brackets:roundOf16,Round of 16,ベスト16,
+brackets:quarterfinals,Quarterfinals,準々決勝,
+brackets:semifinals,Semifinals,準決勝,
+brackets:consolation,Consolation,敗者復活戦,Verify: 3-person consolation is a loser-vs-1st-seed match; 敗者復活戦 fits.
+brackets:seeded,Seeded,シード順,
+brackets:people_one,{{count}} competitor,{{count}}人,Japanese has one plural form; same text in _one/_other/_many.
+brackets:people_other,{{count}} competitors,{{count}}人,
+brackets:people_many,{{count}} competitors,{{count}}人,
+brackets:threePersonLine,3-person · {{people}},3人 · {{people}},
+brackets:roundPeople,{{round}} · {{people}},{{round}} · {{people}},
+brackets:roundPeopleBye_one,{{round}} · {{people}} · {{count}} bye,{{round}} · {{people}} · 不戦勝{{count}},Bye = 不戦勝 (Justin).
+brackets:roundPeopleBye_other,{{round}} · {{people}} · {{count}} byes,{{round}} · {{people}} · 不戦勝{{count}},
+brackets:roundPeopleBye_many,{{round}} · {{people}} · {{count}} byes,{{round}} · {{people}} · 不戦勝{{count}},
+brackets:placementLine,{{placement}} · {{body}},{{placement}} · {{body}},
+brackets:slotStudentNumbered,"{{round}}, {{edge}} student {{n}}",{{round}}、{{edge}}の生徒{{n}},
+brackets:slotStudent,"{{round}}, {{edge}} student",{{round}}、{{edge}}の生徒,
+brackets:slotCompetitor,"{{round}}, {{edge}} competitor",{{round}}、{{edge}}の選手,
+brackets:edgeTop,top,上,
+brackets:edgeBottom,bottom,下,
+brackets:loser,Loser,敗者,
+brackets:slotWinner,Winner,勝者,
+brackets:tbd,TBD,未定,
+brackets:emptyBody,"Tap Edit names to fill this bracket, then Score a bout.",「名前を編集」をタップしてトーナメント表を埋めてから、試合をスコアします。,"""Score"" is the button name; rendered as スコア (key 541). Alternative: 「スコア」で試合を始めます."
+brackets:semifinalSeeds,"Semifinal, 2nd seed vs 3rd seed",準決勝、第2シード対第3シード,
+brackets:consolationSeeds,"Consolation, loser vs 1st seed",敗者復活戦、敗者対第1シード,
+brackets:secondVsThird,2nd seed vs 3rd seed,第2シード対第3シード,
+brackets:loserVsFirst,Loser vs 1st seed,敗者対第1シード,
+brackets:roundDotMatch,{{round}} · {{match}},{{round}} · {{match}},
+brackets:matchN,Match {{n}},第{{n}}試合,
+brackets:championshipFinals,Championship match · Finals,決勝戦 · 決勝,Redundant in Japanese; alt: 決勝戦. Verify on screen.
+brackets:competitorN,Competitor {{n}},選手{{n}},
+brackets:studentNameN,Student name {{n}},生徒の名前{{n}},
+brackets:bullpenWait,Waiting,待機中,
+brackets:bullpenHot,Next or live,次・試合中,Shortened to fit 16.
+brackets:bullpenReady,Both ready,両者準備完了,
+brackets:bullpenDone,Match done,試合終了,
+brackets:presenceOut,not checked in,未チェックイン,
+brackets:presenceIn,checked in,チェックイン済み,"16-cell limit: 8 w = 16 cells, at limit. Accessibility."
+brackets:presenceReady,ready,準備完了,
+roster:loadedCompetitors_one,Loaded {{count}} competitor.,{{count}}人の選手を読み込みました。,
+roster:loadedCompetitors_other,Loaded {{count}} competitors.,{{count}}人の選手を読み込みました。,
+roster:loadedCompetitors_many,Loaded {{count}} competitors.,{{count}}人の選手を読み込みました。,
+roster:loadedSample_one,Loaded {{count}} sample competitors.,サンプルの選手{{count}}人を読み込みました。,
+roster:loadedSample_other,Loaded {{count}} sample competitors.,サンプルの選手{{count}}人を読み込みました。,
+roster:loadedSample_many,Loaded {{count}} sample competitors.,サンプルの選手{{count}}人を読み込みました。,
+roster:placedOnBracket_one,Placed {{count}} competitor on the bracket.,{{count}}人の選手をトーナメント表に配置しました。,
+roster:placedOnBracket_other,Placed {{count}} competitors on the bracket.,{{count}}人の選手をトーナメント表に配置しました。,
+roster:placedOnBracket_many,Placed {{count}} competitors on the bracket.,{{count}}人の選手をトーナメント表に配置しました。,
+roster:skippedRows,Skipped {{count}}.,{{count}}件をスキップしました。,Counter 件 (rows).
+roster:keptFirst,Kept the first {{count}}.,最初の{{count}}人を残しました。,
+roster:pickAStudent,Pick a student,生徒を選ぶ,
+roster:pickACompetitor,Pick a competitor,選手を選ぶ,
+roster:typeANameOrPickOneAlreadyOn,"Type a name or pick one already on this device. Division, notes, and last promotion date and detail stay on the roster card.",名前を入力するか、このデバイスにある名前から選びます。カテゴリー、メモ、前回の昇級日と詳細は名簿カードに残ります。,
+roster:typeANameNotOnTheRoster,Type a name not on the roster,名簿にない名前を入力,
+roster:addStudentToRoster,Add student to roster,生徒を名簿に追加,
+roster:addCompetitorToRoster,Add Competitor to Roster?,選手を名簿に追加しますか？,
+roster:beltRank,Belt rank,帯,
+roster:neededToSaveThisNameOnTheLocal,Needed to save this name on the local roster.,この名前をローカルの名簿に保存するのに必要です。,
+roster:adultBelts,Adult belts,大人の帯,
+roster:kidsBelts,Kids belts,キッズの帯,
+roster:useNameAndAddToRoster,Use name and add to roster,名前を使って名簿に追加,EN over its own 18 limit; Japanese 11 w. Short: 名簿に追加.
+roster:useThisName,Use this name,この名前を使う,
+roster:clearName,Clear name,名前を消去,
+roster:pickABeltToAddThisStudentTo,Pick a belt to add this student to the roster.,帯を選ぶと、この生徒を名簿に追加できます。,
+roster:pickABeltToAddThisCompetitorTo,Pick a belt to add this competitor to the roster.,帯を選ぶと、この選手を名簿に追加できます。,
+roster:noMatchOnThisDeviceUseTheName,"No match on this device. Use the name above, or add it to the roster.",このデバイスに一致する名前はありません。上の名前を使うか、名簿に追加してください。,
+roster:noStudentsYetTypeANameAboveOr,"No students yet. Type a name above, or add them on {{STUDENT_ROSTER_LABEL}}.",まだ生徒がいません。上に名前を入力するか、{{STUDENT_ROSTER_LABEL}}で追加してください。,
+roster:noCompetitorsYetTypeANameAboveOr,"No competitors yet. Type a name above, or add them on {{COMPETITOR_ROSTER_LABEL}}.",まだ選手がいません。上に名前を入力するか、{{COMPETITOR_ROSTER_LABEL}}で追加してください。,
+roster:openStudentRoster,Open student roster,生徒名簿を開く,
+roster:open,Open ,開く：,Fragment before a link label.
+roster:competitorRoster,Competitor Roster,選手名簿,
+roster:typeACompetitorNameOrPickOneFrom,Type a competitor name or pick one from your Bracket Roster. A belt rank is saved with the name.,選手の名前を入力するか、Bracket Rosterから選びます。帯は名前と一緒に保存されます。,
+roster:competitorName,Competitor name ,選手の名前 ,
+roster:typeAName,Type a name,名前を入力,
+roster:saveNameAndBeltToTheBracketRoster,Save name and belt to the Bracket Roster,名前と帯をBracket Rosterに保存,
+roster:saveAndUseThisName,Save and use this name,保存してこの名前を使う,
+roster:theBracketRosterIsFull,The Bracket Roster is full.,Bracket Rosterがいっぱいです。,
+roster:pickABeltToSaveThisNameOn,Pick a belt to save this name on this device.,帯を選ぶと、この名前をこのデバイスに保存できます。,
+roster:noMatchOnThisDeviceUseTheName2,"No match on this device. Use the name above, or save it.",このデバイスに一致する名前はありません。上の名前を使うか、保存してください。,
+roster:noNamesOnTheBracketRosterYet,No names on the Bracket Roster yet.,Bracket Rosterにはまだ名前がありません。,
+roster:editBracketRoster,Edit Bracket Roster,Bracket Rosterを編集,
+roster:canonicalBelt,{{canonical}} belt,{{canonical}}帯,
+roster:jumpToV0,Jump to {{v0}},{{v0}}へ移動,
+roster:v0Emptydetail,"{{v0}}, {{emptyDetail}}",{{v0}}、{{emptyDetail}},
+roster:enterANameAndPickABelt,Enter a name and pick a belt.,名前を入力して、帯を選んでください。,
+roster:enterANameAndBeltThatNameMay,Enter a name and belt. That name may already be saved.,名前と帯を入力してください。その名前はすでに保存されているかもしれません。,
+roster:matchNames,Match names,試合の名前,
+roster:competitorNamesAndBeltRanksForTheScoreboard,Competitor names and belt ranks for the scoreboard. Saved on this device only.,スコアボード用の選手名と帯。このデバイスにのみ保存されます。,
+roster:nameForAMatch,Name for a match,試合用の名前,
+roster:addName,Add name,名前を追加,
+roster:noNamesYetAddACompetitorNameAnd,No names yet. Add a competitor name and belt for the scoreboard.,まだ名前がありません。スコアボード用に選手の名前と帯を追加してください。,
+roster:beltWhite,White,白,Belt chip; 帯 is added by surrounding keys ({{belt}}帯). Stored value stays White.
+roster:beltBlue,Blue,青,
+roster:beltPurple,Purple,紫,
+roster:beltBrown,Brown,茶,
+roster:beltBlack,Black,黒,
+roster:beltGrey,Grey,灰,Kids grey belt; 灰色 also fine (灰色帯 is common on JBJJF lists as 灰帯). 
+roster:beltYellow,Yellow,黄,
+roster:beltOrange,Orange,オレンジ,12 cells limit: 5 w = 10 cells. Alt: 橙.
+roster:beltGreen,Green,緑,
+settings:language,Language,言語,
+settings:languageEnglish,English,English,do-not-translate.
+settings:languagePortuguese,Português (Brasil),Português (Brasil),do-not-translate.
+settings:languageSpanish,Español (Latinoamérica),Español (Latinoamérica),Endonym; kept.
+settings:languageSpanishSpain,Español (España),Español (España),do-not-translate.
+settings:languageJapanese,日本語,日本語,
+settings:light,Light,弱,Dim-background strength.
+settings:medium,Medium,中,
+settings:strong,Strong,強,
+settings:skinsV0,"Skins, {{v0}}",スキン：{{v0}},
+help:roundTimer,Round timer,ラウンドタイマー,
+help:gestures,Gestures,ジェスチャー,
+help:tapTheClockToStartOrPause,Tap the clock to start or pause.,時計をタップすると開始／一時停止します。,
+help:holdTheClockFor3SecondsToReset,Hold the clock for 3 seconds to reset this period.,時計を3秒長押しすると、この区間をリセットします。,
+help:turnSidewaysToEnlargeTheClock,Turn sideways to enlarge the clock.,横向きにすると時計が大きくなります。,
+help:holdTheRoundLineFor3SecondsTo,Hold the round line for 3 seconds to reset the session.,ラウンド表示を3秒長押しすると、セッションをリセットします。,
+help:tapAnywhereElseForOptions,Tap anywhere else for options.,それ以外の場所をタップすると設定が開きます。,
+help:skipRest,Skip rest,休憩をスキップ,
+help:duringRestSkipRestStartsTheNextWork,"During rest, Skip rest starts the next work round.",休憩中に「休憩をスキップ」を押すと、次のラウンドが始まります。,
+help:siri,Siri,Siri,
+help:askSiriThePhrasesRegisterAfterTheApp,"Ask Siri. The phrases register after the app is opened once. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard.",Siriに話しかけます。フレーズはアプリを一度開くと登録されます。名前はAdvantage、Advantage Timer、Advantage Scoreboard、Advantage BJJ Scoreboardのどれでも使えます。,"NEEDS DECISION: Siri phrases (827-833) kept in English, because they only work in Japanese if the iOS App Shortcuts are also localized. Bill to confirm."
+help:startAdvantage,Start Advantage,Start Advantage,Siri phrase kept English (see 826). Japanese if App Shortcuts are localized: Advantageを開始.
+help:pauseAdvantage,Pause Advantage,Pause Advantage,Siri phrase; ja alt: Advantageを一時停止.
+help:resumeAdvantage,Resume Advantage,Resume Advantage,ja alt: Advantageを再開.
+help:resetAdvantage,Reset Advantage,Reset Advantage,ja alt: Advantageをリセット.
+help:stopAdvantage,Stop Advantage,Stop Advantage,ja alt: Advantageを停止.
+help:nextRoundOnAdvantage,Next round on Advantage,Next round on Advantage,ja alt: Advantageで次のラウンド.
+help:skipRestOnAdvantage,Skip rest on Advantage,Skip rest on Advantage,ja alt: Advantageで休憩をスキップ.
+help:stopPausesARunningRoundDuringRestNext,"Stop pauses a running round. During rest, Next round and Skip rest start the next work round. During a work round, they leave the clock.",「Stop」で進行中のラウンドを一時停止します。休憩中は「Next round」と「Skip rest」で次のラウンドが始まります。ラウンド中は時計に影響しません。,Quotes the English Siri phrases (see 826). EN over its own 120 limit.
+help:tapTheRoundLineForFullscreen,Tap the round line for fullscreen.,ラウンド表示をタップすると全画面になります。,
+help:voiceCommands,Voice commands,音声コマンド,"12 cells limit: 6 w = 12 cells, at limit. Voice commands are pending."
+help:turnOnVoiceCommandsThenSay,"Turn on voice commands, then say:",音声コマンドをオンにして、次のように話しかけます：,Voice (pending).
+help:advantageStart,"Advantage, start","Advantage, start",Voice command phrase kept English (feature pending; recognizer listens for English).
+help:advantageStop,"Advantage, stop","Advantage, stop",
+help:advantagePause,"Advantage, pause","Advantage, pause",
+help:advantageResume,"Advantage, resume","Advantage, resume",
+help:advantageReset,"Advantage, reset","Advantage, reset",
+help:advantageNextRound,"Advantage, next round","Advantage, next round",
+help:startAndResumeStartTheClockWhenIt,"Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores this period. Next round ends the period on screen: a work round goes on to rest, and rest starts the next work round.",「start」と「resume」は一時停止中の時計を動かします。「stop」と「pause」は動いている時計を止めます。「reset」はこの区間を元に戻します。「next round」は表示中の区間を終了します：ラウンドなら休憩へ、休憩なら次のラウンドへ進みます。,Voice (pending); English command words quoted. EN over its own 120 limit.
+help:instructions,Instructions,使い方,
+help:closeOptions,Close options,設定を閉じる,
+help:close,Close,閉じる,
+help:nothingIsSentUntilYouTapSendTo,"Nothing is sent until you tap Send to student. Check-in, readiness, roster notes, and photos stay on this card. When Advantage Cloud is connected, this goes to the student’s inbox. Otherwise Send saves a file.",「生徒に送る」をタップするまで、何も送信されません。チェックイン、準備状況、名簿のメモ、写真はこのカードに残ります。Advantage Cloudに接続している場合は生徒の受信箱に届きます。接続していない場合は、ファイルとして保存されます。,EN over its own 120 limit.
+help:tournament,Tournament ,大会 ,
+help:tournamentName,Tournament name,大会名,
+help:date,Date ,日付 ,
+help:tournamentDate,Tournament date,大会の日付,
+help:location,Location ,会場 ,
+help:tournamentLocation,Tournament location,大会の会場,
+help:round,Round: ,ラウンド：,
+help:division,Division ,カテゴリー ,
+help:competitionDivision,Competition division,大会のカテゴリー,
+help:weightClass,Weight class ,階級 ,
+help:weightClass2,Weight class,階級,
+help:opponent,Opponent ,対戦相手 ,
+help:opponent2,Opponent,対戦相手,
+help:result,Result ,結果 ,
+help:matchResult,Match result,試合結果,
+help:loss,Loss,負け,
+help:draw,Draw,引き分け,
+help:method,Method ,決まり手 ,"""Method"" of the result; 決まり手 is natural. Alt: 勝ち方."
+help:matchMethod,Match method,試合の決まり手,
+help:notSet,Not set,未設定,
+help:matchNote,Match note ,試合メモ ,
+help:matchNote2,Match note,試合メモ,
+help:replaceNames,Replace names,名前を置き換える,
+help:nobodyIsCheckedInOnThe,Nobody is checked in. On the ,まだ誰もチェックインしていません。,"Fragment chain 872-875 (… On the [Student Roster] or the [Competitor Roster], tap Check In …). Reordered for Japanese; flagged for Bill."
+help:studentRoster,Student Roster,生徒名簿,
+help:orThe,or the ,または,Fragment.
+help:tapCheckInForEachPersonWhoIs,", tap Check In for each person who is here today. Check-in is the only selection for this fill. It does not change the roster.",で、今日来ている人ごとに「チェックイン」をタップしてください。この入力ではチェックインだけで選ばれ、名簿は変わりません。,Fragment.
+help:checkedInAndNoneAreIn,"checked in, and none are in ",人がチェックイン済みですが、次のカテゴリーには誰もいません：,Fragment chain 876-877 around a count and a division name.
+help:clearTheDivisionTitleToFillEveryoneWho,. Clear the division title to fill everyone who is checked in. Check-in stays as it is.,。カテゴリー名を消すと、チェックイン済みの全員が入ります。チェックインはそのままです。,Fragment.
+help:divisionFilterDivisionfilterV1OfV2CheckedIn,Division filter: {{divisionFilter}}. {{v1}} of {{v2}} checked in. Age group and weight class live in that division.,カテゴリーの絞り込み：{{divisionFilter}}。{{v2}}人中{{v1}}人がチェックイン済み。年齢区分と階級はそのカテゴリーに含まれます。,
+help:v0CheckedInThisTitleDoesNotMatch,"{{v0}} checked in. This title does not match a checked-in division, so everyone checked in is included.",{{v0}}人がチェックイン済み。この名前に一致するチェックイン済みのカテゴリーがないため、チェックイン済みの全員が入ります。,
+help:v0CheckedInNoDivisionOnThisBracket,"{{v0}} checked in. No division on this bracket, so everyone checked in is included.",{{v0}}人がチェックイン済み。このトーナメント表にはカテゴリーがないため、チェックイン済みの全員が入ります。,
+help:rankedNamesFollowTheRankingListAnyoneIn,"Ranked names follow the ranking list. Anyone in this fill who is not on that list follows by division, then by name. A blank division goes last. Check-in stays as it is.",ランキングにある名前はランキング順に並びます。ランキングにない人は、カテゴリー順、次に名前順で続きます。カテゴリーが空欄の人は最後です。チェックインはそのままです。,EN over its own 120 limit.
+help:rankingList,Ranking list,ランキング,
+help:divisionThenName,Division then name,カテゴリー→名前,
+help:v0V1,{{v0}} · {{v1}},{{v0}} · {{v1}},
+help:pickARankingListToPreviewTheSeed,Pick a ranking list to preview the seed order.,ランキングを選ぶと、シード順をプレビューできます。,
+help:size,· size ,· サイズ ,Fragment.
+help:byesV1, · {{byes}} {{v1}}, · {{byes}} {{v1}},
+help:thisBoardHoldsSizeSoTheFirstSize,". This board holds {{size}}, so the first {{size}} are placed.",。このボードは{{size}}人までなので、最初の{{size}}人を配置します。,
+help:theSmallestBracketIs2SoOneSlot,". The smallest bracket is 2, so one slot stays open.",。最小のトーナメント表は2人なので、1枠が空きます。,
+help:unranked,Unranked,ランキング外,
+help:placeV0,Place {{v0}},{{v0}}位,"""Place {v0}"" in seed preview; assumes v0 is a number."
+help:thisReplacesNamesOnTheOpenBracket,This replaces names on the open bracket. ,開いているトーナメント表の名前を置き換えます。,
+help:resultsOnThisBoardClear, Results on this board clear., このボードの結果は消去されます。,
+help:otherSavedBracketsStayPut,Other saved brackets stay put.,ほかの保存済みトーナメント表はそのままです。,
+help:plugThisComputerIntoTheTvPressF,Plug this computer into the TV · Press F for fullscreen,このパソコンをテレビにつなぐ · Fキーで全画面表示,Web only.
+ios:hubCast,"Your Scoreboard, Round Timer and Mock Tournament Software. Show the Display on your TV with AirPlay screen mirroring.",スコアボード、ラウンドタイマー、模擬トーナメントソフト。AirPlayの画面ミラーリングでディスプレイをテレビに表示。,iOS line; no browser/website.
+ios:roundEndAlerts,Round-end alerts,ラウンド終了の通知,
+ios:roundEndAlertsAreOffInIosSettings,"Round-end alerts are off in iOS Settings. Turn them on for Advantage, then come back.",iOSの設定でラウンド終了の通知がオフになっています。Advantageの通知をオンにしてから、戻ってきてください。,
+ios:openSettings,Open Settings,設定を開く,
+ios:getARoundEndAlertIfYouLeave,Get a round-end alert if you leave the app?,アプリを離れたときに、ラウンド終了の通知を受け取りますか？,
+ios:turnOn,Turn on,オンにする,
+ios:notNow,Not now,今はしない,
+ios:dismiss,Dismiss,閉じる,
+ios:text,×,×,
+ios:unlock,Unlock,ロック解除,
+ios:theAdvantageAppIsThePropertyOfAdvantage,"The Advantage app is the property of Advantage App, LLC.","AdvantageアプリはAdvantage App, LLCの所有物です。",
+ios:feedbackIsAppreciatedAndEncouraged,Feedback is appreciated and encouraged.,ご意見・ご感想をお待ちしています。,
+ios:helpAndLegal,Help and legal,ヘルプと規約,
+ios:faq,FAQ,よくある質問,
+ios:privacyPolicy,Privacy Policy,プライバシーポリシー,
+ios:termsOfUse,Terms of Use,利用規約,
+ios:advantageBjjScoreboard,Advantage BJJ Scoreboard,Advantage BJJスコアボード,"Product name; ""Scoreboard"" translated per guide (Advantage kept). Confirm whether the App Store product title stays fully English."
+ios:bjjScoreboardRoundTimerAndMockTournamentSoftware,"BJJ scoreboard, round timer, and mock tournament software",BJJスコアボード、ラウンドタイマー、模擬トーナメントソフト,
+ios:included,Included,含まれています,
+ios:advantageUnlock,Advantage Unlock,Advantage Unlock,Product/IAP name kept.
+ios:advantageUnlockIs,Advantage Unlock is ,Advantage Unlockは,Fragment; price follows.
+ios:oneTime,one time.,の買い切りです。,Fragment after the price.
+ios:unlockAdvantageBjjScoreboardUnlockshown,Unlock Advantage BJJ Scoreboard — {{unlockShown}},ロック解除 {{unlockShown}},EN over its own 18 limit; shortened. Full: Advantage BJJスコアボードを解除（{{unlockShown}}）.
+ios:advantageMonthly,Advantage Monthly,Advantage Monthly,IAP name kept.
+ios:advantageMonthlyIs,Advantage Monthly is ,Advantage Monthlyは,Fragment; price follows.
+ios:oneMonthTheSubscriptionAutoRenewsUnlessYou,. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.,／月です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。,Fragment after the price. App Store-required subscription terms; legal review advised. EN over its own 120 limit.
+ios:advantageMonthlyMonthlyshown,Advantage Monthly — {{monthlyShown}},Advantage Monthly {{monthlyShown}},EN over its own 18 limit; product name must stay. Short: 月額 {{monthlyShown}}.
+ios:advantageBjjScoreboardIsUnlockedOnThisDevice,Advantage BJJ Scoreboard is unlocked on this device.,このデバイスでAdvantage BJJスコアボードのロックが解除されています。,
+ios:open,Open,開く,
+ios:3FreeSessionsOfTheLiveBoutScoreboard,"3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup need a purchase.",ライブ試合スコアボードとラウンドタイマーは3回まで無料。トーナメント表、Bracket Roster、バックアップは購入が必要です。,
+ios:advantageMonthlyIsActiveItAutoRenewsUntil,Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.,Advantage Monthlyは有効です。Apple IDの設定で解約するまで自動更新されます。,
+ios:restorePurchases,Restore Purchases,購入を復元,
+ios:manageSubscriptions,Manage subscriptions,サブスクリプションを管理,
+ios:backup,Backup,バックアップ,
+ios:termsOfUseEula,Terms of Use (EULA),利用規約（EULA）,
+ios:scoreboardRoundTimerBracketsAndBracketRosterOn,"Scoreboard, round timer, brackets, and bracket roster on this device.",このデバイスのスコアボード、ラウンドタイマー、トーナメント表、Bracket Roster。,"Source has lowercase ""bracket roster""; kept as the Latin name."
+ios:exportBackup,Export backup,バックアップ作成,Shortened to fit 18 (full: バックアップを書き出す).
+ios:importBackup,Import backup ,バックアップを読み込む ,
+ios:back,Back,戻る,
+ios:advantageIsTheAppOnThisIphoneOr,Advantage is the app on this iPhone or iPad.,Advantageは、このiPhoneまたはiPadで使うアプリです。,
+ios:showTheDisplayOrRoundsOnYourTv,Show the Display or Rounds on your TV with AirPlay screen mirroring.,AirPlayの画面ミラーリングで、ディスプレイやラウンドをテレビに表示できます。,
+ios:runTheBoutOnThisIphoneShowThe,Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.,このiPhoneで試合を進行します。AirPlayの画面ミラーリングで、ディスプレイをテレビに表示できます。,
+ios:youCanTypeACompetitorNameOnThe,"You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",スコアボードで選手の名前を入力するか、Bracket Rosterから選べます。,
