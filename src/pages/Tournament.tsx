@@ -737,7 +737,7 @@ export function TournamentPage() {
             {fromWhite ? (
               <button
                 type="button"
-                className="btn btn--ghost"
+                className="btn btn--ghost tournament__fill-btn"
                 onClick={() => {
                   unlinkBracketBout();
                   fillFromWhiteRoster(tournament.size);

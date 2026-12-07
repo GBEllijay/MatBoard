@@ -8776,6 +8776,15 @@ body:has(.sheet) .preview-white-badge {
   font-size: 0.78rem;
 }
 
+.tournament--bright .tournament__actions .tournament__fill-btn,
+.tournament--dark .tournament__actions .tournament__fill-btn {
+  max-width: 12rem;
+  height: auto;
+  white-space: normal;
+  line-height: 1.15;
+  text-align: center;
+}
+
 /* Fixed tracks. Flexible columns plus min-width:0 let the center Finals card
    paint over quarterfinals when the phone viewport is narrower than the tree. */
 .tournament--bright .bracket {

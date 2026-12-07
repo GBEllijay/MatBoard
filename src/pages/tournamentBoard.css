@@ -260,6 +260,15 @@ main.tournament > .tournament__tools .tournament__actions {
     white-space: nowrap;
   }
 
+  main.tournament > .tournament__tools .tournament__actions > .tournament__fill-btn {
+    flex: 0 1 auto;
+    max-width: 12rem;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+    height: auto;
+  }
+
   main.tournament > .tournament__tools .tournament__theme {
     flex-wrap: nowrap;
   }
