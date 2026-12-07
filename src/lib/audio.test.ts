@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', {
@@ -92,7 +94,10 @@ test('a missing start sound becomes Combate, and a saved Beep stays Beep', async
   assert.match(src, /export function playTrainingStart\(\): void \{\s*if \(prefs\.startCue === 'beep'\) playStartCue\(\);\s*else playBeginCue\(\);/s);
   assert.match(src, /export function playManualStartSound\(firstStart: boolean, options\?: \{ rest\?: boolean \}\): void \{\s*if \(manualStartTooSoon\(\)\) return;\s*const kind = startSoundKind\(\{/s);
   assert.match(src, /if \(kind === 'none'\) return;\s*if \(kind === 'combate'\) playBeginCue\(\);\s*else if \(kind === 'beep'\) playStartCue\(\);\s*else playResumeCue\(\);/s);
-  assert.match(src, /function startRecorded\(buffer: AudioBuffer, gain: number\): void \{\s*const audio = getContext\(\);\s*if \(masterGain\(\) <= 0\) return;\s*const bus = getMaster\(\);/s);
+  const recorded = src.slice(src.indexOf('function startRecorded'), src.indexOf('function startParou'));
+  assert.match(recorded, /recordedCueGain\(/);
+  assert.match(recorded, /src\.connect\(amp\);\s*amp\.connect\(limiter\);\s*limiter\.connect\(audio\.destination\);/);
+  assert.doesNotMatch(recorded, /getMaster|createWaveShaper|connect\(bus\)/);
 });
 
 test('startSoundWhen defaults to first start only and is remembered per device', async () => {
@@ -238,6 +243,63 @@ test('next start cue waits for the whole end cue', async () => {
   audio.patchAudioPrefs({ endCue: 'parou' });
   assert.equal(audio.endCueFollowMs(), 2800);
   assert.equal(audio.PAROU_FOLLOW_MS, 2800);
+});
+
+test('recorded voice gain is the file trim times the slider, with a small clean extra-loud boost', async () => {
+  const audio = await freshAudio();
+  assert.equal(audio.recordedCueGain(1, 1, false, false), 1);
+  assert.equal(audio.recordedCueGain(1, 0.5, false, false), 0.5);
+  assert.equal(audio.recordedCueGain(audio.VOICE_EXTRA_BOOST, 1, true, true), 0);
+  assert.equal(audio.recordedCueGain(1, 0, false, true), 0);
+  assert.equal(audio.recordedCueGain(1, 1, false, true), audio.VOICE_EXTRA_BOOST);
+  assert.ok(audio.VOICE_EXTRA_BOOST > 1 && audio.VOICE_EXTRA_BOOST <= 1.05);
+  assert.equal(audio.VOICE_LIMIT.threshold, -1);
+  assert.equal(audio.VOICE_LIMIT.knee, 0);
+  assert.ok(audio.VOICE_LIMIT.ratio >= 12);
+  assert.ok(audio.VOICE_LIMIT.attack > 0 && audio.VOICE_LIMIT.attack <= 0.003);
+  const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
+  const recorded = src.slice(src.indexOf('function startRecorded'), src.indexOf('function startParou'));
+  assert.match(recorded, /createDynamicsCompressor\(\)/);
+  assert.doesNotMatch(recorded, /getMaster|createWaveShaper|makeSoftClipCurve|LOUDNESS/);
+  // The synth beeps still use the clipper bus.
+  assert.match(src, /drive\.connect\(compressor\);\s*compressor\.connect\(makeup\);\s*makeup\.connect\(clip\);\s*clip\.connect\(output\);/);
+  assert.match(src, /function playVoices[\s\S]*?const bus = getMaster\(sound\);/);
+});
+
+/**
+ * ffmpeg stand-in for the clean voice path: volume, then acompressor near
+ * -1 dB, no asoftclip. The real chain is the DynamicsCompressor in VOICE_LIMIT.
+ */
+test('ffmpeg approximation of the clean voice path does not clip', async () => {
+  const audio = await freshAudio();
+  const threshold = 10 ** (audio.VOICE_LIMIT.threshold / 20);
+  const files = [
+    fileURLToPath(new URL('../../public/sounds/combate.mp3', import.meta.url)),
+    fileURLToPath(new URL('../../public/sounds/parou-stop-gaming-mic.mp3', import.meta.url)),
+  ];
+  for (const gain of [1, audio.VOICE_EXTRA_BOOST]) {
+    const filter = [
+      `volume=${gain}`,
+      `acompressor=threshold=${threshold}:ratio=${audio.VOICE_LIMIT.ratio}:attack=${audio.VOICE_LIMIT.attack * 1000}:release=${audio.VOICE_LIMIT.release * 1000}:knee=1:makeup=1:detection=peak`,
+      'astats=metadata=1:reset=0',
+    ].join(',');
+    for (const file of files) {
+      const result = spawnSync(
+        'ffmpeg',
+        ['-hide_banner', '-i', file, '-af', filter, '-f', 'null', '-'],
+        { encoding: 'utf8' },
+      );
+      assert.equal(result.status, 0, `${file} gain ${gain}\n${result.stderr}`);
+      const text = `${result.stdout}\n${result.stderr}`;
+      const peaks = [...text.matchAll(/Peak level dB:\s*(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+      const flats = [...text.matchAll(/Flat factor:\s*(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+      assert.ok(peaks.length > 0 && flats.length > 0, text);
+      const peak = peaks[peaks.length - 1];
+      const flat = flats[flats.length - 1];
+      assert.ok(peak < 0, `${file} gain ${gain} peak ${peak} dB`);
+      assert.equal(flat, 0, `${file} gain ${gain} flat factor ${flat}`);
+    }
+  }
 });
 
 test('loudness chain: compressor + makeup + soft limiter, volume after the limiter', () => {

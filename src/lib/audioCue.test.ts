@@ -8,15 +8,29 @@ import test from 'node:test';
  * when the context is still suspended at the moment play() is asked.
  */
 
-type BufferNode = { buffer: unknown; connect: () => void; start: () => void };
+type GraphNode = {
+  kind: string;
+  connections: GraphNode[];
+  gain: { value: number; setValueAtTime: (value: number) => void };
+  threshold: { value: number };
+  knee: { value: number };
+  ratio: { value: number };
+  attack: { value: number };
+  release: { value: number };
+  curve: Float32Array | null;
+  connect: (dest: GraphNode) => void;
+  buffer?: unknown;
+  start?: () => void;
+};
 
 class FakeContext {
   state: string;
   currentTime = 0;
   sampleRate = 44100;
-  destination = {};
+  destination: GraphNode = { kind: 'destination', connections: [] } as GraphNode;
   recorded = 0;
   synth = 0;
+  plays: GraphNode[] = [];
 
   constructor() {
     this.state = 'suspended';
@@ -45,25 +59,25 @@ class FakeContext {
   }
 
   createGain() {
-    return node();
+    return node('gain');
   }
 
   createDynamicsCompressor() {
-    return node();
+    return node('compressor');
   }
 
   createWaveShaper() {
-    return node();
+    return node('waveshaper');
   }
 
   createBiquadFilter() {
-    return node();
+    return node('biquad');
   }
 
   createOscillator() {
     const owner = this;
     return {
-      ...node(),
+      ...node('osc'),
       start() {
         owner.synth += 1;
       },
@@ -71,15 +85,15 @@ class FakeContext {
     };
   }
 
-  createBufferSource(): BufferNode {
+  createBufferSource(): GraphNode {
     const owner = this;
-    return {
-      buffer: null,
-      connect() {},
-      start() {
-        owner.recorded += 1;
-      },
+    const src = node('buffer');
+    src.buffer = null;
+    src.start = () => {
+      owner.recorded += 1;
+      owner.plays.push(src);
     };
+    return src;
   }
 
   createBuffer() {
@@ -87,7 +101,7 @@ class FakeContext {
   }
 }
 
-function node() {
+function node(kind: string): GraphNode {
   const gain = {
     value: 0,
     setValueAtTime(value: number) {
@@ -98,7 +112,9 @@ function node() {
       this.value = value;
     },
   };
-  return {
+  const self = {
+    kind,
+    connections: [] as GraphNode[],
     gain,
     frequency: { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} },
     detune: { value: 0, setValueAtTime() {} },
@@ -111,10 +127,25 @@ function node() {
     type: '',
     curve: null as Float32Array | null,
     oversample: '',
-    connect() {},
+    buffer: null as unknown,
+    connect(dest: GraphNode) {
+      this.connections.push(dest);
+    },
     start() {},
     stop() {},
   };
+  return self;
+}
+
+function downstream(root: GraphNode): GraphNode[] {
+  const seen = new Set<GraphNode>();
+  const walk = (item: GraphNode) => {
+    if (seen.has(item)) return;
+    seen.add(item);
+    for (const next of item.connections ?? []) walk(next);
+  };
+  walk(root);
+  return [...seen];
 }
 
 let ctx: FakeContext | null = null;
@@ -185,4 +216,59 @@ test('Combate and Parou play the mp3 after a suspended context resumes, not the 
   await flush();
   assert.equal(ctx?.recorded, 2);
   assert.equal(ctx?.synth, 0);
+});
+
+test('Combate and Parou connect through the safety limiter, not the synth clipper', async () => {
+  install();
+  const audio = await import(`./audio.ts?voice-path=${Date.now()}`);
+  audio.patchAudioPrefs({ endCue: 'parou', startCue: 'combate', muted: false, volume: 0.5, extraLoud: false });
+
+  audio.playBeginCue();
+  await flush();
+  assert.equal(ctx?.plays.length, 1);
+  const combate = ctx!.plays[0];
+  const path = downstream(combate);
+  assert.deepEqual(
+    path.map((node) => node.kind),
+    ['buffer', 'gain', 'compressor', 'destination'],
+  );
+  const amp = combate.connections[0];
+  const limiter = amp.connections[0];
+  assert.equal(amp.gain.value, 0.5);
+  assert.equal(limiter.threshold.value, audio.VOICE_LIMIT.threshold);
+  assert.equal(limiter.knee.value, audio.VOICE_LIMIT.knee);
+  assert.equal(limiter.ratio.value, audio.VOICE_LIMIT.ratio);
+  assert.equal(limiter.attack.value, audio.VOICE_LIMIT.attack);
+  assert.equal(limiter.release.value, audio.VOICE_LIMIT.release);
+  assert.equal(path.some((node) => node.kind === 'waveshaper'), false);
+  assert.equal(limiter.connections[0], ctx!.destination);
+
+  audio.playSelectedEndCue('training', 'parou');
+  await flush();
+  const parou = ctx!.plays[1];
+  const parouPath = downstream(parou);
+  assert.equal(parouPath.some((node) => node.kind === 'waveshaper'), false);
+  assert.equal(parou.connections[0].gain.value, 0.5);
+  assert.equal(parouPath.at(-1), ctx!.destination);
+
+  audio.patchAudioPrefs({ muted: true, extraLoud: true, volume: 1 });
+  const before = ctx!.plays.length;
+  audio.playBeginCue();
+  await flush();
+  assert.equal(ctx!.plays.length, before);
+
+  audio.patchAudioPrefs({ muted: false, volume: 1, extraLoud: true });
+  audio.playBeginCue();
+  await flush();
+  const loud = ctx!.plays.at(-1)!;
+  const loudPath = downstream(loud);
+  assert.equal(loud.connections[0].gain.value, audio.VOICE_EXTRA_BOOST);
+  assert.equal(loudPath.some((node) => node.kind === 'waveshaper'), false);
+  assert.equal(loudPath.at(-1)?.kind, 'destination');
+
+  // The synth bus is still built, clipper and all, for the beeps.
+  audio.patchAudioPrefs({ startCue: 'beep', extraLoud: false });
+  audio.playTrainingStart();
+  await flush();
+  assert.ok((ctx?.synth ?? 0) > 0);
 });

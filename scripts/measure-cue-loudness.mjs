@@ -1,6 +1,7 @@
 /**
  * ffmpeg volumedetect for the two recorded cues the round timer actually plays.
- * Exits 0 when both sit near -9 to -10 dB mean and -1 dB peak, same format as before.
+ * Exits 0 when both are clean (not hard-limited): about -17 to -23 dB mean, peak
+ * between -2.5 and -0.75 dB, mono 44.1 kHz 192 kbps mp3.
  * Prints a JSON array on stdout. Run: node scripts/measure-cue-loudness.mjs
  */
 import { spawnSync } from 'node:child_process';
@@ -14,12 +15,12 @@ const targets = [
     file: 'public/sounds/combate.mp3',
     sampleRate: 44100,
     channels: 1,
-    bitRate: 128000,
+    bitRate: 192000,
   },
   {
     file: 'public/sounds/parou-stop-gaming-mic.mp3',
-    sampleRate: 48000,
-    channels: 2,
+    sampleRate: 44100,
+    channels: 1,
     bitRate: 192000,
   },
 ];
@@ -67,8 +68,8 @@ for (const target of targets) {
     bitRate: Number(stream.bit_rate),
   };
   rows.push(row);
-  const meanOk = row.meanDb <= -9 && row.meanDb >= -10.25;
-  const peakOk = row.maxDb <= -0.75 && row.maxDb >= -1.35;
+  const meanOk = row.meanDb <= -17 && row.meanDb >= -23;
+  const peakOk = row.maxDb <= -0.75 && row.maxDb >= -2.5;
   const formatOk = row.codec === 'mp3'
     && row.sampleRate === target.sampleRate
     && row.channels === target.channels
