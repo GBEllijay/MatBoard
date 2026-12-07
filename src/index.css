@@ -5311,6 +5311,13 @@ label {
   column-gap: 1rem;
 }
 
+@media (max-width: 540px) {
+  .toggle:has(input[type='range']) {
+    grid-template-columns: 1fr;
+    row-gap: 0.45rem;
+  }
+}
+
 .toggle input[type='range'] {
   width: 100%;
   min-width: 0;
