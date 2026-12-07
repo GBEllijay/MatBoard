@@ -1,0 +1,4 @@
+key,english,translation,notes
+brackets:athleteNames,Athlete names,Nombres de atletas,Neutral.
+brackets:athleteName,Athlete name,Nombre de atleta,Matches athleteNamePlaceholder.
+brackets:athleteNameN,Athlete {{n}},Atleta {{n}},Matches Atleta 1/2 on the scoreboard.
