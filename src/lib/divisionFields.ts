@@ -1,4 +1,4 @@
-import { tx } from '../i18n/t.ts';
+import { activeLocale, formatWeightNumber, tx } from '../i18n/t.ts';
 
 /**
  * Division and weight class on a student tournament or competitor profile.
@@ -151,7 +151,7 @@ const LEADING = [
 ] as const;
 
 function num(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return formatWeightNumber(value);
 }
 
 function kgToLb(kg: number): string {
@@ -279,9 +279,18 @@ function buildWeightCatalog(): Suggestion[] {
 const DIVISION_CATALOG = buildDivisionCatalog();
 const WEIGHT_CATALOG = buildWeightCatalog();
 
-const HINTS = new Map<string, string>();
-for (const row of [...DIVISION_CATALOG, ...WEIGHT_CATALOG]) {
-  if (!HINTS.has(row.value)) HINTS.set(row.value, row.hint);
+const HINTS_BY_LOCALE = new Map<string, Map<string, string>>();
+
+function hintsForActiveLocale(): Map<string, string> {
+  const locale = activeLocale();
+  const cached = HINTS_BY_LOCALE.get(locale);
+  if (cached) return cached;
+  const hints = new Map<string, string>();
+  for (const row of [...buildDivisionCatalog(), ...buildWeightCatalog()]) {
+    if (!hints.has(row.value)) hints.set(row.value, row.hint);
+  }
+  HINTS_BY_LOCALE.set(locale, hints);
+  return hints;
 }
 
 /** Names the empty Division field offers before the student types. */
@@ -291,7 +300,7 @@ export const DIVISION_SUGGESTIONS = DIVISION_CATALOG.filter((row) => row.browse)
 export const WEIGHT_CLASS_SUGGESTIONS = WEIGHT_CATALOG.filter((row) => row.browse).map((row) => row.value);
 
 export function suggestionHint(value: string): string {
-  return HINTS.get(value) ?? '';
+  return hintsForActiveLocale().get(value) ?? '';
 }
 
 function fold(value: string): string {

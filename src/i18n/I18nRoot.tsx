@@ -11,7 +11,7 @@ export function I18nRoot({ children }: { children: ReactNode }) {
       if (typeof document === 'undefined') return;
       document.documentElement.lang = htmlLang(lng);
     };
-    apply(bound.resolvedLanguage || bound.language);
+    apply(bound.language || bound.resolvedLanguage || 'en');
     bound.on('languageChanged', apply);
     return () => {
       bound.off('languageChanged', apply);

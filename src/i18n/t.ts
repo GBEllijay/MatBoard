@@ -25,9 +25,14 @@ export function tx(english: string): string {
   return t(key);
 }
 
-/** Active BCP 47 tag for Intl. Pseudo previews keep English formatting. */
+/**
+ * Active BCP 47 tag for Intl. The requested language wins, so a sparse
+ * es-ES catalog still formats as Spain Spanish while missing strings
+ * fall through to es-419 and then English. Pseudo keeps English formatting.
+ */
 export function activeLocale(): string {
-  const lang = i18n.resolvedLanguage || i18n.language || 'en';
+  const requested = i18n.language;
+  const lang = requested && requested !== 'cimode' ? requested : i18n.resolvedLanguage || 'en';
   if (lang === 'pseudo') return 'en';
   return lang;
 }
@@ -43,9 +48,41 @@ export function localeUpper(value: string): string {
   return value.toLocaleUpperCase(locale);
 }
 
-/** Decimal for the active language. en and es-419 use a point; pt-BR uses a comma. */
+/** Decimal for the active language. en and es-419 use a point; pt-BR and es-ES use a comma. */
 export function formatDecimal(value: number): string {
   return new Intl.NumberFormat(activeLocale(), { maximumFractionDigits: 20 }).format(value);
+}
+
+/**
+ * A weight or other one-decimal quantity. Whole numbers stay whole.
+ * es-ES is "7,5". English stays "7.5".
+ */
+export function formatWeightNumber(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return new Intl.NumberFormat(activeLocale(), {
+    maximumFractionDigits: 1,
+    minimumFractionDigits: Number.isInteger(rounded) ? 0 : 1,
+  }).format(rounded);
+}
+
+/** "7.5 kg" in English, "7,5 kg" in es-ES. The unit word stays kg or lb. */
+export function formatWeight(value: number, unit: 'kg' | 'lb'): string {
+  return `${formatWeightNumber(value)} ${unit}`;
+}
+
+/**
+ * Time of day, not a countdown. es-ES is 24-hour (hourCycle h23).
+ * English keeps the locale default, "5:05 PM".
+ * Match clocks such as 05:00 stay on formatMmSs.
+ */
+export function formatClockTime(date: Date, timeZone?: string): string {
+  const locale = activeLocale();
+  return new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: locale === 'es-ES' ? 'h23' : undefined,
+    timeZone,
+  }).format(date);
 }
 
 /** Calendar date for the active language. English stays "January 23, 2027" via formatLaunchDate. */

@@ -44,6 +44,8 @@ The Settings control stays hidden until a translation ships (`LANGUAGES_ENABLED`
 
 `es-419` is the full Spanish catalog. `es-ES` is sparse: it holds only the keys that differ, and a missing key resolves `es-ES` → `es-419` → English. The catalog check allows that sparseness and fails if `es-ES` contains a key that is not in English.
 
+Numbers and weights use `Intl.NumberFormat` for the active language, so es-ES writes `7,5 kg` and es-419 keeps a point. Time of day uses `Intl.DateTimeFormat`; es-ES is 24-hour (`hourCycle: h23`). Countdown clocks such as `05:00` stay fixed. Prices stay US dollars.
+
 The iPhone project lists `en`, `pt-BR`, `es-419`, `es-ES`, and `ja` so Settings can offer a per-app language. WKWebView then reports that choice through `navigator.languages`.
 
 TV uppercase goes through `localeUpper` or CSS `text-transform: uppercase`, which uses that `lang`.

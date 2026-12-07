@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatDecimal, t } from './t.ts';
+import { formatClockTime, formatDecimal, formatWeight, t } from './t.ts';
 import i18n from './index.ts';
 import {
   DQ_REASON_LABELS,
@@ -15,7 +15,7 @@ import {
 } from '../lib/outcomes.ts';
 import { MATCH_ROUND_OPTIONS, canonicalRoundValue, scoreboardCompetitionFields } from '../lib/matchRound.ts';
 import { isKidsPenaltyLadder } from '../lib/ibjjfPenalties.ts';
-import { isKnownWeightClass, matchLongestFirst, splitCombinedDivision, storedClassLabel } from '../lib/divisionFields.ts';
+import { isKnownWeightClass, matchLongestFirst, splitCombinedDivision, storedClassLabel, suggestionHint } from '../lib/divisionFields.ts';
 import { BRACKET_ROSTER_CSV_HEADERS, formatBracketRosterCsv } from '../lib/bracketRosterStore.ts';
 import { sortRoster } from '../lib/rosterIndex.ts';
 import { localeUpper } from './t.ts';
@@ -134,8 +134,23 @@ test('decimals follow the active locale and English keeps a point', async () => 
   try {
     assert.equal(formatDecimal(57.5), '57.5');
   } finally {
+    await i18n.changeLanguage('es-ES');
+  }
+  try {
+    assert.equal(formatDecimal(7.5), '7,5');
+    assert.equal(formatWeight(7.5, 'kg'), '7,5 kg');
+    assert.equal(formatWeight(57, 'kg'), '57 kg');
+    assert.match(suggestionHint('Rooster'), /57,5 kg/);
+    assert.equal(isKnownWeightClass('Rooster'), true);
+    const afternoon = formatClockTime(new Date(Date.UTC(2026, 11, 7, 17, 5)), 'UTC');
+    assert.equal(afternoon, '17:05');
+  } finally {
     await i18n.changeLanguage('en');
   }
+  assert.equal(formatDecimal(7.5), '7.5');
+  assert.equal(formatWeight(7.5, 'kg'), '7.5 kg');
+  assert.match(suggestionHint('Rooster'), /57\.5 kg/);
+  assert.equal(formatClockTime(new Date(Date.UTC(2026, 11, 7, 17, 5)), 'UTC'), '5:05 PM');
 });
 
 test('roster names sort with the active collator and a full-width space still splits', () => {

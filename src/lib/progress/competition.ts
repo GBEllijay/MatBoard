@@ -4,6 +4,7 @@
  * Advantage does not host them.
  */
 
+import { formatWeight as formatLocaleWeight } from '../../i18n/t.ts';
 import { splitJournalNotes } from '../journalNotes.ts';
 import { studentDemoRequested } from '../studentDemo.ts';
 import {
@@ -154,9 +155,7 @@ export function convertWeight(weight: number, from: WeightUnit, to: WeightUnit):
 }
 
 export function formatWeight(weight: number, unit: WeightUnit): string {
-  const rounded = Math.round(weight * 10) / 10;
-  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-  return `${text} ${weightUnitLabel(unit)}`;
+  return formatLocaleWeight(weight, unit);
 }
 
 export function gameHaystack(tag: GameTag, game: CompetitionGame): string {
@@ -494,9 +493,7 @@ export function weightToTarget(
 }
 
 export function formatWeightDelta(delta: number, unit: WeightUnit): string {
-  const rounded = Math.round(delta * 10) / 10;
-  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-  return `${text} ${weightUnitLabel(unit)}`;
+  return formatLocaleWeight(delta, unit);
 }
 
 /** Visible table heading. Pounds when the chart is in lb, kilograms when it is in kg. */
