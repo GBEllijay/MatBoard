@@ -1,0 +1,8 @@
+key,english,translation,notes
+common:none,None,Nenhum,Start-signal chip: no sound. Standard pt-BR UI for None.
+common:tournament,Tournament,Torneio,Default headline pill on the bracket.
+scoreboard:openClass,Open,Absoluto,"Open weight class (IBJJF), not the verb Open. Short italic label beside the clock. Glossary: Open class = Absoluto."
+scoreboard:scoreAriaPoints,Points: {{value}},Pontos: {{value}},Full-word accessible name. Shape matches English.
+scoreboard:scoreAriaAdvantages,Advantages: {{value}},Vantagens: {{value}},Full-word accessible name. Shape matches English.
+scoreboard:scoreAriaPenalties,Penalties: {{value}},Punições: {{value}},Full-word accessible name. Shape matches English.
+brackets:athleteNamePlaceholder,Name for the bracket,Nome para a chave,"Gender-neutral (no ""do atleta""). Same wording as the existing brackets:nameForTheBracket string, which has the same English. Shorter alt: ""Nome""."
