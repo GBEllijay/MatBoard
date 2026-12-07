@@ -200,7 +200,8 @@ export function TechniqueTreePage({ mode = 'coach', sample = false }: { mode?: '
   useEffect(() => {
     if (!requestedCardId) return;
     const view = viewForCard(glossaryCatalog, requestedCardId);
-    if (view.openId === requestedCardId) {
+    // openId is the surviving card when the request is a retired id such as gbase.pendulum-sweep.
+    if (view.openId) {
       setGlossaryView(view);
       window.requestAnimationFrame(() => {
         document.getElementById('tree-glossary-panel')?.scrollIntoView({ block: 'start' });

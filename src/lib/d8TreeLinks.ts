@@ -22,6 +22,7 @@
  */
 
 import { GLOSSARY, GLOSSARY_FACE_LABELS } from './glossary.ts';
+import { canonicalGlossaryId } from './glossaryRedirects.ts';
 import { glossaryCardIdForName, glossaryNameKeys, glossaryTermForName, moveKey, stepIdentity, stepIdentityName, type StepLike } from './moveIdentity.ts';
 import { termKey, type CardLinkRelation, type IndexCardFile, type LiveCard } from './indexCards.ts';
 import type { GlossaryBaseCatalog } from './glossaryBaseCards.ts';
@@ -117,15 +118,17 @@ export function edgesFromCatalog(
 ): NamedEdge[] {
   if (!catalog) return [];
   const titles = new Map(catalog.cards.map((card) => [card.id, card.title]));
+  const liveId = (id: string) => (titles.has(id) ? id : titles.has(canonicalGlossaryId(id)) ? canonicalGlossaryId(id) : id);
   const out: NamedEdge[] = [];
   for (const link of catalog.links) {
-    const to = titles.get(link.toCardId)?.trim() ?? '';
+    const toId = liveId(link.toCardId);
+    const to = titles.get(toId)?.trim() ?? '';
     let from = '';
     let fromCard: string | null = null;
     let fromExact = false;
     if (link.from.type === 'card') {
-      from = titles.get(link.from.cardId)?.trim() ?? '';
-      fromCard = link.from.cardId;
+      fromCard = liveId(link.from.cardId);
+      from = titles.get(fromCard)?.trim() ?? '';
     } else {
       const step: StepLike = findStep(archive, link.from.treeId, link.from.nodeId) ?? { title: link.from.title };
       from = stepIdentityName(step);
@@ -140,7 +143,7 @@ export function edgesFromCatalog(
       relation: link.relation === 'defense' ? 'defense' : 'leads',
       source: 'glossary',
       fromCard,
-      toCard: link.toCardId,
+      toCard: toId,
     };
     if (fromExact) edge.fromExact = true;
     if (link.from.type === 'tree') {
@@ -171,7 +174,7 @@ export function edgesFromCards(file: IndexCardFile, cards: readonly LiveCard[]):
         relation: link.relation,
         source: 'card',
         fromCard: glossaryCardIdForName(from.name) ?? glossaryCardIdForName(from.baseName),
-        toCard: link.to.startsWith('gl.') ? `gbase.${link.to.slice(3)}` : glossaryCardIdForName(toName) ?? (to ? glossaryCardIdForName(to.baseName) : null),
+        toCard: link.to.startsWith('gl.') ? canonicalGlossaryId(`gbase.${link.to.slice(3)}`) : glossaryCardIdForName(toName) ?? (to ? glossaryCardIdForName(to.baseName) : null),
       });
     }
   }

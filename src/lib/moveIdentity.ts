@@ -15,6 +15,7 @@
  */
 
 import { GLOSSARY, type GlossaryTerm } from './glossary.ts';
+import { canonicalGlossaryKey } from './glossaryRedirects.ts';
 import { termKey } from './indexCards.ts';
 
 /** "hip-escapes" → "hip-escape". Leaves short words and "-ss" words ("cross", "pass") alone. */
@@ -69,10 +70,10 @@ export function glossaryCardIdForName(name: string | null | undefined): string |
   return term ? glossaryCardIdForTerm(term) : null;
 }
 
-/** The glossary term behind a gbase.<key> card id. */
+/** The glossary term behind a gbase.<key> card id. A retired id resolves to the card that replaced it. */
 export function glossaryTermForCardId(cardId: string | null | undefined): GlossaryTerm | null {
   if (!cardId || !cardId.startsWith('gbase.')) return null;
-  return TERM_BY_KEY.get(cardId.slice('gbase.'.length)) ?? null;
+  return TERM_BY_KEY.get(canonicalGlossaryKey(cardId.slice('gbase.'.length))) ?? null;
 }
 
 /** All names that mean this glossary term, as identity keys. */
@@ -91,8 +92,9 @@ export type StepIdentity = {
 /** Which glossary card a tree step is. */
 export function stepIdentity(step: StepLike): StepIdentity {
   if (step.glossaryCardId === null) return { cardId: null, how: 'unlinked' };
-  if (typeof step.glossaryCardId === 'string' && glossaryTermForCardId(step.glossaryCardId)) {
-    return { cardId: step.glossaryCardId, how: 'linked' };
+  if (typeof step.glossaryCardId === 'string') {
+    const linked = glossaryTermForCardId(step.glossaryCardId);
+    if (linked) return { cardId: glossaryCardIdForTerm(linked), how: 'linked' };
   }
   const auto = glossaryCardIdForName(step.title);
   return auto ? { cardId: auto, how: 'auto' } : { cardId: null, how: 'none' };

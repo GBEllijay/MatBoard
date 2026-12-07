@@ -56,6 +56,13 @@ test('a tree step auto-links to its glossary card by name or alias; link and unl
   assert.equal(stepIdentityName({ title: 'Base Position', glossaryCardId: 'gbase.closed-guard' }), 'Closed Guard');
   assert.deepEqual(stepIdentity({ title: 'Closed guard', glossaryCardId: null }), { cardId: null, how: 'unlinked' });
   assert.deepEqual(stepIdentity({ title: 'Mount', glossaryCardId: 'gbase.not-a-term' }), { cardId: 'gbase.mount', how: 'auto' }, 'unknown card falls back');
+  assert.equal(glossaryCardIdForName('Pendulum sweep'), 'gbase.flower-sweep');
+  assert.equal(glossaryCardIdForName('Torreando pass'), 'gbase.toureando-pass');
+  assert.equal(glossaryCardIdForName('Ezekiel choke'), 'gbase.ezequiel-choke');
+  assert.deepEqual(stepIdentity({ title: 'My pendulum', glossaryCardId: 'gbase.pendulum-sweep' }), { cardId: 'gbase.flower-sweep', how: 'linked' });
+  assert.equal(stepIdentityName({ title: 'My pendulum', glossaryCardId: 'gbase.pendulum-sweep' }), 'Flower sweep');
+  assert.deepEqual(stepIdentity({ title: 'cap', glossaryCardId: 'gbase.torreando-pass' }), { cardId: 'gbase.toureando-pass', how: 'linked' });
+  assert.deepEqual(stepIdentity({ title: 'sleeve', glossaryCardId: 'gbase.ezekiel-choke' }), { cardId: 'gbase.ezequiel-choke', how: 'linked' });
 });
 
 test('the explicit link is saved on the step and survives the store sanitizer', () => {

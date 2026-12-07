@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, existsSync } from 'node:fs';
 import { d8Catalog } from '../indexCards/catalog.ts';
-import { GLOSSARY } from './glossary.ts';
+import { GLOSSARY, glossaryTerm } from './glossary.ts';
 import { GLOSSARY_ROWS } from './glossaryData.ts';
 import { emptyAdditions, myMoveNames, recordAddition } from './glossaryAdditions.ts';
-import { INDEX_CARDS_STORAGE_KEY, emptyIndexCards, loadIndexCards, termIdFor, withCardEdit, withCustomCard, writeIndexCards } from './indexCards.ts';
+import { INDEX_CARDS_STORAGE_KEY, emptyIndexCards, loadIndexCards, termIdFor, termKey, withCardEdit, withCustomCard, writeIndexCards } from './indexCards.ts';
 import { resolveGlossaryCard } from './glossaryCards.ts';
 import {
   GLOSSARY_DEBOUNCE_MS,
@@ -28,7 +28,7 @@ test('the suggestion pool is the PR 500 core glossary, not the old 56-name list'
   const terms = glossaryTerms();
   assert.equal(terms.length, GLOSSARY.length);
   assert.equal(terms.length, GLOSSARY_ROWS.length);
-  assert.equal(terms.length, 245);
+  assert.equal(terms.length, 244);
   assert.deepEqual(
     terms.map((term) => term.name),
     GLOSSARY.map((term) => term.term),
@@ -48,11 +48,24 @@ test('the suggestion pool is the PR 500 core glossary, not the old 56-name list'
 });
 
 test('every D8 line is linked from the glossary the same way PR 500 tags a card', () => {
-  const linked = new Set(glossaryTerms().map((term) => term.cardId).filter(Boolean));
-  for (const line of d8Catalog()) assert.ok(linked.has(line.id), line.id);
+  const terms = glossaryTerms();
+  const linked = new Set(terms.map((term) => term.cardId).filter(Boolean));
+  for (const line of d8Catalog()) {
+    const term = glossaryTerm(line.name) ?? glossaryTerm(line.tile);
+    assert.ok(term, line.id);
+    const row = terms.find((item) => item.id === `gl.${term.key}`);
+    assert.ok(row?.cardId, `${line.id} resolves to ${term.term}`);
+    const headword = termKey(line.name) === term.key || termKey(line.tile) === term.key;
+    if (headword || linked.has(line.id)) assert.equal(row.cardId, line.id, line.id);
+  }
+  assert.equal(glossaryTerm('Pendulum sweep')?.term, 'Flower sweep');
+  assert.equal(glossaryTermById('sweep.flower')?.name, 'Flower sweep');
+  assert.equal(glossaryTermById('gl.pendulum-sweep')?.name, 'Flower sweep');
+  assert.equal(glossaryTermById('gbase.pendulum-sweep')?.name, 'Flower sweep');
   assert.equal(glossaryTermById('sub.kimura')?.name, 'Kimura');
   assert.equal(glossaryTermById('Kimura')?.cardId, 'sub.kimura');
   assert.equal(glossaryTermById('Mata Leão')?.name, 'Rear naked choke');
+  assert.equal(glossaryTermById('Mata-leão')?.name, 'Rear naked choke');
 });
 
 test('prefix, alias, and light fuzzy matching', () => {
