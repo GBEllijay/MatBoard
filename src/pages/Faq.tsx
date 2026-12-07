@@ -1,64 +1,37 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
-import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
-import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { SiteFooter } from '../components/SiteFooter';
 import {
   FAQ_ALL,
   FAQ_ENTRIES,
-  FAQ_PUBLIC_ENTRIES,
-  faqHref,
   filterFaq,
   faqCategories,
   type FaqEntry,
 } from '../lib/faq';
-import { PRODUCTS_PATH } from '../lib/productNames';
-import { StudentMarks, useStudentPath } from './student/chrome';
+import { siteT } from '../i18n/site.ts';
+import { t } from '../i18n/t.ts';
+import { useTranslation } from 'react-i18next';
 import './faq.css';
 
-const WELCOME =
-  'Welcome. If you already train, start with the belt you wear now. A full promotion history is optional, and a small number of logged hours is not your lifetime on the mat.';
-
-const EMPTY_ALL = 'No questions match that. Try mat hours, backup, rank, or academy.';
 const EMPTY_PUBLIC = 'No questions match that. Try restore or scoreboard.';
 
-/**
- * Public /faq. Signed-out visitors see only the scoreboard answers. The full
- * Student, Instructor and Pro FAQ shows only to a signed-in alpha tester. The same
- * answers stay inside Student Edition at /student/faq (StudentFaqPage).
- */
+/** Public /faq. Scoreboard, round timer, and phone only. Alpha FAQ is not on this page. */
 export function FaqPage() {
-  const alpha = useAlphaTesterAccess();
-  const trim = isPublicHostGateInBrowser() || (isAlphaSiteInBrowser() && !alpha);
   useNoindexMeta();
   return (
     <main className="faq-page">
-      <HomeMark to={trim ? '/' : PRODUCTS_PATH} />
-      {trim ? (
-        <FaqBoard
-          to={(path) => path}
-          entries={FAQ_PUBLIC_ENTRIES}
-          lead={null}
-          openByDefault={[]}
-          emptyText={EMPTY_PUBLIC}
-        />
-      ) : (
-        <FaqBoard to={(path) => faqHref(path, true)} />
-      )}
+      <HomeMark to="/" />
+      <FaqBoard
+        to={(path) => path}
+        entries={FAQ_ENTRIES}
+        lead={null}
+        openByDefault={[]}
+        emptyText={EMPTY_PUBLIC}
+        translate
+      />
       <SiteFooter />
-    </main>
-  );
-}
-
-/** Same answers inside Student Edition, so Back returns to the student hub. */
-export function StudentFaqPage() {
-  const to = useStudentPath();
-  return (
-    <main className="faq-page">
-      <StudentMarks />
-      <FaqBoard to={to} />
     </main>
   );
 }
@@ -66,20 +39,24 @@ export function StudentFaqPage() {
 export function FaqBoard({
   to,
   entries = FAQ_ENTRIES,
-  lead = WELCOME,
-  openByDefault = ['start-with-your-belt'],
-  emptyText = EMPTY_ALL,
+  lead = null,
+  openByDefault = [],
+  emptyText = EMPTY_PUBLIC,
+  translate = false,
 }: {
   to: (path: string) => string;
   entries?: readonly FaqEntry[];
   lead?: string | null;
   openByDefault?: readonly string[];
   emptyText?: string;
+  translate?: boolean;
 }) {
   const { hash } = useLocation();
   const searchId = useId();
   const listId = useId();
   const categories = useMemo(() => faqCategories(entries), [entries]);
+  useTranslation();
+  const text = (value: string) => (translate ? siteT(value) : value);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(FAQ_ALL);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(openByDefault));
@@ -118,17 +95,17 @@ export function FaqBoard({
     <div className="faq">
       <header>
         <p className="faq__kicker">Advantage</p>
-        <h1>FAQ</h1>
+        <h1>{text('FAQ')}</h1>
         {lead ? <p className="faq__lead">{lead}</p> : null}
       </header>
       <div className="faq__tools">
         <label className="faq__search" htmlFor={searchId}>
-          <span>Search questions</span>
+          <span>{text('Search questions')}</span>
           <input
             id={searchId}
             type="search"
             role="searchbox"
-            placeholder="Search questions"
+            placeholder={text('Search questions')}
             value={query}
             autoComplete="off"
             aria-controls={listId}
@@ -141,7 +118,7 @@ export function FaqBoard({
             }}
           />
         </label>
-        <div className="faq__topics" role="toolbar" aria-label="Topics">
+        <div className="faq__topics" role="toolbar" aria-label={text('Topics')}>
           {[FAQ_ALL, ...categories].map((name) => (
             <button
               key={name}
@@ -150,23 +127,27 @@ export function FaqBoard({
               aria-pressed={category === name}
               onClick={() => setCategory(name)}
             >
-              {name}
+              {text(name)}
             </button>
           ))}
         </div>
         <p className="faq__count" role="status" aria-live="polite">
-          {visible.length === 1 ? '1 question' : `${visible.length} questions`}
+          {translate
+            ? t('site:questionCount', { count: visible.length })
+            : visible.length === 1
+              ? '1 question'
+              : `${visible.length} questions`}
         </p>
       </div>
       {visible.length === 0 ? (
         <p className="faq__empty" role="status">
-          {emptyText}
+          {text(emptyText)}
         </p>
       ) : (
         <div id={listId}>
           {groupVisible(visible).map((group) => (
-            <section key={group.category} className="faq__group" aria-label={group.category}>
-              <h2>{group.category}</h2>
+            <section key={group.category} className="faq__group" aria-label={text(group.category)}>
+              <h2>{text(group.category)}</h2>
               {group.entries.map((entry) => {
                 const index = cursor;
                 cursor += 1;
@@ -207,21 +188,21 @@ export function FaqBoard({
                           }
                         }}
                       >
-                        <span>{entry.question}</span>
+                        <span>{text(entry.question)}</span>
                         <span className="faq__chev" aria-hidden="true">
                           {expanded ? '−' : '+'}
                         </span>
                       </button>
                     </h3>
-                    <div id={panelId} className="faq__a" role="region" aria-label={entry.question} hidden={!expanded}>
+                    <div id={panelId} className="faq__a" role="region" aria-label={text(entry.question)} hidden={!expanded}>
                       <div className="faq__a-card">
                         {entry.paragraphs.map((paragraph) => (
-                          <p key={paragraph}>{paragraph}</p>
+                          <p key={paragraph}>{text(paragraph)}</p>
                         ))}
                         {entry.steps ? (
                           <ol>
                             {entry.steps.map((step) => (
-                              <li key={step}>{step}</li>
+                              <li key={step}>{text(step)}</li>
                             ))}
                           </ol>
                         ) : null}
@@ -229,7 +210,7 @@ export function FaqBoard({
                           <div className="faq__links">
                             {entry.links.map((link) => (
                               <Link key={link.to + link.label} to={to(link.to)}>
-                                {link.label}
+                                {text(link.label)}
                               </Link>
                             ))}
                           </div>

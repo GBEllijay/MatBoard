@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { letterInStrip, measureStickyHeaderBottom, rosterIndexTopPx, type RosterIndexEntry } from '../../lib/rosterIndex';
+import { t } from '../../i18n/t.ts';
+
 
 /**
  * iOS Contacts-style A–Z strip. Drag only moves the bubble.
@@ -139,7 +141,7 @@ export function RosterIndex({
           data-letter={row.letter}
           data-empty={row.count === 0 ? 'true' : 'false'}
           aria-disabled={row.count === 0}
-          aria-label={row.count ? `Jump to ${row.letter}` : `${row.letter}, ${emptyDetail}`}
+          aria-label={row.count ? t('roster:jumpToV0', { v0: row.letter }) : t('roster:v0Emptydetail', { v0: row.letter, emptyDetail: emptyDetail })}
           className={row.count ? 'roster-index__letter' : 'roster-index__letter is-empty'}
           onClick={() => {
             if (row.count) onJump(row.letter);

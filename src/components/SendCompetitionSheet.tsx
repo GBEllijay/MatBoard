@@ -6,6 +6,8 @@ import { readGymLogo } from '../lib/gymLogo';
 import { readGymName } from '../lib/gymName';
 import { sendCardSync } from '../lib/cardSync';
 import type { CoachGymBrand, MatchMethod, MatchResult } from '../lib/progress/types';
+import { t } from '../i18n/t.ts';
+
 
 export type CompetitionSendDraft = {
   tournamentName: string;
@@ -104,64 +106,51 @@ export function SendCompetitionSheet({
   return (
     <Sheet open={open} title="Send to student" onClose={onClose} portal>
       <p>
-        Nothing is sent until you tap Send to student. Check-in, readiness, roster notes, and photos stay on this
-        card. When Advantage Cloud is connected, this goes to the student’s inbox. Otherwise Send saves a file.
-      </p>
+        Nothing is sent until you tap Send to student. Check-in, readiness, roster notes, and photos stay on this card. When Advantage Cloud is connected, this goes to the student’s inbox. Otherwise Send saves a file.</p>
       <label>
-        Tournament
-        <input aria-label="Tournament name" value={draft.tournamentName} onChange={(event) => patch({ tournamentName: event.target.value })} />
+        Tournament <input aria-label="Tournament name" value={draft.tournamentName} onChange={(event) => patch({ tournamentName: event.target.value })} />
       </label>
       <label>
-        Date
-        <input aria-label="Tournament date" type="date" value={draft.date} onChange={(event) => patch({ date: event.target.value })} />
+        Date <input aria-label="Tournament date" type="date" value={draft.date} onChange={(event) => patch({ date: event.target.value })} />
       </label>
       <label>
-        Location
-        <input aria-label="Tournament location" value={draft.location} onChange={(event) => patch({ location: event.target.value })} />
+        Location <input aria-label="Tournament location" value={draft.location} onChange={(event) => patch({ location: event.target.value })} />
       </label>
       {draft.round ? <p>Round: {draft.round}</p> : null}
       <label>
-        Division
-        <input aria-label="Competition division" value={draft.division} onChange={(event) => patch({ division: event.target.value })} />
+        {t('help:division')}<input aria-label="Competition division" value={draft.division} onChange={(event) => patch({ division: event.target.value })} />
       </label>
       <label>
-        Weight class
-        <input aria-label="Weight class" value={draft.weightClass} onChange={(event) => patch({ weightClass: event.target.value })} />
+        Weight class <input aria-label="Weight class" value={draft.weightClass} onChange={(event) => patch({ weightClass: event.target.value })} />
       </label>
       <label>
-        Opponent
-        <input aria-label="Opponent" value={draft.opponent} onChange={(event) => patch({ opponent: event.target.value })} />
+        Opponent <input aria-label="Opponent" value={draft.opponent} onChange={(event) => patch({ opponent: event.target.value })} />
       </label>
       <label>
-        Result
-        <select aria-label="Match result" value={draft.result} onChange={(event) => patch({ result: event.target.value as MatchResult })}>
-          <option value="win">Win</option>
+        Result <select aria-label="Match result" value={draft.result} onChange={(event) => patch({ result: event.target.value as MatchResult })}>
+          <option value="win">{t('brackets:win')}</option>
           <option value="loss">Loss</option>
           <option value="draw">Draw</option>
         </select>
       </label>
       <label>
-        Method
-        <select aria-label="Match method" value={draft.method} onChange={(event) => patch({ method: event.target.value as MatchMethod })}>
+        Method <select aria-label="Match method" value={draft.method} onChange={(event) => patch({ method: event.target.value as MatchMethod })}>
           <option value="">Not set</option>
-          <option value="points">Points</option>
-          <option value="sub">Submission</option>
-          <option value="advantage">Advantage</option>
-          <option value="dq">DQ</option>
+          <option value="points">{t('scoreboard:winMethod_points')}</option>
+          <option value="sub">{t('scoreboard:winMethod_submission')}</option>
+          <option value="advantage">{t('common:advantage')}</option>
+          <option value="dq">{t('brackets:dq')}</option>
         </select>
       </label>
       <label>
-        Match note
-        <textarea aria-label="Match note" rows={2} value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
+        Match note <textarea aria-label="Match note" rows={2} value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
       </label>
       {status ? <p role="status">{status}</p> : null}
       <div className="roster-card__actions">
         <button type="button" className="btn" disabled={busy} onClick={() => void send()}>
-          Send to student
-        </button>
+          Send to student</button>
         <button type="button" className="btn btn--ghost" onClick={onClose}>
-          Not now
-        </button>
+          {t('ios:notNow')}</button>
       </div>
     </Sheet>
   );

@@ -38,6 +38,7 @@ import {
   type BracketRosterInput,
 } from '../lib/bracketRosterStore';
 import { missedWeight } from '../lib/bracketBullpen';
+import { t } from '../i18n/t.ts';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { setBracketWeighIns } from '../lib/tournamentStore';
 import { canShareTextFile, saveTextFile, sendTextFile } from '../lib/textFile';
@@ -132,7 +133,7 @@ export function BracketRosterPage() {
     const { filename, csv } = rosterFile();
     setExportOpen(false);
     void saveTextFile(filename, csv, 'text/csv;charset=utf-8').then((result) => {
-      if (result === 'downloaded') setFileNote(`Saved ${filename}.`);
+      if (result === 'downloaded') setFileNote(t('brackets:savedFilename', { filename: filename }));
     });
   };
 
@@ -140,8 +141,8 @@ export function BracketRosterPage() {
     const { filename, csv } = rosterFile();
     setExportOpen(false);
     void sendTextFile(filename, csv, 'text/csv;charset=utf-8').then((result) => {
-      if (result === 'downloaded') setFileNote(`Saved ${filename}.`);
-      if (result === 'unavailable') setFileNote("Sending isn't available here. Save file downloads the CSV.");
+      if (result === 'downloaded') setFileNote(t('brackets:savedFilename', { filename: filename }));
+      if (result === 'unavailable') setFileNote(t('brackets:sendingIsnTAvailableHereSaveFileDownloads'));
     });
   };
 
@@ -150,8 +151,8 @@ export function BracketRosterPage() {
     if (!saved) {
       setAddError(
         roster.entries.length >= BRACKET_ROSTER_MAX
-          ? 'The Bracket Roster is full.'
-          : 'Enter a name. That name may already be on the list.',
+          ? t('roster:theBracketRosterIsFull')
+          : t('brackets:enterANameThatNameMayAlreadyBe'),
       );
       return;
     }
@@ -180,7 +181,7 @@ export function BracketRosterPage() {
     if (!editingId) return;
     const saved = updateBracketRosterEntry(editingId, editDraft);
     if (!saved) {
-      setEditError('Enter a name. That name may already be on the list.');
+      setEditError(t('brackets:enterANameThatNameMayAlreadyBe'));
       return;
     }
     setBracketRosterMadeWeight(editingId, editDraft.madeWeight);
@@ -197,13 +198,13 @@ export function BracketRosterPage() {
       return;
     }
     if (!result.entries.length) {
-      setFileNote('No named rows were in that file.');
+      setFileNote(t('brackets:noNamedRowsWereInThatFile'));
       return;
     }
     replaceBracketRoster(result.entries);
-    const bits = [`Loaded ${result.entries.length} competitor${result.entries.length === 1 ? '' : 's'}.`];
-    if (result.skipped) bits.push(`Skipped ${result.skipped}.`);
-    if (result.truncated) bits.push(`Kept the first ${result.entries.length}.`);
+    const bits = [t('roster:loadedCompetitors', { count: result.entries.length })];
+    if (result.skipped) bits.push(t('roster:skippedRows', { count: result.skipped }));
+    if (result.truncated) bits.push(t('roster:keptFirst', { count: result.entries.length }));
     setFileNote(bits.join(' '));
     setAddError('');
   };
@@ -212,28 +213,28 @@ export function BracketRosterPage() {
     try {
       const response = await fetch(BRACKET_ROSTER_SAMPLE_PATH);
       if (!response.ok) {
-        setFileNote('The sample file could not be loaded.');
+        setFileNote(t('brackets:theSampleFileCouldNotBeLoaded'));
         return;
       }
       await saveTextFile('bracket-roster-sample.csv', await response.text(), 'text/csv;charset=utf-8');
     } catch {
-      setFileNote('The sample file could not be loaded.');
+      setFileNote(t('brackets:theSampleFileCouldNotBeLoaded'));
     }
   };
 
   const loadSample = async () => {
     const response = await fetch(BRACKET_ROSTER_SAMPLE_PATH);
     if (!response.ok) {
-      setFileNote('The sample file could not be loaded.');
+      setFileNote(t('brackets:theSampleFileCouldNotBeLoaded'));
       return;
     }
     const result = parseBracketRosterCsv(await response.text());
     if (result.error || !result.entries.length) {
-      setFileNote(result.error ?? 'The sample file could not be read.');
+      setFileNote(result.error ?? t('brackets:theSampleFileCouldNotBeRead'));
       return;
     }
     replaceBracketRoster(result.entries);
-    setFileNote(`Loaded ${result.entries.length} sample competitors.`);
+    setFileNote(t('roster:loadedSample', { count: result.entries.length }));
   };
 
   const listed = useMemo(() => sortRoster(roster.entries, 'first'), [roster.entries]);
@@ -280,32 +281,30 @@ export function BracketRosterPage() {
     const placed = seedWhiteBracketFromRoster();
     if (placed < 2) {
       event.preventDefault();
-      setFileNote('Check in at least two people to fill the bracket.');
+      setFileNote(t('brackets:checkInAtLeastTwoPeopleToFill'));
       return;
     }
-    setFileNote(`Placed ${placed} competitor${placed === 1 ? '' : 's'} on the bracket.`);
+    setFileNote(t('roster:placedOnBracket', { count: placed }));
   };
 
   return (
     <main className={`white-roster bracket-roster${listed.length ? ' bracket-roster--indexed' : ''}`}>
       <SubmenuMarks to="/white" />
       <header className="white-roster__head">
-        <p className="white-roster__eyebrow">Advantage BJJ Scoreboard</p>
-        <h1>Bracket Roster</h1>
+        <p className="white-roster__eyebrow">{t('ios:advantageBjjScoreboard')}</p>
+        <h1>{t('brackets:bracketRoster')}</h1>
       </header>
       <p className="white-roster__lead">
-        Names for a mock tournament, saved on this device; the gym shows under each name. Import, or
-        Share/Export a CSV with the columns name, gym, weight, division, age, rank.
-      </p>
+        {t('brackets:namesForAMockTournamentSavedOnThis')}</p>
 
       <div className="names-sheet bracket-roster__sheet">
         <div className="names-sheet__chrome">
           <div className="names-sheet__tabs">
-            <span className="names-sheet__tab">bracket-roster.csv</span>
+            <span className="names-sheet__tab">{t('brackets:bracketRosterCsv')}</span>
           </div>
           <div className="names-sheet__tools">
             <button type="button" className="names-sheet__tool names-sheet__tool--btn" onClick={() => fileRef.current?.click()}>
-              {IOS_WHITE_BUNDLE ? 'Import' : 'Upload'}
+              {IOS_WHITE_BUNDLE ? t('brackets:import') : t('brackets:upload')}
             </button>
             <span className="bracket-roster__export">
               <button
@@ -318,17 +317,14 @@ export function BracketRosterPage() {
                 onClick={() => setExportOpen((open) => !open)}
                 disabled={!roster.entries.length}
               >
-                Share/Export
-              </button>
+                {t('brackets:shareExport')}</button>
             </span>
             {IOS_WHITE_BUNDLE ? (
               <button type="button" className="names-sheet__tool names-sheet__tool--btn" onClick={() => void shareSample()}>
-                Sample CSV
-              </button>
+                {t('brackets:sampleCsv')}</button>
             ) : (
               <a className="names-sheet__tool" href={BRACKET_ROSTER_SAMPLE_PATH} download="bracket-roster-sample.csv">
-                Sample CSV
-              </a>
+                {t('brackets:sampleCsv')}</a>
             )}
           </div>
         </div>
@@ -341,21 +337,21 @@ export function BracketRosterPage() {
             <thead>
               <tr>
                 <th className="names-sheet__corner" />
-                <th>A</th>
-                <th>B</th>
-                <th>C</th>
-                <th>D</th>
-                <th>E</th>
-                <th>F</th>
+                <th>{t('brackets:a')}</th>
+                <th>{t('brackets:b')}</th>
+                <th>{t('brackets:c')}</th>
+                <th>{t('brackets:d')}</th>
+                <th>{t('brackets:e')}</th>
+                <th>{t('scoreboard:f')}</th>
               </tr>
               <tr className="names-sheet__head-row">
                 <th>1</th>
-                <td>Name</td>
-                <td>Gym</td>
-                <td>Weight</td>
-                <td>Division</td>
-                <td>Age</td>
-                <td>Rank</td>
+                <td>{t('brackets:name2')}</td>
+                <td>{t('brackets:gym')}</td>
+                <td>{t('common:weight')}</td>
+                <td>{t('brackets:division')}</td>
+                <td>{t('brackets:age')}</td>
+                <td>{t('brackets:rank')}</td>
               </tr>
             </thead>
             <tbody>
@@ -387,7 +383,7 @@ export function BracketRosterPage() {
         type="file"
         accept=".csv,text/csv"
         hidden
-        aria-label={IOS_WHITE_BUNDLE ? 'Import Bracket Roster CSV' : 'Upload Bracket Roster CSV'}
+        aria-label={IOS_WHITE_BUNDLE ? t('brackets:importBracketRosterCsv') : t('brackets:uploadBracketRosterCsv')}
         onChange={(event) => {
           const file = event.target.files?.[0];
           event.target.value = '';
@@ -397,38 +393,32 @@ export function BracketRosterPage() {
 
       <div className="bracket-roster__files">
         <button type="button" className="btn btn--ghost" onClick={() => void loadSample()}>
-          Load sample list
-        </button>
+          {t('brackets:loadSampleList')}</button>
         <Link className="btn" to={WHITE_BRACKETS_PATH} onClick={fillBracket}>
-          Fill bracket
-        </Link>
+          {t('brackets:fillBracket')}</Link>
         <button
           type="button"
           className="btn btn--ghost"
           onClick={() => checkInAllBracketRoster()}
           disabled={!roster.entries.length}
         >
-          Check in all
-        </button>
+          {t('brackets:checkInAll')}</button>
         <button
           type="button"
           className="btn btn--ghost"
           onClick={() => clearBracketRosterCheckIns()}
           disabled={checkedCount === 0}
         >
-          Clear check-ins
-        </button>
+          {t('brackets:clearCheckIns')}</button>
         <button
           type="button"
           className={`btn${weighIns ? '' : ' btn--ghost'}`}
           aria-pressed={weighIns}
           onClick={() => setBracketWeighIns(!weighIns)}
         >
-          Weigh-ins
-        </button>
+          {t('brackets:weighIns')}</button>
         <p className="bracket-roster__checked" role="status">
-          {checkedCount} checked in
-        </p>
+          {checkedCount} {t('brackets:checkedIn')}</p>
       </div>
       {fileNote ? (
         <p className="white-roster__lead" role="status">
@@ -445,37 +435,35 @@ export function BracketRosterPage() {
       >
         <div className="bracket-roster__who">
           <label>
-            Competitor name
-            <input
+            {t('roster:competitorName')}<input
               value={draft.name}
               onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
-              placeholder="Name for the bracket"
-              aria-label="Competitor name"
+              placeholder={t('brackets:athleteNamePlaceholder')}
+              aria-label={t('brackets:competitorName')}
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
             />
           </label>
           <label>
-            Gym
-            <input
+            {t('scoreboard:gym')}<input
               value={draft.gym}
               onChange={(event) => setDraft((current) => ({ ...current, gym: event.target.value }))}
-              placeholder="Optional"
-              aria-label="Gym name"
+              placeholder={t('scoreboard:optional')}
+              aria-label={t('brackets:gymName')}
               autoComplete="off"
             />
           </label>
         </div>
         <div className="bracket-roster__meta">
           <label>
-            {weighIns ? 'Weigh-in weight' : 'Weight'}
+            {weighIns ? t('brackets:weighInWeight') : t('common:weight')}
             <span className="bracket-roster__weight">
               <input
                 value={draft.weight}
                 onChange={(event) => setDraft((current) => ({ ...current, weight: event.target.value }))}
-                placeholder="Optional"
-                aria-label={weighIns ? 'Weigh-in weight' : 'Weight'}
+                placeholder={t('scoreboard:optional')}
+                aria-label={weighIns ? t('brackets:weighInWeight') : t('common:weight')}
                 autoComplete="off"
               />
               {weighIns ? (
@@ -491,22 +479,20 @@ export function BracketRosterPage() {
             </span>
           </label>
           <label>
-            Division
-            <input
+            {t('help:division')}<input
               value={draft.division}
               onChange={(event) => setDraft((current) => ({ ...current, division: event.target.value }))}
-              placeholder="Optional"
-              aria-label="Division"
+              placeholder={t('scoreboard:optional')}
+              aria-label={t('brackets:division')}
               autoComplete="off"
             />
           </label>
           <label>
-            Age
-            <input
+            {t('brackets:age2')}<input
               value={draft.age}
               onChange={(event) => setDraft((current) => ({ ...current, age: event.target.value }))}
-              placeholder="Optional"
-              aria-label="Age"
+              placeholder={t('scoreboard:optional')}
+              aria-label={t('brackets:age')}
               autoComplete="off"
               inputMode="numeric"
             />
@@ -518,12 +504,10 @@ export function BracketRosterPage() {
           onBelt={(rank) => setDraft((current) => ({ ...current, rank }))}
         />
         <button type="submit" className="btn" disabled={roster.entries.length >= BRACKET_ROSTER_MAX}>
-          Add to Bracket Roster
-        </button>
+          {t('brackets:addToBracketRoster')}</button>
         {roster.entries.length >= BRACKET_ROSTER_MAX ? (
           <p className="bracket-roster__full" role="status">
-            The Bracket Roster is full.
-          </p>
+            {t('roster:theBracketRosterIsFull')}</p>
         ) : null}
         {addError ? <p className="roster-edit__error">{addError}</p> : null}
       </form>
@@ -550,32 +534,30 @@ export function BracketRosterPage() {
                 >
                   <div className="bracket-roster__who">
                     <label>
-                      Competitor name
-                      <input
+                      {t('roster:competitorName')}<input
                         value={editDraft.name}
                         onChange={(event) => setEditDraft((current) => ({ ...current, name: event.target.value }))}
-                        aria-label={`Edit ${entry.name}`}
+                        aria-label={t('brackets:editV0', { v0: entry.name })}
                         autoComplete="off"
                       />
                     </label>
                     <label>
-                      Gym
-                      <input
+                      {t('scoreboard:gym')}<input
                         value={editDraft.gym}
                         onChange={(event) => setEditDraft((current) => ({ ...current, gym: event.target.value }))}
-                        aria-label={`Edit gym for ${entry.name}`}
+                        aria-label={t('brackets:editGymForV0', { v0: entry.name })}
                         autoComplete="off"
                       />
                     </label>
                   </div>
                   <div className="bracket-roster__meta">
                     <label>
-                      {weighIns ? 'Weigh-in weight' : 'Weight'}
+                      {weighIns ? t('brackets:weighInWeight') : t('common:weight')}
                       <span className="bracket-roster__weight">
                         <input
                           value={editDraft.weight}
                           onChange={(event) => setEditDraft((current) => ({ ...current, weight: event.target.value }))}
-                          aria-label={weighIns ? `Edit weigh-in weight for ${entry.name}` : `Edit weight for ${entry.name}`}
+                          aria-label={weighIns ? t('brackets:editWeighInWeightForV0', { v0: entry.name }) : t('brackets:editWeightForV0', { v0: entry.name })}
                         />
                         {weighIns ? (
                           <button
@@ -590,19 +572,17 @@ export function BracketRosterPage() {
                       </span>
                     </label>
                     <label>
-                      Division
-                      <input
+                      {t('help:division')}<input
                         value={editDraft.division}
                         onChange={(event) => setEditDraft((current) => ({ ...current, division: event.target.value }))}
-                        aria-label={`Edit division for ${entry.name}`}
+                        aria-label={t('brackets:editDivisionForV0', { v0: entry.name })}
                       />
                     </label>
                     <label>
-                      Age
-                      <input
+                      {t('brackets:age2')}<input
                         value={editDraft.age}
                         onChange={(event) => setEditDraft((current) => ({ ...current, age: event.target.value }))}
-                        aria-label={`Edit age for ${entry.name}`}
+                        aria-label={t('brackets:editAgeForV0', { v0: entry.name })}
                       />
                     </label>
                   </div>
@@ -614,11 +594,9 @@ export function BracketRosterPage() {
                   {editError ? <p className="roster-edit__error">{editError}</p> : null}
                   <div className="white-roster__actions bracket-roster__actions">
                     <button type="submit" className="btn">
-                      Save
-                    </button>
+                      {t('brackets:save')}</button>
                     <button type="button" className="btn btn--ghost" onClick={() => setEditingId(null)}>
-                      Cancel
-                    </button>
+                      {t('common:cancel')}</button>
                   </div>
                 </form>
               ) : (
@@ -636,8 +614,7 @@ export function BracketRosterPage() {
                     {missedWeight(entry, weighIns) ? (
                       <span className="bracket-roster__missed">
                         <WeighInMark made={false} />
-                        Missed weight
-                      </span>
+                        {t('brackets:missedWeight')}</span>
                     ) : null}
                   </div>
                   <div className="white-roster__actions bracket-roster__actions">
@@ -645,34 +622,31 @@ export function BracketRosterPage() {
                       type="button"
                       className={`btn roster-card__checkin${entry.checkedIn ? ' bracket-roster__checkin--on' : ' btn--ghost'}`}
                       aria-pressed={entry.checkedIn}
-                      aria-label={entry.checkedIn ? `${entry.name} checked in` : `Check in ${entry.name}`}
+                      aria-label={entry.checkedIn ? t('brackets:v0CheckedIn', { v0: entry.name }) : t('brackets:checkInV0', { v0: entry.name })}
                       onClick={() => setBracketRosterCheckedIn(entry.id, !entry.checkedIn)}
                     >
-                      Checked In
-                    </button>
+                      {t('brackets:checkedIn2')}</button>
                     <button
                       type="button"
                       className={`btn bracket-roster__ready${entry.ready ? ' bracket-roster__ready--on' : ' btn--ghost'}`}
                       aria-pressed={entry.ready}
-                      aria-label={entry.ready ? `${entry.name} ready` : `Mark ${entry.name} ready`}
+                      aria-label={entry.ready ? t('brackets:v0Ready', { v0: entry.name }) : t('brackets:markV0Ready', { v0: entry.name })}
                       onClick={() => setBracketRosterReady(entry.id, !entry.ready)}
                     >
-                      Ready
-                    </button>
+                      {t('brackets:ready')}</button>
                     {weighIns ? (
                       <button
                         type="button"
                         className={`btn bracket-roster__made${entry.madeWeight ? ' bracket-roster__made--on' : ' btn--ghost'}`}
                         aria-pressed={entry.madeWeight}
-                        aria-label={entry.madeWeight ? `${entry.name} made weight` : `Made weight for ${entry.name}`}
+                        aria-label={entry.madeWeight ? t('brackets:v0MadeWeight', { v0: entry.name }) : t('brackets:madeWeightForV0', { v0: entry.name })}
                         onClick={() => setBracketRosterMadeWeight(entry.id, !entry.madeWeight)}
                       >
                         {madeWeightText(entry.madeWeight)}
                       </button>
                     ) : null}
                     <button type="button" className="btn btn--ghost" onClick={() => startEdit(entry)}>
-                      Edit
-                    </button>
+                      {t('brackets:edit')}</button>
                     {pendingRemove === entry.id ? (
                       <button
                         type="button"
@@ -682,8 +656,7 @@ export function BracketRosterPage() {
                           setPendingRemove(null);
                         }}
                       >
-                        Confirm remove
-                      </button>
+                        {t('brackets:confirmRemove')}</button>
                     ) : (
                       <button
                         type="button"
@@ -693,8 +666,7 @@ export function BracketRosterPage() {
                           setEditingId(null);
                         }}
                       >
-                        Remove
-                      </button>
+                        {t('brackets:remove')}</button>
                     )}
                   </div>
                 </div>
@@ -706,8 +678,8 @@ export function BracketRosterPage() {
       ) : (
         <p className="white-roster__empty">
           {IOS_WHITE_BUNDLE
-            ? 'No competitors yet. Add a name, or import a CSV, or load the sample list.'
-            : 'No competitors yet. Add a name, or upload a CSV, or load the sample list.'}
+            ? t('brackets:noCompetitorsYetAddANameOrImport')
+            : t('brackets:noCompetitorsYetAddANameOrUpload')}
         </p>
       )}
       {exportOpen
@@ -717,20 +689,17 @@ export function BracketRosterPage() {
               id="bracket-roster-export-menu"
               className="bracket-roster__export-menu"
               role="menu"
-              aria-label="Share/Export"
+              aria-label={t('brackets:shareExport')}
             >
               <button type="button" role="menuitem" className="btn" onClick={saveRoster}>
-                Save file
-              </button>
-              {IOS_WHITE_BUNDLE ? <p className="bracket-roster__export-note">Then choose Save to Files.</p> : null}
+                {t('brackets:saveFile')}</button>
+              {IOS_WHITE_BUNDLE ? <p className="bracket-roster__export-note">{t('brackets:thenChooseSaveToFiles')}</p> : null}
               {canSend ? (
                 <button type="button" role="menuitem" className="btn btn--ghost" onClick={sendRoster}>
-                  Send to someone
-                </button>
+                  {t('brackets:sendToSomeone')}</button>
               ) : (
                 <p className="bracket-roster__export-note">
-                  Sending isn&apos;t available here. Save file downloads the CSV.
-                </p>
+                  {t('brackets:sendingIsnTAvailableHereSaveFileDownloads')}</p>
               )}
             </div>,
             document.body,

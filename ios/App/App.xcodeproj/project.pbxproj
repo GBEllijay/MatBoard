@@ -19,6 +19,7 @@
 		A0D0E0012FE994B10072D4E1 /* AdvantageDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D0E0022FE994B10072D4E1 /* AdvantageDevice.swift */; };
 		A0D0E0032FE994B10072D4E1 /* AdvantageRoundIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D0E0042FE994B10072D4E1 /* AdvantageRoundIntents.swift */; };
 		A11CE7A10000000100000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A11CE7A10000000100000001 /* PrivacyInfo.xcprivacy */; };
+		A11CE7E02FE994B10072D4E1 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A11CE7E12FE994B10072D4E1 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +37,11 @@
 		A0D0E0042FE994B10072D4E1 /* AdvantageRoundIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvantageRoundIntents.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A11CE7A10000000100000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A11CE7E22FE994B10072D4E1 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A11CE7E32FE994B10072D4E1 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A11CE7E42FE994B10072D4E1 /* es-419 */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-419"; path = "es-419.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A11CE7E62FE994B10072D4E1 /* es-ES */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-ES"; path = "es-ES.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A11CE7E52FE994B10072D4E1 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A11CE7C10000000100000001 /* Advantage.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Advantage.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -80,6 +86,7 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				A11CE7E12FE994B10072D4E1 /* InfoPlist.strings */,
 				A11CE7A10000000100000001 /* PrivacyInfo.xcprivacy */,
 				A11CE7C10000000100000001 /* Advantage.storekit */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
@@ -134,6 +141,10 @@
 			knownRegions = (
 				en,
 				Base,
+				"pt-BR",
+				"es-419",
+				"es-ES",
+				ja,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -160,6 +171,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				A11CE7A10000000100000002 /* PrivacyInfo.xcprivacy in Resources */,
+				A11CE7E02FE994B10072D4E1 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -194,6 +206,18 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A11CE7E12FE994B10072D4E1 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A11CE7E22FE994B10072D4E1 /* en */,
+				A11CE7E32FE994B10072D4E1 /* pt-BR */,
+				A11CE7E42FE994B10072D4E1 /* es-419 */,
+				A11CE7E62FE994B10072D4E1 /* es-ES */,
+				A11CE7E52FE994B10072D4E1 /* ja */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

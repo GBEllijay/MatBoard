@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { dismissTvTip, tvTipDismissed, tvTipHiddenOnWhiteBoard } from '../lib/tvTip';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { t } from '../i18n/t.ts';
+
 
 type Props = {
   onFullscreen?: () => void;
@@ -23,7 +25,7 @@ export function TvTip({ onFullscreen }: Props) {
 
   return (
     <div className="tv-tip" role="status">
-      <span>Plug this computer into the TV · Press F for fullscreen</span>
+      <span>{t('help:plugThisComputerIntoTheTvPressF')}</span>
       <div className="tv-tip__actions">
         {onFullscreen ? (
           <button
@@ -35,8 +37,7 @@ export function TvTip({ onFullscreen }: Props) {
               close();
             }}
           >
-            Fullscreen
-          </button>
+            {t('timer:fullscreen')}</button>
         ) : null}
         <button
           type="button"
@@ -46,8 +47,7 @@ export function TvTip({ onFullscreen }: Props) {
             close();
           }}
         >
-          Got it
-        </button>
+          {t('scoreboard:gotIt')}</button>
       </div>
     </div>
   );

@@ -6,7 +6,9 @@ import {
   phoneBandFigureBox,
   splashFigureGutter,
 } from '../lib/bandFigureLayout';
+import { t } from '../i18n/t.ts';
 import {
+
   grandmasterById,
   isGrandmasterId,
   pickGrandmaster,
@@ -568,8 +570,7 @@ export function GrandmasterCheer({
       </figure>
       {onDismiss ? (
         <button type="button" className="ink-btn ink-btn--save kids-grandmaster__dismiss" onClick={onDismiss}>
-          Got it
-        </button>
+          {t('scoreboard:gotIt')}</button>
       ) : null}
     </div>
   );

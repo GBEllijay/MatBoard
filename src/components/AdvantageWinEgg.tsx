@@ -7,6 +7,8 @@ import {
   pickThumbsUpMaster,
 } from '../lib/advantageWinEgg';
 import { grandmasterById, type GrandmasterId } from '../lib/grandmasters';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Advantage-win Easter egg: a short confetti burst and a master popping up with a thumbs-up.
@@ -126,7 +128,7 @@ export function AdvantageWinEgg({
       ref={rootRef}
       className="adv-egg"
       role="status"
-      aria-label="Won by advantage. Tap anywhere to dismiss."
+      aria-label={t('scoreboard:wonByAdvantageTapAnywhereToDismiss')}
       key={playing.key}
       style={{ '--adv-egg-ms': `${ADVANTAGE_EGG_VISIBLE_MS}ms` } as CSSProperties}
     >

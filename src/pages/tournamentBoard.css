@@ -236,18 +236,21 @@ main.tournament > .tournament__tools .tournament__actions {
 
   main.tournament > .tournament__tools .tournament__actions {
     display: flex;
+    flex: 1 1 auto;
     flex-wrap: nowrap;
     justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    scrollbar-width: thin;
     gap: 0.35rem;
-    padding-bottom: 0.08rem;
+    padding-bottom: 0.35rem;
   }
 
   main.tournament > .tournament__tools .tournament__actions::-webkit-scrollbar {
-    display: none;
+    height: 6px;
   }
 
   main.tournament > .tournament__tools .tournament__actions > *,
@@ -255,6 +258,30 @@ main.tournament > .tournament__tools .tournament__actions {
   main.tournament > .tournament__tools .tournament__theme .chip {
     flex: 0 0 auto;
     white-space: nowrap;
+  }
+
+  main.tournament > .tournament__tools .tournament__actions {
+    align-items: stretch;
+  }
+
+  main.tournament > .tournament__tools .tournament__actions > .btn {
+    align-self: stretch;
+    height: auto;
+  }
+
+  main.tournament > .tournament__tools .tournament__actions > .tournament__fill-btn {
+    flex: 0 0 auto;
+    min-width: 10.5rem;
+    max-width: 16rem;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.72rem;
+    line-height: 1.15;
+    text-align: center;
+    height: auto;
   }
 
   main.tournament > .tournament__tools .tournament__theme {
@@ -668,6 +695,12 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     min-width: 1.95rem;
     padding: 0.08rem 0.24rem;
     font-size: 0.56rem;
+  }
+
+  html:not(:lang(en)) main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-mark,
+  html:not(:lang(en)) main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-score {
+    font-size: 0.72rem;
+    min-width: 2.4rem;
   }
 
   main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-score,
@@ -1116,17 +1149,17 @@ html.ios-white .tournament.tournament--clean .t-match__play {
   right: 0.08rem;
   z-index: 2;
   pointer-events: none;
-  transform: scale(0.85);
+  transform: none;
   transform-origin: top right;
 }
 
 .t-slot__chip {
   display: grid;
   place-items: center;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.35rem;
+  height: 1.35rem;
   border-radius: 50%;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -1166,4 +1199,11 @@ html.ios-white .tournament.tournament--clean .t-match__play {
 .bracket__medal {
   display: inline-flex;
   color: #e0b04a;
+}
+
+/* Status line is "Round of 16 · 16 competitors" with no trailing bar. */
+main.tournament .tournament__roundline::before,
+main.tournament .tournament__roundline::after {
+  content: none;
+  margin: 0;
 }

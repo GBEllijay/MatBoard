@@ -1,0 +1,6 @@
+﻿key,english,translation,notes
+faqAll,All,すべて,FAQ topic chip. Default given earlier; now a real key.
+appStoreComingSoon,Coming soon to the App Store,App Storeに近日公開,"Storefront hero line, not a link. Official product name kept Latin. Alternative: 近日、App Storeに登場."
+homeMark,Advantage home,Advantageのホーム,Homepage logo link / aria. Advantage kept Latin. Alternative: Advantageホーム.
+heroScoreboardAlt,Advantage scoreboard with two competitors and a 05:00 match clock,Advantageのスコアボード。選手が2人、試合時計は05:00,Alt for the hero scoreboard shot. Advantage kept Latin. Clock time left as 05:00.
+heroTimerAlt,Advantage round timer showing round 1 of 5 at 05:00,Advantageのラウンドタイマー。5ラウンド中の1ラウンド目、05:00,Alt for the hero round timer shot. “Round 1 of 5” matches the in-app readout wording.

@@ -1,4 +1,6 @@
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Round-timer how-to. It used to sit on the clock. It lives in Instructions
@@ -8,72 +10,65 @@ import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 export function RoundTimerInstructions() {
   if (IOS_WHITE_BUNDLE) {
     return (
-      <section className="instructions__block" aria-label="Round timer">
-        <h3>Round timer</h3>
-        <h4>Gestures</h4>
+      <section className="instructions__block" aria-label={t('help:roundTimer')}>
+        <h3>{t('help:roundTimer')}</h3>
+        <h4>{t('help:gestures')}</h4>
         <ul>
-          <li>Tap the clock to start or pause.</li>
-          <li>Hold the clock for 3 seconds to reset this period.</li>
-          <li>Turn sideways to enlarge the clock.</li>
-          <li>Hold the round line for 3 seconds to reset the session.</li>
-          <li>Tap anywhere else for options.</li>
+          <li>{t('help:tapTheClockToStartOrPause')}</li>
+          <li>{t('help:holdTheClockFor3SecondsToReset')}</li>
+          <li>{t('help:turnSidewaysToEnlargeTheClock')}</li>
+          <li>{t('help:holdTheRoundLineFor3SecondsTo')}</li>
+          <li>{t('help:tapAnywhereElseForOptions')}</li>
         </ul>
-        <h4>Skip rest</h4>
+        <h4>{t('help:skipRest')}</h4>
         <ul>
-          <li>During rest, Skip rest starts the next work round.</li>
+          <li>{t('help:duringRestSkipRestStartsTheNextWork')}</li>
         </ul>
-        <h4>Siri</h4>
+        <h4>{t('help:siri')}</h4>
         <p>
-          Ask Siri. The phrases register after the app is opened once. The name can be Advantage,
-          Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard.
-        </p>
+          {t('help:askSiriThePhrasesRegisterAfterTheApp')}</p>
         <ul>
-          <li>Start Advantage</li>
-          <li>Pause Advantage</li>
-          <li>Resume Advantage</li>
-          <li>Reset Advantage</li>
-          <li>Stop Advantage</li>
-          <li>Next round on Advantage</li>
-          <li>Skip rest on Advantage</li>
+          <li>{t('help:startAdvantage')}</li>
+          <li>{t('help:pauseAdvantage')}</li>
+          <li>{t('help:resumeAdvantage')}</li>
+          <li>{t('help:resetAdvantage')}</li>
+          <li>{t('help:stopAdvantage')}</li>
+          <li>{t('help:nextRoundOnAdvantage')}</li>
+          <li>{t('help:skipRestOnAdvantage')}</li>
         </ul>
         <p>
-          Stop pauses a running round. During rest, Next round and Skip rest start the next work
-          round. During a work round, they leave the clock.
-        </p>
+          {t('help:stopPausesARunningRoundDuringRestNext')}</p>
       </section>
     );
   }
 
   return (
-    <section className="instructions__block" aria-label="Round timer">
-      <h3>Round timer</h3>
-      <h4>Gestures</h4>
+    <section className="instructions__block" aria-label={t('help:roundTimer')}>
+      <h3>{t('help:roundTimer')}</h3>
+      <h4>{t('help:gestures')}</h4>
       <ul>
-        <li>Tap the clock to start or pause.</li>
-        <li>Hold the clock for 3 seconds to reset this period.</li>
-        <li>Tap the round line for fullscreen.</li>
-        <li>Hold the round line for 3 seconds to reset the session.</li>
-        <li>Tap anywhere else for options.</li>
+        <li>{t('help:tapTheClockToStartOrPause')}</li>
+        <li>{t('help:holdTheClockFor3SecondsToReset')}</li>
+        <li>{t('help:tapTheRoundLineForFullscreen')}</li>
+        <li>{t('help:holdTheRoundLineFor3SecondsTo')}</li>
+        <li>{t('help:tapAnywhereElseForOptions')}</li>
       </ul>
-      <h4>Skip rest</h4>
+      <h4>{t('help:skipRest')}</h4>
       <ul>
-        <li>During rest, Skip rest starts the next work round.</li>
+        <li>{t('help:duringRestSkipRestStartsTheNextWork')}</li>
       </ul>
-      <h4>Voice commands</h4>
-      <p>Turn on voice commands, then say:</p>
+      <h4>{t('help:voiceCommands')}</h4>
+      <p>{t('help:turnOnVoiceCommandsThenSay')}</p>
       <ul>
-        <li>Advantage, start</li>
-        <li>Advantage, stop</li>
-        <li>Advantage, pause</li>
-        <li>Advantage, resume</li>
-        <li>Advantage, reset</li>
-        <li>Advantage, next round</li>
+        <li>{t('help:advantageStart')}</li>
+        <li>{t('help:advantageStop')}</li>
+        <li>{t('help:advantagePause')}</li>
+        <li>{t('help:advantageResume')}</li>
+        <li>{t('help:advantageReset')}</li>
+        <li>{t('help:advantageNextRound')}</li>
       </ul>
       <p>
-        Start and resume start the clock when it is paused. Stop and pause pause it when it is
-        running. Reset restores this period. Next round ends the period on screen: a work round
-        goes on to rest, and rest starts the next work round.
-      </p>
+        {t('help:startAndResumeStartTheClockWhenIt')}</p>
     </section>
   );
 }

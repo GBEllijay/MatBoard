@@ -5,6 +5,7 @@ import { ACCOUNT_PATH, LOGIN_EVENT, readLoginHint } from '../lib/emailLogin';
 import { accountButtonBlocked } from '../lib/optionsReopenGuard';
 import { isSheetLayerOpen, subscribeSheetLayer } from '../lib/sheetLayer';
 import { isAppStoreLegalPath } from '../lib/appStoreLegal';
+import { t } from '../i18n/t.ts';
 
 /**
  * Paths that already have a top-right Sign in / Account control, or are a TV display.
@@ -65,8 +66,8 @@ export function HeaderAccount() {
     <Link
       className="header-account"
       to={ACCOUNT_PATH}
-      aria-label={hint ? 'Account' : 'Sign in'}
-      title={hint ? `Signed in as ${hint}` : 'Sign in with your email'}
+      aria-label={hint ? t('common:account') : t('common:signIn')}
+      title={hint ? t('common:signedInAs', { hint }) : t('common:signInWithEmail')}
       onClick={(event) => {
         if (isSheetLayerOpen() || accountButtonBlocked()) {
           event.preventDefault();
@@ -78,7 +79,7 @@ export function HeaderAccount() {
         <circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
         <path d="M5.2 19c.8-3.4 3.4-5.2 6.8-5.2s6 1.8 6.8 5.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
-      <span className="header-account__label">{hint ? 'Account' : 'Sign in'}</span>
+      <span className="header-account__label">{hint ? t('common:account') : t('common:signIn')}</span>
     </Link>
   );
 }

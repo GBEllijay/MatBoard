@@ -93,6 +93,8 @@ import {
 } from '../lib/bracketRosterStore';
 import { coachLinkedWhiteBoard, withMatchOrigin } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { Trans } from 'react-i18next';
+import { t, tx } from '../i18n/t.ts';
 import {
   bracketHasCompetitors,
   bracketHasContent,
@@ -511,12 +513,12 @@ export function TournamentPage() {
         <div className="tournament__brand">
           <p className="tournament__eyebrow">
             {IOS_WHITE_BUNDLE || fromWhite
-              ? 'Advantage BJJ Scoreboard'
+              ? t('ios:advantageBjjScoreboard')
               : plainCoach
                 ? 'Advantage Instructor Edition'
                 : parent.eyebrow}
           </p>
-          <h1>{fromWhite ? 'Brackets' : plainCoach ? MOCK_TOURNAMENT_NAME : tournamentToolLabel(competitionSuite)}</h1>
+          <h1>{fromWhite ? t('brackets:brackets') : plainCoach ? MOCK_TOURNAMENT_NAME : tournamentToolLabel(competitionSuite)}</h1>
         </div>
         <BracketHeadline value={tournament.headline} onChange={setBracketHeadline} />
       </header>
@@ -524,16 +526,13 @@ export function TournamentPage() {
       <p className="tournament__hint">
         {kidsOn ? (
           <>
-            {KIDS_BRACKETS_SKINS_LABEL} paints this bracket. The Skins menu under the bracket opens the backgrounds.
-            Grandmaster cheer stays in the corner after a champion, with "Bom trabalho!" Turn it off from Skins.
-          </>
+            {t('brackets:kidsSkinPaints', { skin: tx(KIDS_BRACKETS_SKINS_LABEL) })}</>
         ) : (
           <>
-            Tap <strong>Score</strong> to open the match board. <strong>Win</strong> or <strong>DQ</strong>{' '}
-            flash the winner. <strong>Undo last result</strong> backs out a mistaken tap and clears later
-            rounds that came from it. Save a named bracket on this device, then switch without losing
-            progress. Reset asks first so a demo cannot wipe the bracket by accident.
-          </>
+            <Trans
+              i18nKey="brackets:tapScoreHint"
+              components={{ score: <strong />, win: <strong />, dq: <strong />, undo: <strong /> }}
+            /></>
         )}
       </p>
 
@@ -560,7 +559,7 @@ export function TournamentPage() {
                   champion={champion}
                   fromWhite={fromWhite}
                   forStudents={plainCoach}
-                  emptyPlaceholder="Winner of Finals"
+                  emptyPlaceholder={t('brackets:winnerFinals')}
                   medal
                 />
               }
@@ -573,8 +572,8 @@ export function TournamentPage() {
             role="group"
             aria-label={
               threePerson
-                ? '3-competitor bracket, 2nd seed versus 3rd seed, loser faces 1st seed, winners meet in the final'
-                : `${tournament.size}-competitor single-elimination bracket`
+                ? t('brackets:3CompetitorBracket2ndSeedVersus3rdSeed')
+                : t('brackets:v0CompetitorSingleEliminationBracket', { v0: tournament.size })
             }
           >
           {(skinSlug && bracketSkin) || compSkin ? (
@@ -635,22 +634,25 @@ export function TournamentPage() {
         </div>
         {emptyBracket ? (
           <EmptyHint
-            title={EMPTY_BRACKET_TITLE}
-            body={EMPTY_BRACKET_BODY}
+            title={tx(EMPTY_BRACKET_TITLE)}
+            body={tx(EMPTY_BRACKET_BODY)}
             action={
               <button type="button" className="btn" onClick={() => setNamesOpen(true)}>
-                Edit names
-              </button>
+                {t('brackets:editNames')}</button>
             }
           />
         ) : null}
       </div>
 
       {shownTheme === 'podium' ? <BracketMatEdgeBottom /> : null}
-      <div className="tournament__tools" role="region" aria-label="Bracket controls" hidden={menuHidden}>
+      <div className="tournament__tools" role="region" aria-label={t('brackets:bracketControls')} hidden={menuHidden}>
           {fillPlaced != null ? (
             <p className="tournament__fill-note" role="status">
-              <span>Placed {fillPlaced} from {fromWhite ? 'the Bracket Roster' : 'check-in'}.</span>
+              <span>
+                {t(fromWhite ? 'brackets:placedFromRoster' : 'brackets:placedFromCheckIn', {
+                  count: fillPlaced,
+                })}
+              </span>
               <button
                 type="button"
                 className="btn btn--white"
@@ -659,19 +661,18 @@ export function TournamentPage() {
                   setFillPlaced(null);
                 }}
               >
-                Undo
-              </button>
+                {t('brackets:undo')}</button>
             </p>
           ) : null}
           <div className="tournament__center">
             <p className="tournament__roundline">{bracketRoundLine(tournament, { includePlacement: !fromWhite })}</p>
             <label className="tournament__title">
-              <span>Division</span>
+              <span>{t('brackets:division')}</span>
               <input
                 value={tournament.title}
                 onChange={(event) => setTournamentTitle(event.target.value)}
-                placeholder="Division or class (optional)"
-                aria-label="Division or class name"
+                placeholder={t('brackets:divisionOrClassOptional')}
+                aria-label={t('brackets:divisionOrClassName')}
               />
             </label>
           </div>
@@ -692,24 +693,21 @@ export function TournamentPage() {
               className={`chip${cleanOn ? ' chip--on' : ''}`}
               onClick={() => setBracketClean(!cleanOn)}
             >
-              TV Clean
-            </button>
+              {t('brackets:tvClean')}</button>
             <button
               type="button"
               className="btn btn--ghost"
               disabled={!jumpTargetId}
               onClick={jumpToCurrentMatch}
             >
-              Current match
-            </button>
+              {t('brackets:currentMatch')}</button>
             {zoomedFromFit ? (
               <button
                 type="button"
                 className="btn btn--ghost"
                 onClick={() => zoomApiRef.current?.fitToBoard()}
               >
-                Fit
-              </button>
+                {t('brackets:fit')}</button>
             ) : null}
             <button
               type="button"
@@ -721,10 +719,10 @@ export function TournamentPage() {
                 setSizeOpen(true);
               }}
             >
-              {fromWhite ? tournament.size : placement === 'lineup' ? `Lineup ${tournament.size}` : tournament.size}
+              {fromWhite ? tournament.size : placement === 'lineup' ? t('brackets:lineupV0', { v0: tournament.size }) : tournament.size}
             </button>
             <button type="button" className="btn btn--ghost tournament__save-btn" onClick={openSaved}>
-              {named ? savedLabel : 'Save'}
+              {named ? savedLabel : t('brackets:save')}
             </button>
             <button
               type="button"
@@ -735,23 +733,20 @@ export function TournamentPage() {
                 setNamesOpen(true);
               }}
             >
-              Edit names
-            </button>
+              {t('brackets:editNames')}</button>
             {fromWhite ? (
               <button
                 type="button"
-                className="btn btn--ghost"
+                className="btn btn--ghost tournament__fill-btn"
                 onClick={() => {
                   unlinkBracketBout();
                   fillFromWhiteRoster(tournament.size);
                 }}
               >
-                Fill from Bracket Roster
-              </button>
+                {t('brackets:fillFromBracketRoster')}</button>
             ) : (
               <button type="button" className="btn btn--ghost" onClick={() => setCheckInOpen(true)}>
-                Fill from check-in
-              </button>
+                {t('brackets:fillFromCheckIn')}</button>
             )}
             <button
               type="button"
@@ -759,27 +754,24 @@ export function TournamentPage() {
               disabled={!undoReady}
               onClick={() => undoLastOutcome()}
             >
-              Undo last result
-            </button>
+              {t('brackets:undoLastResult')}</button>
             <button
               type="button"
               className="btn btn--ghost"
               disabled={!canReset}
               onClick={() => setConfirmReset(true)}
             >
-              Reset
-            </button>
+              {t('brackets:reset')}</button>
             <button
               type="button"
               className="chip tournament__menu-x"
-              aria-label="Hide bracket menu"
+              aria-label={t('brackets:hideBracketMenu')}
               onClick={(event) => {
                 event.stopPropagation();
                 hideBracketMenu();
               }}
             >
-              ×
-            </button>
+              {t('ios:text')}</button>
             <button
               type="button"
               className={`chip play-fs${fs.showFallback && !menuHidden ? ' chip--gold play-fs--nudge' : ''}`}
@@ -788,7 +780,7 @@ export function TournamentPage() {
                 hideBracketMenu();
               }}
             >
-              {IOS_WHITE_BUNDLE ? 'Hide menu' : !fs.tvStation ? 'Fullscreen' : 'Fullscreen · F'}
+              {IOS_WHITE_BUNDLE ? t('brackets:hideMenu') : !fs.tvStation ? t('timer:fullscreen') : t('timer:fullscreenF')}
             </button>
             {fromWhite ? (
               <button
@@ -797,8 +789,7 @@ export function TournamentPage() {
                 aria-pressed={tournament.weighIns}
                 onClick={() => setBracketWeighIns(!tournament.weighIns)}
               >
-                Weigh-ins
-              </button>
+                {t('brackets:weighIns')}</button>
             ) : null}
           </div>
       </div>
@@ -807,7 +798,7 @@ export function TournamentPage() {
         <button
           type="button"
           className="chip tournament__show-menu"
-          aria-label="Show menu"
+          aria-label={t('brackets:showMenu')}
           onPointerDown={(event) => {
             event.stopPropagation();
           }}
@@ -822,8 +813,7 @@ export function TournamentPage() {
             showBracketMenu();
           }}
         >
-          Menu
-        </button>
+          {t('brackets:menu')}</button>
       ) : null}
 
       {showMascot ? <KidsMascotDock lines={kidsWinLines(kidsChampion, kidsScore)} /> : null}
@@ -831,29 +821,35 @@ export function TournamentPage() {
       <Sheet
         className="sheet--names"
         open={namesOpen}
-        title={plainCoach && !IOS_WHITE_BUNDLE ? 'Student names' : 'Competitor names'}
+        title={
+          fromWhite || IOS_WHITE_BUNDLE
+            ? t('brackets:athleteNames')
+            : plainCoach
+              ? 'Student names'
+              : t('brackets:competitorNames')
+        }
         onClose={() => {
           setPendingPasteNames(null);
           setNamesOpen(false);
         }}
       >
         <p className="tournament__sheet-copy">
-          {tournament.size} {plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
-          {tournament.size === 1 ? '' : 's'}, one bracket
-          {byeCountHint(tournament)}.
+          {plainCoach && !fromWhite && !IOS_WHITE_BUNDLE
+            ? `${tournament.size} ${tournament.size === 1 ? 'student' : 'students'}, one bracket${byeCountHint(tournament)}.`
+            : t('brackets:fieldCount', { count: tournament.size, extra: translatedByeExtra(tournament) })}
           {threePerson
             ? fromWhite
-              ? ' The semifinal is 2 vs 3. The loser faces 1. Winners of those two matches meet in the final.'
-              : ' Semifinal is 2nd seed vs 3rd seed. The loser faces the 1st seed. Winners of those two matches meet in the final.'
+              ? t('brackets:theSemifinalIs2Vs3TheLoser')
+              : t('brackets:semifinalIs2ndSeedVs3rdSeedThe')
             : ''}
         </p>
         <label className="tournament__paste">
-          <span>Paste a list</span>
+          <span>{t('brackets:pasteAList')}</span>
           <textarea
             value={pasteDraft}
             rows={4}
-            placeholder="One name per line, or commas: Ana, Ben, Cam"
-            aria-label={plainCoach && !IOS_WHITE_BUNDLE ? 'Paste student names' : 'Paste competitor names'}
+            placeholder={t('brackets:oneNamePerLineOrCommasAnaBen')}
+            aria-label={plainCoach && !fromWhite && !IOS_WHITE_BUNDLE ? 'Paste student names' : t('brackets:pasteCompetitorNames')}
             onChange={(event) => setPasteDraft(event.target.value)}
             onPaste={(event) => {
               const names = parseNameList(event.clipboardData.getData('text'));
@@ -873,17 +869,13 @@ export function TournamentPage() {
             requestFillSeedNames(names);
           }}
         >
-          Fill bracket
-        </button>
+          {t('brackets:fillBracket')}</button>
         {pendingPasteNames != null ? (
           <div className="tournament__confirm" role="alert">
             <span>
-              You&apos;re editing the saved bracket &ldquo;{savedLabel}&rdquo;. Filling {pendingPasteNames.length}{' '}
-              name{pendingPasteNames.length === 1 ? '' : 's'} will overwrite it.
-            </span>
+              {t('brackets:fillOverwrite', { count: pendingPasteNames.length, board: savedLabel })}</span>
             <button type="button" className="btn" onClick={() => makeNewForPaste(pendingPasteNames)}>
-              Make a new one instead
-            </button>
+              {t('brackets:makeANewOneInstead')}</button>
             <button
               type="button"
               className="btn btn--ghost"
@@ -892,11 +884,10 @@ export function TournamentPage() {
                 setPendingPasteNames(null);
               }}
             >
-              Overwrite {savedLabel}
+              {t('brackets:overwrite')}{savedLabel}
             </button>
             <button type="button" className="btn btn--ghost" onClick={() => setPendingPasteNames(null)}>
-              Cancel
-            </button>
+              {t('common:cancel')}</button>
           </div>
         ) : null}
         {fromWhite ? (
@@ -907,8 +898,7 @@ export function TournamentPage() {
               fillFromWhiteRoster(tournament.size);
             }}
           >
-            Fill from Bracket Roster
-          </button>
+            {t('brackets:fillFromBracketRoster')}</button>
         ) : null}
         <ol className="tournament__seeds">
           {seeds.map((id, index) => (
@@ -920,14 +910,18 @@ export function TournamentPage() {
                   onChange={(value) => setSlotName(id, value)}
                   onPrefill={(prefill) => setSlotName(id, prefill.name)}
                   placeholder={
-                    fromWhite || IOS_WHITE_BUNDLE ? 'Competitor name' : plainCoach ? 'Student name' : seedPlaceholder(index)
+                    fromWhite || IOS_WHITE_BUNDLE
+                      ? t('brackets:athleteName')
+                      : plainCoach
+                        ? 'Student name'
+                        : seedPlaceholder(index)
                   }
                   ariaLabel={
                     fromWhite || IOS_WHITE_BUNDLE
-                      ? `Competitor ${index + 1}`
+                      ? t('brackets:athleteNameN', { n: index + 1 })
                       : plainCoach
                         ? `Student name ${index + 1}`
-                        : `Competitor ${index + 1}`
+                        : t('brackets:competitorN', { n: index + 1 })
                   }
                   names={fromWhite ? 'white' : plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
                 />
@@ -936,8 +930,7 @@ export function TournamentPage() {
           ))}
         </ol>
         <button type="button" className="btn" onClick={() => setNamesOpen(false)}>
-          Done
-        </button>
+          {t('timer:done')}</button>
       </Sheet>
       {IOS_WHITE_BUNDLE ? null : (
       <CheckInFillSheet
@@ -959,7 +952,7 @@ export function TournamentPage() {
       )}
       <Sheet
         open={sizeOpen}
-        title="Bracket size"
+        title={t('brackets:bracketSize')}
         onClose={() => {
           setSizeOpen(false);
           setPendingPlacement(null);
@@ -969,29 +962,17 @@ export function TournamentPage() {
         <p className="tournament__sheet-copy">
           {fromWhite ? (
             <>
-              Any count from 2 to {sizeMax}. A field of 3 plays 2 vs 3, the loser faces 1, and those
-              winners meet in the final. A field of 5 opens with 4 vs 5, and 1, 2, and 3 receive byes.
-              A field of 7 gives the bye to 1. Eight and up, and every other custom count, fill to the
-              next power of two with byes. Tap a size to apply it. Names that fit stay. Results on
-              this board clear. Brackets hold up to {sizeMax} competitors on this device.
-            </>
+              {t('brackets:whiteSizeHelp', { max: sizeMax })}</>
           ) : (
             <>
-              Any count from 2 to {sizeMax}. Seeded is the default. A field of 3 plays 2nd vs 3rd, the
-              loser faces the 1st seed, and those winners meet in the final. A field of 5 opens with 4th
-              vs 5th, and 1st, 2nd, and 3rd receive byes. A field of 7 gives the bye to the 1st seed.
-              Eight and up, and every other custom count, fill to the next power of two with those same
-              seeded byes. Tap a size to apply it. Names that fit stay. Results on this board clear.
-              {competitionSuite && !plainCoach
-                ? ' Brackets save up to 64 competitors on this device.'
-                : ' Mock Tournament stays at 16.'}
+              {t(competitionSuite && !plainCoach ? 'brackets:seededSizeSaveHelp' : 'brackets:seededSizeMockHelp', { max: sizeMax })}
             </>
           )}
         </p>
-        {fromWhite ? null : <p className="tournament__sheet-copy">Placement</p>}
+        {fromWhite ? null : <p className="tournament__sheet-copy">{t('brackets:placement')}</p>}
         {fromWhite ? null : (
         <>
-        <div className="tournament__size-presets" role="radiogroup" aria-label="Placement rules">
+        <div className="tournament__size-presets" role="radiogroup" aria-label={t('brackets:placementRules')}>
           <button
             type="button"
             role="radio"
@@ -999,7 +980,7 @@ export function TournamentPage() {
             className={`chip${placement === 'ibjjf' ? ' chip--on' : ''}`}
             onClick={() => requestPlacement('ibjjf')}
           >
-            {placementLabel('ibjjf')}
+            {tx(placementLabel('ibjjf'))}
           </button>
           <button
             type="button"
@@ -1008,16 +989,13 @@ export function TournamentPage() {
             className={`chip${placement === 'lineup' ? ' chip--on' : ''}`}
             onClick={() => requestPlacement('lineup')}
           >
-            Lineup
-          </button>
+            {t('brackets:lineup')}</button>
         </div>
         <p className="tournament__sheet-copy">
-          Lineup is the override. Names fill the bracket from the top, and byes sit on the last
-          first-round cards.
-        </p>
+          {t('brackets:lineupIsTheOverrideNamesFillTheBracket')}</p>
         </>
         )}
-        <div className="tournament__size-presets" role="group" aria-label="Size presets">
+        <div className="tournament__size-presets" role="group" aria-label={t('brackets:sizePresets')}>
           {presets.map((preset) => (
             <button
               key={preset}
@@ -1030,14 +1008,14 @@ export function TournamentPage() {
           ))}
         </div>
         <label className="tournament__custom-size">
-          <span>{fromWhite ? `Custom 2–${sizeMax}` : competitionSuite ? 'Custom 2–64' : 'Custom 3–15'}</span>
+          <span>{fromWhite ? t('brackets:custom2Sizemax', { sizeMax: sizeMax }) : competitionSuite ? t('brackets:custom264') : t('brackets:custom315')}</span>
           <input
             type="number"
             min={2}
             max={sizeMax}
             inputMode="numeric"
             value={customSize}
-            aria-label="Custom competitor count"
+            aria-label={t('brackets:customCompetitorCount')}
             onChange={(event) => setCustomSize(event.target.value)}
           />
         </label>
@@ -1050,17 +1028,13 @@ export function TournamentPage() {
             requestSize(next);
           }}
         >
-          Use custom size
-        </button>
+          {t('brackets:useCustomSize')}</button>
         {pendingSize != null ? (
           <div className="tournament__confirm" role="alert">
             <span>
-              You&apos;re editing the saved bracket &ldquo;{savedLabel}&rdquo;. Changing size to {pendingSize} will
-              overwrite it.
-            </span>
+              {t('brackets:sizeOverwrite', { board: savedLabel, size: pendingSize })}</span>
             <button type="button" className="btn" onClick={() => makeNewForSize(pendingSize)}>
-              Make a new one instead
-            </button>
+              {t('brackets:makeANewOneInstead')}</button>
             <button
               type="button"
               className="btn btn--ghost"
@@ -1070,50 +1044,41 @@ export function TournamentPage() {
                 applySize(target);
               }}
             >
-              Overwrite {savedLabel}
+              {t('brackets:overwrite')}{savedLabel}
             </button>
             <button type="button" className="btn btn--ghost" onClick={() => setPendingSize(null)}>
-              Cancel
-            </button>
+              {t('common:cancel')}</button>
           </div>
         ) : null}
         {pendingPlacement != null ? (
           <div className="tournament__confirm">
             <span>
-              Switching to {placementLabel(pendingPlacement)} clears results and
-              rebuilds the draw. Names stay in seed order.
-            </span>
+              {t('brackets:switchingClears', { placement: tx(placementLabel(pendingPlacement)) })}</span>
             <button type="button" className="btn" onClick={() => applyPlacementNow(pendingPlacement)}>
-              Change placement
-            </button>
+              {t('brackets:changePlacement')}</button>
             <button type="button" className="btn btn--ghost" onClick={() => setPendingPlacement(null)}>
-              Keep placement
-            </button>
+              {t('brackets:keepPlacement')}</button>
           </div>
         ) : null}
       </Sheet>
-      <Sheet open={savedOpen} title="Saved brackets" onClose={() => setSavedOpen(false)}>
+      <Sheet open={savedOpen} title={t('brackets:savedBrackets')} onClose={() => setSavedOpen(false)}>
         <p className="tournament__sheet-copy">
-          Name this board (Gi Blue Belt, Kids, No-Gi) and keep several on this device. Switching
-          leaves every saved bracket as you left it.
-        </p>
+          {t('brackets:nameThisBoardGiBlueBeltKidsNo')}</p>
         <label className="tournament__title">
-          <span>Name</span>
+          <span>{t('brackets:name2')}</span>
           <input
             value={saveName}
             onChange={(event) => setSaveName(event.target.value)}
-            placeholder="Gi Blue Belt"
+            placeholder={t('brackets:giBlueBelt')}
             maxLength={80}
-            aria-label="Saved bracket name"
+            aria-label={t('brackets:savedBracketName')}
           />
         </label>
         <div className="tournament__save-actions">
           <button type="button" className="btn" onClick={saveCurrent}>
-            Save
-          </button>
+            {t('brackets:save')}</button>
           <button type="button" className="btn btn--ghost" onClick={startNewBracket}>
-            New bracket
-          </button>
+            {t('brackets:newBracket')}</button>
         </div>
         <ul className="tournament__saved">
           {library.saved.map((row) => {
@@ -1128,7 +1093,7 @@ export function TournamentPage() {
                   <strong>{displayBracketName(row)}</strong>
                   <span>
                     {bracketRoundLine(row.board, { includePlacement: !fromWhite })}
-                    {active ? ' · Open' : ''}
+                    {active ? t('brackets:open') : ''}
                   </span>
                 </button>
                 {library.saved.length > 1 ? (
@@ -1140,8 +1105,7 @@ export function TournamentPage() {
                       deleteBracket(row.id);
                     }}
                   >
-                    Remove
-                  </button>
+                    {t('brackets:remove')}</button>
                 ) : null}
               </li>
             );
@@ -1156,7 +1120,7 @@ export function TournamentPage() {
       </Sheet>
       <Sheet
         open={confirmReset}
-        title="Reset this bracket?"
+        title={t('brackets:resetThisBracket')}
         onClose={() => setConfirmReset(false)}
         footer={
           <>
@@ -1168,18 +1132,14 @@ export function TournamentPage() {
                 setConfirmReset(false);
               }}
             >
-              Yes, clear bracket
-            </button>
+              {t('brackets:yesClearBracket')}</button>
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmReset(false)}>
-              Keep bracket
-            </button>
+              {t('brackets:keepBracket')}</button>
           </>
         }
       >
         <p className="tournament__sheet-copy">
-          This clears names and results on the open board. Other saved brackets stay put. Keep this
-          one unless you mean to start over.
-        </p>
+          {t('brackets:thisClearsNamesAndResultsOnTheOpen')}</p>
       </Sheet>
     </main>
   );
@@ -1206,6 +1166,12 @@ function byeCountHint(current: { size: number; placement?: string }): string {
   const byes = byeCountFor(current.size, placementOf(current));
   if (!byes) return '';
   return `, plus ${byes} ${byes === 1 ? 'bye' : 'byes'}`;
+}
+
+function translatedByeExtra(current: { size: number; placement?: string }): string {
+  const byes = byeCountFor(current.size, placementOf(current));
+  if (!byes) return '';
+  return t('brackets:byeExtra', { count: byes, byes });
 }
 
 function sideRoundLabel(threePerson: boolean, prefix: RoundPrefix, side: 'left' | 'right'): string {
@@ -1246,9 +1212,9 @@ function RoundColumn({
   return (
     <div className={`bracket__round bracket__round--${ids.length}`}>
       <h2>
-        <span>{label}</span>
+        <span>{tx(label)}</span>
       </h2>
-      {detail ? <p className="bracket__path">{detail}</p> : null}
+      {detail ? <p className="bracket__path">{tx(detail)}</p> : null}
       <div className="bracket__matches">
         {pairs
           ? pairs.map((pair) => (
@@ -1348,7 +1314,7 @@ function MatchCard({
       className={`t-match${finals ? ' t-match--final' : ''}${live ? ' t-match--live' : ''}${
         upNext ? ' t-match--next' : ''
       }${hasResult ? ' t-match--done' : ''}${bye ? ' t-match--bye' : ''}${folded ? ' t-match--fold' : ''}`}
-      aria-label={listLabel ?? matchAriaLabel(isThreePersonBracket(tournament), matchId)}
+      aria-label={listLabel ?? tx(matchAriaLabel(isThreePersonBracket(tournament), matchId))}
     >
       {portrait && !finals ? (
         <div className="bracket-list__head">
@@ -1368,16 +1334,15 @@ function MatchCard({
       ) : null}
       {live && !hasResult ? (
         <p className="t-live-pill" role="status">
-          LIVE
-        </p>
+          {t('brackets:live')}</p>
       ) : null}
       {finals ? (
         <div className={portrait ? 'bracket-list__head' : undefined}>
           {portrait ? <BullpenDot mark={dot} /> : null}
           <div className="bracket-list__titles">
             <p className="t-match__finals-label">
-              <span>Championship match</span>
-              <strong>Finals</strong>
+              <span>{t('brackets:championshipMatch')}</span>
+              <strong>{t('brackets:finals')}</strong>
             </p>
             {metaLine}
           </div>
@@ -1405,26 +1370,24 @@ function MatchCard({
       {folded ? null : (
         <div className="t-match__play">
           {bye ? (
-            <p className="t-bye-note">Advances</p>
+            <p className="t-bye-note">{t('brackets:advances')}</p>
           ) : (
             <button
               type="button"
               className="t-score"
               onClick={openScore}
-              aria-label={`Open ${roundLabel(matchId)} on scoreboard`}
+              aria-label={t('brackets:openV0OnScoreboard', { v0: tx(roundLabel(matchId)) })}
             >
-              Score
-            </button>
+              {t('brackets:score')}</button>
           )}
           {hasResult ? (
             <button
               type="button"
               className="t-undo"
               onClick={() => undoMatchOutcome(matchId)}
-              aria-label={`Undo ${roundLabel(matchId)} result`}
+              aria-label={t('brackets:undoV0Result', { v0: tx(roundLabel(matchId)) })}
             >
-              Undo
-            </button>
+              {t('brackets:undo')}</button>
           ) : null}
         </div>
       )}
@@ -1482,12 +1445,12 @@ function SlotRow({
   const winnerLabel = feeder ? winnerOfLabel(feeder, isThreePersonBracket(tournament)) : null;
   const placeholder =
     isThreePersonBracket(tournament) && id === THREE_PERSON_LOSER_SLOT
-      ? 'Loser'
+      ? t('brackets:loser')
       : seedIndex >= 0
-        ? plainCoach && !IOS_WHITE_BUNDLE
+        ? plainCoach && !IOS_WHITE_BUNDLE && !slotFromWhite
           ? 'Student name'
-          : seedPlaceholder(seedIndex)
-        : winnerLabel ?? 'Winner';
+          : tx(seedPlaceholder(seedIndex))
+        : winnerLabel ?? t('brackets:slotWinner');
   const onBracketRoster = slotFromWhite || IOS_WHITE_BUNDLE;
   const rosterEntry = onBracketRoster ? findBracketRosterName(bracketRoster.entries, name) : undefined;
   const presence = onBracketRoster ? rowPresence(name, rosterEntry) : 'empty';
@@ -1517,7 +1480,7 @@ function SlotRow({
   if (bye) {
     return (
       <div className="t-slot t-slot--bye">
-        <span className="t-slot__bye">BYE</span>
+        <span className="t-slot__bye">{t('brackets:bye')}</span>
       </div>
     );
   }
@@ -1542,11 +1505,11 @@ function SlotRow({
           <span
             className={`t-slot__belt t-slot__belt--${beltChipKey(belt)}`}
             title={canonicalBelt(belt) || belt}
-            aria-label={`${canonicalBelt(belt) || belt} belt`}
+            aria-label={t('brackets:v0Belt', { v0: canonicalBelt(belt) || belt })}
           />
         ) : null}
         <div className="t-slot__name">
-          {openBye && !name.trim() ? <span className="t-slot__bye">BYE</span> : null}
+          {openBye && !name.trim() ? <span className="t-slot__bye">{t('brackets:bye')}</span> : null}
           <RosterNameField
             value={name}
             onChange={(value) => setSlotName(id, value)}
@@ -1557,7 +1520,10 @@ function SlotRow({
                 ? `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} student${
                     seedIndex >= 0 ? ` ${seedIndex + 1}` : ''
                   }`
-                : `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} competitor`
+                : t('brackets:slotCompetitor', {
+                    round: tx(roundLabel(matchId)),
+                    edge: side === 'a' ? t('brackets:edgeTop') : t('brackets:edgeBottom'),
+                  })
             }
             names={plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
             compact
@@ -1572,7 +1538,7 @@ function SlotRow({
         </div>
       ) : null}
       {hideMarks ? null : (
-        <div className="t-slot__marks" role="group" aria-label="Bout result">
+        <div className="t-slot__marks" role="group" aria-label={t('brackets:boutResult')}>
           <button
             type="button"
             className={`t-mark t-mark--win${winOn ? ' is-on' : ''}`}
@@ -1580,8 +1546,7 @@ function SlotRow({
             aria-haspopup="dialog"
             onClick={() => setSheet('win')}
           >
-            Win
-          </button>
+            {t('brackets:win')}</button>
           <button
             type="button"
             className={`t-mark t-mark--dq${dqOn ? ' is-on' : ''}`}
@@ -1589,14 +1554,13 @@ function SlotRow({
             aria-haspopup="dialog"
             onClick={() => setSheet('dq')}
           >
-            DQ
-          </button>
+            {t('brackets:dq')}</button>
         </div>
       )}
       <OutcomePickSheet
         portal
         open={sheet}
-        title={sheet === 'dq' ? `${label} DQ` : `${label} win`}
+        title={sheet === 'dq' ? t('brackets:labelDq', { label: label }) : t('brackets:labelWin', { label: label })}
         onClose={() => setSheet(null)}
         onPickWin={(method) => {
           setMatchOutcome(matchId, side, { call: 'win', method });
@@ -1609,8 +1573,7 @@ function SlotRow({
       />
       {IOS_WHITE_BUNDLE || !(sent && linked?.linkedStudentId) ? null : (
         <button type="button" className="btn btn--ghost" onClick={() => setSendOpen(true)}>
-          Send to student
-        </button>
+          Send to student</button>
       )}
       {IOS_WHITE_BUNDLE || !(sent && linked?.linkedStudentId) ? null : (
         <SendCompetitionSheet
@@ -1685,6 +1648,17 @@ function slotBelt(
   return findStudentByName(cards, trimmed)?.belt ?? '';
 }
 
+function portraitMatchBit(match: string): string {
+  const number = /^Match (\d+)$/.exec(match);
+  if (number) return t('brackets:matchN', { n: Number(number[1]) });
+  return tx(match);
+}
+
+function portraitListLabel(round: string, match: string): string {
+  if (round === 'Championship match') return t('brackets:championshipFinals');
+  return t('brackets:roundDotMatch', { round: tx(round), match: portraitMatchBit(match) });
+}
+
 function PortraitBracketList({
   liveMatchId,
   nextMatchId,
@@ -1699,10 +1673,10 @@ function PortraitBracketList({
   const tournament = useTournamentState();
   const groups = portraitRoundGroups(tournament);
   return (
-    <div className="bracket-list" data-testid="portrait-bracket-list" role="group" aria-label="Matches in play order">
+    <div className="bracket-list" data-testid="portrait-bracket-list" role="group" aria-label={t('brackets:matchesInPlayOrder')}>
       {groups.map((group) => (
-        <section key={group.id} className="bracket-list__group" data-round={group.id} aria-label={group.header}>
-          <h2 className="bracket-list__round">{group.header}</h2>
+        <section key={group.id} className="bracket-list__group" data-round={group.id} aria-label={tx(group.header)}>
+          <h2 className="bracket-list__round">{tx(group.header)}</h2>
           <div className="bracket-list__matches">
             {group.matches.map((match) => (
               <MatchCard
@@ -1710,16 +1684,16 @@ function PortraitBracketList({
                 matchId={match.id}
                 liveMatchId={liveMatchId}
                 nextMatchId={nextMatchId}
-                listLabel={match.label}
-                listRound={match.round}
-                listMatch={match.match}
+                listLabel={portraitListLabel(match.round, match.match)}
+                listRound={tx(match.round)}
+                listMatch={portraitMatchBit(match.match)}
               />
             ))}
           </div>
         </section>
       ))}
-      <section className="bracket-list__group" data-round="champion" aria-label="Champion">
-        <h2 className="bracket-list__round">Champion</h2>
+      <section className="bracket-list__group" data-round="champion" aria-label={t('brackets:champion')}>
+        <h2 className="bracket-list__round">{t('brackets:champion')}</h2>
         {champion}
         {places}
       </section>
@@ -1753,7 +1727,7 @@ function ChampionCard({
   medal?: boolean;
 }) {
   const nameList = fromWhite ? 'white' : forStudents && !IOS_WHITE_BUNDLE ? 'student' : 'competitor';
-  const placeholder = emptyPlaceholder ?? 'Winner';
+  const placeholder = emptyPlaceholder ?? t('brackets:slotWinner');
   return (
     <div className={`bracket__champ${champLabel ? ' is-filled' : ''}${kidsWin ? ' is-kids-win' : ''}${shownTheme === 'podium' ? ' bracket__champ--podium' : ''}${medal ? ' bracket__champ--medal' : ''}`}>
       {shownTheme === 'podium' ? (
@@ -1766,7 +1740,7 @@ function ChampionCard({
               onChange={(value) => setSlotName('champion', value)}
               onPrefill={(prefill) => setSlotName('champion', prefill.name)}
               placeholder={placeholder}
-              ariaLabel="Champion"
+              ariaLabel={t('brackets:champion')}
               names={nameList}
               compact
             />
@@ -1777,13 +1751,13 @@ function ChampionCard({
           <BeltRail kind="tournament" />
           <span className="bracket__champ-title">
             {medal ? <MedalMark /> : null}
-            {kidsWin ? 'Winner' : 'Champion'}
+            {kidsWin ? t('scoreboard:bannerWinner') : t('brackets:champion')}
           </span>
           {champLabel ? (
             <p
               className="bracket__champ-flash"
               role="status"
-              aria-label={kidsWin && kidsScore ? `${kidsChampion}, ${kidsScore}` : champLabel}
+              aria-label={kidsWin && kidsScore ? t('brackets:kidschampionKidsscore', { kidsChampion: kidsChampion, kidsScore: kidsScore }) : champLabel}
             >
               {champLabel}
               {kidsWin && kidsScore ? <strong className="kids-champ-score">{kidsScore}</strong> : null}
@@ -1794,7 +1768,7 @@ function ChampionCard({
               onChange={(value) => setSlotName('champion', value)}
               onPrefill={(prefill) => setSlotName('champion', prefill.name)}
               placeholder={placeholder}
-              ariaLabel="Champion"
+              ariaLabel={t('brackets:champion')}
               names={nameList}
               compact
             />
@@ -1807,13 +1781,13 @@ function ChampionCard({
 
 function PlaceTabs({ second, third }: { second: string; third: string[] }) {
   return (
-    <div className="comp-places" aria-label="Second and third place">
+    <div className="comp-places" aria-label={t('brackets:secondAndThirdPlace')}>
       <span className={`comp-places__tab comp-places__tab--2nd${second ? ' is-filled' : ''}`}>
-        <b>2nd</b>
+        <b>{t('brackets:2nd')}</b>
         {second ? <em>{second}</em> : null}
       </span>
       <span className={`comp-places__tab comp-places__tab--3rd${third.length ? ' is-filled' : ''}`}>
-        <b>3rd</b>
+        <b>{t('brackets:3rd')}</b>
         {third.length ? <em>{third.join(' & ')}</em> : null}
       </span>
     </div>

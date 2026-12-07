@@ -8,13 +8,14 @@ import {
   customSkinValue,
   customSkinsAtCap,
 } from '../lib/customSkin';
-import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { CUSTOM_SKIN_CAPTURE_ID, CUSTOM_SKIN_LIBRARY_ID } from '../lib/photoCapture';
 import { dispatchMatch, getMatch } from '../lib/matchStore';
 import { DEFAULT_SCOREBOARD_SKIN } from '../lib/scoreboardSkin';
 import { getTrainingSkin, setTrainingSkin } from '../lib/trainingSkin';
 import { installCustomSkinSync, pullCustomSkins } from '../lib/customSkinInstall';
+import { tx, t } from '../i18n/t.ts';
 import {
+
   deleteCustomSkin,
   hydrateCustomSkins,
   listCustomSkins,
@@ -77,9 +78,7 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
   if (!enabled) return { options: [], showMine: false, mineExtra: null };
 
   const full = customSkinsAtCap(summaries.length);
-  const rightsNotice = IOS_WHITE_BUNDLE
-    ? "Use only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to."
-    : CUSTOM_SKIN_RIGHTS_NOTICE;
+  const rightsNotice = t('scoreboard:uploadRights');
   const options: SkinPickerOption[] = summaries.flatMap((skin) => {
     const id = customSkinValue(skin.id);
     if (!id) return [];
@@ -131,7 +130,7 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
         </div>
         <PhotoDeleteConfirm
           open={pendingDeleteId != null}
-          title={DELETE_PHOTO_SKIN_TITLE}
+          title={tx(DELETE_PHOTO_SKIN_TITLE)}
           body="This removes the picture from My skins."
           onCancel={() => setPendingDeleteId(null)}
           onConfirm={commitDelete}
@@ -145,7 +144,7 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
         <>
           <input
             className="skin-pick__rename"
-            aria-label={`Rename ${option.label}`}
+            aria-label={t('common:renameV0', { v0: option.label })}
             defaultValue={option.label}
             maxLength={40}
             onClick={(event) => event.stopPropagation()}
@@ -158,7 +157,7 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
           <button
             type="button"
             className="skin-pick__delete"
-            aria-label={`Delete ${option.label}`}
+            aria-label={t('common:deleteV0', { v0: option.label })}
             onClick={(event) => {
               event.stopPropagation();
               event.preventDefault();
@@ -166,8 +165,7 @@ export function useCustomSkinSection(enabled: boolean, onPick: (skinValue: strin
             }}
           >
             <span className="skin-pick__delete-mark" aria-hidden="true">
-              ×
-            </span>
+              {t('ios:text')}</span>
           </button>
         </>
       );

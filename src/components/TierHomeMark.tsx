@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { PlayExitMark } from './PlayExitMark';
 import { submenuHomeTarget } from '../lib/submenuNav';
+import { t } from '../i18n/t.ts';
+
 
 type HomeProps = {
   /** Tier picker. Student Edition preview keeps ?student=1 so the home card stays open. */
@@ -11,7 +13,7 @@ type HomeProps = {
  * Size comes from --mark-home, which stays larger than the corner --mark-back. */
 export function TierHomeMark({ to = submenuHomeTarget() }: HomeProps) {
   return (
-    <Link className="tier-home" to={to} aria-label="Home">
+    <Link className="tier-home" to={to} aria-label={t('common:home')}>
       <img src="/advantage-icon.png" alt="" draggable={false} width={713} height={713} />
     </Link>
   );

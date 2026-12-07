@@ -35,6 +35,8 @@ import { saveRestoreChallenge } from '../lib/restoreChallenge';
 import { startSignedInRestore } from '../lib/restorePurchase';
 import { rememberRestoreSessionEmail } from '../lib/restoreSessionEmail';
 import { isWhiteRestoreEmail, rememberWhitePurchase, restoreHref } from '../lib/whiteUnlock';
+import { formatLaunchDate, t, tx } from '../i18n/t.ts';
+
 
 /** Owner 2026-11-23: hide Student, Media, Instructor, Pro and Pro + Cloud on /buy until they are for sale. */
 const SHOW_OTHER_PRODUCTS = false;
@@ -144,13 +146,13 @@ export function BuyWhitePage() {
       });
       const body = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !body.url) {
-        setStudentError(body.error || 'Checkout could not start.');
+        setStudentError(body.error || t('common:checkoutCouldNotStart'));
         setStudentPending(false);
         return;
       }
       window.location.assign(body.url);
     } catch {
-      setStudentError('Checkout could not start. Check your connection and try again.');
+      setStudentError(t('common:checkoutCouldNotStartCheckYourConnectionAnd'));
       setStudentPending(false);
     }
   }
@@ -207,26 +209,34 @@ export function BuyWhitePage() {
             <span className="belt-tip belt-tip--white buy__belt" aria-hidden="true">
               <span className="belt-tip__bar" />
             </span>
-            <p className="buy__kicker">Available now</p>
-            <h2>Advantage BJJ Scoreboard</h2>
-            <p className="buy__subtitle">{WHITE_BUY_SUBTITLE}</p>
+            <p className="buy__kicker">{t('common:availableNow')}</p>
+            <h2>{t('ios:advantageBjjScoreboard')}</h2>
+            <p className="buy__subtitle">{tx(WHITE_BUY_SUBTITLE)}</p>
             <p className="buy__price">
-              {formatUsdFromCents(whitePricing.listPriceCents)} <span>{WHITE_PRICE_DETAIL}</span>
+              {formatUsdFromCents(whitePricing.listPriceCents)} <span>{tx(WHITE_PRICE_DETAIL)}</span>
             </p>
-            {whitePricing.launchCopy ? <p className="buy__launch-price">{whitePricing.launchCopy}</p> : null}
-            <p>{WHITE_STRIPE_NOTE}</p>
-            <p className="buy__storage">{WHITE_STORAGE_LINE}</p>
+            {whitePricing.launchCopy ? (
+              <p className="buy__launch-price">
+                {t('common:launchPrice', {
+                  launch: formatUsdFromCents(whitePricing.launchPriceCents),
+                  date: formatLaunchDate(whitePricing.launchThrough ?? ''),
+                  list: formatUsdFromCents(whitePricing.listPriceCents),
+                })}
+              </p>
+            ) : null}
+            <p>{tx(WHITE_STRIPE_NOTE)}</p>
+            <p className="buy__storage">{tx(WHITE_STORAGE_LINE)}</p>
           </header>
 
-          <section className="buy__card buy__checkout" aria-label="Checkout">
+          <section className="buy__card buy__checkout" aria-label={t('common:checkout')}>
             <HalfOffCheckoutNote active={halfOff} />
             {checkout === 'success' ? (
               <p className="buy__status buy__status--ok" role="status">
                 {confirming
-                  ? 'Confirming that payment with Stripe.'
+                  ? t('common:confirmingThatPaymentWithStripe')
                   : record?.entitled
-                    ? 'Advantage BJJ Scoreboard is unlocked on this device.'
-                    : "That payment isn't confirmed. Nothing was unlocked."}
+                    ? t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')
+                    : t('common:thatPaymentIsnTConfirmedNothingWasUnlocked')}
               </p>
             ) : null}
             {checkout === 'success' && record?.entitled ? <AccountReference id={accountReference} /> : null}
@@ -237,18 +247,15 @@ export function BuyWhitePage() {
             ) : null}
             {checkout === 'cancel' ? (
               <p className="buy__status" role="status">
-                Checkout canceled. No charge was made.
-              </p>
+                {t('common:checkoutCanceledNoChargeWasMade')}</p>
             ) : null}
             {freeUnlock ? (
               <p className="buy__status buy__status--ok" role="status">
-                Advantage BJJ Scoreboard is unlocked at $0. No card was charged.
-              </p>
+                {t('common:advantageBjjScoreboardIsUnlockedAt0No')}</p>
             ) : null}
             {unlocked && !freeUnlock && checkout !== 'success' ? (
               <p className="buy__status buy__status--ok" role="status">
-                Advantage BJJ Scoreboard is unlocked on this device.
-              </p>
+                {t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')}</p>
             ) : null}
             {error ? (
               <p className="buy__status buy__status--bad" role="alert">
@@ -265,29 +272,27 @@ export function BuyWhitePage() {
               onCodeChange={setPromoInput}
               codeId="promotion-code"
               codeName="promotionCode"
-              codeLabel="Unlock or promo code"
+              codeLabel={t('common:unlockOrPromoCode')}
               onPromoCheckout={startCheckout}
             />
             <p className="buy__hint">
-              Optional. An unlock code opens Advantage BJJ Scoreboard on this device. A promo code applies at Stripe checkout.
-            </p>
+              {t('common:optionalAnUnlockCodeOpensAdvantageBjjScoreboard')}</p>
             {unlocked ? (
               <Link className="btn btn--white" to="/white">
-                Open Advantage BJJ Scoreboard
-              </Link>
+                {t('common:openAdvantageBjjScoreboard')}</Link>
             ) : null}
             {onMonthlyPlan ? (
               <p className="buy__switch-note" role="note" data-testid="monthly-switch-note">
-                {STOREFRONT_MONTHLY_CANCEL_NOTE}
+                {tx(STOREFRONT_MONTHLY_CANCEL_NOTE)}
               </p>
             ) : null}
             {!unlocked || onMonthlyPlan || promoInput.trim() ? (
               <button className="btn btn--white" type="button" onClick={() => void onCheckoutClick()} disabled={pending}>
                 {pending
-                  ? 'Opening checkout…'
+                  ? t('common:openingCheckout')
                   : unlocked && !(onMonthlyPlan && !promoInput.trim())
-                    ? 'Apply code'
-                    : `Continue to checkout — ${checkoutPriceLabel}`}
+                    ? t('common:applyCode')
+                    : t('common:continueToCheckoutCheckoutpricelabel', { checkoutPriceLabel: checkoutPriceLabel })}
               </button>
             ) : null}
             {/* TODO: Replace these placeholder store actions with the real App Store and Google Play listing URLs when those pages exist. Do not use official badge artwork. */}
@@ -296,52 +301,50 @@ export function BuyWhitePage() {
                 className="btn btn--ghost buy__store"
                 href="#"
                 aria-disabled="true"
-                aria-label="App Store, coming soon"
+                aria-label={t('common:appStoreComingSoon')}
                 onClick={(event) => event.preventDefault()}
               >
-                App Store · Coming soon
-              </a>
+                {t('common:appStoreComingSoon2')}</a>
               <a
                 className="btn btn--ghost buy__store"
                 href="#"
                 aria-disabled="true"
-                aria-label="Google Play, coming soon"
+                aria-label={t('common:googlePlayComingSoon')}
                 onClick={(event) => event.preventDefault()}
               >
-                Google Play · Coming soon
-              </a>
+                {t('common:googlePlayComingSoon2')}</a>
             </div>
             <p>
-              <Link to="/terms">Terms of Service</Link>
+              <Link to="/terms">{t('common:termsOfService')}</Link>
               {' · '}
-              <Link to="/privacy">Privacy Policy</Link>
+              <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
               {' · '}
-              <Link to={PRODUCTS_PATH}>All editions</Link>
+              <Link to={PRODUCTS_PATH}>{t('common:allEditions')}</Link>
             </p>
           </section>
 
           <section className="buy__card">
             <div className="buy__block">
-              <h3>Included</h3>
+              <h3>{t('ios:included')}</h3>
               <ul>
                 {WHITE_INCLUDED.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{tx(item)}</li>
                 ))}
               </ul>
             </div>
             <div className="buy__block">
-              <h3>Features</h3>
+              <h3>{t('common:features')}</h3>
               <ul>
                 {WHITE_FEATURES.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{tx(item)}</li>
                 ))}
               </ul>
             </div>
           </section>
 
           {unlocked ? null : (
-            <section className="buy__card buy__restore" aria-label="Already purchased">
-              <p>{BUY_RESTORE_COPY}</p>
+            <section className="buy__card buy__restore" aria-label={t('common:alreadyPurchased')}>
+              <p>{tx(BUY_RESTORE_COPY)}</p>
               <button
                 className="btn btn--white"
                 type="button"
@@ -362,8 +365,7 @@ export function BuyWhitePage() {
                   })();
                 }}
               >
-                Restore
-              </button>
+                {t('common:restore')}</button>
             </section>
           )}
 
@@ -377,7 +379,7 @@ export function BuyWhitePage() {
             extras={{
               student: (
                 <>
-                  {studentOpen ? null : <p>Not for sale on this page.</p>}
+                  {studentOpen ? null : <p>{t('common:notForSaleOnThisPage')}</p>}
                   {studentError ? (
                     <p className="buy__status buy__status--bad" role="alert">
                       {studentError}
@@ -388,8 +390,8 @@ export function BuyWhitePage() {
                       <HalfOffCheckoutNote active={halfOff} />
                       <button className="btn btn--white" type="submit" disabled={studentPending}>
                         {studentPending
-                          ? 'Opening checkout…'
-                          : `Continue to checkout — ${formatUsdFromCents(STUDENT_LIST_PRICE_CENTS)}`}
+                          ? t('common:openingCheckout')
+                          : t('common:continueToCheckoutV0', { v0: formatUsdFromCents(STUDENT_LIST_PRICE_CENTS) })}
                       </button>
                     </form>
                   ) : null}

@@ -216,15 +216,20 @@ test('the homepage footer has an Alpha test login link and a 44px tap target', (
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   assert.match(page, /<AlphaTesterLink \/>/);
   assert.doesNotMatch(page, /Open the app|sf-edition-entry|Alpha testers/);
-  assert.match(page, /to="\/privacy">Privacy Policy</);
-  assert.match(page, /to="\/terms">Terms of Service</);
+  assert.match(page, /to="\/faq">\{t\('ios:faq'\)\}</);
+  const faq = page.indexOf('to="/faq"');
+  const privacy = page.indexOf('to="/privacy"');
+  const terms = page.indexOf('to="/terms"');
+  assert.ok(faq > -1 && faq < privacy && privacy < terms, 'FAQ sits with the other footer links, before Privacy and Terms');
+  assert.match(page, /to="\/privacy">\{siteT\('Privacy Policy'\)\}</);
+  assert.match(page, /to="\/terms">\{siteT\('Terms of Service'\)\}</);
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   assert.match(css, /\.home\.home--store \.sf-footer-links a \{[^}]*min-height:\s*44px/s);
 });
 
 test('the homepage hero has a plain Coming soon to the App Store line, not a badge or link', () => {
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
-  assert.match(hero, /<p className="sfh-appstore">Coming soon to the App Store<\/p>/);
+  assert.match(hero, /<p className="sfh-appstore">\{siteT\('Coming soon to the App Store'\)\}<\/p>/);
   assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
   const around = hero.slice(hero.indexOf('sfh-appstore') - 80, hero.indexOf('sfh-appstore') + 120);
   assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
@@ -275,8 +280,11 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   assert.match(hero, /<StorefrontOffer placement="hero" \/>/);
   assert.match(css, /\.sfh-monthly \{[^}]*background:\s*var\(--logo-blue, #004eba\)/s);
   assert.match(css, /\.sfh-monthly-price \{[^}]*background:\s*#fff/s);
-  assert.match(css, /\.sfh-store \{[^}]*background:\s*#000/s);
-  assert.match(css, /\.sfh-store \{[^}]*color:\s*#fff/s);
+  assert.match(hero, /\/badges\/app-store-/);
+  assert.match(hero, /\/badges\/google-play-/);
+  assert.match(css, /\.sfh-badge--apple \{\s*height:\s*40px/s);
+  assert.match(css, /\.sfh-badge-pad \{[^}]*padding:\s*10px/s);
+  assert.doesNotMatch(css, /\.sfh-store \{[^}]*background:\s*#000/s);
   assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
 });
 
@@ -365,7 +373,7 @@ test('homepage feature sections zigzag card and picture, and stack the picture f
     'Bracket Roster: picture left, card right, after Mock tournament',
   );
   assert.match(roster, /className="sf-between sf-between--roster"/);
-  assert.match(roster, /aria-label="Open Bracket Roster"/);
+  assert.match(roster, /aria-label=\{siteT\('Open Bracket Roster'\)\}/);
   const matAt = page.indexOf('id="on-the-mat"');
   const mat = page.slice(page.lastIndexOf('<section', matAt), page.indexOf('id="round-timer"'));
   assert.ok(
@@ -533,10 +541,10 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
 test('the White buy page has clearly marked App Store and Google Play placeholders', () => {
   const page = readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8');
   assert.match(page, /TODO: Replace these placeholder store actions/);
-  assert.match(page, /aria-label="App Store, coming soon"/);
-  assert.match(page, /aria-label="Google Play, coming soon"/);
-  assert.match(page, /App Store · Coming soon/);
-  assert.match(page, /Google Play · Coming soon/);
+  assert.match(page, /aria-label=\{t\('common:appStoreComingSoon'\)\}/);
+  assert.match(page, /aria-label=\{t\('common:googlePlayComingSoon'\)\}/);
+  assert.match(page, /t\('common:appStoreComingSoon2'\)/);
+  assert.match(page, /t\('common:googlePlayComingSoon2'\)/);
   assert.match(page, /href="#"/);
   assert.match(page, /event\.preventDefault\(\)/);
   assert.doesNotMatch(page, /apps\.apple\.com|play\.google\.com/i);

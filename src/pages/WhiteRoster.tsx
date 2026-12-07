@@ -3,7 +3,9 @@ import { BeltTip } from '../components/BeltTip';
 import { SubmenuMarks } from '../components/TierHomeMark';
 import { WhiteBeltPicker } from '../components/WhiteBeltPicker';
 import { useWhiteRosterState } from '../hooks/useStores';
+import { t } from '../i18n/t.ts';
 import {
+
   addWhiteMatchName,
   removeWhiteMatchName,
   updateWhiteMatchName,
@@ -27,7 +29,7 @@ export function WhiteRosterPage() {
   const addName = () => {
     const saved = addWhiteMatchName(name, belt);
     if (!saved) {
-      setAddError('Enter a name and pick a belt.');
+      setAddError(t('roster:enterANameAndPickABelt'));
       return;
     }
     setName('');
@@ -47,7 +49,7 @@ export function WhiteRosterPage() {
     if (!editingId) return;
     const saved = updateWhiteMatchName(editingId, editName, editBelt);
     if (!saved) {
-      setEditError('Enter a name and belt. That name may already be saved.');
+      setEditError(t('roster:enterANameAndBeltThatNameMay'));
       return;
     }
     setEditingId(null);
@@ -58,12 +60,11 @@ export function WhiteRosterPage() {
     <main className="white-roster">
       <SubmenuMarks to="/white" />
       <header className="white-roster__head">
-        <p className="white-roster__eyebrow">Advantage BJJ Scoreboard</p>
-        <h1>Match names</h1>
+        <p className="white-roster__eyebrow">{t('ios:advantageBjjScoreboard')}</p>
+        <h1>{t('roster:matchNames')}</h1>
       </header>
       <p className="white-roster__lead">
-        Competitor names and belt ranks for the scoreboard. Saved on this device only.
-      </p>
+        {t('roster:competitorNamesAndBeltRanksForTheScoreboard')}</p>
 
       <form
         className="white-roster__add"
@@ -73,12 +74,11 @@ export function WhiteRosterPage() {
         }}
       >
         <label>
-          Competitor name
-          <input
+          {t('roster:competitorName')}<input
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Name for a match"
-            aria-label="Competitor name"
+            placeholder={t('roster:nameForAMatch')}
+            aria-label={t('brackets:competitorName')}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -86,8 +86,7 @@ export function WhiteRosterPage() {
         </label>
         <WhiteBeltPicker belt={belt} onBelt={setBelt} />
         <button type="submit" className="btn">
-          Add name
-        </button>
+          {t('roster:addName')}</button>
         {addError ? <p className="roster-edit__error">{addError}</p> : null}
       </form>
 
@@ -104,11 +103,10 @@ export function WhiteRosterPage() {
                   }}
                 >
                   <label>
-                    Competitor name
-                    <input
+                    {t('roster:competitorName')}<input
                       value={editName}
                       onChange={(event) => setEditName(event.target.value)}
-                      aria-label={`Edit ${entry.name}`}
+                      aria-label={t('brackets:editV0', { v0: entry.name })}
                       autoComplete="off"
                     />
                   </label>
@@ -116,11 +114,9 @@ export function WhiteRosterPage() {
                   {editError ? <p className="roster-edit__error">{editError}</p> : null}
                   <div className="white-roster__actions">
                     <button type="submit" className="btn">
-                      Save
-                    </button>
+                      {t('brackets:save')}</button>
                     <button type="button" className="btn btn--ghost" onClick={() => setEditingId(null)}>
-                      Cancel
-                    </button>
+                      {t('common:cancel')}</button>
                   </div>
                 </form>
               ) : (
@@ -135,8 +131,7 @@ export function WhiteRosterPage() {
                       className="btn btn--ghost"
                       onClick={() => startEdit(entry.id, entry.name, entry.belt)}
                     >
-                      Edit
-                    </button>
+                      {t('brackets:edit')}</button>
                     {pendingRemove === entry.id ? (
                       <button
                         type="button"
@@ -146,8 +141,7 @@ export function WhiteRosterPage() {
                           setPendingRemove(null);
                         }}
                       >
-                        Confirm remove
-                      </button>
+                        {t('brackets:confirmRemove')}</button>
                     ) : (
                       <button
                         type="button"
@@ -157,8 +151,7 @@ export function WhiteRosterPage() {
                           setEditingId(null);
                         }}
                       >
-                        Remove
-                      </button>
+                        {t('brackets:remove')}</button>
                     )}
                   </div>
                 </div>
@@ -167,7 +160,7 @@ export function WhiteRosterPage() {
           ))}
         </ul>
       ) : (
-        <p className="white-roster__empty">No names yet. Add a competitor name and belt for the scoreboard.</p>
+        <p className="white-roster__empty">{t('roster:noNamesYetAddACompetitorNameAnd')}</p>
       )}
     </main>
   );

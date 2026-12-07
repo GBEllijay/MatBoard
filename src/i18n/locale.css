@@ -1,0 +1,11 @@
+/*
+ * Japanese type. One rule for every skin: kana has no case, and letter-spacing
+ * pulls CJK glyphs apart. English (:lang(en)) is unchanged.
+ * Ma Shan Zheng is a Chinese face; the seal uses the Japanese stack instead.
+ */
+:lang(ja),
+:lang(ja) * {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+}

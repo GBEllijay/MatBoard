@@ -8,8 +8,8 @@ import {
   PLAY_EXIT_HOME,
   playExitDestination,
   playExitKeepsParentExit,
-  playExitLabel,
 } from '../lib/playExit';
+import { t } from '../i18n/t.ts';
 
 /** Drift past this and the press is a scroll, not a hold-for-home. */
 const MOVE_CANCEL_PX = 12;
@@ -76,7 +76,7 @@ export function PlayExitMark({ onExit, to = PLAY_EXIT_HOME }: Props) {
       to={to}
       draggable={false}
       className={armed ? 'play-exit is-armed' : 'play-exit'}
-      aria-label={playExitLabel(to)}
+      aria-label={to === PLAY_EXIT_HOME ? t('common:home') : t('common:backHoldForHome')}
       onPointerDown={(event) => {
         event.stopPropagation();
         if (event.button !== 0 && event.pointerType === 'mouse') return;

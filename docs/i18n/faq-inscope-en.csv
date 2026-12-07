@@ -1,0 +1,38 @@
+key,english
+faqTitle,FAQ
+searchQuestions,Search questions
+topics,Topics
+faqAll,All
+questionCount_one,{{count}} question
+questionCount_other,{{count}} questions
+emptyPublic,No questions match that. Try restore or scoreboard.
+faqscoreboard-opensQ,What does Advantage BJJ Scoreboard open?
+faqscoreboard-opensP0,Advantage BJJ Scoreboard opens the scoreboard and round timer.
+faqscoreboard-opensL0,Advantage BJJ Scoreboard
+faqCatPurchasesandaccess,Purchases and access
+faqrestore-a-purchaseQ,How do I restore a purchase?
+faqrestore-a-purchaseP0,"Restore a purchase uses the email from checkout. Advantage emails a one-time code. Confirm puts the purchase on this device. The code expires and works once. If it does not arrive in a few minutes, check your spam or junk folder."
+faqrestore-a-purchaseL0,Restore a purchase
+faqround-timer-restQ,How do I skip rest on the round timer?
+faqround-timer-restP0,"During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays."
+faqround-timer-restP1,"Voice commands on the round timer are off until you turn them on. If you turn them on, say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio."
+faqCatPhoneandbrowser,Phone and browser
+faqbuilt-for-safariQ,Which browser should I use on my phone?
+faqbuilt-for-safariP0,"Advantage is built for Safari on iPhone. That is where we test it first, and that is where it works best."
+faqbuilt-for-safariP1,"Add it to your Home Screen once and open it from that icon after that. It opens full screen, like an app, and the scoreboard and timer stay on this phone."
+faqbuilt-for-safariP2,"Other browsers work too. On Android, Chrome is the best fit."
+faqbuilt-for-safariL0,How to add it to your Home Screen
+faqadd-to-home-screenQ,How do I add Advantage to my Home Screen on iPhone?
+faqadd-to-home-screenP0,"Open advantagebjjtimer.com in Safari, in a normal tab (not private). Then follow these steps. After that, open Advantage from the icon instead of a browser tab."
+faqadd-to-home-screenS0,Tap the Share button (the square with the arrow pointing up).
+faqadd-to-home-screenS1,Scroll down and tap Add to Home Screen.
+faqadd-to-home-screenS2,Tap Add. The Advantage icon shows up next to your other apps.
+faqprivate-browsingQ,Why didn’t my stuff save? I was in private browsing.
+faqprivate-browsingP0,"Private browsing (Safari Private, Chrome Incognito, Brave Private) throws away everything a site saves as soon as you close the tab. Advantage keeps the scoreboard, the round timer, and the bracket on this device, so in a private tab they disappear when the tab closes."
+faqprivate-browsingP2,"Open Advantage in a normal tab, then add it to your Home Screen, so the scoreboard and timer stay on this phone."
+faqprivate-browsingL0,Add it to your Home Screen
+faqandroid-installQ,How do I install Advantage on Android?
+faqandroid-installP0,"Open advantagebjjtimer.com in Chrome, then follow these steps. After that, open Advantage from its icon. Other Android browsers have a similar Add to Home screen choice in their menu."
+faqandroid-installS0,Tap the three-dot menu at the top right.
+faqandroid-installS1,Tap Install app (on some phones it says Add to Home screen).
+faqandroid-installS2,Tap Install. Advantage shows up with your other apps.

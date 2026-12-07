@@ -6,6 +6,8 @@ import brasilTimer from '../skins/polished/thumbs/brasil-timer.jpg';
 import calcadaoTimer from '../skins/polished/thumbs/calcadao-timer.jpg';
 import woodblockTimer from '../skins/polished/thumbs/woodblock-timer.jpg';
 import { BeltRail } from './BeltRail';
+import { t } from '../i18n/t.ts';
+
 
 const ROUNDS_PATH = '/training?from=white';
 const CONTROLLER_PATH = '/training/control?from=white';
@@ -17,18 +19,18 @@ export function RoundsCard() {
   return (
     <article className="mode-card mode-card--training" id="round-timer">
       <BeltRail kind="white" />
-      <Link className="mode-card__hit" to={ROUNDS_PATH} tabIndex={-1} aria-label="Open Rounds" />
+      <Link className="mode-card__hit" to={ROUNDS_PATH} tabIndex={-1} aria-label={t('timer:openRounds')} />
       <div className="rounds-card__head">
         <div className="rounds-card__titles">
-          <strong>Rounds</strong>
-          <span className="mode-card__sub">Training Timer</span>
+          <strong>{t('timer:rounds')}</strong>
+          <span className="mode-card__sub">{t('timer:trainingTimer')}</span>
         </div>
         <div className="rounds-card__previews">
           <RoundsTvPreview preview={preview} />
           <Link
             className="rounds-skins"
             to={CONTROLLER_PATH}
-            aria-label="Open round timer skins"
+            aria-label={t('timer:openRoundTimerSkins')}
             data-rounds-skins="true"
           >
             <span className="rounds-skins__fan" aria-hidden="true">
@@ -42,23 +44,21 @@ export function RoundsCard() {
                 <img src={brasilTimer} alt="" />
               </span>
             </span>
-            <span className="rounds-skins__label">Skins</span>
+            <span className="rounds-skins__label">{t('timer:skins')}</span>
           </Link>
         </div>
       </div>
       <span>
         {IOS_WHITE_BUNDLE
-          ? 'Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.'
-          : 'Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.'}
+          ? t('timer:roundTimerForTheGymTvShowIt')
+          : t('timer:roundTimerForTheGymTvOpenIt')}
       </span>
-      <span className="rounds-card__tagline">Customizable with logo and skins</span>
+      <span className="rounds-card__tagline">{t('timer:customizableWithLogoAndSkins')}</span>
       <div className="mode-card__actions">
         <Link className="btn" to={ROUNDS_PATH}>
-          Rounds
-        </Link>
+          {t('timer:rounds')}</Link>
         <Link className="btn btn--ghost" to={CONTROLLER_PATH}>
-          Controller
-        </Link>
+          {t('timer:controller')}</Link>
       </div>
     </article>
   );
@@ -71,12 +71,12 @@ function RoundsTvPreview({ preview }: { preview: ReturnType<typeof roundsCardPre
     <div
       className="rounds-tv"
       data-rounds-tv="true"
-      aria-label={`Round timer preview. ${preview.restLine}`}
+      aria-label={t('timer:roundTimerPreviewV0', { v0: preview.restLine })}
     >
       <img
         className="rounds-tv__icon"
         src={TIMER_ICON_SRC}
-        alt="Round timer on a gym TV, showing work, round 1 of 5, and a 5:00 round time"
+        alt={t('timer:roundTimerOnAGymTvShowingWork')}
         width={184}
         height={104}
         data-rounds-tv-icon="true"

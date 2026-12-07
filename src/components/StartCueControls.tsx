@@ -2,6 +2,8 @@ import { useAudioPrefs } from '../hooks/useStores';
 import { MATCH_START_CUE_OPTIONS, patchAudioPrefs, type StartCue } from '../lib/audio';
 import { dispatchMatch } from '../lib/matchStore';
 import { matchStartCueChoice, type MatchStartCueChoice } from '../lib/startSoundPolicy';
+import { t, tx } from '../i18n/t.ts';
+
 
 /**
  * Match start cue row: None / Beep / COMBATE! ("FIGHT!"), laid out like
@@ -21,8 +23,8 @@ export function StartCueControls({ startBeep }: { startBeep: boolean }) {
   };
   return (
     <div className="cue-preview">
-      <p className="cue-preview-label">Match start cue</p>
-      <div className="presets presets--end-cue" role="radiogroup" aria-label="Match start cue">
+      <p className="cue-preview-label">{t('timer:matchStartCue')}</p>
+      <div className="presets presets--end-cue" role="radiogroup" aria-label={t('timer:matchStartCue')}>
         {MATCH_START_CUE_OPTIONS.map((option) => (
           <button
             key={option.id}
@@ -32,7 +34,7 @@ export function StartCueControls({ startBeep }: { startBeep: boolean }) {
             className={`preset${value === option.id ? ' preset--on' : ''}`}
             onClick={() => choose(option.id)}
           >
-            {option.label}
+            {option.id === 'none' ? t('common:none') : tx(option.label)}
           </button>
         ))}
       </div>

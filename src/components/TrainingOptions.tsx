@@ -13,8 +13,11 @@ import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
 import { VoiceCommandsField } from './VoiceCommandsToggle';
 import { WheelPicker } from './WheelPicker';
+import { LanguageSetting } from './LanguageSetting.tsx';
 import { durationOptions, REST_RANGE, ROUND_COUNT_OPTIONS, ROUND_LENGTH_RANGE } from '../lib/timeWheel';
+import { t, tx } from '../i18n/t.ts';
 import {
+
   resetTrainingPeriod,
   resetTrainingSession,
   setBreakMs,
@@ -42,40 +45,38 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
 
   return (
     <>
+      <LanguageSetting />
       <fieldset>
-        <legend>Round length</legend>
-        <WheelPicker label="Round length" value={training.workMs} options={WORK_OPTIONS} onChange={setWorkMs} />
+        <legend>{t('timer:roundLength')}</legend>
+        <WheelPicker label={t('timer:roundLength')} value={training.workMs} options={WORK_OPTIONS} onChange={setWorkMs} />
         <button type="button" className="btn btn--ghost training-reset-clock" onClick={() => resetTrainingPeriod()}>
-          Reset clock
-        </button>
+          {t('timer:resetClock')}</button>
       </fieldset>
 
       <fieldset>
-        <legend>Break</legend>
-        <WheelPicker label="Break" value={training.breakMs} options={REST_OPTIONS} onChange={setBreakMs} />
+        <legend>{t('timer:break')}</legend>
+        <WheelPicker label={t('timer:break')} value={training.breakMs} options={REST_OPTIONS} onChange={setBreakMs} />
       </fieldset>
 
       <fieldset>
-        <legend>Rounds</legend>
-        <div className="presets presets--split" role="group" aria-label="Round mode">
+        <legend>{t('timer:roundCount')}</legend>
+        <div className="presets presets--split" role="group" aria-label={t('timer:roundMode')}>
           <button
             type="button"
             className={`preset${!training.endless ? ' preset--on' : ''}`}
             onClick={() => setRounds(training.rounds, false)}
           >
-            Counted
-          </button>
+            {t('timer:counted')}</button>
           <button
             type="button"
             className={`preset${training.endless ? ' preset--on' : ''}`}
             onClick={() => setRounds(training.rounds, true)}
           >
-            Endless
-          </button>
+            {t('timer:endless')}</button>
         </div>
         {!training.endless ? (
           <WheelPicker
-            label="Rounds"
+            label={t('timer:roundCount')}
             value={training.rounds}
             options={ROUND_COUNT_OPTIONS}
             onChange={(rounds) => setRounds(rounds, false)}
@@ -84,18 +85,17 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
       </fieldset>
 
       <fieldset>
-        <legend>Sound</legend>
+        <legend>{t('timer:sound')}</legend>
         <label className="toggle">
           <input
             type="checkbox"
             checked={training.startSound}
             onChange={(e) => setStartSound(e.target.checked)}
           />
-          Start sound
-        </label>
+          {t('timer:startSound')}</label>
         <div className="cue-preview">
-          <p className="cue-preview-label">Training start sound</p>
-          <div className="presets presets--start-cue" role="radiogroup" aria-label="Training start sound">
+          <p className="cue-preview-label">{t('timer:trainingStartSound')}</p>
+          <div className="presets presets--start-cue" role="radiogroup" aria-label={t('timer:trainingStartSound')}>
             {START_CUE_OPTIONS.map((option) => (
               <button
                 key={option.id}
@@ -105,7 +105,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
                 className={`preset${audio.startCue === option.id ? ' preset--on' : ''}`}
                 onClick={() => patchAudioPrefs({ startCue: option.id })}
               >
-                {option.label}
+                {tx(option.label)}
               </button>
             ))}
           </div>
@@ -117,17 +117,15 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
             checked={training.warningSound}
             onChange={(e) => setWarningSound(e.target.checked)}
           />
-          10-second warning
-        </label>
+          {t('timer:10SecondWarning')}</label>
         <label className="toggle">
           <input
             type="checkbox"
             checked={training.endSound}
             onChange={(e) => setEndSound(e.target.checked)}
           />
-          Training end sound
-        </label>
-        <EndCueControls label="Training end cue" value={audio.endCue} />
+          {t('timer:trainingEndSound')}</label>
+        <EndCueControls label={t('timer:trainingEndCue')} value={audio.endCue} />
         {picker ? <TimerSkinPicker appearance="stack" /> : null}
         {readIosWhiteBuild() ? <RoundEndAlertsToggle /> : null}
         <label className="toggle">
@@ -136,11 +134,9 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
             checked={audio.muted}
             onChange={(e) => patchAudioPrefs({ muted: e.target.checked })}
           />
-          Mute
-        </label>
+          {t('timer:mute')}</label>
         <label className="toggle">
-          Volume
-          <input
+          {t('timer:volume')}<input
             type="range"
             min={0}
             max={1}
@@ -155,17 +151,16 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
             checked={audio.vibrate}
             onChange={(e) => patchAudioPrefs({ vibrate: e.target.checked })}
           />
-          Vibrate
-        </label>
+          {t('timer:vibrate')}</label>
       </fieldset>
 
       <VoiceCommandsField />
 
       {picker ? null : (
       <fieldset>
-        <legend>Skin</legend>
+        <legend>{t('timer:skin')}</legend>
         {/* Student keeps the Classic / Advantage toggle. The fanned Skins tile is in Sound for White and Media. */}
-          <div className="presets presets--split" role="radiogroup" aria-label="Timer skin">
+          <div className="presets presets--split" role="radiogroup" aria-label={t('timer:timerSkin')}>
             <button
               type="button"
               role="radio"
@@ -173,8 +168,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
               className={`preset${skin === 'classic' ? ' preset--on' : ''}`}
               onClick={() => setTrainingSkin('classic')}
             >
-              Classic
-            </button>
+              {t('common:classic')}</button>
             <button
               type="button"
               role="radio"
@@ -182,8 +176,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
               className={`preset${skin === 'themed' ? ' preset--on' : ''}`}
               onClick={() => setTrainingSkin('themed')}
             >
-              Advantage
-            </button>
+              {t('common:advantage')}</button>
           </div>
       </fieldset>
       )}
@@ -198,8 +191,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
           onReset?.();
         }}
       >
-        Reset session
-      </button>
+        {t('timer:resetSession')}</button>
     </>
   );
 }

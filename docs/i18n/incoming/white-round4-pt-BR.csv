@@ -1,0 +1,8 @@
+key,english,translation,notes
+timer:roundCount,Rounds,Rounds,"Loanword kept, as in the timer (glossary: round)."
+scoreboard:colorName,{{color}} name,Nome ({{color}}),Gender-neutral; {{color}} = Azul/Branco.
+brackets:cardR64,R64,32-avos,"Brazilian name for the 64-athlete round (32-avos de final). If the card is too narrow, use R64."
+brackets:cardR32,R32,16-avos,"16-avos de final. If too narrow, use R32."
+brackets:cardR16,R16,Oitavas,Oitavas de final; matches OITAVAS DE FINAL header.
+brackets:cardQf,QF,Quartas,Quartas de final.
+brackets:cardSf,SF,Semi,Semifinal.

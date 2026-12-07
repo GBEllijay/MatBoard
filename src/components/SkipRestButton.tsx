@@ -1,6 +1,8 @@
 import { unlockAudio } from '../lib/audio';
 import type { TrainingPhase } from '../lib/trainingStore';
 import { advanceTrainingPeriod } from '../lib/trainingStore';
+import { t } from '../i18n/t.ts';
+
 
 /**
  * Shown only during rest. Starts the next work round and keeps the session.
@@ -19,7 +21,6 @@ export function SkipRestButton({ phase }: { phase: TrainingPhase }) {
           .then(() => advanceTrainingPeriod());
       }}
     >
-      Skip rest
-    </button>
+      {t('help:skipRest')}</button>
   );
 }

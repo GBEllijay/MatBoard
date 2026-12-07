@@ -91,7 +91,8 @@
 .home.home--store .sf-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
+  overflow-x: clip;
+  overflow-y: auto;
   padding-top: 0;
   border-top: 0;
 }
@@ -934,8 +935,13 @@
 }
 
 @media (max-width: 600px) {
+  .home.home--store {
+    overflow-x: clip;
+  }
+
   .home.home--store .sf-wrap {
     padding: 0 20px;
+    max-width: 100%;
   }
 
   .home.home--store .sf-topbar {
@@ -1275,10 +1281,24 @@
 }
 
 @media (max-width: 600px) {
+  .home.home--store .sf-topbar,
+  .home.home--store .sf-nav {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
   .home.home--store .sf-nav-links {
+    flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 8px;
+    row-gap: 4px;
     font-size: 12px;
-    padding-inline: 8px 4.75rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding-inline: 12px 5rem;
   }
 }
 

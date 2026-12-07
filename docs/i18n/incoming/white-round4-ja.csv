@@ -1,0 +1,8 @@
+﻿key,english,translation,notes
+timer:roundCount,Rounds,ラウンド数,"Controller heading above 回数指定 / 無制限 / the round number. Split from timer:rounds, which stays ラウンドタイマー (hub card title). 5 w / 10 cells."
+scoreboard:colorName,{{color}} name,{{color}}の選手名,"Screen-reader name on the competitor field. Context: {{color}} is Blue or White. If the app interpolates the already-translated side labels (scoreboard:blue / whiteSide = 青 / 白), this reads 青の選手名 / 白の選手名. If it passes the English words Blue/White, Bill should pass the translated side instead."
+brackets:cardR64,R64,ベスト64,"Phone bracket card. Same wording as brackets:roundOf64 (glossary Round of 64). No max_length in the source (4 w / 8 cells, digits are half-width); If the chip is tighter than that, fallback: R64 (Latin). Not 1回戦 — that is a round number, not a field size."
+brackets:cardR32,R32,ベスト32,Same wording as brackets:roundOf32. Fallback if too tight: R32.
+brackets:cardR16,R16,ベスト16,Same wording as brackets:roundOf16. Fallback if too tight: R16.
+brackets:cardQf,QF,準々決勝,Same wording as brackets:quarterfinals and scoreboard:round_Quarterfinal. 4 w / 8 cells. Short fallback if the chip clips: 準々決.
+brackets:cardSf,SF,準決勝,Same wording as brackets:semifinals and scoreboard:round_Semifinal. 3 w / 6 cells. Short fallback if the chip clips: 準決.

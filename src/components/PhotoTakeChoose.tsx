@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DeviceMediaInput } from './DeviceMediaInput';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { tx, t } from '../i18n/t.ts';
 import {
+
   CAMERA_UNAVAILABLE_MESSAGE,
   CHOOSE_PHOTO_LABEL,
   PHOTO_CAPTURE_ACCEPT,
@@ -193,15 +195,15 @@ function WebsitePhotoControl({
         <div className={skin ? 'skin-pick__photo-actions' : 'timer-backdrop__photo-actions'}>
           {direct ? (
             <label className={buttonClass} htmlFor={captureId}>
-              {TAKE_PHOTO_LABEL}
+              {tx(TAKE_PHOTO_LABEL)}
             </label>
           ) : (
             <button type="button" className={buttonClass} disabled={disabled} onClick={() => void startWebcam()}>
-              {TAKE_PHOTO_LABEL}
+              {tx(TAKE_PHOTO_LABEL)}
             </button>
           )}
           <label className={buttonClass} htmlFor={libraryId}>
-            {CHOOSE_PHOTO_LABEL}
+            {tx(CHOOSE_PHOTO_LABEL)}
           </label>
         </div>
         {status ? <p className={skin ? 'skin-pick__upload-note' : 'timer-backdrop__note'}>{status}</p> : null}
@@ -215,11 +217,9 @@ function WebsitePhotoControl({
             <video ref={videoRef} autoPlay playsInline muted />
             <div className="photo-take__live-actions">
               <button type="button" className={skin ? 'photo-take__shot' : 'btn btn--ghost'} onClick={() => void useShot()}>
-                Use photo
-              </button>
+                {t('common:usePhoto')}</button>
               <button type="button" className={skin ? 'photo-take__shot' : 'btn btn--ghost'} onClick={stop}>
-                Cancel
-              </button>
+                {t('common:cancel')}</button>
             </div>
           </div>
         ) : null}

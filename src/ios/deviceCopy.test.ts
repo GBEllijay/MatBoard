@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { resolveEnglish } from '../i18n/resolveEnglish.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -11,7 +12,7 @@ function read(path: string): string {
 }
 
 test('the website White home still says the scoreboard is on for this browser', () => {
-  const site = read('src/pages/White.tsx');
+  const site = resolveEnglish(read('src/pages/White.tsx'));
   assert.match(site, /Advantage BJJ Scoreboard is on for this browser/);
   assert.match(site, /Install Advantage as an app from your browser menu/);
   assert.match(site, /open this site on a computer/);
@@ -20,8 +21,8 @@ test('the website White home still says the scoreboard is on for this browser', 
 });
 
 test('the iOS home and buy page talk about this device', () => {
-  const home = read('src/ios/WhiteHome.tsx');
-  const buy = read('src/ios/IosBuyPage.tsx');
+  const home = resolveEnglish(read('src/ios/WhiteHome.tsx'));
+  const buy = resolveEnglish(read('src/ios/IosBuyPage.tsx'));
   assert.match(home, /Advantage BJJ Scoreboard is unlocked on this device/);
   assert.match(buy, /Advantage BJJ Scoreboard is unlocked on this device/);
   assert.match(home, /Advantage is the app on this iPhone or iPad/);

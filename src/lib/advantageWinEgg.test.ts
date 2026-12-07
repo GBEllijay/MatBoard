@@ -163,7 +163,7 @@ describe('advantage-win egg fun-mode toggle', () => {
     assert.match(store, /easterEggs: easterEggsFromSync\(state\.easterEggs, incoming\)/);
     assert.match(store, /case 'setEasterEggs'/);
     const controller = readFileSync('src/pages/MatchController.tsx', 'utf8');
-    assert.match(controller, /Easter egg\n\s*<\/label>/);
+    assert.match(controller, /t\('scoreboard:easterEgg'\)\}\s*<\/label>/);
     assert.match(controller, /type: 'setEasterEggs'/);
     assert.doesNotMatch(controller, /<legend>DQ reaction<\/legend>/);
     const display = readFileSync('src/pages/MatchDisplay.tsx', 'utf8');

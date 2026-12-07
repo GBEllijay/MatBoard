@@ -21,6 +21,8 @@ import {
 import { purchasePromptsHidden, readCurrentSeat, seatChromeHidden, subscribeSeatSession } from '../lib/instructorSeats';
 import { requestUpgradeQuote, type UpgradeQuoteResult } from '../lib/upgradeQuoteClient';
 import { BeltRail } from './BeltRail';
+import { t } from '../i18n/t.ts';
+
 
 const RAIL: Record<LadderId, { kind: 'white' | 'blue' | 'purple' | 'brown' | 'black'; bar?: 'red' | 'striped' }> = {
   white: { kind: 'white' },
@@ -92,7 +94,7 @@ export function EditionLadder({ page, email }: { page: LadderId; email?: string 
   });
 
   return (
-    <section className="edition-ladder" aria-label="Edition progression" data-testid="edition-ladder" data-ladder-page={page}>
+    <section className="edition-ladder" aria-label={t('common:editionProgression')} data-testid="edition-ladder" data-ladder-page={page}>
       <ol className="edition-ladder__rows">
         {plan.rungs.map((rung) => (
           <LadderRung key={rung.id} rung={rung} quote={quotes[rung.id] ?? null} asked={Boolean(known)} />
@@ -166,8 +168,7 @@ export function SignedInUpgradeBar() {
           aria-controls="edition-ladder-panel"
           onClick={() => setOpen((value) => !value)}
         >
-          Upgrade
-        </button>
+          {t('common:upgrade')}</button>
       </div>
       {open ? (
         <div id="edition-ladder-panel" className="edition-ladder-panel">

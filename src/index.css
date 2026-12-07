@@ -3054,6 +3054,16 @@ span.role-plan__mark {
   font-weight: 600;
   font-size: 0.95rem;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  white-space: normal;
+  overflow: visible;
+}
+
+.home--white .home__soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  max-width: 100%;
 }
 
 .home__text-btn {
@@ -3867,8 +3877,43 @@ span.role-plan__mark {
   flex-direction: column;
   align-items: center;
   width: 100%;
+  min-width: 0;
   pointer-events: none;
   user-select: none;
+}
+
+:lang(ja) {
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+:lang(ja) :is(h1, h2, h3, .mode-card__sub, .sf-between h2, .sf-between p, .home--white .rounds-card__titles > strong) {
+  text-wrap: balance;
+}
+
+:lang(ja) .home--white .rounds-card__titles > strong {
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+
+:lang(ja) :is(i, em, .display__meta, .display__class) {
+  font-style: normal;
+}
+
+:lang(ja) .display__meta {
+  padding-inline: 0.35rem;
+}
+
+/* Open class in Japanese is the weight-class 無差別, three kanji.
+   It is about as wide as OPEN, so the phone chip keeps the whole word. */
+:lang(ja) .display__class,
+:lang(ja) .display__class a,
+:lang(ja) .display__open-short,
+:lang(ja) .display__open-long {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .play-exit img,
@@ -3886,13 +3931,16 @@ span.role-plan__mark {
 
 .back-btn__label {
   display: block;
+  max-width: 64px;
   margin-top: 0.1rem;
-  padding: 0 0.3rem 0.05rem;
+  padding: 0 0.15rem 0.05rem;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  line-height: 1.2;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
   color: #f5f1e8;
   background: rgba(8, 10, 16, 0.78);
 }
@@ -4471,6 +4519,11 @@ main.tree:has(> .tier-home) > .tree__bar {
   justify-items: stretch;
 }
 
+.display .bout__scores {
+  box-sizing: border-box;
+  padding-top: 0.75rem;
+}
+
 .score {
   appearance: none;
   position: relative;
@@ -4527,6 +4580,7 @@ main.tree:has(> .tier-home) > .tree__bar {
 .display .score {
   justify-content: space-between;
   align-items: stretch;
+  padding-top: 0.85rem;
 }
 
 .display .score__label,
@@ -5274,7 +5328,25 @@ label {
 .toggle {
   grid-template-columns: auto 1fr;
   align-items: center;
+  gap: 0.75rem;
   margin: 0.55rem 0;
+}
+
+.toggle:has(input[type='range']) {
+  grid-template-columns: max-content minmax(6rem, 1fr);
+  column-gap: 1rem;
+}
+
+@media (max-width: 540px) {
+  .toggle:has(input[type='range']) {
+    grid-template-columns: 1fr;
+    row-gap: 0.45rem;
+  }
+}
+
+.toggle input[type='range'] {
+  width: 100%;
+  min-width: 0;
 }
 
 .controller .toggle input[type='checkbox'],
@@ -5341,18 +5413,64 @@ label {
 
 .controller__meta input,
 .controller__meta select,
+.controller__meta select option,
 .custom-time input {
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-.controller__meta select {
+.controller__meta select,
+.language-setting__select {
   width: 100%;
   border: 1px solid var(--line);
   background: rgba(0, 0, 0, 0.28);
   color: var(--ink);
   border-radius: 14px;
   padding: 0.85rem 0.95rem;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.controller__meta select option {
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.language-setting {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0.8rem;
+  font-weight: 700;
+}
+
+.language-footer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.2rem 0;
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.language-footer__globe {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+.language-footer__select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
 }
 
 .display__class {
@@ -5360,6 +5478,24 @@ label {
   flex-direction: column;
   align-items: inherit;
   gap: 0.15rem;
+}
+
+.display__meta {
+  container-type: inline-size;
+}
+
+.display__open-short {
+  display: none;
+}
+
+@container (max-width: 6.5rem) {
+  .display__open-long {
+    display: none;
+  }
+
+  .display__open-short {
+    display: inline;
+  }
 }
 
 .controller .cue-preview-label {
@@ -7122,6 +7258,12 @@ input[type='file'] {
     grid-template-rows: minmax(0, 1.05fr) minmax(5.8rem, 0.5fr) minmax(0, 1.05fr);
   }
 
+  /* The TV hint is a row above the digits. Let that band grow so the pill
+     is not pushed up onto the score boxes. */
+  .display:has(.display__mid > .tv-tip) {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
   .display__chrome {
     top: calc(0.2rem + var(--safe-t));
     left: calc(0.2rem + var(--safe-l));
@@ -7225,7 +7367,7 @@ input[type='file'] {
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
-    padding: 0.32rem 0.36rem 0.4rem;
+    padding: 0.8rem 0.36rem 0.4rem;
     border-radius: 14px;
     align-self: stretch;
     justify-content: space-between;
@@ -7297,7 +7439,9 @@ input[type='file'] {
   }
 }
 
-@media (orientation: landscape) {
+/* Spelled-out Advantages / Penalties only on a tall landscape board (gym TV).
+   A phone keeps one short set: PTS / VANT / PUN in Portuguese, never Pontos beside Vant. */
+@media (orientation: landscape) and (min-height: 520px) and (min-width: 900px) {
   .display .score__label--short {
     display: none;
   }
@@ -7453,7 +7597,7 @@ input[type='file'] {
   .display .score {
     justify-content: space-between;
     align-items: stretch;
-    padding: 0.55rem 0.7rem 0.55rem;
+    padding: 0.95rem 0.7rem 0.55rem;
     overflow: hidden;
     box-sizing: border-box;
   }
@@ -7488,7 +7632,7 @@ input[type='file'] {
 .scoreboard-skin--mock-tournament.display:not(.display--polished) .score__label,
 .scoreboard-skin--mock-tournament.display:not(.display--polished) .score__label--wide {
   position: absolute;
-  top: 0.4rem;
+  top: 0.95rem;
   left: 0.35rem;
   right: 0.35rem;
   z-index: 1;
@@ -8606,9 +8750,7 @@ body:has(.sheet) .preview-white-badge {
 }
 
 .tournament--bright .tournament__roundline::after {
-  content: '|';
-  margin-left: 0.4rem;
-  opacity: 0.7;
+  content: none;
 }
 
 .tournament--bright .tournament__title {
@@ -8664,6 +8806,27 @@ body:has(.sheet) .preview-white-badge {
   min-height: 34px;
   padding: 0.22rem 0.7rem;
   font-size: 0.78rem;
+}
+
+.tournament--bright .tournament__actions,
+.tournament--dark .tournament__actions {
+  align-items: stretch;
+}
+
+.tournament--bright .tournament__actions .tournament__fill-btn,
+.tournament--dark .tournament__actions .tournament__fill-btn {
+  max-width: 16rem;
+  min-width: 10.5rem;
+  height: auto;
+  align-self: stretch;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  text-align: center;
 }
 
 /* Fixed tracks. Flexible columns plus min-width:0 let the center Finals card
@@ -9174,9 +9337,7 @@ body:has(.sheet) .preview-white-badge {
 }
 
 .tournament--dark .tournament__roundline::after {
-  content: '|';
-  margin-left: 0.4rem;
-  opacity: 0.7;
+  content: none;
 }
 
 .tournament--dark .tournament__title {
@@ -14447,10 +14608,14 @@ html.lesson-cover-open body {
 
 .home--white .names-sheet__grid thead th {
   background: #e8eee6;
-  color: #4a5a48;
+  color: #243028;
   font-weight: 700;
   text-align: center;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .home--white .names-sheet__corner,
@@ -14466,6 +14631,10 @@ html.lesson-cover-open body {
 .home--white .names-sheet__head-row td {
   background: #f3f8f1;
   font-weight: 700;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
 }
 
 .home--white .mode-card--names .mode-card__actions,
@@ -14977,18 +15146,56 @@ html.lesson-cover-open body {
   min-width: 0;
 }
 
+/* A long subtitle such as Temporizador de entrenamiento takes the row
+   instead of wrapping to a third line beside the TV preview. */
+html:not(:lang(en)) .home--white .rounds-card__head {
+  flex-wrap: wrap;
+}
+
 .home--white .rounds-card__titles {
   min-width: 7.25rem;
   flex: 1 1 7.25rem;
+}
+
+html:not(:lang(en)) .home--white .rounds-card__titles {
+  flex: 1 1 100%;
 }
 
 .home--white .rounds-card__titles > strong {
   display: block;
 }
 
+html:not(:lang(en)) .home--white .rounds-card__titles > strong {
+  text-wrap: balance;
+  line-height: 1.15;
+  font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ラウンドタイマー must stay one word. Line-clamp above would split it as ラウンドタ / イマー. */
+:lang(ja) .home--white .rounds-card__titles > strong {
+  display: block;
+  -webkit-line-clamp: unset;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+
 .home--white .rounds-card__titles > .mode-card__sub {
   display: block;
   margin-top: 0.12rem;
+}
+
+html:not(:lang(en)) .home--white .rounds-card__titles > .mode-card__sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .home--white .rounds-card__previews {
@@ -15142,6 +15349,14 @@ html.lesson-cover-open body {
 }
 
 @media (max-width: 360px) {
+  html:not(:lang(en)) .display .score__label--short {
+    display: block;
+  }
+
+  html:not(:lang(en)) .display .score__label--wide {
+    display: none;
+  }
+
   .home--white .rounds-card__head {
     flex-wrap: wrap;
   }
@@ -20123,8 +20338,11 @@ a.plan-pick {
 
 .white-roster__lead,
 .white-roster__empty {
-  color: var(--muted);
+  color: #f5f8fc;
   line-height: 1.45;
+  background: #0b1220;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
 }
 
 .white-roster__add,
@@ -20573,14 +20791,58 @@ a.plan-pick {
   text-align: center;
 }
 
-/* Score toast sits in the clock band, left of center, so it does not cover POINTS. */
-.display > .tv-tip {
-  top: 50%;
-  left: calc(0.55rem + var(--safe-l));
+/* The hint is a row of the clock band, above the digits, so a longer
+   translation grows upward into that row and never covers the clock. */
+.display__mid > .tv-tip {
+  position: relative;
+  top: auto;
   right: auto;
-  transform: translateY(-50%);
-  max-width: min(16rem, 24vw);
+  bottom: auto;
+  left: auto;
+  transform: none;
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 0.2rem 0 0.55rem;
+  max-width: min(40rem, calc(100% - 1.5rem));
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
   z-index: 7;
+}
+
+.display__mid > .tv-tip > span {
+  min-width: 0;
+  white-space: normal;
+}
+
+/* Polished skins keep the hint over the board. Clear the desktop clock,
+   whose digits are about half of clamp(4.4rem, 11vw, 8.6rem). */
+.display > .tv-tip {
+  top: auto;
+  bottom: calc(50% + clamp(2.2rem, 5.5vw, 4.3rem) + 1.35rem);
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  max-width: min(40rem, calc(100% - 2rem));
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
+  z-index: 7;
+}
+
+.scoreboard-skin--old-school.display .display__mid--stack > .tv-tip {
+  position: absolute;
+  grid-column: auto;
+  width: max-content;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(50% + clamp(2.2rem, 5.5vw, 4.3rem) + 1.35rem);
+  margin: 0;
+}
+
+.display > .tv-tip > span {
+  min-width: 0;
+  white-space: normal;
 }
 
 /* Primary CTA hover, focus, and disabled. Ghost, blue, and danger stay on their own fills.
@@ -22062,10 +22324,14 @@ a.plan-pick {
   top: 0;
   z-index: 3;
   background: #e8eee6;
-  color: #4a5a48;
+  color: #243028;
   font-weight: 700;
   text-align: center;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .bracket-roster .names-sheet__corner,
@@ -22097,6 +22363,23 @@ a.plan-pick {
 .bracket-roster .names-sheet__head-row td {
   background: #f3f8f1;
   text-align: left;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.15;
+}
+
+/* At a phone width the equal columns cut Academia. Let the sheet grow and scroll. */
+@media (max-width: 540px) {
+  .bracket-roster .names-sheet__grid {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+  }
+
+  .bracket-roster .names-sheet__head-row td {
+    white-space: nowrap;
+  }
 }
 
 /* Letter row, column-name row, and about seven data rows.

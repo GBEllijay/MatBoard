@@ -5,6 +5,8 @@ import { MEDIA_EDITION_CTA_LABEL } from '../lib/mediaEdition';
 import { COACH_UNLIMITED_PATH, PRO_PLUS_CLOUD_PATH } from '../lib/productNames';
 import { alphaRequestMailto } from '../lib/siteFooter';
 import '../pages/buyTiers.css';
+import { tx, t } from '../i18n/t.ts';
+
 
 export type AlphaCodeTier = 'white' | 'student' | 'media' | 'instructor' | 'pro' | 'pro-cloud';
 
@@ -106,7 +108,7 @@ export function AlphaCodeEntry({
     <div className="alpha-code" data-alpha-tier={tier}>
       {showRequestButton ? (
         <a className="btn btn--white" href={alphaRequestMailto()}>
-          {MEDIA_EDITION_CTA_LABEL}
+          {tx(MEDIA_EDITION_CTA_LABEL)}
         </a>
       ) : null}
       <form className="alpha-code__form" id={`alpha-code-form-${tier}`} onSubmit={(event) => void onSubmit(event)}>
@@ -125,13 +127,12 @@ export function AlphaCodeEntry({
             spellCheck={false}
             enterKeyHint="done"
             aria-label={codeLabel}
-            placeholder="Optional"
+            placeholder={t('scoreboard:optional')}
           />
         </label>
         {showEmail ? (
           <label className="buy__field" htmlFor={`${fieldId}-email`}>
-            Email
-            <input
+            {t('common:email')}<input
               id={`${fieldId}-email`}
               type="email"
               name="email"
@@ -139,19 +140,19 @@ export function AlphaCodeEntry({
               inputMode="email"
               value={typedEmail}
               onChange={(event) => setEmail(event.target.value)}
-              aria-label="Email"
-              placeholder="Optional"
+              aria-label={t('common:email2')}
+              placeholder={t('scoreboard:optional')}
             />
           </label>
         ) : null}
-        {showEmail ? <p className="buy__hint">Optional. Sent with the code, and filled in if you restore a purchase.</p> : null}
+        {showEmail ? <p className="buy__hint">{t('common:optionalSentWithTheCodeAndFilledIn')}</p> : null}
         {error ? (
           <p className="buy__status buy__status--bad" role="alert">
             {error}
           </p>
         ) : null}
         <button className="btn btn--white" type="submit" disabled={busy}>
-          {busy ? 'Checking…' : 'Unlock'}
+          {busy ? t('common:checking') : t('ios:unlock')}
         </button>
       </form>
     </div>

@@ -1,0 +1,18 @@
+﻿key,english,translation,notes
+scoreboard:penaltiesWide,Penalties,ペナ,"Preview fix: TV score chip showed ペナルティ (10 cells, fits max 12) while the controller/home chips used ペナ. Justin Dec 6: TV chips are ポイント / アドバ / ペナ. Full ペナルティ stays on long-label keys (scoreReason_penalties = ペナルティ差, marketing/FAQ). Previous: ペナルティ"
+timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},次 · ワーク {{time}} · ラウンド{{round}},"Preview fix: WORK → ワーク, distinct from ラウンド{{round}}. Previous: 次 · ラウンド{{round}} {{time}}"
+timer:workRoundEndless,WORK · ROUND {{current}},ワーク · ラウンド{{current}},Preview fix: restored WORK · ROUND now that WORK ≠ ラウンド. Was collapsed to ラウンド{{current}}. Previous: ラウンド{{current}}
+timer:workRoundOf,WORK · ROUND {{current}} / {{rounds}},ワーク · ラウンド{{current}} / {{rounds}},Preview fix: restored WORK · ROUND now that WORK ≠ ラウンド. Was collapsed to ラウンド{{current}} / {{rounds}}. Previous: ラウンド{{current}} / {{rounds}}
+timer:phaseWork,WORK,ワーク,"Preview fix: WORK was ラウンド, so the TV line read ラウンド · ラウンド1 / 5. ワーク is the work-interval loanword, distinct from ラウンド N. 3 w, fits max 16. Previous: ラウンド"
+timer:work,Work,ワーク,Preview fix: same as phaseWork. Label for the Work phase. Previous: ラウンド
+timer:openRounds,Open Rounds,ラウンドタイマーを開く,Preview fix: align with timer:rounds (was ラウンドを開く). Previous: ラウンドを開く
+timer:rounds,Rounds,ラウンドタイマー,"Preview fix: was ラウンド, which repeated in the controller header. English is Rounds (card/page title and likely the top-right control). ラウンドタイマー is 7 w / 14 cells vs max_length 12; short fallback: タイマー (3 w). Previous: ラウンド"
+timer:roundTimerOnAGymTvShowingWork,"Round timer on a gym TV, showing work, round 1 of 5, and a 5:00 round time",道場のテレビに表示されたラウンドタイマー。ワーク中、5ラウンド中の1ラウンド目、ラウンド時間5:00,"Preview fix: ""showing work"" → ワーク中, not ラウンド中. Previous: 道場のテレビに表示されたラウンドタイマー。ラウンド中、5ラウンド中の1ラウンド目、ラウンド時間5:00"
+timer:startSound,Start sound,スタート音,Preview fix: checkbox sat directly above トレーニング開始の音. English is Start sound; スタート音 keeps it distinct from the helper. Previous: 開始の音
+timer:trainingStartSound,Training start sound,トレーニング開始時の音,Preview fix: helper under the Start sound checkbox. Added 時 to distinguish from the checkbox (スタート音). Previous: トレーニング開始の音
+timer:work2,WORK ,ワーク ,Preview fix: same as phaseWork. Trailing space kept. Previous: ラウンド 
+timer:nextWorkV0,NEXT: WORK {{v0}},次 ワーク{{v0}},Preview fix: WORK → ワーク. 12-cell chip; may still overflow once {{v0}} (the time) is filled. Previous: 次 ラウンド{{v0}}
+timer:次WorkV0,次 · WORK {{v0}},次 · ワーク {{v0}},Preview fix: woodblock skin; WORK → ワーク. Previous: 次 · ラウンド {{v0}}
+timer:openRoundsOnThisDevice,Open rounds on this device,このデバイスでラウンドタイマーを開く,Preview fix: align with timer:rounds (was このデバイスでラウンドを開く). Previous: このデバイスでラウンドを開く
+timer:roundsOpen,Rounds: open the round timer,ラウンドタイマーを開く,Preview fix: was ラウンド：ラウンドタイマーを開く. Dropped the redundant ラウンド： prefix. Previous: ラウンド：ラウンドタイマーを開く
+timer:roundsOpenFullscreen,Rounds: open the round timer fullscreen,ラウンドタイマーを全画面で開く,Preview fix: was ラウンド：ラウンドタイマーを全画面で開く. Previous: ラウンド：ラウンドタイマーを全画面で開く

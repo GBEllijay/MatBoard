@@ -11,13 +11,16 @@ import { PRODUCTS_PATH } from '../lib/productNames';
 import { isPreviewWhiteUnlocked } from '../lib/previewWhiteBypass';
 import { lockWhite } from '../lib/whiteUnlock';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
-import { whiteBuyCtaLabel } from '../lib/whitePurchase';
+import { formatUsdFromCents } from '../lib/whitePurchase';
+import { tx, t } from '../i18n/t.ts';
+import { useTranslation } from 'react-i18next';
 
 export const WHITE_HUB_TOOLS_LINE = 'BJJ Scoreboard, Round Timer & Mock Tournament Software';
 export const WHITE_HUB_CAST_LINE =
   'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.';
 
 export function WhitePage() {
+  useTranslation();
   const navigate = useNavigate();
   const whitePricing = useWhitePublicPricing();
   return (
@@ -25,8 +28,8 @@ export function WhitePage() {
       <div className="home__inner">
         <HomeMark to={PRODUCTS_PATH} />
 
-        <nav className="home__modes" aria-label="Advantage BJJ Scoreboard">
-          <h2 className="home__tools-line">{WHITE_HUB_TOOLS_LINE}</h2>
+        <nav className="home__modes" aria-label={t('ios:advantageBjjScoreboard')}>
+          <h2 className="home__tools-line">{tx(WHITE_HUB_TOOLS_LINE)}</h2>
           <LiveBoutCard />
           <RoundsCard />
           <BracketsCard />
@@ -34,42 +37,34 @@ export function WhitePage() {
         </nav>
 
         <div className="home__hints">
-          <p className="home__cast-line">{WHITE_HUB_CAST_LINE}</p>
+          <p className="home__cast-line">{tx(WHITE_HUB_CAST_LINE)}</p>
           <InstructionsButton controlsId="white-instructions">
-            <p className="home__hint">Install Advantage as an app from your browser menu.</p>
+            <p className="home__hint">{t('common:installAdvantageAsAnAppFromYourBrowser')}</p>
             <p className="home__hint">
-              Gym TV: open this site on a computer plugged into the TV, then fullscreen Display or
-              Rounds. Press F for fullscreen.
-            </p>
+              {t('common:gymTvOpenThisSiteOnAComputer')}</p>
             <p className="home__hint">
-              Control from your phone. Cast the scoreboard to your TV, or open Display on a second
-              screen or computer.
-            </p>
+              {t('common:controlFromYourPhoneCastTheScoreboardTo')}</p>
             <p className="home__hint">
-              You can type a competitor name on the scoreboard, or pick one from your Bracket
-              Roster.
-            </p>
+              {t('ios:youCanTypeACompetitorNameOnThe')}</p>
             <RoundTimerInstructions />
           </InstructionsButton>
           {isPreviewWhiteUnlocked() ? (
             <p className="home__soon">
-              Advantage BJJ Scoreboard is on for this preview.{' '}
+              {t('common:advantageBjjScoreboardIsOnForThisPreview')}{' '}
               <Link className="home__text-btn" to={PRODUCTS_PATH}>
-                All products
-              </Link>
+                {t('common:allProducts')}</Link>
             </p>
           ) : (
             <>
               <p className="home__soon">
                 <Link className="home__text-btn" to="/buy">
-                  {whiteBuyCtaLabel(whitePricing.activePriceCents)}
+                  {t('common:buyCta', { price: formatUsdFromCents(whitePricing.activePriceCents) })}
                 </Link>
               </p>
               <p className="home__soon">
-                Advantage BJJ Scoreboard is on for this browser.{' '}
+                {t('common:advantageBjjScoreboardIsOnForThisBrowser')}{' '}
                 <Link className="home__text-btn" to={PRODUCTS_PATH}>
-                  All products
-                </Link>
+                  {t('common:allProducts')}</Link>
                 {' · '}
                 <button
                   type="button"
@@ -79,8 +74,7 @@ export function WhitePage() {
                     navigate(PRODUCTS_PATH);
                   }}
                 >
-                  Lock Advantage BJJ Scoreboard
-                </button>
+                  {t('common:lockAdvantageBjjScoreboard')}</button>
               </p>
             </>
           )}

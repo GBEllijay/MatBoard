@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { resolveEnglish } from '../i18n/resolveEnglish.ts';
 
 function read(path: string): string {
   return readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -59,21 +60,26 @@ test('the preview pill clears the live bout top bar and hides in fullscreen', ()
 });
 
 test('the buy page keeps prices and legal links and hides product ids', () => {
-  const buy = read('./IosBuyPage.tsx');
-  assert.match(buy, /Advantage Monthly is \{monthlyShown\}/);
+  const source = read('./IosBuyPage.tsx');
+  const buy = resolveEnglish(source);
+  assert.match(buy, /Advantage Monthly is \{\{price\}\}/);
   assert.match(buy, /auto-renews unless you cancel at/);
   assert.match(buy, /least 24 hours before the end of the period/);
   assert.match(buy, /Payment is charged to your Apple ID/);
-  assert.match(buy, /href="https:\/\/apps\.apple\.com\/account\/subscriptions">Manage subscriptions</);
-  assert.match(buy, /Advantage Unlock is \{unlockShown\} one time/);
-  assert.match(buy, /\$19\.99/);
-  assert.match(buy, /\$1\.99 per month/);
-  assert.match(buy, /\$19\.99 \/ \$1\.99 per month/);
+  assert.match(source, /href="https:\/\/apps\.apple\.com\/account\/subscriptions"/);
+  assert.match(buy, /Manage subscriptions/);
+  assert.equal(
+    buy.includes('Advantage Unlock is {{price}} one time.'),
+    true,
+  );
+  assert.match(source, /\$19\.99/);
+  assert.match(source, /\$1\.99 per month/);
+  assert.match(source, /\$19\.99 \/ \$1\.99 per month/);
   assert.match(buy, /Restore Purchases/);
   assert.match(buy, /Terms of Use/);
   assert.match(buy, /Privacy Policy/);
-  assert.doesNotMatch(buy, /Products \{IOS_WHITE/);
-  assert.doesNotMatch(buy, /com\.advantagebjjtimer/);
+  assert.doesNotMatch(source, /Products \{IOS_WHITE/);
+  assert.doesNotMatch(source, /com\.advantagebjjtimer/);
   assert.doesNotMatch(buy, /browser/i);
 });
 

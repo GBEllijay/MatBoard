@@ -79,17 +79,30 @@ export function defaultTraining(): TrainingState {
 export function normalizeStoredTraining(parsed: Partial<TrainingState> | null | undefined): TrainingState {
   const base = defaultTraining();
   if (!parsed) return base;
+  const phase: TrainingPhase = parsed.phase === 'break' ? 'break' : 'work';
+  const workMs = clampWorkMs(typeof parsed.workMs === 'number' ? parsed.workMs : base.workMs);
+  const breakMs = clampBreakMs(typeof parsed.breakMs === 'number' ? parsed.breakMs : base.breakMs);
+  const period = phase === 'break' ? breakMs : workMs;
+  const running = parsed.running === true && typeof parsed.startedAt === 'number';
+  const startedAt = running ? parsed.startedAt ?? null : null;
+  let remainingMs =
+    typeof parsed.remainingMs === 'number' && Number.isFinite(parsed.remainingMs) ? parsed.remainingMs : period;
+  // A finished, stopped clock must not be the next visit's opening state.
+  // A running save keeps startedAt so another screen can keep counting.
+  if (!running && remainingMs <= 0) remainingMs = period;
   return {
     ...base,
     ...parsed,
-    workMs: clampWorkMs(typeof parsed.workMs === 'number' ? parsed.workMs : base.workMs),
-    breakMs: clampBreakMs(typeof parsed.breakMs === 'number' ? parsed.breakMs : base.breakMs),
+    phase,
+    workMs,
+    breakMs,
     rounds: snapRounds(typeof parsed.rounds === 'number' ? parsed.rounds : base.rounds),
+    remainingMs,
+    running,
+    startedAt,
     startSound: parsed.startSound !== false,
     warningSound: parsed.warningSound !== false,
     endSound: parsed.endSound !== false,
-    running: parsed.running === true && typeof parsed.startedAt === 'number',
-    startedAt: parsed.running === true && typeof parsed.startedAt === 'number' ? parsed.startedAt : null,
     warned: Boolean(parsed.warned),
     revision: typeof parsed.revision === 'number' && Number.isFinite(parsed.revision) ? parsed.revision : 0,
   };

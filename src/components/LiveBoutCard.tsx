@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { unlinkBracketBout } from '../lib/bracketBout';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { BeltRail } from './BeltRail';
+import { t } from '../i18n/t.ts';
+
 
 export function LiveBoutCard() {
   return (
@@ -11,24 +13,22 @@ export function LiveBoutCard() {
         className="mode-card__hit"
         to="/match?from=white"
         tabIndex={-1}
-        aria-label="Open Scoreboard"
+        aria-label={t('scoreboard:openScoreboard')}
         onClick={() => unlinkBracketBout()}
       />
       <MiniScoreboard />
-      <strong>Live Bout</strong>
-      <span className="mode-card__sub">Match Timer &amp; Scoreboard</span>
+      <strong>{t('scoreboard:liveBout')}</strong>
+      <span className="mode-card__sub">{t('scoreboard:matchTimerScoreboard')}</span>
       <span>
         {IOS_WHITE_BUNDLE
-          ? 'Run a tournament-style match. Show the Display on your TV with AirPlay screen mirroring.'
-          : 'Run a tournament-style match. Open Scoreboard on a computer plugged into the TV, or control from your phone and cast.'}
+          ? t('scoreboard:runATournamentStyleMatchShowTheDisplay')
+          : t('scoreboard:runATournamentStyleMatchOpenScoreboardOn')}
       </span>
       <div className="mode-card__actions">
         <Link className="btn" to="/match?from=white" onClick={() => unlinkBracketBout()}>
-          Scoreboard
-        </Link>
+          {t('scoreboard:scoreboard')}</Link>
         <Link className="btn btn--ghost" to="/match/control?from=white" onClick={() => unlinkBracketBout()}>
-          Controller
-        </Link>
+          {t('timer:controller')}</Link>
       </div>
     </article>
   );
@@ -46,22 +46,22 @@ function MiniScoreboard() {
 }
 
 function BoardLane({ side }: { side: 'blue' | 'white' }) {
-  const label = side === 'blue' ? 'Blue' : 'White';
+  const label = side === 'blue' ? t('scoreboard:blue') : t('scoreboard:whiteSide');
   return (
     <div className={`white-board__lane white-board__lane--${side}`}>
       <div className="white-board__side">{label}</div>
       <div className="white-board__pads">
         <div className="white-board__pad white-board__pad--points">
           <b>0</b>
-          <small>Pts</small>
+          <small>{t('scoreboard:pts')}</small>
         </div>
         <div className="white-board__pad white-board__pad--adv">
           <b>0</b>
-          <small>Adv</small>
+          <small>{t('scoreboard:adv')}</small>
         </div>
         <div className="white-board__pad white-board__pad--pen">
           <b>0</b>
-          <small>Pen</small>
+          <small>{t('scoreboard:pen')}</small>
         </div>
       </div>
     </div>

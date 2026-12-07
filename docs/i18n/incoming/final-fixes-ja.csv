@@ -1,0 +1,3 @@
+﻿key,english,translation,notes
+faqprivate-browsingQ,Why didn’t my stuff save? I was in private browsing.,なぜ保存されなかったのですか？プライベートブラウズを使っていました。,Final-pass fix: question form
+common:tournament,Tournament,トーナメント,Final-pass fix: bracket title box showed 大会; white-ja.csv had a stale 大会 conflicting with white-round3-ja.csv

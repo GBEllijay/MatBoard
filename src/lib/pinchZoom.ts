@@ -41,7 +41,9 @@ export function autoFitScale(
   const min =
     isPortraitBoard(viewW, viewH) || isPhoneLandscapeBoard(viewW, viewH)
       ? AUTO_FIT_PORTRAIT_MIN_SCALE
-      : MIN_SCALE_FLOOR;
+      : viewH >= 700
+        ? 1
+        : MIN_SCALE_FLOOR;
   return Math.min(maxScale, Math.max(min, raw));
 }
 

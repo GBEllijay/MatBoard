@@ -1,0 +1,8 @@
+key,english,translation,notes
+timer:roundCount,Rounds,Rounds,Justin: Round stays on the timer.
+scoreboard:colorName,{{color}} name,Nombre ({{color}}),"Neutral. {{color}} must be the localized color (Azul/Blanco), not English Blue/White."
+brackets:cardR64,R64,32avos,Treintaidosavos de final.
+brackets:cardR32,R32,16avos,Dieciseisavos de final.
+brackets:cardR16,R16,8vos,Octavos de final.
+brackets:cardQf,QF,4tos,Cuartos de final.
+brackets:cardSf,SF,Semi,Semifinal.

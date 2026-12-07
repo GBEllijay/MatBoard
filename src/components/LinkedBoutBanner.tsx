@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom';
 import { unlinkBracketBout } from '../lib/bracketBout';
+import { t } from '../i18n/t.ts';
+
 
 export function LinkedBoutBanner({ backTo }: { backTo: string }) {
   return (
     <p className="linked-bout-banner" role="status">
-      This scoreboard is still showing the last bracket bout.{' '}
+      {t('common:thisScoreboardIsStillShowingTheLastBracket')}{' '}
       <button type="button" onClick={() => unlinkBracketBout()}>
-        Show a plain match
-      </button>
+        {t('common:showAPlainMatch')}</button>
       {' '}
-      <Link to={backTo}>Back to bracket</Link>
+      <Link to={backTo}>{t('scoreboard:backToBracket')}</Link>
     </p>
   );
 }

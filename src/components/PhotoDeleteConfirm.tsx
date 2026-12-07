@@ -1,4 +1,6 @@
 import { Sheet } from './Sheet';
+import { t } from '../i18n/t.ts';
+
 
 export const DELETE_PHOTO_SKIN_TITLE = 'Delete this photo skin?';
 export const DELETE_BACKGROUND_PHOTO_TITLE = 'Delete this background photo?';
@@ -27,11 +29,9 @@ export function PhotoDeleteConfirm({ open, title, body, onCancel, onConfirm }: P
       footer={
         <>
           <button type="button" className="btn btn--ghost" onClick={onCancel}>
-            Cancel
-          </button>
+            {t('common:cancel')}</button>
           <button type="button" className="btn btn--danger" data-photo-delete-go="" onClick={onConfirm}>
-            Delete
-          </button>
+            {t('common:delete')}</button>
         </>
       }
     >

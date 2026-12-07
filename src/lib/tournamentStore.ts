@@ -8,6 +8,7 @@ import {
   type Side,
   type WinMethod,
 } from './outcomes.ts';
+import { t, tx } from '../i18n/t.ts';
 
 export type { BoutOutcome, DqReason, WinMethod };
 
@@ -352,17 +353,17 @@ export function bracketRoundLine(
   options?: { includePlacement?: boolean },
 ): string {
   const n = clampCompetitorCount(current.size);
-  const people = `${n} competitor${n === 1 ? '' : 's'}`;
+  const people = t('brackets:people', { count: n });
   const style = placementOf(current);
   const body = (() => {
-    if (isThreePersonBracket(current)) return `3-person · ${people}`;
-    const round = firstRoundLabel(n);
+    if (isThreePersonBracket(current)) return t('brackets:threePersonLine', { people });
+    const round = tx(firstRoundLabel(n));
     const byes = byeCountFor(n, style);
-    if (!byes) return `${round} · ${people}`;
-    return `${round} · ${people} · ${byes} ${byes === 1 ? 'bye' : 'byes'}`;
+    if (!byes) return t('brackets:roundPeople', { round, people });
+    return t('brackets:roundPeopleBye', { count: byes, round, people });
   })();
   if (options?.includePlacement === false) return body;
-  return `${placementLabel(style)} · ${body}`;
+  return t('brackets:placementLine', { placement: tx(placementLabel(style)), body });
 }
 
 export function firstRoundSlots(tree: TreeSize): SlotId[] {

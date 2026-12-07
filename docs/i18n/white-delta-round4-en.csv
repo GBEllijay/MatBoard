@@ -1,0 +1,8 @@
+key,english,context,max_length
+timer:roundCount,Rounds,Controller heading above Count / Unlimited / the round number. Separate from timer:rounds (the hub card title).,
+scoreboard:colorName,{{color}} name,Accessible name on the competitor field. {{color}} is Blue or White.,
+brackets:cardR64,R64,Phone bracket card. tx() looks this English up.,
+brackets:cardR32,R32,Phone bracket card.,
+brackets:cardR16,R16,Phone bracket card.,
+brackets:cardQf,QF,Phone bracket card.,
+brackets:cardSf,SF,Phone bracket card.,

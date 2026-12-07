@@ -83,6 +83,7 @@ export function formatMonthDayYear(date: CalendarDate): string {
 }
 
 function timezoneOffsetMs(timeZone: string, instant: Date): number {
+  // en-US here is the numeric parts used to compute the offset, not a date shown to anyone.
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     year: 'numeric',

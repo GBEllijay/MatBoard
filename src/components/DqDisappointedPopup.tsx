@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clearBandFigureGutter, placeBandFigure, watchBandSize, watchSplashSettle } from './GrandmasterCheer';
+import { t } from '../i18n/t.ts';
 import {
+
   DQ_DISAPPOINTED_SAFETY_MS,
   DQ_DISAPPOINTED_STILL,
   DQ_DISAPPOINTED_STILL_MS,
@@ -65,7 +67,7 @@ export function DqDisappointedPopup({
   }, [still]);
 
   return (
-    <div ref={rootRef} className={`dq-disappointed dq-disappointed--${side}`} role="status" aria-label="DQ reaction">
+    <div ref={rootRef} className={`dq-disappointed dq-disappointed--${side}`} role="status" aria-label={t('scoreboard:dqReaction')}>
       <div className="dq-disappointed__figure">
         {still ? (
           <img src={DQ_DISAPPOINTED_STILL} alt="" width={845} height={1200} />

@@ -1,0 +1,10 @@
+﻿key,english,translation,notes
+scoreboard:advantageSkins,Advantage skins,Advantageのスキン,Themes panel section heading. Skin = スキン (already used in white-ja / site-ja). Advantage kept Latin; no space before の.
+scoreboard:mySkins,My skins,自分のスキン,Themes panel section heading for the user’s uploaded skins. Alternative: マイスキン.
+scoreboard:oldSchool,Old School,オールドスクール,"New scoreboard skin; not in site-ja / white-ja. Katakana, same stem as glossary “Old School Sweep” (オールドスクールスイープ)."
+scoreboard:quickResult,Quick Result,結果速報,New scoreboard skin; not in existing files. Kanji: the usual Japanese phrase for a quick results board. Alternative (katakana product-style): クイックリザルト.
+scoreboard:cleanMatBroadcast,Clean Mat Broadcast,クリーンマット中継,New scoreboard skin; not in existing files. 中継 = live TV broadcast. Alternative: クリーンマット放送.
+scoreboard:splitFlapPro,Split-Flap Pro,スプリットフラップPro,"New scoreboard skin; not in existing files. Kept distinct from the timer skin フリップ式インターバル (True Flip-Card Interval). Pro kept Latin, like the edition name. Alternative: スプリットフラッププロ."
+scoreboard:highContrastDaylight,High-Contrast Daylight,日中用ハイコントラスト,"New scoreboard skin; not in existing files. Daylight = a mode for bright/daytime viewing, not the color temperature “daylight.” Alternative: 高コントラスト（日中）."
+scoreboard:uploadRights,"Upload only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to.",ご自身が権利を持っているか、使用の許可を得た画像のみをアップロードしてください。ヌード、嫌がらせ、違法なコンテンツ、および権利のないロゴやアートワークはアップロードしないでください。,Legal-ish; polite です/ます. Wording aligned with common:iOwnTheRightsToThisImageOr (権利を持っている / 使用の許可). NEEDS native-speaker / legal review.
+scoreboard:openClassShort,Open,無差別,"NOT the verb 開く. Source context: “Phone scoreboard open-class label beside the clock. pt ABS.” Same sense as scoreboard:openClass (無差別). 3 characters / 3 w, but 6 cells vs max_length 4 (set for Latin Open / ABS). Flagged as overflow. Do not shorten to 無差. If the chip cannot take 3 kanji, fallback would need a layout change or a Latin ABS/Open, not 開く."

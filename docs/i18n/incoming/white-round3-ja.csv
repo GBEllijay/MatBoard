@@ -1,0 +1,8 @@
+﻿key,english,translation,notes
+common:none,None,なし,Start-signal chip on the match controller. Same wording as the earlier (dropped) common:none.
+common:tournament,Tournament,トーナメント,"Bracket headline-pill default. Distinct from the older student-tools ""Tournament"" (大会), which was dropped with the alpha keys."
+scoreboard:openClass,Open,無差別,"Open weight class (italic label beside the clock), not the verb 開く. Bill asked for 無差別. JBJJF division name is オープンクラス; noted in the glossary. 無差別 is 3 w, short enough for the clock line. No max_length in the source CSV."
+scoreboard:scoreAriaPoints,Points: {{value}},ポイント：{{value}},"Screen-reader label; full word ポイント, not PTS. Full-width colon."
+scoreboard:scoreAriaAdvantages,Advantages: {{value}},アドバンテージ：{{value}},"Screen-reader label; full word アドバンテージ, not the TV chip アドバ."
+scoreboard:scoreAriaPenalties,Penalties: {{value}},ペナルティ：{{value}},"Screen-reader label; full word ペナルティ, not the TV chip ペナ."
+brackets:athleteNamePlaceholder,Name for the bracket,選手名,"Short athlete-name hint. Alternative if more context is needed: トーナメント表の選手名. A close earlier key, brackets:nameForTheBracket, was トーナメント表での名前."

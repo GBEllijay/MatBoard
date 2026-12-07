@@ -17,6 +17,8 @@ import {
   type LegalDoc,
 } from '../lib/appStoreLegal';
 import './appStoreLegal.css';
+import { t, tx } from '../i18n/t.ts';
+
 
 const ROBOTS_CONTENT = 'noindex, nofollow';
 
@@ -105,12 +107,12 @@ function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
         <article className="legal">
           <header className="legal__header">
             <h2>{doc.title}</h2>
-            <p className="legal__updated">Last updated: {APP_STORE_UPDATED}</p>
+            <p className="legal__updated">{t('common:lastUpdated')}{tx(APP_STORE_UPDATED)}</p>
             <p className="legal__related">
               {doc.related.map((item, index) => (
                 <span key={item.to}>
                   {index > 0 ? ' · ' : null}
-                  <Link to={item.to}>{item.label}</Link>
+                  <Link to={item.to}>{tx(item.label)}</Link>
                 </span>
               ))}
             </p>
@@ -123,10 +125,10 @@ function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
               ))}
             </section>
           ))}
-          <nav className="legal__actions" aria-label="App Store legal pages">
+          <nav className="legal__actions" aria-label={t('common:appStoreLegalPages')}>
             {doc.related.map((item) => (
               <Link key={item.to} className="btn btn--ghost" to={item.to}>
-                {item.label}
+                {tx(item.label)}
               </Link>
             ))}
           </nav>

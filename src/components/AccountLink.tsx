@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ACCOUNT_PATH, LOGIN_EVENT, readLoginHint } from '../lib/emailLogin';
+import { t } from '../i18n/t.ts';
 
 /** "Sign in" until this browser has an email sign-in, then "Account". Both open /account. */
 export function AccountLink({ className = 'home__text-btn' }: { className?: string }) {
@@ -15,8 +16,8 @@ export function AccountLink({ className = 'home__text-btn' }: { className?: stri
     };
   }, []);
   return (
-    <Link className={className} to={ACCOUNT_PATH} title={hint ? `Signed in as ${hint}` : 'Sign in with your email'}>
-      {hint ? 'Account' : 'Sign in'}
+    <Link className={className} to={ACCOUNT_PATH} title={hint ? t('common:signedInAs', { hint }) : t('common:signInWithEmail')}>
+      {hint ? t('common:account') : t('common:signIn')}
     </Link>
   );
 }

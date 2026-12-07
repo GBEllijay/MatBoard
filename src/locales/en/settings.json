@@ -1,0 +1,12 @@
+{
+  "language": "Language",
+  "languageEnglish": "English",
+  "languagePortuguese": "Português (Brasil)",
+  "languageSpanish": "Español (Latinoamérica)",
+  "languageSpanishSpain": "Español (España)",
+  "languageJapanese": "日本語",
+  "light": "Light",
+  "medium": "Medium",
+  "strong": "Strong",
+  "skinsV0": "Skins, {{v0}}"
+}

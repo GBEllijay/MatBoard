@@ -17,6 +17,7 @@ import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishe
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { localeUpper, t } from '../i18n/t.ts';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
 import { useSuiteOrigin } from '../hooks/useSuiteOrigin';
@@ -97,8 +98,15 @@ export function TrainingPage() {
   useVoiceSession();
 
   const roundLabel = training.endless
-    ? `Round ${training.currentRound} · Endless`
-    : `Round ${training.currentRound} / ${training.rounds}`;
+    ? t('timer:roundEndless', { current: training.currentRound })
+    : t('timer:roundCounted', { current: training.currentRound, rounds: training.rounds });
+  const phaseWord = training.phase === 'work' ? t('timer:work') : t('timer:break');
+  const phaseLine = localeUpper(
+    t('timer:phaseJoin', {
+      phase: training.phase === 'work' ? t('timer:phaseWork') : t('timer:phaseRest'),
+      round: roundLabel,
+    }),
+  );
 
   const onClock = (event: { stopPropagation: () => void }) => {
     event.stopPropagation();
@@ -152,13 +160,12 @@ export function TrainingPage() {
       <PlayExitMark to={exitTo} onExit={exitTraining} />
       {gymLogo ? (
         <div className="training__gym-logo">
-          <img src={gymLogo} alt="Gym logo" draggable={false} />
+          <img src={gymLogo} alt={t('timer:gymLogo')} draggable={false} />
         </div>
       ) : null}
       {back ? (
         <Link className="btn training__back" to={back}>
-          Back to curriculum
-        </Link>
+          {t('timer:backToCurriculum')}</Link>
       ) : null}
       <VoiceListeningMark placement="timer" />
       <div className="play-fs-slot">
@@ -178,11 +185,11 @@ export function TrainingPage() {
           workMs={training.workMs}
           breakMs={training.breakMs}
           round={training.currentRound}
-          phaseLine={`${training.phase === 'work' ? 'WORK' : 'REST'} · ${roundLabel.toUpperCase()}`}
+          phaseLine={phaseLine}
           phaseLabel={
             IOS_WHITE_BUNDLE
-              ? `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. Hold 3 seconds to reset the session.`
-              : `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. ${fs.active ? 'Tap to exit fullscreen' : 'Tap for fullscreen'}`
+              ? t('timer:phaseAriaIos', { phase: phaseWord, round: roundLabel })
+              : t(fs.active ? 'timer:phaseLabelExit' : 'timer:phaseLabelEnter', { phase: phaseWord, round: roundLabel })
           }
           onPhase={onRoundLabel}
           onClock={onClock}
@@ -197,22 +204,23 @@ export function TrainingPage() {
             dataHold="round"
             ariaLabel={
               IOS_WHITE_BUNDLE
-                ? `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. Hold 3 seconds to reset the session.`
-                : `${training.phase === 'work' ? 'Work' : 'Break'} · ${roundLabel}. ${
-                    fs.active ? 'Tap to exit fullscreen' : 'Tap for fullscreen'
-                  } Hold 3 seconds to reset the session.`
+                ? t('timer:phaseAriaIos', { phase: phaseWord, round: roundLabel })
+                : t(fs.active ? 'timer:phaseAriaWebExit' : 'timer:phaseAriaWebEnter', {
+                    phase: phaseWord,
+                    round: roundLabel,
+                  })
             }
             onTap={onRoundLabel}
             onComplete={() => resetTrainingSession()}
           >
-            {training.phase === 'work' ? 'Work' : 'Break'} · {roundLabel}
+            {phaseWord} · {roundLabel}
           </HoldButton>
           <div className="training__clock-block">
-          <p className="clock-field-label clock-field-label--display">Round time</p>
+          <p className="clock-field-label clock-field-label--display">{t('timer:roundTime2')}</p>
           <HoldButton
             className="training__clock"
             dataHold="timer"
-            ariaLabel={`${formattedClock}. Tap to start or pause. Hold 3 seconds to reset this period.`}
+            ariaLabel={t('timer:clockHold', { time: formattedClock })}
             onTap={onClock}
             onComplete={() => resetTrainingPeriod()}
           >
@@ -261,7 +269,7 @@ export function TrainingPage() {
       )}
 
       <SkipRestButton phase={training.phase} />
-      <Sheet open={options} title="Training options" onClose={() => setOptions(false)} pinClose>
+      <Sheet open={options} title={t('timer:trainingOptions')} onClose={() => setOptions(false)} pinClose>
         <TrainingOptions onReset={() => setOptions(false)} />
       </Sheet>
     </main>

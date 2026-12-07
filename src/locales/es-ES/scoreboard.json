@@ -1,0 +1,8 @@
+{
+  "v0ValueTapToAddHoldToSubtract": "{{v0}} {{value}}. Toca para sumar, mantén pulsado para restar.",
+  "runATournamentStyleMatchOpenScoreboardOn": "Haz un combate estilo torneo. Abre el marcador en un ordenador conectado a la TV, o controla desde tu teléfono y transmite.",
+  "scoreboardOpenedInANewWindowOnThis": "El marcador se abrió en una ventana nueva en este ordenador. Presiona F ahí para pantalla completa.",
+  "resetScores": "Restablecer puntuaciones",
+  "slidesInAfterAWinOrWhenThe": "Aparece tras una victoria o cuando la puntuación pasa el total.",
+  "gymTvHelp": "Conecta un ordenador o un stick a la TV (o usa el navegador de la TV si tiene). Abre Advantage y ve a <display>Pantalla</display> / la pantalla del marcador. Presiona <fkey>F</fkey> (o usa el control de pantalla completa) para que el marcador llene la TV."
+}

@@ -11,7 +11,9 @@ import { PHOTO_PICKER_ACCEPT } from '../lib/mediaPicker';
 import { TIMER_BG_CAPTURE_ID, TIMER_BG_LIBRARY_ID } from '../lib/photoCapture';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { quotaAddNote } from '../lib/storageQuota';
+import { t, tx } from '../i18n/t.ts';
 import {
+
   TIMER_SCRIMS,
   clearTimerBackground,
   saveTimerBackgroundFile,
@@ -79,13 +81,13 @@ export function TimerBackdropOptions() {
 
   return (
     <fieldset className="timer-backdrop">
-      <legend>Background &amp; logo</legend>
+      <legend>{t('timer:backgroundLogo')}</legend>
 
       <div className="timer-backdrop__row">
         <div
           className={`timer-backdrop__preview${hasBg && bgUrl ? ' has-image' : ''}`}
           style={hasBg && bgUrl ? { backgroundImage: `url("${bgUrl}")` } : undefined}
-          aria-label={hasBg ? 'Current custom background' : 'Default background'}
+          aria-label={hasBg ? t('timer:currentCustomBackground') : t('timer:defaultBackground')}
           role="img"
         >
           <span className="timer-backdrop__preview-clock">5:00</span>
@@ -112,16 +114,15 @@ export function TimerBackdropOptions() {
                 setConfirmClear(true);
               }}
             >
-              Use default background
-            </button>
+              {t('timer:useDefaultBackground')}</button>
           ) : null}
         </div>
       </div>
 
       {hasBg ? (
         <div className="cue-preview">
-          <p className="cue-preview-label">Dim background</p>
-          <div className="presets presets--three" role="radiogroup" aria-label="Dim background">
+          <p className="cue-preview-label">{t('timer:dimBackground')}</p>
+          <div className="presets presets--three" role="radiogroup" aria-label={t('timer:dimBackground')}>
             {TIMER_SCRIMS.map((option) => (
               <button
                 key={option.id}
@@ -131,7 +132,7 @@ export function TimerBackdropOptions() {
                 className={`preset${prefs.scrim === option.id ? ' preset--on' : ''}`}
                 onClick={() => setTimerScrim(option.id)}
               >
-                {option.label}
+                {tx(option.label)}
               </button>
             ))}
           </div>
@@ -144,21 +145,18 @@ export function TimerBackdropOptions() {
           checked={prefs.showGymLogo}
           onChange={(e) => setTimerShowGymLogo(e.target.checked)}
         />
-        Show gym logo (top right)
-      </label>
+        {t('timer:showGymLogoTopRight')}</label>
       {gymLogo ? (
         <div className="timer-backdrop__logo">
-          <img className="timer-backdrop__logo-thumb" src={gymLogo} alt="Gym logo" />
+          <img className="timer-backdrop__logo-thumb" src={gymLogo} alt={t('timer:gymLogo')} />
           <span>Uses the gym logo saved in Pro / Media Console.</span>
           <button type="button" className="btn btn--ghost" onClick={() => logoRef.current?.click()}>
-            Replace logo
-          </button>
+            {t('timer:replaceLogo')}</button>
         </div>
       ) : (
         <div className="timer-backdrop__logo">
           <button type="button" className="btn btn--ghost" onClick={() => logoRef.current?.click()}>
-            Add gym logo
-          </button>
+            {t('timer:addGymLogo')}</button>
           <span>No gym logo saved yet. It is shared with Pro / Media Console.</span>
         </div>
       )}
@@ -167,11 +165,11 @@ export function TimerBackdropOptions() {
       <p className="timer-backdrop__hint">
         {canStore
           ? IOS_WHITE_BUNDLE
-            ? 'Saved on this iPhone or iPad. The round timer on this device shows it too. Other phones and TVs need their own picture.'
-            : 'Saved on this device only. Other tabs and the Rounds TV window on this device show it too. Other phones and TVs need their own upload.'
+            ? t('timer:savedOnThisIphoneOrIpadTheRound')
+            : t('timer:savedOnThisDeviceOnlyOtherTabsAnd')
           : IOS_WHITE_BUNDLE
-            ? 'This iPhone or iPad cannot save a background picture.'
-            : 'This browser cannot save a background picture.'}
+            ? t('timer:thisIphoneOrIpadCannotSaveABackground')
+            : t('timer:thisBrowserCannotSaveABackgroundPicture')}
       </p>
 
       {typeof document === 'undefined'
@@ -191,7 +189,7 @@ export function TimerBackdropOptions() {
       <ImageRightsGate rights={rights} />
       <PhotoDeleteConfirm
         open={confirmClear}
-        title={DELETE_BACKGROUND_PHOTO_TITLE}
+        title={tx(DELETE_BACKGROUND_PHOTO_TITLE)}
         body="The round timer goes back to its default background."
         onCancel={() => setConfirmClear(false)}
         onConfirm={() => {

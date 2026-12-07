@@ -9,6 +9,8 @@ import {
 } from '../lib/backup/whiteDeviceBackup';
 import { saveTextFile } from '../lib/textFile';
 import { IosFooter } from './IosFooter';
+import { t } from '../i18n/t.ts';
+
 
 /** Export and import the White scoreboard, timer, bracket, and roster saved on this device. */
 export function WhiteBackupPage() {
@@ -41,18 +43,16 @@ export function WhiteBackupPage() {
         <HomeMark to="/white" />
         <article className="legal">
           <header className="legal__header">
-            <h2>Backup</h2>
-            <p>Scoreboard, round timer, brackets, and bracket roster on this device.</p>
+            <h2>{t('ios:backup')}</h2>
+            <p>{t('ios:scoreboardRoundTimerBracketsAndBracketRosterOn')}</p>
           </header>
           <p>
             <button type="button" className="btn" onClick={onExport}>
-              Export backup
-            </button>
+              {t('ios:exportBackup')}</button>
           </p>
           <p>
             <label className="btn btn--ghost">
-              Import backup
-              <input
+              {t('ios:importBackup')}<input
                 type="file"
                 accept="application/json,.json"
                 hidden
@@ -68,8 +68,7 @@ export function WhiteBackupPage() {
           {error ? <p role="alert">{error}</p> : null}
           <p>
             <Link className="home__text-btn" to="/white">
-              Back
-            </Link>
+              {t('ios:back')}</Link>
           </p>
         </article>
         <IosFooter />

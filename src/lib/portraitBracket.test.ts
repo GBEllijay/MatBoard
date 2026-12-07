@@ -95,3 +95,21 @@ test('a field of 5 still lists every quarterfinal, including bye cards, before t
   assert.deepEqual(order.slice(0, 4), ['qf-0', 'qf-1', 'qf-2', 'qf-3']);
   assert.deepEqual(order.slice(4), ['sf-0', 'sf-1', 'final-0']);
 });
+
+test('phone card rounds stay the long labels because they fit a 320px card', () => {
+  // Measured at 0.84rem: 32-avos · Luta 32 is 114px, 16-avos · Luta 16 is 109px,
+  // 32avos · Combate 32 is 139px, 16avos · Combate 16 is 134px,
+  // ベスト64 · 第32試合 is 121px. The label row is about 250px wide. No R64/R32 fallback.
+  const read = (locale: string) =>
+    JSON.parse(readFileSync(new URL(`../locales/${locale}/brackets.json`, import.meta.url), 'utf8')) as Record<string, string>;
+  const pt = read('pt-BR');
+  const es = read('es-419');
+  const ja = read('ja');
+  assert.equal(pt.cardR64, '32-avos');
+  assert.equal(pt.cardR32, '16-avos');
+  assert.equal(es.cardR64, '32avos');
+  assert.equal(es.cardR32, '16avos');
+  assert.equal(ja.cardR64, 'ベスト64');
+  assert.equal(ja.cardR32, 'ベスト32');
+  assert.equal(ja.cardR16, 'ベスト16');
+});

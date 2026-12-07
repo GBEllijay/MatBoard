@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { resolveEnglish } from '../i18n/resolveEnglish.ts';
 
 function read(path: string): string {
   return readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -33,8 +34,8 @@ test('Instructions on the White hub and the iOS home list the round timer tips',
   const iosAt = help.indexOf('if (IOS_WHITE_BUNDLE)');
   const webAt = help.indexOf('return (', help.indexOf('</section>', iosAt));
   assert.ok(iosAt >= 0 && webAt > iosAt);
-  const ios = help.slice(iosAt, webAt);
-  const web = help.slice(webAt);
+  const ios = resolveEnglish(help.slice(iosAt, webAt));
+  const web = resolveEnglish(help.slice(webAt));
 
   for (const line of [
     'Tap the clock to start or pause.',
