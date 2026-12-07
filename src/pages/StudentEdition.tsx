@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { bodyScanHref, isBodyZone, STATUS_LABEL, zoneFromText, zoneLabel } from '../lib/bodyScan';
 import './student/bodyScan.css';
 import { StudentHome } from './student/StudentHome';
@@ -83,7 +83,7 @@ import './student/beltWeave.css';
 import './student/journalPages.css';
 import './student/advantageJournal.css';
 import './student/competeNavy.css';
-import { StudentFaqPage } from './Faq';
+const StudentFaqPage = lazy(() => import('./StudentFaq.tsx').then((mod) => ({ default: mod.StudentFaqPage })));
 import { ProfileReportPage } from './student/ProfileReport';
 import { StudentLicenseClaimPage } from './student/StudentLicenseClaim';
 import { highlightParts, techniqueLineHits, videosForTechnique } from '../lib/journalIndex';
@@ -259,7 +259,11 @@ function studentScreenNode(rest: string) {
     case 'scouting':
       return <ScoutingPage />;
     case 'faq':
-      return <StudentFaqPage />;
+      return (
+        <Suspense fallback={null}>
+          <StudentFaqPage />
+        </Suspense>
+      );
     case 'training':
       return <TrainingMenu />;
     case 'progress':

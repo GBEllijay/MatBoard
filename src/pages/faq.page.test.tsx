@@ -13,6 +13,16 @@ import { TermsPage } from './Terms.tsx';
 import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
 import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
 
+const PUBLIC_FAQ_QUESTIONS = [
+  'What does Advantage BJJ Scoreboard open?',
+  'How do I restore a purchase?',
+  'How do I skip rest on the round timer?',
+  'Which browser should I use on my phone?',
+  'How do I add Advantage to my Home Screen on iPhone?',
+  'Why didn’t my stuff save? I was in private browsing.',
+  'How do I install Advantage on Android?',
+];
+
 const dom = new Window({ url: 'http://localhost/faq' });
 const view = dom as unknown as Window & typeof globalThis;
 
@@ -132,7 +142,8 @@ test('signed-out /faq on the public host matches the live copy and does not set 
   setWindowUrl('https://advantagebjjtimer.com/faq');
   const page = mount(<FaqPage />);
   const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
-  assert.ok(questions.length > 10);
+  assert.deepEqual(questions, PUBLIC_FAQ_QUESTIONS);
+  assert.doesNotMatch(page.host.textContent ?? '', /Student Edition|Journal and mat time|Starting out/);
   assert.match(page.host.textContent ?? '', /Sign in or create a login/);
   assert.match(page.host.textContent ?? '', /Alpha test login/);
   assert.doesNotMatch(page.host.textContent ?? '', /This app is still in Alpha Testing/);
@@ -141,7 +152,7 @@ test('signed-out /faq on the public host matches the live copy and does not set 
   document.cookie = 'adv_public_gate=1';
   const trimmed = mount(<FaqPage />);
   const trimmedQuestions = [...trimmed.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
-  assert.deepEqual(trimmedQuestions, ['What does Advantage BJJ Scoreboard open?', 'How do I restore a purchase?']);
+  assert.deepEqual(trimmedQuestions, PUBLIC_FAQ_QUESTIONS);
   assert.doesNotMatch(trimmed.host.textContent ?? '', /Alpha test login/);
   assert.doesNotMatch(trimmed.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
@@ -150,11 +161,12 @@ test('signed-out /faq on the public host matches the live copy and does not set 
   setWindowUrl('http://localhost/faq');
 });
 
-test('signed-in alpha tester sees the full FAQ on /faq', () => {
+test('signed-in alpha tester still sees only the public FAQ on /faq', () => {
   const close = openAlphaDoor();
   const page = mount(<FaqPage />);
-  assert.ok(page.host.querySelectorAll('button.faq__q').length > 10);
-  assert.match(page.host.textContent ?? '', /Student Edition/);
+  const questions = [...page.host.querySelectorAll('button.faq__q')].map((node) => node.textContent?.replace(/[+−]$/, '').trim());
+  assert.deepEqual(questions, PUBLIC_FAQ_QUESTIONS);
+  assert.doesNotMatch(page.host.textContent ?? '', /Student Edition|Journal and mat time|Starting out/);
   assert.equal(robotsMeta(), 'noindex, nofollow');
   unmount(page);
   close();

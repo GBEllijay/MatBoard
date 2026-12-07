@@ -1,15 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
-import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
-import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { SiteFooter } from '../components/SiteFooter';
 import {
   FAQ_ALL,
   FAQ_ENTRIES,
-  FAQ_PUBLIC_ENTRIES,
-  faqHref,
   filterFaq,
   faqCategories,
   type FaqEntry,
@@ -17,52 +13,25 @@ import {
 import { siteT } from '../i18n/site.ts';
 import { t } from '../i18n/t.ts';
 import { useTranslation } from 'react-i18next';
-import { PRODUCTS_PATH } from '../lib/productNames';
-import { StudentMarks, useStudentPath } from './student/chrome';
 import './faq.css';
 
-const WELCOME =
-  'Welcome. If you already train, start with the belt you wear now. A full promotion history is optional, and a small number of logged hours is not your lifetime on the mat.';
-
-const EMPTY_ALL = 'No questions match that. Try mat hours, backup, rank, or academy.';
 const EMPTY_PUBLIC = 'No questions match that. Try restore or scoreboard.';
 
-/**
- * Public /faq. Signed-out visitors see only the scoreboard answers. The full
- * Student, Instructor and Pro FAQ shows only to a signed-in alpha tester. The same
- * answers stay inside Student Edition at /student/faq (StudentFaqPage).
- */
+/** Public /faq. Scoreboard, round timer, and phone only. Alpha FAQ is not on this page. */
 export function FaqPage() {
-  const alpha = useAlphaTesterAccess();
-  const trim = isPublicHostGateInBrowser() || (isAlphaSiteInBrowser() && !alpha);
   useNoindexMeta();
   return (
     <main className="faq-page">
-      <HomeMark to={trim ? '/' : PRODUCTS_PATH} />
-      {trim ? (
-        <FaqBoard
-          to={(path) => path}
-          entries={FAQ_PUBLIC_ENTRIES}
-          lead={null}
-          openByDefault={[]}
-          emptyText={EMPTY_PUBLIC}
-          translate
-        />
-      ) : (
-        <FaqBoard to={(path) => faqHref(path, true)} translate />
-      )}
+      <HomeMark to="/" />
+      <FaqBoard
+        to={(path) => path}
+        entries={FAQ_ENTRIES}
+        lead={null}
+        openByDefault={[]}
+        emptyText={EMPTY_PUBLIC}
+        translate
+      />
       <SiteFooter />
-    </main>
-  );
-}
-
-/** Same answers inside Student Edition, so Back returns to the student hub. */
-export function StudentFaqPage() {
-  const to = useStudentPath();
-  return (
-    <main className="faq-page">
-      <StudentMarks />
-      <FaqBoard to={to} />
     </main>
   );
 }
