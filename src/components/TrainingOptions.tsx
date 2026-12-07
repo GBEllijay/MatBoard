@@ -59,7 +59,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
       </fieldset>
 
       <fieldset>
-        <legend>{t('timer:rounds')}</legend>
+        <legend>{t('timer:roundCount')}</legend>
         <div className="presets presets--split" role="group" aria-label={t('timer:roundMode')}>
           <button
             type="button"
@@ -76,7 +76,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
         </div>
         {!training.endless ? (
           <WheelPicker
-            label={t('timer:rounds')}
+            label={t('timer:roundCount')}
             value={training.rounds}
             options={ROUND_COUNT_OPTIONS}
             onChange={(rounds) => setRounds(rounds, false)}

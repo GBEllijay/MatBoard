@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useWhiteBilling } from '../hooks/useWhiteBilling';
 import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
@@ -47,11 +48,11 @@ function Card({ shot, className }: { shot: typeof SCOREBOARD; className: string 
 function Brand() {
   return (
     <>
-      <Link className="sfh-brand" to="/" aria-label="Advantage home">
+      <Link className="sfh-brand" to="/" aria-label={siteT('Advantage home')}>
         <img src="/advantage-icon.png" alt="" width={120} height={120} draggable={false} />
         <span>Advantage</span>
       </Link>
-      <p className="sfh-appstore">Coming soon to the App Store</p>
+      <p className="sfh-appstore">{siteT('Coming soon to the App Store')}</p>
     </>
   );
 }
@@ -218,6 +219,7 @@ function Shot({ shot, alt, className = '' }: { shot: typeof SCOREBOARD; alt: str
 }
 
 export function StorefrontHero() {
+  useTranslation();
   const [params] = useSearchParams();
   const variant = heroVariantOf(params.get('hero'));
 
@@ -232,7 +234,7 @@ export function StorefrontHero() {
             <Cta />
           </div>
           <div className="sfh-stage">
-            <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" />
+            <Shot shot={SCOREBOARD} alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')} />
           </div>
         </div>
       ) : null}
@@ -243,7 +245,7 @@ export function StorefrontHero() {
             <figure className="sfh-frame sfh-frame--caption">
               <img
                 src={SCOREBOARD.src}
-                alt="Advantage scoreboard with two competitors and a 05:00 match clock"
+                alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')}
                 width={SCOREBOARD.width}
                 height={SCOREBOARD.height}
                 draggable={false}
@@ -271,7 +273,7 @@ export function StorefrontHero() {
               <Shot shot={SCOREBOARD} alt="Advantage scoreboard on a gym TV" className="sfh-frame--tv" />
               <div className="sfh-tv-foot" aria-hidden="true" />
             </div>
-            <Shot shot={ROUND_TIMER} alt="Advantage round timer showing round 1 of 5 at 05:00" className="sfh-frame--timer" />
+            <Shot shot={ROUND_TIMER} alt={siteT('Advantage round timer showing round 1 of 5 at 05:00')} className="sfh-frame--timer" />
             <div className="sfh-floor" aria-hidden="true" />
           </div>
         </div>
@@ -282,7 +284,7 @@ export function StorefrontHero() {
           <div className="sfh-stage">
             <div className="sfh-halo" aria-hidden="true" />
             <div className="sfh-board">
-              <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" className="sfh-frame--board" />
+              <Shot shot={SCOREBOARD} alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')} className="sfh-frame--board" />
               <figure className="sfh-tablet" aria-hidden="true">
                 <img
                   src={ROUND_TIMER_LIVE.src}
@@ -310,12 +312,12 @@ export function StorefrontHero() {
           <div className="sfh-stage">
             <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label={siteT('Open the scoreboard')}>
               <div className="sfh-block">
-                <Shot shot={SCOREBOARD} alt="Advantage scoreboard with two competitors and a 05:00 match clock" className="sfh-frame--block" />
+                <Shot shot={SCOREBOARD} alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')} className="sfh-frame--block" />
               </div>
             </Link>
             <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label={siteT('Open the round timer')}>
               <div className="sfh-block sfh-block--timer">
-                <Shot shot={ROUND_TIMER} alt="Advantage round timer showing round 1 of 5 at 05:00" className="sfh-frame--block" />
+                <Shot shot={ROUND_TIMER} alt={siteT('Advantage round timer showing round 1 of 5 at 05:00')} className="sfh-frame--block" />
               </div>
             </Link>
           </div>

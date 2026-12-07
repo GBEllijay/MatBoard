@@ -19,7 +19,7 @@ export function ScoreboardSkinSwitcher({ skin }: { skin: StoredScoreboardSkin })
           className={`chip${skin === option.id ? ' chip--on' : ''}`}
           onClick={() => dispatchMatch({ type: 'setSkin', value: option.id })}
         >
-          {tx(option.label)}
+          {option.label === 'Mock-Tournament' ? t('common:mockTournament') : tx(option.label)}
         </button>
       ))}
     </div>

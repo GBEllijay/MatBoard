@@ -16,6 +16,7 @@ import {
 } from '../lib/faq';
 import { siteT } from '../i18n/site.ts';
 import { t } from '../i18n/t.ts';
+import { useTranslation } from 'react-i18next';
 import { PRODUCTS_PATH } from '../lib/productNames';
 import { StudentMarks, useStudentPath } from './student/chrome';
 import './faq.css';
@@ -85,6 +86,7 @@ export function FaqBoard({
   const searchId = useId();
   const listId = useId();
   const categories = useMemo(() => faqCategories(entries), [entries]);
+  useTranslation();
   const text = (value: string) => (translate ? siteT(value) : value);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(FAQ_ALL);

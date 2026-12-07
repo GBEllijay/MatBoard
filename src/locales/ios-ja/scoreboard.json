@@ -142,6 +142,7 @@
   "pointThreshold": "ポイントのしきい値",
   "points": "ポイント",
   "name": "名前 ",
+  "colorName": "{{color}}の名前",
   "gym": "道場 ",
   "clockRunning": "進行中",
   "clockEnded": "終了",

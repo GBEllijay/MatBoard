@@ -92,8 +92,8 @@ test('a DQ with both switches on keeps the cheer off and plays the reaction', ()
   const controller = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
   // The DQ reaction box is folded into the single Easter egg box (owner, Nov 28 2026).
   assert.doesNotMatch(controller, /<legend>DQ reaction<\/legend>/);
-  assert.match(controller, /<legend>Easter egg<\/legend>/);
-  assert.match(controller, /Slides in after a win, or when the score passes the total\./);
+  assert.match(controller, /<legend>\{t\('scoreboard:easterEgg'\)\}<\/legend>/);
+  assert.match(controller, /t\('scoreboard:slidesInAfterAWinOrWhenThe'\)/);
 });
 
 test('the popup dismisses on ended, times out, and does not take taps', () => {

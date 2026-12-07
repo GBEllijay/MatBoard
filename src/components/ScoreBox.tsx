@@ -6,9 +6,9 @@ import { t } from '../i18n/t.ts';
 
 
 const SHORT_KEYS: Record<ScoreKind, string> = {
-  points: 'scoreboard:pointsShort',
-  advantages: 'scoreboard:advShort',
-  disadvantages: 'scoreboard:penShort',
+  points: 'scoreboard:pts',
+  advantages: 'scoreboard:adv',
+  disadvantages: 'scoreboard:pen',
 };
 
 const WIDE_KEYS: Record<ScoreKind, string> = {

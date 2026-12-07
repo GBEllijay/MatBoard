@@ -28,10 +28,12 @@ import {
 import { LanguageFooter } from '../components/LanguageSetting.tsx';
 import { siteT } from '../i18n/site.ts';
 import { t } from '../i18n/t.ts';
+import { useTranslation } from 'react-i18next';
 import { StorefrontHero, StorefrontOffer } from './StorefrontHero';
 import './storefront.css';
 
 export function StorefrontPage() {
+  useTranslation();
   const trimPublic = isPublicHostGateInBrowser();
   return (
     <main className="home home--store">

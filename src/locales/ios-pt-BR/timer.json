@@ -24,6 +24,7 @@
   "phaseLabelEnter": "{{phase}} · {{round}}. Toque para tela cheia",
   "openRounds": "Abrir Rounds",
   "rounds": "Rounds",
+  "roundCount": "Rounds",
   "trainingTimer": "Cronômetro de Treino",
   "openRoundTimerSkins": "Abrir temas do cronômetro",
   "skins": "Temas",

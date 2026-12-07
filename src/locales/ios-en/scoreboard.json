@@ -143,6 +143,7 @@
   "pointThreshold": "Point threshold",
   "points": "points",
   "name": "Name ",
+  "colorName": "{{color}} name",
   "gym": "Gym ",
   "clockRunning": "Running",
   "clockEnded": "Ended",

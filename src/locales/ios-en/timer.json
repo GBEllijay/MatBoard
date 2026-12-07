@@ -24,6 +24,7 @@
   "phaseLabelEnter": "{{phase}} · {{round}}. Tap for fullscreen",
   "openRounds": "Open Rounds",
   "rounds": "Rounds",
+  "roundCount": "Rounds",
   "trainingTimer": "Training Timer",
   "openRoundTimerSkins": "Open round timer skins",
   "skins": "Skins",

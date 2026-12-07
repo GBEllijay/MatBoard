@@ -3881,6 +3881,12 @@ span.role-plan__mark {
   text-wrap: balance;
 }
 
+:lang(ja) .home--white .rounds-card__titles > strong {
+  word-break: keep-all;
+  line-break: strict;
+  overflow-wrap: normal;
+}
+
 :lang(ja) :is(i, em, .display__meta, .display__class) {
   font-style: normal;
 }
@@ -4548,6 +4554,7 @@ main.tree:has(> .tier-home) > .tree__bar {
 .display .score {
   justify-content: space-between;
   align-items: stretch;
+  padding-top: 0.85rem;
 }
 
 .display .score__label,
@@ -5362,6 +5369,7 @@ label {
 
 .controller__meta input,
 .controller__meta select,
+.controller__meta select option,
 .custom-time input {
   font-size: 1.05rem;
   font-weight: 700;
@@ -5377,6 +5385,12 @@ label {
   padding: 0.85rem 0.95rem;
   min-height: 44px;
   font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.controller__meta select option {
+  font-size: 1.05rem;
   font-weight: 700;
 }
 
@@ -8681,9 +8695,7 @@ body:has(.sheet) .preview-white-badge {
 }
 
 .tournament--bright .tournament__roundline::after {
-  content: '|';
-  margin-left: 0.4rem;
-  opacity: 0.7;
+  content: none;
 }
 
 .tournament--bright .tournament__title {
@@ -9249,9 +9261,7 @@ body:has(.sheet) .preview-white-badge {
 }
 
 .tournament--dark .tournament__roundline::after {
-  content: '|';
-  margin-left: 0.4rem;
-  opacity: 0.7;
+  content: none;
 }
 
 .tournament--dark .tournament__title {
@@ -20212,7 +20222,7 @@ a.plan-pick {
 
 .white-roster__lead,
 .white-roster__empty {
-  color: var(--muted);
+  color: #e7edf6;
   line-height: 1.45;
 }
 

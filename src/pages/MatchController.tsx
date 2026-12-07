@@ -595,7 +595,7 @@ function CompetitorPad({
             id={displayFocusId(competitorFocus(side, 'name'))}
             value={name.trim() === defaultCompetitorName(side) ? '' : name}
             placeholder={t(side === 'blue' ? 'scoreboard:competitor1' : 'scoreboard:competitor2')}
-            ariaLabel={`${title} name`}
+            ariaLabel={t('scoreboard:colorName', { color: title })}
             names={names}
             defaultName={defaultCompetitorName(side)}
             onChange={(value) => {
@@ -631,9 +631,9 @@ function CompetitorPad({
         onDq={onDq}
       />
       <div className="pad__scores">
-        <FatScore side={side} kind="points" label={t('scoreboard:pointsShort')} value={points} aria={t('scoreboard:scoreAriaPoints', { value: points })} />
-        <FatScore side={side} kind="advantages" label={t('scoreboard:advShort')} value={advantages} aria={t('scoreboard:scoreAriaAdvantages', { value: advantages })} />
-        <FatScore side={side} kind="disadvantages" label={t('scoreboard:penShort')} value={disadvantages} aria={t('scoreboard:scoreAriaPenalties', { value: disadvantages })} />
+        <FatScore side={side} kind="points" label={t('scoreboard:pts')} value={points} aria={t('scoreboard:scoreAriaPoints', { value: points })} />
+        <FatScore side={side} kind="advantages" label={t('scoreboard:adv')} value={advantages} aria={t('scoreboard:scoreAriaAdvantages', { value: advantages })} />
+        <FatScore side={side} kind="disadvantages" label={t('scoreboard:pen')} value={disadvantages} aria={t('scoreboard:scoreAriaPenalties', { value: disadvantages })} />
       </div>
       {banner ? (
         <p className="pad__banner" aria-live="polite">

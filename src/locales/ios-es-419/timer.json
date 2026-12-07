@@ -24,6 +24,7 @@
   "phaseLabelEnter": "{{phase}} · {{round}}. Toca para pantalla completa",
   "openRounds": "Abrir Rounds",
   "rounds": "Rounds",
+  "roundCount": "Rounds",
   "trainingTimer": "Temporizador de entrenamiento",
   "openRoundTimerSkins": "Abrir temas del temporizador de rounds",
   "skins": "Temas",

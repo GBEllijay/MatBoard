@@ -1122,17 +1122,17 @@ html.ios-white .tournament.tournament--clean .t-match__play {
   right: 0.08rem;
   z-index: 2;
   pointer-events: none;
-  transform: scale(0.85);
+  transform: none;
   transform-origin: top right;
 }
 
 .t-slot__chip {
   display: grid;
   place-items: center;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.35rem;
+  height: 1.35rem;
   border-radius: 50%;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
   line-height: 1;
 }

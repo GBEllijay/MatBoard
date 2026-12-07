@@ -254,6 +254,7 @@ scoreboard:over,Over ,MatchController · label,
 scoreboard:pointThreshold,Point threshold,MatchController · accessibility,
 scoreboard:points,points,MatchController · label,
 scoreboard:name,Name ,MatchController · span,
+scoreboard:colorName,{{color}} name,,
 scoreboard:gym,Gym ,MatchController · label,
 scoreboard:clockRunning,Running,Scoreboard · clock status,16
 scoreboard:clockEnded,Ended,Scoreboard · clock status,16
@@ -299,6 +300,7 @@ timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,Round timer · 
 timer:voiceSwitch,"Say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Round timer · voice helper. Web only; not in the iOS bundle,
 timer:openRounds,Open Rounds,RoundsCard · accessibility,
 timer:rounds,Rounds,RoundsCard · strong,16
+timer:roundCount,Rounds,,
 timer:trainingTimer,Training Timer,RoundsCard · span,
 timer:openRoundTimerSkins,Open round timer skins,RoundsCard · accessibility,
 timer:skins,Skins,RoundsCard · span,18
@@ -554,6 +556,11 @@ brackets:secondVsThird,2nd seed vs 3rd seed,Bracket · 3-person detail,40
 brackets:loserVsFirst,Loser vs 1st seed,Bracket · 3-person detail,40
 brackets:roundDotMatch,{{round}} · {{match}},Portrait bracket · match line. Whole sentence.,40
 brackets:matchN,Match {{n}},Portrait bracket · match number,16
+brackets:cardR64,R64,,
+brackets:cardR32,R32,,
+brackets:cardR16,R16,,
+brackets:cardQf,QF,,
+brackets:cardSf,SF,,
 brackets:championshipFinals,Championship match · Finals,Portrait bracket · final line,40
 brackets:competitorN,Competitor {{n}},Bracket · accessibility,24
 brackets:bullpenWait,Waiting,Bracket · accessibility,16
@@ -565,8 +572,8 @@ brackets:presenceIn,checked in,Bracket · accessibility,16
 brackets:presenceReady,ready,Bracket · accessibility,12
 brackets:kidsSkinPaints,"{{skin}} paints this bracket. The Skins menu under the bracket opens the backgrounds. Grandmaster cheer stays in the corner after a champion, with ""Bom trabalho!"" Turn it off from Skins.",Tournament · kids skin hint,
 brackets:tapScoreHint,"Tap <score>Score</score> to open the match board. <win>Win</win> or <dq>DQ</dq> flash the winner. <undo>Undo last result</undo> backs out a mistaken tap and clears later rounds that came from it. Save a named bracket on this device, then switch without losing progress. Reset asks first so a demo cannot wipe the bracket by accident.",Tournament · score hint,
-brackets:fieldCount_one,"{{count}} competitor, one bracket {{extra}}.",Tournament · field count,
-brackets:fieldCount_other,"{{count}} competitors, one bracket {{extra}}.",Tournament · field count,
+brackets:fieldCount_one,"{{count}} competitor, one bracket{{extra}}.",Tournament · field count,
+brackets:fieldCount_other,"{{count}} competitors, one bracket{{extra}}.",Tournament · field count,
 brackets:byeExtra_one,", plus {{byes}} bye",Tournament · bye count,
 brackets:byeExtra_other,", plus {{byes}} byes",Tournament · bye count,
 brackets:fillOverwrite_one,You're editing the saved bracket &ldquo;{{board}}&rdquo;. Filling {{count}} name will overwrite it.,Tournament · fill confirm,

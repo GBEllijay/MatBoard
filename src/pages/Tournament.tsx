@@ -821,15 +821,15 @@ export function TournamentPage() {
       <Sheet
         className="sheet--names"
         open={namesOpen}
-        title={plainCoach && !IOS_WHITE_BUNDLE ? 'Student names' : t('brackets:competitorNames')}
+        title={plainCoach && !fromWhite && !IOS_WHITE_BUNDLE ? 'Student names' : t('brackets:competitorNames')}
         onClose={() => {
           setPendingPasteNames(null);
           setNamesOpen(false);
         }}
       >
         <p className="tournament__sheet-copy">
-          {plainCoach && !IOS_WHITE_BUNDLE
-            ? `${tournament.size} ${tournament.size === 1 ? 'student' : 'students'}, one bracket ${byeCountHint(tournament)}.`
+          {plainCoach && !fromWhite && !IOS_WHITE_BUNDLE
+            ? `${tournament.size} ${tournament.size === 1 ? 'student' : 'students'}, one bracket${byeCountHint(tournament)}.`
             : t('brackets:fieldCount', { count: tournament.size, extra: translatedByeExtra(tournament) })}
           {threePerson
             ? fromWhite
@@ -843,7 +843,7 @@ export function TournamentPage() {
             value={pasteDraft}
             rows={4}
             placeholder={t('brackets:oneNamePerLineOrCommasAnaBen')}
-            aria-label={plainCoach && !IOS_WHITE_BUNDLE ? 'Paste student names' : t('brackets:pasteCompetitorNames')}
+            aria-label={plainCoach && !fromWhite && !IOS_WHITE_BUNDLE ? 'Paste student names' : t('brackets:pasteCompetitorNames')}
             onChange={(event) => setPasteDraft(event.target.value)}
             onPaste={(event) => {
               const names = parseNameList(event.clipboardData.getData('text'));
@@ -1437,7 +1437,7 @@ function SlotRow({
     isThreePersonBracket(tournament) && id === THREE_PERSON_LOSER_SLOT
       ? t('brackets:loser')
       : seedIndex >= 0
-        ? plainCoach && !IOS_WHITE_BUNDLE
+        ? plainCoach && !IOS_WHITE_BUNDLE && !slotFromWhite
           ? 'Student name'
           : tx(seedPlaceholder(seedIndex))
         : winnerLabel ?? t('brackets:slotWinner');

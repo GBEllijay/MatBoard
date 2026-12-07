@@ -25,6 +25,7 @@
   "voiceSwitch": "Say \"Advantage, start\", \"Advantage, stop\", \"Advantage, pause\", \"Advantage, resume\", \"Advantage, reset\", or \"Advantage, next round\". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",
   "openRounds": "Open Rounds",
   "rounds": "Rounds",
+  "roundCount": "Rounds",
   "trainingTimer": "Training Timer",
   "openRoundTimerSkins": "Open round timer skins",
   "skins": "Skins",

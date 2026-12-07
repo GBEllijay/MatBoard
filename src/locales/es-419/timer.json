@@ -25,6 +25,7 @@
   "voiceSwitch": "Di “Advantage, inicia”, “Advantage, detén”, “Advantage, pausa”, “Advantage, reanuda”, “Advantage, restablece” o “Advantage, siguiente round”. En Chrome y Edge, tu navegador envía la voz a Google o Microsoft para reconocerla. Advantage nunca graba ni guarda audio.",
   "openRounds": "Abrir Rounds",
   "rounds": "Rounds",
+  "roundCount": "Rounds",
   "trainingTimer": "Temporizador de entrenamiento",
   "openRoundTimerSkins": "Abrir temas del temporizador de rounds",
   "skins": "Temas",
