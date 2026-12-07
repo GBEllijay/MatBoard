@@ -1,5 +1,18 @@
 # Baked English in preview pictures
 
+Owner decision, Justin, 7 December 2026, 8:19 AM: leave every baked-English raster as it is. Do not regenerate screenshots, skin thumbnails, filmstrips, or homepage stills. The tables below are the list of those pictures. The pixels stay English.
+
+The App Store and Google Play badges are the exception. They use the official badge artwork, not a redraw and not the earlier two-line text badges.
+
+| Language | App Store file | Google Play file |
+| --- | --- | --- |
+| English (fallback) | `public/badges/app-store-en.svg` | `public/badges/google-play-en.png` |
+| pt-BR | `public/badges/app-store-pt-BR.svg` | `public/badges/google-play-pt-BR.png` |
+| es-419 and es-ES | `public/badges/app-store-es.svg` | `public/badges/google-play-es.png` |
+| ja | `public/badges/app-store-ja.svg` | `public/badges/google-play-ja.png` |
+
+Apple’s files are the black “Download on the App Store” badges from Apple’s badge service. es-419 and es-ES share Apple’s Spanish badge. Google’s files are the official `*_badge_web_generic.png` badges. The artwork is not recolored, cropped, or restyled. Both badges are shown at a 40px visible height, with clear space of one quarter of that height around the Apple badge. The stores are not live yet, so the badge is not a store link. “Coming soon” sits outside the artwork.
+
 Pictures on the White hub and the public homepage that show English words. Raster rows are the pixels. Live rows are drawn in the page and already use catalog keys, so they follow the language.
 
 A `.webp` next to a `.jpg` is the same picture.

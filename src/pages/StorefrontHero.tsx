@@ -22,7 +22,8 @@ import {
   STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_STORES_LEAD,
 } from '../lib/storefront';
-import { siteLine, siteT } from '../i18n/site.ts';
+import { siteT } from '../i18n/site.ts';
+import i18n from '../i18n/index.ts';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
@@ -94,13 +95,40 @@ export function StorefrontBuyButton() {
   );
 }
 
+type BadgeCode = 'en' | 'pt' | 'es' | 'ja';
+
+/** es-419 and es-ES share one Spanish badge. English is the fallback. */
+function badgeCode(): BadgeCode {
+  const lng = i18n.resolvedLanguage || i18n.language || 'en';
+  if (lng === 'pt-BR' || lng.startsWith('pt')) return 'pt';
+  if (lng === 'es-ES' || lng === 'es-419' || lng.startsWith('es')) return 'es';
+  if (lng === 'ja' || lng.startsWith('ja')) return 'ja';
+  return 'en';
+}
+
+const APP_STORE_BADGE: Record<BadgeCode, string> = {
+  en: '/badges/app-store-en.svg',
+  pt: '/badges/app-store-pt-BR.svg',
+  es: '/badges/app-store-es.svg',
+  ja: '/badges/app-store-ja.svg',
+};
+
+const PLAY_STORE_BADGE: Record<BadgeCode, string> = {
+  en: '/badges/google-play-en.png',
+  pt: '/badges/google-play-pt-BR.png',
+  es: '/badges/google-play-es.png',
+  ja: '/badges/google-play-ja.png',
+};
+
 function StoreBadge({
-  kicker,
-  name,
+  src,
+  kind,
+  code,
   label,
 }: {
-  kicker: string;
-  name: string;
+  src: string;
+  kind: 'apple' | 'play';
+  code: BadgeCode;
   label: string;
 }) {
   return (
@@ -111,26 +139,31 @@ function StoreBadge({
       aria-label={`${label}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
       onClick={(event) => event.preventDefault()}
     >
-      {kicker ? <span className="sfh-store-kicker">{kicker}</span> : null}
-      <span className="sfh-store-name">{name}</span>
+      <span className="sfh-badge-pad">
+        <img className={`sfh-badge sfh-badge--${kind}`} data-badge={code} src={src} alt="" draggable={false} />
+      </span>
       <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
     </a>
   );
 }
 
 function StoreBadges() {
+  useTranslation();
+  const code = badgeCode();
   return (
     <div className="sfh-stores">
       <p className="sfh-stores-lead">{siteT(STOREFRONT_STORES_LEAD)}</p>
       <div className="sfh-store-row">
         <StoreBadge
-          kicker={siteLine('Download on the')}
-          name={siteLine('App Store')}
+          src={APP_STORE_BADGE[code]}
+          kind="apple"
+          code={code}
           label={siteT(STOREFRONT_APP_STORE_LABEL)}
         />
         <StoreBadge
-          kicker={siteLine('Get it on')}
-          name={siteLine('Google Play')}
+          src={PLAY_STORE_BADGE[code]}
+          kind="play"
+          code={code}
           label={siteT(STOREFRONT_PLAY_STORE_LABEL)}
         />
       </div>

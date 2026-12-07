@@ -216,6 +216,11 @@ test('the homepage footer has an Alpha test login link and a 44px tap target', (
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
   assert.match(page, /<AlphaTesterLink \/>/);
   assert.doesNotMatch(page, /Open the app|sf-edition-entry|Alpha testers/);
+  assert.match(page, /to="\/faq">\{t\('ios:faq'\)\}</);
+  const faq = page.indexOf('to="/faq"');
+  const privacy = page.indexOf('to="/privacy"');
+  const terms = page.indexOf('to="/terms"');
+  assert.ok(faq > -1 && faq < privacy && privacy < terms, 'FAQ sits with the other footer links, before Privacy and Terms');
   assert.match(page, /to="\/privacy">\{siteT\('Privacy Policy'\)\}</);
   assert.match(page, /to="\/terms">\{siteT\('Terms of Service'\)\}</);
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
@@ -275,8 +280,11 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   assert.match(hero, /<StorefrontOffer placement="hero" \/>/);
   assert.match(css, /\.sfh-monthly \{[^}]*background:\s*var\(--logo-blue, #004eba\)/s);
   assert.match(css, /\.sfh-monthly-price \{[^}]*background:\s*#fff/s);
-  assert.match(css, /\.sfh-store \{[^}]*background:\s*#000/s);
-  assert.match(css, /\.sfh-store \{[^}]*color:\s*#fff/s);
+  assert.match(hero, /\/badges\/app-store-/);
+  assert.match(hero, /\/badges\/google-play-/);
+  assert.match(css, /\.sfh-badge--apple \{\s*height:\s*40px/s);
+  assert.match(css, /\.sfh-badge-pad \{[^}]*padding:\s*10px/s);
+  assert.doesNotMatch(css, /\.sfh-store \{[^}]*background:\s*#000/s);
   assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
 });
 

@@ -182,6 +182,7 @@ export function StorefrontPage() {
             <LanguageFooter />
             <nav className="sf-footer-links" aria-label={siteT('Footer')}>
               {trimPublic ? null : <AlphaTesterLink />}
+              <Link to="/faq">{t('ios:faq')}</Link>
               <Link to="/privacy">{siteT('Privacy Policy')}</Link>
               <Link to="/terms">{siteT('Terms of Service')}</Link>
             </nav>
