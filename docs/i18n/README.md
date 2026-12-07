@@ -40,9 +40,11 @@ Count sentences use i18next suffixes `_one`, `_other`, and `_many`. Portuguese t
 
 ## Language switch
 
-The Settings control stays hidden until a translation ships (`LANGUAGES_ENABLED` is false). The language still follows the browser or phone: the first match in `navigator.languages` wins (`pt-BR` and other Portuguese tags, `es-419` and other Spanish tags, `ja`), and everything else stays English. A saved choice in `advantage.language` overrides that. `?lang=` overrides the saved choice for that visit and shows the control. `pseudo` wraps extracted copy in ⟦ ⟧. `<html lang>` follows the active language. Empty catalogs still fall back to the English words.
+The Settings control stays hidden until a translation ships (`LANGUAGES_ENABLED` is false). The language still follows the browser or phone: the first match in `navigator.languages` wins (`pt-BR` and other Portuguese tags, `ja`). Spanish uses `es-ES` only for `es-ES` (language `es`, region `ES`). Every other `es` and `es-*` uses `es-419`. Anything else stays English. A saved choice in `advantage.language` overrides that. `?lang=` overrides the saved choice for that visit and shows the control. `pseudo` wraps extracted copy in ⟦ ⟧. `<html lang>` follows the active language. Empty catalogs still fall back to the English words.
 
-The iPhone project lists `en`, `pt-BR`, `es-419`, and `ja` so Settings can offer a per-app language. WKWebView then reports that choice through `navigator.languages`.
+`es-419` is the full Spanish catalog. `es-ES` is sparse: it holds only the keys that differ, and a missing key resolves `es-ES` → `es-419` → English. The catalog check allows that sparseness and fails if `es-ES` contains a key that is not in English.
+
+The iPhone project lists `en`, `pt-BR`, `es-419`, `es-ES`, and `ja` so Settings can offer a per-app language. WKWebView then reports that choice through `navigator.languages`.
 
 TV uppercase goes through `localeUpper` or CSS `text-transform: uppercase`, which uses that `lang`.
 

@@ -809,6 +809,7 @@ settings:language,Language,White settings · legend,24
 settings:languageEnglish,English,White settings · language name | do-not-translate,24
 settings:languagePortuguese,Português (Brasil),White settings · language name | do-not-translate,24
 settings:languageSpanish,Español (Latinoamérica),,
+settings:languageSpanishSpain,Español (España),White settings · language name. Endonym for Spain Spanish. | do-not-translate,24
 settings:languageJapanese,日本語,,
 settings:light,Light,timerBackdrop.ts · option label,24
 settings:medium,Medium,timerBackdrop.ts · option label,24

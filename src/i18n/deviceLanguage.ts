@@ -1,7 +1,7 @@
 import { isSupportedLanguage, type SupportedLanguage } from './config.ts';
 
 /** Languages the catalogs actually ship. Pseudo is a preview, never a device match. */
-export type DeviceLanguage = 'en' | 'pt-BR' | 'es-419' | 'ja';
+export type DeviceLanguage = 'en' | 'pt-BR' | 'es-419' | 'es-ES' | 'ja';
 
 function normalized(value: string): string {
   return value.trim().replace(/_/g, '-').toLowerCase();
@@ -10,7 +10,8 @@ function normalized(value: string): string {
 /**
  * Best catalog for one language tag.
  * pt and pt-* use pt-BR (the only Portuguese catalog).
- * es and es-* (including es-ES and es-MX) use es-419.
+ * es-ES (language es, region ES) uses the Spain override.
+ * Every other es and es-* uses es-419.
  * ja and ja-* use ja. en and en-* use en.
  * Anything else is not a match.
  */
@@ -18,6 +19,7 @@ export function matchLanguageTag(tag: string): DeviceLanguage | null {
   const lower = normalized(tag);
   if (!lower || lower === 'pseudo') return null;
   if (lower === 'pt-br' || lower === 'pt' || lower.startsWith('pt-')) return 'pt-BR';
+  if (lower === 'es-es' || lower.startsWith('es-es-')) return 'es-ES';
   if (lower === 'es-419' || lower === 'es' || lower.startsWith('es-')) return 'es-419';
   if (lower === 'ja' || lower.startsWith('ja-')) return 'ja';
   if (lower === 'en' || lower.startsWith('en-')) return 'en';

@@ -67,6 +67,7 @@ void i18n.use(initReactI18next).use(pseudo).init({
   fallbackLng: {
     pseudo: ['en'],
     'pt-BR': ['en'],
+    'es-ES': ['es-419', 'en'],
     'es-419': ['en'],
     ja: ['en'],
     default: ['en'],

@@ -2,7 +2,8 @@
  * Build pt-BR stubs, the iOS-safe catalogs, and the translator CSV
  * from src/locales/en and src/locales/meta.json.
  *
- * pt-BR values are empty so English fallback applies.
+ * pt-BR, es-419, and ja values are empty so English fallback applies.
+ * es-ES is sparse and is not regenerated. Missing keys resolve es-ES, then es-419, then English.
  * Do-not-translate keys are omitted from pt-BR.
  * The iOS catalogs drop strings that the White-only bundle check rejects.
  */
@@ -197,6 +198,22 @@ export function localeSetsMatchDisk() {
     }
     for (const [key, value] of Object.entries(ios)) {
       if (forbidden(key) || forbidden(String(value))) problems.push(`ios-en ${ns}:${key} is not White-safe`);
+    }
+    for (const locale of ['es-ES', 'ios-es-ES']) {
+      const file = path.join(root, 'src/locales', locale, `${ns}.json`);
+      let bag;
+      try {
+        bag = readJson(file);
+      } catch {
+        problems.push(`missing ${locale}/${ns}.json`);
+        continue;
+      }
+      for (const [key, value] of Object.entries(bag)) {
+        if (!(key in english[ns])) problems.push(`${locale} ${ns}:${key} is not in the English catalog`);
+        if (locale.startsWith('ios-') && (forbidden(key) || forbidden(String(value)))) {
+          problems.push(`${locale} ${ns}:${key} is not White-safe`);
+        }
+      }
     }
     for (const locale of ['es-419', 'ja', 'ios-es-419', 'ios-ja']) {
       const file = path.join(root, 'src/locales', locale, `${ns}.json`);

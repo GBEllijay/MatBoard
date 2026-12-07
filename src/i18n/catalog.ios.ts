@@ -22,6 +22,14 @@ import rosterEs from '../locales/ios-es-419/roster.json' with { type: 'json' };
 import settingsEs from '../locales/ios-es-419/settings.json' with { type: 'json' };
 import helpEs from '../locales/ios-es-419/help.json' with { type: 'json' };
 import iosEs from '../locales/ios-es-419/ios.json' with { type: 'json' };
+import commonEsEs from '../locales/ios-es-ES/common.json' with { type: 'json' };
+import scoreboardEsEs from '../locales/ios-es-ES/scoreboard.json' with { type: 'json' };
+import timerEsEs from '../locales/ios-es-ES/timer.json' with { type: 'json' };
+import bracketsEsEs from '../locales/ios-es-ES/brackets.json' with { type: 'json' };
+import rosterEsEs from '../locales/ios-es-ES/roster.json' with { type: 'json' };
+import settingsEsEs from '../locales/ios-es-ES/settings.json' with { type: 'json' };
+import helpEsEs from '../locales/ios-es-ES/help.json' with { type: 'json' };
+import iosEsEs from '../locales/ios-es-ES/ios.json' with { type: 'json' };
 import commonJa from '../locales/ios-ja/common.json' with { type: 'json' };
 import scoreboardJa from '../locales/ios-ja/scoreboard.json' with { type: 'json' };
 import timerJa from '../locales/ios-ja/timer.json' with { type: 'json' };
@@ -35,6 +43,7 @@ import iosJa from '../locales/ios-ja/ios.json' with { type: 'json' };
  * White iOS catalog. Strings that would fail the White-only bundle check
  * (other editions, browser copy) are not in these files.
  * es-419 and ja are empty until those translations exist.
+ * es-ES is a sparse override of es-419. Missing keys fall through.
  */
 export const resources = {
   en: { common, scoreboard, timer, brackets, roster, settings, help, ios },
@@ -57,6 +66,16 @@ export const resources = {
     settings: settingsEs,
     help: helpEs,
     ios: iosEs,
+  },
+  'es-ES': {
+    common: commonEsEs,
+    scoreboard: scoreboardEsEs,
+    timer: timerEsEs,
+    brackets: bracketsEsEs,
+    roster: rosterEsEs,
+    settings: settingsEsEs,
+    help: helpEsEs,
+    ios: iosEsEs,
   },
   ja: {
     common: commonJa,

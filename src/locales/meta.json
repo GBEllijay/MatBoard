@@ -312,6 +312,11 @@
     "maxLength": 24,
     "doNotTranslate": true
   },
+  "settings:languageSpanishSpain": {
+    "context": "White settings · language name. Endonym for Spain Spanish.",
+    "maxLength": 24,
+    "doNotTranslate": true
+  },
   "common:hubToolsLine": {
     "context": "White hub · heading"
   },

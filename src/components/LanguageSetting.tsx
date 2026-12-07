@@ -6,6 +6,7 @@ const OPTIONS = [
   { code: 'en', key: 'settings:languageEnglish' },
   { code: 'pt-BR', key: 'settings:languagePortuguese' },
   { code: 'es-419', key: 'settings:languageSpanish' },
+  { code: 'es-ES', key: 'settings:languageSpanishSpain' },
   { code: 'ja', key: 'settings:languageJapanese' },
 ] as const;
 

@@ -22,6 +22,14 @@ import rosterEs from '../locales/es-419/roster.json' with { type: 'json' };
 import settingsEs from '../locales/es-419/settings.json' with { type: 'json' };
 import helpEs from '../locales/es-419/help.json' with { type: 'json' };
 import iosEs from '../locales/es-419/ios.json' with { type: 'json' };
+import commonEsEs from '../locales/es-ES/common.json' with { type: 'json' };
+import scoreboardEsEs from '../locales/es-ES/scoreboard.json' with { type: 'json' };
+import timerEsEs from '../locales/es-ES/timer.json' with { type: 'json' };
+import bracketsEsEs from '../locales/es-ES/brackets.json' with { type: 'json' };
+import rosterEsEs from '../locales/es-ES/roster.json' with { type: 'json' };
+import settingsEsEs from '../locales/es-ES/settings.json' with { type: 'json' };
+import helpEsEs from '../locales/es-ES/help.json' with { type: 'json' };
+import iosEsEs from '../locales/es-ES/ios.json' with { type: 'json' };
 import commonJa from '../locales/ja/common.json' with { type: 'json' };
 import scoreboardJa from '../locales/ja/scoreboard.json' with { type: 'json' };
 import timerJa from '../locales/ja/timer.json' with { type: 'json' };
@@ -53,6 +61,16 @@ export const resources = {
     settings: settingsEs,
     help: helpEs,
     ios: iosEs,
+  },
+  'es-ES': {
+    common: commonEsEs,
+    scoreboard: scoreboardEsEs,
+    timer: timerEsEs,
+    brackets: bracketsEsEs,
+    roster: rosterEsEs,
+    settings: settingsEsEs,
+    help: helpEsEs,
+    ios: iosEsEs,
   },
   ja: {
     common: commonJa,

@@ -83,7 +83,7 @@ test('?lang=pseudo shows the switcher and marks extracted copy', async () => {
   const page = mount(<WhitePage />);
   const setting = page.host.querySelector('[data-testid="language-setting"]');
   assert.ok(setting);
-  assert.equal(setting?.querySelectorAll('button').length, 4);
+  assert.equal(setting?.querySelectorAll('button').length, 5);
   assert.match(page.host.textContent ?? '', /⟦/);
   const sides = [...page.host.querySelectorAll('.white-board__side')].map((node) => node.textContent ?? '');
   assert.deepEqual(sides.map((side) => side.includes('⟦')), [true, true]);

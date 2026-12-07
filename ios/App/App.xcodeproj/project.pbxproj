@@ -40,6 +40,7 @@
 		A11CE7E22FE994B10072D4E1 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A11CE7E32FE994B10072D4E1 /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = "pt-BR.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		A11CE7E42FE994B10072D4E1 /* es-419 */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-419"; path = "es-419.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A11CE7E62FE994B10072D4E1 /* es-ES */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-ES"; path = "es-ES.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		A11CE7E52FE994B10072D4E1 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A11CE7C10000000100000001 /* Advantage.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Advantage.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -142,6 +143,7 @@
 				Base,
 				"pt-BR",
 				"es-419",
+				"es-ES",
 				ja,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
@@ -212,6 +214,7 @@
 				A11CE7E22FE994B10072D4E1 /* en */,
 				A11CE7E32FE994B10072D4E1 /* pt-BR */,
 				A11CE7E42FE994B10072D4E1 /* es-419 */,
+				A11CE7E62FE994B10072D4E1 /* es-ES */,
 				A11CE7E52FE994B10072D4E1 /* ja */,
 			);
 			name = InfoPlist.strings;
