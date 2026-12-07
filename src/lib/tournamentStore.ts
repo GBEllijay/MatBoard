@@ -107,6 +107,8 @@ export type TournamentState = {
   results: Partial<Record<BracketMatchId, BoutResult>>;
   /** Most recent bout written from Scoreboard or bracket marks. Undo clears that bout and later rounds filled from it. */
   lastOutcomeMatchId: BracketMatchId | null;
+  /** Event weigh-ins. Missing on older saves, which stay off. */
+  weighIns: boolean;
 };
 
 export type SavedBracket = {
@@ -428,6 +430,7 @@ export function defaultTournament(size: number = TOURNAMENT_SIZE): TournamentSta
     entries: {},
     results: {},
     lastOutcomeMatchId: null,
+    weighIns: false,
   };
 }
 
@@ -511,6 +514,7 @@ export function normalizeBoard(raw: unknown): TournamentState {
     entries,
     results,
     lastOutcomeMatchId: isKnownMatchId(last) && allowedMatches.has(last) ? last : null,
+    weighIns: parsed.weighIns === true,
   };
   return advanceByes(board);
 }
@@ -577,6 +581,7 @@ function clone(current: TournamentState): TournamentState {
     entries: { ...current.entries },
     results: { ...current.results },
     lastOutcomeMatchId: current.lastOutcomeMatchId ?? null,
+    weighIns: current.weighIns === true,
   };
 }
 
@@ -645,6 +650,11 @@ const FEEDER_MATCH: Partial<Record<string, BracketMatchId>> = {};
 for (const feederId of MATCH_IDS) {
   const dest = NEXT_SLOT[feederId];
   if (dest !== 'champion') FEEDER_MATCH[dest] = feederId;
+}
+
+/** The match that writes this slot. First-round slots and the champion have none. */
+export function feederMatchForSlot(id: string): BracketMatchId | null {
+  return FEEDER_MATCH[id] ?? null;
 }
 
 type SlotPresence = 'named' | 'vacant' | 'pending';
@@ -968,6 +978,7 @@ export function applyCompetitorCount(
   next.placement = placementOf(current);
   next.title = current.title;
   next.headline = bracketHeadline(current.headline);
+  next.weighIns = current.weighIns === true;
   const dest = seedSlots(next);
   names.forEach((name, index) => {
     if (index < dest.length && name.trim()) writeSlot(next, dest[index], name);
@@ -983,6 +994,7 @@ export function applyPlacement(current: TournamentState, placement: PlacementSty
   next.placement = nextStyle;
   next.title = current.title;
   next.headline = bracketHeadline(current.headline);
+  next.weighIns = current.weighIns === true;
   const dest = seedSlots(next);
   names.forEach((name, index) => {
     if (index < dest.length && name.trim()) writeSlot(next, dest[index], name);
@@ -1048,6 +1060,11 @@ export function setBracketHeadline(headline: string): void {
   patchActive((board) => ({ ...clone(board), headline: bracketHeadline(headline) }));
 }
 
+/** Tournament-level weigh-ins. Off until someone turns them on for this bracket. */
+export function setBracketWeighIns(on: boolean): void {
+  patchActive((board) => ({ ...clone(board), weighIns: on }));
+}
+
 export function setSlotName(id: SlotId, name: string): void {
   patchActive((board) => applySlotName(board, id, name));
 }
@@ -1075,6 +1092,7 @@ export function applyCheckedInBracket(
   next.placement = placementOf(current);
   next.title = current.title;
   next.headline = bracketHeadline(current.headline);
+  next.weighIns = current.weighIns === true;
   return applySeedNames(next, filled.slice(0, size), 0);
 }
 
@@ -1149,6 +1167,7 @@ export function resetTournament(): void {
   patchActive((board) => {
     const next = defaultTournament(board.size);
     next.title = '';
+    next.weighIns = board.weighIns === true;
     return next;
   });
 }

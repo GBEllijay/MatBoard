@@ -49,6 +49,10 @@ export type BracketRosterEntry = BracketRosterInput & {
   id: string;
   /** Present for today's bracket. Missing on older saves, which load as not checked in. */
   checkedIn: boolean;
+  /** In the bullpen and ready to fight. Requires checked in. Missing on older saves. */
+  ready: boolean;
+  /** Made the recorded weigh-in weight. Missing on older saves. */
+  madeWeight: boolean;
 };
 
 export type BracketRosterState = {
@@ -84,8 +88,16 @@ export function emptyEntry(): BracketRosterInput {
   return { name: '', gym: '', weight: '', division: '', age: '', rank: '' };
 }
 
-function readCheckedIn(value: unknown): boolean {
+function readFlag(value: unknown): boolean {
   return value === true;
+}
+
+function withBullpenFlags(item: Record<string, unknown>, checkedIn: boolean): Pick<BracketRosterEntry, 'checkedIn' | 'ready' | 'madeWeight'> {
+  return {
+    checkedIn,
+    ready: checkedIn && readFlag(item.ready),
+    madeWeight: readFlag(item.madeWeight),
+  };
 }
 
 export function normalizeBracketRoster(raw: unknown): BracketRosterState {
@@ -111,7 +123,7 @@ export function normalizeBracketRoster(raw: unknown): BracketRosterState {
       division: clipField(typeof item.division === 'string' ? item.division : '', 40),
       age: clipField(typeof item.age === 'string' ? item.age : '', 8),
       rank: clipField(typeof item.rank === 'string' ? item.rank : '', 24),
-      checkedIn: readCheckedIn(item.checkedIn),
+      ...withBullpenFlags(item, readFlag(item.checkedIn)),
     });
     if (entries.length >= BRACKET_ROSTER_MAX) break;
   }
@@ -192,6 +204,8 @@ export function addBracketRosterEntry(input: BracketRosterInput): BracketRosterE
     age: clipField(input.age, 8),
     rank: clipField(input.rank, 24),
     checkedIn: false,
+    ready: false,
+    madeWeight: false,
   };
   write({ version: 1, entries: [...state.entries, saved] });
   return saved;
@@ -213,6 +227,8 @@ export function updateBracketRosterEntry(id: string, input: BracketRosterInput):
     age: clipField(input.age, 8),
     rank: clipField(input.rank, 24),
     checkedIn: current.checkedIn,
+    ready: current.ready && current.checkedIn,
+    madeWeight: current.madeWeight,
   };
   write({
     version: 1,
@@ -224,8 +240,36 @@ export function updateBracketRosterEntry(id: string, input: BracketRosterInput):
 export function setBracketRosterCheckedIn(id: string, checkedIn: boolean): BracketRosterEntry | null {
   const current = state.entries.find((entry) => entry.id === id);
   if (!current) return null;
-  if (current.checkedIn === checkedIn) return current;
-  const saved: BracketRosterEntry = { ...current, checkedIn };
+  const ready = checkedIn ? current.ready : false;
+  if (current.checkedIn === checkedIn && current.ready === ready) return current;
+  const saved: BracketRosterEntry = { ...current, checkedIn, ready };
+  write({
+    version: 1,
+    entries: state.entries.map((entry) => (entry.id === id ? saved : entry)),
+  });
+  return saved;
+}
+
+/** Ready requires Checked In. Turning Ready on checks the person in. */
+export function setBracketRosterReady(id: string, ready: boolean): BracketRosterEntry | null {
+  const current = state.entries.find((entry) => entry.id === id);
+  if (!current) return null;
+  const checkedIn = ready ? true : current.checkedIn;
+  const nextReady = ready && checkedIn;
+  if (current.checkedIn === checkedIn && current.ready === nextReady) return current;
+  const saved: BracketRosterEntry = { ...current, checkedIn, ready: nextReady };
+  write({
+    version: 1,
+    entries: state.entries.map((entry) => (entry.id === id ? saved : entry)),
+  });
+  return saved;
+}
+
+export function setBracketRosterMadeWeight(id: string, madeWeight: boolean): BracketRosterEntry | null {
+  const current = state.entries.find((entry) => entry.id === id);
+  if (!current) return null;
+  if (current.madeWeight === madeWeight) return current;
+  const saved: BracketRosterEntry = { ...current, madeWeight };
   write({
     version: 1,
     entries: state.entries.map((entry) => (entry.id === id ? saved : entry)),
@@ -243,12 +287,14 @@ export function checkInAllBracketRoster(): number {
   return state.entries.length;
 }
 
-/** Clear every check-in. The names stay on the Bracket Roster. */
+/** Clear every check-in. Ready clears with it. The names stay on the Bracket Roster. */
 export function clearBracketRosterCheckIns(): void {
-  if (!state.entries.some((entry) => entry.checkedIn)) return;
+  if (!state.entries.some((entry) => entry.checkedIn || entry.ready)) return;
   write({
     version: 1,
-    entries: state.entries.map((entry) => (entry.checkedIn ? { ...entry, checkedIn: false } : entry)),
+    entries: state.entries.map((entry) =>
+      entry.checkedIn || entry.ready ? { ...entry, checkedIn: false, ready: false } : entry,
+    ),
   });
 }
 
@@ -418,6 +464,8 @@ export function parseBracketRosterCsv(raw: string): BracketRosterCsvResult {
       age: field('age', 8),
       rank: field('rank', 24),
       checkedIn: false,
+      ready: false,
+      madeWeight: false,
     });
   }
   return { entries, skipped, truncated };
@@ -425,7 +473,9 @@ export function parseBracketRosterCsv(raw: string): BracketRosterCsvResult {
 
 /**
  * Seed the on-device tournament board from the people checked in on this roster.
- * Fewer than two checked in leaves the open board alone. Returns how many names were placed.
+ * Fewer than two checked in leaves the open board alone. When nobody is checked in,
+ * that same rule stays: the whole roster is not dumped in, so an older list that
+ * loads unchecked does not replace a bracket. Returns how many names were placed.
  * Adult and kids mode still follow the people being placed, and a new board is still
  * started when this fill would overwrite a bracket that already has names.
  */
@@ -541,6 +591,8 @@ export function importWhiteMatchNamesOnce(): number {
     age: '',
     rank: clipField(row.belt, 24),
     checkedIn: false,
+    ready: false,
+    madeWeight: false,
   }));
   write({ version: 1, entries });
   setImportFlag();

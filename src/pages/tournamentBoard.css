@@ -738,12 +738,55 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     color: rgba(244, 236, 216, 0.88);
   }
 
+  main.tournament .bracket-list__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  main.tournament .bracket-list__titles {
+    min-width: 0;
+    display: grid;
+    gap: 0.12rem;
+  }
+
   main.tournament .bracket-list__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.28rem;
     margin: 0;
-    color: #14161c;
+    color: #6b7280;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
     font-size: 0.84rem;
-    font-weight: 800;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+
+  main.tournament .bracket-list__round-bit {
+    color: #6b7280;
+    font-weight: 600;
+  }
+
+  main.tournament .bracket-list__match-bit {
+    color: #14161c;
+    font-weight: 800;
+  }
+
+  main.tournament .bracket-list__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    color: #6b7280;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     line-height: 1.3;
   }
 
@@ -763,11 +806,22 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     scroll-margin-block: 0.75rem;
   }
 
-  /* Advantage, Dark, Podium, and Kids keep the gold Championship card. Competition skins keep theirs. */
-  main.tournament:not(.tournament--comp) .bracket-list .t-match--final {
-    background: var(--logo-yellow);
-    color: #14161c;
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+  /* Portrait list Finals. Navy card, gold label. The landscape tree is unchanged. */
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .t-match--final {
+    background: #0e1726;
+    color: #f4f1ea;
+    outline: 2px solid #e0b04a;
+    box-shadow: none;
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .t-match--final .t-match__finals-label span {
+    color: rgba(244, 241, 234, 0.72);
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .t-match--final .t-match__finals-label strong {
+    color: #e0b04a;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 
   main.tournament .bracket-list .t-match__bouts::before,
@@ -917,4 +971,199 @@ html.ios-white .tournament.tournament--clean .t-match__play {
   html.ios-white .tournament.tournament--clean .bracket-list .t-match__play {
     display: grid;
   }
+
+  /* Blue top row, white bottom row. A 4px rail, not a full-row fill. Never red. */
+  main.tournament .bracket-list .t-slot--blue {
+    border-left: 4px solid #004eba;
+    background: #f4f7fb;
+  }
+
+  main.tournament .bracket-list .t-slot--white {
+    border: 1px solid #d5d8de;
+    border-left: 4px solid #fff;
+    background: #fff;
+  }
+
+  main.tournament .bracket-list .t-slot--ready {
+    outline: 1.5px solid #16a34a;
+    outline-offset: -1.5px;
+  }
+
+  main.tournament .bracket-list .t-slot--out input {
+    color: #8b93a3;
+    -webkit-text-fill-color: #8b93a3;
+    font-weight: 650;
+  }
+
+  main.tournament .bracket-list .t-slot--pending {
+    background: transparent;
+    border: 1px dashed #c5cad3;
+  }
+
+  main.tournament .bracket-list .t-slot--pending.t-slot--blue {
+    border-left: 4px solid #004eba;
+  }
+
+  main.tournament .bracket-list .t-slot--pending.t-slot--white {
+    border-left: 4px solid #fff;
+  }
+
+  main.tournament .bracket-list .t-slot--pending input::placeholder {
+    color: #8b93a3;
+    -webkit-text-fill-color: #8b93a3;
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  main.tournament .bracket-list .t-slot--muted input {
+    color: #9aa3b2;
+    -webkit-text-fill-color: #9aa3b2;
+    font-weight: 600;
+  }
+
+  main.tournament .bracket-list .t-slot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  main.tournament .bracket-list .t-slot__marks,
+  main.tournament .bracket-list .t-slot__who {
+    grid-column: 1;
+  }
+
+  main.tournament .bracket-list .t-slot__end {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  main.tournament .bracket-list .t-slot__marks {
+    grid-column: 1 / -1;
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .bracket__champ.bracket__champ--medal {
+    background: #0e1726;
+    color: #f4f1ea;
+    border: 1px solid #e0b04a;
+    box-shadow: none;
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .bracket__champ--medal > .bracket__champ-title,
+  main.tournament.tournament--bright:not(.tournament--kids) .bracket-list .bracket__champ--medal > .bracket__champ-title {
+    color: #e0b04a;
+  }
+
+  main.tournament:not(.tournament--comp):not(.tournament--kids) .bracket-list .bracket__champ--medal input {
+    color: #f4f1ea;
+    -webkit-text-fill-color: #f4f1ea;
+  }
+}
+
+/* Bullpen chip and header dot. Green is readiness only. */
+.t-bullpen {
+  display: grid;
+  place-items: center;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: #9aa3b2;
+  color: #5c6573;
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.t-match > .t-bullpen {
+  position: absolute;
+  top: 0.12rem;
+  left: 0.12rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bracket-list__head .t-bullpen {
+  position: static;
+  margin-top: 0.28rem;
+  pointer-events: auto;
+}
+
+.t-bullpen--ready {
+  background: #16a34a;
+}
+
+.t-bullpen--hot {
+  background: #004eba;
+}
+
+.t-bullpen--done {
+  background: #e6e8ee;
+  color: #5c6573;
+}
+
+.t-slot__end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bracket .t-slot {
+  position: relative;
+}
+
+.bracket .t-slot__end {
+  position: absolute;
+  top: 0.04rem;
+  right: 0.08rem;
+  z-index: 2;
+  pointer-events: none;
+  transform: scale(0.85);
+  transform-origin: top right;
+}
+
+.t-slot__chip {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.t-slot__chip--out {
+  background: transparent;
+  border: 1.5px solid #c5cad3;
+  color: transparent;
+}
+
+.t-slot__chip--in {
+  background: #e6e8ee;
+  color: #5c6573;
+}
+
+.t-slot__chip--ready {
+  background: #16a34a;
+  color: #fff;
+}
+
+.weigh-mark {
+  display: inline-flex;
+  color: #6b7280;
+}
+
+.weigh-mark--missed {
+  opacity: 0.72;
+}
+
+.bracket__champ-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.bracket__medal {
+  display: inline-flex;
+  color: #e0b04a;
 }

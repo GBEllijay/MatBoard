@@ -47,7 +47,9 @@ test('a 16-person portrait list plays Round of 16, then quarters, semis, and the
   );
   assert.equal(groups[0].matches.length, 8);
   assert.equal(groups[0].matches[2].id, 'r16-2');
-  assert.equal(groups[0].matches[2].label, 'Round of 16 · Match 3');
+  assert.equal(groups[0].matches[2].label, 'R16 · Match 3');
+  assert.equal(groups[0].matches[2].round, 'R16');
+  assert.equal(groups[0].matches[2].match, 'Match 3');
   assert.deepEqual(
     groups[0].matches.map((match) => match.id),
     roundMatchIds('r16'),
@@ -63,7 +65,8 @@ test('portrait play order covers 2, 4, 8, 32, and 64 without skipping a match', 
     assert.equal(new Set(order).size, order.length, `${size} has no duplicate match`);
     if (size === 4) {
       assert.deepEqual(order, ['sf-0', 'sf-1', 'final-0']);
-      assert.equal(portraitRoundGroups(defaultTournament(4))[0].matches[0].label, 'Semifinals · Match 1');
+      assert.equal(portraitRoundGroups(defaultTournament(4))[0].matches[0].label, 'SF · Match 1');
+      assert.equal(portraitRoundGroups(defaultTournament(4))[0].matches[0].round, 'SF');
     }
     if (size === 8) assert.equal(order[0], 'qf-0');
     if (size === 32) assert.equal(order[0], 'r32-0');

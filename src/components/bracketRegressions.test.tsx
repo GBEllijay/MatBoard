@@ -10,7 +10,7 @@ import { RosterNameField } from './RosterNameField.tsx';
 import { MatchControllerPage } from '../pages/MatchController.tsx';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TournamentPage } from '../pages/Tournament.tsx';
-import { openBracketBout } from '../lib/bracketBout.ts';
+import { openBracketBout, unlinkBracketBout } from '../lib/bracketBout.ts';
 import { portraitMatchOrder } from '../lib/portraitBracket.ts';
 import { BRACKET_CLEAN_KEY, setBracketClean } from '../lib/bracketCleanMode.ts';
 import { setBracketTheme } from '../lib/bracketTheme.ts';
@@ -1539,6 +1539,7 @@ test('iOS white bracket runs a 4-person draw from the website page: Score, contr
 test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, and undo', async () => {
   resetTournament();
   resetBracketRosterForTests();
+  unlinkBracketBout();
   setBracketClean(true);
   setCompetitorCount(15);
   const names = [
@@ -1597,7 +1598,8 @@ test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, a
     const ids = [...list.querySelectorAll('[data-match-id]')].map((el) => el.getAttribute('data-match-id'));
     assert.deepEqual(ids, portraitMatchOrder(getTournament()));
     assert.equal(ids[2], 'r16-2');
-    assert.match(list.textContent ?? '', /Round of 16 · Match 3/);
+    assert.match(list.textContent ?? '', /R16/);
+    assert.match(list.textContent ?? '', /Match 3/);
     const headers = [...list.querySelectorAll('.bracket-list__round')].map((el) => el.textContent);
     assert.deepEqual(headers, ['Round of 16', 'Quarterfinals', 'Semifinals', 'Finals', 'Champion']);
     const finals = list.querySelector('[data-match-id="final-0"]');
@@ -1637,7 +1639,8 @@ test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, a
     const shown = [...list.querySelectorAll('input')].filter((el) => el instanceof HTMLInputElement && el.value === winnerName);
     assert.equal(shown.length, 2, 'the winner is on this card and the next one');
 
-    await click(playable.querySelector('button.t-undo'));
+    const undoLast = [...document.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Undo last result');
+    await click(undoLast);
     assert.equal(getTournament().results[playedId as 'r16-0'], undefined, 'undo clears that bout');
     assert.equal(slotName(getTournament(), advancedSlot), '', 'undo pulls the winner back out of the next card');
   } finally {

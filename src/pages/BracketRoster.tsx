@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent 
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { BeltPill } from '../components/BeltPill';
+import { WeighInMark } from '../components/BracketBullpenMarks';
 import { RosterIndex } from '../components/rosterCard/RosterIndex';
 import { SubmenuMarks } from '../components/TierHomeMark';
 import { WhiteBeltPicker } from '../components/WhiteBeltPicker';
-import { useBracketRosterState } from '../hooks/useStores';
+import { useBracketRosterState, useTournamentState } from '../hooks/useStores';
 import { beltChipKey } from '../lib/rosterStore';
 import {
   measureStickyHeaderBottom,
@@ -30,23 +31,36 @@ import {
   replaceBracketRoster,
   seedWhiteBracketFromRoster,
   setBracketRosterCheckedIn,
+  setBracketRosterMadeWeight,
+  setBracketRosterReady,
   updateBracketRosterEntry,
   type BracketRosterEntry,
   type BracketRosterInput,
 } from '../lib/bracketRosterStore';
+import { missedWeight } from '../lib/bracketBullpen';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { setBracketWeighIns } from '../lib/tournamentStore';
 import { canShareTextFile, saveTextFile, sendTextFile } from '../lib/textFile';
 
-type Draft = BracketRosterInput;
+type Draft = BracketRosterInput & { madeWeight: boolean };
+
+function blankDraft(): Draft {
+  return { ...emptyEntry(), madeWeight: false };
+}
+
+function madeWeightText(on: boolean): string {
+  return on ? '✓ Made weight' : 'Made weight?';
+}
 
 export function BracketRosterPage() {
   const roster = useBracketRosterState();
+  const weighIns = useTournamentState().weighIns;
   const fileRef = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState<Draft>(emptyEntry);
+  const [draft, setDraft] = useState<Draft>(blankDraft);
   const [addError, setAddError] = useState('');
   const [fileNote, setFileNote] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<Draft>(emptyEntry);
+  const [editDraft, setEditDraft] = useState<Draft>(blankDraft);
   const [editError, setEditError] = useState('');
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
   const exportButtonRef = useRef<HTMLButtonElement>(null);
@@ -141,7 +155,8 @@ export function BracketRosterPage() {
       );
       return;
     }
-    setDraft(emptyEntry());
+    if (draft.madeWeight) setBracketRosterMadeWeight(saved.id, true);
+    setDraft(blankDraft());
     setAddError('');
     setFileNote('');
   };
@@ -155,6 +170,7 @@ export function BracketRosterPage() {
       division: entry.division,
       age: entry.age,
       rank: entry.rank,
+      madeWeight: entry.madeWeight,
     });
     setEditError('');
     setPendingRemove(null);
@@ -167,6 +183,7 @@ export function BracketRosterPage() {
       setEditError('Enter a name. That name may already be on the list.');
       return;
     }
+    setBracketRosterMadeWeight(editingId, editDraft.madeWeight);
     setEditingId(null);
     setEditError('');
   };
@@ -401,6 +418,14 @@ export function BracketRosterPage() {
         >
           Clear check-ins
         </button>
+        <button
+          type="button"
+          className={`btn${weighIns ? '' : ' btn--ghost'}`}
+          aria-pressed={weighIns}
+          onClick={() => setBracketWeighIns(!weighIns)}
+        >
+          Weigh-ins
+        </button>
         <p className="bracket-roster__checked" role="status">
           {checkedCount} checked in
         </p>
@@ -444,14 +469,26 @@ export function BracketRosterPage() {
         </div>
         <div className="bracket-roster__meta">
           <label>
-            Weight
-            <input
-              value={draft.weight}
-              onChange={(event) => setDraft((current) => ({ ...current, weight: event.target.value }))}
-              placeholder="Optional"
-              aria-label="Weight"
-              autoComplete="off"
-            />
+            {weighIns ? 'Weigh-in weight' : 'Weight'}
+            <span className="bracket-roster__weight">
+              <input
+                value={draft.weight}
+                onChange={(event) => setDraft((current) => ({ ...current, weight: event.target.value }))}
+                placeholder="Optional"
+                aria-label={weighIns ? 'Weigh-in weight' : 'Weight'}
+                autoComplete="off"
+              />
+              {weighIns ? (
+                <button
+                  type="button"
+                  className={`btn bracket-roster__made${draft.madeWeight ? ' bracket-roster__made--on' : ' btn--ghost'}`}
+                  aria-pressed={draft.madeWeight}
+                  onClick={() => setDraft((current) => ({ ...current, madeWeight: !current.madeWeight }))}
+                >
+                  {madeWeightText(draft.madeWeight)}
+                </button>
+              ) : null}
+            </span>
           </label>
           <label>
             Division
@@ -533,12 +570,24 @@ export function BracketRosterPage() {
                   </div>
                   <div className="bracket-roster__meta">
                     <label>
-                      Weight
-                      <input
-                        value={editDraft.weight}
-                        onChange={(event) => setEditDraft((current) => ({ ...current, weight: event.target.value }))}
-                        aria-label={`Edit weight for ${entry.name}`}
-                      />
+                      {weighIns ? 'Weigh-in weight' : 'Weight'}
+                      <span className="bracket-roster__weight">
+                        <input
+                          value={editDraft.weight}
+                          onChange={(event) => setEditDraft((current) => ({ ...current, weight: event.target.value }))}
+                          aria-label={weighIns ? `Edit weigh-in weight for ${entry.name}` : `Edit weight for ${entry.name}`}
+                        />
+                        {weighIns ? (
+                          <button
+                            type="button"
+                            className={`btn bracket-roster__made${editDraft.madeWeight ? ' bracket-roster__made--on' : ' btn--ghost'}`}
+                            aria-pressed={editDraft.madeWeight}
+                            onClick={() => setEditDraft((current) => ({ ...current, madeWeight: !current.madeWeight }))}
+                          >
+                            {madeWeightText(editDraft.madeWeight)}
+                          </button>
+                        ) : null}
+                      </span>
                     </label>
                     <label>
                       Division
@@ -584,6 +633,12 @@ export function BracketRosterPage() {
                     ) : null}
                     {entry.division ? <span className="bracket-roster__division">{entry.division}</span> : null}
                     {entry.gym ? <span className="bracket-roster__team">{entry.gym}</span> : null}
+                    {missedWeight(entry, weighIns) ? (
+                      <span className="bracket-roster__missed">
+                        <WeighInMark made={false} />
+                        Missed weight
+                      </span>
+                    ) : null}
                   </div>
                   <div className="white-roster__actions bracket-roster__actions">
                     <button
@@ -593,8 +648,28 @@ export function BracketRosterPage() {
                       aria-label={entry.checkedIn ? `${entry.name} checked in` : `Check in ${entry.name}`}
                       onClick={() => setBracketRosterCheckedIn(entry.id, !entry.checkedIn)}
                     >
-                      {entry.checkedIn ? 'Checked in' : 'Check In'}
+                      Checked In
                     </button>
+                    <button
+                      type="button"
+                      className={`btn bracket-roster__ready${entry.ready ? ' bracket-roster__ready--on' : ' btn--ghost'}`}
+                      aria-pressed={entry.ready}
+                      aria-label={entry.ready ? `${entry.name} ready` : `Mark ${entry.name} ready`}
+                      onClick={() => setBracketRosterReady(entry.id, !entry.ready)}
+                    >
+                      Ready
+                    </button>
+                    {weighIns ? (
+                      <button
+                        type="button"
+                        className={`btn bracket-roster__made${entry.madeWeight ? ' bracket-roster__made--on' : ' btn--ghost'}`}
+                        aria-pressed={entry.madeWeight}
+                        aria-label={entry.madeWeight ? `${entry.name} made weight` : `Made weight for ${entry.name}`}
+                        onClick={() => setBracketRosterMadeWeight(entry.id, !entry.madeWeight)}
+                      >
+                        {madeWeightText(entry.madeWeight)}
+                      </button>
+                    ) : null}
                     <button type="button" className="btn btn--ghost" onClick={() => startEdit(entry)}>
                       Edit
                     </button>

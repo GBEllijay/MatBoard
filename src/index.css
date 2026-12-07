@@ -20666,9 +20666,9 @@ a.plan-pick {
 .schedule-edit__confirm .btn:not(.btn--ghost):not(.btn--blue),
 .schedule-edit__confirm .btn:not(.btn--ghost):not(.btn--blue):hover,
 .schedule-edit__confirm .btn:not(.btn--ghost):not(.btn--blue):disabled,
-.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin),
-.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):hover,
-.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):disabled,
+.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):not(.bracket-roster__ready--on):not(.bracket-roster__made--on),
+.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):not(.bracket-roster__ready--on):not(.bracket-roster__made--on):hover,
+.white-roster__actions button[type='button'].btn:not(.btn--ghost):not(.btn--blue):not(.roster-card__checkin):not(.bracket-roster__ready--on):not(.bracket-roster__made--on):disabled,
 .btn--danger,
 .btn--danger:hover,
 .btn--danger:disabled {
@@ -22480,6 +22480,67 @@ body:has(main.home--buy) .header-account {
   -webkit-text-fill-color: #fff;
   border: 1px solid #0f6b38;
   box-shadow: none;
+}
+
+.bracket-roster__actions .btn.bracket-roster__ready {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.bracket-roster__actions .btn.bracket-roster__ready--on,
+.bracket-roster__actions .btn.bracket-roster__ready--on:hover {
+  background: #16a34a;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  border: 1px solid #16a34a;
+  box-shadow: none;
+}
+
+.bracket-roster__weight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bracket-roster__weight input {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.bracket-roster__actions .btn.bracket-roster__made,
+.bracket-roster__weight .btn.bracket-roster__made {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.bracket-roster__actions .btn.bracket-roster__made.btn--ghost,
+.bracket-roster__weight .btn.bracket-roster__made.btn--ghost {
+  background: transparent;
+  color: #f4fbff;
+  -webkit-text-fill-color: #f4fbff;
+  border: 1.5px solid rgba(170, 214, 255, 0.75);
+  box-shadow: none;
+}
+
+.bracket-roster__actions .btn.bracket-roster__made--on,
+.bracket-roster__actions .btn.bracket-roster__made--on:hover,
+.bracket-roster__weight .btn.bracket-roster__made--on,
+.bracket-roster__weight .btn.bracket-roster__made--on:hover {
+  background: #16a34a;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  border: 1px solid #16a34a;
+  box-shadow: none;
+}
+
+.bracket-roster__missed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: #6b7280;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .linked-bout-banner {
