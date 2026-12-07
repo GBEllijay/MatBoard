@@ -7258,6 +7258,12 @@ input[type='file'] {
     grid-template-rows: minmax(0, 1.05fr) minmax(5.8rem, 0.5fr) minmax(0, 1.05fr);
   }
 
+  /* The TV hint is a row above the digits. Let that band grow so the pill
+     is not pushed up onto the score boxes. */
+  .display:has(.display__mid > .tv-tip) {
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
   .display__chrome {
     top: calc(0.2rem + var(--safe-t));
     left: calc(0.2rem + var(--safe-l));
@@ -20785,10 +20791,35 @@ a.plan-pick {
   text-align: center;
 }
 
-/* Score toast sits in the clock band, left of center, so it does not cover POINTS. */
+/* The hint is a row of the clock band, above the digits, so a longer
+   translation grows upward into that row and never covers the clock. */
+.display__mid > .tv-tip {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 0.2rem 0 0.55rem;
+  max-width: min(40rem, calc(100% - 1.5rem));
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
+  z-index: 7;
+}
+
+.display__mid > .tv-tip > span {
+  min-width: 0;
+  white-space: normal;
+}
+
+/* Polished skins keep the hint over the board. Clear the desktop clock,
+   whose digits are about half of clamp(4.4rem, 11vw, 8.6rem). */
 .display > .tv-tip {
   top: auto;
-  bottom: calc(50% + 3.4rem);
+  bottom: calc(50% + clamp(2.2rem, 5.5vw, 4.3rem) + 1.35rem);
   left: 50%;
   right: auto;
   transform: translateX(-50%);
@@ -20797,6 +20828,16 @@ a.plan-pick {
   justify-content: center;
   white-space: normal;
   z-index: 7;
+}
+
+.scoreboard-skin--old-school.display .display__mid--stack > .tv-tip {
+  position: absolute;
+  grid-column: auto;
+  width: max-content;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(50% + clamp(2.2rem, 5.5vw, 4.3rem) + 1.35rem);
+  margin: 0;
 }
 
 .display > .tv-tip > span {

@@ -251,7 +251,7 @@ export function MatchDisplayPage() {
           <img src="/advantage-icon.png" alt="" />
         </Link>
       ) : null}
-      <TvTip onFullscreen={() => void fs.enter()} />
+      {polished ? <TvTip onFullscreen={() => void fs.enter()} /> : null}
 
       {polished ? (
         <PolishedScoreboard
@@ -356,6 +356,7 @@ export function MatchDisplayPage() {
           />
 
           <section className={`display__mid${skin === SCOREBOARD_SKIN.OLD_SCHOOL ? ' display__mid--stack' : ''}`}>
+            <TvTip onFullscreen={() => void fs.enter()} />
             {skin === SCOREBOARD_SKIN.OLD_SCHOOL ? clockControl : null}
             <div className="display__meta">
               {roundLine ? (
