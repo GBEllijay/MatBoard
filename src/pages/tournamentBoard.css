@@ -260,10 +260,25 @@ main.tournament > .tournament__tools .tournament__actions {
     white-space: nowrap;
   }
 
+  main.tournament > .tournament__tools .tournament__actions {
+    align-items: stretch;
+  }
+
+  main.tournament > .tournament__tools .tournament__actions > .btn {
+    align-self: stretch;
+    height: auto;
+  }
+
   main.tournament > .tournament__tools .tournament__actions > .tournament__fill-btn {
-    flex: 0 1 auto;
-    max-width: 12rem;
+    flex: 0 0 auto;
+    min-width: 10.5rem;
+    max-width: 16rem;
     white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.72rem;
     line-height: 1.15;
     text-align: center;
     height: auto;

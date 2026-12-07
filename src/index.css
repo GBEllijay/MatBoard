@@ -3054,6 +3054,16 @@ span.role-plan__mark {
   font-weight: 600;
   font-size: 0.95rem;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  white-space: normal;
+  overflow: visible;
+}
+
+.home--white .home__soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  max-width: 100%;
 }
 
 .home__text-btn {
@@ -4496,6 +4506,11 @@ main.tree:has(> .tier-home) > .tree__bar {
   height: 100%;
   align-items: center;
   justify-items: stretch;
+}
+
+.display .bout__scores {
+  box-sizing: border-box;
+  padding-top: 0.75rem;
 }
 
 .score {
@@ -7600,7 +7615,7 @@ input[type='file'] {
 .scoreboard-skin--mock-tournament.display:not(.display--polished) .score__label,
 .scoreboard-skin--mock-tournament.display:not(.display--polished) .score__label--wide {
   position: absolute;
-  top: 0.4rem;
+  top: 0.95rem;
   left: 0.35rem;
   right: 0.35rem;
   z-index: 1;
@@ -8776,11 +8791,23 @@ body:has(.sheet) .preview-white-badge {
   font-size: 0.78rem;
 }
 
+.tournament--bright .tournament__actions,
+.tournament--dark .tournament__actions {
+  align-items: stretch;
+}
+
 .tournament--bright .tournament__actions .tournament__fill-btn,
 .tournament--dark .tournament__actions .tournament__fill-btn {
-  max-width: 12rem;
+  max-width: 16rem;
+  min-width: 10.5rem;
   height: auto;
+  align-self: stretch;
   white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.72rem;
   line-height: 1.15;
   text-align: center;
 }
@@ -20749,12 +20776,21 @@ a.plan-pick {
 
 /* Score toast sits in the clock band, left of center, so it does not cover POINTS. */
 .display > .tv-tip {
-  top: 50%;
-  left: calc(0.55rem + var(--safe-l));
+  top: auto;
+  bottom: calc(50% + 3.4rem);
+  left: 50%;
   right: auto;
-  transform: translateY(-50%);
-  max-width: min(16rem, 24vw);
+  transform: translateX(-50%);
+  max-width: min(40rem, calc(100% - 2rem));
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: normal;
   z-index: 7;
+}
+
+.display > .tv-tip > span {
+  min-width: 0;
+  white-space: normal;
 }
 
 /* Primary CTA hover, focus, and disabled. Ghost, blue, and danger stay on their own fills.

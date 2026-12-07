@@ -160,5 +160,5 @@
   "scoreAriaPoints": "Pontos: {{value}}",
   "scoreAriaAdvantages": "Vantagens: {{value}}",
   "scoreAriaPenalties": "Punições: {{value}}",
-  "openClassShort": ""
+  "openClassShort": "ABS"
 }

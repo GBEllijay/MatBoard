@@ -162,5 +162,13 @@
   "scoreAriaPoints": "Pontos: {{value}}",
   "scoreAriaAdvantages": "Vantagens: {{value}}",
   "scoreAriaPenalties": "Punições: {{value}}",
-  "openClassShort": ""
+  "advantageSkins": "",
+  "mySkins": "",
+  "oldSchool": "",
+  "quickResult": "",
+  "cleanMatBroadcast": "",
+  "splitFlapPro": "",
+  "highContrastDaylight": "",
+  "uploadRights": "",
+  "openClassShort": "ABS"
 }

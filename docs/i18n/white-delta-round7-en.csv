@@ -1,0 +1,10 @@
+key,english,context,max_length
+scoreboard:advantageSkins,Advantage skins,Controller Themes panel section heading.,
+scoreboard:mySkins,My skins,Controller Themes panel section heading.,
+scoreboard:oldSchool,Old School,Controller Themes skin name.,
+scoreboard:quickResult,Quick Result,Controller Themes skin name.,
+scoreboard:cleanMatBroadcast,Clean Mat Broadcast,Controller Themes skin name.,
+scoreboard:splitFlapPro,Split-Flap Pro,Controller Themes skin name.,
+scoreboard:highContrastDaylight,High-Contrast Daylight,Controller Themes skin name.,
+scoreboard:uploadRights,"Upload only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to.",Controller Themes upload notice.,
+scoreboard:openClassShort,Open,Phone scoreboard open-class label beside the clock. pt ABS.,4

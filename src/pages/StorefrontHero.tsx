@@ -106,8 +106,8 @@ function StoreBadges() {
           aria-label={`${siteT(STOREFRONT_APP_STORE_LABEL)}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
           onClick={(event) => event.preventDefault()}
         >
-          <span className="sfh-store-kicker">Download on the</span>
-          <span className="sfh-store-name">App Store</span>
+          <span className="sfh-store-kicker">{siteT('Download on the')}</span>
+          <span className="sfh-store-name">{siteT('App Store')}</span>
           <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
         </a>
         <a
@@ -117,8 +117,8 @@ function StoreBadges() {
           aria-label={`${siteT(STOREFRONT_PLAY_STORE_LABEL)}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
           onClick={(event) => event.preventDefault()}
         >
-          <span className="sfh-store-kicker">Get it on</span>
-          <span className="sfh-store-name">Google Play</span>
+          <span className="sfh-store-kicker">{siteT('Get it on')}</span>
+          <span className="sfh-store-name">{siteT('Google Play')}</span>
           <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
         </a>
       </div>

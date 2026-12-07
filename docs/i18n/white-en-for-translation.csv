@@ -266,6 +266,14 @@ scoreboard:liveBoutPlain,Live bout,Scoreboard · mat line when no round is set,1
 scoreboard:advantagesWide,Advantages,Scoreboard · score chip,12
 scoreboard:penaltiesWide,Penalties,Scoreboard · score chip,12
 scoreboard:easterHelper,Off by default. Turn it on for a few surprises.,Controller · helper under Easter egg,
+scoreboard:advantageSkins,Advantage skins,,
+scoreboard:mySkins,My skins,,
+scoreboard:oldSchool,Old School,,
+scoreboard:quickResult,Quick Result,,
+scoreboard:cleanMatBroadcast,Clean Mat Broadcast,,
+scoreboard:splitFlapPro,Split-Flap Pro,,
+scoreboard:highContrastDaylight,High-Contrast Daylight,,
+scoreboard:uploadRights,"Upload only images you own or have permission to use. No nudity, harassment, or illegal content, and no logos or artwork you don't have the rights to.",,
 scoreboard:gymTvHelp,Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to <display>Display</display> / the scoreboard screen. Press <fkey>F</fkey> (or use the fullscreen control) so the board fills the TV.,MatchController · gym TV help,
 scoreboard:phoneHelpIos,Use <controller>Controller</controller> on this iPhone or iPad to run the clock and scores.,"MatchController · phone help, iOS",
 scoreboard:phoneHelpWeb,Open Advantage and use <controller>Controller</controller> (or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display.,"MatchController · phone help, web",

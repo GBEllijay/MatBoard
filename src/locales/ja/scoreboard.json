@@ -162,5 +162,5 @@
   "scoreAriaPoints": "ポイント：{{value}}",
   "scoreAriaAdvantages": "アドバンテージ：{{value}}",
   "scoreAriaPenalties": "ペナルティ：{{value}}",
-  "openClassShort": ""
+  "openClassShort": "無差別"
 }
