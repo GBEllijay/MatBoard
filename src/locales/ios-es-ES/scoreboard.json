@@ -1,3 +1,7 @@
 {
-  "v0ValueTapToAddHoldToSubtract": "{{v0}} {{value}}. Toca para sumar, mantén pulsado para restar."
+  "v0ValueTapToAddHoldToSubtract": "{{v0}} {{value}}. Toca para sumar, mantén pulsado para restar.",
+  "runATournamentStyleMatchOpenScoreboardOn": "Haz un combate estilo torneo. Abre el marcador en un ordenador conectado a la TV, o controla desde tu teléfono y transmite.",
+  "scoreboardOpenedInANewWindowOnThis": "El marcador se abrió en una ventana nueva en este ordenador. Presiona F ahí para pantalla completa.",
+  "resetScores": "Restablecer puntuaciones",
+  "slidesInAfterAWinOrWhenThe": "Aparece tras una victoria o cuando la puntuación pasa el total."
 }

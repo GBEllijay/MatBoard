@@ -8,5 +8,14 @@
   "noCompetitorsYetAddANameOrImport": "Todavía no hay atletas. Añade un nombre, importa un CSV o carga la lista de ejemplo.",
   "noCompetitorsYetAddANameOrUpload": "Todavía no hay atletas. Añade un nombre, sube un CSV o carga la lista de ejemplo.",
   "consolation": "Repesca",
-  "consolationSeeds": "Repesca, quien pierda contra la cabeza de serie 1"
+  "consolationSeeds": "Repesca, quien pierda contra la cabeza de serie 1",
+  "runAMockTournamentOnAGymTv": "Haz un torneo simulado en la TV de la academia o en un dispositivo. Rellena la llave y avanza a quienes ganan directo en la pantalla. Admite llaves de hasta 64 atletas, con temas y llaves guardadas.",
+  "fillFromBracketRoster": "Rellenar de Bracket Roster",
+  "fillFromCheckIn": "Rellenar con check-in",
+  "fillBracket": "Rellenar llave",
+  "lineupIsTheOverrideNamesFillTheBracket": "Orden es la opción manual. Los nombres rellenan la llave desde arriba y los byes van al final de la primera ronda.",
+  "checkInAtLeastTwoPeopleToFill": "Haz check-in de al menos dos personas para rellenar la llave.",
+  "emptyBody": "Toca Editar nombres para rellenar esta llave y luego Marcador en un combate.",
+  "fillOverwrite_one": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombre, se sobrescribirá.",
+  "fillOverwrite_other": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombres, se sobrescribirá."
 }

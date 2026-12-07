@@ -1,4 +1,6 @@
 {
   "holdTheClockFor3SecondsToReset": "Mantén pulsado el reloj 3 segundos para restablecer este periodo.",
-  "holdTheRoundLineFor3SecondsTo": "Mantén pulsada la línea del round 3 segundos para restablecer la sesión."
+  "holdTheRoundLineFor3SecondsTo": "Mantén pulsada la línea del round 3 segundos para restablecer la sesión.",
+  "plugThisComputerIntoTheTvPressF": "Conecta este ordenador a la TV · Presiona F para pantalla completa",
+  "nobodyCheckedIn": "Nadie tiene check-in. En el {{studentRoster}} o en el {{competitorRoster}}, toca Check-in en cada persona que vino hoy. El check-in es la única selección para este relleno. No cambia la lista."
 }

@@ -5,5 +5,6 @@
   "done": "Hecho",
   "addGymLogo": "Añadir logo",
   "holdProgress": "Progreso al mantener pulsado",
-  "clockHold": "{{time}}. Toca para iniciar o pausar. Mantén pulsado 3 segundos para restablecer este periodo."
+  "clockHold": "{{time}}. Toca para iniciar o pausar. Mantén pulsado 3 segundos para restablecer este periodo.",
+  "roundTimerForTheGymTvOpenIt": "Temporizador de rounds para la TV de la academia. Ábrelo en un ordenador conectado a la TV o transmite desde tu teléfono. Configura la duración del round, el descanso y cuántos rounds."
 }
