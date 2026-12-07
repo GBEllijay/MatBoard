@@ -87,7 +87,6 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     question: "Why didn’t my stuff save? I was in private browsing.",
     paragraphs: [
       'Private browsing (Safari Private, Chrome Incognito, Brave Private) throws away everything a site saves as soon as you close the tab. Advantage keeps the scoreboard, the round timer, and the bracket on this device, so in a private tab they disappear when the tab closes.',
-      'If you see the private browsing warning on the screen, open Advantage in a normal tab and add it to your Home Screen. Anything you entered in the private tab is not coming back, sorry.',
       'Open Advantage in a normal tab, then add it to your Home Screen, so the scoreboard and timer stay on this phone.',
     ],
     links: [{ label: 'Add it to your Home Screen', to: '/faq#add-to-home-screen' }],

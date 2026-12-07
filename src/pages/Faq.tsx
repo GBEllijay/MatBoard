@@ -202,7 +202,7 @@ export function FaqBoard({
                         {entry.steps ? (
                           <ol>
                             {entry.steps.map((step) => (
-                              <li key={step}>{step}</li>
+                              <li key={step}>{text(step)}</li>
                             ))}
                           </ol>
                         ) : null}
