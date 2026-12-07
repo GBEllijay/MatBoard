@@ -140,5 +140,9 @@
   "heroTimerAlt": "Cronômetro de rounds do Advantage mostrando o round 1 de 5 em 05:00",
   "faqbuilt-for-safariP1": "Adicione à Tela de Início uma vez e, depois disso, abra pelo ícone. Ele abre em tela cheia, como um app, e o placar e o cronômetro ficam salvos neste celular.",
   "faqprivate-browsingP0": "A navegação privada (Safari Private, Chrome Incógnito, Brave Private) apaga tudo o que um site salva assim que você fecha a aba. O Advantage guarda o placar, o cronômetro de rounds e a chave neste aparelho, então numa aba privada tudo isso some quando a aba fecha.",
-  "faqprivate-browsingP2": "Abra o Advantage numa aba normal e adicione à Tela de Início, assim o placar e o cronômetro ficam salvos neste celular."
+  "faqprivate-browsingP2": "Abra o Advantage numa aba normal e adicione à Tela de Início, assim o placar e o cronômetro ficam salvos neste celular.",
+  "appStoreLine1": "Baixar na",
+  "appStoreLine2": "App Store",
+  "playStoreLine1": "Disponível no",
+  "playStoreLine2": "Google Play"
 }

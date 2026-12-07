@@ -140,5 +140,9 @@
   "heroTimerAlt": "Temporizador de rounds de Advantage en el round 1 de 5, en 05:00",
   "faqbuilt-for-safariP1": "Agrégalo una vez a tu pantalla de inicio y, a partir de entonces, ábrelo desde ese icono. Se abre a pantalla completa, como una app, y el marcador y el temporizador se quedan en este teléfono.",
   "faqprivate-browsingP0": "La navegación privada (Safari Private, Chrome Incognito, Brave Private) borra todo lo que un sitio guarda en cuanto cierras la pestaña. Advantage guarda el marcador, el temporizador de rounds y la llave en este dispositivo, así que en una pestaña privada desaparecen al cerrarla.",
-  "faqprivate-browsingP2": "Abre Advantage en una pestaña normal y luego agrégalo a tu pantalla de inicio para que el marcador y el temporizador se queden en este teléfono."
+  "faqprivate-browsingP2": "Abre Advantage en una pestaña normal y luego agrégalo a tu pantalla de inicio para que el marcador y el temporizador se queden en este teléfono.",
+  "appStoreLine1": "Descárgalo en el",
+  "appStoreLine2": "App Store",
+  "playStoreLine1": "Disponible en",
+  "playStoreLine2": "Google Play"
 }

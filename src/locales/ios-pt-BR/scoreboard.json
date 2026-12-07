@@ -160,5 +160,13 @@
   "scoreAriaPoints": "Pontos: {{value}}",
   "scoreAriaAdvantages": "Vantagens: {{value}}",
   "scoreAriaPenalties": "Punições: {{value}}",
-  "openClassShort": "ABS"
+  "openClassShort": "ABS",
+  "advantageSkins": "Temas Advantage",
+  "mySkins": "Meus temas",
+  "oldSchool": "Old School",
+  "quickResult": "Resultado rápido",
+  "cleanMatBroadcast": "Transmissão limpa",
+  "splitFlapPro": "Placas Pro",
+  "highContrastDaylight": "Alto contraste para luz do dia",
+  "uploadRights": "Envie só imagens que são suas ou que você tem permissão para usar. Nada de nudez, assédio ou conteúdo ilegal, e nada de logos ou artes sem os direitos de uso."
 }
