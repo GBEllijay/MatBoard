@@ -1,0 +1,4 @@
+key,english,context,max_length
+brackets:athleteNames,Athlete names,White bracket Edit names heading. Not Student names.,
+brackets:athleteName,Athlete name,Empty seed field on the White bracket.,
+brackets:athleteNameN,Athlete {{n}},Accessible name for seed {{n}} on the White bracket.,

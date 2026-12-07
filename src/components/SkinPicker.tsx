@@ -271,7 +271,7 @@ export function SkinPicker({
                           type="button"
                           role="radio"
                           aria-checked={selected}
-                          aria-label={tx(option.label)}
+                          aria-label={option.label === 'Mock-Tournament' ? t('common:mockTournament') : tx(option.label)}
                           tabIndex={selected ? 0 : -1}
                           data-skin-option={option.id}
                           className={`skin-pick__thumb${selected ? ' is-on' : ''}`}
@@ -283,7 +283,7 @@ export function SkinPicker({
                           <span className="skin-pick__img">
                             <img src={option.thumb} alt="" loading="lazy" />
                           </span>
-                          <span className="skin-pick__name">{tx(option.label)}</span>
+                          <span className="skin-pick__name">{option.label === 'Mock-Tournament' ? t('common:mockTournament') : tx(option.label)}</span>
                         </button>
                       );
                       return extra ? (

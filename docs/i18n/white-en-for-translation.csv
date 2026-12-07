@@ -563,6 +563,9 @@ brackets:cardQf,QF,,
 brackets:cardSf,SF,,
 brackets:championshipFinals,Championship match · Finals,Portrait bracket · final line,40
 brackets:competitorN,Competitor {{n}},Bracket · accessibility,24
+brackets:athleteNames,Athlete names,,
+brackets:athleteName,Athlete name,,
+brackets:athleteNameN,Athlete {{n}},,
 brackets:bullpenWait,Waiting,Bracket · accessibility,16
 brackets:bullpenHot,Next or live,Bracket · accessibility,16
 brackets:bullpenReady,Both ready,Bracket · accessibility,16

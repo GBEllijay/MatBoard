@@ -821,7 +821,13 @@ export function TournamentPage() {
       <Sheet
         className="sheet--names"
         open={namesOpen}
-        title={plainCoach && !fromWhite && !IOS_WHITE_BUNDLE ? 'Student names' : t('brackets:competitorNames')}
+        title={
+          fromWhite || IOS_WHITE_BUNDLE
+            ? t('brackets:athleteNames')
+            : plainCoach
+              ? 'Student names'
+              : t('brackets:competitorNames')
+        }
         onClose={() => {
           setPendingPasteNames(null);
           setNamesOpen(false);
@@ -904,11 +910,15 @@ export function TournamentPage() {
                   onChange={(value) => setSlotName(id, value)}
                   onPrefill={(prefill) => setSlotName(id, prefill.name)}
                   placeholder={
-                    fromWhite || IOS_WHITE_BUNDLE ? t('brackets:competitorName') : plainCoach ? 'Student name' : seedPlaceholder(index)
+                    fromWhite || IOS_WHITE_BUNDLE
+                      ? t('brackets:athleteName')
+                      : plainCoach
+                        ? 'Student name'
+                        : seedPlaceholder(index)
                   }
                   ariaLabel={
                     fromWhite || IOS_WHITE_BUNDLE
-                      ? t('brackets:competitorN', { n: index + 1 })
+                      ? t('brackets:athleteNameN', { n: index + 1 })
                       : plainCoach
                         ? `Student name ${index + 1}`
                         : t('brackets:competitorN', { n: index + 1 })
