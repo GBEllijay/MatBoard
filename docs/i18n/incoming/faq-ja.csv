@@ -1,5 +1,5 @@
 ﻿key,english,translation,notes
-faqCatStartingout,Starting out,はじめ方,Topic. Short for the search/filter UI.
+faqCatStartingout,Starting out,,skipped: alpha scope
 faqstart-with-your-beltQ,I already have a belt. Where do I start?,,skipped: alpha scope
 faqstart-with-your-beltP0,Start with the belt you wear today. You do not need a complete history first.,,skipped: alpha scope
 faqstart-with-your-beltP1,Open My profile and add your name and gym if you want them on reports. Training start date is optional. Then open My rank and set the belt you wear now. Leave older belts blank until you want them.,,skipped: alpha scope
@@ -42,7 +42,7 @@ faqbackdateP0,"Yes. Change the date on Today’s page, or open that day on the c
 faqbackdateP1,The quick log on the profile does not take a future date.,,skipped: alpha scope
 faqbackdateL0,Today's page,,skipped: alpha scope
 faqbackdateL1,Calendar,,skipped: alpha scope
-faqCatFundamentals,Fundamentals,基礎,Topic and feature name; same as common:fundamentals.
+faqCatFundamentals,Fundamentals,,skipped: alpha scope
 faqfundamentalsQ,What is Fundamentals?,,skipped: alpha scope
 faqfundamentalsP0,"Open Rank & Progress, then Fundamentals. Each move has a level: Not started, Introduced, Drilling, Live with resistance, Hitting in rolls, or Can teach it. Kids see simpler words for the same scale.",,skipped: alpha scope
 faqfundamentalsP1,"You can filter the list, add a move of your own, and use Restore starter list if you want the original list back. It is saved with your Student Edition file on this device.",,skipped: alpha scope
