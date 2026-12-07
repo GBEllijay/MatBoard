@@ -7,6 +7,10 @@ import settings from '../locales/en/settings.json' with { type: 'json' };
 import help from '../locales/en/help.json' with { type: 'json' };
 import ios from '../locales/en/ios.json' with { type: 'json' };
 import site from '../locales/site-en.json' with { type: 'json' };
+import sitePt from '../locales/site-pt-BR.json' with { type: 'json' };
+import siteEs from '../locales/site-es-419.json' with { type: 'json' };
+import siteEsEs from '../locales/site-es-ES.json' with { type: 'json' };
+import siteJa from '../locales/site-ja.json' with { type: 'json' };
 import commonPt from '../locales/pt-BR/common.json' with { type: 'json' };
 import scoreboardPt from '../locales/pt-BR/scoreboard.json' with { type: 'json' };
 import timerPt from '../locales/pt-BR/timer.json' with { type: 'json' };
@@ -52,6 +56,7 @@ export const resources = {
     settings: settingsPt,
     help: helpPt,
     ios: iosPt,
+    site: sitePt,
   },
   'es-419': {
     common: commonEs,
@@ -62,6 +67,7 @@ export const resources = {
     settings: settingsEs,
     help: helpEs,
     ios: iosEs,
+    site: siteEs,
   },
   'es-ES': {
     common: commonEsEs,
@@ -72,6 +78,7 @@ export const resources = {
     settings: settingsEsEs,
     help: helpEsEs,
     ios: iosEsEs,
+    site: siteEsEs,
   },
   ja: {
     common: commonJa,
@@ -82,6 +89,7 @@ export const resources = {
     settings: settingsJa,
     help: helpJa,
     ios: iosJa,
+    site: siteJa,
   },
 } as const;
 

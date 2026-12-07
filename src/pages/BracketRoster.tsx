@@ -438,7 +438,7 @@ export function BracketRosterPage() {
             {t('roster:competitorName')}<input
               value={draft.name}
               onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
-              placeholder={t('brackets:nameForTheBracket')}
+              placeholder={t('brackets:athleteNamePlaceholder')}
               aria-label={t('brackets:competitorName')}
               autoComplete="off"
               autoCorrect="off"

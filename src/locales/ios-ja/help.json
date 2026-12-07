@@ -39,7 +39,7 @@
   "placeV0": "{{v0}}位",
   "plugThisComputerIntoTheTvPressF": "このパソコンをテレビにつなぐ · Fキーで全画面表示",
   "nobodyCheckedIn": "まだ誰もチェックインしていません。{{studentRoster}}または{{competitorRoster}}で、今日来ている人ごとに「チェックイン」をタップしてください。この入力ではチェックインだけで選ばれ、名簿は変わりません。",
-  "noneInDivision": "{{count}}人がチェックイン済みですが、次のカテゴリーには誰もいません：{{division}}。カテゴリー名を消すと、チェックイン済みの全員が入ります。チェックインはそのままです。",
+  "noneInDivision": "{{count}}人がチェックイン済みですが、{{division}}には誰もいません。カテゴリー名を消すと、チェックイン済みの全員が入ります。チェックインはそのままです。",
   "seedLine": "{{round}} · サイズ {{size}}{{byesLine}}{{limitLine}}",
   "byesLine_one": " · 不戦勝{{byes}}",
   "byesLine_other": " · 不戦勝{{byes}}",

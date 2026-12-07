@@ -38,11 +38,11 @@
   "unranked": "Sin ranking",
   "placeV0": "Lugar {{v0}}",
   "plugThisComputerIntoTheTvPressF": "Conecta esta computadora a la TV · Presiona F para pantalla completa",
-  "nobodyCheckedIn": "Nadie tiene check-in. En {{studentRoster}} o en {{competitorRoster}}, toca Check-in en cada persona que vino hoy. El check-in es la única selección para este llenado. No cambia la lista.",
-  "noneInDivision": "{{count}} con check-in, y ninguno está en {{division}}. Borra el título de la división para incluir a todas las personas con check-in. El check-in no cambia.",
+  "nobodyCheckedIn": "Nadie tiene check-in. En el {{studentRoster}} o en el {{competitorRoster}}, toca Check-in en cada persona que vino hoy. El check-in es la única selección para este llenado. No cambia la lista.",
+  "noneInDivision": "{{count}} con check-in, y no hay nadie en {{division}}. Borra el título de la división para incluir a todas las personas con check-in. El check-in no cambia.",
   "seedLine": "{{round}} · tamaño {{size}}{{byesLine}}{{limitLine}}",
   "byesLine_one": " · {{byes}} bye",
   "byesLine_other": " · {{byes}} byes",
-  "replacesNames": "Esto reemplaza los nombres de la llave abierta.  Las otras llaves guardadas no cambian.",
-  "replacesNamesClears": "Esto reemplaza los nombres de la llave abierta.  Los resultados de este tablero se borran. Las otras llaves guardadas no cambian."
+  "replacesNames": "Esto reemplaza los nombres de la llave abierta. Las otras llaves guardadas no cambian.",
+  "replacesNamesClears": "Esto reemplaza los nombres de la llave abierta. Los resultados de este tablero se borran. Las otras llaves guardadas no cambian."
 }

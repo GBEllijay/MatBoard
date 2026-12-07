@@ -153,6 +153,10 @@
   "advantagesWide": "Vantagens",
   "penaltiesWide": "Punições",
   "easterHelper": "Desligado por padrão. Ligue para ter algumas surpresas.",
-  "phoneHelpIos": "Use <controller>Controle</controller> neste iPhone ou iPad para controlar o cronômetro e a pontuação.",
-  "phoneHelpWeb": "Abra o Advantage e use <controller>Controle</controller> (ou Luta) para controlar o cronômetro e a pontuação. Deixe este celular como controle remoto enquanto a TV mostra o Painel."
+  "phoneHelpIos": "Use o <controller>Controle</controller> neste iPhone ou iPad para controlar o cronômetro e a pontuação.",
+  "phoneHelpWeb": "Abra o Advantage e use o <controller>Controle</controller> (ou Luta) para controlar o cronômetro e a pontuação. Deixe este celular como controle remoto enquanto a TV mostra o Painel.",
+  "openClass": "Absoluto",
+  "scoreAriaPoints": "Pontos: {{value}}",
+  "scoreAriaAdvantages": "Vantagens: {{value}}",
+  "scoreAriaPenalties": "Punições: {{value}}"
 }

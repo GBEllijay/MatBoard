@@ -13,8 +13,6 @@
   "feedbackIsAppreciatedAndEncouraged": "Sua opinião é muito bem-vinda.",
   "helpAndLegal": "Ajuda e informações legais",
   "faq": "Perguntas frequentes",
-  "privacyPolicy": "Política de Privacidade",
-  "termsOfUse": "Termos de Uso",
   "advantageBjjScoreboard": "Advantage BJJ Scoreboard",
   "bjjScoreboardRoundTimerAndMockTournamentSoftware": "Placar de BJJ, cronômetro de rounds e software de torneio simulado",
   "included": "Incluído",
@@ -29,7 +27,6 @@
   "restorePurchases": "Restaurar compras",
   "manageSubscriptions": "Gerenciar assinaturas",
   "backup": "Backup",
-  "termsOfUseEula": "Termos de Uso (EULA)",
   "scoreboardRoundTimerBracketsAndBracketRosterOn": "Placar, cronômetro de rounds, chaves e Bracket Roster neste aparelho.",
   "exportBackup": "Exportar backup",
   "importBackup": "Importar backup ",
@@ -38,6 +35,6 @@
   "showTheDisplayOrRoundsOnYourTv": "Mostre o Painel ou o Rounds na TV com o espelhamento de tela do AirPlay.",
   "runTheBoutOnThisIphoneShowThe": "Controle a luta neste iPhone. Mostre o Painel na TV com o espelhamento de tela do AirPlay.",
   "youCanTypeACompetitorNameOnThe": "Você pode digitar um nome no placar ou escolher um nome do seu Bracket Roster.",
-  "advantageUnlockFine": "O Advantage Unlock custa {{price}} pagamento único.",
+  "advantageUnlockFine": "O Advantage Unlock custa {{price}}, pagamento único.",
   "advantageMonthlyFine": "O Advantage Monthly custa {{price}}. Um mês. A assinatura renova sozinha, a menos que você cancele pelo menos 24 horas antes do fim do período. O pagamento é cobrado no seu ID Apple. Você pode gerenciar ou cancelar nas assinaturas do ID Apple."
 }

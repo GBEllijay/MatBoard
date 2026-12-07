@@ -3867,8 +3867,26 @@ span.role-plan__mark {
   flex-direction: column;
   align-items: center;
   width: 100%;
+  min-width: 0;
   pointer-events: none;
   user-select: none;
+}
+
+:lang(ja) {
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+:lang(ja) :is(h1, h2, h3, .mode-card__sub, .sf-between h2, .sf-between p, .home--white .rounds-card__titles > strong) {
+  text-wrap: balance;
+}
+
+:lang(ja) :is(i, em, .display__meta, .display__class) {
+  font-style: normal;
+}
+
+:lang(ja) .display__meta {
+  padding-inline: 0.35rem;
 }
 
 .play-exit img,
@@ -3886,13 +3904,16 @@ span.role-plan__mark {
 
 .back-btn__label {
   display: block;
+  max-width: 64px;
   margin-top: 0.1rem;
-  padding: 0 0.3rem 0.05rem;
+  padding: 0 0.15rem 0.05rem;
   border-radius: 999px;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  line-height: 1.2;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
   color: #f5f1e8;
   background: rgba(8, 10, 16, 0.78);
 }
@@ -14986,6 +15007,12 @@ html.lesson-cover-open body {
   display: block;
 }
 
+html:not(:lang(en)) .home--white .rounds-card__titles > strong {
+  text-wrap: balance;
+  line-height: 1.15;
+  font-size: clamp(1.05rem, 0.9rem + 0.6vw, 1.35rem);
+}
+
 .home--white .rounds-card__titles > .mode-card__sub {
   display: block;
   margin-top: 0.12rem;
@@ -15142,6 +15169,14 @@ html.lesson-cover-open body {
 }
 
 @media (max-width: 360px) {
+  html:not(:lang(en)) .display .score__label--short {
+    display: block;
+  }
+
+  html:not(:lang(en)) .display .score__label--wide {
+    display: none;
+  }
+
   .home--white .rounds-card__head {
     flex-wrap: wrap;
   }

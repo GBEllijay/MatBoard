@@ -101,5 +101,7 @@
   "featureTournamentBoard": "Tournament Style BJJ Scoreboard",
   "featureCustomTimer": "Fully Customizable Round Timer",
   "featureCast": "Easily cast the scoreboard or timer to a TV or monitor.",
-  "featureMusic": "Keep a music app playing while you train."
+  "featureMusic": "Keep a music app playing while you train.",
+  "none": "None",
+  "tournament": "Tournament"
 }

@@ -154,7 +154,11 @@
   "advantagesWide": "Vantagens",
   "penaltiesWide": "Punições",
   "easterHelper": "Desligado por padrão. Ligue para ter algumas surpresas.",
-  "gymTvHelp": "Conecte um computador ou stick na TV (ou use o navegador da TV, se tiver). Abra o Advantage e vá para <display>Painel</display> / a tela do placar. Aperte <fkey>F</fkey> (ou use o botão de tela cheia) para o placar ocupar a TV toda.",
-  "phoneHelpIos": "Use <controller>Controle</controller> neste iPhone ou iPad para controlar o cronômetro e a pontuação.",
-  "phoneHelpWeb": "Abra o Advantage e use <controller>Controle</controller> (ou Luta) para controlar o cronômetro e a pontuação. Deixe este celular como controle remoto enquanto a TV mostra o Painel."
+  "gymTvHelp": "Conecte um computador ou stick na TV (ou use o navegador da TV, se tiver). Abra o Advantage e vá para o <display>Painel</display> / a tela do placar. Aperte <fkey>F</fkey> (ou use o botão de tela cheia) para o placar ocupar a TV toda.",
+  "phoneHelpIos": "Use o <controller>Controle</controller> neste iPhone ou iPad para controlar o cronômetro e a pontuação.",
+  "phoneHelpWeb": "Abra o Advantage e use o <controller>Controle</controller> (ou Luta) para controlar o cronômetro e a pontuação. Deixe este celular como controle remoto enquanto a TV mostra o Painel.",
+  "openClass": "Absoluto",
+  "scoreAriaPoints": "Pontos: {{value}}",
+  "scoreAriaAdvantages": "Vantagens: {{value}}",
+  "scoreAriaPenalties": "Punições: {{value}}"
 }

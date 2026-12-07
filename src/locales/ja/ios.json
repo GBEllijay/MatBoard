@@ -13,8 +13,6 @@
   "feedbackIsAppreciatedAndEncouraged": "ご意見・ご感想をお待ちしています。",
   "helpAndLegal": "ヘルプと規約",
   "faq": "よくある質問",
-  "privacyPolicy": "プライバシーポリシー",
-  "termsOfUse": "利用規約",
   "advantageBjjScoreboard": "Advantage BJJスコアボード",
   "bjjScoreboardRoundTimerAndMockTournamentSoftware": "BJJスコアボード、ラウンドタイマー、模擬トーナメントソフト",
   "included": "含まれています",
@@ -29,7 +27,6 @@
   "restorePurchases": "購入を復元",
   "manageSubscriptions": "サブスクリプションを管理",
   "backup": "バックアップ",
-  "termsOfUseEula": "利用規約（EULA）",
   "scoreboardRoundTimerBracketsAndBracketRosterOn": "このデバイスのスコアボード、ラウンドタイマー、トーナメント表、Bracket Roster。",
   "exportBackup": "バックアップ作成",
   "importBackup": "バックアップを読み込む ",
@@ -39,5 +36,5 @@
   "runTheBoutOnThisIphoneShowThe": "このiPhoneで試合を進行します。AirPlayの画面ミラーリングで、ディスプレイをテレビに表示できます。",
   "youCanTypeACompetitorNameOnThe": "スコアボードで選手の名前を入力するか、Bracket Rosterから選べます。",
   "advantageUnlockFine": "Advantage Unlockは{{price}}の買い切りです。",
-  "advantageMonthlyFine": "Advantage Monthlyは{{price}}／月です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。"
+  "advantageMonthlyFine": "Advantage Monthlyは{{price}}です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。"
 }

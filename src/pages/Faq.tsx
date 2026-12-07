@@ -48,7 +48,7 @@ export function FaqPage() {
           translate
         />
       ) : (
-        <FaqBoard to={(path) => faqHref(path, true)} />
+        <FaqBoard to={(path) => faqHref(path, true)} translate />
       )}
       <SiteFooter />
     </main>

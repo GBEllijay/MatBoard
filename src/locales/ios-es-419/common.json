@@ -68,7 +68,6 @@
   "appStoreComingSoon2": "App Store · Muy pronto",
   "googlePlayComingSoon": "Google Play, muy pronto",
   "googlePlayComingSoon2": "Google Play · Muy pronto",
-  "termsOfService": "Términos del servicio",
   "allEditions": "Todas las ediciones",
   "features": "Funciones",
   "alreadyPurchased": "Ya compraste",
@@ -100,5 +99,7 @@
   "featureTournamentBoard": "Marcador de BJJ estilo torneo",
   "featureCustomTimer": "Temporizador de rounds a tu medida",
   "featureCast": "Transmite fácilmente el marcador o el temporizador a una TV o monitor.",
-  "featureMusic": "Deja tu app de música sonando mientras entrenas."
+  "featureMusic": "Deja tu app de música sonando mientras entrenas.",
+  "none": "Ninguno",
+  "tournament": "Torneo"
 }

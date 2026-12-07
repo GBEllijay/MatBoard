@@ -462,11 +462,11 @@
   },
   "ios:privacyPolicy": {
     "context": "IosFooter · Link",
-    "maxLength": 24
+    "doNotTranslate": true
   },
   "ios:termsOfUse": {
     "context": "IosFooter · Link",
-    "maxLength": 24
+    "doNotTranslate": true
   },
   "ios:advantageBjjScoreboard": {
     "context": "IosBuyPage · title",
@@ -493,7 +493,7 @@
   },
   "ios:advantageMonthlyMonthlyshown": {
     "context": "IosBuyPage · primary button",
-    "maxLength": 20
+    "maxLength": 36
   },
   "ios:advantageBjjScoreboardIsUnlockedOnThisDevice": {
     "context": "IosBuyPage · helper"
@@ -519,7 +519,8 @@
     "maxLength": 40
   },
   "ios:termsOfUseEula": {
-    "context": "IosBuyPage · Link"
+    "context": "IosBuyPage · Link",
+    "doNotTranslate": true
   },
   "common:ledGymWallClock": {
     "context": "trainingSkin.ts · option label",
@@ -576,7 +577,7 @@
   },
   "timer:rounds": {
     "context": "RoundsCard · strong",
-    "maxLength": 12
+    "maxLength": 16
   },
   "timer:trainingTimer": {
     "context": "RoundsCard · span"
@@ -1017,11 +1018,11 @@
   },
   "timer:nextWorkV0": {
     "context": "PolishedTimer · chip",
-    "maxLength": 12
+    "maxLength": 18
   },
   "timer:nextRestV0": {
     "context": "PolishedTimer · chip",
-    "maxLength": 12
+    "maxLength": 18
   },
   "timer:paused": {
     "context": "PolishedTimer · div"
@@ -2039,7 +2040,7 @@
   },
   "common:continueToCheckoutCheckoutpricelabel": {
     "context": "BuyWhite · primary button",
-    "maxLength": 23
+    "maxLength": 36
   },
   "common:appStoreComingSoon": {
     "context": "BuyWhite · accessibility"
@@ -2054,7 +2055,8 @@
     "context": "BuyWhite · a"
   },
   "common:termsOfService": {
-    "context": "BuyWhite · Link"
+    "context": "BuyWhite · Link",
+    "doNotTranslate": true
   },
   "common:allEditions": {
     "context": "BuyWhite · Link"
@@ -2079,7 +2081,7 @@
   },
   "common:continueToCheckoutV0": {
     "context": "BuyWhite · primary button",
-    "maxLength": 23
+    "maxLength": 36
   },
   "common:account": {
     "context": "SiteFooter · Link"
@@ -2558,5 +2560,34 @@
   },
   "ios:advantageMonthlyFine": {
     "context": "iOS buy · monthly price"
+  },
+  "common:none": {
+    "context": "Match controller · start-signal chip"
+  },
+  "common:tournament": {
+    "context": "Bracket · headline pill default"
+  },
+  "brackets:athleteNamePlaceholder": {
+    "context": "Bracket Roster · athlete name field placeholder"
+  },
+  "scoreboard:openClass": {
+    "context": "Scoreboard · empty division line. This is the open class (no named division), shown in italics beside the clock. It is not the verb Open."
+  },
+  "scoreboard:scoreAriaPoints": {
+    "context": "Controller · score box accessible name"
+  },
+  "scoreboard:scoreAriaAdvantages": {
+    "context": "Controller · score box accessible name"
+  },
+  "scoreboard:scoreAriaPenalties": {
+    "context": "Controller · score box accessible name"
+  },
+  "site:privacy": {
+    "context": "Legal link label",
+    "doNotTranslate": true
+  },
+  "site:terms": {
+    "context": "Legal link label",
+    "doNotTranslate": true
   }
 }

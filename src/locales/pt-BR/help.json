@@ -52,6 +52,6 @@
   "seedLine": "{{round}} · tamanho {{size}}{{byesLine}}{{limitLine}}",
   "byesLine_one": " · {{byes}} Bye",
   "byesLine_other": " · {{byes}} Byes",
-  "replacesNames": "Isso troca os nomes da chave aberta.  As outras chaves salvas não mudam.",
-  "replacesNamesClears": "Isso troca os nomes da chave aberta.  Os resultados desta chave são apagados. As outras chaves salvas não mudam."
+  "replacesNames": "Isso troca os nomes da chave aberta. As outras chaves salvas não mudam.",
+  "replacesNamesClears": "Isso troca os nomes da chave aberta. Os resultados desta chave são apagados. As outras chaves salvas não mudam."
 }

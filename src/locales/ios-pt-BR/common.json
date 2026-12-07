@@ -40,6 +40,7 @@
   "use": "Usar",
   "selectedImagePreview": "Prévia da imagem escolhida",
   "iOwnTheRightsToThisImageOr": "Tenho os direitos desta imagem ou permissão para usá-la",
+  "weight": "Peso",
   "thisScoreboardIsStillShowingTheLastBracket": "Este placar ainda está mostrando a última luta da chave.",
   "showAPlainMatch": "Luta avulsa",
   "lastUpdated": "Última atualização: ",
@@ -67,7 +68,6 @@
   "appStoreComingSoon2": "App Store · Em breve",
   "googlePlayComingSoon": "Google Play, em breve",
   "googlePlayComingSoon2": "Google Play · Em breve",
-  "termsOfService": "Termos de Serviço",
   "allEditions": "Todas as edições",
   "features": "Recursos",
   "alreadyPurchased": "Já comprou",
@@ -99,5 +99,7 @@
   "featureTournamentBoard": "Placar de BJJ estilo campeonato",
   "featureCustomTimer": "Cronômetro de rounds personalizável",
   "featureCast": "Transmita o placar ou o cronômetro para uma TV ou monitor com facilidade.",
-  "featureMusic": "Deixe seu app de música tocando enquanto treina."
+  "featureMusic": "Deixe seu app de música tocando enquanto treina.",
+  "none": "Nenhum",
+  "tournament": "Torneio"
 }

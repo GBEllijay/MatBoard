@@ -27,6 +27,10 @@ export const DO_NOT_TRANSLATE_EXACT = new Set([
   'Media',
   'English',
   'Português (Brasil)',
+  'Privacy Policy',
+  'Terms of Service',
+  'Terms of Use',
+  'Terms of Use (EULA)',
 ]);
 
 /** Audio cues and timer-skin Portuguese that stay as written and are not keys. */

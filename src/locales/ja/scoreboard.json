@@ -152,9 +152,13 @@
   "startMatchClock": "試合時計を開始",
   "liveBoutPlain": "ライブ試合",
   "advantagesWide": "アドバ",
-  "penaltiesWide": "ペナルティ",
+  "penaltiesWide": "ペナ",
   "easterHelper": "初期設定はオフです。オンにすると、ちょっとした仕掛けが楽しめます。",
-  "gymTvHelp": "テレビにパソコンかスティック端末をつなぎ（テレビのブラウザでも可）、Advantageを開いて次へ進みます：<display>ディスプレイ</display>／スコアボード画面。キー：<fkey>F</fkey>（または全画面ボタン）で、テレビいっぱいに表示します。",
-  "phoneHelpIos": "次を使います：<controller>コントローラー</controller>をこのiPhoneまたはiPadで使い、時計とスコアを操作します。",
-  "phoneHelpWeb": "Advantageを開いて、次を使います：<controller>コントローラー</controller>（または試合）で時計とスコアを操作します。テレビにディスプレイを映している間、このスマートフォンがリモコンです。"
+  "gymTvHelp": "テレビにパソコンかスティック端末をつなぎます（テレビにブラウザがあれば、それでもかまいません）。Advantageを開き、<display>ディスプレイ</display>／スコアボード画面に進みます。<fkey>F</fkey>キー（または全画面ボタン）を押すと、テレビいっぱいに表示されます。",
+  "phoneHelpIos": "このiPhoneまたはiPadの<controller>コントローラー</controller>で、時計とスコアを操作します。",
+  "phoneHelpWeb": "Advantageを開き、<controller>コントローラー</controller>（または試合）で時計とスコアを操作します。テレビにディスプレイを表示している間、このスマートフォンをリモコンとして使います。",
+  "openClass": "無差別",
+  "scoreAriaPoints": "ポイント: {{value}}",
+  "scoreAriaAdvantages": "アドバンテージ: {{value}}",
+  "scoreAriaPenalties": "ペナルティ: {{value}}"
 }

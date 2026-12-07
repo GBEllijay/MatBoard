@@ -154,5 +154,9 @@
   "penaltiesWide": "Penalización",
   "easterHelper": "Desactivado de forma predeterminada. Actívalo para unas cuantas sorpresas.",
   "phoneHelpIos": "Usa <controller>Controlador</controller> en este iPhone o iPad para llevar el reloj y los puntos.",
-  "phoneHelpWeb": "Abre Advantage y usa <controller>Controlador</controller> (o Combate) para llevar el reloj y los puntos. Usa este teléfono como control remoto mientras la TV muestra la Pantalla."
+  "phoneHelpWeb": "Abre Advantage y usa <controller>Controlador</controller> (o Combate) para llevar el reloj y los puntos. Usa este teléfono como control remoto mientras la TV muestra la Pantalla.",
+  "openClass": "Absoluto",
+  "scoreAriaPoints": "Puntos: {{value}}",
+  "scoreAriaAdvantages": "Ventajas: {{value}}",
+  "scoreAriaPenalties": "Penalizaciones: {{value}}"
 }

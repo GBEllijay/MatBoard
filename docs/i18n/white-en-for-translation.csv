@@ -64,19 +64,19 @@ common:openAdvantageBjjScoreboard,Open Advantage BJJ Scoreboard,BuyWhite · Link
 common:youReOnTheMonthlyPlanBuyingThe,You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.,BuyWhite · shared label,
 common:openingCheckout,Opening checkout…,BuyWhite · primary button,18
 common:applyCode,Apply code,BuyWhite · primary button,18
-common:continueToCheckoutCheckoutpricelabel,Continue to checkout — {{checkoutPriceLabel}},BuyWhite · primary button,23
+common:continueToCheckoutCheckoutpricelabel,Continue to checkout — {{checkoutPriceLabel}},BuyWhite · primary button,36
 common:appStoreComingSoon,"App Store, coming soon",BuyWhite · accessibility,
 common:appStoreComingSoon2,App Store · Coming soon,BuyWhite · a,
 common:googlePlayComingSoon,"Google Play, coming soon",BuyWhite · accessibility,
 common:googlePlayComingSoon2,Google Play · Coming soon,BuyWhite · a,
-common:termsOfService,Terms of Service,BuyWhite · Link,
+common:termsOfService,Terms of Service,BuyWhite · Link | do-not-translate,
 common:allEditions,All editions,BuyWhite · Link,
 common:features,Features,BuyWhite · title,40
 common:alreadyPurchased,Already purchased,BuyWhite · accessibility,
 common:alreadyPurchasedEnterTheEmailFromCheckoutIf,"Already purchased? Enter the email from checkout. If it matches the purchase, we will email a one-time code.",BuyWhite · shared label,
 common:restore,Restore,BuyWhite · primary button,18
 common:notForSaleOnThisPage,Not for sale on this page.,BuyWhite · helper,120
-common:continueToCheckoutV0,Continue to checkout — {{v0}},BuyWhite · primary button,23
+common:continueToCheckoutV0,Continue to checkout — {{v0}},BuyWhite · primary button,36
 common:account,Account,SiteFooter · Link,
 common:updateToLatest,Update to latest,UpdateToLatestButton · accessibility,
 common:updating,Updating…,UpdateToLatestButton · span,
@@ -107,6 +107,8 @@ common:featureCustomTimer,Fully Customizable Round Timer,Buy page · feature,40
 common:featureInstall,Installs on Phone or Desktop from your browser — Add to Home Screen or Install.,Buy page · feature. Website only.,120
 common:featureCast,Easily cast the scoreboard or timer to a TV or monitor.,Buy page · feature,80
 common:featureMusic,Keep a music app playing while you train.,Buy page · feature,80
+common:none,None,Match controller · start-signal chip,
+common:tournament,Tournament,Bracket · headline pill default,
 scoreboard:winMethod_submission,Submission,Scoreboard · outcome button,18
 scoreboard:winMethod_points,Points,Scoreboard · outcome button,18
 scoreboard:winMethod_decision,Decision,Scoreboard · outcome button,18
@@ -266,6 +268,10 @@ scoreboard:easterHelper,Off by default. Turn it on for a few surprises.,Controll
 scoreboard:gymTvHelp,Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to <display>Display</display> / the scoreboard screen. Press <fkey>F</fkey> (or use the fullscreen control) so the board fills the TV.,MatchController · gym TV help,
 scoreboard:phoneHelpIos,Use <controller>Controller</controller> on this iPhone or iPad to run the clock and scores.,"MatchController · phone help, iOS",
 scoreboard:phoneHelpWeb,Open Advantage and use <controller>Controller</controller> (or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display.,"MatchController · phone help, web",
+scoreboard:openClass,Open,"Scoreboard · empty division line. This is the open class (no named division), shown in italics beside the clock. It is not the verb Open.",
+scoreboard:scoreAriaPoints,Points: {{value}},Controller · score box accessible name,
+scoreboard:scoreAriaAdvantages,Advantages: {{value}},Controller · score box accessible name,
+scoreboard:scoreAriaPenalties,Penalties: {{value}},Controller · score box accessible name,
 timer:nextRest,NEXT · REST {{time}},Round timer · TV next line,34
 timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},Round timer · TV next line,34
 timer:reggaeRest,Rest Easy,Reggae timer skin title,16
@@ -291,7 +297,7 @@ timer:phaseLabelExit,{{phase}} · {{round}}. Tap to exit fullscreen,Round timer 
 timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,Round timer · phase label,
 timer:voiceSwitch,"Say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Round timer · voice helper. Web only; not in the iOS bundle,
 timer:openRounds,Open Rounds,RoundsCard · accessibility,
-timer:rounds,Rounds,RoundsCard · strong,12
+timer:rounds,Rounds,RoundsCard · strong,16
 timer:trainingTimer,Training Timer,RoundsCard · span,
 timer:openRoundTimerSkins,Open round timer skins,RoundsCard · accessibility,
 timer:skins,Skins,RoundsCard · span,18
@@ -349,8 +355,8 @@ timer:extraLoudForRoomsWithMusic,Extra loud (for rooms with music),EndCueControl
 timer:endless2,· ENDLESS,PolishedTimer · TV phase,16
 timer:work2,WORK ,PolishedTimer · span,
 timer:rest,REST ,PolishedTimer · span,
-timer:nextWorkV0,NEXT: WORK {{v0}},PolishedTimer · chip,12
-timer:nextRestV0,NEXT: REST {{v0}},PolishedTimer · chip,12
+timer:nextWorkV0,NEXT: WORK {{v0}},PolishedTimer · chip,18
+timer:nextRestV0,NEXT: REST {{v0}},PolishedTimer · chip,18
 timer:paused,PAUSED,PolishedTimer · div,
 timer:ordemEProgresso,ORDEM E PROGRESSO,PolishedTimer · span,
 timer:次WorkV0,次 · WORK {{v0}},PolishedTimer · div,
@@ -571,6 +577,7 @@ brackets:seededSizeMockHelp,"Any count from 2 to {{max}}. Seeded is the default.
 brackets:switchingClears,Switching to {{placement}} clears results and rebuilds the draw. Names stay in seed order.,Tournament · placement confirm,
 brackets:placedFromRoster,Placed {{count}} from the Bracket Roster.,Tournament · fill toast | glossary: keep the words Bracket Roster,
 brackets:placedFromCheckIn,Placed {{count}} from check-in.,Tournament · fill toast,
+brackets:athleteNamePlaceholder,Name for the bracket,Bracket Roster · athlete name field placeholder,
 roster:loadedCompetitors_one,Loaded {{count}} competitor.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
 roster:loadedCompetitors_other,Loaded {{count}} competitors.,Bracket Roster · toast,80
 roster:loadedCompetitors_many,Loaded {{count}} competitors.,Bracket Roster · toast. rare CLDR many,80
@@ -706,15 +713,15 @@ ios:theAdvantageAppIsThePropertyOfAdvantage,"The Advantage app is the property o
 ios:feedbackIsAppreciatedAndEncouraged,Feedback is appreciated and encouraged.,IosFooter · shared label,
 ios:helpAndLegal,Help and legal,IosFooter · accessibility,
 ios:faq,FAQ,IosFooter · Link,24
-ios:privacyPolicy,Privacy Policy,IosFooter · Link,24
-ios:termsOfUse,Terms of Use,IosFooter · Link,24
+ios:privacyPolicy,Privacy Policy,IosFooter · Link | do-not-translate,
+ios:termsOfUse,Terms of Use,IosFooter · Link | do-not-translate,
 ios:advantageBjjScoreboard,Advantage BJJ Scoreboard,IosBuyPage · title,40
 ios:bjjScoreboardRoundTimerAndMockTournamentSoftware,"BJJ scoreboard, round timer, and mock tournament software",IosBuyPage · shared label,
 ios:included,Included,IosBuyPage · accessibility,40
 ios:advantageUnlock,Advantage Unlock,IosBuyPage · title,40
 ios:unlockAdvantageBjjScoreboardUnlockshown,Unlock Advantage BJJ Scoreboard — {{unlockShown}},IosBuyPage · primary button,34
 ios:advantageMonthly,Advantage Monthly,IosBuyPage · title,40
-ios:advantageMonthlyMonthlyshown,Advantage Monthly — {{monthlyShown}},IosBuyPage · primary button,20
+ios:advantageMonthlyMonthlyshown,Advantage Monthly — {{monthlyShown}},IosBuyPage · primary button,36
 ios:advantageBjjScoreboardIsUnlockedOnThisDevice,Advantage BJJ Scoreboard is unlocked on this device.,IosBuyPage · helper,
 ios:open,Open,IosBuyPage · Link,
 ios:3FreeSessionsOfTheLiveBoutScoreboard,"3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup need a purchase.",IosBuyPage · helper | glossary: keep the words Bracket Roster,
@@ -722,7 +729,7 @@ ios:advantageMonthlyIsActiveItAutoRenewsUntil,Advantage Monthly is active. It au
 ios:restorePurchases,Restore Purchases,IosBuyPage · secondary button,24
 ios:manageSubscriptions,Manage subscriptions,IosBuyPage · a,
 ios:backup,Backup,IosBuyPage · Link,40
-ios:termsOfUseEula,Terms of Use (EULA),IosBuyPage · Link,
+ios:termsOfUseEula,Terms of Use (EULA),IosBuyPage · Link | do-not-translate,
 ios:scoreboardRoundTimerBracketsAndBracketRosterOn,"Scoreboard, round timer, brackets, and bracket roster on this device.",WhiteBackupPage · helper,
 ios:exportBackup,Export backup,WhiteBackupPage · primary button,18
 ios:importBackup,Import backup ,WhiteBackupPage · label,

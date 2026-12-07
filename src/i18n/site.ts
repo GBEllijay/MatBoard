@@ -6,10 +6,13 @@ for (const [key, value] of Object.entries(en)) {
   if (typeof value === 'string' && value && !byEnglish.has(value)) byEnglish.set(value, key);
 }
 
-/** Public homepage and public FAQ only. Unknown English stays as written. */
+/** Link labels for pages that stay English by the owner's decision. */
+const ENGLISH_ONLY = new Set(['privacy', 'terms']);
+
+/** Public homepage, public FAQ, and shared nav. Unknown English stays as written. */
 export function siteT(english: string): string {
   const key = byEnglish.get(english);
-  if (!key) return english;
+  if (!key || ENGLISH_ONLY.has(key)) return english;
   const value = i18n.t(`site:${key}`);
   return typeof value === 'string' ? value : english;
 }

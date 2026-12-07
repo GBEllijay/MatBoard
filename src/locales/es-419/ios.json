@@ -13,8 +13,6 @@
   "feedbackIsAppreciatedAndEncouraged": "Tus comentarios son bienvenidos.",
   "helpAndLegal": "Ayuda y aspectos legales",
   "faq": "Preguntas frecuentes",
-  "privacyPolicy": "Política de privacidad",
-  "termsOfUse": "Términos de uso",
   "advantageBjjScoreboard": "Advantage BJJ Scoreboard",
   "bjjScoreboardRoundTimerAndMockTournamentSoftware": "Marcador de BJJ, temporizador de rounds y software de torneo simulado",
   "included": "Incluido",
@@ -29,7 +27,6 @@
   "restorePurchases": "Restaurar compras",
   "manageSubscriptions": "Administrar suscripciones",
   "backup": "Copia de seguridad",
-  "termsOfUseEula": "Términos de uso (EULA)",
   "scoreboardRoundTimerBracketsAndBracketRosterOn": "Marcador, temporizador de rounds, llaves y Bracket Roster en este dispositivo.",
   "exportBackup": "Exportar copia",
   "importBackup": "Importar copia ",
@@ -38,6 +35,6 @@
   "showTheDisplayOrRoundsOnYourTv": "Muestra la Pantalla o Rounds en tu TV con duplicación de pantalla de AirPlay.",
   "runTheBoutOnThisIphoneShowThe": "Lleva el combate en este iPhone. Muestra la Pantalla en tu TV con duplicación de pantalla de AirPlay.",
   "youCanTypeACompetitorNameOnThe": "Puedes escribir el nombre de un atleta en el marcador o elegir uno de tu Bracket Roster.",
-  "advantageUnlockFine": "Advantage Unlock cuesta {{price}} un solo pago.",
+  "advantageUnlockFine": "Advantage Unlock cuesta {{price}} en un solo pago.",
   "advantageMonthlyFine": "Advantage Monthly cuesta {{price}}. Un mes. La suscripción se renueva automáticamente a menos que la canceles al menos 24 horas antes del final del periodo. El cargo se hace a tu Apple ID. Puedes administrarla o cancelarla en las suscripciones de tu Apple ID."
 }

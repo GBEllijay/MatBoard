@@ -593,11 +593,17 @@ function CompetitorPad({
           </span>
           <RosterNameField
             id={displayFocusId(competitorFocus(side, 'name'))}
-            value={name}
+            value={name.trim() === defaultCompetitorName(side) ? '' : name}
+            placeholder={t(side === 'blue' ? 'scoreboard:competitor1' : 'scoreboard:competitor2')}
             ariaLabel={`${title} name`}
             names={names}
             defaultName={defaultCompetitorName(side)}
-            onChange={(value) => dispatchMatch({ type: 'setCompetitor', side, field: 'name', value })}
+            onChange={(value) => {
+              const english = defaultCompetitorName(side);
+              const translated = t(side === 'blue' ? 'scoreboard:competitor1' : 'scoreboard:competitor2');
+              const next = !value.trim() || value.trim() === translated ? english : value;
+              dispatchMatch({ type: 'setCompetitor', side, field: 'name', value: next });
+            }}
             onPrefill={(prefill) => {
               dispatchMatch({ type: 'setCompetitor', side, field: 'name', value: prefill.name });
               dispatchMatch({ type: 'setCompetitor', side, field: 'rank', value: prefill.belt });
@@ -625,9 +631,9 @@ function CompetitorPad({
         onDq={onDq}
       />
       <div className="pad__scores">
-        <FatScore side={side} kind="points" label={t('scoreboard:winMethod_points')} value={points} />
-        <FatScore side={side} kind="advantages" label={t('scoreboard:adv')} value={advantages} />
-        <FatScore side={side} kind="disadvantages" label={t('scoreboard:pen')} value={disadvantages} />
+        <FatScore side={side} kind="points" label={t('scoreboard:pointsShort')} value={points} aria={t('scoreboard:scoreAriaPoints', { value: points })} />
+        <FatScore side={side} kind="advantages" label={t('scoreboard:advShort')} value={advantages} aria={t('scoreboard:scoreAriaAdvantages', { value: advantages })} />
+        <FatScore side={side} kind="disadvantages" label={t('scoreboard:penShort')} value={disadvantages} aria={t('scoreboard:scoreAriaPenalties', { value: disadvantages })} />
       </div>
       {banner ? (
         <p className="pad__banner" aria-live="polite">
@@ -644,16 +650,18 @@ function FatScore({
   kind,
   label,
   value,
+  aria,
 }: {
   side: Side;
   kind: ScoreKind;
   label: string;
   value: number;
+  aria: string;
 }) {
   return (
-    <div className={`fat-score fat-score--${kind}`}>
-      <span className="fat-score__label">{label}</span>
-      <strong>{value}</strong>
+    <div className={`fat-score fat-score--${kind}`} aria-label={aria}>
+      <span className="fat-score__label" aria-hidden="true">{label}</span>
+      <strong aria-hidden="true">{value}</strong>
       <div className="fat-score__btns">
         <button type="button" onClick={() => dispatchMatch({ type: 'bump', side, kind, delta: -1 })}>
           −1

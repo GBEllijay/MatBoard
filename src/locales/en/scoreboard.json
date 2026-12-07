@@ -157,5 +157,9 @@
   "easterHelper": "Off by default. Turn it on for a few surprises.",
   "gymTvHelp": "Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to <display>Display</display> / the scoreboard screen. Press <fkey>F</fkey> (or use the fullscreen control) so the board fills the TV.",
   "phoneHelpIos": "Use <controller>Controller</controller> on this iPhone or iPad to run the clock and scores.",
-  "phoneHelpWeb": "Open Advantage and use <controller>Controller</controller> (or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display."
+  "phoneHelpWeb": "Open Advantage and use <controller>Controller</controller> (or Match) to run the clock and scores. Keep this phone as the remote while the TV shows Display.",
+  "openClass": "Open",
+  "scoreAriaPoints": "Points: {{value}}",
+  "scoreAriaAdvantages": "Advantages: {{value}}",
+  "scoreAriaPenalties": "Penalties: {{value}}"
 }

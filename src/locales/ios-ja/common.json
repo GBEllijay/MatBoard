@@ -68,7 +68,6 @@
   "appStoreComingSoon2": "App Store・近日公開",
   "googlePlayComingSoon": "Google Play、近日公開",
   "googlePlayComingSoon2": "Google Play・近日公開",
-  "termsOfService": "利用規約",
   "allEditions": "すべてのエディション",
   "features": "機能",
   "alreadyPurchased": "購入済み",
@@ -100,5 +99,7 @@
   "featureTournamentBoard": "大会形式のBJJスコアボード",
   "featureCustomTimer": "自由にカスタマイズできるラウンドタイマー",
   "featureCast": "スコアボードやタイマーをテレビやモニターにかんたんにキャスト。",
-  "featureMusic": "練習中も音楽アプリを流したまま使えます。"
+  "featureMusic": "練習中も音楽アプリを流したまま使えます。",
+  "none": "なし",
+  "tournament": "トーナメント"
 }

@@ -670,6 +670,12 @@ html.ios-white .tournament.tournament--clean .t-match__play {
     font-size: 0.56rem;
   }
 
+  html:not(:lang(en)) main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-mark,
+  html:not(:lang(en)) main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-score {
+    font-size: 0.72rem;
+    min-width: 2.4rem;
+  }
+
   main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-score,
   main.tournament:is(.tournament--bright, .tournament--dark, .tournament--podium, .tournament--kids) .t-undo {
     min-height: 32px;

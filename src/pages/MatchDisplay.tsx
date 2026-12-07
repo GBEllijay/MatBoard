@@ -533,7 +533,7 @@ function ClassLine({
   return (
     <span className="display__class">
       <ControllerFocusLink focus="division" label={t('scoreboard:editDivisionOnController')} onOpen={onOpen}>
-        {division.trim() || t('ios:open')}
+        {division.trim() || t('scoreboard:openClass')}
       </ControllerFocusLink>
       {weightText ? (
         <ControllerFocusLink focus="weight" label={t('scoreboard:editWeightOnController')} onOpen={onOpen}>

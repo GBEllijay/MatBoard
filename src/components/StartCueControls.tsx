@@ -34,7 +34,7 @@ export function StartCueControls({ startBeep }: { startBeep: boolean }) {
             className={`preset${value === option.id ? ' preset--on' : ''}`}
             onClick={() => choose(option.id)}
           >
-            {tx(option.label)}
+            {option.id === 'none' ? t('common:none') : tx(option.label)}
           </button>
         ))}
       </div>
