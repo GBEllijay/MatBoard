@@ -49,12 +49,12 @@ scoreboardAlt,Woodblock-style illustration of kids rolling at the gym while the 
 scoreboardCaption,Scoreboard on the gym TV,道場のテレビにスコアボード,
 scoreboardDetail,Scored from a phone on the mat.,マット上のスマートフォンからスコアします。,
 timerAlt,Woodblock-style illustration of kids rolling at the gym while the Advantage round timer runs on the wall TV,道場で子どもたちがスパーリングしている木版画風のイラスト。壁のテレビではAdvantageのラウンドタイマーが動いている,
-timerCaption,Round timer between rounds,ラウンド間のラウンドタイマー,
-timerDetail,"Work, rest, next round.",ラウンド、休憩、次のラウンド。,Work = ラウンド (timer glossary).
+timerCaption,Round timer between rounds,ラウンド間のタイマー,Sign-off fix (c): English 'Round timer between rounds'. Avoided doubling ラウンドタイマー. 'Between rounds' rendered as ラウンド間. Previous: ラウンド間のラウンドタイマー
+timerDetail,"Work, rest, next round.",ワーク、休憩、次のラウンド。,"Sign-off fix (c): English 'Work, rest, next round.' Work is ワーク (same as the timer phase), not a second ラウンド. Previous: ラウンド、休憩、次のラウンド。"
 bracketsAlt,Woodblock-style illustration of a gym tournament on the mats while the Advantage bracket runs on the wall TV,道場のマットでトーナメントが行われている木版画風のイラスト。壁のテレビではAdvantageのトーナメント表が動いている,
 bracketsCaption,Mock tournament on the gym TV,道場のテレビに模擬トーナメント,
 bracketsDetail,From the roster to the champion.,名簿から優勝まで。,
-RoundtimerEyebrow,Between rounds,ラウンドのあいだに,
+RoundtimerEyebrow,Between rounds,ラウンド間の休憩,"Sign-off fix (c): English 'Between rounds', the eyebrow above the round-timer section (which already says ラウンドタイマー). Alternative: インターバル. Previous: ラウンドのあいだに"
 RoundtimerBody,Set the rounds and keep the clock on the display. Music in another app keeps playing while you train.,ラウンドを設定して、時計をディスプレイに表示したままにします。練習中も、別のアプリの音楽はそのまま流れます。,
 MocktournamentTitle,Mock tournament,模擬トーナメント,
 MocktournamentBody,"Build a bracket from your roster, run each bout on the scoreboard, and cast it to the gym TV. Made for gym practice and mock tournaments.",名簿からトーナメント表を作り、各試合をスコアボードで進行し、道場のテレビにキャストできます。道場での練習や模擬トーナメントのために作られています。,
