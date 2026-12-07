@@ -9,7 +9,6 @@ import { RoundsCard } from '../components/RoundsCard';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { WHITE_HUB_CAST_LINE, WHITE_HUB_TOOLS_LINE } from './whiteCopy';
 import { tx, t } from '../i18n/t.ts';
-import { LanguageSetting } from '../components/LanguageSetting.tsx';
 import { IosFooter } from './IosFooter';
 import { IosPreviewNote } from './IosPreviewNote';
 
@@ -32,7 +31,6 @@ export function WhiteHome() {
         </nav>
         <div className="home__hints">
           <p className="home__cast-line">{tx(WHITE_HUB_CAST_LINE)}</p>
-          <LanguageSetting />
           <InstructionsButton controlsId="white-instructions">
             <p className="home__hint">{t('ios:advantageIsTheAppOnThisIphoneOr')}</p>
             <p className="home__hint">

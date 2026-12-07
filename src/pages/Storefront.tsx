@@ -25,6 +25,7 @@ import {
   STOREFRONT_WIN_BUY_PRODUCT,
   STOREFRONT_WOODBLOCKS,
 } from '../lib/storefront';
+import { LanguageFooter } from '../components/LanguageSetting.tsx';
 import { siteT } from '../i18n/site.ts';
 import { t } from '../i18n/t.ts';
 import { StorefrontHero, StorefrontOffer } from './StorefrontHero';
@@ -176,6 +177,7 @@ export function StorefrontPage() {
             <p className="sf-footer-feedback">
               <FooterFeedback />
             </p>
+            <LanguageFooter />
             <nav className="sf-footer-links" aria-label={siteT('Footer')}>
               {trimPublic ? null : <AlphaTesterLink />}
               <Link to="/privacy">{siteT('Privacy Policy')}</Link>

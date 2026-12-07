@@ -81,9 +81,10 @@ test('?lang=pseudo shows the switcher and marks extracted copy', async () => {
   view.history.replaceState({}, '', '/white?lang=pseudo');
   await i18n.changeLanguage('pseudo');
   const page = mount(<WhitePage />);
-  const setting = page.host.querySelector('[data-testid="language-setting"]');
-  assert.ok(setting);
-  assert.equal(setting?.querySelectorAll('button').length, 5);
+  assert.equal(page.host.querySelector('[data-testid="language-setting"]'), null);
+  const footer = page.host.querySelector('[data-testid="language-footer"]');
+  assert.ok(footer);
+  assert.equal(footer?.querySelectorAll('option').length, 5);
   assert.match(page.host.textContent ?? '', /⟦/);
   const sides = [...page.host.querySelectorAll('.white-board__side')].map((node) => node.textContent ?? '');
   assert.deepEqual(sides.map((side) => side.includes('⟦')), [true, true]);

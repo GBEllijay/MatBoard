@@ -13,7 +13,6 @@ import { lockWhite } from '../lib/whiteUnlock';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
 import { formatUsdFromCents } from '../lib/whitePurchase';
 import { tx, t } from '../i18n/t.ts';
-import { LanguageSetting } from '../components/LanguageSetting.tsx';
 
 export const WHITE_HUB_TOOLS_LINE = 'BJJ Scoreboard, Round Timer & Mock Tournament Software';
 export const WHITE_HUB_CAST_LINE =
@@ -37,7 +36,6 @@ export function WhitePage() {
 
         <div className="home__hints">
           <p className="home__cast-line">{tx(WHITE_HUB_CAST_LINE)}</p>
-          <LanguageSetting />
           <InstructionsButton controlsId="white-instructions">
             <p className="home__hint">{t('common:installAdvantageAsAnAppFromYourBrowser')}</p>
             <p className="home__hint">
