@@ -1,0 +1,4 @@
+key,english,translation,notes
+brackets:athleteNames,Athlete names,Nomes de atletas,"Neutral, no article (Bill: atleta variant on White)."
+brackets:athleteName,Athlete name,Nome de atleta,"Neutral, no article."
+brackets:athleteNameN,Athlete {{n}},Atleta {{n}},Invariable noun; matches Atleta 1/2 on the scoreboard.
