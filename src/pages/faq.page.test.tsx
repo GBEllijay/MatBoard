@@ -81,20 +81,20 @@ test('search expands a short match and Escape clears the box', () => {
   const page = mount(<FaqPage />);
   const input = page.host.querySelector('input[type="search"]') as HTMLInputElement;
   assert.ok(input);
-  const welcome = page.host.querySelector('button[aria-controls="faq-start-with-your-belt-answer"]') as HTMLButtonElement;
-  assert.equal(welcome.getAttribute('aria-expanded'), 'true');
+  assert.equal(page.host.querySelector('button[aria-controls="faq-start-with-your-belt-answer"]'), null);
   const setter = Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, 'value')?.set;
   act(() => {
-    setter?.call(input, 'mat hours');
+    setter?.call(input, 'incognito');
     const key = Object.keys(input).find((name) => name.startsWith('__reactProps'));
     const props = key ? (input as unknown as Record<string, { onChange?: (event: unknown) => void }>)[key] : null;
     props?.onChange?.({ target: input, currentTarget: input });
   });
-  const hours = [...page.host.querySelectorAll('button.faq__q')].find((node) => node.textContent?.includes('mat hours'));
-  assert.ok(hours);
+  const match = [...page.host.querySelectorAll('button.faq__q')].find((node) => node.textContent?.includes('private browsing'));
+  assert.ok(match);
   assert.equal(page.host.querySelectorAll('button.faq__q').length, 1);
-  assert.equal(hours?.getAttribute('aria-expanded'), 'true');
-  assert.match(page.host.textContent ?? '', /not your lifetime/i);
+  assert.equal(match?.getAttribute('aria-expanded'), 'true');
+  assert.match(page.host.textContent ?? '', /throws away everything/i);
+  assert.doesNotMatch(page.host.textContent ?? '', /Journal and mat time|Starting out|mat hours/);
   act(() => {
     const key = Object.keys(input).find((name) => name.startsWith('__reactProps'));
     const props = key ? (input as unknown as Record<string, { onKeyDown?: (event: { key: string; preventDefault: () => void }) => void }>)[key] : null;

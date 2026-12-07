@@ -39,9 +39,9 @@ export function FaqPage() {
 export function FaqBoard({
   to,
   entries = FAQ_ENTRIES,
-  lead = WELCOME,
-  openByDefault = ['start-with-your-belt'],
-  emptyText = EMPTY_ALL,
+  lead = null,
+  openByDefault = [],
+  emptyText = EMPTY_PUBLIC,
   translate = false,
 }: {
   to: (path: string) => string;
