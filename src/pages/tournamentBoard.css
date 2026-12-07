@@ -1176,3 +1176,10 @@ html.ios-white .tournament.tournament--clean .t-match__play {
   display: inline-flex;
   color: #e0b04a;
 }
+
+/* Status line is "Round of 16 · 16 competitors" with no trailing bar. */
+main.tournament .tournament__roundline::before,
+main.tournament .tournament__roundline::after {
+  content: none;
+  margin: 0;
+}
