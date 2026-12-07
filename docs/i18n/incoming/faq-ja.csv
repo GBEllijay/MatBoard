@@ -1,0 +1,142 @@
+﻿key,english,translation,notes
+faqCatStartingout,Starting out,はじめ方,Topic. Short for the search/filter UI.
+faqstart-with-your-beltQ,I already have a belt. Where do I start?,,skipped: alpha scope
+faqstart-with-your-beltP0,Start with the belt you wear today. You do not need a complete history first.,,skipped: alpha scope
+faqstart-with-your-beltP1,Open My profile and add your name and gym if you want them on reports. Training start date is optional. Then open My rank and set the belt you wear now. Leave older belts blank until you want them.,,skipped: alpha scope
+faqstart-with-your-beltP2,Years you trained before Advantage are still real. The app only keeps what you choose to write down.,,skipped: alpha scope
+faqstart-with-your-beltL0,My profile,,skipped: alpha scope
+faqstart-with-your-beltL1,My rank,,skipped: alpha scope
+faqstart-with-your-beltL2,Open the sample demo,,skipped: alpha scope
+faqpromotion-history-optionalQ,Do I have to complete my promotion history?,,skipped: alpha scope
+faqpromotion-history-optionalP0,"No. History is optional. A belt or stripe on the belt strip on My rank can stay on No date. If you are not sure of the day, leave it blank. Do not invent a date to make the strip look finished.",,skipped: alpha scope
+faqpromotion-history-optionalP1,"When you do know a day, check your own records. Look at a photo you already have, a calendar, a certificate, or a note from your coach. You read those yourself. Advantage does not look through your photo library or Google Photos.",,skipped: alpha scope
+faqpromotion-history-optionalP2,"On My rank, Add date saves a calendar day. Photo attaches a picture you choose. Photos stay on this device.",,skipped: alpha scope
+faqpromotion-history-optionalL0,My rank,,skipped: alpha scope
+faqpartial-dateQ,What if I only know the year?,,skipped: alpha scope
+faqpartial-dateP0,"The date box saves a full calendar day, or it stays empty. There is no setting for “around 2019.”",,skipped: alpha scope
+faqpartial-dateP1,Leave the date blank and add the day later if you find it. An empty date is an honest record.,,skipped: alpha scope
+faqsimple-routineQ,What is a simple way to use this?,,skipped: alpha scope
+faqsimple-routineP0,"After class, open Today’s page and save a card, even if the time is untimed. Once a week, open Backup & Print and download the JSON. When you learn a promotion date from your own records, add that one date on My rank and leave the uncertain ones blank.",,skipped: alpha scope
+faqsimple-routineP1,Install Advantage from the browser menu if you want a home-screen icon. The notes still live in that browser until you save a JSON backup.,,skipped: alpha scope
+faqsimple-routineL0,Today's page,,skipped: alpha scope
+faqsimple-routineL1,Backup & Print,,skipped: alpha scope
+faqsimple-routineL2,My rank,,skipped: alpha scope
+faqCatJournalandmattime,Journal and mat time,,skipped: alpha scope
+faqlog-a-classQ,How do I log a class?,,skipped: alpha scope
+faqlog-a-classP0,"Open Training & Journal, then Today’s page. Set the date, name the class if you want, and write partners, drills, rolls, and notes. Techniques drilled is optional. Mat time is optional too.",,skipped: alpha scope
+faqlog-a-classP1,Save entry keeps the card on this device. Journal cards is where you search what you saved.,,skipped: alpha scope
+faqlog-a-classL0,Today's page,,skipped: alpha scope
+faqlog-a-classL1,Journal cards,,skipped: alpha scope
+faqlog-a-classL2,Calendar,,skipped: alpha scope
+faqmat-hoursQ,What do mat hours mean?,,skipped: alpha scope
+faqmat-hoursP0,"Mat hours are minutes you logged in the journal. The profile label says “Mat hours · from your journal.” Untimed cards add nothing. The same day and the same session update one line, so logging twice does not double the time.",,skipped: alpha scope
+faqmat-hoursP1,"A low total is not your lifetime on the mat. It means the log is new. There is no bank, and no switch, for estimated hours from before you used the app. My report card can show a separate planning estimate by belt. That estimate is not added to these hours.",,skipped: alpha scope
+faqmat-hoursP2,Mat time stays in your journal. Coaches don’t see it.,,skipped: alpha scope
+faqmat-hoursS0,"On My profile, tap the mat hours total to log time.",,skipped: alpha scope
+faqmat-hoursS1,"On the calendar, Mark trained adds an untimed card. Add time, or Log more time, opens the log.",,skipped: alpha scope
+faqmat-hoursL0,My profile,,skipped: alpha scope
+faqmat-hoursL1,My report card,,skipped: alpha scope
+faqmat-hoursL2,Calendar,,skipped: alpha scope
+faqbackdateQ,Can I write an old class?,,skipped: alpha scope
+faqbackdateP0,"Yes. Change the date on Today’s page, or open that day on the calendar and use Start a card for this day. You can also edit the date on a saved card.",,skipped: alpha scope
+faqbackdateP1,The quick log on the profile does not take a future date.,,skipped: alpha scope
+faqbackdateL0,Today's page,,skipped: alpha scope
+faqbackdateL1,Calendar,,skipped: alpha scope
+faqCatFundamentals,Fundamentals,基礎,Topic and feature name; same as common:fundamentals.
+faqfundamentalsQ,What is Fundamentals?,,skipped: alpha scope
+faqfundamentalsP0,"Open Rank & Progress, then Fundamentals. Each move has a level: Not started, Introduced, Drilling, Live with resistance, Hitting in rolls, or Can teach it. Kids see simpler words for the same scale.",,skipped: alpha scope
+faqfundamentalsP1,"You can filter the list, add a move of your own, and use Restore starter list if you want the original list back. It is saved with your Student Edition file on this device.",,skipped: alpha scope
+faqfundamentalsL0,Fundamentals,,skipped: alpha scope
+faqbelt-progressQ,What is Belt progress?,,skipped: alpha scope
+faqbelt-progressP0,"Belt progress is practical benchmarks and personal goals for the belt you are on. It is separate from Fundamentals, and separate from the dates on My rank.",,skipped: alpha scope
+faqbelt-progressP1,"Advantage does not set requirements or include a benchmark list. Each belt, kids belts included, starts with three editable prompts for practical benchmarks and three for personal goals. Black belt and up start with one blank practical benchmark to fill in instead of the three prompts. They are seeds, not requirements: rename them to what your instructor actually said, add more with Add another, and delete what does not fit.",,skipped: alpha scope
+faqbelt-progressP2,You can leave goals blank.,,skipped: alpha scope
+faqbelt-progressL0,Belt progress,,skipped: alpha scope
+faqno-shared-indexQ,Is there a technique graph that follows me from belt to belt?,,skipped: alpha scope
+faqno-shared-indexP0,"Open Training & Journal, then Techniques I’m working on. The list and the tree are the same techniques, saved in your Student Edition file on this device. A step points at a technique that is already on the list. It does not make a second copy.",,skipped: alpha scope
+faqno-shared-indexP1,"On a journal card, Techniques drilled can add or link a name to that list. Fundamentals stay a smaller checklist. Adding a name does not mark it learned.",,skipped: alpha scope
+faqno-shared-indexP2,"Export tree makes a file you send yourself. Import tree shows a preview first. Nothing is added until you press Accept import. If a parent approval is on, the import waits.",,skipped: alpha scope
+faqno-shared-indexP3,That list is yours. A shared index of every belt is not available. There is no place to enter a guessed total of time from before you used the app.,,skipped: alpha scope
+faqno-shared-indexP4,The Instructor Technique Tree remains the coach tool on the coach’s phone.,,skipped: alpha scope
+faqno-shared-indexP5,"A page that says “Preview only — example curriculum. Not your techniques, not belt requirements, and not a record of what anyone has learned.” is an illustration. It is not your saved list.",,skipped: alpha scope
+faqno-shared-indexP6,A page that says “Preview only — not live curriculum. Draft for owner review.” is a separate draft. It is not your working list and not the live coach Technique Tree.,,skipped: alpha scope
+faqno-shared-indexL0,Techniques I'm working on,,skipped: alpha scope
+faqno-shared-indexL1,Fundamentals,,skipped: alpha scope
+faqno-shared-indexL2,Journal,,skipped: alpha scope
+faqCatProfileandphotos,Profile and photos,,skipped: alpha scope
+faqphotosQ,How do profile and belt photos work?,,skipped: alpha scope
+faqphotosP0,"On My profile, use Take photo or Choose photo. On My rank, use Photo on the belt or stripe you are editing. You pick the file. Advantage does not scan your camera roll for promotion pictures.",,skipped: alpha scope
+faqphotosP1,Profile photos stay on this device. Nothing is uploaded unless you export a report or a backup with that switch on. A file you make for your coach can include rank photos when the file has room.,,skipped: alpha scope
+faqphotosL0,My profile,,skipped: alpha scope
+faqphotosL1,My rank,,skipped: alpha scope
+faqphotosL2,Make a file for my coach,,skipped: alpha scope
+faqCatBackups,Backups,バックアップ,
+faqbackup-phoneQ,"How do I back up, and how do I move to another phone?",,skipped: alpha scope
+faqbackup-phoneP0,"Open Backup & Print or Connections. Download student packet (.advantage) is the file that can restore this device. It holds the journal, self-assessment, ranks, index cards, and a spreadsheet. After you choose that file, pick Merge with this device or Replace this device. Merge keeps notes that exist only on this device. Replace removes the journal on this device and uses the file. An older JSON backup still restores the same way.",,skipped: alpha scope
+faqbackup-phoneP1,A spreadsheet or a PDF is for reading or printing. Those files do not restore the journal. The spreadsheet is also inside the packet.,,skipped: alpha scope
+faqbackup-phoneP2,"The journal lives on this device. Another phone, or a cleared browser, does not have it until you restore a packet. Clear all Student Edition data affects only Student Edition on this device. Back up first. Unlock codes and drive connections stay.",,skipped: alpha scope
+faqbackup-phoneP3,You can connect Google Drive or OneDrive and copy the packet into that folder when you export. That copy happens because you exported. The app does not sync the journal on its own. Google Photos is not a backup folder in this build.,,skipped: alpha scope
+faqbackup-phoneL0,Backup & Print,,skipped: alpha scope
+faqbackup-phoneL1,Connections,,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudQ,"What is the difference between a backup, Restore a purchase, and Cloud?",,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudP0,They are three different tools.,,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudP1,"A student packet is your journal, self-assessment, rank, index cards, and the related notes in that file. An older JSON backup is the same idea in the previous file.",,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudP2,"Restore a purchase uses the email from checkout. Advantage emails a one-time code. Confirm puts the purchase on this device. It does not bring journal entries back. The code expires and works once. If it does not arrive in a few minutes, check your spam or junk folder.",,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudP3,"A Google Drive or OneDrive folder is a place you connect. The academy folder is one your coach shared. You sign in with your own account. Advantage Cloud, when a gym has it, is hosted sharing for that gym’s cloud tools. It is not a hosted copy of your personal journal. If Cloud sharing pauses, the screen can show the days left to download the gym folder. The journal on the phone is separate.",,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudP4,"Buying an edition does not upload the journal. Work you type in the Student Edition demo on this device can be saved into Student Edition when the purchase opens that edition and the real file is empty. Student, Media, Instructor, and Pro include Student Edition. Advantage BJJ Scoreboard does not, so that demo stays on this device and is not opened.",,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudP5,"If Student Edition already has a file, choose Keep the file on this device or Use the demo copy. The purchase does not replace the file unless you choose the demo copy. The sample seed on the demo screen is not kept. Video files and photos from the demo are not copied. The example technique cloud is not part of this save.",,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudL0,Restore a purchase,,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudL1,Connections,,skipped: alpha scope
+faqbackup-vs-restore-vs-cloudL2,Open the sample demo,,skipped: alpha scope
+faqwhich-editionQ,Which edition opens which tools?,どのエディションで、どの機能が使えますか？,
+faqwhich-editionP0,A higher edition opens the editions under it. Advantage BJJ Scoreboard does not open the journal. Student Edition does not open the instructor tools.,上のエディションを開くと、その下のエディションも使えます。Advantage BJJスコアボードではジャーナルは使えません。Student Editionでは、インストラクター向けの機能は使えません。,
+faqwhich-editionP1,"Advantage BJJ Scoreboard opens the scoreboard and round timer. Student Edition opens the journal, rank, fundamentals, calendar, competitor pages, and backups, and it also opens Advantage BJJ Scoreboard. Media opens Media Console — Gallery, Class Schedule, Pro Shop, and Events — and also opens Student and Advantage BJJ Scoreboard, when Media is open on this browser. Instructor opens the coach tools, including Daily Lesson Plan, Daily Training Videos, Technique Tree, and Student Roster, and it also opens Media, Student, and Advantage BJJ Scoreboard. Pro opens the gym owner console and the editions under it.",Advantage BJJスコアボードでは、スコアボードとラウンドタイマーが使えます。Student Editionでは、ジャーナル、帯、基礎、カレンダー、選手ページ、バックアップが使え、Advantage BJJスコアボードも使えます。Mediaでは、Media Console（ギャラリー、クラススケジュール、Pro Shop、イベント）が使え、このブラウザでMediaが開いているときは、StudentとAdvantage BJJスコアボードも使えます。Instructorでは、デイリーレッスンプラン、デイリートレーニング動画、Technique Tree、生徒名簿などのコーチ機能が使え、Media、Student、Advantage BJJスコアボードも使えます。Proでは、道場オーナー向けのコンソールと、その下のエディションが使えます。,"Public website FAQ; 'this browser' kept because the English names a browser session. Feature names Pro Shop, Technique Tree, Media Console kept."
+faqwhich-editionP2,Pro includes 5 free instructor seats and 5 free Student Edition licenses.,Proには、無料のインストラクター席が5つと、無料のStudent Editionライセンスが5つ含まれます。,
+faqwhich-editionP3,Prices and alpha notes stay on the edition pages. This FAQ does not copy them.,価格やアルファ版の注記は、各エディションのページにあります。このFAQには転載しません。,
+faqwhich-editionL0,Advantage BJJ Scoreboard,Advantage BJJスコアボード,
+faqwhich-editionL1,Student Edition,Student Edition,Edition name kept.
+faqwhich-editionL2,Media Edition,Media Edition,Edition name kept.
+faqwhich-editionL3,Instructor Edition,Instructor Edition,Edition name kept.
+faqwhich-editionL4,Advantage Pro,Advantage Pro,Product name kept.
+faqwhich-editionL5,Restore a purchase,購入を復元,
+faqkeep-the-journalQ,Will my journal last from white belt to instructor?,,skipped: alpha scope
+faqkeep-the-journalP0,"You can keep the same Student Edition file while your belt changes. Rank, journal, and fundamentals stay in that file on the device, and in the student packet you save. Keep a backup when you change phones.",,skipped: alpha scope
+faqkeep-the-journalP1,"Advantage does not promise a fixed number of years of support, and it does not promise that every future version will migrate every file. The backup file you keep is the copy you control.",,skipped: alpha scope
+faqkeep-the-journalL0,Backup & Print,,skipped: alpha scope
+faqCatAcademy,Academy,,skipped: alpha scope
+faqacademy-connectQ,How does a student connect to an academy?,,skipped: alpha scope
+faqacademy-connectP0,"Open Coach & Academy, then Connect to my academy. Scan the gym QR or paste the invite link, then sign in to Google Drive or OneDrive. The coach has to share the folder so you can add files. Students do not pay to use this folder.",,skipped: alpha scope
+faqacademy-connectP1,"This folder is not Advantage Cloud, and connecting it does not upload your whole journal by itself.",,skipped: alpha scope
+faqacademy-connectP2,"From the same menu you can make a file for your coach, or import a coach plan or feedback file. You send the file yourself.",,skipped: alpha scope
+faqacademy-connectL0,Connect to my academy,,skipped: alpha scope
+faqacademy-connectL1,Coach & Academy,,skipped: alpha scope
+faqacademy-connectL2,Make a file for my coach,,skipped: alpha scope
+faqinvites-and-licensesQ,How do instructor invites and free Student licenses work?,,skipped: alpha scope
+faqinvites-and-licensesP0,"On Pro, the owner can generate an instructor invite. The role picks which menus open. The app does not email that invite, and it does not copy a student’s journal onto the new phone.",,skipped: alpha scope
+faqinvites-and-licensesP1,"A student claims a free Student license with an email on this device. That opens Student Edition here. If the gym uses Advantage Cloud, that license can open that student’s own academy inbox. It does not open coach lesson files, private coach notes, or other students.",,skipped: alpha scope
+faqinvites-and-licensesP2,"A paid Advantage Cloud add-on opens the gym’s Advantage Cloud files for an accepted instructor seat. What that seat can read or upload follows its role. A seat that was not accepted, or a gym without that add-on, does not get those files.",,skipped: alpha scope
+faqinvites-and-licensesP3,"That Cloud folder is not your personal journal, and it is not the Google Drive or OneDrive folder from the academy QR. A free Student license can still open only that student’s own academy inbox when the gym has Cloud. These are the access rules in the app.",,skipped: alpha scope
+faqinvites-and-licensesL0,Advantage Pro,,skipped: alpha scope
+faqinvites-and-licensesL1,Connect to my academy,,skipped: alpha scope
+faqCatPhoneandbrowser,Phone and browser,スマートフォンとブラウザ,Topic. Public website FAQ about browsers; 'ブラウザ' is appropriate.
+faqbuilt-for-safariQ,Which browser should I use on my phone?,スマートフォンでは、どのブラウザを使えばよいですか？,"Public website FAQ about the PWA, not iOS in-app copy."
+faqbuilt-for-safariP0,"Advantage is built for Safari on iPhone. That is where we test it first, and that is where it works best.",Advantageは、iPhoneのSafari向けに作られています。最初にテストしているのも、いちばん安定して動くのも、Safariです。,
+faqbuilt-for-safariP1,"Add it to your Home Screen once and open it from that icon after that. It opens full screen, like an app, and your notes stay put.",一度「ホーム画面に追加」し、それ以降はそのアイコンから開いてください。アプリのように全画面で開き、メモもそのまま残ります。,Add to Home Screen = official iOS wording ホーム画面に追加.
+faqbuilt-for-safariP2,"Other browsers work too. On Android, Chrome is the best fit.",ほかのブラウザでも使えます。Androidでは、Chromeがいちばん合います。,
+faqbuilt-for-safariL0,How to add it to your Home Screen,ホーム画面に追加する方法,
+faqadd-to-home-screenQ,How do I add Advantage to my Home Screen on iPhone?,iPhoneのホーム画面にAdvantageを追加するには？,Public website FAQ describing the Safari PWA install. Mentions the site URL because that is the install path.
+faqadd-to-home-screenP0,"Open advantagebjjtimer.com in Safari, in a normal tab (not private). Then follow these steps. After that, open Advantage from the icon instead of a browser tab.",Safariの通常のタブ（プライベートではないタブ）でadvantagebjjtimer.comを開きます。次に、下の手順に従ってください。それ以降は、ブラウザのタブではなく、アイコンからAdvantageを開きます。,
+faqadd-to-home-screenS0,Tap the Share button (the square with the arrow pointing up).,「シェア」ボタン（上向き矢印の付いた四角）をタップします。,iOS Share button = シェア.
+faqadd-to-home-screenS1,Scroll down and tap Add to Home Screen.,下にスクロールして、「ホーム画面に追加」をタップします。,
+faqadd-to-home-screenS2,Tap Add. The Advantage icon shows up next to your other apps.,「追加」をタップします。Advantageのアイコンが、ほかのアプリの横に表示されます。,
+faqprivate-browsingQ,Why didn’t my stuff save? I was in private browsing.,保存されていませんでした。プライベートブラウズを使っていました。,
+faqprivate-browsingP0,"Private browsing (Safari Private, Chrome Incognito, Brave Private) throws away everything a site saves as soon as you close the tab. Advantage keeps your profile, journal, and roster in the browser, so in a private tab it all disappears when the tab closes.",プライベートブラウズ（Safariのプライベート、Chromeのシークレット、Braveのプライベート）では、タブを閉じると、サイトが保存した内容はすべて破棄されます。Advantageのプロフィール、ジャーナル、名簿はブラウザ内に保存されるため、プライベートのタブでは、タブを閉じると消えてしまいます。,Public website FAQ.
+faqprivate-browsingP1,"If you see the private browsing warning on the screen, open Advantage in a normal tab and add it to your Home Screen. Anything you entered in the private tab is not coming back, sorry.",画面にプライベートブラウズの警告が出ている場合は、通常のタブでAdvantageを開き、「ホーム画面に追加」してください。プライベートのタブに入力した内容は戻りません。申し訳ありません。,
+faqprivate-browsingP2,"A login helps too. Once you sign in, your profile, belt, and academy details back up to your account, so a new phone or a cleared browser can get them back.",ログインしておくと、さらに安心です。サインインすると、プロフィール、帯、道場の情報がアカウントにバックアップされるので、新しいスマートフォンや、データを消したブラウザからでも戻せます。,
+faqprivate-browsingL0,Add it to your Home Screen,ホーム画面に追加する,
+faqprivate-browsingL1,Sign in or create a login,サインイン、またはログインを作成,
+faqandroid-installQ,How do I install Advantage on Android?,AndroidにAdvantageをインストールするには？,
+faqandroid-installP0,"Open advantagebjjtimer.com in Chrome, then follow these steps. After that, open Advantage from its icon. Other Android browsers have a similar Add to Home screen choice in their menu.",Chromeでadvantagebjjtimer.comを開き、次の手順に従ってください。その後は、アイコンからAdvantageを開きます。ほかのAndroidブラウザのメニューにも、似た「ホーム画面に追加」があります。,
+faqandroid-installS0,Tap the three-dot menu at the top right.,右上の「縦に3つの点」のメニューをタップします。,"Three-dot menu described, not left in English."
+faqandroid-installS1,Tap Install app (on some phones it says Add to Home screen).,「アプリをインストール」をタップします（機種によっては「ホーム画面に追加」と表示されます）。,Install app = アプリをインストール (Chrome wording).
+faqandroid-installS2,Tap Install. Advantage shows up with your other apps.,「インストール」をタップします。Advantageが、ほかのアプリと並んで表示されます。,
