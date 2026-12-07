@@ -59,7 +59,7 @@ common:staminaDuringLiveRolls,Stamina during live rolls,スパーリング中の
 common:power,Power,パワー,
 common:flexibility,Flexibility,柔軟性,
 common:openMat,Open mat,オープンマット,
-common:tournament,Tournament,大会,
+common:tournament,Tournament,トーナメント,Final-pass fix: match bracket heading/nav (was 大会; white-round3 already トーナメント).
 common:promotionTest,Promotion test,昇級審査,BJJ promotion test; 昇帯審査 also seen. Verify.
 common:none,None,なし,
 common:weekly,Weekly,毎週,
