@@ -415,7 +415,7 @@ export function MatchControllerPage() {
             <h3>On a gym TV</h3>
             <p>
               {IOS_WHITE_BUNDLE ? (
-                <>Show the Display on your TV with AirPlay screen mirroring.</>
+                <>Turn on AirPlay screen mirroring to your TV, then open Display.</>
               ) : (
                 <>
                   Plug a computer or stick into the TV (or use the TV’s browser if it has one). Open Advantage and go to{' '}
@@ -430,8 +430,7 @@ export function MatchControllerPage() {
             <p>
               {IOS_WHITE_BUNDLE ? (
                 <>
-                  Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores. Show the Display
-                  on your TV with AirPlay screen mirroring.
+                  Use <strong>Controller</strong> on this iPhone or iPad to run the clock and scores.
                 </>
               ) : (
                 <>
@@ -441,24 +440,20 @@ export function MatchControllerPage() {
               )}
             </p>
           </section>
-          <section>
-            <h3>{IOS_WHITE_BUNDLE ? 'AirPlay' : 'Casting'}</h3>
-            <p>
-              {IOS_WHITE_BUNDLE ? (
-                <>Show the Display on your TV with AirPlay screen mirroring.</>
-              ) : (
-                <>
-                  You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the
-                  cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.
-                </>
-              )}
-            </p>
-          </section>
+          {IOS_WHITE_BUNDLE ? null : (
+            <section>
+              <h3>Casting</h3>
+              <p>
+                You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the
+                cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.
+              </p>
+            </section>
+          )}
           <section>
             <h3>Tip</h3>
             <p>
               {IOS_WHITE_BUNDLE
-                ? 'Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.'
+                ? 'Run the bout on this iPhone while the TV shows the Display.'
                 : 'Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.'}
             </p>
           </section>
