@@ -1,0 +1,8 @@
+key,english,translation,notes
+common:weight,Weight,Peso,Was empty in white-pt-BR.csv (wrongly marked skipped: alpha scope; original context was studentHubMenu.ts). Still in the 734-key White file. Draft was already Peso.
+brackets:byeExtra_one,", plus {{byes}} bye",", mais {{byes}} Bye",New fragment for {{extra}} in brackets:fieldCount_*. Leading comma kept. Bye stays English. Not listed in changed-keys.csv.
+brackets:byeExtra_other,", plus {{byes}} byes",", mais {{byes}} Byes",New fragment for {{extra}} in brackets:fieldCount_*. Leading comma kept. Not listed in changed-keys.csv.
+help:byesLine_one, · {{byes}} bye, · {{byes}} Bye,New fragment for {{byesLine}} in help:seedLine. Leading space and middle dot kept. Not listed in changed-keys.csv.
+help:byesLine_other, · {{byes}} byes, · {{byes}} Byes,New fragment for {{byesLine}} in help:seedLine. Leading space and middle dot kept. Not listed in changed-keys.csv.
+timer:phaseAriaWebExit,{{phase}} · {{round}}. Tap to exit fullscreen. Hold 3 seconds to reset the session.,{{phase}} · {{round}}. Toque para sair da tela cheia. Segure por 3 segundos para zerar a sessão.,"English only added the missing period after ""fullscreen"". pt-BR already had the period; no wording change."
+timer:phaseAriaWebEnter,{{phase}} · {{round}}. Tap for fullscreen. Hold 3 seconds to reset the session.,{{phase}} · {{round}}. Toque para tela cheia. Segure por 3 segundos para zerar a sessão.,"English only added the missing period after ""fullscreen"". pt-BR already had the period; no wording change."
