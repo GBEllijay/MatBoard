@@ -15083,9 +15083,19 @@ html.lesson-cover-open body {
   min-width: 0;
 }
 
+/* A long subtitle such as Temporizador de entrenamiento takes the row
+   instead of wrapping to a third line beside the TV preview. */
+html:not(:lang(en)) .home--white .rounds-card__head {
+  flex-wrap: wrap;
+}
+
 .home--white .rounds-card__titles {
   min-width: 7.25rem;
   flex: 1 1 7.25rem;
+}
+
+html:not(:lang(en)) .home--white .rounds-card__titles {
+  flex: 1 1 100%;
 }
 
 .home--white .rounds-card__titles > strong {
@@ -15105,6 +15115,13 @@ html:not(:lang(en)) .home--white .rounds-card__titles > strong {
 .home--white .rounds-card__titles > .mode-card__sub {
   display: block;
   margin-top: 0.12rem;
+}
+
+html:not(:lang(en)) .home--white .rounds-card__titles > .mode-card__sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .home--white .rounds-card__previews {
