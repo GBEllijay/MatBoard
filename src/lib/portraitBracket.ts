@@ -21,8 +21,12 @@ export const PORTRAIT_BRACKET_MAX_WIDTH = 900;
 
 export type PortraitMatch = {
   id: BracketMatchId;
-  /** Card label, e.g. "Round of 16 · Match 3". */
+  /** Card title, e.g. "R16 · Match 3". */
   label: string;
+  /** Muted round bit. R16, QF, SF. Finals keep "Championship match". */
+  round: string;
+  /** Bold match bit, e.g. "Match 3". */
+  match: string;
 };
 
 export type PortraitRoundGroup = {
@@ -54,10 +58,25 @@ export function isPortraitBracketViewport(win: ViewportLike | null | undefined):
   return typeof width === 'number' && width > 0 && width <= PORTRAIT_BRACKET_MAX_WIDTH;
 }
 
+/** Short round bit on the card. No times, no parenthetical, no "FIGHT". */
+const CARD_ROUND: Record<RoundPrefix, string> = {
+  r64: 'R64',
+  r32: 'R32',
+  r16: 'R16',
+  qf: 'QF',
+  sf: 'SF',
+  final: 'Finals',
+};
+
+function titled(id: BracketMatchId, round: string, match: string): PortraitMatch {
+  const label = round === 'Championship match' ? 'Championship match · Finals' : `${round} · ${match}`;
+  return { id, label, round, match };
+}
+
 function labeled(prefix: RoundPrefix, index: number): PortraitMatch {
   const id = `${prefix}-${index}` as BracketMatchId;
-  if (prefix === 'final') return { id, label: 'Championship match · Finals' };
-  return { id, label: `${roundLabel(id)} · Match ${index + 1}` };
+  if (prefix === 'final') return titled(id, 'Championship match', 'Finals');
+  return titled(id, CARD_ROUND[prefix], `Match ${index + 1}`);
 }
 
 /**
@@ -68,9 +87,9 @@ function labeled(prefix: RoundPrefix, index: number): PortraitMatch {
 export function portraitRoundGroups(current: TournamentState): PortraitRoundGroup[] {
   if (isThreePersonBracket(current)) {
     return [
-      { id: 'sf-semi', header: 'Semifinal', matches: [{ id: 'sf-0', label: 'Semifinal · Match 1' }] },
-      { id: 'sf-consolation', header: 'Consolation', matches: [{ id: 'sf-1', label: 'Consolation · Match 1' }] },
-      { id: 'final', header: 'Finals', matches: [{ id: 'final-0', label: 'Championship match · Finals' }] },
+      { id: 'sf-semi', header: 'Semifinal', matches: [titled('sf-0', 'Semifinal', 'Match 1')] },
+      { id: 'sf-consolation', header: 'Consolation', matches: [titled('sf-1', 'Consolation', 'Match 1')] },
+      { id: 'final', header: 'Finals', matches: [titled('final-0', 'Championship match', 'Finals')] },
     ];
   }
   return visibleRoundPrefixes(treeSizeFor(current.size)).map((prefix) => {

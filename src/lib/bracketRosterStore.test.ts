@@ -26,6 +26,8 @@ import {
   searchBracketRoster,
   seedWhiteBracketFromRoster,
   setBracketRosterCheckedIn,
+  setBracketRosterMadeWeight,
+  setBracketRosterReady,
   updateBracketRosterEntry,
   upsertBracketRosterName,
 } from './bracketRosterStore.ts';
@@ -37,7 +39,7 @@ import {
 } from './whiteRosterStore.ts';
 import { applyWhiteDeviceBackup, buildWhiteDeviceBackup, parseWhiteDeviceBackup } from './backup/whiteDeviceBackup.ts';
 import { getKidsScoreboard, setKidsEnabled } from './kidsScoreboard.ts';
-import { fillSeedNames, getTournament, resetTournament } from './tournamentStore.ts';
+import { fillSeedNames, getTournament, resetTournament, setBracketWeighIns } from './tournamentStore.ts';
 
 function memoryStorage() {
   const store = new Map<string, string>();
@@ -635,6 +637,76 @@ test('White device backup keeps Bracket Roster check-in and restores an older li
   const migrated = reloadBracketRosterForTests();
   assert.equal(migrated.entries[0]?.name, 'Mat Burns');
   assert.equal(migrated.entries[0]?.checkedIn, false);
+  resetBracketRosterForTests();
+});
+
+test('Ready requires Checked In, and an older save loads unchecked and not ready', () => {
+  resetBracketRosterForTests();
+  resetTournament();
+  const atlas = addBracketRosterEntry({
+    name: 'Mat Burns',
+    gym: 'Harbor Gym',
+    weight: '170',
+    division: 'Adult',
+    age: '29',
+    rank: 'Purple',
+  });
+  const mina = addBracketRosterEntry({
+    name: 'Justin Fulgard',
+    gym: 'Eastside',
+    weight: '185',
+    division: 'Adult',
+    age: '32',
+    rank: 'Brown',
+  });
+  assert.ok(atlas && mina);
+  assert.equal(atlas.ready, false);
+  assert.equal(setBracketRosterReady(atlas.id, true)?.checkedIn, true);
+  assert.equal(getBracketRoster().entries.find((row) => row.id === atlas.id)?.ready, true);
+  assert.equal(setBracketRosterCheckedIn(atlas.id, false)?.ready, false);
+  assert.equal(getBracketRoster().entries.find((row) => row.id === atlas.id)?.checkedIn, false);
+  setBracketRosterReady(mina.id, true);
+  setBracketRosterMadeWeight(mina.id, true);
+  const raw = JSON.parse(localStorage.getItem(BRACKET_ROSTER_STORAGE_KEY)!) as {
+    entries: { name: string; ready: boolean; madeWeight: boolean; checkedIn: boolean }[];
+  };
+  assert.equal(raw.entries.find((row) => row.name === 'Justin Fulgard')?.ready, true);
+  assert.equal(raw.entries.find((row) => row.name === 'Justin Fulgard')?.madeWeight, true);
+  clearBracketRosterCheckIns();
+  assert.equal(getBracketRoster().entries.every((row) => row.checkedIn === false && row.ready === false), true);
+  assert.equal(getBracketRoster().entries.find((row) => row.id === mina.id)?.madeWeight, true);
+
+  localStorage.setItem(
+    BRACKET_ROSTER_STORAGE_KEY,
+    JSON.stringify({
+      version: 1,
+      entries: [
+        { id: 'old', name: 'Mat Burns', gym: '', weight: '170', division: 'Adult', age: '', rank: 'Purple', ready: true },
+      ],
+    }),
+  );
+  const loaded = reloadBracketRosterForTests();
+  assert.equal(loaded.entries[0]?.checkedIn, false);
+  assert.equal(loaded.entries[0]?.ready, false, 'ready without check-in does not stick');
+  assert.equal(loaded.entries[0]?.madeWeight, false);
+
+  setBracketWeighIns(true);
+  assert.equal(getTournament().weighIns, true);
+  reloadBracketRosterForTests();
+  const backup = buildWhiteDeviceBackup(localStorage, new Date('2026-12-07T00:00:00.000Z'));
+  const rosterEntry = backup.entries.find((entry) => entry.key === BRACKET_ROSTER_STORAGE_KEY);
+  const boardEntry = backup.entries.find((entry) => entry.key === 'matboard.tournament.v1');
+  assert.match(rosterEntry?.value ?? '', /"weight":"170"/);
+  assert.match(boardEntry?.value ?? '', /"weighIns":true/);
+  resetBracketRosterForTests();
+  resetTournament();
+  const parsed = parseWhiteDeviceBackup(JSON.stringify(backup));
+  assert.ok(parsed);
+  applyWhiteDeviceBackup(localStorage, parsed);
+  const restored = reloadBracketRosterForTests();
+  assert.equal(restored.entries[0]?.name, 'Mat Burns');
+  assert.equal(restored.entries[0]?.weight, '170');
+  resetTournament();
   resetBracketRosterForTests();
 });
 

@@ -1597,7 +1597,8 @@ test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, a
     const ids = [...list.querySelectorAll('[data-match-id]')].map((el) => el.getAttribute('data-match-id'));
     assert.deepEqual(ids, portraitMatchOrder(getTournament()));
     assert.equal(ids[2], 'r16-2');
-    assert.match(list.textContent ?? '', /Round of 16 · Match 3/);
+    assert.match(list.textContent ?? '', /R16/);
+    assert.match(list.textContent ?? '', /Match 3/);
     const headers = [...list.querySelectorAll('.bracket-list__round')].map((el) => el.textContent);
     assert.deepEqual(headers, ['Round of 16', 'Quarterfinals', 'Semifinals', 'Finals', 'Champion']);
     const finals = list.querySelector('[data-match-id="final-0"]');

@@ -46,6 +46,7 @@ import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishe
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { BracketMatEdgeBottom, BracketMatEdges, BracketPodiumBanner } from '../components/BracketPodium';
+import { BeltChips, BullpenDot, MedalMark, PresenceChip, WeighInMark } from '../components/BracketBullpenMarks';
 import { setBracketClean } from '../lib/bracketCleanMode';
 import './tournamentBoard.css';
 import './tournamentPodium.css';
@@ -76,6 +77,16 @@ import {
   UNLIMITED_FROM,
 } from '../lib/productNames';
 import {
+  bothCompetitorsReady,
+  bracketPreviewVariants,
+  headerMark,
+  matchMetaParts,
+  missedWeight,
+  rowPresence,
+  showWeighMark,
+  winnerOfLabel,
+} from '../lib/bracketBullpen';
+import {
   checkedInBracketRosterEntries,
   findBracketRosterName,
   isWhiteBoardOrigin,
@@ -98,6 +109,7 @@ import {
   placementLabel,
   placementOf,
   matchHasBye,
+  feederMatchForSlot,
   fillCheckedInBracket,
   fillSeedNames,
   undoCheckedInFill,
@@ -114,6 +126,7 @@ import {
   setMatchOutcome,
   setPlacement,
   setBracketHeadline,
+  setBracketWeighIns,
   setSlotName,
   setTournamentTitle,
   slotId,
@@ -167,6 +180,7 @@ export function TournamentPage() {
   const competitionSuite = useCompetitionSuite();
   const from = searchParams.get('from');
   const fromWhite = isWhiteBoardOrigin(pathname, from);
+  const { navyFinals, compactCards } = bracketPreviewVariants(searchParams);
   const whiteProductOpen = whiteProductFeaturesOpen(fromWhite, whiteBaseSkins, whiteUnlocked);
   const plainCoach = isPlainCoachTournament(from, competitionSuite);
   const sizeMax = fromWhite ? WHITE_MAX_COMPETITORS : maxCompetitors(competitionSuite);
@@ -384,6 +398,12 @@ export function TournamentPage() {
     setFillPlaced(placed > 0 ? placed : null);
   };
 
+  useEffect(() => {
+    if (fillPlaced == null) return;
+    const timer = window.setTimeout(() => setFillPlaced(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [fillPlaced]);
+
   const applySize = (size: number) => {
     unlinkBracketBout();
     setFillPlaced(null);
@@ -483,6 +503,9 @@ export function TournamentPage() {
   return (
     <main
       className={`tournament ${themeClass}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${menuHidden ? ' tournament--fill' : ''}${fs.className ? ` ${fs.className}` : ''}`}
+      data-preview-finals={navyFinals ? 'navy' : 'gold'}
+      data-preview-cards={compactCards ? 'compact' : 'full'}
+      data-weigh-ins={tournament.weighIns ? 'on' : 'off'}
     >
       {shownTheme === 'podium' ? <BracketMatEdges /> : null}
       {skinSlug && bracketSkin ? <BracketSkinDeco html={bracketSkin.deco} /> : null}
@@ -530,6 +553,8 @@ export function TournamentPage() {
             <PortraitBracketList
               liveMatchId={liveMatchId}
               nextMatchId={nextMatchId}
+              compact={compactCards}
+              navy={navyFinals}
               champion={
                 <ChampionCard
                   shownTheme={shownTheme}
@@ -541,6 +566,8 @@ export function TournamentPage() {
                   champion={champion}
                   fromWhite={fromWhite}
                   forStudents={plainCoach}
+                  emptyPlaceholder="Winner of Finals"
+                  navy={navyFinals}
                 />
               }
               places={compSkin === 'comp-podium' ? <PlaceTabs second={places.second} third={places.third} /> : null}
@@ -579,7 +606,7 @@ export function TournamentPage() {
           ) : null}
 
           <div className="bracket__finals">
-            <MatchCard matchId="final-0" liveMatchId={liveMatchId} nextMatchId={nextMatchId} />
+            <MatchCard matchId="final-0" liveMatchId={liveMatchId} nextMatchId={nextMatchId} navy={navyFinals} />
             <ChampionCard
               shownTheme={shownTheme}
               champLabel={champLabel}
@@ -590,6 +617,7 @@ export function TournamentPage() {
               champion={champion}
               fromWhite={fromWhite}
               forStudents={plainCoach}
+              navy={navyFinals}
             />
             {compSkin === 'comp-podium' ? <PlaceTabs second={places.second} third={places.third} /> : null}
           </div>
@@ -769,6 +797,16 @@ export function TournamentPage() {
             >
               {IOS_WHITE_BUNDLE ? 'Hide menu' : !fs.tvStation ? 'Fullscreen' : 'Fullscreen · F'}
             </button>
+            {fromWhite ? (
+              <button
+                type="button"
+                className={`btn${tournament.weighIns ? '' : ' btn--ghost'}`}
+                aria-pressed={tournament.weighIns}
+                onClick={() => setBracketWeighIns(!tournament.weighIns)}
+              >
+                Weigh-ins
+              </button>
+            ) : null}
           </div>
       </div>
 
@@ -1247,14 +1285,25 @@ function MatchCard({
   liveMatchId,
   nextMatchId,
   listLabel,
+  listRound,
+  listMatch,
+  compact = false,
+  navy = false,
 }: {
   matchId: BracketMatchId;
   liveMatchId: BracketMatchId | null;
   nextMatchId: BracketMatchId | null;
   /** Portrait list only. Landscape cards omit this and keep the tree label. */
   listLabel?: string;
+  listRound?: string;
+  listMatch?: string;
+  /** Preview only (?cards=compact). Full WIN/DQ/SCORE stay on the live and next cards. */
+  compact?: boolean;
+  /** Preview only (?finals=navy). The default Finals card stays gold. */
+  navy?: boolean;
 }) {
   const tournament = useTournamentState();
+  const roster = useBracketRosterState();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { pathname } = useLocation();
@@ -1269,6 +1318,17 @@ function MatchCard({
   const live = liveMatchId === matchId;
   const upNext = !live && !hasResult && nextMatchId === matchId;
   const bye = matchHasBye(tournament, matchId) || Boolean(byeAdvance(tournament, matchId));
+  const portrait = Boolean(listRound);
+  const finals = matchId === 'final-0';
+  const nameA = slotName(tournament, slotId(matchId, 'a'));
+  const nameB = slotName(tournament, slotId(matchId, 'b'));
+  const entryA = findBracketRosterName(roster.entries, nameA);
+  const entryB = findBracketRosterName(roster.entries, nameB);
+  const readyTogether = bothCompetitorsReady([nameA, nameB], [entryA, entryB]);
+  const dot = headerMark({ done: hasResult, bothReady: readyTogether, live, upNext });
+  const meta = portrait ? matchMetaParts([entryA, entryB]) : { belts: [], detail: '' };
+  const folded = portrait && compact && !live && !upNext;
+  const bothKnown = Boolean(nameA.trim() && nameB.trim());
 
   const openScore = () => {
     openBracketBout(matchId);
@@ -1285,54 +1345,104 @@ function MatchCard({
     );
   };
 
+  const metaLine =
+    meta.belts.length || meta.detail ? (
+      <p className="bracket-list__meta">
+        <BeltChips belts={meta.belts} />
+        {meta.detail ? <span>{meta.detail}</span> : null}
+      </p>
+    ) : null;
+
   return (
     <article
       data-match-id={matchId}
-      className={`t-match${matchId === 'final-0' ? ' t-match--final' : ''}${live ? ' t-match--live' : ''}${
-        upNext ? ' t-match--next' : ''
-      }${hasResult ? ' t-match--done' : ''}${bye ? ' t-match--bye' : ''}`}
+      data-dot={dot}
+      data-folded={folded ? 'true' : 'false'}
+      className={`t-match${finals ? ' t-match--final' : ''}${navy && finals ? ' t-match--finals-navy' : ''}${
+        live ? ' t-match--live' : ''
+      }${upNext ? ' t-match--next' : ''}${hasResult ? ' t-match--done' : ''}${bye ? ' t-match--bye' : ''}${
+        folded ? ' t-match--fold' : ''
+      }`}
       aria-label={listLabel ?? matchAriaLabel(isThreePersonBracket(tournament), matchId)}
     >
-      {listLabel && matchId !== 'final-0' ? <p className="bracket-list__label">{listLabel}</p> : null}
+      {portrait && !finals ? (
+        <div className="bracket-list__head">
+          <BullpenDot mark={dot} />
+          <div className="bracket-list__titles">
+            <p className="bracket-list__label">
+              <span className="bracket-list__round-bit">{listRound}</span>
+              <span className="bracket-list__sep" aria-hidden="true">
+                {' '}
+                ·{' '}
+              </span>
+              <span className="bracket-list__match-bit">{listMatch}</span>
+            </p>
+            {metaLine}
+          </div>
+        </div>
+      ) : null}
       {live && !hasResult ? (
         <p className="t-live-pill" role="status">
           LIVE
         </p>
       ) : null}
-      {matchId === 'final-0' ? (
-        <p className="t-match__finals-label">
-          <span>Championship match</span>
-          <strong>Finals</strong>
-        </p>
+      {finals ? (
+        <div className={portrait ? 'bracket-list__head' : undefined}>
+          {portrait ? <BullpenDot mark={dot} /> : null}
+          <div className="bracket-list__titles">
+            <p className="t-match__finals-label">
+              <span>Championship match</span>
+              <strong>Finals</strong>
+            </p>
+            {metaLine}
+          </div>
+        </div>
       ) : null}
+      {!portrait ? <BullpenDot mark={dot} /> : null}
       <div className="t-match__bouts">
-        <SlotRow matchId={matchId} side="a" beltDot={Boolean(listLabel)} />
-        <SlotRow matchId={matchId} side="b" beltDot={Boolean(listLabel)} />
+        <SlotRow
+          matchId={matchId}
+          side="a"
+          beltDot={portrait}
+          portrait={portrait}
+          showMarks={portrait ? !folded && bothKnown : true}
+          compact={compact}
+        />
+        <SlotRow
+          matchId={matchId}
+          side="b"
+          beltDot={portrait}
+          portrait={portrait}
+          showMarks={portrait ? !folded && bothKnown : true}
+          compact={compact}
+        />
       </div>
-      <div className="t-match__play">
-        {bye ? (
-          <p className="t-bye-note">Advances</p>
-        ) : (
-          <button
-            type="button"
-            className="t-score"
-            onClick={openScore}
-            aria-label={`Open ${roundLabel(matchId)} on scoreboard`}
-          >
-            Score
-          </button>
-        )}
-        {hasResult ? (
-          <button
-            type="button"
-            className="t-undo"
-            onClick={() => undoMatchOutcome(matchId)}
-            aria-label={`Undo ${roundLabel(matchId)} result`}
-          >
-            Undo
-          </button>
-        ) : null}
-      </div>
+      {folded ? null : (
+        <div className="t-match__play">
+          {bye ? (
+            <p className="t-bye-note">Advances</p>
+          ) : (
+            <button
+              type="button"
+              className="t-score"
+              onClick={openScore}
+              aria-label={`Open ${roundLabel(matchId)} on scoreboard`}
+            >
+              Score
+            </button>
+          )}
+          {hasResult ? (
+            <button
+              type="button"
+              className="t-undo"
+              onClick={() => undoMatchOutcome(matchId)}
+              aria-label={`Undo ${roundLabel(matchId)} result`}
+            >
+              Undo
+            </button>
+          ) : null}
+        </div>
+      )}
     </article>
   );
 }
@@ -1347,7 +1457,21 @@ function usePlainCoachBoard(): boolean {
   return isPlainCoachTournament(searchParams.get('from'), useCompetitionSuite());
 }
 
-function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; side: MatchSide; beltDot?: boolean }) {
+function SlotRow({
+  matchId,
+  side,
+  beltDot = false,
+  portrait = false,
+  showMarks = true,
+  compact = false,
+}: {
+  matchId: BracketMatchId;
+  side: MatchSide;
+  beltDot?: boolean;
+  portrait?: boolean;
+  showMarks?: boolean;
+  compact?: boolean;
+}) {
   const tournament = useTournamentState();
   const live = useMatchState();
   const plainCoach = usePlainCoachBoard();
@@ -1369,6 +1493,8 @@ function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; 
   const mark = slotMark(tournament.results[matchId], side);
   const seeds = seedSlots(tournament);
   const seedIndex = seeds.indexOf(id);
+  const feeder = portrait ? feederMatchForSlot(id) : null;
+  const winnerLabel = feeder ? winnerOfLabel(feeder, isThreePersonBracket(tournament)) : null;
   const placeholder =
     isThreePersonBracket(tournament) && id === THREE_PERSON_LOSER_SLOT
       ? 'Loser'
@@ -1376,7 +1502,12 @@ function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; 
         ? plainCoach && !IOS_WHITE_BUNDLE
           ? 'Student name'
           : seedPlaceholder(seedIndex)
-        : 'Winner';
+        : winnerLabel ?? 'Winner';
+  const onBracketRoster = slotFromWhite || IOS_WHITE_BUNDLE;
+  const rosterEntry = onBracketRoster ? findBracketRosterName(bracketRoster.entries, name) : undefined;
+  const presence = onBracketRoster ? rowPresence(name, rosterEntry) : 'empty';
+  const pending = portrait && !name.trim() && Boolean(winnerLabel);
+  const missed = missedWeight(rosterEntry, tournament.weighIns);
   const result = tournament.results[matchId];
   const winOn = result?.call === 'win' && result.winnerSide === side;
   const dqOn = result?.call === 'dq' && result.winnerSide !== side;
@@ -1388,7 +1519,7 @@ function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; 
   const sent = result && linked?.linkedStudentId ? studentBout(side, result) : null;
   const [sheet, setSheet] = useState<OutcomeCall | null>(null);
   const label = name.trim() || (openBye ? 'BYE' : placeholder);
-  const hideMarks = bye || matchHasBye(tournament, matchId) || Boolean(advance);
+  const hideMarks = bye || matchHasBye(tournament, matchId) || Boolean(advance) || !showMarks;
   const belt = beltDot
     ? slotBelt(name, {
         fromWhite: slotFromWhite,
@@ -1408,7 +1539,13 @@ function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; 
 
   return (
     <div
-      className={`t-slot${mark === 'win' || mark === 'advanced' || advancedHere ? ' t-slot--won' : ''}${
+      data-presence={presence}
+      data-side={side === 'a' ? 'blue' : 'white'}
+      className={`t-slot${portrait ? (side === 'a' ? ' t-slot--blue' : ' t-slot--white') : ''}${
+        presence === 'out' ? ' t-slot--out' : ''
+      }${presence === 'ready' ? ' t-slot--ready' : ''}${pending ? ' t-slot--pending' : ''}${
+        compact && mark === 'lost' ? ' t-slot--muted' : ''
+      }${mark === 'win' || mark === 'advanced' || advancedHere ? ' t-slot--won' : ''}${
         mark === 'dq' ? ' t-slot--dq' : ''
       }${mark === 'lost' ? ' t-slot--lost' : ''}${seedIndex >= 0 ? ' t-slot--seed' : ''}${
         openBye ? ' t-slot--bye-open' : ''
@@ -1443,6 +1580,12 @@ function SlotRow({ matchId, side, beltDot = false }: { matchId: BracketMatchId; 
           {gym ? <span className="t-slot__gym">{gym}</span> : null}
         </div>
       </div>
+      {presence !== 'empty' || showWeighMark(rosterEntry, tournament.weighIns) ? (
+        <div className="t-slot__end">
+          {showWeighMark(rosterEntry, tournament.weighIns) ? <WeighInMark made={!missed} /> : null}
+          {presence !== 'empty' ? <PresenceChip presence={presence} name={name.trim()} /> : null}
+        </div>
+      ) : null}
       {hideMarks ? null : (
         <div className="t-slot__marks" role="group" aria-label="Bout result">
           <button
@@ -1562,11 +1705,15 @@ function PortraitBracketList({
   nextMatchId,
   champion,
   places,
+  compact = false,
+  navy = false,
 }: {
   liveMatchId: BracketMatchId | null;
   nextMatchId: BracketMatchId | null;
   champion: ReactNode;
   places: ReactNode;
+  compact?: boolean;
+  navy?: boolean;
 }) {
   const tournament = useTournamentState();
   const groups = portraitRoundGroups(tournament);
@@ -1583,6 +1730,10 @@ function PortraitBracketList({
                 liveMatchId={liveMatchId}
                 nextMatchId={nextMatchId}
                 listLabel={match.label}
+                listRound={match.round}
+                listMatch={match.match}
+                compact={compact}
+                navy={navy}
               />
             ))}
           </div>
@@ -1607,6 +1758,8 @@ function ChampionCard({
   champion,
   fromWhite,
   forStudents,
+  emptyPlaceholder,
+  navy = false,
 }: {
   shownTheme: string;
   champLabel: string;
@@ -1617,10 +1770,13 @@ function ChampionCard({
   champion: string;
   fromWhite: boolean;
   forStudents: boolean;
+  emptyPlaceholder?: string;
+  navy?: boolean;
 }) {
   const nameList = fromWhite ? 'white' : forStudents && !IOS_WHITE_BUNDLE ? 'student' : 'competitor';
+  const placeholder = emptyPlaceholder ?? 'Winner';
   return (
-    <div className={`bracket__champ${champLabel ? ' is-filled' : ''}${kidsWin ? ' is-kids-win' : ''}${shownTheme === 'podium' ? ' bracket__champ--podium' : ''}`}>
+    <div className={`bracket__champ${champLabel ? ' is-filled' : ''}${kidsWin ? ' is-kids-win' : ''}${shownTheme === 'podium' ? ' bracket__champ--podium' : ''}${navy ? ' bracket__champ--navy' : ''}`}>
       {shownTheme === 'podium' ? (
         <BracketPodiumBanner
           places={{ first: champLabel, second: places.second, third: places.third }}
@@ -1630,7 +1786,7 @@ function ChampionCard({
               value={champion}
               onChange={(value) => setSlotName('champion', value)}
               onPrefill={(prefill) => setSlotName('champion', prefill.name)}
-              placeholder="Winner"
+              placeholder={placeholder}
               ariaLabel="Champion"
               names={nameList}
               compact
@@ -1640,7 +1796,10 @@ function ChampionCard({
       ) : (
         <>
           <BeltRail kind="tournament" />
-          <span>{kidsWin ? 'Winner' : 'Champion'}</span>
+          <span className="bracket__champ-title">
+            {navy ? <MedalMark /> : null}
+            {kidsWin ? 'Winner' : 'Champion'}
+          </span>
           {champLabel ? (
             <p
               className="bracket__champ-flash"
@@ -1655,7 +1814,7 @@ function ChampionCard({
               value={champion}
               onChange={(value) => setSlotName('champion', value)}
               onPrefill={(prefill) => setSlotName('champion', prefill.name)}
-              placeholder="Winner"
+              placeholder={placeholder}
               ariaLabel="Champion"
               names={nameList}
               compact

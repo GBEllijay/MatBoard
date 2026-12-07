@@ -34,7 +34,7 @@ installGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 const { BracketRosterPage } = await import('./BracketRoster.tsx');
 const { BeltPill } = await import('../components/BeltPill.tsx');
 const { addBracketRosterEntry, resetBracketRosterForTests } = await import('../lib/bracketRosterStore.ts');
-const { getTournament, resetTournament, seedSlots, slotName } = await import('../lib/tournamentStore.ts');
+const { getTournament, resetTournament, seedSlots, setBracketWeighIns, slotName } = await import('../lib/tournamentStore.ts');
 
 function LocationEcho() {
   const location = useLocation();
@@ -235,7 +235,7 @@ test('Check In toggles a few cards and Fill bracket places only those people', (
   const mat = [...page.host.querySelectorAll('[data-testid="bracket-roster-card"]')].find((card) =>
     card.textContent?.includes('Mat Burns'),
   );
-  assert.equal(mat?.querySelector('.roster-card__checkin')?.textContent, 'Checked in');
+  assert.equal(mat?.querySelector('.roster-card__checkin')?.textContent, 'Checked In');
   assert.equal(mat?.querySelector('.roster-card__checkin')?.classList.contains('bracket-roster__checkin--on'), true);
   assert.equal(mat?.querySelector('.roster-card__checkin')?.getAttribute('aria-pressed'), 'true');
   const sheetMat = [...page.host.querySelectorAll('tbody tr')].find((row) => row.textContent?.includes('Mat Burns'));
@@ -262,6 +262,46 @@ test('Check In toggles a few cards and Fill bracket places only those people', (
   assert.equal(shown.includes('Competitor Roster'), false);
   assert.equal(/\battendance\b/i.test(shown), false);
   assert.equal(/\bmembers\b/i.test(shown), false);
+  unmount(page);
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('Weigh-ins hides the made-weight check until the tournament toggle is on', () => {
+  localStorage.clear();
+  resetBracketRosterForTests();
+  resetTournament();
+  assert.equal(getTournament().weighIns, false);
+  assert.ok(addBracketRosterEntry({
+    name: 'Mat Burns',
+    gym: 'Harbor Gym',
+    weight: '172',
+    division: 'Adult',
+    age: '29',
+    rank: 'Purple',
+  }));
+  const page = mount(<BracketRosterPage />);
+  assert.equal(page.host.textContent?.includes('Weigh-in weight'), false);
+  assert.equal(page.host.textContent?.includes('Made weight'), false);
+  assert.equal(page.host.textContent?.includes('Missed weight'), false);
+  assert.equal(page.host.querySelector('[aria-label="Weight"]') instanceof HTMLElement, true);
+  act(() => {
+    setBracketWeighIns(true);
+  });
+  assert.equal(getTournament().weighIns, true);
+  assert.equal(page.host.textContent?.includes('Weigh-in weight'), true);
+  assert.ok(page.host.querySelector('[aria-label="Weigh-in weight"]'));
+  const made = [...page.host.querySelectorAll('button')].filter((button) => button.textContent?.trim() === 'Made weight');
+  assert.ok(made.length >= 1);
+  const card = page.host.querySelector('[data-testid="bracket-roster-card"]');
+  assert.equal(card?.textContent?.includes('Missed weight'), true);
+  assert.equal(card?.textContent?.includes('172'), false, 'the weigh-in number stays off the card');
+  act(() => {
+    setBracketWeighIns(false);
+  });
+  assert.equal(page.host.textContent?.includes('Made weight'), false);
+  assert.equal(page.host.textContent?.includes('Missed weight'), false);
+  assert.equal(page.host.textContent?.includes('Weigh-in weight'), false);
   unmount(page);
   resetBracketRosterForTests();
   resetTournament();

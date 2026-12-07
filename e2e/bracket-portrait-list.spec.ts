@@ -66,7 +66,8 @@ test('portrait 390x844 lists a 16-person bracket in play order without overlap',
   await expect(list.locator('[data-match-id]')).toHaveCount(PLAY_ORDER.length);
   const ids = await list.locator('[data-match-id]').evaluateAll((els) => els.map((el) => el.getAttribute('data-match-id')));
   expect(ids).toEqual(PLAY_ORDER);
-  await expect(list.getByText('Round of 16 · Match 3')).toBeVisible();
+  await expect(list.locator('[data-match-id="r16-2"] .bracket-list__round-bit')).toHaveText('R16');
+  await expect(list.locator('[data-match-id="r16-2"] .bracket-list__match-bit')).toHaveText('Match 3');
   await expect(list.locator('.t-slot__bye')).toHaveCount(1);
   await expect(list.locator('.t-slot__bye')).toHaveText('BYE');
 
