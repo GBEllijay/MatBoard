@@ -41,14 +41,14 @@ export const GLOSSARY_BASE_FACE_COUNTS: Record<GlossaryBaseFaceId, number> = {
   'guard-control': 75,
   passing: 21,
   sweeps: 20,
-  takedowns: 42,
+  takedowns: 43,
   'escapes-defense': 28,
   submissions: 44,
   mindset: 8,
   conditioning: 6,
 };
 
-export const GLOSSARY_BASE_CARD_TOTAL = 244;
+export const GLOSSARY_BASE_CARD_TOTAL = 245;
 
 export function isGlossaryBaseFace(faceId: string): faceId is GlossaryBaseFaceId {
   return (GLOSSARY_BASE_FACE_IDS as readonly string[]).includes(faceId);

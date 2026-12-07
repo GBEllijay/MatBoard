@@ -42,13 +42,13 @@ Object.defineProperty(globalThis, 'localStorage', {
   configurable: true,
 });
 
-test('eight faces have 75, 44, 42, 28, 21, 20, 8, and 6 glossary base cards', () => {
+test('eight faces have 75, 44, 43, 28, 21, 20, 8, and 6 glossary base cards', () => {
   const { cards, skipped } = buildGlossaryBaseCards();
   const counts = countCardsByFace(cards);
   assert.equal(cards.length, GLOSSARY_BASE_CARD_TOTAL);
   assert.equal(counts['guard-control'], 75);
   assert.equal(counts.submissions, 44);
-  assert.equal(counts.takedowns, 42);
+  assert.equal(counts.takedowns, 43);
   assert.equal(counts['escapes-defense'], 28);
   assert.equal(counts.passing, 21);
   assert.equal(counts.sweeps, 20);
@@ -57,7 +57,7 @@ test('eight faces have 75, 44, 42, 28, 21, 20, 8, and 6 glossary base cards', ()
   assert.deepEqual(counts, GLOSSARY_BASE_FACE_COUNTS);
   assert.equal(
     GLOSSARY_BASE_FACE_IDS.reduce((sum, face) => sum + counts[face], 0),
-    244,
+    245,
   );
   assert.equal(skipped.length, 0);
 });
@@ -113,27 +113,27 @@ test('every built card is a solo base with a glossary id and face, and there are
   storage.clear();
   const seeded = ensureGlossaryBaseCards();
   assert.equal(seeded.catalog.links.length, 0);
-  assert.equal(seeded.created, 244);
+  assert.equal(seeded.created, 245);
 });
 
 test('seeding is idempotent and does not duplicate cards', () => {
   storage.clear();
   const first = ensureGlossaryBaseCards();
-  assert.equal(first.catalog.cards.length, 244);
-  assert.equal(first.created, 244);
+  assert.equal(first.catalog.cards.length, 245);
+  assert.equal(first.created, 245);
   assert.equal(first.reused, 0);
   assert.equal(first.written, true);
   const snapshot = localStorage.getItem(GLOSSARY_BASE_STORAGE_KEY);
   assert.ok(snapshot);
 
   const second = ensureGlossaryBaseCards();
-  assert.equal(second.catalog.cards.length, 244);
+  assert.equal(second.catalog.cards.length, 245);
   assert.equal(second.created, 0);
-  assert.equal(second.reused, 244);
+  assert.equal(second.reused, 245);
   assert.equal(second.written, false);
   assert.equal(localStorage.getItem(GLOSSARY_BASE_STORAGE_KEY), snapshot);
   assert.equal(second.catalog.cards[0].id, first.catalog.cards[0].id);
-  assert.equal(loadGlossaryBaseCatalog().cards.length, 244);
+  assert.equal(loadGlossaryBaseCatalog().cards.length, 245);
 });
 
 test('seeding leaves an existing user tree untouched and does not merge same-name steps', () => {
@@ -146,7 +146,7 @@ test('seeding leaves an existing user tree untouched and does not merge same-nam
   assert.ok(treeJson);
 
   const seeded = ensureGlossaryBaseCards(saved.archive);
-  assert.equal(seeded.catalog.cards.length, 244);
+  assert.equal(seeded.catalog.cards.length, 245);
   assert.equal(localStorage.getItem(TECHNIQUE_TREE_STORAGE_KEY), treeJson);
   const userAgain = JSON.parse(treeJson);
   assert.equal(userAgain.trees.length, 1);
@@ -195,10 +195,10 @@ test('a missing card is restored on the next seed without dropping instructor li
     label: 'keep me',
   };
   localStorage.setItem(GLOSSARY_BASE_STORAGE_KEY, JSON.stringify(trimmed));
-  assert.equal(loadGlossaryBaseCatalog().cards.length, 243);
+  assert.equal(loadGlossaryBaseCatalog().cards.length, 244);
 
   const restored = ensureGlossaryBaseCards();
-  assert.equal(restored.catalog.cards.length, 244);
+  assert.equal(restored.catalog.cards.length, 245);
   assert.equal(restored.created, 1);
   assert.ok(restored.catalog.cards.some((card) => card.termKey === target.termKey));
   assert.equal(restored.catalog.links.length, 1);
@@ -206,11 +206,11 @@ test('a missing card is restored on the next seed without dropping instructor li
   assert.equal(restored.catalog.links[0].label, 'keep me');
 });
 
-test('an older 230-card catalog gains the 14 Mindset and Conditioning cards without dropping links', () => {
+test('an older 231-card catalog gains the 14 Mindset and Conditioning cards without dropping links', () => {
   storage.clear();
   const built = buildGlossaryBaseCards();
   const older = built.cards.filter((card) => card.faceId !== 'mindset' && card.faceId !== 'conditioning');
-  assert.equal(older.length, 230);
+  assert.equal(older.length, 231);
   const from = older.find((card) => card.termKey === 'scissor-sweep');
   const to = older.find((card) => card.termKey === 'mount');
   assert.ok(from && to);
@@ -230,11 +230,11 @@ test('an older 230-card catalog gains the 14 Mindset and Conditioning cards with
     skipped: [],
   };
   localStorage.setItem(GLOSSARY_BASE_STORAGE_KEY, JSON.stringify(kept));
-  assert.equal(loadGlossaryBaseCatalog().cards.length, 230);
+  assert.equal(loadGlossaryBaseCatalog().cards.length, 231);
   assert.equal(loadGlossaryBaseCatalog().links.length, 1);
 
   const next = ensureGlossaryBaseCards();
-  assert.equal(next.catalog.cards.length, 244);
+  assert.equal(next.catalog.cards.length, 245);
   assert.equal(next.created, 14);
   assert.equal(next.catalog.cards.filter((card) => card.faceId === 'mindset').length, 8);
   assert.equal(next.catalog.cards.filter((card) => card.faceId === 'conditioning').length, 6);

@@ -3,7 +3,7 @@
  *
  * What syncs: the coach's own trees (`matboard.coach.techniqueTree.v1`) and
  * the links they added between glossary base cards
- * (`matboard.coach.techniqueTree.glossaryBase.v1`). The 244 built-in cards
+ * (`matboard.coach.techniqueTree.glossaryBase.v1`). The 245 built-in cards
  * are not uploaded; every device rebuilds them from the glossary.
  *
  * Where: one JSON object per signed-in account,

@@ -154,7 +154,7 @@ test('device round trip: collect on one device, apply on another, nothing lost o
   assert.equal(archive.activeId, 't9', 'the laptop keeps its open tree');
   assert.equal(archive.trees.find((row: TechniqueTreeDoc) => row.id === 't1').root.glossaryCardId, 'gbase.closed-guard', 'explicit glossary link travels');
   const catalog = JSON.parse(laptop.getItem(GLOSSARY_BASE_STORAGE_KEY)!);
-  assert.equal(catalog.cards.length, 244, 'built-in cards are rebuilt, not uploaded');
+  assert.equal(catalog.cards.length, 245, 'built-in cards are rebuilt, not uploaded');
   assert.deepEqual(catalog.links.map((row: GlossaryBaseLink) => row.id), ['l1']);
   assert.equal(readTreeStamps(laptop).trees.t1, 50);
   assert.ok(sameTreeContent(collectTreeDoc(laptop, 1000), merged), 'collecting again gives the same doc');

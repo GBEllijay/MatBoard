@@ -61,6 +61,10 @@ test('retired spellings and the Pendulum sweep id still open the surviving card'
   assert.equal(lessonGlossaryMatch({ title: 'Mata Leão' }, catalog).card?.title, 'Rear naked choke');
   assert.equal(lessonGlossaryMatch({ title: 'Mata-leão' }, catalog).card?.title, 'Rear naked choke');
   assert.equal(lessonGlossaryMatch({ title: 'Pendulum sweep' }, catalog).card?.id, 'gbase.flower-sweep');
+  assert.equal(lessonGlossaryMatch({ title: 'O Goshi' }, catalog).card?.id, 'gbase.o-goshi');
+  assert.equal(lessonGlossaryMatch({ title: 'Major hip throw' }, catalog).card?.title, 'O Goshi');
+  assert.equal(lessonGlossaryMatch({ title: 'Hip Toss' }, catalog).card?.id, 'gbase.hip-throw');
+  assert.equal(lessonGlossaryMatch({ title: 'Hip throw', glossaryCardId: 'gbase.hip-throw' }, catalog).card?.title, 'Hip throw');
 
   const linked = lessonGlossaryMatch({ title: 'Old pendulum note', glossaryCardId: 'gbase.pendulum-sweep' }, catalog);
   assert.equal(linked.how, 'linked');

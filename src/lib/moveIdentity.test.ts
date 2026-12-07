@@ -59,6 +59,9 @@ test('a tree step auto-links to its glossary card by name or alias; link and unl
   assert.equal(glossaryCardIdForName('Pendulum sweep'), 'gbase.flower-sweep');
   assert.equal(glossaryCardIdForName('Torreando pass'), 'gbase.toureando-pass');
   assert.equal(glossaryCardIdForName('Ezekiel choke'), 'gbase.ezequiel-choke');
+  assert.equal(glossaryCardIdForName('O Goshi'), 'gbase.o-goshi');
+  assert.equal(glossaryCardIdForName('Hip throw'), 'gbase.hip-throw');
+  assert.equal(glossaryCardIdForName('Hip Toss'), 'gbase.hip-throw');
   assert.deepEqual(stepIdentity({ title: 'My pendulum', glossaryCardId: 'gbase.pendulum-sweep' }), { cardId: 'gbase.flower-sweep', how: 'linked' });
   assert.equal(stepIdentityName({ title: 'My pendulum', glossaryCardId: 'gbase.pendulum-sweep' }), 'Flower sweep');
   assert.deepEqual(stepIdentity({ title: 'cap', glossaryCardId: 'gbase.torreando-pass' }), { cardId: 'gbase.toureando-pass', how: 'linked' });

@@ -263,7 +263,7 @@ const SUBMISSIONS: FaceModel = {
     ),
     proposed('submissions', 'sub.cross-collar', 'Cross collar choke', 4, 'Gi choke using deep crossed collar grips.'),
     proposed('submissions', 'sub.americana', 'Americana', 2, 'Shoulder lock bending the arm the opposite way from a kimura.'),
-    proposed('submissions', 'sub.rnc', 'Rear naked choke', 5, 'No-gi blood choke from the back without using cloth.'),
+    proposed('submissions', 'sub.rnc', 'Rear naked choke', 5, 'Blood choke from the back using the arm around the neck, in the gi or no-gi, without gripping cloth.'),
     proposed('submissions', 'sub.triangle', 'Triangle choke', 3, 'Leg triangle around neck and one arm that cuts blood flow.'),
     proposed('submissions', 'sub.kimura', 'Kimura', 4, 'Figure-four shoulder lock driving the wrist behind the back.'),
   ],
