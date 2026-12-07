@@ -85,3 +85,28 @@ test('iOS Display copy does not send the scoreboard to a second iPhone, iPad, or
   assert.match(website, /open this site on a computer/);
   assert.match(websiteCard, /computer plugged into the TV/);
 });
+
+test('the iOS gym TV help sheet is three sections and the website sheet stays', () => {
+  const source = read('src/pages/MatchController.tsx');
+  const helpAt = source.indexOf('title="How to show the scoreboard on a gym TV"');
+  const helpEnd = source.indexOf('</Sheet>', helpAt);
+  assert.ok(helpAt > 0 && helpEnd > helpAt);
+  const help = source.slice(helpAt, helpEnd);
+  const ios = iosTrueBranches(help);
+
+  assert.match(ios, /Turn on AirPlay screen mirroring to your TV, then open Display\./);
+  assert.match(ios, /Use <strong>Controller<\/strong> on this iPhone or iPad to run the clock and scores\./);
+  assert.match(ios, /Run the bout on this iPhone while the TV shows the Display\./);
+  assert.doesNotMatch(ios, /Show the Display on your TV with AirPlay screen mirroring/);
+  assert.doesNotMatch(ios, /['"]AirPlay['"]/);
+  assert.doesNotMatch(ios, /browser|website|second iPhone|second iPad/i);
+  assert.equal(ios.match(/<h3>/g), null);
+
+  assert.match(help, /Plug a computer or stick into the TV \(or use the TV’s browser if it has one\)/);
+  assert.match(help, /Open Advantage and use <strong>Controller<\/strong> \(or Match\) to run the clock and scores/);
+  assert.match(help, /<h3>Casting<\/h3>/);
+  assert.match(help, /You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it/);
+  assert.match(help, /open Display on the TV-side browser and fullscreen there for the clearest board/);
+  assert.match(help, /Use one phone as Controller and one screen as Display\. That’s the setup that works best on the mat\./);
+  assert.doesNotMatch(help, /<h3>AirPlay<\/h3>|IOS_WHITE_BUNDLE \? 'AirPlay'/);
+});
