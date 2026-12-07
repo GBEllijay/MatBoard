@@ -161,5 +161,6 @@
   "openClass": "Open",
   "scoreAriaPoints": "Points: {{value}}",
   "scoreAriaAdvantages": "Advantages: {{value}}",
-  "scoreAriaPenalties": "Penalties: {{value}}"
+  "scoreAriaPenalties": "Penalties: {{value}}",
+  "openClassShort": "Open"
 }

@@ -2589,5 +2589,9 @@
   "site:terms": {
     "context": "Legal link label",
     "doNotTranslate": true
+  },
+  "scoreboard:openClassShort": {
+    "context": "Scoreboard · open class beside the clock when the full word does not fit. English stays Open.",
+    "maxLength": 4
   }
 }

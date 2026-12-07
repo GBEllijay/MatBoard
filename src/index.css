@@ -5419,6 +5419,24 @@ label {
   gap: 0.15rem;
 }
 
+.display__meta {
+  container-type: inline-size;
+}
+
+.display__open-short {
+  display: none;
+}
+
+@container (max-width: 6.5rem) {
+  .display__open-long {
+    display: none;
+  }
+
+  .display__open-short {
+    display: inline;
+  }
+}
+
 .controller .cue-preview-label {
   font-size: clamp(1.18rem, 0.95rem + 1vw, 1.5rem);
   font-weight: 800;

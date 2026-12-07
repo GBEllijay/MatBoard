@@ -204,5 +204,6 @@
   "seededSizeMockHelp": "Cualquier número de 2 a {{max}}. Por cabezas de serie es lo predeterminado. Con 3 atletas, pelean la 2.ª contra la 3.ª cabeza de serie, quien pierda enfrenta a la 1.ª y quienes ganen se enfrentan en la final. Con 5, se abre con la 4.ª contra la 5.ª, y la 1.ª, 2.ª y 3.ª reciben bye. Con 7, el bye es para la 1.ª cabeza de serie. De ocho en adelante, y cualquier otro número personalizado, se completa hasta la siguiente potencia de dos con esos mismos byes por cabeza de serie. Toca un tamaño para aplicarlo. Los nombres que caben se quedan. Los resultados de este tablero se borran. El torneo simulado se queda en 16.",
   "switchingClears": "Si cambias a {{placement}}, se borran los resultados y se rehace el sorteo. Los nombres quedan en el orden de cabezas de serie.",
   "placedFromRoster": "Se colocaron {{count}} desde el Bracket Roster.",
-  "placedFromCheckIn": "Se colocaron {{count}} desde el check-in."
+  "placedFromCheckIn": "Se colocaron {{count}} desde el check-in.",
+  "athleteNamePlaceholder": "Nombre de atleta"
 }

@@ -205,5 +205,5 @@
   "switchingClears": "Si cambias a {{placement}}, se borran los resultados y se rehace el sorteo. Los nombres quedan en el orden de cabezas de serie.",
   "placedFromRoster": "Se colocaron {{count}} desde el Bracket Roster.",
   "placedFromCheckIn": "Se colocaron {{count}} desde el check-in.",
-  "athleteNamePlaceholder": ""
+  "athleteNamePlaceholder": "Nombre de atleta"
 }
