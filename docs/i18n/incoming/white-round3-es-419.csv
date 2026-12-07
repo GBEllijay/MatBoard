@@ -1,0 +1,8 @@
+key,english,translation,notes
+common:none,None,Ninguno,Reused from the earlier White catalog (option label “None”). Here it is the start-signal chip: no start sound.
+common:tournament,Tournament,Torneo,Reused from the earlier White catalog. Bracket headline pill default.
+scoreboard:openClass,Open,Absoluto,"Open weight class (not the verb Open). Glossary: Open/Absolute = Absoluto. No max_length in the source. “Absoluto” is 8 characters vs English “Open” (4); if it clips beside the clock, fallback “Abs.” (4)."
+scoreboard:scoreAriaPoints,Points: {{value}},Puntos: {{value}},Full-word aria label. {{value}} kept exactly.
+scoreboard:scoreAriaAdvantages,Advantages: {{value}},Ventajas: {{value}},Full-word aria label. {{value}} kept exactly.
+scoreboard:scoreAriaPenalties,Penalties: {{value}},Penalizaciones: {{value}},Full-word aria label. {{value}} kept exactly.
+brackets:athleteNamePlaceholder,Name for the bracket,Nombre de atleta,Athlete-name hint (not the name of the bracket). Neutral: no article (avoids “del atleta”). Alternative if a more natural masculine fallback is preferred: “Nombre del atleta”.
