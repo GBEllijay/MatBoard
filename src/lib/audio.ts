@@ -74,7 +74,7 @@ export const BEGIN_CUE_URL = '/sounds/combate.mp3';
 
 /**
  * Cue-only trim in front of the volume slider on the clean voice path.
- * The take already peaks near -1 dBFS, so 1 plays it at its own level.
+ * The take already peaks under -1 dBFS, so 1 plays it at its own level.
  * Mute and the volume slider still apply. Extra loud multiplies
  * VOICE_EXTRA_BOOST before the safety limiter. No drive, no WaveShaper.
  */
@@ -87,10 +87,9 @@ const PAROU_CUE_GAIN = 1;
  * compressor will use). Knee is 0 so it only catches a peak. The synth
  * bus's drive, makeup, and tanh clipper are not in this path.
  *
- * Chrome OfflineAudioContext render of both takes through this limiter
- * (gain → DynamicsCompressor → destination), no sample at or above 0.98:
- *   gain 1.00 → Combate peak -0.42 dB, Parou peak -0.38 dB
- *   gain 1.05 → Combate peak -0.23 dB, Parou peak -0.19 dB
+ * The Dec 6 takes peak around -1.5 to -1.8 dB, under this threshold.
+ * The same limiter kept the previous hard-limited files under 0 dBFS
+ * at gain 1 and at the extra-loud boost, with no sample at 0.98.
  */
 export const VOICE_LIMIT = {
   threshold: -1,
@@ -102,8 +101,7 @@ export const VOICE_LIMIT = {
 
 /**
  * Extra loud on a recorded cue. About +0.4 dB, in front of VOICE_LIMIT.
- * The takes are already at the ceiling, so a bigger boost drives the
- * limiter into clipping. The render above is the check that 1.05 stays clean.
+ * These takes are not hard-limited, and this boost stays under the limiter.
  */
 export const VOICE_EXTRA_BOOST = 1.05;
 

@@ -72,6 +72,6 @@ test('Combate is the training start, not an end-cue button, and stays off the sy
 test('trimmed Parou stays on the same URL and the follow wait matches the shorter clip', () => {
   assert.match(audio, /const PAROU_URL = '\/sounds\/parou-stop-gaming-mic\.mp3'/);
   assert.match(audio, /export const PAROU_FOLLOW_MS = 2800/);
-  assert.match(audio, /trimmed at 0\.90s/);
+  assert.match(audio, /Trimmed to the speech/);
   assert.doesNotMatch(audio, /return 3700/);
 });

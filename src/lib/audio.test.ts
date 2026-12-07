@@ -267,11 +267,8 @@ test('recorded voice gain is the file trim times the slider, with a small clean 
 });
 
 /**
- * ffmpeg stand-in for the clean voice path. The real chain is an
- * OfflineAudioContext DynamicsCompressor (see the VOICE_LIMIT comment):
- * Chrome peaked Combate / Parou at -0.42 / -0.38 dB with gain 1, and
- * -0.23 / -0.19 dB at VOICE_EXTRA_BOOST, with no sample at 0.98 or above.
- * This approximation is volume, then acompressor near -1 dB, no asoftclip.
+ * ffmpeg stand-in for the clean voice path: volume, then acompressor near
+ * -1 dB, no asoftclip. The real chain is the DynamicsCompressor in VOICE_LIMIT.
  */
 test('ffmpeg approximation of the clean voice path does not clip', async () => {
   const audio = await freshAudio();
