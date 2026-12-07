@@ -955,7 +955,7 @@ export function TournamentPage() {
               {t('brackets:whiteSizeHelp', { max: sizeMax })}</>
           ) : (
             <>
-              {t(competitionSuite && !plainCoach ? 'brackets:coachSizeSaveHelp' : 'brackets:coachSizeMockHelp', { max: sizeMax })}
+              {t(competitionSuite && !plainCoach ? 'brackets:seededSizeSaveHelp' : 'brackets:seededSizeMockHelp', { max: sizeMax })}
             </>
           )}
         </p>

@@ -2517,10 +2517,10 @@
   "brackets:whiteSizeHelp": {
     "context": "Tournament · White size help"
   },
-  "brackets:coachSizeSaveHelp": {
+  "brackets:seededSizeSaveHelp": {
     "context": "Tournament · size help"
   },
-  "brackets:coachSizeMockHelp": {
+  "brackets:seededSizeMockHelp": {
     "context": "Tournament · size help"
   },
   "brackets:switchingClears": {
