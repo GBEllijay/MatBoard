@@ -1497,14 +1497,14 @@ test('Terms do not include a Practical Benchmarks section for the public or an a
   try {
     assert.equal(document.getElementById('practical-benchmarks'), null);
     const legal = document.querySelector('.legal')?.textContent ?? '';
-    assert.doesNotMatch(legal, /Practical Benchmarks|pages\.dev|\balpha\b|this build includes|buy flow does not collect/i);
-    assert.match(legal, /4\. Your Cloud Storage Account/);
-    assert.match(legal, /16\. Contact/);
+    assert.doesNotMatch(legal, /Practical Benchmarks|pages\.dev|\balpha\b|TBD|TODO|\[|this build includes|buy flow does not collect/i);
+    assert.match(legal, /4\. License/);
+    assert.match(legal, /21\. Contact/);
     assert.equal(
       BENCHMARK_DISCLAIMER_MEDIUM,
       'Advantage does not set requirements. Your federation and your instructor decide all actual promotion requirements.',
     );
-    assert.match(document.body.textContent ?? '', /Last updated: December 3, 2026/);
+    assert.match(document.body.textContent ?? '', /Last updated: December 8, 2026/);
   } finally {
     unmount(page);
     close();
