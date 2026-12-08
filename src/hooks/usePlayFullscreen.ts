@@ -67,8 +67,9 @@ export function usePlayFullscreen(options?: PlayFullscreenOptions) {
 
   const enter = useCallback(async () => {
     if (!fullscreenSupported()) return false;
-    const ok = await requestPageFullscreen();
-    const on = Boolean(fullscreenElement()) || ok;
+    await requestPageFullscreen();
+    // A failed or ignored request must not paint play--fs. MatchDisplay reads this flag.
+    const on = Boolean(fullscreenElement());
     setActive(on);
     setBlocked(!on);
     return on;
@@ -93,17 +94,14 @@ export function usePlayFullscreen(options?: PlayFullscreenOptions) {
   useEffect(() => {
     if (!auto || !supported || !landscape || active) return;
     let cancelled = false;
-    void requestPageFullscreen().then((ok) => {
+    void requestPageFullscreen().then(() => {
       if (cancelled) {
         void exitPageFullscreen();
         return;
       }
-      if (ok || fullscreenElement()) {
-        setActive(true);
-        setBlocked(false);
-      } else {
-        setBlocked(true);
-      }
+      const on = Boolean(fullscreenElement());
+      setActive(on);
+      setBlocked(!on);
     });
     return () => {
       cancelled = true;
@@ -116,17 +114,14 @@ export function usePlayFullscreen(options?: PlayFullscreenOptions) {
     const onGesture = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest('a, button, .sheet, input, textarea, select, .play-exit, .tv-tip, .week-cast__options')) return;
-      void requestPageFullscreen().then((ok) => {
+      void requestPageFullscreen().then(() => {
         if (cancelled) {
           void exitPageFullscreen();
           return;
         }
-        if (ok || fullscreenElement()) {
-          setActive(true);
-          setBlocked(false);
-        } else {
-          setBlocked(true);
-        }
+        const on = Boolean(fullscreenElement());
+        setActive(on);
+        setBlocked(!on);
       });
     };
     window.addEventListener('pointerdown', onGesture, true);

@@ -42,7 +42,9 @@ export async function requestElementFullscreen(el: HTMLElement): Promise<Fullscr
   if (typeof target.webkitRequestFullscreen === 'function') {
     try {
       target.webkitRequestFullscreen();
-      return 'webkit';
+      // The prefix does not return a promise and does not throw when the
+      // browser ignores the call. Active UI must follow the element, not the call.
+      return fullscreenElement() ? 'webkit' : 'unsupported';
     } catch {
       return 'unsupported';
     }
@@ -52,7 +54,7 @@ export async function requestElementFullscreen(el: HTMLElement): Promise<Fullscr
 
 export async function requestPageFullscreen(): Promise<boolean> {
   const result = await requestElementFullscreen(document.documentElement);
-  return result !== 'unsupported';
+  return result !== 'unsupported' && Boolean(fullscreenElement());
 }
 
 type WebkitVideo = HTMLVideoElement & {

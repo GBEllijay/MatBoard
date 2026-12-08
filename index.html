@@ -18,6 +18,38 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      /* Display popup: ask for fullscreen while the opener's click can still
+         count as a user gesture. A new window does not inherit fullscreen, and
+         noopener means the controller cannot ask on this document itself. */
+      (function () {
+        try {
+          if (!/[?&]displayFs=1(?:&|$)/.test(location.search)) return;
+          var root = document.documentElement;
+          if (typeof root.requestFullscreen === 'function') {
+            var pending;
+            try {
+              pending = root.requestFullscreen({ navigationUI: 'hide' });
+            } catch (e) {
+              try {
+                pending = root.requestFullscreen();
+              } catch (e2) {
+                return;
+              }
+            }
+            if (pending && typeof pending.catch === 'function') {
+              pending.catch(function () {
+                try {
+                  root.requestFullscreen();
+                } catch (e3) {}
+              });
+            }
+          } else if (typeof root.webkitRequestFullscreen === 'function') {
+            root.webkitRequestFullscreen();
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -30,3 +30,13 @@ export function displayFocusId(focus: DisplayFocus): string {
 export function controllerFocusPath(focus?: DisplayFocus): string {
   return focus ? `/match/control?focus=${focus}` : '/match/control';
 }
+
+/**
+ * Bring the control that matches a scoreboard tap into view.
+ * Do not focus it. Focusing a text field opens the on-screen keyboard,
+ * and that is only supposed to happen when the coach taps the field.
+ */
+export function revealControllerField(el: HTMLElement | null): void {
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}

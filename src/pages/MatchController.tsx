@@ -27,12 +27,16 @@ import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
 import { StartCueControls } from '../components/StartCueControls';
 import { declareMatchOutcome, isLeftoverLinkedBout, scoreboardPath, visibleOutcomeBanner } from '../lib/bracketBout';
 import { kidsBoardClass } from '../lib/kidsScoreboard';
-import { openDisplayWindow, openOrCastDisplay } from '../lib/cast';
+import { openDisplayWindow } from '../lib/cast';
 import { formatMmSs } from '../lib/format';
+import { fullscreenSupported, requestPageFullscreen } from '../lib/fullscreen';
 import { isListedRound, MATCH_ROUND_OPTIONS } from '../lib/matchRound';
 import { durationOptions, MATCH_LENGTH_RANGE } from '../lib/timeWheel';
 import { WheelPicker } from '../components/WheelPicker';
-import { competitorFocus, displayFocusId, parseDisplayFocus } from '../lib/matchFocus';
+import { ControllerFullscreenButton } from '../components/FullscreenToggle';
+import { competitorFocus, displayFocusId, parseDisplayFocus, revealControllerField } from '../lib/matchFocus';
+import { DISPLAY_FULLSCREEN_STATE, displayLaunch } from '../lib/scoreboardFullscreen';
+import { readRoundsDeviceEnv } from '../lib/roundsFullscreen';
 import {
   defaultCompetitorName,
   dispatchMatch,
@@ -55,7 +59,6 @@ import { t, tx } from '../i18n/t.ts';
 export function MatchControllerPage() {
   const match = useMatchState();
   const [, setTick] = useState(0);
-  const [castNote, setCastNote] = useState('');
   const [tvHelpOpen, setTvHelpOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -82,13 +85,7 @@ export function MatchControllerPage() {
     const run = () => {
       const el = document.getElementById(id);
       if (!(el instanceof HTMLElement)) return;
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      if (el instanceof HTMLInputElement) {
-        el.focus({ preventScroll: true });
-        el.select();
-      } else {
-        el.focus({ preventScroll: true });
-      }
+      revealControllerField(el);
     };
     const raf = window.requestAnimationFrame(run);
     return () => window.cancelAnimationFrame(raf);
@@ -105,30 +102,24 @@ export function MatchControllerPage() {
     true,
   );
 
-  const onCast = async () => {
-    void unlockAudio();
-    try {
-      const mode = await openOrCastDisplay({
+  const openDisplay = () => {
+    if (IOS_WHITE_BUNDLE) {
+      navigate(board.originPath(scoreboardPath(linkedId)));
+      return;
+    }
+    const launch = displayLaunch(readRoundsDeviceEnv(), false);
+    if (launch === 'popup') {
+      openDisplayWindow({
         fromSuite: suite.fromSuite,
         fromUnlimited: suite.fromUnlimited,
         fromWhite: suite.fromWhite,
         whiteBoard: board.whiteBoard,
         kidsSkin: board.kidsSkin,
       });
-      setCastNote(
-        IOS_WHITE_BUNDLE
-          ? t('scoreboard:showTheDisplayOnYourTvWithAirplay')
-          : mode === 'cast'
-            ? t('scoreboard:displaySentToTheChosenScreen')
-            : t('scoreboard:scoreboardOpenedInANewWindowOnThis'),
-      );
-    } catch {
-      setCastNote(
-        IOS_WHITE_BUNDLE
-          ? t('scoreboard:showTheDisplayOnYourTvWithAirplay')
-          : t('scoreboard:castCanceledUseOpenDisplayIfYouWant'),
-      );
+      return;
     }
+    if (fullscreenSupported()) void requestPageFullscreen();
+    navigate(board.originPath(scoreboardPath(linkedId)), { state: DISPLAY_FULLSCREEN_STATE });
   };
 
   return (
@@ -143,28 +134,9 @@ export function MatchControllerPage() {
               <Link to={suite.withFrom('/tournament')} className="chip chip--keep">
                 {t('scoreboard:backToBracket')}</Link>
             ) : null}
-            <button
-              type="button"
-              className="chip"
-              onClick={() => {
-                if (IOS_WHITE_BUNDLE) {
-                  navigate(board.originPath(scoreboardPath(linkedId)));
-                  return;
-                }
-                openDisplayWindow({
-                  fromSuite: suite.fromSuite,
-                  fromUnlimited: suite.fromUnlimited,
-                  fromWhite: suite.fromWhite,
-                  whiteBoard: board.whiteBoard,
-                  kidsSkin: board.kidsSkin,
-                });
-              }}
-            >
+            <button type="button" className="chip" onClick={openDisplay}>
               {t('scoreboard:display')}</button>
-            {IOS_WHITE_BUNDLE ? null : (
-              <button type="button" className="chip chip--gold" onClick={() => void onCast()}>
-                {t('scoreboard:cast')}</button>
-            )}
+            {IOS_WHITE_BUNDLE ? null : <ControllerFullscreenButton />}
           </>
         }
       />
@@ -312,7 +284,6 @@ export function MatchControllerPage() {
             {t('scoreboard:easterEgg')}</label>
           <p className="cast-note">{t('scoreboard:easterHelper')}</p>
         </fieldset>
-        {castNote ? <p className="cast-note">{castNote}</p> : null}
       </section>
 
       {refNeeded ? (

@@ -60,6 +60,24 @@ export async function openOrCastDisplay(options?: {
   return 'window';
 }
 
+/**
+ * Gym-TV popup. `noopener` means this page cannot call requestFullscreen on
+ * the new document, and a new document does not keep the opener's fullscreen.
+ * `displayFs=1` tells the scoreboard page to ask itself, while the user
+ * activation from this click can still be alive (see index.html).
+ */
+export function displayPopupUrl(options?: {
+  fromSuite?: boolean;
+  fromUnlimited?: boolean;
+  fromWhite?: boolean;
+  whiteBoard?: boolean;
+  kidsSkin?: KidsSkinId | null;
+}): string {
+  const url = new URL(displayUrl(options));
+  url.searchParams.set('displayFs', '1');
+  return url.toString();
+}
+
 export function openDisplayWindow(options?: {
   fromSuite?: boolean;
   fromUnlimited?: boolean;
@@ -67,5 +85,5 @@ export function openDisplayWindow(options?: {
   whiteBoard?: boolean;
   kidsSkin?: KidsSkinId | null;
 }): void {
-  window.open(displayUrl(options), 'matboard-display', 'popup,noopener,noreferrer,width=1280,height=720');
+  window.open(displayPopupUrl(options), 'matboard-display', 'popup,noopener,noreferrer,width=1280,height=720');
 }
