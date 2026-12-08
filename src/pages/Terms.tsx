@@ -7,9 +7,6 @@ import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
 import { isAlphaSiteInBrowser, isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { TermsPageOnMain } from './termsOnMain';
 
-const PRACTICAL_BENCHMARKS_TERMS =
-  'Advantage does not set requirements and does not include a list of Practical Benchmarks. A new belt starts with three editable starter prompts (black belt and up start with one blank card instead), which are seeds, not requirements, and the Practical Benchmarks feature is a place to keep the benchmarks you or your coach add. They are general guidance only, not an official curriculum, a promotion standard, or a replacement for instruction from a qualified coach. Every academy and coach sees things differently. Always review and adjust the benchmarks with your coach, who has the final say on your progress and promotions. For children, a parent or guardian is responsible for deciding what their child trains and when. Advantage App, LLC does not set, guarantee, or award belt promotions.';
-
 function SupportEmail() {
   return <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>;
 }
@@ -48,9 +45,7 @@ function GatedTermsPage() {
           These Terms of Service (“Terms”) are a binding agreement between you and Advantage App,
           LLC (“Advantage,” “we,” “us,” or “our”) governing access to and use of the Advantage
           application and related websites, including{' '}
-          <a href="https://advantagebjjtimer.com">https://advantagebjjtimer.com</a> and{' '}
-          <a href="https://matboard.pages.dev">https://matboard.pages.dev</a> (collectively, the
-          “Service”).
+          <a href="https://advantagebjjtimer.com">https://advantagebjjtimer.com</a> (the “Service”).
         </p>
         <p>
           By accessing or using the Service, you agree to these Terms. If you do not agree, do not
@@ -136,26 +131,13 @@ function GatedTermsPage() {
 
       {alpha && (
         <section>
-          <h3>{num()}. Alpha Access</h3>
-          <p>
-            Advantage Instructor Edition costs $49.99 as a one-time purchase, once it’s offered for sale.
-            Advantage Pro is currently in alpha testing and is not offered for sale. We may provide free alpha access codes on request. To request one, email{' '}
-            <SupportEmail />. Alpha features are provided “as is.” They may change, be incomplete,
-            contain errors, or lose data, and we may end alpha access at any time. Alpha access does
-            not guarantee future free access or any particular price.
-          </p>
-        </section>
-      )}
-
-      {alpha && (
-        <section>
           <h3>{num()}. Your Cloud Storage Account</h3>
           <p>
             Advantage Student Edition, Advantage Instructor Edition, and Advantage Pro save plans, photos,
             videos, and related files to a cloud storage account that you own and control. The cloud
             options are Google Drive, OneDrive, and Google Photos. Google Drive is available now.
             Google Photos can be connected so Media Console can pick albums and photos from the gym’s
-            library. OneDrive connects when this build includes it.
+            library.
           </p>
           <ul>
             <li>
@@ -185,11 +167,10 @@ function GatedTermsPage() {
             provide the features you use, in accordance with the permissions you grant and our{' '}
             <Link to="/privacy">Privacy Policy</Link>.
           </p>
-          <h4>5.1 Purchase acknowledgment</h4>
+          <h4>4.1 Purchase acknowledgment</h4>
           <p>
             Buyers of Advantage Student Edition, Advantage Instructor Edition, and Advantage Pro must
-            accept the statement below. The buy flow does not collect that acceptance yet. It will be
-            required at checkout when those tiers go on sale:
+            accept the statement below before checkout:
           </p>
           <p>
             “I understand that Advantage Student Edition, Advantage Instructor Edition, and Advantage Pro
@@ -245,7 +226,7 @@ function GatedTermsPage() {
               Advantage Student Edition, Advantage Instructor Edition, and Advantage Pro work best when
               connected to your own cloud storage account so they can save and open plans, photos, and
               videos. Google Drive is available now. Google Photos can be connected for Media Console.
-              OneDrive connects when this build includes it. Setting up and connecting that account is
+              Setting up and connecting that account is
               your responsibility. Advantage App, LLC does not provide, manage, or back up your storage.
             </p>
             <p>
@@ -362,13 +343,6 @@ function GatedTermsPage() {
           our consent; we may assign them in connection with a reorganization or sale.
         </p>
       </section>
-
-      {alpha && (
-        <section id="practical-benchmarks">
-          <h3>{num()}. Practical Benchmarks</h3>
-          <p>{PRACTICAL_BENCHMARKS_TERMS}</p>
-        </section>
-      )}
 
       <section>
         <h3>{num()}. Contact</h3>

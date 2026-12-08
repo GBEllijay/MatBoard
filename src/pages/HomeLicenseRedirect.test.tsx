@@ -116,8 +116,7 @@ test('licensed: `/` stays on the public homepage with no Open my apps button', a
   assert.match(host.textContent ?? '', /Win by Advantage/);
   assert.equal(openMyApps(host), null);
   const alpha = [...host.querySelectorAll('a')].find((node) => node.textContent?.trim() === 'Alpha test login');
-  assert.ok(alpha, 'Alpha test login footer link should remain');
-  assert.equal(alpha.getAttribute('href'), '/account');
+  assert.equal(alpha, undefined);
   assert.doesNotMatch(host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(host.querySelector('[data-home="products"]'), null);
   done();

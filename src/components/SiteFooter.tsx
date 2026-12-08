@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { AlphaTesterLink } from './AlphaTesterLink';
 import { UpdateToLatestButton } from './UpdateToLatestButton';
 import { tx, t } from '../i18n/t.ts';
@@ -13,8 +12,7 @@ import {
 
 export function SiteFooter({
   hideAccount = false,
-}: { hideAccount?: boolean; alphaTesters?: boolean } = {}) {
-  const trimPublic = isPublicHostGateInBrowser();
+}: { hideAccount?: boolean } = {}) {
   return (
     <footer className="site-footer">
       <p>{tx(SITE_OWNER_LINE)}</p>
@@ -25,7 +23,7 @@ export function SiteFooter({
       <LanguageFooter />
       <nav className="site-footer__legal" aria-label={t('ios:helpAndLegal')}>
         {hideAccount ? null : <Link to="/account">{t('common:account')}</Link>}
-        {trimPublic ? null : <AlphaTesterLink />}
+        <AlphaTesterLink />
         <Link to="/faq">{t('ios:faq')}</Link>
         <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
         <Link to="/terms">{t('common:termsOfService')}</Link>

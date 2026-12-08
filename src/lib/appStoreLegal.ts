@@ -517,7 +517,7 @@ export const APP_STORE_PRIVACY: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'Restore Purchases asks Apple to sync purchases for that Apple ID and then unlocks the App if Apple reports the one-time Unlock or an active Advantage Monthly subscription. The preview session count is stored on the device and in the iOS Keychain only. It is not an account, and it is not sent to Advantage App, LLC. Reinstalling the App does not reset that count. You can manage or cancel Advantage Monthly, and request a refund, in your Apple ID settings or at https://apps.apple.com/account/subscriptions.',
+          text: 'Restore Purchases asks Apple to sync purchases for that Apple ID and then unlocks the App if Apple reports the one-time Unlock or an active Advantage Monthly subscription. The free session count is stored on the device and in the iOS Keychain only. It is not an account, and it is not sent to Advantage App, LLC. Reinstalling the App does not reset that count. You can manage or cancel Advantage Monthly, and request a refund, in your Apple ID settings or at https://apps.apple.com/account/subscriptions.',
         },
         {
           type: 'p',

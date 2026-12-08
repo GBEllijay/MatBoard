@@ -212,9 +212,12 @@ test('phone-width storefront nav keeps Scoreboard, Round timer, and Brackets on 
   assert.match(css, /@media \(max-width: 600px\) \{\s*\.home\.home--store \.sf-nav-links \{[^}]*gap:\s*8px/s);
 });
 
-test('the homepage footer has an Alpha test login link and a 44px tap target', () => {
+test('the homepage footer mounts the alpha login link behind the alpha-tester check, with a 44px tap target', () => {
   const page = readFileSync(new URL('../pages/Storefront.tsx', import.meta.url), 'utf8');
+  const link = readFileSync(new URL('../components/AlphaTesterLink.tsx', import.meta.url), 'utf8');
   assert.match(page, /<AlphaTesterLink \/>/);
+  assert.doesNotMatch(page, /trimPublic \? null : <AlphaTesterLink/);
+  assert.match(link, /useAlphaTesterAccess\(\)/);
   assert.doesNotMatch(page, /Open the app|sf-edition-entry|Alpha testers/);
   assert.match(page, /to="\/faq">\{t\('ios:faq'\)\}</);
   const faq = page.indexOf('to="/faq"');

@@ -1,5 +1,4 @@
 import { LegalContact, LegalPage } from '../components/LegalPage';
-import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
 import { VOICE_COMMANDS_PRIVACY } from '../lib/voiceCommands';
 
 export function PrivacyPageOnMain() {
@@ -13,9 +12,7 @@ export function PrivacyPageOnMain() {
         <p>
           Advantage App, LLC (“Advantage,” “we,” “us,” or “our”) operates the Advantage web
           application available at{' '}
-          <a href="https://advantagebjjtimer.com">https://advantagebjjtimer.com</a> and related
-          hosts such as <a href="https://matboard.pages.dev">https://matboard.pages.dev</a> (the
-          “Service”).
+          <a href="https://advantagebjjtimer.com">https://advantagebjjtimer.com</a> (the “Service”).
         </p>
         <p>
           This Privacy Policy describes how we collect, use, store, and share information when you
@@ -77,13 +74,13 @@ export function PrivacyPageOnMain() {
           deliver and protect the Service.
         </p>
         <p>
-          (e) Purchase and alpha-request information, as described in section 4. Advantage does not
+          (e) Purchase information, as described in section 4. Advantage does not
           receive or store your card number.
         </p>
       </section>
 
       <section>
-        <h3>4. Payments and Alpha Requests</h3>
+        <h3>4. Payments</h3>
         <p>
           When you buy on our website, Stripe collects your payment details. We receive limited
           purchase information from Stripe, such as your email address, what you bought, and the
@@ -91,9 +88,7 @@ export function PrivacyPageOnMain() {
           Store or Google Play, Apple or Google collects your payment details and handles refunds
           under its own refund rules. We do not receive your card details or your Apple or Google
           account email from those stores, only confirmation of what was purchased so we can unlock
-          it. If you email us for an alpha code, we keep your email
-          address and message to reply and manage your access. That address is{' '}
-          <a href={`mailto:${SITE_FEEDBACK_EMAIL}`}>{SITE_FEEDBACK_EMAIL}</a>.
+          it.
         </p>
       </section>
 
@@ -103,7 +98,7 @@ export function PrivacyPageOnMain() {
           We use information to provide, operate, secure, maintain, and improve the Service; to
           authenticate you and maintain cloud connections you request; to enable Instructor Edition,
           Pro, and related features that depend on your cloud storage; to unlock a purchase and
-          provide support; to reply to alpha-access requests; to communicate with you about the
+          provide support; to communicate with you about the
           Service when you contact us; and to comply with law.
         </p>
         <p>
@@ -141,8 +136,8 @@ export function PrivacyPageOnMain() {
           app. Cloud files remain under your cloud account until you delete or change them there.
           Connection credentials and tokens are kept only as needed to provide the connection you
           requested. Server logs are retained as reasonably necessary for security and operations.
-          Purchase information we receive from Stripe, and email you send us to request an alpha
-          code, is kept as needed to unlock the purchase, provide support, and manage that access.
+          Purchase information we receive from Stripe is kept as needed to unlock the purchase and
+          provide support.
         </p>
       </section>
 

@@ -21,6 +21,8 @@ test('the public footer Alpha test login link goes to /account, not the Pro mark
   assert.equal(ALPHA_TESTER_CODE_PATH, '/editions/pro');
   assert.equal(ALPHA_TESTER_SIGN_IN_PATH, '/account');
   const link = readFileSync(new URL('../components/AlphaTesterLink.tsx', import.meta.url), 'utf8');
+  assert.match(link, /useAlphaTesterAccess\(\)/);
+  assert.match(link, /if \(!alpha\) return null/);
   assert.match(link, /to=\{ALPHA_TESTER_SIGN_IN_PATH\}/);
   assert.doesNotMatch(link, /ALPHA_TESTER_CODE_PATH|PRODUCTS_PATH|alphaTesterHref/);
   assert.equal(ALPHA_TESTER_REQUEST_SUBJECT, 'Advantage Pro Alpha Tester request');

@@ -2,16 +2,21 @@
  * FAQ search, expand, and keyboard. Layout itself is checked in the browser.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Window } from 'happy-dom';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
+import { SiteFooter } from '../components/SiteFooter.tsx';
+import { UpdateToLatestButton } from '../components/UpdateToLatestButton.tsx';
 import { FaqPage } from './Faq.tsx';
 import { PrivacyPage } from './Privacy.tsx';
 import { TermsPage } from './Terms.tsx';
-import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
+import { hasAlphaTesterAccess } from '../lib/alphaTesterAccess.ts';
+import { clearEntitlementToken, doorOpen, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
 import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
+import { setWhiteUnlocked } from '../lib/whiteUnlock.ts';
 
 const PUBLIC_FAQ_QUESTIONS = [
   'What does Advantage BJJ Scoreboard open?',
@@ -145,7 +150,7 @@ test('signed-out /faq on the public host matches the live copy and does not set 
   assert.deepEqual(questions, PUBLIC_FAQ_QUESTIONS);
   assert.doesNotMatch(page.host.textContent ?? '', /Student Edition|Journal and mat time|Starting out/);
   assert.doesNotMatch(page.host.textContent ?? '', /Sign in or create a login/);
-  assert.match(page.host.textContent ?? '', /Alpha test login/);
+  assert.doesNotMatch(page.host.textContent ?? '', /Alpha test login/);
   assert.doesNotMatch(page.host.textContent ?? '', /This app is still in Alpha Testing/);
   assert.equal(robotsMeta(), null);
   unmount(page);
@@ -185,7 +190,7 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     const text = page.host.textContent ?? '';
     assert.match(text, /Advantage App, LLC/, name);
     assert.match(text, name === 'privacy' ? /Last updated: December 5, 2026/ : /Last updated: November 23, 2026/, name);
-    assert.match(text, /Alpha test login/, name);
+    assert.doesNotMatch(text, /Alpha test login/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.doesNotMatch(text, /81 Ward Lane/, name);
     assert.equal(robotsMeta(), null, name);
@@ -258,7 +263,7 @@ test('signed-out Privacy uses “users,” drops drafts, media choices, and alph
   setWindowUrl('http://localhost/faq');
 });
 
-test('signed-in alpha tester sees every Terms and Privacy section as before', () => {
+test('signed-in alpha tester still sees the edition terms and privacy, without alpha or preview copy', () => {
   const close = openAlphaDoor();
   const terms = mount(<TermsPage />);
   const termsText = terms.host.textContent ?? '';
@@ -270,10 +275,10 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   assert.match(termsText, /The Service may interoperate with Google and other third parties/);
   assert.match(termsText, /CLOUD-DEPENDENT FEATURES WILL REMAIN AVAILABLE/);
   assert.match(termsText, /your cloud accounts/);
-  assert.match(termsText, /4\. Alpha Access/);
-  assert.match(termsText, /5\. Your Cloud Storage Account/);
-  assert.match(termsText, /17\. Practical Benchmarks/);
-  assert.match(termsText, /18\. Contact/);
+  assert.doesNotMatch(termsText, /Alpha Access|Practical Benchmarks|pages\.dev|this build includes|buy flow does not collect/i);
+  assert.match(termsText, /4\. Your Cloud Storage Account/);
+  assert.match(termsText, /4\.1 Purchase acknowledgment/);
+  assert.match(termsText, /16\. Contact/);
   assert.match(termsText, /Alpha test login/);
   assert.doesNotMatch(termsText, /This app is still in Alpha Testing/);
   assert.doesNotMatch(termsText, /81 Ward Lane/);
@@ -287,13 +292,142 @@ test('signed-in alpha tester sees every Terms and Privacy section as before', ()
   assert.match(privacyText, /2\. Cloud Storage and Your Files/);
   assert.match(privacyText, /to enable Instructor Edition, Pro, and related features/);
   assert.match(privacyText, /12\. Contact/);
-  assert.match(privacyText, /Payments and Alpha Requests/);
-  assert.match(privacyText, /If you email us for an alpha code/);
-  assert.match(privacyText, /to reply to alpha-access requests/);
-  assert.match(privacyText, /email you send us to request an alpha code/);
+  assert.match(privacyText, /4\. Payments/);
+  assert.doesNotMatch(privacyText, /Payments and Alpha Requests|alpha code|alpha-access|alpha-request|pages\.dev/i);
   assert.match(privacyText, /Alpha test login/);
   assert.doesNotMatch(privacyText, /This app is still in Alpha Testing/);
   assert.doesNotMatch(privacyText, /81 Ward Lane/);
   unmount(privacy);
   close();
+});
+
+const LEGAL_BANNED = /pages\.dev|\balpha\b|this build includes|buy flow does not collect|Practical Benchmarks/i;
+
+function legalArticle(host: HTMLElement): string {
+  return host.querySelector('.legal')?.textContent ?? '';
+}
+
+function assertCleanLegal(host: HTMLElement, name: string) {
+  const article = host.querySelector('.legal');
+  assert.ok(article instanceof HTMLElement, name);
+  assert.doesNotMatch(legalArticle(host), LEGAL_BANNED, name);
+  const numbers = [...article.querySelectorAll('h3')].map((heading) => Number(/^(\d+)\./.exec(heading.textContent ?? '')?.[1]));
+  assert.ok(numbers.length > 0, name);
+  assert.deepEqual(numbers, numbers.map((_, index) => index + 1), name);
+}
+
+function resetFooterAccess() {
+  localStorage.clear();
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setEntitlementConfigForTests({ signing: false, keys: [], legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
+  setStudentEditionUnlocked(false);
+  setWhiteUnlocked(false);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+}
+
+test('Terms and Privacy render with no preview host, alpha, or build-note strings', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('http://localhost/terms');
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  for (const [name, node] of [
+    ['terms-main', <TermsPage />],
+    ['privacy-main', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    assertCleanLegal(page.host, name);
+    unmount(page);
+  }
+
+  setWindowUrl('https://advantagebjjtimer.com/terms');
+  document.cookie = 'adv_public_gate=1';
+  for (const [name, node] of [
+    ['terms-public', <TermsPage />],
+    ['privacy-public', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    assertCleanLegal(page.host, name);
+    unmount(page);
+  }
+
+  const close = openAlphaDoor();
+  for (const [name, node] of [
+    ['terms-alpha', <TermsPage />],
+    ['privacy-alpha', <PrivacyPage />],
+  ] as const) {
+    const page = mount(node);
+    assertCleanLegal(page.host, name);
+    unmount(page);
+  }
+  close();
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  setWindowUrl('http://localhost/faq');
+});
+
+test('a non-alpha visitor and a paying White user see no update button or build number', () => {
+  resetFooterAccess();
+  setWindowUrl('https://advantagebjjtimer.com/');
+  const visitor = mount(<SiteFooter />);
+  assert.equal(visitor.host.querySelector('button.update-latest__button'), null);
+  assert.equal(visitor.host.querySelector('.update-latest__stamp'), null);
+  assert.doesNotMatch(visitor.host.textContent ?? '', /Update to latest|This build|Alpha test login/);
+  unmount(visitor);
+
+  const bare = mount(<UpdateToLatestButton />);
+  assert.equal(bare.host.querySelector('button.update-latest__button'), null);
+  unmount(bare);
+
+  setWhiteUnlocked(true);
+  assert.equal(doorOpen('white'), true);
+  assert.equal(hasAlphaTesterAccess(), false);
+  const buyer = mount(<SiteFooter />);
+  assert.equal(buyer.host.querySelector('button.update-latest__button'), null);
+  assert.doesNotMatch(buyer.host.textContent ?? '', /Update to latest|This build|Alpha test login/);
+  unmount(buyer);
+  setWhiteUnlocked(false);
+  setWindowUrl('http://localhost/faq');
+});
+
+test('an alpha tester still sees the update button and can reload onto the latest build', async () => {
+  resetFooterAccess();
+  const close = openAlphaDoor();
+  assert.equal(hasAlphaTesterAccess(), true);
+  const page = mount(<SiteFooter />);
+  const button = page.host.querySelector('button.update-latest__button');
+  assert.equal(button?.tagName, 'BUTTON');
+  assert.ok(button);
+  assert.match(button.textContent ?? '', /Update to latest/);
+  assert.match(page.host.querySelector('.update-latest__stamp')?.textContent ?? '', /This build/);
+  const login = [...page.host.querySelectorAll('a')].find((node) => node.textContent?.trim() === 'Alpha test login');
+  assert.equal(login?.getAttribute('href'), '/account');
+  assert.match(page.host.textContent ?? '', /Saved data on this device stays/);
+  const replaced: string[] = [];
+  const location = window.location;
+  const original = location.replace.bind(location);
+  location.replace = (url: string | URL) => {
+    replaced.push(String(url));
+  };
+  try {
+    await act(async () => {
+      button.dispatchEvent(new view.MouseEvent('click', { bubbles: true, cancelable: true }));
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    });
+  } finally {
+    location.replace = original;
+    unmount(page);
+    close();
+    setWindowUrl('http://localhost/faq');
+  }
+  assert.match(replaced[0] ?? '', /[?&]mbv=\d+/);
+});
+
+test('the iOS White bundle footer does not mount the update button', () => {
+  const footer = readFileSync('src/ios/IosFooter.tsx', 'utf8');
+  const home = readFileSync('src/ios/WhiteHome.tsx', 'utf8');
+  const button = readFileSync('src/components/UpdateToLatestButton.tsx', 'utf8');
+  assert.doesNotMatch(footer, /UpdateToLatestButton|update-latest|This build/);
+  assert.doesNotMatch(home, /UpdateToLatestButton|SiteFooter/);
+  assert.match(button, /useAlphaTesterAccess/);
+  assert.match(button, /readIosWhiteBuild|IOS_WHITE_BUNDLE/);
 });
