@@ -4,7 +4,9 @@ import test from 'node:test';
 import { verifyToken, type PrivateJwk, type PublicJwk } from '../lib/entitlementToken.ts';
 import { memoryEmailSender, resendEmailSender, type EmailSender } from './emailSender.ts';
 import { readInviteSelection } from './inviteSelections.ts';
-import { CODE_FAILED, handleLogin, type LoginEnv } from './loginAccount.ts';
+import { keyedHash, normalizeEmail as foldEmail } from './codeCrypto.ts';
+import { normalizeEmail as plainEmail } from './entitlements.ts';
+import { CODE_FAILED, INVITE_FAILED, handleLogin, type LoginEnv } from './loginAccount.ts';
 import { recordPurchase } from './purchaseRecords.ts';
 import {
   RESTORE_GENERIC,
@@ -412,6 +414,138 @@ test('a Resend rejection is logged, marked on the challenge, and returned to the
   } finally {
     console.error = original;
   }
+});
+
+async function inviteSignIn(f: Fixture, email: string, code: string, ip: string) {
+  return login(f, post('/api/login/invite', { email, code, password: 'student pass 1', deviceId: `invite-${ip}` }, ip));
+}
+
+async function emailCodeSignIn(f: Fixture, email: string, ip: string) {
+  const mailed = await requestCode(f, email, ip);
+  if (mailed.sent.length !== 1) return { mailed, signedIn: null as { status: number; body: Record<string, any> } | null };
+  const signedIn = await login(
+    f,
+    post(
+      '/api/login/code',
+      { email, challengeId: mailed.body.challengeId, code: mailed.code, password: 'student pass 1', deviceId: `code-${ip}` },
+      ip,
+    ),
+  );
+  return { mailed, signedIn };
+}
+
+test('a student code issued with Gmail dots matches that exact address on the invite tab and the emailed code', async () => {
+  const f = await fixture();
+  const owner = await ownerPro(f);
+  const issued = await issueStudent(f, owner.token, 'corie.lien@gmail.com');
+  const stored = await f.db
+    .prepare(`SELECT email_hash AS emailHash, email_hash_folded AS folded FROM student_codes WHERE code = ?`)
+    .bind(issued.code)
+    .first<{ emailHash: string; folded: string }>();
+  assert.equal(stored?.emailHash, await keyedHash(plainEmail('corie.lien@gmail.com'), PEPPER, 'email'));
+  assert.equal(stored?.folded, await keyedHash(foldEmail('corie.lien@gmail.com'), PEPPER, 'email'));
+  assert.notEqual(stored?.emailHash, stored?.folded);
+
+  const invited = await inviteSignIn(f, 'corie.lien@gmail.com', issued.code, '203.0.113.90');
+  assert.equal(invited.status, 200, JSON.stringify(invited.body));
+  assert.equal(invited.body.pass.student.gymId, owner.licenseId);
+  // The password is stored under the folded address, so the other spelling signs in too.
+  const daily = await login(f, post('/api/login/signin', { email: 'corielien@gmail.com', password: 'student pass 1', deviceId: 'later-phone' }));
+  assert.equal(daily.status, 200, JSON.stringify(daily.body));
+
+  const second = await issueStudent(f, owner.token, 'jamie.lee@gmail.com');
+  const byCode = await emailCodeSignIn(f, 'Jamie.Lee@gmail.com', '203.0.113.91');
+  assert.equal(byCode.mailed.sent.length, 1);
+  assert.equal(byCode.signedIn?.status, 200, JSON.stringify(byCode.signedIn?.body));
+  assert.equal(byCode.signedIn?.body.pass.student.gymId, owner.licenseId);
+  const row = await f.db.prepare(`SELECT status FROM student_codes WHERE code = ?`).bind(second.code).first<{ status: string }>();
+  assert.equal(row?.status, 'claimed');
+});
+
+test('a student code issued with Gmail dots matches the undotted address after the folded hash is stored', async () => {
+  const f = await fixture();
+  const owner = await ownerPro(f);
+  const forInvite = await issueStudent(f, owner.token, 'corie.lien@gmail.com');
+  const invited = await inviteSignIn(f, 'corielien@gmail.com', forInvite.code, '203.0.113.92');
+  assert.equal(invited.status, 200, JSON.stringify(invited.body));
+  assert.equal(invited.body.pass.student.gymId, owner.licenseId);
+
+  const forDots = await issueStudent(f, owner.token, 'a.b@gmail.com');
+  const byDots = await emailCodeSignIn(f, 'ab@gmail.com', '203.0.113.108');
+  assert.equal(byDots.mailed.sent.length, 1);
+  assert.equal(byDots.signedIn?.status, 200, JSON.stringify(byDots.signedIn?.body));
+  const dotRow = await f.db.prepare(`SELECT status FROM student_codes WHERE code = ?`).bind(forDots.code).first<{ status: string }>();
+  assert.equal(dotRow?.status, 'claimed');
+
+  const forCode = await issueStudent(f, owner.token, 'sam.ple+gym@gmail.com');
+  const byCode = await emailCodeSignIn(f, 'sample@gmail.com', '203.0.113.93');
+  assert.equal(byCode.mailed.sent.length, 1, 'Gmail plus-tags fold onto the address the gym typed');
+  assert.equal(byCode.signedIn?.status, 200, JSON.stringify(byCode.signedIn?.body));
+  const row = await f.db.prepare(`SELECT status FROM student_codes WHERE code = ?`).bind(forCode.code).first<{ status: string }>();
+  assert.equal(row?.status, 'claimed');
+});
+
+test('a student code issued without Gmail dots matches the dotted address', async () => {
+  const f = await fixture();
+  const owner = await ownerPro(f);
+  const forInvite = await issueStudent(f, owner.token, 'corielien@gmail.com');
+  const invited = await inviteSignIn(f, 'corie.lien@gmail.com', forInvite.code, '203.0.113.94');
+  assert.equal(invited.status, 200, JSON.stringify(invited.body));
+  assert.equal(invited.body.pass.student.gymId, owner.licenseId);
+
+  const forCode = await issueStudent(f, owner.token, 'sample@gmail.com');
+  const byCode = await emailCodeSignIn(f, 'sam.ple@gmail.com', '203.0.113.95');
+  assert.equal(byCode.mailed.sent.length, 1);
+  assert.equal(byCode.signedIn?.status, 200, JSON.stringify(byCode.signedIn?.body));
+});
+
+test('dots in a non-Gmail address are a different student, and an unknown address gets no email', async () => {
+  const f = await fixture();
+  const owner = await ownerPro(f);
+  const issued = await issueStudent(f, owner.token, 'corie.lien@yahoo.com');
+  const folded = await requestCode(f, 'corielien@yahoo.com', '203.0.113.96');
+  assert.equal(folded.sent.length, 0);
+  assert.equal(folded.body.message, RESTORE_GENERIC);
+  const wrongInvite = await inviteSignIn(f, 'corielien@yahoo.com', issued.code, '203.0.113.97');
+  assert.equal(wrongInvite.status, 400);
+  assert.equal(wrongInvite.body.error, INVITE_FAILED);
+
+  // Plus-tags are Gmail-only. A Yahoo plus-tag is not the same mailbox.
+  const plusCode = await issueStudent(f, owner.token, 'corie.lien+gym@yahoo.com');
+  const yahooExact = await requestCode(f, 'corie.lien@yahoo.com', '203.0.113.99');
+  assert.equal(yahooExact.sent.length, 1, 'the dotted Yahoo address still matches itself');
+  const yahooPlusStripped = await requestCode(f, 'corie.lien@yahoo.com', '203.0.113.100');
+  assert.equal(yahooPlusStripped.sent.length, 1, 'the second request is still the dotted address, not the plus-tag');
+  const plusAsPlain = await requestCode(f, 'corielien@yahoo.com', '203.0.113.106');
+  assert.equal(plusAsPlain.sent.length, 0);
+  const plusExact = await inviteSignIn(f, 'corie.lien+gym@yahoo.com', plusCode.code, '203.0.113.107');
+  assert.equal(plusExact.status, 200, JSON.stringify(plusExact.body));
+
+  const unknown = await requestCode(f, 'nobody.here@gmail.com', '203.0.113.101');
+  assert.equal(unknown.sent.length, 0);
+  assert.equal(unknown.body.message, RESTORE_GENERIC);
+
+  const exact = await inviteSignIn(f, 'corie.lien@yahoo.com', issued.code, '203.0.113.102');
+  assert.equal(exact.status, 200, JSON.stringify(exact.body));
+  assert.equal(exact.body.pass.student.gymId, owner.licenseId);
+});
+
+test('without the folded column, the exact typed Gmail address still matches and issue does not fail', async () => {
+  const f = await fixture();
+  const owner = await ownerPro(f);
+  await f.db.exec(`DROP INDEX IF EXISTS student_codes_email_hash_folded; ALTER TABLE student_codes DROP COLUMN email_hash_folded`);
+  const issued = await issueStudent(f, owner.token, 'corie.lien@gmail.com');
+  const exact = await inviteSignIn(f, 'Corie.Lien@gmail.com', issued.code, '203.0.113.103');
+  assert.equal(exact.status, 200, JSON.stringify(exact.body));
+  const undotted = await issueStudent(f, owner.token, 'sample@gmail.com');
+  assert.ok(undotted.code);
+  const dottedTyped = await emailCodeSignIn(f, 'sam.ple@gmail.com', '203.0.113.104');
+  assert.equal(dottedTyped.mailed.sent.length, 1, 'an undotted stored hash still matches a dotted Gmail address');
+  assert.equal(dottedTyped.signedIn?.status, 200, JSON.stringify(dottedTyped.signedIn?.body));
+  const other = await issueStudent(f, owner.token, 'a.b@gmail.com');
+  const missed = await requestCode(f, 'ab@gmail.com', '203.0.113.105');
+  assert.equal(missed.sent.length, 0, 'without the folded column, dotted storage does not match an undotted address');
+  assert.equal(other.code.length > 0, true);
 });
 
 test('the account page names a student invite in the generic code copy', () => {

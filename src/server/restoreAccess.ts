@@ -20,7 +20,7 @@ import {
 } from './purchaseRecords.ts';
 import { appVersionOf } from '../lib/appCapability.ts';
 import { cloudAccessForLicense } from './cloudSubscription.ts';
-import { openSeatForEmailHash } from './seats.ts';
+import { openSeatForEmail, openSeatForEmailHash } from './seats.ts';
 import { freeStudentRestoreShape, openStudentCodeForEmail, openStudentCodeForEmailHash } from './studentLicenses.ts';
 import { issueToken, signingMaterial } from './tokenIssue.ts';
 import { maskEmail } from '../lib/maskEmail.ts';
@@ -257,7 +257,7 @@ async function sendRestoreCode(input: {
   // same email hash the gym used when it issued the code. The answer below is the same either
   // way, so nobody learns which addresses are invited. The code only proves the mailbox;
   // /api/login/code turns it into a password and opens the seat or the student code.
-  const seat = licenseId ? null : await openSeatForEmailHash(input.db, emailKey, input.pepper, input.stamp);
+  const seat = licenseId ? null : await openSeatForEmail(input.db, input.email, input.pepper, input.stamp);
   const student = licenseId || seat ? null : await openStudentCodeForEmail(input.db, input.email, input.pepper);
   const challengeId = crypto.randomUUID();
   if (licenseId || seat || student) {

@@ -338,6 +338,36 @@ test('/account?invite= says why a seat invite failed: revoked, expired, replaced
   assert.equal('error' in refreshed, false);
 });
 
+test('a Gmail seat matches with or without dots, and a non-Gmail seat keeps its dots', async () => {
+  const f = await fixture();
+  const owner = await ownerPro(f);
+  const gmail = await issueSeat(f, owner.token, 'corie.lien@gmail.com');
+  const undotted = await requestCode(f, 'corielien@gmail.com', { ip: '203.0.113.120' });
+  const dotted = await requestCode(f, 'Corie.Lien@gmail.com', { ip: '203.0.113.121' });
+  assert.equal(undotted.sent.length, 1);
+  assert.equal(dotted.sent.length, 1);
+  assert.match(undotted.sent[0]?.text ?? '', /instructor invite/);
+
+  await issueSeat(f, owner.token, 'corie.lien@yahoo.com');
+  const yahooFolded = await requestCode(f, 'corielien@yahoo.com', { ip: '203.0.113.122' });
+  const yahooExact = await requestCode(f, 'corie.lien@yahoo.com', { ip: '203.0.113.123' });
+  assert.equal(yahooFolded.sent.length, 0);
+  assert.equal(yahooExact.sent.length, 1);
+
+  const invited = await login(
+    f,
+    post('/api/login/invite', {
+      email: 'corielien@gmail.com',
+      code: gmail.invite,
+      password: 'seat pass 123',
+      deviceId: 'seat-phone',
+    }),
+  );
+  assert.equal(invited.status, 200, JSON.stringify(invited.body));
+  assert.equal(invited.body.seat.seatId, gmail.seatId);
+  assert.equal(invited.body.profile.role, 'instructor');
+});
+
 test('the seat email names the Account screen; the purchase email is unchanged', () => {
   assert.match(restoreEmailText('ABCD2345', { seat: true }), /Account page/);
   assert.match(restoreEmailText('ABCD2345'), /restore page/);
