@@ -51,9 +51,17 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     question: 'How do I skip rest on the round timer?',
     paragraphs: [
       'During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.',
+    ],
+    keywords: 'skip rest next round',
+  },
+  {
+    id: 'round-timer-voice',
+    category: 'Scoreboard',
+    question: 'How do I use voice commands on the round timer?',
+    paragraphs: [
       'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
     ],
-    keywords: 'skip rest next round voice advantage start stop pause resume reset',
+    keywords: 'voice advantage start stop pause resume reset',
   },
   {
     id: 'built-for-safari',
