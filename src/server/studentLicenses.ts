@@ -3,8 +3,10 @@
  *
  * One row in student_codes (migrations/0003_pro_bundle.sql, already in production).
  * Issue requires an email. The address is stored only as email_hash
- * (migrations/0008_student_code_email.sql) and, after claim, as the existing
- * identities hash so Restore can find it. No plaintext email is stored.
+ * (migrations/0008_student_code_email.sql): trim + lowercase, Gmail dots kept.
+ * New codes also store email_hash_folded (migrations/0012_student_code_email_folded.sql),
+ * the Gmail dot/plus fold of that same address. Restore and the invite tab match
+ * either typed form against either column. No plaintext email is stored.
  * Revoke sets status to revoked and, once claimed, inactivates that grant.
  * That ends academy access for the code. The student's own journal, photos, and backup stay theirs.
  * A revoked code stays revoked. The seat returns to the free pool either way.
@@ -29,6 +31,7 @@ import {
 import { grantRowOpensPlusCloud } from '../lib/advantageCloudMedia.ts';
 import { keyedHash, normalizeEmail as foldEmail } from './codeCrypto.ts';
 import type { D1Database } from './d1.ts';
+import { emailMatchHashes, missingSqlColumn } from './emailMatch.ts';
 import { normalizeEmail } from './entitlements.ts';
 import { isCloudGrantProduct } from './cloudSubscription.ts';
 import { expandGrants } from './grantMatrix.ts';
@@ -84,14 +87,20 @@ function missingStudentCodes(error: unknown): boolean {
 }
 
 function missingEmailColumn(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error);
-  return /no such column/i.test(message) && message.includes('email_hash');
+  return missingSqlColumn(error, 'email_hash');
 }
 
 async function hashEmail(email: string, pepper: string): Promise<string | null> {
   const normalized = normalizeEmail(email);
   if (!normalized || !pepper) return null;
   return keyedHash(normalized, pepper, 'email');
+}
+
+/** Gmail-folded hash stored beside email_hash. Equal to the plain hash when nothing folds. */
+async function foldedEmailHash(email: string, pepper: string): Promise<string | null> {
+  const folded = foldEmail(email);
+  if (!folded || !pepper) return null;
+  return keyedHash(folded, pepper, 'email');
 }
 
 export type OpenStudentCode = {
@@ -104,52 +113,40 @@ export type OpenStudentCode = {
 type StudentCodeMatch = OpenStudentCode & { createdAt: string };
 
 /**
- * Hashes that can equal student_codes.email_hash for this address.
- * Issue stores keyedHash(trim + lowercase, pepper, 'email'). Login and restore
- * also fold Gmail dots, so either form of the same address matches.
+ * Hashes that can equal a stored student-code email hash for this address.
+ * Issue stores keyedHash(trim + lowercase) and, when the column exists,
+ * keyedHash(Gmail dot/plus fold). Either typed form matches either column.
  */
 export async function studentCodeEmailKeys(email: string, pepper: string): Promise<string[]> {
-  const trimmed = pepper.trim();
-  if (!trimmed) return [];
-  const keys: string[] = [];
-  const issued = await hashEmail(email, trimmed);
-  if (issued) keys.push(issued);
-  const plain = normalizeEmail(email);
-  const folded = foldEmail(email);
-  if (folded && folded !== plain) {
-    const extra = await keyedHash(folded, trimmed, 'email');
-    if (!keys.includes(extra)) keys.push(extra);
+  return emailMatchHashes(email, pepper);
+}
+
+const OPEN_CODE_COLUMNS = `code, license_id AS gym, status, email_hash AS emailHash, created_at AS createdAt`;
+const OPEN_CODE_ORDER = `ORDER BY CASE status WHEN 'claimed' THEN 0 ELSE 1 END, created_at DESC LIMIT 1`;
+
+/** Issued or claimed code whose email_hash or email_hash_folded is one of these hashes. */
+async function selectOpenStudentCode(db: D1Database, hashes: string[]): Promise<StudentCodeMatch | null> {
+  if (!hashes.length) return null;
+  const marks = hashes.map(() => '?').join(', ');
+  const withFolded = `SELECT ${OPEN_CODE_COLUMNS} FROM student_codes
+    WHERE status IN ('issued', 'claimed')
+      AND (email_hash IN (${marks}) OR email_hash_folded IN (${marks}))
+    ${OPEN_CODE_ORDER}`;
+  try {
+    return await db.prepare(withFolded).bind(...hashes, ...hashes).first<StudentCodeMatch>();
+  } catch (error) {
+    if (!missingSqlColumn(error, 'email_hash_folded')) throw error;
+    const plain = `SELECT ${OPEN_CODE_COLUMNS} FROM student_codes
+      WHERE status IN ('issued', 'claimed') AND email_hash IN (${marks})
+      ${OPEN_CODE_ORDER}`;
+    return db.prepare(plain).bind(...hashes).first<StudentCodeMatch>();
   }
-  return keys;
-}
-
-async function readOpenStudentCode(db: D1Database, emailHash: string): Promise<StudentCodeMatch | null> {
-  return db
-    .prepare(
-      `SELECT code, license_id AS gym, status, email_hash AS emailHash, created_at AS createdAt
-       FROM student_codes
-       WHERE email_hash = ? AND status IN ('issued', 'claimed')
-       ORDER BY CASE status WHEN 'claimed' THEN 0 ELSE 1 END, created_at DESC
-       LIMIT 1`,
-    )
-    .bind(emailHash)
-    .first<StudentCodeMatch>();
-}
-
-function preferStudentCode(left: StudentCodeMatch | null, right: StudentCodeMatch | null): StudentCodeMatch | null {
-  if (!left) return right;
-  if (!right || left.code === right.code) return left;
-  const rank = (row: StudentCodeMatch) => (row.status === 'claimed' ? 0 : 1);
-  const byStatus = rank(left) - rank(right);
-  if (byStatus) return byStatus < 0 ? left : right;
-  return Date.parse(right.createdAt) - Date.parse(left.createdAt) > 0 ? right : left;
 }
 
 async function firstOpenStudentCode(db: D1Database, hashes: string[]): Promise<OpenStudentCode | null> {
   if (!hashes.length) return null;
   try {
-    let best: StudentCodeMatch | null = null;
-    for (const hash of hashes) best = preferStudentCode(best, await readOpenStudentCode(db, hash));
+    const best = await selectOpenStudentCode(db, hashes);
     if (!best) return null;
     return { code: best.code, gym: best.gym, status: best.status, emailHash: best.emailHash };
   } catch (error) {
@@ -167,6 +164,35 @@ export async function openStudentCodeForEmail(db: D1Database, email: string, pep
 export async function openStudentCodeForEmailHash(db: D1Database, emailHash: string): Promise<OpenStudentCode | null> {
   if (!emailHash) return null;
   return firstOpenStudentCode(db, [emailHash]);
+}
+
+export type StudentCodeInviteRow = {
+  code: string;
+  gym: string;
+  status: string;
+  emailHash: string | null;
+  /** Null when migrations/0012_student_code_email_folded.sql is not applied yet. */
+  emailHashFolded: string | null;
+};
+
+/**
+ * The student code row the invite tab compares. Reads the folded column when it
+ * exists and falls back to email_hash alone when it does not.
+ */
+export async function readStudentCodeInviteRow(db: D1Database, code: string): Promise<StudentCodeInviteRow | null> {
+  if (!code) return null;
+  const withFolded = `SELECT code, license_id AS gym, status, email_hash AS emailHash, email_hash_folded AS emailHashFolded
+    FROM student_codes WHERE code = ? LIMIT 1`;
+  try {
+    return await db.prepare(withFolded).bind(code).first<StudentCodeInviteRow>();
+  } catch (error) {
+    if (!missingSqlColumn(error, 'email_hash_folded')) throw error;
+    const row = await db
+      .prepare(`SELECT code, license_id AS gym, status, email_hash AS emailHash FROM student_codes WHERE code = ? LIMIT 1`)
+      .bind(code)
+      .first<Omit<StudentCodeInviteRow, 'emailHashFolded'>>();
+    return row ? { ...row, emailHashFolded: null } : null;
+  }
 }
 
 /** Attach a second restore email to this license. An existing hash is left on the license it already has. */
@@ -438,6 +464,37 @@ function poolBody(occupied: number, licenseId: string): { left: number; cap: num
   return { left: freeStudentLicensesLeft(occupied, cap), cap };
 }
 
+/** Writes email_hash and, when the column exists, the folded hash. The pool cap stays in the INSERT. */
+async function insertIssuedStudentCode(
+  db: D1Database,
+  input: { code: string; licenseId: string; stamp: string; emailKey: string; foldedKey: string; cap: number },
+): Promise<{ meta: { changes: number } }> {
+  const capSql = `WHERE (
+           SELECT COUNT(*) FROM student_codes
+           WHERE license_id = ? AND status IN ('issued', 'claimed')
+         ) < ?`;
+  try {
+    return await db
+      .prepare(
+        `INSERT INTO student_codes (code, license_id, issuing_seat_id, status, claimed_device, created_at, email_hash, email_hash_folded)
+         SELECT ?, ?, NULL, 'issued', NULL, ?, ?, ?
+         ${capSql}`,
+      )
+      .bind(input.code, input.licenseId, input.stamp, input.emailKey, input.foldedKey, input.licenseId, input.cap)
+      .run();
+  } catch (error) {
+    if (!missingSqlColumn(error, 'email_hash_folded')) throw error;
+    return db
+      .prepare(
+        `INSERT INTO student_codes (code, license_id, issuing_seat_id, status, claimed_device, created_at, email_hash)
+         SELECT ?, ?, NULL, 'issued', NULL, ?, ?
+         ${capSql}`,
+      )
+      .bind(input.code, input.licenseId, input.stamp, input.emailKey, input.licenseId, input.cap)
+      .run();
+  }
+}
+
 export async function handleStudentLicenseIssue(
   request: Request,
   env: StudentLicenseEnv,
@@ -459,19 +516,17 @@ export async function handleStudentLicenseIssue(
     if (!pepper) return json(503, { ok: false, error: RESTORE_EMAIL_MESSAGE });
     const emailKey = await hashEmail(email, pepper);
     if (!emailKey) return json(400, { ok: false, error: STUDENT_ISSUE_EMAIL_REQUIRED });
+    const foldedKey = (await foldedEmailHash(email, pepper)) ?? emailKey;
     const stamp = now().toISOString();
     const code = mintCode();
-    const inserted = await db
-      .prepare(
-        `INSERT INTO student_codes (code, license_id, issuing_seat_id, status, claimed_device, created_at, email_hash)
-         SELECT ?, ?, NULL, 'issued', NULL, ?, ?
-         WHERE (
-           SELECT COUNT(*) FROM student_codes
-           WHERE license_id = ? AND status IN ('issued', 'claimed')
-         ) < ?`,
-      )
-      .bind(code, caller.licenseId, stamp, emailKey, caller.licenseId, poolCap(caller.licenseId))
-      .run();
+    const inserted = await insertIssuedStudentCode(db, {
+      code,
+      licenseId: caller.licenseId,
+      stamp,
+      emailKey,
+      foldedKey,
+      cap: poolCap(caller.licenseId),
+    });
     const occupied = await occupiedCount(db, caller.licenseId);
     if (!inserted.meta.changes) {
       return json(409, { ok: false, error: STUDENT_LICENSE_EMPTY, ...poolBody(occupied, caller.licenseId) });

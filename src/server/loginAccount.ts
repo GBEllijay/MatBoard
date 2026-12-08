@@ -32,6 +32,7 @@
 
 import type { D1Database } from './d1.ts';
 import { keyedHash, normalizeEmail, timingSafeEqual } from './codeCrypto.ts';
+import { emailHashesMatch, emailMatchHashes } from './emailMatch.ts';
 import { licenseForVerifiedEmail, primaryLicenseForAccount } from './accountId.ts';
 import { coachConnectForLogin, type CoachConnectEnv } from './coachConnect.ts';
 import { issueDevicePass, summarizeLicense, type LicenseSummary } from './devicePass.ts';
@@ -54,7 +55,7 @@ import {
   seatPassForLogin,
   type SeatEnv,
 } from './seats.ts';
-import { handleStudentLicenseClaim, openStudentCodeForEmail, readStudentInviteCode } from './studentLicenses.ts';
+import { handleStudentLicenseClaim, openStudentCodeForEmail, readStudentCodeInviteRow, readStudentInviteCode } from './studentLicenses.ts';
 import { STUDENT_LICENSE_SOURCE_PREFIX } from '../lib/studentLicensePool.ts';
 import { OWNER_INSTRUCTOR_ID } from '../lib/instructorIdentity.ts';
 import { APP_VERSION_HEADER } from '../lib/appCapability.ts';
@@ -639,12 +640,11 @@ export async function handleLoginInvite(
   let licenseId: string | null = null;
   let matched = false;
   if (studentCode) {
-    const row = await db
-      .prepare(`SELECT code, license_id AS gym, status, email_hash AS emailHash FROM student_codes WHERE code = ? LIMIT 1`)
-      .bind(studentCode)
-      .first<{ code: string; gym: string; status: string; emailHash: string | null }>();
+    const row = await readStudentCodeInviteRow(db, studentCode);
+    const typedHashes = await emailMatchHashes(email, pepper);
     // Student codes keep one generic answer (wrong email, wrong code, and revoked look alike).
-    if (!row || row.status === 'revoked' || !row.emailHash || !timingSafeEqual(row.emailHash, emailHash)) return fail();
+    // email_hash is trim+lowercase (dots kept). email_hash_folded is the Gmail fold, on codes issued after that column.
+    if (!row || row.status === 'revoked' || !emailHashesMatch(typedHashes, [row.emailHash, row.emailHashFolded])) return fail();
     if (await readPassword(db, emailHash)) return json(409, { ok: false, reason: 'has-password', error: ALREADY_HAS_PASSWORD });
     const bound = await bindStudentCode(db, env, {
       email,
@@ -676,8 +676,11 @@ export async function handleLoginInvite(
     if (state.replaced) return refuse(400, 'replaced', INVITE_REPLACED);
     if (state.expired) return refuse(400, 'expired', INVITE_EXPIRED);
     if (!seat.email) return fail();
-    const labelHash = await keyedHash(normalizeEmail(seat.email), pepper, 'email');
-    if (!timingSafeEqual(labelHash, emailHash)) return refuse(400, 'email', INVITE_EMAIL_MISMATCH);
+    // Seats store the folded hash, and the label is plaintext, so either spelling of a Gmail address matches.
+    // The same two hashes student codes use, so a plain-hash label still matches without changing seats already issued.
+    const typedSeatHashes = await emailMatchHashes(email, pepper);
+    const labelHashes = await emailMatchHashes(seat.email, pepper);
+    if (!emailHashesMatch(typedSeatHashes, labelHashes)) return refuse(400, 'email', INVITE_EMAIL_MISMATCH);
     if (await readPassword(db, emailHash)) return json(409, { ok: false, reason: 'has-password', error: ALREADY_HAS_PASSWORD });
     // Opened with the link on one device already. The link alone does not move it; the emailed
     // code (mailbox proof) does, through /api/login/code.

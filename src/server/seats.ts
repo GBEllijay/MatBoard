@@ -9,6 +9,7 @@ import { accessForLicense } from './subscriptionSync.ts';
 import { issueToken, signingMaterial } from './tokenIssue.ts';
 import { parseShortSeatInvite } from '../lib/seatShortInvite.ts';
 import { keyedHash, normalizeEmail, timingSafeEqual } from './codeCrypto.ts';
+import { emailHashesMatch, emailMatchHashes } from './emailMatch.ts';
 import { cleanFeatures, inviteSelectionsForEmail, markInviteRedeemed, recordInviteSelection } from './inviteSelections.ts';
 import type { StripeRuntimeEnv } from './stripeCheckout.ts';
 
@@ -559,16 +560,29 @@ function openSeatMatch(row: SeatRow): OpenSeatMatch {
  * seats issued before that, after the same normalization restore uses (Gmail dots, case).
  * A claimed seat wins over a pending one; then the newest.
  */
-export async function openSeatForEmailHash(
-  db: D1Database,
-  emailHash: string,
-  pepper: string,
-  now: Date,
-): Promise<OpenSeatMatch | null> {
-  if (!emailHash || !pepper) return null;
-  for (const selection of await inviteSelectionsForEmail(db, emailHash, 'seat')) {
-    const row = await db.prepare(`SELECT ${SEAT_COLUMNS} FROM seats WHERE id = ?`).bind(selection.ref).first<SeatRow>();
-    if (row && seatOpenNow(row, now)) return openSeatMatch(row);
+/**
+ * Open seat for this email. Tries the folded hash first (what issue stores today),
+ * then the trim+lowercase hash, so a seat stored either way still opens.
+ * Existing seats keep the folded hash in invite_selections. The label is plaintext,
+ * so both spellings of a Gmail address match it. Non-Gmail dots are not folded.
+ */
+export async function openSeatForEmail(db: D1Database, email: string, pepper: string, now: Date): Promise<OpenSeatMatch | null> {
+  const hashes = await emailMatchHashes(email, pepper);
+  const folded = normalizeEmail(email);
+  const pepperTrimmed = pepper.trim();
+  const foldedHash = folded && pepperTrimmed ? await keyedHash(folded, pepperTrimmed, 'email') : '';
+  const ordered = foldedHash ? [foldedHash, ...hashes.filter((hash) => hash !== foldedHash)] : hashes;
+  return openSeatForHashes(db, ordered, pepper, now);
+}
+
+async function openSeatForHashes(db: D1Database, hashes: string[], pepper: string, now: Date): Promise<OpenSeatMatch | null> {
+  const wanted = hashes.filter(Boolean);
+  if (!wanted.length || !pepper) return null;
+  for (const emailHash of wanted) {
+    for (const selection of await inviteSelectionsForEmail(db, emailHash, 'seat')) {
+      const row = await db.prepare(`SELECT ${SEAT_COLUMNS} FROM seats WHERE id = ?`).bind(selection.ref).first<SeatRow>();
+      if (row && seatOpenNow(row, now)) return openSeatMatch(row);
+    }
   }
   let rows: SeatRow[] = [];
   try {
@@ -586,9 +600,8 @@ export async function openSeatForEmailHash(
   const matches: SeatRow[] = [];
   for (const row of rows) {
     if (!seatOpenNow(row, now)) continue;
-    const normalized = normalizeEmail(row.emailLabel ?? '');
-    if (!normalized) continue;
-    if ((await keyedHash(normalized, pepper, 'email')) === emailHash) matches.push(row);
+    const labelHashes = await emailMatchHashes(row.emailLabel ?? '', pepper);
+    if (emailHashesMatch(wanted, labelHashes)) matches.push(row);
   }
   matches.sort((left, right) => {
     const claimed = Number(right.status !== 'pending') - Number(left.status !== 'pending');
@@ -596,6 +609,15 @@ export async function openSeatForEmailHash(
     return Date.parse(right.createdAt) - Date.parse(left.createdAt);
   });
   return matches[0] ? openSeatMatch(matches[0]) : null;
+}
+
+export async function openSeatForEmailHash(
+  db: D1Database,
+  emailHash: string,
+  pepper: string,
+  now: Date,
+): Promise<OpenSeatMatch | null> {
+  return openSeatForHashes(db, emailHash ? [emailHash] : [], pepper, now);
 }
 
 /**

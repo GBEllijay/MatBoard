@@ -617,11 +617,13 @@ test('issuing a student license requires an email and stores only the hash', asy
   const issued = await issue(db, pair.secret, token, 'Marty@Gym.test');
   assert.equal(issued.status, 200);
   const row = await db
-    .prepare(`SELECT email_hash AS emailHash FROM student_codes WHERE code = ?`)
+    .prepare(`SELECT email_hash AS emailHash, email_hash_folded AS folded FROM student_codes WHERE code = ?`)
     .bind(issued.body.code ?? '')
-    .first<{ emailHash: string | null }>();
+    .first<{ emailHash: string | null; folded: string | null }>();
   assert.ok(row?.emailHash);
+  assert.ok(row.folded);
   assert.equal(row.emailHash.includes('@'), false);
+  assert.equal(row.folded.includes('@'), false);
   assert.equal(/marty@gym\.test/i.test(JSON.stringify(issued.body)), false);
 });
 
