@@ -2,6 +2,8 @@
  * TEMPORARY — remove after launch, once deploys settle.
  *
  * Hide every copy without deleting the mounts: set SHOW_UPDATE_TO_LATEST to false.
+ * The mounts stay in the footer. The button and its build stamp render only for
+ * an alpha tester (useAlphaTesterAccess), never on the iOS White bundle.
  * Delete it: remove this file, the `.update-latest` block at the bottom of
  * src/index.css, and the three lines marked TEMPORARY UPDATE BUTTON:
  *   src/components/SiteFooter.tsx
@@ -14,7 +16,10 @@
  * flags, and Drive / OneDrive sign-in on this origin stay put.
  */
 import { useEffect, useId, useState } from 'react';
+import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
 import { t } from '../i18n/t.ts';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 
 
 /** Flip to false to hide the button. The mounts can stay until the file is deleted. */
@@ -83,6 +88,11 @@ export async function applyLatestBuild(): Promise<void> {
 }
 
 export function UpdateToLatestButton() {
+  // Same door as the unreleased editions on /products: Student, Media, Coach, or Pro,
+  // a live instructor seat, or a saved student code. A White purchase does not count,
+  // and the public-host gate keeps this off on advantagebjjtimer.com while that gate is on.
+  const alpha = useAlphaTesterAccess();
+  const show = SHOW_UPDATE_TO_LATEST && alpha && !IOS_WHITE_BUNDLE && !readIosWhiteBuild();
   const stamp = runningBuild();
   const label = formatBuildLabel(stamp);
   const noteId = useId();
@@ -90,16 +100,16 @@ export function UpdateToLatestButton() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!SHOW_UPDATE_TO_LATEST) return;
+    if (!show) return;
     const url = new URL(window.location.href);
     if (!url.searchParams.has('mbv')) return;
     url.searchParams.delete('mbv');
     const next = `${url.pathname}${url.search}${url.hash}`;
     window.history.replaceState(window.history.state, '', next);
-  }, []);
+  }, [show]);
 
   useEffect(() => {
-    if (!SHOW_UPDATE_TO_LATEST) return;
+    if (!show) return;
     const controller = new AbortController();
     const run = async () => {
       try {
@@ -115,9 +125,9 @@ export function UpdateToLatestButton() {
     };
     void run();
     return () => controller.abort();
-  }, [stamp.builtAt, stamp.version]);
+  }, [show, stamp.builtAt, stamp.version]);
 
-  if (!SHOW_UPDATE_TO_LATEST) return null;
+  if (!show) return null;
 
   return (
     <div className="update-latest">

@@ -79,7 +79,7 @@ export function WhitePage() {
             </>
           )}
         </div>
-        <SiteFooter hideAccount alphaTesters />
+        <SiteFooter hideAccount />
       </div>
     </main>
   );

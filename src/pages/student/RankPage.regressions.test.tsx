@@ -1478,14 +1478,14 @@ test('a signed-in alpha tester gets the Terms of Service link under the benchmar
   }
 });
 
-test('Terms contain the Practical Benchmarks section for an alpha tester and not for the public', () => {
+test('Terms do not include a Practical Benchmarks section for the public or an alpha tester', () => {
   const happy = (dom as unknown as { happyDOM?: { setURL?: (value: string) => void } }).happyDOM;
   happy?.setURL?.('https://advantagebjjtimer.com/terms');
   document.cookie = 'adv_public_gate=1';
-  const publicPage = mount(<TermsPage />, '/terms#practical-benchmarks');
+  const publicPage = mount(<TermsPage />, '/terms');
   try {
     assert.equal(document.getElementById('practical-benchmarks'), null);
-    assert.doesNotMatch(document.body.textContent ?? '', /Practical Benchmarks/);
+    assert.doesNotMatch(document.body.textContent ?? '', /Practical Benchmarks|pages\.dev|this build includes/i);
   } finally {
     unmount(publicPage);
     document.cookie = 'adv_public_gate=; Max-Age=0';
@@ -1493,15 +1493,13 @@ test('Terms contain the Practical Benchmarks section for an alpha tester and not
   }
   const close = openAlphaDoor();
   happy?.setURL?.('https://alpha.advantagebjjtimer.com/terms');
-  const page = mount(<TermsPage />, '/terms#practical-benchmarks');
+  const page = mount(<TermsPage />, '/terms');
   try {
-    const section = document.getElementById('practical-benchmarks');
-    assert.ok(section instanceof HTMLElement);
-    assert.match(section?.textContent ?? '', /17\. Practical Benchmarks/);
-    assert.equal(
-      section?.querySelector('p')?.textContent,
-      'Advantage does not set requirements and does not include a list of Practical Benchmarks. A new belt starts with three editable starter prompts (black belt and up start with one blank card instead), which are seeds, not requirements, and the Practical Benchmarks feature is a place to keep the benchmarks you or your coach add. They are general guidance only, not an official curriculum, a promotion standard, or a replacement for instruction from a qualified coach. Every academy and coach sees things differently. Always review and adjust the benchmarks with your coach, who has the final say on your progress and promotions. For children, a parent or guardian is responsible for deciding what their child trains and when. Advantage App, LLC does not set, guarantee, or award belt promotions.',
-    );
+    assert.equal(document.getElementById('practical-benchmarks'), null);
+    const legal = document.querySelector('.legal')?.textContent ?? '';
+    assert.doesNotMatch(legal, /Practical Benchmarks|pages\.dev|\balpha\b|this build includes|buy flow does not collect/i);
+    assert.match(legal, /4\. Your Cloud Storage Account/);
+    assert.match(legal, /16\. Contact/);
     assert.equal(
       BENCHMARK_DISCLAIMER_MEDIUM,
       'Advantage does not set requirements. Your federation and your instructor decide all actual promotion requirements.',
