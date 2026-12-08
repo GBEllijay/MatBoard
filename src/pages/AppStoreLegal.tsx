@@ -9,9 +9,9 @@ import {
   APP_STORE_SUPPORT,
   APP_STORE_SUPPORT_EMAIL,
   APP_STORE_TERMS,
-  APP_STORE_UPDATED,
   appStoreLegalCanonical,
   isPublishedAppStoreLegalPath,
+  legalDocUpdated,
   splitTrailingPunctuation,
   type LegalBlock,
   type LegalDoc,
@@ -97,17 +97,28 @@ function Block({ block }: { block: LegalBlock }) {
   return <p>{linkify(block.text)}</p>;
 }
 
+function LegalKicker({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return lines.map((line, index) => (
+    <span key={index}>
+      {index > 0 ? <br /> : null}
+      {line}
+    </span>
+  ));
+}
+
 function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
   useAppStoreLegalMeta(doc);
+  const updated = legalDocUpdated(doc);
 
   return (
     <main className="home home--legal app-store-legal">
       <div className="home__inner">
-        <HomeMark tagline={doc.kicker} />
+        <HomeMark tagline={<LegalKicker text={doc.kicker} />} />
         <article className="legal">
           <header className="legal__header">
             <h2>{doc.title}</h2>
-            <p className="legal__updated">{t('common:lastUpdated')}{tx(APP_STORE_UPDATED)}</p>
+            <p className="legal__updated">{t('common:lastUpdated')}{tx(updated)}</p>
             <p className="legal__related">
               {doc.related.map((item, index) => (
                 <span key={item.to}>

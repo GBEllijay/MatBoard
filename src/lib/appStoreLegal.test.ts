@@ -19,6 +19,7 @@ import {
   APP_STORE_UPDATED,
   allAppStoreLegalText,
   appStoreLegalCanonical,
+  legalDocPlainText,
   isAppStoreLegalPath,
   isPublishedAppStoreLegalPath,
   splitTrailingPunctuation,
@@ -27,6 +28,7 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const legalSrc = [
   'src/lib/appStoreLegal.ts',
+  'src/lib/appStoreLegalCopy.ts',
   'src/pages/AppStoreLegal.tsx',
   'src/pages/appStoreLegal.css',
 ].map((file) => ({ file, text: readFileSync(join(root, file), 'utf8') }));
@@ -109,9 +111,13 @@ test('the rest of the site does not link to /app-store pages', () => {
   const skip = new Set([
     'src/lib/appStoreLegal.ts',
     'src/lib/appStoreLegal.test.ts',
+    'src/lib/appStoreLegalCopy.ts',
     'src/pages/AppStoreLegal.tsx',
     'src/pages/appStoreLegal.css',
+    'src/pages/legalPages.regression.test.tsx',
     'src/App.tsx',
+    // The alpha gate names these URLs so the public legal pages stay reachable. It does not link to them.
+    'src/server/alphaGate.ts',
   ]);
   const hits: string[] = [];
 
@@ -125,7 +131,7 @@ test('the rest of the site does not link to /app-store pages', () => {
         continue;
       }
       if (!/\.(tsx?|jsx?|mjs|css|html|md)$/.test(entry.name)) continue;
-      if (skip.has(nextRel) || nextRel.startsWith('src/ios/')) continue;
+      if (skip.has(nextRel) || nextRel.startsWith('src/ios/') || /\.test\.tsx?$/.test(nextRel)) continue;
       const text = readFileSync(full, 'utf8');
       if (text.includes('/app-store/')) hits.push(nextRel);
     }
@@ -269,7 +275,8 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
     /Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,
   );
   assert.match(copy, /on-device storage/);
-  assert.match(copy, /kept on the device only/);
+  assert.match(copy, /kept on this iPhone only/);
+  assert.doesNotMatch(copy, /kept on the device only/);
   assert.doesNotMatch(copy, /Application Support/);
   assert.match(
     copy,
@@ -287,4 +294,65 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.match(page, /appStoreLegalCanonical/);
   assert.doesNotMatch(page, /published \? null/);
   assert.doesNotMatch(page, /app-store-legal__draft/);
+});
+
+const APPLE_TERMS_HEADINGS = [
+  '1. Agreement',
+  '2. Who may use the App',
+  '3. What the App is, and what it is not',
+  '4. License',
+  '5. Purchases and pricing',
+  '6. Auto-renewing subscription',
+  '7. No credit from the subscription toward the one-time purchase',
+  '8. Promotional and Discounted Access',
+  '9. Restore Purchases',
+  '10. Refunds',
+  '11. Acceptable use',
+  '12. Ownership and intellectual property',
+  '13. Privacy',
+  '14. Disclaimer of warranties',
+  '15. Limitation of liability',
+  '16. Indemnity',
+  '17. Suspension and termination',
+  '18. Changes',
+  '19. Governing law',
+  '20. Miscellaneous',
+  '21. Contact',
+];
+
+const APPLE_PRIVACY_HEADINGS = [
+  '1. Who this Policy covers',
+  '2. Information that stays on your device',
+  '3. Files you export or import',
+  '4. Purchases, Restore Purchases, and promotional codes',
+  '5. What the App does not do',
+  '6. Permissions and device features',
+  '7. Our website and the services we use',
+  '8. How we use and share information',
+  '9. Names of other people, including children',
+  '10. Keeping and deleting information',
+  '11. Security',
+  '12. Changes',
+  '13. Contact',
+];
+
+test('December 8 App Store terms and privacy use the approved headings and drop the old roster and trial lines', () => {
+  const terms = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_TERMS_PATH);
+  const privacy = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_PRIVACY_PATH);
+  const faq = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_FAQ_PATH);
+  assert.ok(terms && privacy && faq);
+  assert.equal(terms.updated, 'December 8, 2026');
+  assert.equal(privacy.updated, 'December 8, 2026');
+  assert.equal(faq.updated, undefined);
+  assert.equal(faq.sections[0]?.heading, '1. What is this app?');
+  assert.deepEqual(terms.sections.map((section) => section.heading), APPLE_TERMS_HEADINGS);
+  assert.deepEqual(privacy.sections.map((section) => section.heading), APPLE_PRIVACY_HEADINGS);
+  const fresh = `${legalDocPlainText(terms)}\n${legalDocPlainText(privacy)}`;
+  assert.match(fresh, /Any belt you enter in Bracket Roster is self-reported/);
+  assert.match(fresh, /name, gym, weight, division, age, and rank/);
+  assert.match(fresh, /three free sessions of the Live Bout scoreboard and the Rounds timer/);
+  assert.doesNotMatch(fresh, /no free trial/i);
+  assert.doesNotMatch(fresh, /name, belt, team, note/);
+  assert.doesNotMatch(fresh, /iOS Keychain/);
+  assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });

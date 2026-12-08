@@ -281,10 +281,11 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     const page = mount(node);
     const text = page.host.textContent ?? '';
     assert.match(text, /Advantage App, LLC/, name);
-    assert.match(text, name === 'privacy' ? /Last updated: December 5, 2026/ : /Last updated: November 23, 2026/, name);
+    assert.match(text, /Last updated: December 8, 2026/, name);
+    assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
+    assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99/, name);
     assert.doesNotMatch(text, /Alpha test login/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
-    assert.doesNotMatch(text, /81 Ward Lane/, name);
     assert.equal(robotsMeta(), null, name);
     unmount(page);
   }
@@ -297,7 +298,7 @@ test('signed-out /terms and /privacy on the public host match main until the gat
     const text = page.host.textContent ?? '';
     assert.doesNotMatch(text, /Student Edition|Instructor Edition|Advantage Pro\b|\$49\.99|\$99\.99|\$5\.99|Practical Benchmarks|Google Drive|OneDrive|Google Photos|Media Console|academy/i, name);
     assert.match(text, /81 Ward Lane, Suite 7, Ellijay, GA 30540/, name);
-    assert.match(text, name === 'privacy' ? /Last updated: December 5, 2026/ : /Last updated: December 3, 2026/, name);
+    assert.match(text, /Last updated: December 8, 2026/, name);
     assert.doesNotMatch(text, /Alpha test login/, name);
     assert.doesNotMatch(text, /This app is still in Alpha Testing/, name);
     assert.equal(robotsMeta(), null, name);
@@ -310,44 +311,44 @@ test('signed-out /terms and /privacy on the public host match main until the gat
   setWindowUrl('http://localhost/faq');
 });
 
-test('signed-out Terms keep the Scoreboard price and limit the refund promise to Stripe purchases', () => {
+test('signed-out Terms use the December 8 purchase and refund wording', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   setWindowUrl('https://advantagebjjtimer.com/terms');
   document.cookie = 'adv_public_gate=1';
   const page = mount(<TermsPage />);
   const text = page.host.textContent ?? '';
-  assert.match(text, /Advantage BJJ Scoreboard costs \$19\.99 as a one-time purchase/);
-  assert.match(text, /If a purchase you made on our website through Stripe does not work as intended, we will refund that purchase/);
-  assert.match(text, /Refunds for purchases made through the Apple App Store are handled by Apple, not by Advantage App, LLC/);
+  assert.match(text, /Advantage Unlock: a one-time purchase of US \$19\.99/);
+  assert.match(text, /Advantage Monthly: an auto-renewing monthly subscription of US \$1\.99 per month/);
+  assert.match(text, /If you are not satisfied with a purchase, email advantageappllc@gmail.com/);
   assert.doesNotMatch(text, /If Advantage does not work as intended, we will refund your purchase/);
   assert.doesNotMatch(text, /A refund is not available when the app itself is working/);
   assert.doesNotMatch(text, /Eligibility and accounts/);
-  assert.match(text, /1\. Eligibility/);
+  assert.match(text, /2\. Who may use the Website/);
   assert.doesNotMatch(text, /interoperate with Google/);
   assert.doesNotMatch(text, /CLOUD-DEPENDENT FEATURES/);
   assert.doesNotMatch(text, /your cloud accounts/);
-  assert.match(text, /Apple App Store or Google Play/);
+  assert.doesNotMatch(text, /Apple App Store or Google Play/);
   unmount(page);
   document.cookie = 'adv_public_gate=; Max-Age=0';
 });
 
-test('signed-out Privacy uses “users,” drops drafts, media choices, and alpha-request wording, and keeps Google Play', () => {
+test('signed-out Privacy keeps roster data in the browser and describes the voice commands', () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   setWindowUrl('https://advantagebjjtimer.com/privacy');
   document.cookie = 'adv_public_gate=1';
   const page = mount(<PrivacyPage />);
   const text = page.host.textContent ?? '';
-  assert.match(text, /This Policy applies to users who access Advantage/);
+  assert.match(text, /In short: the information you enter stays in this browser on this device/);
   assert.doesNotMatch(text, /gym owners, coaches, staff, and other users/);
   assert.doesNotMatch(text, /drafts/);
   assert.doesNotMatch(text, /local media choices/);
-  assert.match(text, /Apple App Store or Google Play/);
-  assert.match(text, /3\. Payments/);
+  assert.doesNotMatch(text, /Apple App Store or Google Play/);
+  assert.match(text, /4\. Purchases, Restore Purchases, and promotional codes/);
+  assert.match(text, /If you turn on voice commands on the round timer, your browser asks for microphone access/);
+  assert.match(text, /Advantage never records or stores audio/);
   assert.doesNotMatch(text, /Payments and Alpha Requests/);
-  assert.doesNotMatch(text, /Purchase and alpha-request information/);
-  assert.match(text, /Purchase information, as described in section 3/);
   assert.doesNotMatch(text, /alpha code|alpha-access|request an alpha/i);
   assert.doesNotMatch(text, /This app is still in Alpha Testing/);
   unmount(page);
@@ -355,45 +356,36 @@ test('signed-out Privacy uses “users,” drops drafts, media choices, and alph
   setWindowUrl('http://localhost/faq');
 });
 
-test('signed-in alpha tester still sees the edition terms and privacy, without alpha or preview copy', () => {
+test('signed-in alpha tester sees the same approved terms and privacy, and still gets the tester footer', () => {
   const close = openAlphaDoor();
   const terms = mount(<TermsPage />);
   const termsText = terms.host.textContent ?? '';
-  assert.match(termsText, /Advantage Pro costs \$99\.99/);
-  assert.match(termsText, /1\. Eligibility and accounts/);
-  assert.match(termsText, /keeping credentials and devices secure/);
-  assert.match(termsText, /Apple App Store or Google Play/);
-  assert.match(termsText, /If Advantage does not work as intended, we will refund your purchase/);
-  assert.match(termsText, /The Service may interoperate with Google and other third parties/);
-  assert.match(termsText, /CLOUD-DEPENDENT FEATURES WILL REMAIN AVAILABLE/);
-  assert.match(termsText, /your cloud accounts/);
-  assert.doesNotMatch(termsText, /Alpha Access|Practical Benchmarks|pages\.dev|this build includes|buy flow does not collect/i);
-  assert.match(termsText, /4\. Your Cloud Storage Account/);
-  assert.match(termsText, /4\.1 Purchase acknowledgment/);
-  assert.match(termsText, /16\. Contact/);
+  const termsLegal = terms.host.querySelector('.legal')?.textContent ?? '';
+  assert.match(termsText, /5\. Purchases and pricing/);
+  assert.match(termsText, /21\. Contact/);
+  assert.match(termsText, /81 Ward Lane, Suite 7, Ellijay, GA 30540/);
+  assert.doesNotMatch(termsText, /Advantage Pro costs \$99\.99/);
+  assert.doesNotMatch(termsText, /Your Cloud Storage Account/);
+  assert.doesNotMatch(termsLegal, /Alpha Access|Practical Benchmarks|pages\.dev|\balpha\b|this build includes|buy flow does not collect/i);
   assert.match(termsText, /Alpha test login/);
   assert.doesNotMatch(termsText, /This app is still in Alpha Testing/);
-  assert.doesNotMatch(termsText, /81 Ward Lane/);
   assert.equal(robotsMeta(), 'noindex, nofollow');
   unmount(terms);
   const privacy = mount(<PrivacyPage />);
   const privacyText = privacy.host.textContent ?? '';
-  assert.match(privacyText, /gym owners, coaches, staff, and other users/);
-  assert.match(privacyText, /Preferences, drafts, rosters, local media choices/);
-  assert.match(privacyText, /Apple App Store or Google Play/);
-  assert.match(privacyText, /2\. Cloud Storage and Your Files/);
-  assert.match(privacyText, /to enable Instructor Edition, Pro, and related features/);
-  assert.match(privacyText, /12\. Contact/);
-  assert.match(privacyText, /4\. Payments/);
-  assert.doesNotMatch(privacyText, /Payments and Alpha Requests|alpha code|alpha-access|alpha-request|pages\.dev/i);
+  const privacyLegal = privacy.host.querySelector('.legal')?.textContent ?? '';
+  assert.match(privacyText, /6\. Permissions and device features/);
+  assert.match(privacyText, /13\. Contact/);
+  assert.match(privacyText, /81 Ward Lane, Suite 7, Ellijay, GA 30540/);
+  assert.doesNotMatch(privacyText, /Cloud Storage and Your Files/);
+  assert.doesNotMatch(privacyLegal, /Payments and Alpha Requests|alpha code|alpha-access|alpha-request|pages\.dev|\balpha\b/i);
   assert.match(privacyText, /Alpha test login/);
   assert.doesNotMatch(privacyText, /This app is still in Alpha Testing/);
-  assert.doesNotMatch(privacyText, /81 Ward Lane/);
   unmount(privacy);
   close();
 });
 
-const LEGAL_BANNED = /pages\.dev|\balpha\b|this build includes|buy flow does not collect|Practical Benchmarks/i;
+const LEGAL_BANNED = /pages\.dev|\balpha\b|TBD|TODO|\[|this build includes|buy flow does not collect|Practical Benchmarks/i;
 
 function legalArticle(host: HTMLElement): string {
   return host.querySelector('.legal')?.textContent ?? '';
