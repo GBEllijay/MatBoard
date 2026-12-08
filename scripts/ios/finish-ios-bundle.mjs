@@ -30,7 +30,7 @@ const dropPaths = [
 ];
 
 const selectorForbidden =
-  /coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-access|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder/i;
+  /coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-access|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder|drive-connect|drive-handoff|drive-pick|drive-session|drive-videos|open-drive/i;
 
 const declarationForbidden =
   /student edition|instructor|pro plus cloud|gym events|roster card|clipboard|\balpha\b|\/student\/|\/coach|pro-plus-cloud/i;

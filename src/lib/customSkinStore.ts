@@ -15,6 +15,7 @@ import {
   prepareCustomSkinFile,
   type CustomSkinHome,
 } from './customSkin.ts';
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
 
 export const CUSTOM_SKIN_DB = 'matboard-custom-skins';
 export const CUSTOM_SKIN_MANIFEST_KEY = 'matboard.customSkins.v1';
@@ -111,11 +112,18 @@ function readManifest(): CustomSkinSummary[] {
   return rows;
 }
 
+function storedSkinHome(remote: unknown): CustomSkinHome {
+  if (remote === 'advantage-cloud') return 'advantage-cloud';
+  // The iPhone build has no Drive or OneDrive home. Those labels are website-only.
+  if (!IOS_WHITE_BUNDLE && remote === 'google-drive') return 'google-drive';
+  if (!IOS_WHITE_BUNDLE && remote === 'onedrive') return 'onedrive';
+  return 'device';
+}
+
 function normalizeSummary(row: unknown): CustomSkinSummary[] {
   if (!row || typeof row !== 'object') return [];
   const value = row as Partial<CustomSkinSummary>;
   if (!value.id || !/^[a-z0-9]{8,40}$/.test(value.id)) return [];
-  const remote = value.remote;
   return [
     {
       id: value.id,
@@ -123,7 +131,7 @@ function normalizeSummary(row: unknown): CustomSkinSummary[] {
       mime: typeof value.mime === 'string' ? value.mime : 'image/jpeg',
       bytes: typeof value.bytes === 'number' && value.bytes > 0 ? value.bytes : 0,
       updatedAt: typeof value.updatedAt === 'number' ? value.updatedAt : 0,
-      remote: remote === 'advantage-cloud' || remote === 'google-drive' || remote === 'onedrive' ? remote : 'device',
+      remote: storedSkinHome(value.remote),
     },
   ];
 }

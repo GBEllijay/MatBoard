@@ -103,3 +103,4 @@ print('scanned for: Student Edition, Instructor, Pro Plus Cloud, coach, roster c
 print('scanned for code: /api/gym/cloud, /api/gym/inbox, emailLogin, entitlementRefresh, student roster, gym events')
 print('no edition strings, routes, or modules in the iOS web bundle.')
 PY
+node "$ROOT/scripts/verify-drive-bundle.mjs" ios "$DIR"
