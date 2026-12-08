@@ -7,9 +7,11 @@
  *   POST /api/login/signin   { email, password, deviceId?, publicJwk? }
  *   POST /api/login/invite   { email, code, password, ... }   first sign-in with an instructor invite
  *   POST /api/login/code     { email, challengeId, code, password, ... }
- *                            first password for a purchaser, or Forgot password. The code is the
- *                            existing restore email code (POST /api/restore/request: Resend,
- *                            Turnstile, rate limits). A reset signs out every other session.
+ *                            first password for a purchaser, a Student Edition invite, or Forgot
+ *                            password. The code is the existing restore email code
+ *                            (POST /api/restore/request: Resend, Turnstile, rate limits). A student
+ *                            invite is claimed with the same path as "I have an invite code".
+ *                            A reset signs out every other session.
  *   GET  /api/login/me       profile only
  *   POST /api/login/me       { deviceId?, publicJwk? } profile plus a fresh device pass
  *   POST /api/login/signout  revokes this session. Data on the device stays (PR 459).
@@ -52,7 +54,7 @@ import {
   seatPassForLogin,
   type SeatEnv,
 } from './seats.ts';
-import { handleStudentLicenseClaim, readStudentInviteCode } from './studentLicenses.ts';
+import { handleStudentLicenseClaim, openStudentCodeForEmail, readStudentInviteCode } from './studentLicenses.ts';
 import { STUDENT_LICENSE_SOURCE_PREFIX } from '../lib/studentLicensePool.ts';
 import { OWNER_INSTRUCTOR_ID } from '../lib/instructorIdentity.ts';
 import { APP_VERSION_HEADER } from '../lib/appCapability.ts';
@@ -516,6 +518,65 @@ export async function handleLoginSignIn(
   });
 }
 
+/**
+ * Claim or bind a Student Edition code the way POST /api/login/invite does.
+ * An issued code is claimed (grant, email link, redeemed selection). A claimed code
+ * keeps the grant it already has. Returns that license id, or null when it cannot be opened.
+ */
+async function bindStudentCode(
+  db: D1Database,
+  env: LoginEnv,
+  input: {
+    email: string;
+    emailHash: string;
+    studentCode: string;
+    gym: string;
+    status: string;
+    deviceId: string;
+    request: Request;
+    now: Date;
+  },
+): Promise<string | null> {
+  if (input.status === 'issued') {
+    const claimed = await handleStudentLicenseClaim(
+      new Request(new URL('/api/student-licenses/claim', input.request.url), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', [APP_VERSION_HEADER]: input.request.headers.get(APP_VERSION_HEADER) ?? '' },
+        body: JSON.stringify({ code: input.studentCode, email: input.email, deviceId: input.deviceId }),
+      }),
+      env,
+      db,
+      () => input.now,
+    );
+    if (claimed.status !== 200) return null;
+  } else if (input.status !== 'claimed') {
+    return null;
+  }
+  const grant = await db
+    .prepare(
+      `SELECT license_id AS licenseId, revoked_at AS revokedAt, status FROM grants
+       WHERE source = 'free' AND source_ref = ? LIMIT 1`,
+    )
+    .bind(`${STUDENT_LICENSE_SOURCE_PREFIX}${input.studentCode}`)
+    .first<{ licenseId: string; revokedAt: string | null; status: string }>();
+  if (!grant || grant.revokedAt || grant.status === 'inactive') return null;
+  if (!(await readInviteSelection(db, 'student-code', input.studentCode))) {
+    // Codes issued before selections were stored. Record what the code itself grants.
+    await recordInviteSelection(db, {
+      kind: 'student-code',
+      ref: input.studentCode,
+      gym: input.gym,
+      issuerId: OWNER_INSTRUCTOR_ID,
+      emailHash: input.emailHash,
+      preset: 'student-license',
+      editions: ['student'],
+      features: {},
+      now: input.now,
+    });
+  }
+  return grant.licenseId;
+}
+
 /** Every string an invite could arrive as: the bare code, a signed token, or a pasted link. */
 function inviteCandidates(raw: string): string[] {
   const value = raw.trim();
@@ -585,43 +646,18 @@ export async function handleLoginInvite(
     // Student codes keep one generic answer (wrong email, wrong code, and revoked look alike).
     if (!row || row.status === 'revoked' || !row.emailHash || !timingSafeEqual(row.emailHash, emailHash)) return fail();
     if (await readPassword(db, emailHash)) return json(409, { ok: false, reason: 'has-password', error: ALREADY_HAS_PASSWORD });
-    if (row.status === 'issued') {
-      // Same claim the join page does: marks the code claimed, creates the Student grant, links the email.
-      const claimed = await handleStudentLicenseClaim(
-        new Request(new URL('/api/student-licenses/claim', request.url), {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', [APP_VERSION_HEADER]: request.headers.get(APP_VERSION_HEADER) ?? '' },
-          body: JSON.stringify({ code: studentCode, email, deviceId }),
-        }),
-        env,
-        db,
-        () => stamp,
-      );
-      if (claimed.status !== 200) return fail();
-    }
-    const grant = await db
-      .prepare(
-        `SELECT license_id AS licenseId, revoked_at AS revokedAt, status FROM grants
-         WHERE source = 'free' AND source_ref = ? LIMIT 1`,
-      )
-      .bind(`${STUDENT_LICENSE_SOURCE_PREFIX}${studentCode}`)
-      .first<{ licenseId: string; revokedAt: string | null; status: string }>();
-    if (!grant || grant.revokedAt || grant.status === 'inactive') return fail();
-    licenseId = grant.licenseId;
-    if (!(await readInviteSelection(db, 'student-code', studentCode))) {
-      // Codes issued before this PR have no stored selection. Record what the code itself grants.
-      await recordInviteSelection(db, {
-        kind: 'student-code',
-        ref: studentCode,
-        gym: row.gym,
-        issuerId: OWNER_INSTRUCTOR_ID,
-        emailHash,
-        preset: 'student-license',
-        editions: ['student'],
-        features: {},
-        now: stamp,
-      });
-    }
+    const bound = await bindStudentCode(db, env, {
+      email,
+      emailHash,
+      studentCode,
+      gym: row.gym,
+      status: row.status,
+      deviceId,
+      request,
+      now: stamp,
+    });
+    if (!bound) return fail();
+    licenseId = bound;
     matched = true;
   }
 
@@ -740,7 +776,71 @@ async function seatCodeSignIn(
   });
 }
 
-/** First password for a purchaser, and Forgot password, both through the restore email code. */
+/**
+ * Restore code for an address whose only record is a Student Edition invite. The emailed code
+ * proves the mailbox the gym invited, so it claims the code and sets the password the same way
+ * "I have an invite code" does.
+ */
+async function studentCodeSignIn(
+  db: D1Database,
+  env: LoginEnv,
+  input: {
+    email: string;
+    emailHash: string;
+    challengeId: string;
+    code: string;
+    body: Record<string, unknown>;
+    request: Request;
+    now: Date;
+    fetchImpl?: typeof fetch;
+  },
+): Promise<Response> {
+  const pepper = env.CODE_HASH_PEPPER?.trim() ?? '';
+  const checked = await checkRestoreChallenge(db, pepper, input.challengeId, input.code, input.now);
+  if (!checked || !timingSafeEqual(checked.emailHash, input.emailHash)) return json(400, { ok: false, error: CODE_FAILED });
+  const student = await openStudentCodeForEmail(db, input.email, pepper);
+  if (!student) return json(400, { ok: false, error: CODE_FAILED });
+  const licenseId = await bindStudentCode(db, env, {
+    email: input.email,
+    emailHash: input.emailHash,
+    studentCode: student.code,
+    gym: student.gym,
+    status: student.status,
+    deviceId: cleanDevice(input.body.deviceId),
+    request: input.request,
+    now: input.now,
+  });
+  if (!licenseId) return json(400, { ok: false, error: CODE_FAILED });
+  if (!(await consumeRestoreChallenge(db, input.challengeId, input.now))) return json(400, { ok: false, error: CODE_FAILED });
+  const reset = Boolean(await readPassword(db, input.emailHash));
+  const password = typeof input.body.password === 'string' ? input.body.password : '';
+  await writePassword(db, {
+    emailHash: input.emailHash,
+    password,
+    emailMask: maskEmail(input.email),
+    licenseId,
+    accountId: null,
+    now: input.now,
+  });
+  if (reset) {
+    await db
+      .prepare(`UPDATE login_sessions SET revoked_at = ? WHERE email_hash = ? AND revoked_at IS NULL`)
+      .bind(input.now.toISOString(), input.emailHash)
+      .run();
+  }
+  await db.prepare(`DELETE FROM rate_counters WHERE bucket = ?`).bind(`login-fail:${input.emailHash}`).run();
+  return signInResponse(db, env, {
+    emailHash: input.emailHash,
+    emailMask: maskEmail(input.email),
+    storedLicenseId: licenseId,
+    body: input.body,
+    request: input.request,
+    now: input.now,
+    fetchImpl: input.fetchImpl,
+  });
+}
+
+/** First password for a purchaser, a student invite, and Forgot password, all through the restore email code. */
 export async function handleLoginCode(
   request: Request,
   env: LoginEnv,
@@ -781,8 +881,9 @@ export async function handleLoginCode(
     () => stamp,
   );
   if (verified.status === 409) {
-    const answer = (await verified.json().catch(() => ({}))) as { seatOnly?: boolean };
+    const answer = (await verified.json().catch(() => ({}))) as { seatOnly?: boolean; studentOnly?: boolean };
     if (answer.seatOnly) return seatCodeSignIn(db, env, { email, emailHash, challengeId, code, body, request, now: stamp, fetchImpl });
+    if (answer.studentOnly) return studentCodeSignIn(db, env, { email, emailHash, challengeId, code, body, request, now: stamp, fetchImpl });
   }
   if (verified.status !== 200) return json(400, { ok: false, error: CODE_FAILED });
   const licenseId = await licenseForEmail(db, email, pepper);

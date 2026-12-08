@@ -21,7 +21,7 @@ import {
 import { appVersionOf } from '../lib/appCapability.ts';
 import { cloudAccessForLicense } from './cloudSubscription.ts';
 import { openSeatForEmailHash } from './seats.ts';
-import { freeStudentRestoreShape } from './studentLicenses.ts';
+import { freeStudentRestoreShape, openStudentCodeForEmail, openStudentCodeForEmailHash } from './studentLicenses.ts';
 import { issueToken, signingMaterial } from './tokenIssue.ts';
 import { maskEmail } from '../lib/maskEmail.ts';
 
@@ -30,17 +30,26 @@ const JSON_HEADERS = {
   'cache-control': 'no-store',
 };
 
-export const RESTORE_GENERIC = "If that address has a purchase or an instructor invite, we've emailed a code.";
+export const RESTORE_GENERIC =
+  "If that address has a purchase, an instructor invite or a student invite, we've emailed a code. Check spam. You can also open your invite link instead.";
 export const RESTORE_UNAVAILABLE = 'Restore is not available yet.';
 export const RESTORE_CODE_FAILURE = "That code didn't work.";
 export const RESTORE_SIGNED_IN = 'Check your email.';
 export const RESTORE_SESSION_INVALID = 'That session is not valid.';
+/** Shown when Resend rejects the message. The address was eligible; the mail did not go out. */
+export const RESTORE_SEND_FAILED = "We couldn't send the email right now, try again or use your invite link.";
 /**
  * /api/restore/verify for an address whose only record is an open instructor seat. Only someone who
  * typed the right emailed code sees this, so it reveals nothing to a stranger. The code is not spent.
  */
 export const RESTORE_SEAT_USE_ACCOUNT =
   "This email is on an instructor invite, not a purchase. Open Account, choose \"First time after buying, or forgot password\", and use the emailed code there to set your password and open your seat.";
+/**
+ * /api/restore/verify for an address whose only record is a Student Edition code. Only someone who
+ * typed the right emailed code sees this. The code is not spent; /api/login/code claims it.
+ */
+export const RESTORE_STUDENT_USE_ACCOUNT =
+  'This email is on a student invite, not a purchase. Open Account, choose "First time after buying, or forgot password", and use the emailed code there to set your password and open Student Edition.';
 
 const HOUR = 60 * 60 * 1000;
 const EMAIL_LIMIT = 3;
@@ -63,15 +72,18 @@ function genericOk(challengeId: string): Response {
 }
 
 /** The code email. Code only: no link, so a mail scanner has nothing to open. */
-export function restoreEmailText(code: string, options: { seat?: boolean } = {}): string {
+export function restoreEmailText(code: string, options: { seat?: boolean; student?: boolean } = {}): string {
+  const instructions = options.student
+    ? 'This email has a student invite. On the Advantage Account page, choose "First time after buying, or forgot password", then enter this code with a new password. It expires in 15 minutes and works once.'
+    : options.seat
+      ? 'This email has an instructor invite. On the Advantage Account page, choose "First time after buying, or forgot password", then enter this code with a new password. It expires in 15 minutes and works once.'
+      : 'Enter this code on the Advantage restore page. It expires in 15 minutes and works once.';
   return [
     'Your Advantage restore code:',
     '',
     code,
     '',
-    options.seat
-      ? 'This email has an instructor invite. On the Advantage Account page, choose "First time after buying, or forgot password", then enter this code with a new password. It expires in 15 minutes and works once.'
-      : 'Enter this code on the Advantage restore page. It expires in 15 minutes and works once.',
+    instructions,
     '',
     `Sent from ${RESTORE_FROM_ADDRESS}. If you did not ask for this, you can ignore it.`,
   ].join('\n');
@@ -241,11 +253,14 @@ async function sendRestoreCode(input: {
     await ensureAccountForLicense(input.db, { licenseId, email: input.email, pepper: input.pepper, now: input.stamp });
   }
   // An address that is only on an instructor seat invite (pending, or claimed on another device)
-  // gets a code too. The answer below is the same either way, so nobody learns which addresses
-  // are invited. The code only proves the mailbox; /api/login/code turns it into a password + seat.
+  // gets a code too, and so does a Student Edition code (issued or claimed) stored under the
+  // same email hash the gym used when it issued the code. The answer below is the same either
+  // way, so nobody learns which addresses are invited. The code only proves the mailbox;
+  // /api/login/code turns it into a password and opens the seat or the student code.
   const seat = licenseId ? null : await openSeatForEmailHash(input.db, emailKey, input.pepper, input.stamp);
+  const student = licenseId || seat ? null : await openStudentCodeForEmail(input.db, input.email, input.pepper);
   const challengeId = crypto.randomUUID();
-  if (licenseId || seat) {
+  if (licenseId || seat || student) {
     const code = restoreCode();
     const codeHash = await keyedHash(code, input.pepper, 'restore');
     const expires = new Date(input.stamp.getTime() + CODE_TTL_MS).toISOString();
@@ -255,14 +270,42 @@ async function sendRestoreCode(input: {
       )
       .bind(challengeId, codeHash, emailKey, expires)
       .run();
-    await input.sender.send({
-      to: input.email,
-      subject: 'Your Advantage restore code',
-      text: restoreEmailText(code, { seat: !licenseId && Boolean(seat) }),
-    });
+    try {
+      await input.sender.send({
+        to: input.email,
+        subject: 'Your Advantage restore code',
+        text: restoreEmailText(code, {
+          seat: !licenseId && Boolean(seat),
+          student: !licenseId && !seat && Boolean(student),
+        }),
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'send failed';
+      // Address and code stay out of the log. The challenge id is enough to find the row.
+      console.error(
+        JSON.stringify({
+          event: 'restore_email_send_failed',
+          challengeId,
+          provider: input.sender.name,
+          message,
+        }),
+      );
+      await markRestoreSendFailed(input.db, challengeId, input.stamp);
+      return json(502, { ok: false, error: RESTORE_SEND_FAILED });
+    }
   }
   if (input.generic) return genericOk(challengeId);
   return json(200, { ok: true, message: RESTORE_SIGNED_IN, challengeId });
+}
+
+/** Best-effort. Production applies migrations/0011_restore_send_failure.sql by hand. */
+async function markRestoreSendFailed(db: D1Database, challengeId: string, stamp: Date): Promise<void> {
+  try {
+    await db.prepare(`UPDATE restore_challenges SET send_failed_at = ? WHERE id = ?`).bind(stamp.toISOString(), challengeId).run();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'mark failed';
+    console.error(JSON.stringify({ event: 'restore_email_send_mark_failed', challengeId, message }));
+  }
 }
 
 /**
@@ -333,7 +376,9 @@ export async function handleRestoreVerify(
   if (!row) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
   // Optional typed email. It has to be the address the code was sent to; then it lets an
   // account saved with only a plain email (no email_hash) be found. Hash lookup comes first.
-  const typed = typeof body.email === 'string' ? normalizeEmail(body.email.trim().slice(0, 320)) : '';
+  // rawEmail keeps the address as typed so a Student code issued with Gmail dots still matches.
+  const rawEmail = typeof body.email === 'string' ? body.email.trim().slice(0, 320) : '';
+  const typed = rawEmail ? normalizeEmail(rawEmail) : '';
   if (typed) {
     const typedHash = await keyedHash(typed, pepper, 'email');
     if (!timingSafeEqual(typedHash, row.emailHash)) return json(400, { ok: false, error: RESTORE_CODE_FAILURE });
@@ -359,6 +404,14 @@ export async function handleRestoreVerify(
     // which sets a password and opens the seat with the same kind of code. Not spent here.
     if (await openSeatForEmailHash(db, row.emailHash, pepper, now())) {
       return json(409, { ok: false, seatOnly: true, error: RESTORE_SEAT_USE_ACCOUNT });
+    }
+    // Student Edition code with no purchase license yet (or a claimed code whose identity hash
+    // does not match this lookup). Not spent here; /api/login/code claims it and sets the password.
+    const student = rawEmail
+      ? await openStudentCodeForEmail(db, rawEmail, pepper)
+      : await openStudentCodeForEmailHash(db, row.emailHash);
+    if (student) {
+      return json(409, { ok: false, studentOnly: true, error: RESTORE_STUDENT_USE_ACCOUNT });
     }
     await consumeRestoreChallenge(db, challengeId, now());
     return json(400, { ok: false, error: RESTORE_CODE_FAILURE });

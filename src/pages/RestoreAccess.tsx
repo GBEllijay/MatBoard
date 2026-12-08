@@ -224,9 +224,10 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
         accountId?: string;
         extraProfileSlots?: number;
         seatOnly?: boolean;
+        studentOnly?: boolean;
       };
       if (!response.ok || !body.ok || !body.token) {
-        setSeatOnly(body.seatOnly === true);
+        setSeatOnly(body.seatOnly === true || body.studentOnly === true);
         setError(body.error || "That code didn't work.");
         setPending(false);
         return;
