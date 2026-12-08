@@ -7,7 +7,7 @@ questionCount_one,{{count}} question
 questionCount_other,{{count}} questions
 emptyPublic,No questions match that. Try restore or scoreboard.
 faqscoreboard-opensQ,What does Advantage BJJ Scoreboard open?
-faqscoreboard-opensP0,Advantage BJJ Scoreboard opens the scoreboard and round timer.
+faqscoreboard-opensP0,"Advantage BJJ Scoreboard opens the scoreboard, round timer, mock tournament, and bracket roster."
 faqscoreboard-opensL0,Advantage BJJ Scoreboard
 faqCatPurchasesandaccess,Purchases and access
 faqrestore-a-purchaseQ,How do I restore a purchase?

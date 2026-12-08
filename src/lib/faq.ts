@@ -31,7 +31,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     id: 'scoreboard-opens',
     category: 'Purchases and access',
     question: 'What does Advantage BJJ Scoreboard open?',
-    paragraphs: ['Advantage BJJ Scoreboard opens the scoreboard and round timer.'],
+    paragraphs: ['Advantage BJJ Scoreboard opens the scoreboard, round timer, mock tournament, and bracket roster.'],
     links: [{ label: 'Advantage BJJ Scoreboard', to: '/buy' }],
     keywords: 'scoreboard round timer buy price',
   },
