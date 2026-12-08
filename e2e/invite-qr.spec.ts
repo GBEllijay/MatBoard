@@ -40,9 +40,15 @@ test('the instructor invite QR is a short /i/ link a phone can read', async ({ p
   );
   await page.route('**/api/**', (route) => route.fulfill({ status: 404, contentType: 'application/json', body: '{"ok":false}' }));
   await page.goto('/instructors');
+  const show = page.getByRole('button', { name: 'Show QR' });
+  await expect(show).toBeVisible();
+  const box = await show.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(64);
+  await show.click();
   const qr = page.locator('.seat-card .invite-link__qr').first();
-  await qr.scrollIntoViewIfNeeded();
   await expect(qr).toBeVisible();
+  await expect(qr).toHaveAttribute('data-qr', 'invite');
+  await qr.scrollIntoViewIfNeeded();
   const look = await qr.evaluate((img: HTMLImageElement) => ({
     width: img.getBoundingClientRect().width,
     natural: img.naturalWidth,

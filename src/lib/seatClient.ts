@@ -11,6 +11,12 @@ import {
   type IssueInviteResult,
 } from './instructorSeats.ts';
 import { isSignedSeatInvite } from './seatSunset.ts';
+import { LOGIN_QR_ISSUE_RATE, SEAT_QR_API } from './loginQr.ts';
+
+/** Server seat id. A signed invite uses the seat id. A legacy device token is the seat id on the server. */
+export function serverSeatId(seat: { id: string; inviteToken: string }): string {
+  return isSignedSeatInvite(seat.inviteToken) ? seat.id : seat.inviteToken || seat.id;
+}
 
 function readToken(): string {
   try {
@@ -161,12 +167,67 @@ export async function saveSeatPermissionsOnServer(seat: {
   const token = readToken();
   if (!token) return false;
   // A seat made on this device was registered by syncLegacySeats under its invite token.
-  const seatId = isSignedSeatInvite(seat.inviteToken) ? seat.id : seat.inviteToken || seat.id;
+  const seatId = serverSeatId(seat);
   try {
     const response = await fetch('/api/seats/permissions', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ token, seatId, preset: seat.presetId, permissions: seat.permissions }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+export type SeatQrRequest =
+  | { kind: 'login'; token: string; name: string; expiresAt: string }
+  | { kind: 'invite'; note?: string };
+
+/**
+ * Ask the server for a sign-in QR. A seat with no login, or no server row yet,
+ * stays on the invite QR. The token is returned for the QR and is not saved on this device.
+ */
+export async function requestSeatLoginQr(seat: { id: string; inviteToken: string; email: string }): Promise<SeatQrRequest> {
+  const token = readToken();
+  if (!token) return { kind: 'invite' };
+  try {
+    const response = await fetch(SEAT_QR_API, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token, seatId: serverSeatId(seat) }),
+    });
+    let body: { ok?: boolean; token?: string; name?: string; expiresAt?: string; reason?: string; error?: string; setup?: boolean } = {};
+    try {
+      body = (await response.json()) as typeof body;
+    } catch {
+      body = {};
+    }
+    if (response.ok && body.ok !== false && body.token) {
+      return {
+        kind: 'login',
+        token: body.token,
+        name: body.name || seat.email,
+        expiresAt: body.expiresAt || '',
+      };
+    }
+    if (response.status === 429) return { kind: 'invite', note: body.error || LOGIN_QR_ISSUE_RATE };
+    if (response.status === 403 && typeof body.error === 'string' && body.error) return { kind: 'invite', note: body.error };
+    return { kind: 'invite' };
+  } catch {
+    return { kind: 'invite' };
+  }
+}
+
+/** Tell the server to revoke this seat, which also ends that email's login sessions. Local revoke already happened. */
+export async function revokeSeatOnServer(seat: { id: string; inviteToken: string }): Promise<boolean> {
+  const token = readToken();
+  if (!token) return false;
+  try {
+    const response = await fetch('/api/seats/revoke', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token, seatId: serverSeatId(seat) }),
     });
     return response.ok;
   } catch {

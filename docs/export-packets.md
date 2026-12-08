@@ -50,7 +50,7 @@ Canonical JSON sorts object keys at every level and keeps array order. Each chec
 
 ## What a packet never contains
 
-Activation flags, entitlement tokens, parent-gate PIN hashes, inbox passwords, academy license ids, student upload codes, Drive or OneDrive tokens, Stripe ids, and license-redemption secrets.
+Activation flags, entitlement tokens, parent-gate PIN hashes, inbox passwords, academy license ids, student upload codes, Drive or OneDrive tokens, Stripe ids, and license-redemption secrets. Scan-to-login QR tokens are not in this file: they last two minutes, they are single-use, and only a hash is stored in D1 (`login_qr_tokens`). They are not user data, so backup export and import leave them out. A packet key named `loginQrToken` is stripped on export and refused on import.
 
 The builder does not read those stores. As a backstop it drops forbidden field names (`pinHash`, `accessToken`, `inboxPass`, and the same class of key) before it checksums the file. Import refuses a file that still contains one. A packet does not unlock an edition and does not reconnect a cloud account.
 

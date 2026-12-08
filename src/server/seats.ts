@@ -10,6 +10,18 @@ import { issueToken, signingMaterial } from './tokenIssue.ts';
 import { parseShortSeatInvite } from '../lib/seatShortInvite.ts';
 import { keyedHash, normalizeEmail, timingSafeEqual } from './codeCrypto.ts';
 import { emailHashesMatch, emailMatchHashes } from './emailMatch.ts';
+import { bumpRate } from './purchaseRecords.ts';
+import { clientIp } from './rateLimit.ts';
+import { LOGIN_QR_ISSUE_RATE, LOGIN_QR_NO_LOGIN, LOGIN_QR_UNAVAILABLE } from '../lib/loginQr.ts';
+import {
+  LOGIN_QR_ISSUE_IP_LIMIT,
+  LOGIN_QR_ISSUE_LIMIT,
+  LOGIN_QR_WINDOW_MS,
+  crossSitePost,
+  expireOpenLoginQrs,
+  insertLoginQr,
+  revokeLoginSessionsForHashes,
+} from './loginQr.ts';
 import { cleanFeatures, inviteSelectionsForEmail, markInviteRedeemed, recordInviteSelection } from './inviteSelections.ts';
 import type { StripeRuntimeEnv } from './stripeCheckout.ts';
 
@@ -329,7 +341,70 @@ export async function handleSeatAccept(
   });
 }
 
-/** Ends this seat's academy access. Personal instructor and student history stays. Academy official records stay the academy's. */
+type SeatLoginMatch = { emailHash: string; emailMask: string | null; licenseId: string | null };
+
+/** Hashes that can name this seat's email, plus the password row when one exists. */
+async function seatLoginMatch(
+  db: D1Database,
+  env: SeatEnv,
+  seatId: string,
+  emailLabel: string | null,
+): Promise<{ hashes: string[]; login: SeatLoginMatch | null }> {
+  const pepper = env.CODE_HASH_PEPPER?.trim() ?? '';
+  const hashes: string[] = [];
+  const add = (value: string | null | undefined) => {
+    if (value && !hashes.includes(value)) hashes.push(value);
+  };
+  if (pepper && emailLabel) {
+    for (const hash of await emailMatchHashes(emailLabel, pepper)) add(hash);
+  }
+  const selection = await db
+    .prepare(`SELECT email_hash AS emailHash FROM invite_selections WHERE invite_kind = 'seat' AND invite_ref = ? LIMIT 1`)
+    .bind(seatId)
+    .first<{ emailHash: string | null }>();
+  add(selection?.emailHash);
+  let login: SeatLoginMatch | null = null;
+  for (const hash of hashes) {
+    const row = await db
+      .prepare(
+        `SELECT email_hash AS emailHash, email_mask AS emailMask, license_id AS licenseId
+         FROM login_passwords WHERE email_hash = ? LIMIT 1`,
+      )
+      .bind(hash)
+      .first<SeatLoginMatch>();
+    if (row) {
+      login = row;
+      break;
+    }
+  }
+  return { hashes, login };
+}
+
+function missingLoginTable(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /no such table/i.test(message);
+}
+
+/**
+ * Revoke signs the instructor out. Sessions are per email, so this ends every open
+ * login session for the address on this seat. Their password stays. They can sign in
+ * again, and the revoked seat is not restored.
+ */
+async function endSeatLogins(db: D1Database, env: SeatEnv, row: SeatRow, now: Date): Promise<void> {
+  try {
+    const match = await seatLoginMatch(db, env, row.id, row.emailLabel);
+    await revokeLoginSessionsForHashes(db, match.hashes, now);
+  } catch (error) {
+    if (!missingLoginTable(error)) throw error;
+  }
+  try {
+    await expireOpenLoginQrs(db, row.id, now);
+  } catch (error) {
+    if (!missingLoginTable(error)) throw error;
+  }
+}
+
+/** Ends this seat's academy access and that seat's email login sessions. Personal instructor and student history stays. Academy official records stay the academy's. */
 export async function handleSeatRevoke(request: Request, env: SeatEnv, db: D1Database | null, now: () => Date = () => new Date()): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed.' });
   if (!db) return json(503, { ok: false, error: 'Entitlement storage is not set up yet. Bind ENTITLEMENTS_DB.' });
@@ -337,14 +412,72 @@ export async function handleSeatRevoke(request: Request, env: SeatEnv, db: D1Dat
   if (owner instanceof Response) return owner;
   const body = (await request.json()) as { seatId?: unknown };
   const seatId = typeof body.seatId === 'string' ? body.seatId.trim() : '';
+  const row = await db
+    .prepare(`SELECT ${SEAT_COLUMNS} FROM seats WHERE id = ? AND gym_license_id = ?`)
+    .bind(seatId, owner.licenseId)
+    .first<SeatRow>();
+  if (!row || row.revokedAt) return json(404, { ok: false, error: 'That seat was not found.' });
+  const stamp = now();
   const result = await db
     .prepare(
       `UPDATE seats SET status = 'revoked', revoked_at = ? WHERE id = ? AND gym_license_id = ? AND revoked_at IS NULL`,
     )
-    .bind(now().toISOString(), seatId, owner.licenseId)
+    .bind(stamp.toISOString(), seatId, owner.licenseId)
     .run();
   if (!result.meta.changes) return json(404, { ok: false, error: 'That seat was not found.' });
+  await endSeatLogins(db, env, row, stamp);
   return json(200, { ok: true, seatId, status: 'revoked' });
+}
+
+/**
+ * Owner-only. A seat that already has an email login gets a 2-minute, single-use token.
+ * The raw token is returned once, for the QR. Only its hash is stored.
+ * A seat with no login yet is left on the invite QR (reason no-login).
+ */
+export async function handleSeatLoginQr(
+  request: Request,
+  env: SeatEnv,
+  db: D1Database | null,
+  now: () => Date = () => new Date(),
+): Promise<Response> {
+  if (request.method !== 'POST') return json(405, { error: 'Method not allowed.' });
+  if (crossSitePost(request)) return json(403, { ok: false, error: 'Only the gym owner can issue invites.' });
+  if (!db) return json(503, { ok: false, error: 'Entitlement storage is not set up yet. Bind ENTITLEMENTS_DB.' });
+  const pepper = env.CODE_HASH_PEPPER?.trim() ?? '';
+  if (!pepper) return json(503, { ok: false, error: LOGIN_QR_UNAVAILABLE, setup: true });
+  const owner = await readOwner(request, env);
+  if (owner instanceof Response) return owner;
+  const stamp = now();
+  const ipKey = await keyedHash(clientIp(request) || 'unknown', pepper, 'ip');
+  const ownerKey = await keyedHash(owner.licenseId, pepper, 'seat-qr');
+  if (!(await bumpRate(db, `seat-qr-ip:${ipKey}`, LOGIN_QR_ISSUE_IP_LIMIT, stamp.getTime(), LOGIN_QR_WINDOW_MS))) {
+    return json(429, { ok: false, error: LOGIN_QR_ISSUE_RATE });
+  }
+  if (!(await bumpRate(db, `seat-qr-owner:${ownerKey}`, LOGIN_QR_ISSUE_LIMIT, stamp.getTime(), LOGIN_QR_WINDOW_MS))) {
+    return json(429, { ok: false, error: LOGIN_QR_ISSUE_RATE });
+  }
+  const body = (await request.json()) as { seatId?: unknown };
+  const seatId = typeof body.seatId === 'string' ? body.seatId.trim().slice(0, 120) : '';
+  if (!seatId) return json(404, { ok: false, error: 'That seat was not found.' });
+  const row = await db
+    .prepare(`SELECT ${SEAT_COLUMNS} FROM seats WHERE id = ? AND gym_license_id = ?`)
+    .bind(seatId, owner.licenseId)
+    .first<SeatRow>();
+  if (!row || row.revokedAt || row.status === 'revoked') return json(404, { ok: false, error: 'That seat was not found.' });
+  try {
+    const match = await seatLoginMatch(db, env, row.id, row.emailLabel);
+    if (!match.login) return json(409, { ok: false, reason: 'no-login', error: LOGIN_QR_NO_LOGIN });
+    const issued = await insertLoginQr(db, pepper, { seatId: row.id, emailHash: match.login.emailHash, now: stamp });
+    return json(200, {
+      ok: true,
+      token: issued.token,
+      expiresAt: issued.expiresAt,
+      name: (row.emailLabel || 'this instructor').slice(0, 254),
+    });
+  } catch (error) {
+    if (missingLoginTable(error)) return json(503, { ok: false, error: LOGIN_QR_UNAVAILABLE, setup: true });
+    throw error;
+  }
 }
 
 export async function handleSeatReset(request: Request, env: SeatEnv, db: D1Database | null, now: () => Date = () => new Date()): Promise<Response> {

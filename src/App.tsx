@@ -141,6 +141,7 @@ import { GuardRedirect } from './components/GuardRedirect';
 import { MEDIA_EDITION_OLD_PATH, MEDIA_EDITION_PATH } from './lib/mediaEdition';
 import { RestoreAccessPage } from './pages/RestoreAccess';
 import { AccountPage } from './pages/Account';
+import { LoginQrPage } from './pages/LoginQr';
 import { InAppBrowserHint } from './components/InAppBrowserHint';
 import { PrivateBrowsingBanner } from './components/PrivateBrowsingBanner';
 import { WhitePage } from './pages/White';
@@ -521,6 +522,7 @@ export default function App() {
       <Route path={MEDIA_EDITION_OLD_PATH} element={<Navigate to={MEDIA_EDITION_PATH} replace />} />
       <Route path="/restore" element={<RestoreAccessPage />} />
       <Route path="/account" element={<AccountPage />} />
+      <Route path="/q/:token" element={<LoginQrPage />} />
       <Route path="/join/student" element={<StudentJoinPage />} />
       {/* Public tier buy pages (display + alpha line). The gated /buy/student, /buy/coach and /buy/pro checkouts are unchanged. */}
       <Route path="/editions/student" element={<BuyStudentEditionPage />} />

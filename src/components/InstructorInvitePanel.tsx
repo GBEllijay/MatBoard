@@ -36,7 +36,8 @@ import {
 } from '../lib/instructorSeats';
 import { STUDENT_LICENSE_GIVE } from '../lib/studentLicensePool';
 import { issueStudentLicense } from '../lib/studentLicenseClient';
-import { issueSeatWithServer, saveSeatPermissionsOnServer, syncLegacySeats, syncSeatPermissions } from '../lib/seatClient';
+import { issueSeatWithServer, requestSeatLoginQr, revokeSeatOnServer, saveSeatPermissionsOnServer, syncLegacySeats, syncSeatPermissions } from '../lib/seatClient';
+import { loginQrLink } from '../lib/loginQr';
 import { GalleryApprovalSwitch } from './GalleryApprovalSwitch';
 import { GalleryPendingLink } from './GalleryPendingNotice';
 import { qrDataUrl } from '../lib/qr';
@@ -84,7 +85,7 @@ function issueError(failure: { reason: IssueInviteFailure; detail?: string }): s
   return "Enter the instructor's email.";
 }
 
-function InviteQr({ link, email }: { link: string; email: string }) {
+function InviteQr({ link, email, kind = 'invite' }: { link: string; email: string; kind?: 'invite' | 'login' }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     let alive = true;
@@ -96,7 +97,8 @@ function InviteQr({ link, email }: { link: string; email: string }) {
     };
   }, [link]);
   if (!src) return null;
-  return <img className="invite-link__qr" src={src} alt={`QR for the invite to ${email}`} width={260} height={260} />;
+  const alt = kind === 'login' ? `Sign-in QR for ${email}` : `QR for the invite to ${email}`;
+  return <img className="invite-link__qr" data-qr={kind} src={src} alt={alt} width={260} height={260} />;
 }
 
 function SeatCapRequestNote() {
@@ -420,7 +422,9 @@ export function InstructorInvitePanel() {
                 onRevoke={() => {
                   const revoked = revokeInstructorSeat(seat.id);
                   setConfirmId(null);
-                  if (revoked.ok) void publishSeatToGym(revoked.seat);
+                  if (!revoked.ok) return;
+                  void publishSeatToGym(revoked.seat);
+                  void revokeSeatOnServer(seat);
                 }}
               />
             ))}
@@ -614,6 +618,48 @@ function PermissionSwitches({
   );
 }
 
+function SeatQrButton({ seat, origin }: { seat: InstructorSeat; origin: string }) {
+  const [busy, setBusy] = useState(false);
+  const [qr, setQr] = useState<{ kind: 'invite'; note?: string } | { kind: 'login'; link: string; name: string } | null>(null);
+
+  const show = () => {
+    setBusy(true);
+    void requestSeatLoginQr(seat).then((result) => {
+      setBusy(false);
+      if (result.kind === 'login') {
+        setQr({ kind: 'login', link: loginQrLink(origin, result.token), name: result.name });
+        return;
+      }
+      setQr({ kind: 'invite', ...(result.note ? { note: result.note } : {}) });
+    });
+  };
+
+  return (
+    <>
+      <button type="button" className="btn seat-qr-btn" onClick={show} disabled={busy}>
+        {busy ? 'Making QR…' : 'Show QR'}
+      </button>
+      {qr?.kind === 'invite' ? (
+        <>
+          <InviteQr link={instructorInviteLink(seat.inviteToken, origin)} email={seat.email} />
+          <p>Invite QR. They choose a password the first time.</p>
+          {qr.note ? (
+            <p className="invite-error" role="alert">
+              {qr.note}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+      {qr?.kind === 'login' ? (
+        <>
+          <InviteQr link={qr.link} email={qr.name} kind="login" />
+          <p>Sign-in QR for {qr.name}. It works for 2 minutes, one time.</p>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 function SeatRow({
   seat,
   origin,
@@ -665,10 +711,10 @@ function SeatRow({
         {statusLabel(seat.status)} · {issuedLabel(seat.issuedAt)}
       </span>
       <span>{permissionSummary(shown)}</span>
-      {seat.status === 'revoked' ? null : <InviteQr link={link} email={seat.email} />}
+      {seat.status === 'revoked' ? null : <SeatQrButton seat={seat} origin={origin} />}
       {editing && draft ? null : confirming ? (
         <div className="invite-confirm" role="group" aria-label={`Revoke ${seat.email}`}>
-          <span>Revoke the binder for {seat.email}?</span>
+          <span>Revoke the binder for {seat.email}? This signs them out.</span>
           <div className="invite-actions">
             <button type="button" className="btn" onClick={onRevoke}>
               Revoke
