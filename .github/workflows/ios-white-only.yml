@@ -24,6 +24,9 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Check the iOS privacy manifest
+        run: node --experimental-strip-types --test src/ios/privacyManifest.test.ts
+
       - name: Install
         run: npm ci
 
