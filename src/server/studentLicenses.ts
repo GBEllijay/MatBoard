@@ -8,6 +8,8 @@
  * Revoke sets status to revoked and, once claimed, inactivates that grant.
  * That ends academy access for the code. The student's own journal, photos, and backup stay theirs.
  * A revoked code stays revoked. The seat returns to the free pool either way.
+ * Restore treats this hash as eligible before the code is claimed, and again after, so
+ * "Email me a code" reaches a student who only has the invite.
  */
 
 import { appVersionOf } from '../lib/appCapability.ts';
@@ -25,7 +27,7 @@ import {
   studentLicenseSourceRef,
 } from '../lib/studentLicensePool.ts';
 import { grantRowOpensPlusCloud } from '../lib/advantageCloudMedia.ts';
-import { keyedHash } from './codeCrypto.ts';
+import { keyedHash, normalizeEmail as foldEmail } from './codeCrypto.ts';
 import type { D1Database } from './d1.ts';
 import { normalizeEmail } from './entitlements.ts';
 import { isCloudGrantProduct } from './cloudSubscription.ts';
@@ -90,6 +92,81 @@ async function hashEmail(email: string, pepper: string): Promise<string | null> 
   const normalized = normalizeEmail(email);
   if (!normalized || !pepper) return null;
   return keyedHash(normalized, pepper, 'email');
+}
+
+export type OpenStudentCode = {
+  code: string;
+  gym: string;
+  status: string;
+  emailHash: string;
+};
+
+type StudentCodeMatch = OpenStudentCode & { createdAt: string };
+
+/**
+ * Hashes that can equal student_codes.email_hash for this address.
+ * Issue stores keyedHash(trim + lowercase, pepper, 'email'). Login and restore
+ * also fold Gmail dots, so either form of the same address matches.
+ */
+export async function studentCodeEmailKeys(email: string, pepper: string): Promise<string[]> {
+  const trimmed = pepper.trim();
+  if (!trimmed) return [];
+  const keys: string[] = [];
+  const issued = await hashEmail(email, trimmed);
+  if (issued) keys.push(issued);
+  const plain = normalizeEmail(email);
+  const folded = foldEmail(email);
+  if (folded && folded !== plain) {
+    const extra = await keyedHash(folded, trimmed, 'email');
+    if (!keys.includes(extra)) keys.push(extra);
+  }
+  return keys;
+}
+
+async function readOpenStudentCode(db: D1Database, emailHash: string): Promise<StudentCodeMatch | null> {
+  return db
+    .prepare(
+      `SELECT code, license_id AS gym, status, email_hash AS emailHash, created_at AS createdAt
+       FROM student_codes
+       WHERE email_hash = ? AND status IN ('issued', 'claimed')
+       ORDER BY CASE status WHEN 'claimed' THEN 0 ELSE 1 END, created_at DESC
+       LIMIT 1`,
+    )
+    .bind(emailHash)
+    .first<StudentCodeMatch>();
+}
+
+function preferStudentCode(left: StudentCodeMatch | null, right: StudentCodeMatch | null): StudentCodeMatch | null {
+  if (!left) return right;
+  if (!right || left.code === right.code) return left;
+  const rank = (row: StudentCodeMatch) => (row.status === 'claimed' ? 0 : 1);
+  const byStatus = rank(left) - rank(right);
+  if (byStatus) return byStatus < 0 ? left : right;
+  return Date.parse(right.createdAt) - Date.parse(left.createdAt) > 0 ? right : left;
+}
+
+async function firstOpenStudentCode(db: D1Database, hashes: string[]): Promise<OpenStudentCode | null> {
+  if (!hashes.length) return null;
+  try {
+    let best: StudentCodeMatch | null = null;
+    for (const hash of hashes) best = preferStudentCode(best, await readOpenStudentCode(db, hash));
+    if (!best) return null;
+    return { code: best.code, gym: best.gym, status: best.status, emailHash: best.emailHash };
+  } catch (error) {
+    if (missingStudentCodes(error) || missingEmailColumn(error)) return null;
+    throw error;
+  }
+}
+
+/** Issued or claimed Student Edition code for this address. Revoked codes are ignored. */
+export async function openStudentCodeForEmail(db: D1Database, email: string, pepper: string): Promise<OpenStudentCode | null> {
+  return firstOpenStudentCode(db, await studentCodeEmailKeys(email, pepper));
+}
+
+/** Same lookup when only the stored email hash is known (a restore challenge). */
+export async function openStudentCodeForEmailHash(db: D1Database, emailHash: string): Promise<OpenStudentCode | null> {
+  if (!emailHash) return null;
+  return firstOpenStudentCode(db, [emailHash]);
 }
 
 /** Attach a second restore email to this license. An existing hash is left on the license it already has. */

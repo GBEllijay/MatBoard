@@ -189,7 +189,9 @@ export async function restoreWhiteByEmail(
     }
     return {
       ok: true,
-      message: body.message || "If that address has a purchase or an instructor invite, we've emailed a code.",
+      message:
+        body.message ||
+        "If that address has a purchase, an instructor invite or a student invite, we've emailed a code. Check spam. You can also open your invite link instead.",
       challengeId: typeof body.challengeId === 'string' ? body.challengeId : '',
     };
   } catch {

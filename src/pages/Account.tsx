@@ -553,8 +553,8 @@ export function AccountPage() {
                 ) : (
                   <form className="buy__card" onSubmit={(event) => void onRequestCode(event)}>
                     <p>
-                      We email a one-time code to the address on your purchase or your instructor invite. Enter it with a new
-                      password. You only need this the first time, or if you forget your password.
+                      We email a one-time code to the address on your purchase, an instructor invite, or a student invite.
+                      Enter it with a new password. You only need this the first time, or if you forget your password.
                     </p>
                     {emailField}
                     <div className="restore__turnstile" ref={check.host} data-testid="turnstile" />

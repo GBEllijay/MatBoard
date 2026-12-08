@@ -61,7 +61,10 @@ export function resendEmailSender(apiKey: string, from: string, fetchImpl: typeo
           text: message.text,
         }),
       });
-      if (!response.ok) throw new Error('Email provider rejected the message.');
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        throw new Error(`Email provider rejected the message (${response.status}).`);
+      }
     },
   };
 }
