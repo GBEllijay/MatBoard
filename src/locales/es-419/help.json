@@ -20,7 +20,7 @@
   "stopPausesARunningRoundDuringRestNext": "Detener pausa un round en marcha. Durante el descanso, Siguiente round y Saltar descanso inician el siguiente round. Durante un round, no cambian el reloj.",
   "tapTheRoundLineForFullscreen": "Toca la línea del round para pantalla completa.",
   "voiceCommands": "Voz",
-  "turnOnVoiceCommandsThenSay": "Activa los comandos de voz y luego di:",
+  "turnOnVoiceCommandsThenSay": "Toca el interruptor una vez. Espera la etiqueta azul Escuchando y luego di:",
   "advantageStart": "Advantage, inicia",
   "advantageStop": "Advantage, detén",
   "advantagePause": "Advantage, pausa",

@@ -1,4 +1,5 @@
 import {
+  normalizeVoiceTranscript,
   parseVoiceCommand,
   voiceShouldListen,
   voiceShouldRestart,
@@ -18,6 +19,8 @@ export type VoiceRecognition = {
   onresult: ((event: VoiceResultEvent) => void) | null;
   onend: (() => void) | null;
   onerror: ((event: { error?: string }) => void) | null;
+  onaudiostart: (() => void) | null;
+  onstart: (() => void) | null;
   start: () => void;
   stop: () => void;
 };
@@ -26,6 +29,50 @@ export type VoiceResultEvent = {
   resultIndex: number;
   results: ArrayLike<{ isFinal?: boolean; 0?: { transcript?: string } }>;
 };
+
+/** Consecutive empty continuous sessions inside this window fall back to one-shot recognition. */
+const CONTINUOUS_EMPTY_ENDS = 2;
+const CONTINUOUS_EMPTY_WINDOW_MS = 4_000;
+
+export type VoiceFinalMemory = {
+  /** index + normalized transcript already taken from a growing result list. */
+  seen: Set<string>;
+  /** Last taken key, so a repeated delivery of that same phrase does not run twice. */
+  lastKey: string;
+};
+
+/**
+ * Final phrases to handle from one result event.
+ * Chrome grows the list and moves resultIndex forward. Those rows are taken
+ * once. Android Chrome often delivers every new phrase alone at resultIndex 0.
+ * A different phrase at that index is taken. The same phrase delivered again
+ * immediately is not.
+ */
+export function acceptVoiceFinals(event: VoiceResultEvent, memory: VoiceFinalMemory): string[] {
+  const from = Number.isFinite(event.resultIndex) ? Math.max(0, Math.trunc(event.resultIndex)) : 0;
+  const length = event.results?.length ?? 0;
+  const replaced = length === 1 && from === 0 && memory.seen.size > 0;
+  const out: string[] = [];
+  for (let i = from; i < length; i += 1) {
+    const row = event.results[i];
+    if (!row || row.isFinal === false) continue;
+    const text = (row[0]?.transcript ?? '').trim();
+    if (!text || !normalizeVoiceTranscript(text)) continue;
+    const key = `${i}\u0000${normalizeVoiceTranscript(text)}`;
+    if (replaced) {
+      if (key === memory.lastKey) continue;
+      memory.lastKey = key;
+      memory.seen = new Set([key]);
+      out.push(text);
+      continue;
+    }
+    if (memory.seen.has(key)) continue;
+    memory.seen.add(key);
+    memory.lastKey = key;
+    out.push(text);
+  }
+  return out;
+}
 
 export type VoiceListenController = {
   /** User turned listening on during this visit. */
@@ -42,15 +89,23 @@ export function createVoiceListenController(deps: {
   visible: () => boolean;
   createRecognition: () => VoiceRecognition;
   onCommand: (command: VoiceCommand) => void;
+  /** True only after the recognition reports audio (onaudiostart, or onstart when that is all the browser fires). */
   onListening: (listening: boolean) => void;
   onBlocked?: () => void;
+  onError?: (error: string) => void;
+  onHeard?: (transcript: string) => void;
 }): VoiceListenController {
   let enabled = false;
   let armedAt: number | null = null;
   let rec: VoiceRecognition | null = null;
   let expectEnd = false;
   let starting = false;
-  let lastResultIndex = -1;
+  let pendingRestart = false;
+  let burst = 0;
+  let continuousMode = true;
+  let emptyEnds: number[] = [];
+  let audioLive = false;
+  const finals: VoiceFinalMemory = { seen: new Set(), lastKey: '' };
 
   const listenInput = (): VoiceListenInput => ({
     enabled,
@@ -61,8 +116,24 @@ export function createVoiceListenController(deps: {
 
   const listening = () => voiceShouldListen(listenInput());
 
-  function publish(): void {
-    deps.onListening(listening() && rec != null);
+  function markAudioLive(): void {
+    if (audioLive || rec == null) return;
+    audioLive = true;
+    deps.onListening(true);
+  }
+
+  function silence(): void {
+    if (!audioLive) return;
+    audioLive = false;
+    deps.onListening(false);
+  }
+
+  function noteEmptyEnd(): void {
+    if (!continuousMode) return;
+    const now = deps.now();
+    emptyEnds = emptyEnds.filter((at) => now - at <= CONTINUOUS_EMPTY_WINDOW_MS);
+    emptyEnds.push(now);
+    if (emptyEnds.length >= CONTINUOUS_EMPTY_ENDS) continuousMode = false;
   }
 
   function stop(): void {
@@ -77,69 +148,120 @@ export function createVoiceListenController(deps: {
     }
   }
 
+  function failStart(): void {
+    rec = null;
+    enabled = false;
+    armedAt = null;
+    pendingRestart = false;
+    silence();
+    deps.onError?.('start-failed');
+  }
+
   function start(): void {
     if (rec || starting || !listening()) return;
+    // A recognition that ends inside start() restarts from this function.
+    // Cap the chain so a browser that ends every session synchronously cannot spin.
+    if (burst >= 8) {
+      burst = 0;
+      pendingRestart = false;
+      failStart();
+      return;
+    }
+    burst += 1;
     starting = true;
     let created: VoiceRecognition;
     try {
       created = deps.createRecognition();
       created.lang = 'en-US';
-      created.continuous = true;
+      created.continuous = continuousMode;
       created.interimResults = false;
       created.maxAlternatives = 1;
-      lastResultIndex = -1;
+      finals.seen.clear();
+      finals.lastKey = '';
+      let sessionHadFinal = false;
       created.onresult = (event) => {
-        const from = Number.isFinite(event.resultIndex) ? event.resultIndex : 0;
-        for (let i = from; i < event.results.length; i += 1) {
-          if (i === lastResultIndex) continue;
-          const row = event.results[i];
-          if (!row || row.isFinal === false) continue;
-          lastResultIndex = i;
-          const command = parseVoiceCommand(row[0]?.transcript ?? '');
+        const transcripts = acceptVoiceFinals(event, finals);
+        if (transcripts.length === 0) return;
+        sessionHadFinal = true;
+        emptyEnds = [];
+        for (const transcript of transcripts) {
+          deps.onHeard?.(transcript);
+          const command = parseVoiceCommand(transcript);
           if (command) deps.onCommand(command);
         }
       };
       created.onerror = (event) => {
         const error = event.error ?? '';
-        if (error === 'not-allowed' || error === 'service-not-allowed') {
+        if (!error) return;
+        if (error === 'not-allowed') {
           enabled = false;
           armedAt = null;
+          pendingRestart = false;
+          silence();
           deps.onBlocked?.();
+          return;
         }
+        if (error === 'service-not-allowed') {
+          enabled = false;
+          armedAt = null;
+          pendingRestart = false;
+          silence();
+        }
+        deps.onError?.(error);
       };
+      // The blue label waits for the browser. onaudiostart means audio capture
+      // started. onstart covers browsers that never fire audiostart. Neither
+      // runs just because start() was called.
+      created.onaudiostart = () => markAudioLive();
+      created.onstart = () => markAudioLive();
       created.onend = () => {
         const endedByUs = expectEnd;
         expectEnd = false;
         if (rec === created) rec = null;
-        if (!endedByUs && voiceShouldRestart(listening())) start();
-        publish();
+        const still = !endedByUs && voiceShouldRestart(listening());
+        if (!endedByUs && !sessionHadFinal && listening()) noteEmptyEnd();
+        if (!still) silence();
+        if (!still) return;
+        // An end that fires inside start() cannot call start() yet: starting is true.
+        if (starting) pendingRestart = true;
+        else start();
       };
       rec = created;
       created.start();
     } catch {
-      rec = null;
+      failStart();
     } finally {
       starting = false;
+      if (pendingRestart) {
+        pendingRestart = false;
+        start();
+      } else {
+        burst = 0;
+      }
     }
   }
 
   function sync(): void {
     if (listening()) start();
-    else stop();
-    publish();
+    else {
+      stop();
+      silence();
+    }
   }
 
   return {
     arm(at = deps.now()) {
       enabled = true;
       armedAt = at;
-      lastResultIndex = -1;
+      finals.seen.clear();
+      finals.lastKey = '';
       sync();
     },
     disarm() {
       enabled = false;
       armedAt = null;
-      lastResultIndex = -1;
+      finals.seen.clear();
+      finals.lastKey = '';
       sync();
     },
     sync,

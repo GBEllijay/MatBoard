@@ -39,7 +39,7 @@
   "roundTime2": "ラウンド時間",
   "trainingOptions": "トレーニング設定",
   "listening": "聞き取り中",
-  "tapTheSwitchToListenDuringThisVisit": "スイッチをタップすると、このページを開いている間だけ音声を聞き取ります。",
+  "tapTheSwitchToListenDuringThisVisit": "タップして聞き取りを開始",
   "roundLength": "ラウンド時間",
   "resetClock": "時計をリセット",
   "roundMode": "ラウンドモード",

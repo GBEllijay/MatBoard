@@ -7,6 +7,7 @@ import {
   voiceArmActive,
   voiceCommandsOffered,
   voiceTimerAction,
+  voiceUiAfterPageHide,
   writeVoiceCommandsEnabled,
   type VoiceCommand,
 } from './voiceCommands.ts';
@@ -21,9 +22,15 @@ import {
 
 export type VoiceUiState = {
   enabled: boolean;
+  /** This visit was turned on by a tap. The saved preference does not set this. */
   armed: boolean;
+  /** True after the recognition reports audio, not merely after start() is called. */
   listening: boolean;
   blocked: boolean;
+  /** Last final transcript, for the diagnostic under the switch. */
+  lastHeard: string;
+  /** Speech error code, or empty. Plain words come from the timer catalog. */
+  lastError: string;
 };
 
 type StorageLike = {
@@ -48,6 +55,8 @@ let ui: VoiceUiState = {
   armed: false,
   listening: false,
   blocked: false,
+  lastHeard: '',
+  lastError: '',
 };
 
 function setUi(patch: Partial<VoiceUiState>): void {
@@ -98,7 +107,7 @@ function scheduleAutoOff(at: number): void {
     autoOffTimer = null;
     armedAt = null;
     controller?.disarm();
-    setUi({ armed: false, listening: false });
+    setUi({ ...voiceUiAfterPageHide(ui), listening: false });
   }, left);
 }
 
@@ -110,10 +119,21 @@ function ensureController(): VoiceListenController {
     createRecognition: browserRecognition,
     onCommand: (command) => dispatchVoiceCommand(command),
     onListening: (listening) => setUi({ listening }),
+    onHeard: (phrase) => setUi({ lastHeard: phrase }),
+    onError: (code) => {
+      if (code === 'not-allowed') return;
+      if (code === 'service-not-allowed' || code === 'start-failed') {
+        armedAt = null;
+        clearAutoOff();
+        setUi({ armed: false, listening: false, blocked: false, lastError: code });
+        return;
+      }
+      setUi({ lastError: code });
+    },
     onBlocked: () => {
       armedAt = null;
       clearAutoOff();
-      setUi({ armed: false, listening: false, blocked: true });
+      setUi({ armed: false, listening: false, blocked: true, lastError: '' });
     },
   });
   return controller;
@@ -129,7 +149,7 @@ function bindStorage(): void {
       armedAt = null;
       clearAutoOff();
       controller?.disarm();
-      setUi({ enabled: false, armed: false, listening: false, blocked: false });
+      setUi({ enabled: false, armed: false, listening: false, blocked: false, lastHeard: '', lastError: '' });
       return;
     }
     // Another tab saved the preference. This tab still needs its own tap.
@@ -152,12 +172,26 @@ export function dispatchVoiceCommand(command: VoiceCommand): void {
     .then(run);
 }
 
-/** The switch tap. This is the only path that starts the microphone. */
-export function applyVoiceSwitchTap(): void {
+/**
+ * The switch tap. `turnOn` is the checkbox's new checked value, so a repeated
+ * event for the same position does not toggle twice. This is the only path
+ * that starts the microphone.
+ */
+export function applyVoiceSwitchTap(turnOn = !ui.armed): void {
   if (!voiceCommandsOffered()) return;
-  const next = nextVoiceSwitchState({ enabled: ui.enabled, armed: ui.armed });
+  if (turnOn === ui.armed) return;
+  const next = turnOn
+    ? { enabled: true, armed: true, listen: true }
+    : nextVoiceSwitchState({ enabled: ui.enabled, armed: true });
   writeVoiceCommandsEnabled(safeStorage(), next.enabled);
-  setUi({ enabled: next.enabled, armed: next.armed, blocked: false, listening: false });
+  setUi({
+    enabled: next.enabled,
+    armed: next.armed,
+    blocked: false,
+    listening: false,
+    lastHeard: '',
+    lastError: '',
+  });
   if (!next.listen) {
     armedAt = null;
     clearAutoOff();
@@ -182,7 +216,7 @@ export function retainVoiceSession(): () => void {
     armedAt = null;
     clearAutoOff();
     controller?.disarm();
-    setUi({ armed: false, listening: false });
+    setUi({ ...voiceUiAfterPageHide(ui), listening: false });
   };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
   if (typeof window !== 'undefined') window.addEventListener('pagehide', onPageHide);
@@ -199,7 +233,7 @@ export function retainVoiceSession(): () => void {
       armedAt = null;
       clearAutoOff();
       controller?.disarm();
-      setUi({ armed: false, listening: false });
+      setUi({ ...voiceUiAfterPageHide(ui), listening: false });
     });
   };
 }

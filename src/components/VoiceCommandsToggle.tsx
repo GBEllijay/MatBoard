@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import './voiceCommands.css';
 import { t } from '../i18n/t.ts';
-import { voiceCommandsOffered } from '../lib/voiceCommands';
+import { voiceCommandsOffered, voiceErrorI18nKey, voiceSwitchChecked } from '../lib/voiceCommands';
 import { applyVoiceSwitchTap, getVoiceUi, retainVoiceSession, subscribeVoiceUi } from '../lib/voiceSession';
 
 function useVoiceUi() {
@@ -26,17 +26,18 @@ export function VoiceListeningMark({ placement }: { placement: 'timer' | 'contro
 
 /** Training-options switch. Hidden when the browser or the iOS White build cannot use it. */
 export function VoiceCommandsField() {
-  const { enabled, listening, blocked } = useVoiceUi();
+  const { armed, listening, blocked, lastHeard, lastError } = useVoiceUi();
   if (!voiceCommandsOffered()) return null;
+  const on = voiceSwitchChecked({ armed });
   return (
     <fieldset>
       <legend>{t('help:voiceCommands')}</legend>
       <label className="toggle">
         <input
           type="checkbox"
-          checked={enabled}
+          checked={on}
           aria-describedby="voice-commands-hint"
-          onChange={() => applyVoiceSwitchTap()}
+          onChange={(event) => applyVoiceSwitchTap(event.currentTarget.checked)}
         />
         {t('help:voiceCommands')}</label>
       <p id="voice-commands-hint" className="cue-preview-hint">
@@ -48,8 +49,16 @@ export function VoiceCommandsField() {
       ) : listening ? (
         <p className="cue-preview-hint voice-commands__listening" role="status">
           {t('timer:listening')}</p>
-      ) : enabled ? (
+      ) : !on ? (
         <p className="cue-preview-hint">{t('timer:tapTheSwitchToListenDuringThisVisit')}</p>
+      ) : null}
+      {lastHeard ? (
+        <p className="cue-preview-hint voice-commands__diag" role="status">
+          {t('timer:voiceHeard', { phrase: lastHeard })}</p>
+      ) : null}
+      {lastError ? (
+        <p className="cue-preview-hint voice-commands__diag" role="status">
+          {t(voiceErrorI18nKey(lastError))}</p>
       ) : null}
     </fieldset>
   );
