@@ -6,7 +6,7 @@ import { readIosWhiteBuild } from './iosWhiteBuild.ts';
  */
 export const VOICE_WAKE_WORD = 'Advantage';
 
-/** Listening stops itself after this long, even if the switch is still on. */
+/** Listening stops itself after this long. The saved preference stays; the switch shows off until the next tap. */
 export const VOICE_AUTO_OFF_MS = 60 * 60 * 1000;
 
 /** Device preference. Listening still requires a tap during the current visit. */
@@ -17,7 +17,7 @@ export const VOICE_COMMANDS = ['start', 'stop', 'pause', 'resume', 'reset', 'nex
 export type VoiceCommand = (typeof VOICE_COMMANDS)[number];
 
 export const VOICE_COMMANDS_SWITCH_COPY =
-  'Say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the switch once. Wait for the blue Listening label, then say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const VOICE_COMMANDS_PRIVACY =
   'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
@@ -52,12 +52,39 @@ export function voiceShouldRestart(listening: boolean): boolean {
 export type VoiceSwitchState = { enabled: boolean; armed: boolean };
 
 /**
- * A tap on the switch. Saved-on but not yet armed this visit starts listening
- * and leaves the switch on. A second tap turns it off.
+ * The switch is on only while this visit is armed.
+ * A saved preference does not check it. Browsers need a tap before the mic starts.
+ */
+export function voiceSwitchChecked(state: { armed: boolean }): boolean {
+  return state.armed;
+}
+
+/**
+ * One tap. Off (not armed), including a saved-on preference that has not
+ * started this visit, arms and listens. On (armed) stops.
  */
 export function nextVoiceSwitchState(state: VoiceSwitchState): VoiceSwitchState & { listen: boolean } {
-  if (!state.enabled || !state.armed) return { enabled: true, armed: true, listen: true };
-  return { enabled: false, armed: false, listen: false };
+  if (state.armed) return { enabled: false, armed: false, listen: false };
+  return { enabled: true, armed: true, listen: true };
+}
+
+/** Leaving the page forgets this visit's arm. The saved preference stays. */
+export function voiceUiAfterPageHide(state: VoiceSwitchState): VoiceSwitchState {
+  return { enabled: state.enabled, armed: false };
+}
+
+const VOICE_ERROR_KEYS: Record<string, string> = {
+  'no-speech': 'timer:voiceErrorNoSpeech',
+  network: 'timer:voiceErrorNetwork',
+  'audio-capture': 'timer:voiceErrorAudioCapture',
+  'language-not-supported': 'timer:voiceErrorLanguage',
+  'service-not-allowed': 'timer:voiceErrorService',
+  'start-failed': 'timer:voiceErrorStart',
+};
+
+/** Catalog key for a speech-recognition error, in plain words. */
+export function voiceErrorI18nKey(error: string): string {
+  return VOICE_ERROR_KEYS[error] ?? 'timer:voiceErrorUnknown';
 }
 
 export type VoiceTimerAction = 'start' | 'pause' | 'reset' | 'next-round' | 'none';

@@ -1,4 +1,5 @@
-.voice-commands__listening {
+.voice-commands__listening,
+.cue-preview-hint.voice-commands__listening {
   color: var(--permission-on);
   font-weight: 800;
 }
@@ -13,6 +14,10 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 0.45rem currentColor;
+}
+
+.voice-commands__diag {
+  font-size: 0.78rem;
 }
 
 .training .voice-commands__live {

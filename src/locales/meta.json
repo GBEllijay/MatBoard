@@ -823,7 +823,31 @@
     "context": "VoiceCommandsToggle · helper"
   },
   "timer:tapTheSwitchToListenDuringThisVisit": {
-    "context": "VoiceCommandsToggle · helper"
+    "context": "VoiceCommandsToggle · helper. Shown when this visit is not listening, including a saved-on preference"
+  },
+  "timer:voiceHeard": {
+    "context": "VoiceCommandsToggle · diagnostic. {{phrase}} is the last transcript"
+  },
+  "timer:voiceErrorNoSpeech": {
+    "context": "VoiceCommandsToggle · diagnostic"
+  },
+  "timer:voiceErrorNetwork": {
+    "context": "VoiceCommandsToggle · diagnostic"
+  },
+  "timer:voiceErrorAudioCapture": {
+    "context": "VoiceCommandsToggle · diagnostic"
+  },
+  "timer:voiceErrorLanguage": {
+    "context": "VoiceCommandsToggle · diagnostic"
+  },
+  "timer:voiceErrorService": {
+    "context": "VoiceCommandsToggle · diagnostic. Android speech service"
+  },
+  "timer:voiceErrorStart": {
+    "context": "VoiceCommandsToggle · diagnostic"
+  },
+  "timer:voiceErrorUnknown": {
+    "context": "VoiceCommandsToggle · diagnostic"
   },
   "timer:roundLength": {
     "context": "TrainingOptions · chip",
