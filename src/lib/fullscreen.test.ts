@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { exitPageFullscreen, fullscreenElement, requestElementFullscreen } from './fullscreen.ts';
+import { exitPageFullscreen, fullscreenElement, requestElementFullscreen, requestPageFullscreen } from './fullscreen.ts';
 import { LESSON_COVER_HOME_HINT } from './lessonScreenCover.ts';
 
 type FakeEl = {
@@ -98,6 +98,25 @@ test('a rejected standard request falls through to the webkit prefix', async () 
   };
   assert.equal(await requestElementFullscreen(cover as unknown as HTMLElement), 'webkit');
   assert.equal(fullscreenElement(), cover);
+});
+
+test('a fullscreen request that does not enter stays inactive', async () => {
+  const doc = installDocument();
+  doc.documentElement.requestFullscreen = async () => {
+    /* the browser ignored the call */
+  };
+  assert.equal(await requestPageFullscreen(), false);
+  assert.equal(fullscreenElement(), null);
+});
+
+test('webkit fullscreen that does not enter is unsupported', async () => {
+  installDocument();
+  const cover: FakeEl = { className: 'notes-cover' };
+  cover.webkitRequestFullscreen = () => {
+    /* prefix call, no element */
+  };
+  assert.equal(await requestElementFullscreen(cover as unknown as HTMLElement), 'unsupported');
+  assert.equal(fullscreenElement(), null);
 });
 
 test('iOS Safari without element fullscreen stays unsupported and the cover uses 100dvh', async () => {

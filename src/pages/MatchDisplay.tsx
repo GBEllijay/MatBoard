@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
 import { FullscreenChip } from '../components/FullscreenChip';
 import { PhotoLetterbox } from '../components/PhotoLetterbox';
@@ -34,6 +34,9 @@ import { dispatchMatch, expireMatchClock, remainingNow, type Side } from '../lib
 import { needsRefDecision } from '../lib/outcomes';
 import { lastOptionsClosedAt, optionsReopenBlocked } from '../lib/optionsReopenGuard';
 import { formatMmSs } from '../lib/format';
+import { fullscreenElement } from '../lib/fullscreen';
+import { wantsDisplayFullscreen } from '../lib/scoreboardFullscreen';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
 import { grandmasterCheerKey, grandmasterMatchComplete, matchGrandmasterView } from '../lib/grandmasterCelebration';
 import { resolveGrandmasterId } from '../lib/grandmasters';
@@ -60,7 +63,16 @@ export function MatchDisplayPage() {
   const remaining = remainingNow(match);
   const fs = usePlayFullscreen();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
+  const arriveFullscreen =
+    !IOS_WHITE_BUNDLE &&
+    (wantsDisplayFullscreen(location.state) || searchParams.get('displayFs') === '1');
+  const enterFullscreen = fs.enter;
+  useEffect(() => {
+    if (!arriveFullscreen || fullscreenElement()) return;
+    void enterFullscreen();
+  }, [arriveFullscreen, enterFullscreen]);
   const board = useMatchBoard();
   const suite = board.suite;
   const linkedId = board.linkedId;
