@@ -59,6 +59,37 @@ test('search matches every word and a topic can narrow it', () => {
   assert.equal(faqHref('/student/rank', false), '/student/rank');
 });
 
+const SKIP_REST_ANSWER =
+  'During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.';
+
+const VOICE_ANSWER =
+  'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+
+test('skip rest and voice commands are separate Scoreboard questions', () => {
+  const rest = FAQ_ENTRIES.find((entry) => entry.id === 'round-timer-rest');
+  const voice = FAQ_ENTRIES.find((entry) => entry.id === 'round-timer-voice');
+  assert.ok(rest);
+  assert.ok(voice);
+  const restAt = FAQ_ENTRIES.indexOf(rest);
+  assert.equal(FAQ_ENTRIES[restAt + 1]?.id, 'round-timer-voice');
+  assert.equal(rest.category, 'Scoreboard');
+  assert.equal(voice.category, 'Scoreboard');
+  assert.equal(rest.question, 'How do I skip rest on the round timer?');
+  assert.equal(voice.question, 'How do I use voice commands on the round timer?');
+  assert.deepEqual([...rest.paragraphs], [SKIP_REST_ANSWER]);
+  assert.deepEqual([...voice.paragraphs], [VOICE_ANSWER]);
+  assert.equal(/voice|Chrome|Edge|microphone|Siri/i.test(rest.paragraphs.join('\n')), false);
+  assert.equal(/alpha|Student|Coach|Instructor|\bPro\b/i.test([voice.question, ...voice.paragraphs].join('\n')), false);
+  assert.deepEqual(
+    filterFaq(FAQ_ENTRIES, 'skip rest', FAQ_ALL).map((entry) => entry.id),
+    ['round-timer-rest'],
+  );
+  assert.deepEqual(
+    filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id),
+    ['round-timer-voice'],
+  );
+});
+
 test('phone and browser answers: Safari on iPhone, Home Screen, private browsing, Android install', () => {
   const byId = new Map(FAQ_ENTRIES.map((entry) => [entry.id, entry]));
   for (const id of ['built-for-safari', 'add-to-home-screen', 'private-browsing', 'android-install']) {

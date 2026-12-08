@@ -17,6 +17,7 @@ const PUBLIC_FAQ_QUESTIONS = [
   'What does Advantage BJJ Scoreboard open?',
   'How do I restore a purchase?',
   'How do I skip rest on the round timer?',
+  'How do I use voice commands on the round timer?',
   'Which browser should I use on my phone?',
   'How do I add Advantage to my Home Screen on iPhone?',
   'Why didn’t my stuff save? I was in private browsing.',
@@ -128,6 +129,97 @@ test('a question toggles with the button and arrows move focus', () => {
   assert.equal(document.activeElement, buttons[0]);
   unmount(page);
   close();
+});
+
+const SKIP_REST_ANSWER =
+  'During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.';
+
+const VOICE_ANSWER =
+  'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+
+function questionLabel(button: Element): string {
+  return button.textContent?.replace(/[+−]$/, '').trim() ?? '';
+}
+
+test('skip rest and voice commands open and close as separate Scoreboard questions', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/faq');
+  document.cookie = 'adv_public_gate=1';
+  const page = mount(<FaqPage />);
+  const buttons = [...page.host.querySelectorAll('button.faq__q')] as HTMLButtonElement[];
+  const skip = buttons.find((button) => questionLabel(button) === 'How do I skip rest on the round timer?');
+  const voice = buttons.find((button) => questionLabel(button) === 'How do I use voice commands on the round timer?');
+  assert.ok(skip);
+  assert.ok(voice);
+  const skipIndex = buttons.indexOf(skip);
+  assert.equal(buttons[skipIndex + 1], voice);
+  const section = skip.closest('section');
+  assert.equal(section, voice.closest('section'));
+  assert.equal(section?.querySelector('h2')?.textContent?.trim(), 'Scoreboard');
+  assert.equal(skip.getAttribute('aria-expanded'), 'false');
+  assert.equal(voice.getAttribute('aria-expanded'), 'false');
+
+  const skipPanel = () => page.host.querySelector(`#${skip.getAttribute('aria-controls')}`);
+  const voicePanel = () => page.host.querySelector(`#${voice.getAttribute('aria-controls')}`);
+
+  act(() => {
+    skip.click();
+  });
+  assert.equal(skip.getAttribute('aria-expanded'), 'true');
+  assert.equal(skipPanel()?.hasAttribute('hidden'), false);
+  assert.equal(skipPanel()?.textContent?.includes(SKIP_REST_ANSWER), true);
+  assert.equal(skipPanel()?.textContent?.includes('Voice commands on the round timer are off'), false);
+  assert.equal(voice.getAttribute('aria-expanded'), 'false');
+  assert.equal(voicePanel()?.hasAttribute('hidden'), true);
+  act(() => {
+    skip.click();
+  });
+  assert.equal(skip.getAttribute('aria-expanded'), 'false');
+  assert.equal(skipPanel()?.hasAttribute('hidden'), true);
+
+  act(() => {
+    voice.click();
+  });
+  assert.equal(voice.getAttribute('aria-expanded'), 'true');
+  assert.equal(voicePanel()?.hasAttribute('hidden'), false);
+  assert.equal(voicePanel()?.textContent?.includes(VOICE_ANSWER), true);
+  assert.equal(voicePanel()?.textContent?.includes('Skip rest appears'), false);
+  assert.match(voicePanel()?.textContent ?? '', /off until you turn them on/);
+  assert.match(voicePanel()?.textContent ?? '', /In Chrome and Edge, your browser sends speech to Google or Microsoft/);
+  assert.match(voicePanel()?.textContent ?? '', /Advantage never records or stores audio/);
+  assert.doesNotMatch(voicePanel()?.textContent ?? '', /\balpha\b|Student Edition|Siri/i);
+  act(() => {
+    voice.click();
+  });
+  assert.equal(voice.getAttribute('aria-expanded'), 'false');
+  assert.equal(voicePanel()?.hasAttribute('hidden'), true);
+
+  const scoreboard = [...page.host.querySelectorAll('button.faq__topic')].find((node) => node.textContent === 'Scoreboard') as HTMLButtonElement;
+  assert.ok(scoreboard);
+  assert.equal(scoreboard.getAttribute('aria-pressed'), 'false');
+  act(() => {
+    scoreboard.click();
+  });
+  assert.equal(scoreboard.getAttribute('aria-pressed'), 'true');
+  const filtered = [...page.host.querySelectorAll('button.faq__q')].map(questionLabel);
+  assert.deepEqual(filtered, [
+    'How do I skip rest on the round timer?',
+    'How do I use voice commands on the round timer?',
+  ]);
+  const filteredVoice = page.host.querySelectorAll('button.faq__q')[1] as HTMLButtonElement;
+  act(() => {
+    filteredVoice.click();
+  });
+  assert.equal(filteredVoice.getAttribute('aria-expanded'), 'true');
+  act(() => {
+    filteredVoice.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+  assert.equal(filteredVoice.getAttribute('aria-expanded'), 'false');
+
+  unmount(page);
+  document.cookie = 'adv_public_gate=; Max-Age=0';
+  setWindowUrl('http://localhost/faq');
 });
 
 const EDITION_WORDS = /student|instructor|\bpro\b|academy|journal|benchmark|belt|coach|cloud|google|onedrive|alpha|media console/i;
