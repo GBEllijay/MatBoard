@@ -1,6 +1,9 @@
 /**
  * iOS bundle only. Replaces dormant edition modules with empty stand-ins
  * so Student, Instructor, gym cloud, and inbox code are not in the White app.
+ * Google Drive, Google Photos, and OneDrive are the same kind of stand-in:
+ * the website keeps those modules, and the iPhone bundle must not ship their
+ * hosts, scopes, or client ids. On-device photo pick does not use them.
  * The website build does not load this plugin.
  */
 import { readFileSync, existsSync } from 'node:fs';
@@ -36,6 +39,20 @@ const DORMANT = {
   'lib/submenuNav': { hand: 'src/ios/stubs/submenuNav.ts', safe: 'backTarget' },
   'components/SeatSessionBar': { hand: 'src/ios/stubs/SeatSessionBar.tsx', safe: 'seatBar' },
   'components/EditionLadder': { hand: 'src/ios/stubs/EditionLadder.tsx', safe: 'rungBar' },
+  // Drive and the Google/Microsoft sign-in that only exists to reach it.
+  'lib/googleDrive': { hand: null, safe: 'driveApi' },
+  'lib/googlePhotos': { hand: null, safe: 'photosApi' },
+  'lib/googleDriveConnector': { hand: null, safe: 'driveLink' },
+  'lib/googlePhotosConnector': { hand: null, safe: 'photosLink' },
+  'lib/oneDrive': { hand: null, safe: 'graphApi' },
+  'lib/oneDriveAuth': { hand: null, safe: 'graphAuth' },
+  'lib/oneDriveConnector': { hand: null, safe: 'graphLink' },
+  'lib/openMyDrive': { hand: null, safe: 'folderUrl' },
+  'lib/driveHandoff': { hand: null, safe: 'handoffBox' },
+  'lib/driveSession': { hand: null, safe: 'driveCache' },
+  'lib/driveMediaPicker': { hand: null, safe: 'mediaList' },
+  'lib/academyPathway': { hand: null, safe: 'pathwayBox' },
+  'lib/customSkinOwnStorage': { hand: null, safe: 'skinBytes' },
 };
 
 type DormantKey = keyof typeof DORMANT;

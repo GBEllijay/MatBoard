@@ -6,6 +6,7 @@
  */
 
 import { entitlementSnapshot } from './entitlement.ts';
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
 import {
   deleteCustomSkinFromAdvantageCloud,
   downloadAdvantageCloudSkin,
@@ -31,7 +32,8 @@ function licenseId(): string | null {
   return claims.sub;
 }
 
-async function publish(record: CustomSkinRecord): Promise<CustomSkinHome> {
+/** Website only. The iPhone build never calls this, so the bundler drops it. */
+async function publishToConnectedHome(record: CustomSkinRecord): Promise<CustomSkinHome> {
   const home = await resolveCustomSkinHome();
   if (home === 'advantage-cloud') {
     const id = licenseId();
@@ -51,6 +53,12 @@ async function publish(record: CustomSkinRecord): Promise<CustomSkinHome> {
   return 'device';
 }
 
+async function publish(record: CustomSkinRecord): Promise<CustomSkinHome> {
+  // Pictures picked on the iPhone stay in this app. Drive upload is not part of that build.
+  if (IOS_WHITE_BUNDLE) return 'device';
+  return publishToConnectedHome(record);
+}
+
 let installed = false;
 
 export function installCustomSkinSync(): void {
@@ -58,13 +66,12 @@ export function installCustomSkinSync(): void {
   installed = true;
   setCustomSkinPublisher(publish);
   setCustomSkinRemover(async (id, remote) => {
-    if (remote === 'advantage-cloud') await deleteCustomSkinFromAdvantageCloud({ id });
+    if (!IOS_WHITE_BUNDLE && remote === 'advantage-cloud') await deleteCustomSkinFromAdvantageCloud({ id });
   });
 }
 
 /** Copy cloud skins that this device does not have yet. Stops at the cap of 10. */
-export async function pullCustomSkins(): Promise<void> {
-  installCustomSkinSync();
+async function pullAdvantageCloudSkins(): Promise<void> {
   if ((await resolveCustomSkinHome()) !== 'advantage-cloud') return;
   const remote = await listAdvantageCloudSkins();
   for (const row of remote) {
@@ -87,4 +94,10 @@ export async function pullCustomSkins(): Promise<void> {
       publish: false,
     });
   }
+}
+
+export async function pullCustomSkins(): Promise<void> {
+  installCustomSkinSync();
+  if (IOS_WHITE_BUNDLE) return;
+  return pullAdvantageCloudSkins();
 }
