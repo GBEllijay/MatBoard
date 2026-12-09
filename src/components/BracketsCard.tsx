@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
-import { BeltRail } from './BeltRail';
+import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
 import { t } from '../i18n/t.ts';
+import { BeltRail } from './BeltRail';
+import { MissingPeek, useMissingPeek } from './MissingPeek';
 
 
 /**
@@ -10,19 +12,28 @@ import { t } from '../i18n/t.ts';
  * The old "Placeholder image. Final photo next week." line is gone.
  */
 export function BracketsCard() {
+  const unlocked = useWhiteUnlocked();
+  const { peek, open, close } = useMissingPeek(unlocked);
+  const onLocked = open('brackets');
   return (
     <article className="mode-card mode-card--brackets" id="brackets">
       <BeltRail kind="white" />
-      <Link className="mode-card__hit" to={WHITE_BRACKETS_PATH} tabIndex={-1} aria-label={t('brackets:openBrackets')} />
+      <Link className="mode-card__hit" to={WHITE_BRACKETS_PATH} tabIndex={-1} aria-label={t('brackets:openBrackets')} onClick={onLocked} />
       <BracketsPreview />
       <strong>{t('brackets:brackets')}</strong>
       <span className="mode-card__sub">{t('brackets:mockTournament')}</span>
       <span>
         {t('brackets:runAMockTournamentOnAGymTv')}</span>
       <div className="mode-card__actions">
-        <Link className="btn" to={WHITE_BRACKETS_PATH}>
+        <Link className="btn" to={WHITE_BRACKETS_PATH} onClick={onLocked}>
           {t('brackets:brackets')}</Link>
       </div>
+      {peek ? (
+        <MissingPeek kind="brackets" onClose={close}>
+          <Link className="missing-peek__buy" to="/buy">
+            {t('brackets:peekBuy')}</Link>
+        </MissingPeek>
+      ) : null}
     </article>
   );
 }

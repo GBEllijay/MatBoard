@@ -213,5 +213,13 @@
   "switchingClears": "{{placement}}に切り替えると、結果が消去され、組み合わせが作り直されます。名前はシード順のまま残ります。",
   "placedFromRoster": "Bracket Rosterから{{count}}人を配置しました。",
   "placedFromCheckIn": "チェックインから{{count}}人を配置しました。",
-  "athleteNamePlaceholder": "選手名"
+  "athleteNamePlaceholder": "選手名",
+  "peekBracketsTitle": "模擬トーナメント",
+  "peekBracketsBody": "本物のトーナメント表で模擬試合を回せます。",
+  "peekRosterTitle": "Bracket Roster",
+  "peekRosterBody": "帯、道場、体重入りの名簿を作れます。",
+  "peekClose": "閉じる",
+  "peekBuy": "Advantageを購入",
+  "peekBracketsAlt": "サンプルの名前が入った8人の模擬トーナメント。2試合はすでに決着しています。",
+  "peekRosterAlt": "帯の色、道場、部門が入ったBracket Rosterのサンプルカード。"
 }

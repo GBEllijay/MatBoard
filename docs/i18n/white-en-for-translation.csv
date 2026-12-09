@@ -606,6 +606,14 @@ brackets:switchingClears,Switching to {{placement}} clears results and rebuilds 
 brackets:placedFromRoster,Placed {{count}} from the Bracket Roster.,Tournament · fill toast | glossary: keep the words Bracket Roster,
 brackets:placedFromCheckIn,Placed {{count}} from check-in.,Tournament · fill toast,
 brackets:athleteNamePlaceholder,Name for the bracket,Bracket Roster · athlete name field placeholder,
+brackets:peekBracketsTitle,Mock tournament,,
+brackets:peekBracketsBody,Run a mock tournament with real brackets.,,
+brackets:peekRosterTitle,Bracket Roster,glossary: keep the words Bracket Roster,
+brackets:peekRosterBody,"Build your roster with belts, gyms and weights.",,
+brackets:peekClose,Close,,
+brackets:peekBuy,Buy Advantage,,
+brackets:peekBracketsAlt,Eight-person mock tournament with sample names. Two matches are already decided.,,
+brackets:peekRosterAlt,"Sample Bracket Roster list with belt colors, gyms and divisions.",glossary: keep the words Bracket Roster,
 roster:loadedCompetitors_one,Loaded {{count}} competitor.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
 roster:loadedCompetitors_other,Loaded {{count}} competitors.,Bracket Roster · toast,80
 roster:loadedCompetitors_many,Loaded {{count}} competitors.,Bracket Roster · toast. rare CLDR many,80

@@ -213,5 +213,13 @@
   "switchingClears": "Mudar para {{placement}} apaga os resultados e refaz o sorteio. Os nomes ficam na ordem da chave.",
   "placedFromRoster": "Colocamos {{count}} do Bracket Roster na chave.",
   "placedFromCheckIn": "Colocamos {{count}} do check-in na chave.",
-  "athleteNamePlaceholder": "Nome para a chave"
+  "athleteNamePlaceholder": "Nome para a chave",
+  "peekBracketsTitle": "Torneio simulado",
+  "peekBracketsBody": "Faça um torneio simulado com chaves de verdade.",
+  "peekRosterTitle": "Bracket Roster",
+  "peekRosterBody": "Monte sua lista com faixas, academias e pesos.",
+  "peekClose": "Fechar",
+  "peekBuy": "Comprar o Advantage",
+  "peekBracketsAlt": "Torneio simulado de oito pessoas com nomes de exemplo. Duas lutas já foram decididas.",
+  "peekRosterAlt": "Cartões de exemplo do Bracket Roster, com cores de faixa, academias e divisões."
 }

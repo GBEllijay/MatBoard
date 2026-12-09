@@ -171,7 +171,7 @@ function StoreBadges() {
   );
 }
 
-function MonthlyButton() {
+export function MonthlyButton() {
   const offer = useWhiteMonthlyAvailable();
   const ready = offer === 'ready';
   const soon = offer === 'soon';
