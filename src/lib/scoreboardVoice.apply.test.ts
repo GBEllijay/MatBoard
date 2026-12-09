@@ -219,16 +219,23 @@ test('a plain match takes a submission win, and time starts and stops the clock'
 test('a parou-like word only stops, and stopping an already stopped clock does nothing', () => {
   freshBoard();
   assert.equal(getMatch().running, false);
-  assert.equal(handleScoreboardTranscript('bottle, stop', 0.95, 1_000).verdict, 'Ignored: clock already stopped');
+  const already = handleScoreboardTranscript('bottle, stop', 0.95, 1_000);
+  assert.equal(already.phrase, 'Parou, stop');
+  assert.equal(already.verdict, 'Ignored: clock already stopped');
   assert.equal(getMatch().running, false);
   assert.equal(handleScoreboardTranscript('pato, fight', 0.95, 3_000).verdict, 'Ignored: not a command');
   assert.equal(getMatch().running, false);
   assert.equal(handleScoreboardTranscript('kombucha', 0.95, 4_000).verdict, 'Ignored: not a command');
   const started = handleScoreboardTranscript('kombuch, fight', 0.95, 5_000);
-  assert.equal(started.verdict, 'Accepted: kombuch');
+  assert.equal(started.phrase, 'Combate, fight');
+  assert.equal(started.verdict, 'Accepted');
   assert.equal(getMatch().running, true);
-  assert.equal(handleScoreboardTranscript('bottle, stop', 0.95, 7_000).verdict, 'Accepted: bottle');
+  const stopped = handleScoreboardTranscript('bureau, stop', 0.95, 7_000);
+  assert.equal(stopped.phrase, 'Parou, stop');
+  assert.equal(stopped.verdict, 'Accepted');
   assert.equal(getMatch().running, false);
-  assert.equal(handleScoreboardTranscript('pato, stop', 0.95, 9_000).verdict, 'Ignored: clock already stopped');
+  const again = handleScoreboardTranscript('pato, stop', 0.95, 9_000);
+  assert.equal(again.phrase, 'Parou, stop');
+  assert.equal(again.verdict, 'Ignored: clock already stopped');
   assert.equal(getMatch().running, false);
 });

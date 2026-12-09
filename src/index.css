@@ -4767,9 +4767,10 @@ main.tree:has(> .tier-home) > .tree__bar {
   padding-bottom: calc(1.4rem + var(--safe-b));
 }
 
-/* The Advantage back mark stays fixed, so the page scrolls under it.
-   Inset the text past the 64px mark the same way the buy page clears the Account pill. */
-@media (max-width: 520px), (orientation: landscape) and (max-height: 520px) {
+/* The Advantage back mark stays fixed. On a short landscape phone it sits
+   beside the rows, so inset the text past the 64px mark. Portrait keeps the
+   full width. The mark may cover only the top of the page. */
+@media (orientation: landscape) and (max-height: 520px) {
   main.controller {
     padding-left: calc(4.8rem + var(--safe-l));
   }

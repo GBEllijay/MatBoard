@@ -183,10 +183,17 @@ test('referee pairs match how the words sound, and a single word is ignored', ()
     'porto',
     'parlor',
     'barrow',
+    'parrow',
     'pharaoh',
     'puddle',
     'pardo',
     'para',
+    'perot',
+    'bureau',
+    'pareau',
+    'paru',
+    'peru',
+    'pa ro',
   ];
   for (const word of combate) {
     assert.deepEqual(parseScoreboardVoice(`${word} fight`), start, `${word} fight`);

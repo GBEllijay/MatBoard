@@ -231,19 +231,48 @@ test('round timer options have no Fullscreen checkbox, and Rounds opens the time
   await context.close();
 });
 
+async function clockWidth(page: Page) {
+  return page.evaluate(() => {
+    const clock = document.querySelector('.controller__clock');
+    const main = document.querySelector('main.controller');
+    if (!(clock instanceof HTMLElement) || !(main instanceof HTMLElement)) return null;
+    const box = clock.getBoundingClientRect();
+    return {
+      width: box.width,
+      left: box.left,
+      right: box.right,
+      vw: window.innerWidth,
+      pad: parseFloat(getComputedStyle(main).paddingLeft) || 0,
+    };
+  });
+}
+
+function expectFullWidth(box: { width: number; left: number; right: number; vw: number; pad: number } | null) {
+  expect(box).not.toBeNull();
+  if (!box) return;
+  expect(box.pad).toBeLessThan(8);
+  expect(box.left).toBeLessThan(40);
+  expect(box.vw - box.right).toBeLessThan(40);
+  expect(box.width).toBeGreaterThan(box.vw * 0.85);
+}
+
 for (const viewport of [
   { width: 412, height: 915 },
   { width: 390, height: 844 },
-  { width: 915, height: 412 },
 ] as const) {
-  test(`the Advantage back button does not cover controller text while scrolling at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-  await unlock(page);
-  await page.setViewportSize(viewport);
-  await page.goto('/match/control?from=white', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByText('10-second warning')).toBeVisible();
-  const back = page.locator('main.controller .play-exit');
-  await expect(back).toBeVisible();
-  const hits = await page.evaluate(() => {
+  for (const path of ['/match/control?from=white', '/training/control?from=white'] as const) {
+    test(`portrait ${path} content is full width at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+      await unlock(page);
+      await page.setViewportSize(viewport);
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('.controller__clock')).toBeVisible();
+      expectFullWidth(await clockWidth(page));
+    });
+  }
+}
+
+async function warningUnderBack(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
     const mark = document.querySelector('main.controller .play-exit');
     const root = document.querySelector('main.controller');
     if (!(mark instanceof HTMLElement) || !(root instanceof HTMLElement)) return ['missing'];
@@ -256,7 +285,7 @@ for (const viewport of [
       let node = walker.nextNode();
       while (node) {
         const text = node.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-        if (text && !mark.contains(node)) {
+        if (text.includes('10-second warning') && !mark.contains(node)) {
           const range = document.createRange();
           range.selectNodeContents(node);
           for (const rect of range.getClientRects()) {
@@ -271,7 +300,20 @@ for (const viewport of [
     }
     return found;
   });
-  expect(hits, hits.join('; ')).toEqual([]);
+}
+
+for (const path of ['/match/control?from=white', '/training/control?from=white'] as const) {
+  test(`landscape back button does not cover the 10-second warning on ${path}`, async ({ page }) => {
+    await unlock(page);
+    await page.setViewportSize({ width: 915, height: 412 });
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('10-second warning')).toBeVisible();
+    await expect(page.locator('main.controller .play-exit')).toBeVisible();
+    const box = await clockWidth(page);
+    expect(box).not.toBeNull();
+    expect(box!.pad).toBeGreaterThan(60);
+    const hits = await warningUnderBack(page);
+    expect(hits, hits.join('; ')).toEqual([]);
   });
 }
 

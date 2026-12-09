@@ -1,5 +1,5 @@
 import { declareMatchOutcome, linkedBracketMatchId, openBracketBout } from './bracketBout.ts';
-import { matchRefereeClock } from './refereeClock.ts';
+import { refereeHeardLine } from './refereeClock.ts';
 import { normalizeVoiceTranscript } from './voiceCommands.ts';
 import { dispatchMatch, getMatch, scoreboardCanUndo } from './matchStore.ts';
 import { showScoreboardVoiceBanner } from './scoreboardVoiceBanner.ts';
@@ -127,7 +127,8 @@ export function handleScoreboardTranscript(
   now = Date.now(),
 ): ScoreboardHearing {
   const phrase = normalizeVoiceTranscript(transcript);
-  const heard = (verdict: string): ScoreboardHearing => ({ phrase: phrase || transcript.trim(), verdict });
+  const shown = refereeHeardLine(transcript) ?? (phrase || transcript.trim());
+  const heard = (verdict: string): ScoreboardHearing => ({ phrase: shown, verdict });
   if (!scoreboardConfidenceOk(confidence)) return heard('Ignored: low confidence');
   if (!phrase || namesBothColors(phrase)) {
     return heard(phrase && namesBothColors(phrase) ? 'Ignored: both colors' : 'Ignored: not a command');
@@ -145,9 +146,5 @@ export function handleScoreboardTranscript(
     return heard('Ignored: nothing changed');
   }
   showScoreboardVoiceBanner(scoreboardVoiceLabel(command), now);
-  const referee = matchRefereeClock(phrase);
-  if (referee && ((referee.action === 'start' && command.kind === 'timer-start') || (referee.action === 'stop' && command.kind === 'timer-stop'))) {
-    return heard(`Accepted: ${referee.variant}`);
-  }
   return heard('Accepted');
 }

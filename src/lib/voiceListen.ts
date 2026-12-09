@@ -1,3 +1,5 @@
+import { matchRefereeClock, refereeHeardLine } from './refereeClock.ts';
+import { parseScoreboardVoice } from './scoreboardVoice.ts';
 import {
   normalizeVoiceTranscript,
   parseVoiceCommand,
@@ -26,21 +28,69 @@ export type VoiceRecognition = {
   stop: () => void;
 };
 
+export type VoiceGuess = { transcript?: string; confidence?: number };
+
+export type VoiceResultRow = {
+  isFinal?: boolean;
+  length?: number;
+  [index: number]: VoiceGuess | undefined;
+};
+
 export type VoiceResultEvent = {
   resultIndex: number;
-  results: ArrayLike<{ isFinal?: boolean; 0?: { transcript?: string; confidence?: number } }>;
+  results: ArrayLike<VoiceResultRow>;
 };
+
+export type VoiceAlternative = { transcript: string; confidence: number | null };
+
+export type VoiceFinal = { transcript: string; alternatives: VoiceAlternative[] };
+
+/** Every guess Chrome offered for one result row, best first. At most the five we asked for. */
+export function voiceRowAlternatives(row: VoiceResultRow | null | undefined): VoiceAlternative[] {
+  if (!row) return [];
+  const stated = typeof row.length === 'number' && row.length > 0 ? Math.min(row.length, 5) : 0;
+  const limit = stated > 0 ? stated : 5;
+  const out: VoiceAlternative[] = [];
+  for (let i = 0; i < limit; i += 1) {
+    const guess = row[i];
+    if (!guess || typeof guess.transcript !== 'string') continue;
+    const transcript = guess.transcript.trim();
+    if (!transcript || !normalizeVoiceTranscript(transcript)) continue;
+    const confidence =
+      typeof guess.confidence === 'number' && Number.isFinite(guess.confidence) ? guess.confidence : null;
+    out.push({ transcript, confidence });
+  }
+  return out;
+}
+
+function transcriptIsCommand(transcript: string): boolean {
+  return parseVoiceCommand(transcript) != null || parseScoreboardVoice(transcript) != null;
+}
+
+/**
+ * The top guess keeps an existing command. If that guess is not a command,
+ * a referee pair in any other guess is used. A buried pair is not dropped
+ * for a low n-best score. Parou-like words still never start the clock.
+ */
+export function chooseVoiceTranscript(alternatives: readonly VoiceAlternative[]): VoiceAlternative | null {
+  if (alternatives.length === 0) return null;
+  const primary = alternatives[0];
+  if (transcriptIsCommand(primary.transcript)) return primary;
+  for (const alt of alternatives) {
+    if (matchRefereeClock(alt.transcript)) return { transcript: alt.transcript, confidence: null };
+  }
+  return primary;
+}
 
 /** Confidence attached to a transcript, when the browser reported one. */
 export function voiceTranscriptConfidence(event: VoiceResultEvent, transcript: string): number | null {
   const want = normalizeVoiceTranscript(transcript);
   const length = event.results?.length ?? 0;
   for (let i = 0; i < length; i += 1) {
-    const alternative = event.results[i]?.[0];
-    if (!alternative || normalizeVoiceTranscript(alternative.transcript ?? '') !== want) continue;
-    return typeof alternative.confidence === 'number' && Number.isFinite(alternative.confidence)
-      ? alternative.confidence
-      : null;
+    for (const alternative of voiceRowAlternatives(event.results[i])) {
+      if (normalizeVoiceTranscript(alternative.transcript) !== want) continue;
+      return alternative.confidence;
+    }
   }
   return null;
 }
@@ -63,28 +113,30 @@ export type VoiceFinalMemory = {
  * A different phrase at that index is taken. The same phrase delivered again
  * immediately is not.
  */
-export function acceptVoiceFinals(event: VoiceResultEvent, memory: VoiceFinalMemory): string[] {
+export function acceptVoiceFinals(event: VoiceResultEvent, memory: VoiceFinalMemory): VoiceFinal[] {
   const from = Number.isFinite(event.resultIndex) ? Math.max(0, Math.trunc(event.resultIndex)) : 0;
   const length = event.results?.length ?? 0;
   const replaced = length === 1 && from === 0 && memory.seen.size > 0;
-  const out: string[] = [];
+  const out: VoiceFinal[] = [];
   for (let i = from; i < length; i += 1) {
     const row = event.results[i];
     if (!row || row.isFinal === false) continue;
-    const text = (row[0]?.transcript ?? '').trim();
-    if (!text || !normalizeVoiceTranscript(text)) continue;
+    const alternatives = voiceRowAlternatives(row);
+    const text = alternatives[0]?.transcript ?? '';
+    if (!text) continue;
     const key = `${i}\u0000${normalizeVoiceTranscript(text)}`;
+    const heard: VoiceFinal = { transcript: text, alternatives };
     if (replaced) {
       if (key === memory.lastKey) continue;
       memory.lastKey = key;
       memory.seen = new Set([key]);
-      out.push(text);
+      out.push(heard);
       continue;
     }
     if (memory.seen.has(key)) continue;
     memory.seen.add(key);
     memory.lastKey = key;
-    out.push(text);
+    out.push(heard);
   }
   return out;
 }
@@ -205,10 +257,13 @@ export function createVoiceListenController(deps: {
     let created: VoiceRecognition;
     try {
       created = deps.createRecognition();
+      // English only. Chrome allows one microphone session, so a second
+      // recognizer in Portuguese would abort this one. Android Chrome also
+      // has no phrase list and no on-device language pack for this API.
       created.lang = 'en-US';
       created.continuous = continuousMode;
       created.interimResults = false;
-      created.maxAlternatives = 1;
+      created.maxAlternatives = 5;
       finals.seen.clear();
       finals.lastKey = '';
       let sessionHadFinal = false;
@@ -218,13 +273,15 @@ export function createVoiceListenController(deps: {
         sessionHadFinal = true;
         emptyEnds = [];
         transientCount = 0;
-        for (const transcript of transcripts) {
-          deps.onHeard?.(transcript);
+        for (const row of transcripts) {
+          const chosen = chooseVoiceTranscript(row.alternatives);
+          if (!chosen) continue;
+          deps.onHeard?.(refereeHeardLine(chosen.transcript) ?? chosen.transcript);
           if (deps.interpret) {
-            deps.interpret(transcript, voiceTranscriptConfidence(event, transcript));
+            deps.interpret(chosen.transcript, chosen.confidence);
             continue;
           }
-          const command = parseVoiceCommand(transcript);
+          const command = parseVoiceCommand(chosen.transcript);
           if (command) deps.onCommand(command);
         }
       };

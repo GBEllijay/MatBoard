@@ -43,10 +43,16 @@ const PAROU_JOINED = new Set([
   'porto',
   'parlor',
   'barrow',
+  'parrow',
   'pharaoh',
   'puddle',
   'pardo',
   'para',
+  'perot',
+  'bureau',
+  'pareau',
+  'paru',
+  'peru',
 ]);
 
 const COMBATE_TARGETS = ['kombachi', 'combate', 'kombucha'];
@@ -139,4 +145,11 @@ export function matchRefereeClock(phrase: string): RefereeClockMatch | null {
 
 export function refereeClockCommand(phrase: string): 'start' | 'stop' | null {
   return matchRefereeClock(phrase)?.action ?? null;
+}
+
+/** The command the athlete meant, for the Heard line. Not the spelling the phone guessed. */
+export function refereeHeardLine(phrase: string): 'Parou, stop' | 'Combate, fight' | null {
+  const match = matchRefereeClock(phrase);
+  if (!match) return null;
+  return match.action === 'stop' ? 'Parou, stop' : 'Combate, fight';
 }
