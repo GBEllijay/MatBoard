@@ -17,7 +17,7 @@ import {
   type RoundCommandActions,
 } from './roundCommands';
 import { applyScoreboardCommand, scoreboardCommandOpensMatch, MATCH_SCOREBOARD_PATH } from './scoreboardCommands';
-import { showScoreboardSiriFlash } from './scoreboardSiriFlash';
+import { showScoreboardSiriFlash } from './scoreboardSiriFlashState';
 import { AdvantageRoundCommands } from './roundCommandsPlugin';
 
 const actions: RoundCommandActions = {

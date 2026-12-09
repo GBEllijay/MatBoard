@@ -27,6 +27,9 @@ jobs:
       - name: Check the iOS privacy manifest
         run: node --experimental-strip-types --test src/ios/privacyManifest.test.ts
 
+      - name: Reject source paths that collide on a case-insensitive disk
+        run: node --experimental-strip-types --test src/ios/sourceCase.test.ts
+
       - name: Install
         run: npm ci
 

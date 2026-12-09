@@ -3,7 +3,7 @@ import {
   SCOREBOARD_SIRI_FLASH_MS,
   getScoreboardSiriFlash,
   subscribeScoreboardSiriFlash,
-} from './scoreboardSiriFlash';
+} from './scoreboardSiriFlashState';
 import './scoreboardSiriFlash.css';
 
 /** Same large confirmation the scoreboard voice shows, for a Siri call. */
