@@ -6,6 +6,7 @@ import {
   STUDENT_HOME_DESCRIPTION,
 } from './productNames.ts';
 import { COACH_PRICE_LINE, PRO_PRICE_LINE, STUDENT_PRICE_LINE } from './productPrices.ts';
+import { SITE_FEEDBACK_EMAIL } from './siteFooter.ts';
 import { formatUsdFromCents, WHITE_BUY_PATH, WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS, WHITE_PRICE_LABEL } from './whitePurchase.ts';
 
 /** Public storefront buy button. Same checkout route as the White paywall. */
@@ -37,6 +38,17 @@ export const STOREFRONT_MONTHLY_CANCEL_NOTE =
   "You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.";
 export const STOREFRONT_MONTHLY_SOON = 'Coming soon';
 export const STOREFRONT_OR = 'or';
+export const STOREFRONT_PLAN_ONE_TIME = 'One-time';
+export const STOREFRONT_PLAN_MONTHLY = 'Monthly';
+export const STOREFRONT_PLAN_CURRENT = 'Current plan';
+export const STOREFRONT_PLAN_CONTINUE = 'Continue to checkout';
+/**
+ * Buy-page billing note. Stripe card billing and email cancel only.
+ * The Account page and the Stripe customer portal do not manage White monthly
+ * (the portal is Pro-only). Website terms, section 6, are the cancel path.
+ */
+export const STOREFRONT_PLAN_BILLING =
+  `One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are billed by card through Stripe. Card details are entered on Stripe, not on this page. To cancel the monthly plan, email ${SITE_FEEDBACK_EMAIL} from the address you used to buy. Canceling stops future charges. You keep access through the end of the period you already paid for.`;
 export const STOREFRONT_STORES_LEAD = 'Prefer an app store?';
 export const STOREFRONT_APP_STORE_LABEL = 'Download on the App Store';
 export const STOREFRONT_PLAY_STORE_LABEL = 'Get it on Google Play';

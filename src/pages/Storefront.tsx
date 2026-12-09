@@ -82,20 +82,22 @@ export function StorefrontPage() {
           <ul className="sf-skin-scroller" aria-label={siteT('Round timer skins')}>
             {STOREFRONT_TIMER_SKINS.map((skin) => (
               <li key={skin.id} className="sf-skin-card" data-skin={skin.id}>
-                <figure className="sf-skin-shot">
-                  <img
-                    src={`/homepage/skins/${skin.file}.webp`}
-                    alt={siteT(skin.alt)}
-                    width={STOREFRONT_SKIN_SHOT.width}
-                    height={STOREFRONT_SKIN_SHOT.height}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <figcaption>
-                    <b>{siteT(skin.label)}</b>
-                    {'mark' in skin ? <span className="sf-skin-mark">{skin.mark}</span> : null}
-                  </figcaption>
-                </figure>
+                <Link className="sf-skin-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label={siteT(skin.label)}>
+                  <figure className="sf-skin-shot">
+                    <img
+                      src={`/homepage/skins/${skin.file}.webp`}
+                      alt={siteT(skin.alt)}
+                      width={STOREFRONT_SKIN_SHOT.width}
+                      height={STOREFRONT_SKIN_SHOT.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      <b>{siteT(skin.label)}</b>
+                      {'mark' in skin ? <span className="sf-skin-mark">{skin.mark}</span> : null}
+                    </figcaption>
+                  </figure>
+                </Link>
               </li>
             ))}
           </ul>

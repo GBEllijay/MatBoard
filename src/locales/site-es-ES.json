@@ -1,4 +1,9 @@
 {
+  "planOneTime": "Pago único",
+  "planMonthly": "Mensual",
+  "planCurrent": "Plan actual",
+  "continueCheckout": "Continuar al pago",
+  "plansBilling": "El pago único es $19.99 y es tuyo para siempre. Advantage Monthly es $1.99 al mes. Un mes. El plan mensual se renueva automáticamente cada mes hasta que lo canceles. Los dos se cobran en tu tarjeta a través de Stripe. Los datos de la tarjeta se introducen en Stripe, no en esta página. Para cancelar el plan mensual, escribe a advantageappllc@gmail.com desde la dirección de correo con la que compraste. Al cancelar se detienen los cobros futuros. Conservas el acceso hasta el final del periodo que ya has pagado.",
   "heroLeadAfter": "Transmite a tu TV desde tu teléfono o ordenador.",
   "YourbracketrosterbeltsanBody": "Añade cada atleta una vez, con cinturón, división, peso y academia, y rellena la llave de un toque.",
   "faqbuilt-for-safariL0": "Cómo añadirlo a tu pantalla de inicio",

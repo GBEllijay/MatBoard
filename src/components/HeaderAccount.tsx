@@ -30,6 +30,7 @@ const HIDDEN_PATHS = new Set([
   '/training/control',
   '/tournament',
   '/white',
+  '/buy',
   '/slideshow',
   '/screensaver',
   '/gallery',
@@ -41,7 +42,8 @@ const HIDDEN_PATHS = new Set([
 /**
  * Top-right account control for app pages.
  * Signed out: "Sign in". Signed in: "Account". Both open /account.
- * Hidden on the public storefront, which already has this control in its header.
+ * Hidden on the public storefront and on /buy, which keep this control in the top bar
+ * so the floating pill cannot cover the page.
  */
 export function HeaderAccount() {
   const { pathname } = useLocation();

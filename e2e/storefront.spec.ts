@@ -52,9 +52,9 @@ test('hero scoreboard and round timer previews open the same routes as the other
       caption: top(document.querySelector('.sfh--e .sfh-sub')),
     };
   });
-  expect(stack.stores).toBeLessThan(stack.board);
   expect(stack.board).toBeLessThan(stack.timer);
-  expect(stack.timer).toBeLessThan(stack.caption);
+  expect(stack.timer).toBeLessThan(stack.stores);
+  expect(stack.stores).toBeLessThan(stack.caption);
 
   await boardPreview.click();
   await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
@@ -740,4 +740,104 @@ test('a focused field is not pulled back after the person scrolls', async ({ pag
   await page.waitForTimeout(800);
   const settled = await readScroll();
   expect(Math.abs(settled - afterWheel)).toBeLessThan(30);
+});
+
+const V2_LANGS = ['en', 'pt-BR', 'es-419', 'es-ES', 'ja'] as const;
+const V2_WIDTHS = [
+  { width: 390, height: 844 },
+  { width: 320, height: 844 },
+] as const;
+
+test('locked homepage cards open /buy and an unlocked browser opens the tool', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('#brackets a.sf-between-copy').click();
+  await expect(page).toHaveURL(/\/buy$/);
+  await page.goto('/');
+  await page.locator('#bracket-roster a.sf-between-copy').click();
+  await expect(page).toHaveURL(/\/buy$/);
+  await page.goto('/');
+  const skin = page.locator('a.sf-skin-link').first();
+  await expect(skin).toHaveAttribute('href', '/white');
+  await skin.click();
+  await expect(page).toHaveURL(/\/buy$/);
+
+  await page.addInitScript(() => localStorage.setItem('advantage.whiteUnlocked', '1'));
+  await page.goto('/white/brackets?from=white');
+  await expect(page).toHaveURL(/\/white\/brackets/);
+  await page.goto('/white/bracket-roster');
+  await expect(page).toHaveURL(/\/white\/bracket-roster/);
+  await page.goto('/white');
+  await expect(page).toHaveURL(/\/white$/);
+});
+
+test('store badges stay apart and buy-page text does not sit under the account control', async ({ page }) => {
+  for (const lang of V2_LANGS) {
+    for (const viewport of V2_WIDTHS) {
+      await page.setViewportSize(viewport);
+      await page.goto(`/?lang=${lang}`);
+      const home = await page.evaluate(() => {
+        const hit = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        const rows = [...document.querySelectorAll('.sfh-store-row')].map((row) => {
+          const items = [...row.querySelectorAll(':scope > .sfh-store')];
+          const boxes = items.map((item) => item.getBoundingClientRect());
+          const captions = items.map((item) => item.querySelector('.sfh-store-soon')?.getBoundingClientRect() ?? null);
+          const sideBySide = boxes.length > 1 && Math.abs(boxes[0].top - boxes[1].top) < 8;
+          const gap = boxes.length > 1 ? (sideBySide ? boxes[1].left - boxes[0].right : boxes[1].top - boxes[0].bottom) : 16;
+          return {
+            gap,
+            captionsOverlap: Boolean(captions[0] && captions[1] && hit(captions[0], captions[1])),
+          };
+        });
+        return {
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          rows,
+        };
+      });
+      expect(home.overflow, `${lang} home ${viewport.width}`).toBeLessThanOrEqual(1);
+      expect(home.rows.length).toBeGreaterThan(0);
+      for (const row of home.rows) {
+        expect(row.gap, `${lang} home gap ${viewport.width}`).toBeGreaterThanOrEqual(12);
+        expect(row.captionsOverlap, `${lang} home captions ${viewport.width}`).toBe(false);
+      }
+
+      await page.goto(`/buy?lang=${lang}`);
+      const buy = await page.evaluate(() => {
+        const hit = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        const account = document.querySelector('.bv2-account')?.getBoundingClientRect() ?? null;
+        const title = document.querySelector('.bv2-title')?.getBoundingClientRect() ?? null;
+        const buttons = [...document.querySelectorAll('.bv2-plan .sfh-buy, .bv2-plan .sfh-monthly, .bv2-open, .bv2-restore')].map(
+          (button) => {
+            const box = button.getBoundingClientRect();
+            const clipped = button.scrollWidth > button.clientWidth + 2;
+            return { box, clipped, text: button.textContent ?? '' };
+          },
+        );
+        const stores = [...document.querySelectorAll('.buy-v2 .sfh-store')].map((item) => item.getBoundingClientRect());
+        const sideBySide = stores.length > 1 && Math.abs(stores[0].top - stores[1].top) < 8;
+        const gap = stores.length > 1 ? (sideBySide ? stores[1].left - stores[0].right : stores[1].top - stores[0].bottom) : 16;
+        const captions = [...document.querySelectorAll('.buy-v2 .sfh-store-soon')].map((item) => item.getBoundingClientRect());
+        return {
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          accountHitsTitle: Boolean(account && title && hit(account, title)),
+          accountHitsButton: Boolean(account && buttons.some((button) => hit(account, button.box))),
+          clipped: buttons.filter((button) => button.clipped).map((button) => button.text),
+          gap,
+          captionsOverlap: captions.length > 1 ? hit(captions[0], captions[1]) : false,
+          hasAccount: Boolean(account),
+          hasTitle: Boolean(title),
+        };
+      });
+      expect(buy.overflow, `${lang} buy ${viewport.width}`).toBeLessThanOrEqual(1);
+      expect(buy.hasAccount, `${lang} buy account`).toBe(true);
+      expect(buy.hasTitle, `${lang} buy title`).toBe(true);
+      expect(buy.accountHitsTitle, `${lang} buy title ${viewport.width}`).toBe(false);
+      expect(buy.accountHitsButton, `${lang} buy buttons ${viewport.width}`).toBe(false);
+      expect(buy.clipped, `${lang} buy clip ${viewport.width}`).toEqual([]);
+      expect(buy.gap, `${lang} buy gap ${viewport.width}`).toBeGreaterThanOrEqual(12);
+      expect(buy.captionsOverlap, `${lang} buy captions ${viewport.width}`).toBe(false);
+    }
+  }
 });

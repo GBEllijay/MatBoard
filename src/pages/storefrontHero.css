@@ -315,8 +315,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-end;
-  gap: 0;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 /* Official badge artwork, unmodified. Clear space is one quarter of the
@@ -325,6 +325,7 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
+  min-width: 128px;
   max-width: 100%;
   padding: 0;
   border: 0;
@@ -1383,9 +1384,9 @@
   .home.home--store .sfh--e .sfh-appstore { order: 1; }
   .home.home--store .sfh--e .sfh-title { order: 2; }
   .home.home--store .sfh--e .sfh-lead { order: 3; }
-  /* Keep the buy button and fine print with the lead, above the fold, before the boards. */
-  .home.home--store .sfh--e .sfh-cta { order: 4; margin-top: 20px; width: 100%; position: relative; z-index: 2; }
-  .home.home--store .sfh--e .sfh-stage { order: 5; margin-top: 18px; width: 100%; gap: 6px; }
+  /* Phone: hero copy, then the live previews, then the buy block, then the points line. */
+  .home.home--store .sfh--e .sfh-stage { order: 4; margin-top: 18px; width: 100%; gap: 6px; }
+  .home.home--store .sfh--e .sfh-cta { order: 5; margin-top: 18px; width: 100%; position: relative; z-index: 2; }
   .home.home--store .sfh--e .sfh-sub { order: 6; margin-top: 18px; text-align: center; }
 
   .home.home--store .sfh--e .sfh-brand,

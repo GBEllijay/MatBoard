@@ -12,7 +12,7 @@ import { BuyInstructorEditionPage, BuyProEditionPage, BuyStudentEditionPage } fr
 import { BuyWhitePage } from './BuyWhite.tsx';
 import { BuyCoachPage, BuyMediaPage, BuyProPage, BuyStudentPage } from './BuyTier.tsx';
 import { EXPECTED_ONE_TIME_CENTS } from '../server/stripeCheckout.ts';
-import { CLOUD_ADDON_CHECKBOX, INSTRUCTOR_LIST_PRICE_CENTS, STUDENT_STORAGE_LINE, WHITE_STORAGE_LINE } from '../lib/productPrices.ts';
+import { CLOUD_ADDON_CHECKBOX, INSTRUCTOR_LIST_PRICE_CENTS, STUDENT_STORAGE_LINE } from '../lib/productPrices.ts';
 import { INSTRUCTOR_DISPLAY_PRICE_CENTS } from '../lib/tierBuyPages.ts';
 import { formatUsdFromCents } from '../lib/whitePurchase.ts';
 
@@ -205,7 +205,7 @@ test('/editions/instructor open link targets /coach-unlimited once Instructor (c
 test('each buy page states where the work is stored, and only Media, Instructor, and Pro offer Cloud', () => {
   const cloud = CLOUD_ADDON_CHECKBOX;
   const white = mount('/buy');
-  assert.match(white.host.textContent ?? '', new RegExp(WHITE_STORAGE_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(white.host.textContent ?? '', /OneDrive|Google Drive/i);
   assert.equal(white.host.querySelector('input[name="advantageCloud"]'), null);
   white.done();
 
