@@ -1,4 +1,4 @@
-import { unlockAudio } from '../lib/audio';
+import { startClockWithoutAudioWait } from '../lib/clockStart';
 import type { TrainingPhase } from '../lib/trainingStore';
 import { advanceTrainingPeriod } from '../lib/trainingStore';
 import { t } from '../i18n/t.ts';
@@ -16,9 +16,7 @@ export function SkipRestButton({ phase }: { phase: TrainingPhase }) {
       className="btn training-skip-rest"
       onClick={(event) => {
         event.stopPropagation();
-        void unlockAudio()
-          .catch(() => undefined)
-          .then(() => advanceTrainingPeriod());
+        startClockWithoutAudioWait(() => advanceTrainingPeriod());
       }}
     >
       {t('help:skipRest')}</button>
