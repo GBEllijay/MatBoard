@@ -181,3 +181,37 @@ test('wins, the clock, reset, and next match use the existing match actions', ()
   assert.equal(getMatch().blue.points, 3);
   assert.equal(getMatch().white.points, 0);
 });
+
+test('a plain match takes a submission win, and time starts and stops the clock', () => {
+  freshBoard();
+  assert.equal(getMatch().bracketMatchId, null);
+
+  const submitted = handleScoreboardTranscript('white sub mission', 0.95, 2_000);
+  assert.equal(submitted.verdict, 'Accepted');
+  const outcome = getMatch().outcome;
+  assert.equal(outcome?.call, 'win');
+  assert.equal(outcome?.side, 'white');
+  assert.equal(outcome && outcome.call === 'win' ? outcome.method : '', 'submission');
+
+  dispatchMatch({ type: 'replace', state: defaultMatch() });
+  resetScoreboardVoiceForTests();
+  assert.equal(handleScoreboardTranscript('time or start', 0.9, 4_000).verdict, 'Accepted');
+  assert.equal(getMatch().running, true);
+  assert.equal(handleScoreboardTranscript('time', 0.9, 6_000).verdict, 'Accepted');
+  assert.equal(getMatch().running, false);
+  assert.equal(handleScoreboardTranscript('pause', 0.9, 8_000).verdict, 'Ignored: clock already stopped');
+  assert.equal(handleScoreboardTranscript('start', 0.9, 10_000).verdict, 'Accepted');
+  assert.equal(getMatch().running, true);
+  assert.equal(handleScoreboardTranscript('stop timer', 0.9, 12_000).verdict, 'Accepted');
+  assert.equal(getMatch().running, false);
+  assert.equal(handleScoreboardTranscript('start the match', 0.9, 14_000).verdict, 'Ignored: not a command');
+  assert.equal(getMatch().running, false);
+
+  dispatchMatch({ type: 'replace', state: defaultMatch() });
+  resetScoreboardVoiceForTests();
+  assert.equal(handleScoreboardTranscript('blue wins by sub', 0.9, 16_000).verdict, 'Accepted');
+  assert.equal(getMatch().bracketMatchId, null);
+  assert.equal(getMatch().outcome?.side, 'blue');
+  const method = getMatch().outcome;
+  assert.equal(method && method.call === 'win' ? method.method : '', 'submission');
+});

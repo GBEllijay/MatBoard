@@ -32,7 +32,7 @@ function matchState() {
     warned: false,
     endBuzzer: false,
     endCue: 'off',
-    bracketMatchId: 'final-0',
+    bracketMatchId: null,
     autoAnnounce: false,
     skin: 'MOCK_TOURNAMENT',
     grandmaster: { enabled: false, onWin: false, onPoints: false, pointsThreshold: 8 },
@@ -79,7 +79,7 @@ async function openBoard(page: Page, viewport: { width: number; height: number }
   await page.setViewportSize(viewport);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/match?from=suite');
-  await expect(page.locator('main.display .play-exit')).toBeVisible();
+  await expect(page.locator('main.display .play-exit, main.display .chip, main.display .play-fs')).toHaveCount(0);
   await expect(page.getByText('Kat B.', { exact: true })).toBeVisible();
 }
 
@@ -95,32 +95,25 @@ async function enterFullscreen(page: Page) {
 async function topRowMetrics(page: Page) {
   return page.evaluate(() => {
     const row = document.querySelector('.bout--blue');
+    const white = document.querySelector('.bout--white');
     const name = document.querySelector('.bout--blue h1 a');
-    const back = document.querySelector('main.display .play-exit');
     const exit = [...document.querySelectorAll('button')].find((el) => (el.textContent || '').trim() === 'Exit fullscreen');
-    if (!(row instanceof HTMLElement) || !(name instanceof HTMLElement) || !(back instanceof HTMLElement)) {
-      return null;
-    }
+    if (!(row instanceof HTMLElement) || !(white instanceof HTMLElement) || !(name instanceof HTMLElement)) return null;
     const rowBox = row.getBoundingClientRect();
+    const whiteBox = white.getBoundingClientRect();
     const nameBox = name.getBoundingClientRect();
-    const backBox = back.getBoundingClientRect();
     const scores = [...row.querySelectorAll('.score')].map((el) => el.getBoundingClientRect());
-    const ix = Math.min(nameBox.right, backBox.right) - Math.max(nameBox.left, backBox.left);
-    const iy = Math.min(nameBox.bottom, backBox.bottom) - Math.max(nameBox.top, backBox.top);
     const exitStyle = exit instanceof HTMLElement ? getComputedStyle(exit) : null;
     const exitBox = exit instanceof HTMLElement ? exit.getBoundingClientRect() : null;
     return {
       rowTop: rowBox.top,
-      rowLeft: rowBox.left,
-      rowRight: rowBox.right,
-      paddingTop: getComputedStyle(row).paddingTop,
+      whiteTop: whiteBox.top,
+      heightGap: Math.abs(rowBox.height - whiteBox.height),
       nameTop: nameBox.top,
-      nameLeft: nameBox.left,
-      backTop: backBox.top,
-      backLeft: backBox.left,
-      backWidth: backBox.width,
-      nameHitsBack: ix > 1 && iy > 1,
       scoreCount: scores.length,
+      scoresInside: scores.every(
+        (box) => box.top >= rowBox.top - 1 && box.bottom <= rowBox.bottom + 1 && box.bottom <= window.innerHeight + 1,
+      ),
       scoresRightOfName: scores.every((box) => box.left >= nameBox.right - 1 || box.top >= nameBox.bottom - 1),
       exitVisible: Boolean(
         exitBox &&
@@ -143,26 +136,25 @@ test('fullscreen scoreboard drops Exit fullscreen and sits the top row on the sc
   const metrics = await topRowMetrics(page);
   expect(metrics, 'blue scorecard metrics').not.toBeNull();
   expect(metrics!.exitVisible).toBe(false);
-  expect(metrics!.rowTop).toBeLessThanOrEqual(1);
-  expect(metrics!.paddingTop).toBe('0px');
-  expect(metrics!.nameHitsBack).toBe(false);
-  expect(metrics!.backTop).toBeLessThanOrEqual(8);
-  expect(metrics!.backLeft).toBeLessThanOrEqual(8);
+  expect(metrics!.rowTop).toBeLessThanOrEqual(2);
+  expect(metrics!.heightGap).toBeLessThanOrEqual(8);
+  expect(metrics!.scoresInside).toBe(true);
   expect(metrics!.scoreCount).toBe(3);
 
   const blue = page.getByRole('region', { name: 'Blue competitor' });
   await expect(page.getByRole('button', { name: 'Start or pause match clock' })).toBeVisible();
-  await expect(blue.getByRole('button', { name: /Points 0/ })).toBeVisible();
+  await expect(blue.getByRole('button', { name: /Pts 0/ })).toBeVisible();
   await page.screenshot({ path: '/opt/cursor/artifacts/scoreboard-fullscreen-390.png' });
 
   await page.addStyleTag({ content: ':root { --safe-t: 24px; }' });
   const notched = await topRowMetrics(page);
-  expect(notched!.rowTop).toBeLessThanOrEqual(1);
-  expect(notched!.paddingTop).toBe('24px');
-  expect(notched!.nameHitsBack).toBe(false);
+  expect(notched!.rowTop).toBeGreaterThanOrEqual(20);
+  expect(notched!.rowTop).toBeLessThanOrEqual(28);
+  expect(notched!.heightGap).toBeLessThanOrEqual(8);
+  expect(notched!.nameTop).toBeGreaterThan(metrics!.nameTop + 16);
 
-  await blue.getByRole('button', { name: /Points 0/ }).click();
-  await expect(blue.getByRole('button', { name: /Points 1/ })).toBeVisible();
+  await blue.getByRole('button', { name: /Pts 0/ }).click();
+  await expect(blue.getByRole('button', { name: /Pts 1/ })).toBeVisible();
   await page.getByRole('button', { name: 'Start or pause match clock' }).click();
   await expect(page.getByRole('button', { name: 'Pause match clock', exact: true })).toBeVisible();
 
@@ -179,10 +171,7 @@ test('fullscreen scoreboard drops Exit fullscreen and sits the top row on the sc
   await expect(page.locator('main.display .play-fs')).toHaveCount(0);
 
   await enterFullscreen(page);
-  const exitsBefore = await page.evaluate(() => (window as unknown as { __fs: { exits: number } }).__fs.exits);
-  await page.locator('main.display .play-exit').click();
-  await expect(page).toHaveURL(/\/tournament\?from=suite/);
-  await expect.poll(async () => page.evaluate(() => (window as unknown as { __fs: { exits: number } }).__fs.exits)).toBeGreaterThan(exitsBefore);
+  await expect(page.locator('main.display .play-exit')).toHaveCount(0);
 });
 
 test('landscape fullscreen keeps the clock and the score pads beside the name', async ({ page }) => {
@@ -192,13 +181,13 @@ test('landscape fullscreen keeps the clock and the score pads beside the name', 
   const metrics = await topRowMetrics(page);
   expect(metrics).not.toBeNull();
   expect(metrics!.exitVisible).toBe(false);
-  expect(metrics!.rowTop).toBeLessThanOrEqual(1);
-  expect(metrics!.paddingTop).toBe('0px');
-  expect(metrics!.nameHitsBack).toBe(false);
+  expect(metrics!.rowTop).toBeLessThanOrEqual(2);
+  expect(metrics!.heightGap).toBeLessThanOrEqual(8);
+  expect(metrics!.scoresInside).toBe(true);
   expect(metrics!.scoresRightOfName).toBe(true);
   const scoreLeft = await page.locator('.bout--blue .score').first().evaluate((el) => el.getBoundingClientRect().left);
   const nameRight = await page.locator('.bout--blue h1 a').evaluate((el) => el.getBoundingClientRect().right);
   expect(scoreLeft).toBeGreaterThan(nameRight - 1);
   await expect(page.getByRole('button', { name: 'Start or pause match clock' })).toBeVisible();
-  await expect(page.locator('main.display .play-exit')).toBeVisible();
+  await expect(page.locator('main.display .play-exit')).toHaveCount(0);
 });

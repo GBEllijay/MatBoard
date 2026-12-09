@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
-import { PlayExitMark } from '../components/PlayExitMark';
 import { ScoreboardVoiceFlash, useScoreboardVoice } from '../components/VoiceCommandsToggle';
 import { PhotoLetterbox } from '../components/PhotoLetterbox';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
@@ -225,7 +224,6 @@ export function MatchDisplayPage() {
         </>
       ) : null}
       {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
-      <PlayExitMark to={linkedId ? suite.withFrom('/tournament') : suite.homePath} />
       {polished ? <TvTip onFullscreen={() => void fs.enter()} /> : null}
 
       {polished ? (

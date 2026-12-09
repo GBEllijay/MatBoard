@@ -11,7 +11,6 @@ import { RoundEndAlertsToggle } from '../ios/RoundEndAlertsToggle';
 import { setTrainingSkin, visibleTrainingSkin } from '../lib/trainingSkin';
 import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
-import { FullscreenField } from './FullscreenToggle';
 import { VoiceCommandsField } from './VoiceCommandsToggle';
 import { WheelPicker } from './WheelPicker';
 import { LanguageSetting } from './LanguageSetting.tsx';
@@ -156,7 +155,6 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
       </fieldset>
 
       <VoiceCommandsField />
-      <FullscreenField />
 
       {picker ? null : (
       <fieldset>

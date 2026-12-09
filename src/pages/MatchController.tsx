@@ -120,7 +120,13 @@ export function MatchControllerPage() {
       });
       return;
     }
-    if (fullscreenSupported()) void requestPageFullscreen();
+    if (fullscreenSupported()) void requestPageFullscreen().catch(() => undefined);
+    navigate(board.originPath(scoreboardPath(linkedId)), { state: DISPLAY_FULLSCREEN_STATE });
+  };
+
+  /** One tap: show this scoreboard and ask the browser to go fullscreen. A refusal still shows the board. */
+  const openFullscreenDisplay = () => {
+    if (fullscreenSupported()) void requestPageFullscreen().catch(() => undefined);
     navigate(board.originPath(scoreboardPath(linkedId)), { state: DISPLAY_FULLSCREEN_STATE });
   };
 
@@ -139,7 +145,7 @@ export function MatchControllerPage() {
             ) : null}
             <button type="button" className="chip" onClick={openDisplay}>
               {t('scoreboard:display')}</button>
-            {IOS_WHITE_BUNDLE ? null : <ControllerFullscreenButton />}
+            <ControllerFullscreenButton onOpen={openFullscreenDisplay} />
           </>
         }
       />

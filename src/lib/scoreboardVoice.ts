@@ -10,7 +10,7 @@ export const SCOREBOARD_VOICE_DEBOUNCE_MS = 1200;
 
 /** Same listening switch as the round timer. This hint is the scoreboard one. */
 export const SCOREBOARD_VOICE_SWITCH_COPY =
-  'Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". The clock does not need a color: say timer start, start, time, or pause. Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const SCOREBOARD_VOICE_HELP_TITLE = 'Scoreboard';
 
@@ -45,21 +45,32 @@ export const SCOREBOARD_VOICE_HELP: readonly ScoreboardVoiceHelpGroup[] = [
   },
   {
     title: 'Wins',
-    lines: ['blue win by submission', 'white win by referee decision', 'blue win by points'],
-    note: 'This finishes the match the same way as the win button. In a bracket, the winner moves on.',
+    lines: [
+      'blue win by submission',
+      'blue wins by submission',
+      'blue submission',
+      'blue wins by sub',
+      'white win by referee decision',
+      'blue win by points',
+    ],
+    note: 'This finishes the match the same way as the win button, with or without a bracket. In a bracket, the winner moves on. Sub and submission mean the same thing.',
   },
   {
     title: 'Timer',
     lines: [
       'timer start',
+      'start timer',
+      'start',
       'timer stop',
-      'timer pause',
-      'timer resume',
+      'stop',
+      'time',
+      'pause',
+      'resume',
+      'timer reset',
       'timer plus 5 seconds',
       'timer minus 5 seconds',
-      'timer reset',
     ],
-    note: 'Pause means stop. Resume means start. Plus and add put time on. Minus and remove take time off.',
+    note: 'The clock does not need a color. Time means stop, the way a referee calls time. Pause means stop. Resume and start mean start. The whole phrase has to be the command. A short uh, okay, or please on the end is fine. Plus and add put time on. Minus and remove take time off.',
   },
   {
     title: 'Fixes',
@@ -198,6 +209,84 @@ export function parseSpokenNumber(text: string): number | null {
   return total;
 }
 
+/** Short words a phone may put on either end of a clock command. */
+const EDGE_FILLERS = new Set(['uh', 'um', 'er', 'ah', 'hmm', 'okay', 'ok', 'please', 'hey']);
+
+function stripEdgeFillers(text: string): string {
+  const parts = text.split(' ').filter(Boolean);
+  while (parts.length > 0 && EDGE_FILLERS.has(parts[0])) parts.shift();
+  while (parts.length > 0 && EDGE_FILLERS.has(parts[parts.length - 1])) parts.pop();
+  return parts.join(' ');
+}
+
+/**
+ * Clock phrases, including what Android Chrome often writes down.
+ * "timer start" is frequently "time or start" or "time to start".
+ * "time" alone is the referee's stop.
+ */
+const TIMER_START = new Set([
+  'timer start',
+  'start timer',
+  'start the timer',
+  'start',
+  'timers start',
+  'time to start',
+  'time or start',
+  'time a start',
+  'timer resume',
+  'resume timer',
+  'resume the timer',
+  'resume',
+]);
+
+const TIMER_STOP = new Set([
+  'timer stop',
+  'stop timer',
+  'stop the timer',
+  'stop',
+  'timer pause',
+  'pause timer',
+  'pause the timer',
+  'pause',
+  'time',
+  'time or stop',
+  'time to stop',
+  'timer stopped',
+  'timers stop',
+  'timers stopped',
+]);
+
+const TIMER_RESET = new Set(['timer reset', 'reset timer', 'reset the timer']);
+
+function parseTimerCommand(text: string): ScoreboardVoiceCommand | null {
+  const phrase = stripEdgeFillers(text);
+  if (!phrase || hasWord(phrase, 'blue') || hasWord(phrase, 'white')) return null;
+  if (TIMER_START.has(phrase)) return { kind: 'timer-start' };
+  if (TIMER_STOP.has(phrase)) return { kind: 'timer-stop' };
+  if (TIMER_RESET.has(phrase)) return { kind: 'timer-reset' };
+  const adjust = /^timer (plus|add|minus|remove) (.+) seconds?$/.exec(phrase);
+  if (!adjust) return null;
+  const amount = parseSpokenNumber(adjust[2]);
+  if (amount == null) return null;
+  const sign = adjust[1] === 'minus' || adjust[1] === 'remove' ? -1 : 1;
+  return { kind: 'timer-adjust', deltaSec: sign * amount };
+}
+
+function parseWin(side: ScoreboardVoiceSide, rest: string): ScoreboardVoiceCommand | null {
+  const phrase = rest
+    .replace(/\bsub mission\b/g, 'submission')
+    .replace(/\bsome mission\b/g, 'submission')
+    .replace(/\bwhen\b/g, 'win')
+    .replace(/\bwind\b/g, 'win')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (phrase === 'submission' || phrase === 'sub') return { kind: 'win', side, method: 'submission' };
+  const win = /^wins? by (?:a )?(submission|sub|referee decision|ref decision|decision|points)$/.exec(phrase);
+  if (!win) return null;
+  const method = win[1] === 'submission' || win[1] === 'sub' ? 'submission' : win[1] === 'points' ? 'points' : 'decision';
+  return { kind: 'win', side, method };
+}
+
 function colorCommand(text: string): { side: ScoreboardVoiceSide; rest: string } | null {
   const match = /^(blue|white) (.+)$/.exec(text);
   if (!match) return null;
@@ -217,17 +306,9 @@ export function parseScoreboardVoice(transcript: string): ScoreboardVoiceCommand
   if (text === 'reset score' || text === 'reset scores') return { kind: 'reset-score' };
   if (text === 'reset match') return { kind: 'reset-match' };
   if (text === 'next match') return { kind: 'next-match' };
-  if (text === 'timer start' || text === 'timer resume') return { kind: 'timer-start' };
-  if (text === 'timer stop' || text === 'timer pause') return { kind: 'timer-stop' };
-  if (text === 'timer reset') return { kind: 'timer-reset' };
 
-  const adjust = /^timer (plus|add|minus|remove) (.+) seconds?$/.exec(text);
-  if (adjust) {
-    const amount = parseSpokenNumber(adjust[2]);
-    if (amount == null) return null;
-    const sign = adjust[1] === 'minus' || adjust[1] === 'remove' ? -1 : 1;
-    return { kind: 'timer-adjust', deltaSec: sign * amount };
-  }
+  const timer = parseTimerCommand(text);
+  if (timer) return timer;
 
   const colored = colorCommand(text);
   if (!colored) return null;
@@ -239,11 +320,8 @@ export function parseScoreboardVoice(transcript: string): ScoreboardVoiceCommand
   const dq = /^(dq|d q|disqualify|disqualified|disqualification) (medical|technical)$/.exec(rest);
   if (dq) return { kind: 'dq', side, reason: dq[2] as 'medical' | 'technical' };
 
-  const win = /^wins? by (submission|referee decision|ref decision|decision|points)$/.exec(rest);
-  if (win) {
-    const method = win[1] === 'submission' ? 'submission' : win[1] === 'points' ? 'points' : 'decision';
-    return { kind: 'win', side, method };
-  }
+  const win = parseWin(side, rest);
+  if (win) return win;
 
   const points = /^(minus )?(.+)$/.exec(rest);
   if (!points) return null;

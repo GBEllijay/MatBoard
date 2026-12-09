@@ -20,7 +20,7 @@
   "stopPausesARunningRoundDuringRestNext": "Parar pausa um round em andamento. No descanso, Próximo round e Pular descanso iniciam o próximo round de treino. Num round de treino, eles não mexem no relógio.",
   "tapTheRoundLineForFullscreen": "Toque na linha do round para tela cheia.",
   "voiceCommands": "Voz",
-  "turnOnVoiceCommandsThenSay": "Toque no botão uma vez. Espere o rótulo azul Ouvindo e depois diga:",
+  "turnOnVoiceCommandsThenSay": "Toque na caixa de seleção uma vez. Espere o rótulo azul Ouvindo e depois diga:",
   "advantageStart": "Advantage, iniciar",
   "advantageStop": "Advantage, parar",
   "advantagePause": "Advantage, pausar",

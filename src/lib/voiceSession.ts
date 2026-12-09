@@ -30,6 +30,8 @@ export type VoiceUiState = {
   blocked: boolean;
   /** Last final transcript, for the diagnostic under the switch. */
   lastHeard: string;
+  /** Scoreboard only: Accepted, or Ignored with a short reason. Empty on the round timer. */
+  lastVerdict: string;
   /** Speech error code, or empty. Plain words come from the timer catalog. */
   lastError: string;
 };
@@ -57,6 +59,7 @@ let ui: VoiceUiState = {
   listening: false,
   blocked: false,
   lastHeard: '',
+  lastVerdict: '',
   lastError: '',
 };
 
@@ -127,7 +130,8 @@ function ensureController(): VoiceListenController {
       if (activeSurface === 'scoreboard') {
         // Loaded only on the scoreboard so the round-timer session does not pull match code.
         void import('./scoreboardVoiceApply.ts').then((mod) => {
-          mod.handleScoreboardTranscript(transcript, confidence);
+          const heard = mod.handleScoreboardTranscript(transcript, confidence);
+          setUi({ lastHeard: heard.phrase, lastVerdict: heard.verdict });
         });
         return;
       }
@@ -135,7 +139,7 @@ function ensureController(): VoiceListenController {
       if (command) dispatchVoiceCommand(command);
     },
     onListening: (listening) => setUi({ listening }),
-    onHeard: (phrase) => setUi({ lastHeard: phrase }),
+    onHeard: (phrase) => setUi({ lastHeard: phrase, lastVerdict: activeSurface === 'scoreboard' ? '' : ui.lastVerdict }),
     onError: (code) => {
       if (code === 'not-allowed') return;
       if (code === 'service-not-allowed' || code === 'start-failed') {
@@ -165,7 +169,7 @@ function bindStorage(): void {
       armedAt = null;
       clearAutoOff();
       controller?.disarm();
-      setUi({ enabled: false, armed: false, listening: false, blocked: false, lastHeard: '', lastError: '' });
+      setUi({ enabled: false, armed: false, listening: false, blocked: false, lastHeard: '', lastVerdict: '', lastError: '' });
       return;
     }
     // Another tab saved the preference. This tab still needs its own tap.
@@ -206,6 +210,7 @@ export function applyVoiceSwitchTap(turnOn = !ui.armed): void {
     blocked: false,
     listening: false,
     lastHeard: '',
+    lastVerdict: '',
     lastError: '',
   });
   if (!next.listen) {

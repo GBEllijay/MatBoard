@@ -68,7 +68,87 @@ test('scoreboard commands have no wake word and match the whole phrase', () => {
   assert.deepEqual(parseScoreboardVoice('timer remove ten second'), { kind: 'timer-adjust', deltaSec: -10 });
   assert.equal(parseScoreboardVoice('timer plus 5'), null);
   assert.deepEqual(parseScoreboardVoice('timer reset'), { kind: 'timer-reset' });
+});
 
+test('Android transcripts for the clock and for submission', () => {
+  const start = { kind: 'timer-start' } as const;
+  const stop = { kind: 'timer-stop' } as const;
+  const reset = { kind: 'timer-reset' } as const;
+  const whiteSub = { kind: 'win', side: 'white', method: 'submission' } as const;
+  const blueSub = { kind: 'win', side: 'blue', method: 'submission' } as const;
+  const accepted: Array<[string, ReturnType<typeof parseScoreboardVoice>]> = [
+    ['timer start', start],
+    ['start timer', start],
+    ['start the timer', start],
+    ['start', start],
+    ['okay start', start],
+    ['start please', start],
+    ['timers start', start],
+    ['time to start', start],
+    ['time or start', start],
+    ['time a start', start],
+    ['timer resume', start],
+    ['resume', start],
+    ['resume timer', start],
+    ['uh resume', start],
+    ['timer stop', stop],
+    ['stop timer', stop],
+    ['stop the timer', stop],
+    ['stop', stop],
+    ['pause', stop],
+    ['pause timer', stop],
+    ['time', stop],
+    ['Time!', stop],
+    ['time or stop', stop],
+    ['time to stop', stop],
+    ['timer stopped', stop],
+    ['timers stop', stop],
+    ['hey stop', stop],
+    ['timer reset', reset],
+    ['reset timer', reset],
+    ['reset the timer', reset],
+    ['white win by submission', whiteSub],
+    ['white wins by submission', whiteSub],
+    ['white wins by a submission', whiteSub],
+    ['white submission', whiteSub],
+    ['white sub', whiteSub],
+    ['white wins by sub', whiteSub],
+    ['white win by sub', whiteSub],
+    ['white win by sub mission', whiteSub],
+    ['white when by submission', whiteSub],
+    ['white wind by sub mission', whiteSub],
+    ['white when by some mission', whiteSub],
+    ['blue submission', blueSub],
+    ['blue wins by sub', blueSub],
+    ['Blue, submission!', blueSub],
+  ];
+  for (const [phrase, command] of accepted) {
+    assert.deepEqual(parseScoreboardVoice(phrase), command, phrase);
+  }
+
+  for (const phrase of [
+    'start the match',
+    'uh start the match',
+    'stop him',
+    'stop now',
+    'time out',
+    'timeout',
+    "time's up",
+    'halftime',
+    'blue start',
+    'start blue',
+    'white time',
+    'please blue three',
+    'go blue',
+    'blue two white time',
+  ]) {
+    assert.equal(parseScoreboardVoice(phrase), null, phrase);
+  }
+  assert.equal(takeScoreboardUtterance('start', 1_000, null, 0.2), null);
+  assert.equal(takeScoreboardUtterance('time', 2_000, null, 0.9)?.command.kind, 'timer-stop');
+});
+
+test('fixes and the next match still have to be the whole phrase', () => {
   assert.deepEqual(parseScoreboardVoice('scratch that'), { kind: 'scratch' });
   assert.deepEqual(parseScoreboardVoice('reset score'), { kind: 'reset-score' });
   assert.deepEqual(parseScoreboardVoice('reset scores'), { kind: 'reset-score' });

@@ -17,7 +17,7 @@ export const VOICE_COMMANDS = ['start', 'stop', 'pause', 'resume', 'reset', 'nex
 export type VoiceCommand = (typeof VOICE_COMMANDS)[number];
 
 export const VOICE_COMMANDS_SWITCH_COPY =
-  'Tap the switch once. Wait for the blue Listening label, then say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the checkbox once. Wait for the blue Listening label, then say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const VOICE_COMMANDS_PRIVACY =
   'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';

@@ -61,7 +61,7 @@ export function VoiceCommandsField({
   surface?: VoiceSurface;
   compact?: boolean;
 }) {
-  const { armed, listening, blocked, lastHeard, lastError } = useVoiceUi();
+  const { armed, listening, blocked, lastHeard, lastVerdict, lastError } = useVoiceUi();
   if (!voiceCommandsOffered()) return null;
   const on = voiceSwitchChecked({ armed });
   if (compact) {
@@ -99,7 +99,10 @@ export function VoiceCommandsField({
       ) : !on ? (
         <p className="cue-preview-hint">{t('timer:tapTheSwitchToListenDuringThisVisit')}</p>
       ) : null}
-      {lastHeard ? (
+      {surface === 'scoreboard' && lastHeard && lastVerdict ? (
+        <p className="cue-preview-hint voice-commands__diag" role="status">
+          {t('timer:voiceHeardVerdict', { phrase: lastHeard, verdict: lastVerdict })}</p>
+      ) : surface !== 'scoreboard' && lastHeard ? (
         <p className="cue-preview-hint voice-commands__diag" role="status">
           {t('timer:voiceHeard', { phrase: lastHeard })}</p>
       ) : null}

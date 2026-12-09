@@ -1,10 +1,12 @@
 import { declareMatchOutcome, linkedBracketMatchId, openBracketBout } from './bracketBout.ts';
+import { normalizeVoiceTranscript } from './voiceCommands.ts';
 import { dispatchMatch, getMatch, scoreboardCanUndo } from './matchStore.ts';
 import { showScoreboardVoiceBanner } from './scoreboardVoiceBanner.ts';
 import {
   SCOREBOARD_VOICE_DEBOUNCE_MS,
+  parseScoreboardVoice,
+  scoreboardConfidenceOk,
   scoreboardVoiceLabel,
-  takeScoreboardUtterance,
   type ScoreboardVoiceCommand,
   type ScoreboardVoiceMemory,
 } from './scoreboardVoice.ts';
@@ -109,17 +111,38 @@ export function applyScoreboardVoiceCommand(command: ScoreboardVoiceCommand): bo
   }
 }
 
-/** Parse, drop duplicates, apply, and show the confirmation when the match changes. */
+/** What the controller's Voice commands card shows under the switch. */
+export type ScoreboardHearing = { phrase: string; verdict: string };
+
+function namesBothColors(phrase: string): boolean {
+  const padded = ` ${phrase} `;
+  return padded.includes(' blue ') && padded.includes(' white ');
+}
+
+/** Parse, drop duplicates, apply, and say whether the phone's words were used. */
 export function handleScoreboardTranscript(
   transcript: string,
   confidence: number | null,
   now = Date.now(),
-): boolean {
-  const taken = takeScoreboardUtterance(transcript, now, memory, confidence);
-  if (!taken) return false;
-  if (!claimPhrase(taken.memory.phrase, now)) return false;
-  memory = taken.memory;
-  if (!applyScoreboardVoiceCommand(taken.command)) return false;
-  showScoreboardVoiceBanner(scoreboardVoiceLabel(taken.command), now);
-  return true;
+): ScoreboardHearing {
+  const phrase = normalizeVoiceTranscript(transcript);
+  const heard = (verdict: string): ScoreboardHearing => ({ phrase: phrase || transcript.trim(), verdict });
+  if (!scoreboardConfidenceOk(confidence)) return heard('Ignored: low confidence');
+  if (!phrase || namesBothColors(phrase)) {
+    return heard(phrase && namesBothColors(phrase) ? 'Ignored: both colors' : 'Ignored: not a command');
+  }
+  const command = parseScoreboardVoice(transcript);
+  if (!command) return heard('Ignored: not a command');
+  if (memory && memory.phrase === phrase && now - memory.at < SCOREBOARD_VOICE_DEBOUNCE_MS) {
+    return heard('Ignored: repeated');
+  }
+  if (!claimPhrase(phrase, now)) return heard('Ignored: repeated');
+  memory = { phrase, at: now };
+  if (!applyScoreboardVoiceCommand(command)) {
+    if (command.kind === 'timer-start') return heard('Ignored: clock already running');
+    if (command.kind === 'timer-stop') return heard('Ignored: clock already stopped');
+    return heard('Ignored: nothing changed');
+  }
+  showScoreboardVoiceBanner(scoreboardVoiceLabel(command), now);
+  return heard('Accepted');
 }

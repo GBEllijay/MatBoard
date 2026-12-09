@@ -55,6 +55,7 @@ test('a scoreboard call scores once and can be undone from the controller', asyn
   await say('blue three');
   await expect(page.locator('[data-scoreboard-voice]')).toHaveText('BLUE +3');
   await expect(bluePoints).toHaveAttribute('aria-label', /Points: 3\b/);
+  await expect(page.getByText('Heard: blue three. Accepted')).toBeVisible();
 
   await say('blue three');
   await expect(bluePoints).toHaveAttribute('aria-label', /Points: 3\b/);
@@ -66,4 +67,11 @@ test('a scoreboard call scores once and can be undone from the controller', asyn
   await say('scratch that');
   await expect(page.locator('[data-scoreboard-voice]')).toHaveText('UNDONE');
   await expect(bluePoints).toHaveAttribute('aria-label', /Points: 0\b/);
+
+  await say('time or start');
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await expect(page.getByText('Heard: time or start. Accepted')).toBeVisible();
+  await say('not a real call');
+  await expect(page.getByText('Heard: not a real call. Ignored: not a command')).toBeVisible();
+  await expect(page.locator('main.display')).toHaveCount(0);
 });

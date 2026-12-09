@@ -41,6 +41,7 @@
   "listening": "Listening",
   "tapTheSwitchToListenDuringThisVisit": "Tap to start listening",
   "voiceHeard": "Heard: {{phrase}}",
+  "voiceHeardVerdict": "Heard: {{phrase}}. {{verdict}}",
   "voiceErrorNoSpeech": "No speech was heard. Wait for the blue Listening label, then say \"Advantage, start\".",
   "voiceErrorNetwork": "The speech service could not be reached. Check the connection and try again.",
   "voiceErrorAudioCapture": "The microphone could not be opened. Check that a mic is connected and allowed.",

@@ -414,7 +414,7 @@ test('the switch preference round-trips and the copy names the browser', () => {
   assert.equal(readVoiceCommandsEnabled(storage), true);
   writeVoiceCommandsEnabled(storage, false);
   assert.equal(readVoiceCommandsEnabled(storage), false);
-  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Tap the switch once/);
+  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Tap the checkbox once/);
   assert.match(VOICE_COMMANDS_SWITCH_COPY, /blue Listening/);
   assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage, start/);
   assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage, next round/);
@@ -425,7 +425,7 @@ test('the switch preference round-trips and the copy names the browser', () => {
   assert.equal(timerCopy.voiceSwitch, VOICE_COMMANDS_SWITCH_COPY);
   assert.equal(timerCopy.tapTheSwitchToListenDuringThisVisit, 'Tap to start listening');
   assert.equal(timerCopy.voiceHeard, 'Heard: {{phrase}}');
-  assert.match(helpCopy.turnOnVoiceCommandsThenSay, /Tap the switch once/);
+  assert.match(helpCopy.turnOnVoiceCommandsThenSay, /Tap the checkbox once/);
   assert.match(helpCopy.turnOnVoiceCommandsThenSay, /blue Listening/);
   assert.equal(
     timerCopy.voiceErrorService,
