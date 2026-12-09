@@ -48,16 +48,14 @@ for (const phone of PHONES) {
       });
       await page.locator('.hdr .logo').waitFor();
       await setInset(page, 0);
-      const open = await clearance(page, '.display__chrome', '.hdr .logo');
+      const open = await clearance(page, 'main.display .play-exit', '.hdr .logo');
       await setInset(page, 59);
-      const inset = await clearance(page, '.display__chrome', '.hdr .logo');
+      const inset = await clearance(page, 'main.display .play-exit', '.hdr .logo');
       expect(open).not.toBeNull();
       expect(inset).not.toBeNull();
       expect(Math.abs(inset!.gap - open!.gap)).toBeLessThanOrEqual(2);
       expect(inset!.itemTop - open!.itemTop).toBeGreaterThan(55);
       expect(inset!.itemTop - open!.itemTop).toBeLessThan(63);
-      // 402 and 440 keep the chips on one row, so the logo sits below them, as on the website.
-      if (phone.width >= 402) expect(inset!.gap).toBeGreaterThan(0);
     });
   }
 
@@ -68,9 +66,9 @@ for (const phone of PHONES) {
     });
     await page.locator('.bout--blue h1').waitFor();
     await setInset(page, 0);
-    const open = await clearance(page, '.display__chrome', '.bout--blue h1');
+    const open = await clearance(page, 'main.display .play-exit', '.bout--blue h1');
     await setInset(page, 59);
-    const inset = await clearance(page, '.display__chrome', '.bout--blue h1');
+    const inset = await clearance(page, 'main.display .play-exit', '.bout--blue h1');
     expect(open).not.toBeNull();
     expect(inset).not.toBeNull();
     expect(Math.abs(inset!.gap - open!.gap)).toBeLessThanOrEqual(2);

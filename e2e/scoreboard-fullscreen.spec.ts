@@ -79,24 +79,24 @@ async function openBoard(page: Page, viewport: { width: number; height: number }
   await page.setViewportSize(viewport);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/match?from=suite');
-  await expect(page.getByRole('link', { name: 'Back to bracket' })).toBeVisible();
+  await expect(page.locator('main.display .play-exit')).toBeVisible();
   await expect(page.getByText('Kat B.', { exact: true })).toBeVisible();
 }
 
 async function enterFullscreen(page: Page) {
   const board = page.locator('main.display');
   if (!(await board.evaluate((el) => el.classList.contains('play--fs')))) {
-    await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
+    await page.evaluate(() => document.documentElement.requestFullscreen());
   }
   await expect(board).toHaveClass(/play--fs/);
-  await expect(page.getByRole('button', { name: 'Exit fullscreen' })).toHaveCount(0);
+  await expect(page.locator('main.display .play-fs')).toHaveCount(0);
 }
 
 async function topRowMetrics(page: Page) {
   return page.evaluate(() => {
     const row = document.querySelector('.bout--blue');
     const name = document.querySelector('.bout--blue h1 a');
-    const back = document.querySelector('.display-back');
+    const back = document.querySelector('main.display .play-exit');
     const exit = [...document.querySelectorAll('button')].find((el) => (el.textContent || '').trim() === 'Exit fullscreen');
     if (!(row instanceof HTMLElement) || !(name instanceof HTMLElement) || !(back instanceof HTMLElement)) {
       return null;
@@ -137,7 +137,7 @@ async function topRowMetrics(page: Page) {
 test('fullscreen scoreboard drops Exit fullscreen and sits the top row on the screen', async ({ page }) => {
   mkdirSync('/opt/cursor/artifacts', { recursive: true });
   await openBoard(page, PHONE);
-  await expect(page.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
+  await expect(page.locator('main.display .chip, main.display .play-fs')).toHaveCount(0);
   await enterFullscreen(page);
 
   const metrics = await topRowMetrics(page);
@@ -176,11 +176,11 @@ test('fullscreen scoreboard drops Exit fullscreen and sits the top row on the sc
   });
   await page.keyboard.press('Escape');
   await expect(page.locator('main.display')).not.toHaveClass(/play--fs/);
-  await expect(page.getByRole('button', { name: 'Fullscreen', exact: true })).toBeVisible();
+  await expect(page.locator('main.display .play-fs')).toHaveCount(0);
 
   await enterFullscreen(page);
   const exitsBefore = await page.evaluate(() => (window as unknown as { __fs: { exits: number } }).__fs.exits);
-  await page.getByRole('link', { name: 'Back to bracket' }).click();
+  await page.locator('main.display .play-exit').click();
   await expect(page).toHaveURL(/\/tournament\?from=suite/);
   await expect.poll(async () => page.evaluate(() => (window as unknown as { __fs: { exits: number } }).__fs.exits)).toBeGreaterThan(exitsBefore);
 });
@@ -200,5 +200,5 @@ test('landscape fullscreen keeps the clock and the score pads beside the name', 
   const nameRight = await page.locator('.bout--blue h1 a').evaluate((el) => el.getBoundingClientRect().right);
   expect(scoreLeft).toBeGreaterThan(nameRight - 1);
   await expect(page.getByRole('button', { name: 'Start or pause match clock' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Back to bracket' })).toBeVisible();
+  await expect(page.locator('main.display .play-exit')).toBeVisible();
 });

@@ -198,7 +198,6 @@ export function MatchControllerPage() {
           <button type="button" className="btn btn--ghost" onClick={() => dispatchMatch({ type: 'resetScores' })}>
             {t('scoreboard:resetScores')}</button>
         </div>
-        <VoiceCommandsField surface="scoreboard" />
         <WheelPicker
           label={t('scoreboard:matchLength')}
           value={match.durationMs}
@@ -271,6 +270,7 @@ export function MatchControllerPage() {
             onChange={(e) => dispatchMatch({ type: 'setAutoAnnounce', value: e.target.checked })}
           />
           {t('scoreboard:autoAnnounceWinner')}</label>
+        <VoiceCommandsField surface="scoreboard" />
         {board.showGrandmaster ? (
           <div className="reaction-settings">
             <GrandmasterControls prefs={match.grandmaster} />

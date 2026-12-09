@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
-import { ScoreboardVoiceFlash, useScoreboardVoice, VoiceCommandsField } from '../components/VoiceCommandsToggle';
-import { FullscreenChip } from '../components/FullscreenChip';
+import { PlayExitMark } from '../components/PlayExitMark';
+import { ScoreboardVoiceFlash, useScoreboardVoice } from '../components/VoiceCommandsToggle';
 import { PhotoLetterbox } from '../components/PhotoLetterbox';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
 import { OutcomeSplash } from '../components/OutcomeSplash';
@@ -16,7 +16,6 @@ import { PolishedScoreboard } from '../components/PolishedScoreboard';
 import { metalBoardPhase } from '../skins/polished/heavyMetal';
 import { posterBoardState } from '../skins/polished/posterSkins';
 import { ScoreBox } from '../components/ScoreBox';
-import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { useBoutQuerySync, useBracketOutcomeReturn } from '../hooks/useBracketBoutReturn';
 import { useInterval } from '../hooks/useClock';
 import { useCustomSkinUrl } from '../hooks/useCustomSkinUrl';
@@ -226,47 +225,7 @@ export function MatchDisplayPage() {
         </>
       ) : null}
       {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
-      <div className="display__chrome">
-        <div className="display__chrome-start">
-          {linkedId ? null : (
-            <Link to={suite.homePath} className="chip">
-              {t('common:home')}</Link>
-          )}
-        </div>
-        <div className="display__chrome-end">
-          <VoiceCommandsField surface="scoreboard" compact />
-          <ScoreboardSkinPicker />
-          {fs.active ? null : (
-            <FullscreenChip
-              supported={fs.supported}
-              active={fs.active}
-              nudge={fs.showFallback}
-              shortcut={fs.tvStation}
-              onToggle={() => void fs.toggle()}
-            />
-          )}
-          <Link
-            to={board.originPath(controllerPath(linkedId, endedWithoutWinner ? 'outcome' : undefined))}
-            className="chip chip--gold"
-          >
-            {t('timer:controller')}</Link>
-        </div>
-      </div>
-      {linkedId ? (
-        <Link to={suite.withFrom('/tournament')} className="display-back" aria-label={t('scoreboard:backToBracket')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M14.5 5.5 8 12l6.5 6.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <img src="/advantage-icon.png" alt="" />
-        </Link>
-      ) : null}
+      <PlayExitMark to={linkedId ? suite.withFrom('/tournament') : suite.homePath} />
       {polished ? <TvTip onFullscreen={() => void fs.enter()} /> : null}
 
       {polished ? (

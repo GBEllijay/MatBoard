@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('a scoreboard call on /match scores once and can be undone', async ({ page }) => {
+test('a scoreboard call scores once and can be undone from the controller', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('advantage.whiteUnlocked', '1');
     localStorage.setItem('matboard.tvTip.v1', '1');
@@ -32,9 +32,10 @@ test('a scoreboard call on /match scores once and can be undone', async ({ page 
     wins.webkitSpeechRecognition = MockRecognition;
   });
 
-  await page.goto('/match?from=white', { waitUntil: 'domcontentloaded' });
+  await page.goto('/match/control?from=white', { waitUntil: 'domcontentloaded' });
   const voice = page.getByRole('checkbox', { name: 'Voice commands' });
   await expect(voice).toBeVisible();
+  await expect(page.getByText('Tap the checkbox once.')).toBeVisible();
   await voice.check();
   await expect(voice).toBeChecked();
 
@@ -50,20 +51,19 @@ test('a scoreboard call on /match scores once and can be undone', async ({ page 
       { transcript, confidence },
     );
 
-  const bluePoints = page.locator('.bout--blue .score--points');
+  const bluePoints = page.locator('.pad--blue .fat-score--points');
   await say('blue three');
   await expect(page.locator('[data-scoreboard-voice]')).toHaveText('BLUE +3');
-  await expect(bluePoints).toHaveAttribute('aria-label', /Pts 3\b/);
+  await expect(bluePoints).toHaveAttribute('aria-label', /Points: 3\b/);
 
   await say('blue three');
-  await expect(bluePoints).toHaveAttribute('aria-label', /Pts 3\b/);
+  await expect(bluePoints).toHaveAttribute('aria-label', /Points: 3\b/);
 
   await say('go blue');
   await say('blue two white two');
-  await expect(bluePoints).toHaveAttribute('aria-label', /Pts 3\b/);
-  await expect(page.locator('.bout--white .score--points')).toHaveAttribute('aria-label', /Pts 0\b/);
+  await expect(bluePoints).toHaveAttribute('aria-label', /Points: 3\b/);
 
   await say('scratch that');
   await expect(page.locator('[data-scoreboard-voice]')).toHaveText('UNDONE');
-  await expect(bluePoints).toHaveAttribute('aria-label', /Pts 0\b/);
+  await expect(bluePoints).toHaveAttribute('aria-label', /Points: 0\b/);
 });

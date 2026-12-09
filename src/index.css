@@ -7232,7 +7232,7 @@ input[type='file'] {
   }
 
   .bout--blue {
-    padding-top: calc(3.4rem + var(--safe-t));
+    padding-top: calc(5.6rem + var(--safe-t));
   }
 
   .bout__scores,
@@ -7740,8 +7740,9 @@ body:has(.sheet) .preview-white-badge {
   border-top-right-radius: 0;
 }
 
-.display.play--fs.display--linked > .bout--blue .bout__who {
-  padding-left: max(3.15rem, calc(2.9rem + var(--safe-l)));
+.display.play--fs.display--linked > .bout--blue .bout__who,
+.display.play--landscape.display--linked > .bout--blue .bout__who {
+  padding-left: max(4.8rem, calc(4.5rem + var(--safe-l)));
 }
 
 .play--tv .display__chrome,

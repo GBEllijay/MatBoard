@@ -10,7 +10,7 @@ export const SCOREBOARD_VOICE_DEBOUNCE_MS = 1200;
 
 /** Same listening switch as the round timer. This hint is the scoreboard one. */
 export const SCOREBOARD_VOICE_SWITCH_COPY =
-  'Tap the switch once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const SCOREBOARD_VOICE_HELP_TITLE = 'Scoreboard';
 

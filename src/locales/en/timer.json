@@ -23,7 +23,7 @@
   "phaseLabelExit": "{{phase}} · {{round}}. Tap to exit fullscreen",
   "phaseLabelEnter": "{{phase}} · {{round}}. Tap for fullscreen",
   "voiceSwitch": "Tap the switch once. Wait for the blue Listening label, then say \"Advantage, start\", \"Advantage, stop\", \"Advantage, pause\", \"Advantage, resume\", \"Advantage, reset\", or \"Advantage, next round\". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",
-  "scoreboardVoiceSwitch": "Tap the switch once. Wait for the blue Listening label, then say the color and the call, such as \"blue three\" or \"white advantage\". Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",
+  "scoreboardVoiceSwitch": "Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as \"blue three\" or \"white advantage\". Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",
   "openRounds": "Open Rounds",
   "rounds": "Rounds",
   "roundCount": "Rounds",
