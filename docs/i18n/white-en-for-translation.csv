@@ -104,6 +104,7 @@ common:dismiss,Dismiss,Unlock notice · button,18
 common:unlockOrPromoCode,Unlock or promo code,Buy page · button,24
 common:featureTournamentBoard,Tournament Style BJJ Scoreboard,Buy page · feature,40
 common:featureCustomTimer,Fully Customizable Round Timer,Buy page · feature,40
+common:featureMockBrackets,Mock Tournament Brackets with Bracket Roster,Buy page · feature | glossary: keep the words Bracket Roster,80
 common:featureInstall,Installs on Phone or Desktop from your browser — Add to Home Screen or Install.,Buy page · feature. Website only.,120
 common:featureCast,Easily cast the scoreboard or timer to a TV or monitor.,Buy page · feature,80
 common:featureMusic,Keep a music app playing while you train.,Buy page · feature,80

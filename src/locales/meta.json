@@ -2467,6 +2467,10 @@
     "context": "Buy page · feature",
     "maxLength": 40
   },
+  "common:featureMockBrackets": {
+    "context": "Buy page · feature",
+    "maxLength": 80
+  },
   "common:featureInstall": {
     "context": "Buy page · feature. Website only.",
     "maxLength": 120

@@ -27,7 +27,7 @@ import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { useGymLogo } from '../hooks/useGymBrand';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
 import { useEffectiveTimerBackdrop, useTimerBackgroundUrl } from '../hooks/useTimerBackdrop';
-import { unlockAudio } from '../lib/audio';
+import { startClockWithoutAudioWait } from '../lib/clockStart';
 import { customSkinRecordId, isCustomSkinId } from '../lib/customSkin';
 import { formatMmSs } from '../lib/format';
 import { fullscreenElement } from '../lib/fullscreen';
@@ -110,11 +110,7 @@ export function TrainingPage() {
 
   const onClock = (event: { stopPropagation: () => void }) => {
     event.stopPropagation();
-    void unlockAudio()
-      .catch(() => undefined)
-      .then(() => {
-        toggleTrainingClock();
-      });
+    startClockWithoutAudioWait(() => toggleTrainingClock());
   };
 
   /** Tap the "Work · Round 1 / 5" line to enter fullscreen; tap again to leave. */

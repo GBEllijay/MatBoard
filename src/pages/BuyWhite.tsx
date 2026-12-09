@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AccountLink } from '../components/AccountLink';
 import { AccountReference } from '../components/AccountReference';
 import { AlphaCodeEntry, redeemAlphaCode } from '../components/AlphaCodeEntry';
 import { HalfOffCheckoutNote } from '../components/HalfOffCheckoutNote';
-import { HomeMark } from '../components/HomeMark';
 import { SiteFooter } from '../components/SiteFooter';
 import { HigherTierList, ProCloudBuyCard } from '../components/TierBuyParts';
 import { useHalfOffArrival } from '../hooks/useHalfOffArrival';
@@ -11,24 +12,45 @@ import { useCoachUnlocked } from '../hooks/useCoachUnlocked';
 import { useProUnlocked } from '../hooks/useProUnlocked';
 import { useStudentEditionUnlocked } from '../hooks/useStudentEditionUnlocked';
 import { useWhiteBilling } from '../hooks/useWhiteBilling';
+import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { useRestoreSession } from '../hooks/useRestoreSession';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
 import { settleDemoCarryover } from '../lib/demoCarryover';
+import { ENTITLEMENT_TOKEN_KEY } from '../lib/entitlement';
 import { confirmCheckoutSession, withCheckoutNonce } from '../lib/codeRedeemClient';
 import type { WhiteEntitlementStatus } from '../lib/whiteEntitlementClient';
-import { STUDENT_LIST_PRICE_CENTS, WHITE_STORAGE_LINE } from '../lib/productPrices';
+import { STUDENT_LIST_PRICE_CENTS } from '../lib/productPrices';
 import { PRODUCTS_PATH } from '../lib/productNames';
 import { studentEditionEntitled } from '../lib/studentEdition';
 import { buyCheckoutBody } from '../lib/halfOff';
-import { STOREFRONT_MONTHLY_CANCEL_NOTE } from '../lib/storefront';
+import {
+  STOREFRONT_HERO,
+  STOREFRONT_MONTHLY_CANCEL_NOTE,
+  STOREFRONT_MONTHLY_EDITION,
+  STOREFRONT_MONTHLY_NOTE,
+  STOREFRONT_MONTHLY_PRICE_LABEL,
+  STOREFRONT_MONTHLY_SOON,
+  STOREFRONT_OR,
+  STOREFRONT_BILLING_CLOSED,
+  STOREFRONT_BILLING_FAILED,
+  STOREFRONT_BILLING_FAILED_RETRY,
+  STOREFRONT_BILLING_TROUBLE,
+  STOREFRONT_MANAGE_OR_CANCEL,
+  STOREFRONT_PLAN_BILLING,
+  STOREFRONT_PLAN_CONTINUE,
+  STOREFRONT_PLAN_CURRENT,
+  STOREFRONT_PLAN_MONTHLY,
+  STOREFRONT_PLAN_ONE_TIME,
+  STOREFRONT_ROUND_TIMER_HREF,
+  STOREFRONT_SCOREBOARD_HREF,
+} from '../lib/storefront';
+import { siteT } from '../i18n/site.ts';
 import {
   WHITE_CHECKOUT_API,
   WHITE_FEATURES,
   WHITE_INCLUDED,
   WHITE_BUY_SUBTITLE,
-  WHITE_PRICE_DETAIL,
-  WHITE_STRIPE_NOTE,
   formatUsdFromCents,
 } from '../lib/whitePurchase';
 import { saveRestoreChallenge } from '../lib/restoreChallenge';
@@ -36,6 +58,13 @@ import { startSignedInRestore } from '../lib/restorePurchase';
 import { rememberRestoreSessionEmail } from '../lib/restoreSessionEmail';
 import { isWhiteRestoreEmail, rememberWhitePurchase, restoreHref } from '../lib/whiteUnlock';
 import { formatLaunchDate, t, tx } from '../i18n/t.ts';
+import { StoreBadges } from './StorefrontHero';
+import './storefront.css';
+import './storefrontHero.css';
+import './buyWhiteV2.css';
+
+const SCOREBOARD = { src: '/storefront/scoreboard.png', width: 1280, height: 720 };
+const ROUND_TIMER = { src: '/storefront/round-timer.png', width: 1280, height: 720 };
 
 
 /** Owner 2026-11-23: hide Student, Media, Instructor, Pro and Pro + Cloud on /buy until they are for sale. */
@@ -46,6 +75,7 @@ export const BUY_RESTORE_COPY =
   'Already purchased? Enter the email from checkout. If it matches the purchase, we will email a one-time code.';
 
 export function BuyWhitePage() {
+  useTranslation();
   const [params, setParams] = useSearchParams();
   const checkout = params.get('checkout');
   const sessionId = params.get('session_id');
@@ -66,6 +96,13 @@ export function BuyWhitePage() {
   const halfOff = useHalfOffArrival();
   const unlocked = useWhiteUnlocked();
   const onMonthlyPlan = useWhiteBilling() === 'monthly';
+  const ownsOneTime = unlocked && !onMonthlyPlan;
+  const monthlyOffer = useWhiteMonthlyAvailable();
+  const monthlyReady = monthlyOffer === 'ready';
+  const [monthlyPending, setMonthlyPending] = useState(false);
+  const [monthlyError, setMonthlyError] = useState<string | null>(null);
+  const [portalPending, setPortalPending] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
   const whitePricing = useWhitePublicPricing();
   const checkoutPriceLabel = formatUsdFromCents(whitePricing.activePriceCents);
   const studentOpen = studentEditionEntitled({
@@ -178,6 +215,62 @@ export function BuyWhitePage() {
     }
   }
 
+  async function startMonthly() {
+    if (!monthlyReady || monthlyPending) return;
+    setMonthlyError(null);
+    setMonthlyPending(true);
+    try {
+      const response = await fetch(WHITE_CHECKOUT_API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(await withCheckoutNonce({ edition: STOREFRONT_MONTHLY_EDITION })),
+      });
+      const body = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !body.url) {
+        setMonthlyError(body.error || t('common:checkoutCouldNotStart'));
+        setMonthlyPending(false);
+        return;
+      }
+      window.location.assign(body.url);
+    } catch {
+      setMonthlyError(t('common:checkoutCouldNotStartCheckYourConnectionAnd'));
+      setMonthlyPending(false);
+    }
+  }
+
+  async function openBillingPortal() {
+    if (portalPending) return;
+    setPortalError(null);
+    let token = '';
+    try {
+      token = localStorage.getItem(ENTITLEMENT_TOKEN_KEY) ?? '';
+    } catch {
+      token = '';
+    }
+    if (!token) {
+      setPortalError(siteT(STOREFRONT_BILLING_CLOSED));
+      return;
+    }
+    setPortalPending(true);
+    try {
+      const response = await fetch('/api/billing/portal', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token, returnUrl: window.location.href }),
+      });
+      const body = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !body.url) {
+        setPortalError(body.error || siteT(STOREFRONT_BILLING_FAILED));
+        setPortalPending(false);
+        return;
+      }
+      window.location.assign(body.url);
+    } catch {
+      setPortalError(siteT(STOREFRONT_BILLING_FAILED_RETRY));
+      setPortalPending(false);
+    }
+  }
+
   async function onCheckoutClick() {
     if (pending) return;
     setError(null);
@@ -200,130 +293,250 @@ export function BuyWhitePage() {
     await startCheckout('');
   }
 
+  const oneTimeLabel = pending
+    ? t('common:openingCheckout')
+    : unlocked && !(onMonthlyPlan && !promoInput.trim())
+      ? t('common:applyCode')
+      : siteT(STOREFRONT_PLAN_CONTINUE);
+  const showOneTimePrice = oneTimeLabel === siteT(STOREFRONT_PLAN_CONTINUE);
+
+  function manageBilling() {
+    return (
+      <button
+        className="bv2-manage"
+        type="button"
+        data-testid="manage-or-cancel"
+        onClick={() => void openBillingPortal()}
+        disabled={portalPending}
+        aria-busy={portalPending ? true : undefined}
+      >
+        {siteT(STOREFRONT_MANAGE_OR_CANCEL)}
+      </button>
+    );
+  }
+
   return (
-    <main className="home home--white home--buy">
-      <div className="home__inner">
-        <HomeMark to="/" />
-        <article className="buy">
-          <header className="buy__card buy__card--belt">
-            <span className="belt-tip belt-tip--white buy__belt" aria-hidden="true">
-              <span className="belt-tip__bar" />
-            </span>
-            <p className="buy__kicker">{t('common:availableNow')}</p>
-            <h2>{t('ios:advantageBjjScoreboard')}</h2>
-            <p className="buy__subtitle">{tx(WHITE_BUY_SUBTITLE)}</p>
-            <p className="buy__price">
-              {formatUsdFromCents(whitePricing.listPriceCents)} <span>{tx(WHITE_PRICE_DETAIL)}</span>
+    <main className="home home--store home--white home--buy buy-v2" data-buy-page="v2">
+      <div className="sf-scroll">
+        <header className="sf-pin">
+          <div className="sf-topbar bv2-topbar">
+            <Link className="bv2-brand" to="/" aria-label={siteT('Advantage home')}>
+              <img src="/advantage-icon.png" alt="" width={28} height={28} draggable={false} />
+              <span>{t('common:advantage')}</span>
+            </Link>
+            <AccountLink className="bv2-account" />
+          </div>
+        </header>
+        <article className="buy bv2-inner">
+          <header className="buy__card--belt bv2-hero">
+            <p className="buy__kicker bv2-kicker">
+              <span className="belt-stripe" aria-hidden="true" />
+              {t('common:availableNow')}
             </p>
-            {whitePricing.launchCopy ? (
-              <p className="buy__launch-price">
-                {t('common:launchPrice', {
-                  launch: formatUsdFromCents(whitePricing.launchPriceCents),
-                  date: formatLaunchDate(whitePricing.launchThrough ?? ''),
-                  list: formatUsdFromCents(whitePricing.listPriceCents),
-                })}
-              </p>
-            ) : null}
-            <p>{tx(WHITE_STRIPE_NOTE)}</p>
-            <p className="buy__storage">{tx(WHITE_STORAGE_LINE)}</p>
+            <h2 className="bv2-title">{t('ios:advantageBjjScoreboard')}</h2>
+            <p className="buy__subtitle bv2-sub">{tx(WHITE_BUY_SUBTITLE)}</p>
+            <p className="bv2-lead">
+              {siteT(STOREFRONT_PLAN_ONE_TIME)} {formatUsdFromCents(whitePricing.listPriceCents)}
+              {'. '}
+              {siteT(STOREFRONT_HERO.fine)}
+              {' '}
+              {siteT(STOREFRONT_OR)}
+              {' '}
+              {siteT(STOREFRONT_PLAN_MONTHLY)} {STOREFRONT_MONTHLY_PRICE_LABEL}
+              {', '}
+              {siteT(STOREFRONT_MONTHLY_NOTE)}
+              {'.'}
+            </p>
+            <div className="bv2-shots">
+              <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label={siteT('Open the scoreboard')}>
+                <div className="sfh-block">
+                  <figure className="sfh-frame sfh-frame--block">
+                    <img
+                      src={SCOREBOARD.src}
+                      alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')}
+                      width={SCOREBOARD.width}
+                      height={SCOREBOARD.height}
+                      draggable={false}
+                    />
+                  </figure>
+                </div>
+              </Link>
+              <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label={siteT('Open the round timer')}>
+                <div className="sfh-block">
+                  <figure className="sfh-frame sfh-frame--block">
+                    <img
+                      src={ROUND_TIMER.src}
+                      alt={siteT('Advantage round timer showing round 1 of 5 at 05:00')}
+                      width={ROUND_TIMER.width}
+                      height={ROUND_TIMER.height}
+                      draggable={false}
+                    />
+                  </figure>
+                </div>
+              </Link>
+            </div>
           </header>
 
-          <section className="buy__card buy__checkout" aria-label={t('common:checkout')}>
-            <HalfOffCheckoutNote active={halfOff} />
-            {checkout === 'success' ? (
-              <p className="buy__status buy__status--ok" role="status">
-                {confirming
-                  ? t('common:confirmingThatPaymentWithStripe')
-                  : record?.entitled
-                    ? t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')
-                    : t('common:thatPaymentIsnTConfirmedNothingWasUnlocked')}
-              </p>
-            ) : null}
-            {checkout === 'success' && record?.entitled ? <AccountReference id={accountReference} /> : null}
-            {carryNote ? (
-              <p className="buy__status" role="status">
-                {carryNote}
-              </p>
-            ) : null}
-            {checkout === 'cancel' ? (
-              <p className="buy__status" role="status">
-                {t('common:checkoutCanceledNoChargeWasMade')}</p>
-            ) : null}
-            {freeUnlock ? (
-              <p className="buy__status buy__status--ok" role="status">
-                {t('common:advantageBjjScoreboardIsUnlockedAt0No')}</p>
-            ) : null}
-            {unlocked && !freeUnlock && checkout !== 'success' ? (
-              <p className="buy__status buy__status--ok" role="status">
-                {t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')}</p>
-            ) : null}
-            {error ? (
-              <p className="buy__status buy__status--bad" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <AlphaCodeEntry
-              tier="white"
-              showRequestButton={false}
-              showEmail
-              email={accessEmail}
-              onEmailChange={setAccessEmail}
-              code={promoInput}
-              onCodeChange={setPromoInput}
-              codeId="promotion-code"
-              codeName="promotionCode"
-              codeLabel={t('common:unlockOrPromoCode')}
-              onPromoCheckout={startCheckout}
-            />
-            <p className="buy__hint">
-              {t('common:optionalAnUnlockCodeOpensAdvantageBjjScoreboard')}</p>
-            {unlocked ? (
-              <Link className="btn btn--white" to="/white">
-                {t('common:openAdvantageBjjScoreboard')}</Link>
-            ) : null}
-            {onMonthlyPlan ? (
-              <p className="buy__switch-note" role="note" data-testid="monthly-switch-note">
-                {tx(STOREFRONT_MONTHLY_CANCEL_NOTE)}
-              </p>
-            ) : null}
-            {!unlocked || onMonthlyPlan || promoInput.trim() ? (
-              <button className="btn btn--white" type="button" onClick={() => void onCheckoutClick()} disabled={pending}>
-                {pending
-                  ? t('common:openingCheckout')
-                  : unlocked && !(onMonthlyPlan && !promoInput.trim())
-                    ? t('common:applyCode')
-                    : t('common:continueToCheckoutCheckoutpricelabel', { checkoutPriceLabel: checkoutPriceLabel })}
-              </button>
-            ) : null}
-            {/* TODO: Replace these placeholder store actions with the real App Store and Google Play listing URLs when those pages exist. Do not use official badge artwork. */}
-            <div className="buy__stores">
-              <a
-                className="btn btn--ghost buy__store"
-                href="#"
-                aria-disabled="true"
-                aria-label={t('common:appStoreComingSoon')}
-                onClick={(event) => event.preventDefault()}
-              >
-                {t('common:appStoreComingSoon2')}</a>
-              <a
-                className="btn btn--ghost buy__store"
-                href="#"
-                aria-disabled="true"
-                aria-label={t('common:googlePlayComingSoon')}
-                onClick={(event) => event.preventDefault()}
-              >
-                {t('common:googlePlayComingSoon2')}</a>
-            </div>
-            <p>
-              <Link to="/terms">{t('common:termsOfService')}</Link>
-              {' · '}
-              <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
-              {' · '}
-              <Link to={PRODUCTS_PATH}>{t('common:allEditions')}</Link>
+          {onMonthlyPlan ? (
+            <p className="bv2-callout" role="note" data-testid="monthly-switch-note">
+              {tx(STOREFRONT_MONTHLY_CANCEL_NOTE)}
             </p>
-          </section>
+          ) : null}
 
-          <section className="buy__card">
+          <div className="bv2-plans" aria-label={t('common:checkout')}>
+            <section className="bv2-plan" data-plan="onetime" data-current={ownsOneTime ? 'true' : 'false'}>
+              <p className="bv2-plan-tag">
+                <span>{siteT(STOREFRONT_PLAN_ONE_TIME)}</span>
+                {ownsOneTime ? (
+                  <span className="bv2-cur" data-testid="current-plan">{siteT(STOREFRONT_PLAN_CURRENT)}</span>
+                ) : null}
+              </p>
+              <p className="bv2-plan-price">
+                <strong>{formatUsdFromCents(whitePricing.listPriceCents)}</strong>
+              </p>
+              <p className="bv2-plan-fine">{siteT(STOREFRONT_HERO.fine)}</p>
+              {whitePricing.launchCopy ? (
+                <p className="buy__launch-price">
+                  {t('common:launchPrice', {
+                    launch: formatUsdFromCents(whitePricing.launchPriceCents),
+                    date: formatLaunchDate(whitePricing.launchThrough ?? ''),
+                    list: formatUsdFromCents(whitePricing.listPriceCents),
+                  })}
+                </p>
+              ) : null}
+              <HalfOffCheckoutNote active={halfOff} />
+              {checkout === 'success' ? (
+                <p className="buy__status buy__status--ok" role="status">
+                  {confirming
+                    ? t('common:confirmingThatPaymentWithStripe')
+                    : record?.entitled
+                      ? t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')
+                      : t('common:thatPaymentIsnTConfirmedNothingWasUnlocked')}
+                </p>
+              ) : null}
+              {checkout === 'success' && record?.entitled ? <AccountReference id={accountReference} /> : null}
+              {carryNote ? (
+                <p className="buy__status" role="status">
+                  {carryNote}
+                </p>
+              ) : null}
+              {checkout === 'cancel' ? (
+                <p className="buy__status" role="status">
+                  {t('common:checkoutCanceledNoChargeWasMade')}
+                </p>
+              ) : null}
+              {freeUnlock ? (
+                <p className="buy__status buy__status--ok" role="status">
+                  {t('common:advantageBjjScoreboardIsUnlockedAt0No')}
+                </p>
+              ) : null}
+              {unlocked && !freeUnlock && checkout !== 'success' ? (
+                <p className="buy__status buy__status--ok" role="status">
+                  {t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')}
+                </p>
+              ) : null}
+              {error ? (
+                <p className="buy__status buy__status--bad" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <AlphaCodeEntry
+                tier="white"
+                showRequestButton={false}
+                showEmail
+                email={accessEmail}
+                onEmailChange={setAccessEmail}
+                code={promoInput}
+                onCodeChange={setPromoInput}
+                codeId="promotion-code"
+                codeName="promotionCode"
+                codeLabel={t('common:unlockOrPromoCode')}
+                onPromoCheckout={startCheckout}
+              />
+              <p className="buy__hint">{t('common:optionalAnUnlockCodeOpensAdvantageBjjScoreboard')}</p>
+              {unlocked ? (
+                <Link className="btn btn--white bv2-open" to="/white">
+                  {t('common:openAdvantageBjjScoreboard')}
+                </Link>
+              ) : null}
+              {!unlocked || onMonthlyPlan || promoInput.trim() ? (
+                <button
+                  className="sfh-buy"
+                  type="button"
+                  data-testid="buy-onetime"
+                  onClick={() => void onCheckoutClick()}
+                  disabled={pending}
+                  aria-label={
+                    showOneTimePrice
+                      ? t('common:continueToCheckoutCheckoutpricelabel', { checkoutPriceLabel })
+                      : undefined
+                  }
+                >
+                  <span className="sfh-buy-label">{oneTimeLabel}</span>
+                  {showOneTimePrice ? <span className="sfh-buy-price">{checkoutPriceLabel}</span> : null}
+                </button>
+              ) : null}
+            </section>
+
+            {ownsOneTime ? null : (
+              <>
+                <p className="sfh-or bv2-or">
+                  <span>{siteT(STOREFRONT_OR)}</span>
+                </p>
+                <section
+                  className="bv2-plan bv2-plan--monthly"
+                  data-plan="monthly"
+                  data-current={onMonthlyPlan ? 'true' : 'false'}
+                >
+                  <p className="bv2-plan-tag">
+                    <span>{siteT(STOREFRONT_PLAN_MONTHLY)}</span>
+                    {onMonthlyPlan ? (
+                      <span className="bv2-cur" data-testid="current-plan">{siteT(STOREFRONT_PLAN_CURRENT)}</span>
+                    ) : null}
+                  </p>
+                  <p className="bv2-plan-price">
+                    <strong>{STOREFRONT_MONTHLY_PRICE_LABEL}</strong>
+                    <span>{siteT(STOREFRONT_MONTHLY_NOTE)}</span>
+                  </p>
+                  {manageBilling()}
+                  {monthlyError ? (
+                    <p className="buy__status buy__status--bad" role="alert">
+                      {monthlyError}
+                    </p>
+                  ) : null}
+                  {onMonthlyPlan ? null : (
+                    <button
+                      className="sfh-monthly"
+                      type="button"
+                      data-testid="buy-monthly"
+                      data-monthly={monthlyReady ? 'ready' : monthlyOffer === 'soon' ? 'soon' : 'loading'}
+                      disabled={!monthlyReady || monthlyPending}
+                      aria-busy={monthlyOffer === 'loading' || monthlyPending ? true : undefined}
+                      onClick={() => void startMonthly()}
+                    >
+                      <span className="sfh-monthly-label">
+                        {monthlyPending ? t('common:openingCheckout') : siteT(STOREFRONT_PLAN_CONTINUE)}
+                      </span>
+                      <span className="sfh-monthly-price">
+                        {monthlyOffer === 'soon' ? siteT(STOREFRONT_MONTHLY_SOON) : STOREFRONT_MONTHLY_PRICE_LABEL}
+                      </span>
+                    </button>
+                  )}
+                </section>
+              </>
+            )}
+          </div>
+
+          <p className="bv2-stripe">{siteT(STOREFRONT_PLAN_BILLING)}</p>
+          <p className="bv2-manage-row">{manageBilling()}</p>
+          <p className="bv2-trouble">{siteT(STOREFRONT_BILLING_TROUBLE)}</p>
+          {portalError ? (
+            <p className="buy__status buy__status--bad" role="alert">
+              {portalError}
+            </p>
+          ) : null}
+
+          <section className="bv2-card">
             <div className="buy__block">
               <h3>{t('ios:included')}</h3>
               <ul>
@@ -343,10 +556,10 @@ export function BuyWhitePage() {
           </section>
 
           {unlocked ? null : (
-            <section className="buy__card buy__restore" aria-label={t('common:alreadyPurchased')}>
+            <section className="bv2-card buy__restore" aria-label={t('common:alreadyPurchased')}>
               <p>{tx(BUY_RESTORE_COPY)}</p>
               <button
-                className="btn btn--white"
+                className="btn btn--white bv2-restore"
                 type="button"
                 onClick={() => {
                   void (async () => {
@@ -365,9 +578,20 @@ export function BuyWhitePage() {
                   })();
                 }}
               >
-                {t('common:restore')}</button>
+                {t('common:restore')}
+              </button>
             </section>
           )}
+
+          {/* TODO: Replace these placeholder store actions with the real App Store and Google Play listing URLs when those pages exist. */}
+          <StoreBadges />
+          <p className="bv2-links">
+            <Link to="/terms">{t('common:termsOfService')}</Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
+            <span aria-hidden="true">·</span>
+            <Link to={PRODUCTS_PATH}>{t('common:allEditions')}</Link>
+          </p>
 
           {/* Owner 2026-11-23: White is the only product for sale, so the other products stay hidden. */}
           {SHOW_OTHER_PRODUCTS ? (

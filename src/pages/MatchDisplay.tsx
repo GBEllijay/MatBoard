@@ -26,6 +26,7 @@ import { useWakeLock } from '../hooks/useWakeLock';
 import { useIosKeepAwake } from '../ios/useIosKeepAwake';
 import { useMatchState } from '../hooks/useStores';
 import { unlockAudio } from '../lib/audio';
+import { startClockWithoutAudioWait } from '../lib/clockStart';
 import { controllerPath, declareMatchOutcome, isLeftoverLinkedBout } from '../lib/bracketBout';
 import { roundDisplay } from '../lib/roundDisplay';
 import { competitorFocus, type DisplayFocus } from '../lib/matchFocus';
@@ -112,8 +113,7 @@ export function MatchDisplayPage() {
   );
 
   const toggleClock = () => {
-    void unlockAudio();
-    dispatchMatch({ type: 'toggleClock' });
+    startClockWithoutAudioWait(() => dispatchMatch({ type: 'toggleClock' }));
   };
 
   const openController = (focus?: DisplayFocus) => {

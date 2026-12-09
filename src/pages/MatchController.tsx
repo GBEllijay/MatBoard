@@ -21,7 +21,7 @@ import {
   GRANDMASTER_THRESHOLD_MIN,
   type GrandmasterCelebrationPrefs,
 } from '../lib/grandmasterCelebration';
-import { unlockAudio } from '../lib/audio';
+import { startClockWithoutAudioWait } from '../lib/clockStart';
 import { IosPreviewNote } from '../ios/IosPreviewNote';
 import { EndCueControls } from '../components/EndCueControls';
 import { RoundStartOnlyToggle } from '../components/RoundStartOnlyToggle';
@@ -163,8 +163,7 @@ export function MatchControllerPage() {
           type="button"
           className="clock-btn clock-btn--control"
           onClick={() => {
-            void unlockAudio();
-            dispatchMatch({ type: 'toggleClock' });
+            startClockWithoutAudioWait(() => dispatchMatch({ type: 'toggleClock' }));
           }}
         >
           {formatMmSs(remaining)}
@@ -196,7 +195,7 @@ export function MatchControllerPage() {
             {t('scoreboard:1m2')}</SecondStep>
         </div>
         <div className="controller__clock-actions">
-          <button type="button" className="btn" onClick={() => dispatchMatch({ type: 'toggleClock' })}>
+          <button type="button" className="btn" onClick={() => startClockWithoutAudioWait(() => dispatchMatch({ type: 'toggleClock' }))}>
             {match.running ? t('scoreboard:pause') : remaining <= 0 ? t('scoreboard:restart') : remaining < match.durationMs ? t('scoreboard:resume') : t('scoreboard:start')}
           </button>
           <button type="button" className="btn btn--ghost" onClick={() => dispatchMatch({ type: 'resetClock' })}>

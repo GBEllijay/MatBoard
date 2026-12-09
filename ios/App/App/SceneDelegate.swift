@@ -507,6 +507,15 @@ final class AdvantageAudioResume {
         ) { _ in
             restoreAdvantagePlaybackAfterInterruption()
         })
+        // A music app starting or stopping changes the route without always
+        // sending interruption ended. Ask the page to try the next beep.
+        tokens.append(center.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            restoreAdvantagePlaybackAfterInterruption()
+        })
     }
 
     func notifyWeb() {
@@ -523,6 +532,8 @@ final class AdvantageAudioResume {
     }
 }
 
+private var lastAdvantagePlaybackRestore = Date.distantPast
+
 func restoreAdvantagePlaybackAfterInterruption() {
     if !Thread.isMainThread {
         DispatchQueue.main.async {
@@ -530,9 +541,173 @@ func restoreAdvantagePlaybackAfterInterruption() {
         }
         return
     }
+    // setCategory posts a route change. Ignore the one we just caused.
+    let now = Date()
+    if now.timeIntervalSince(lastAdvantagePlaybackRestore) < 0.35 { return }
+    lastAdvantagePlaybackRestore = now
     configureAdvantagePlaybackSession()
     try? AVAudioSession.sharedInstance().setActive(true)
     AdvantageAudioResume.shared.notifyWeb()
+}
+
+/// Reloads a dead or frozen WKWebView without touching its website data store.
+/// localStorage, the unlock flag, and the purchase record stay.
+/// StoreKit receipts stay in the keychain. Do not call removeData and do not
+/// create a new WKWebsiteDataStore.
+final class AdvantageWebViewRecovery {
+    static let shared = AdvantageWebViewRecovery()
+    static let healthTimeout: TimeInterval = 1.5
+    private let proxy = AdvantageWebNavigationProxy()
+    private weak var webView: WKWebView?
+    private var pingToken = 0
+    private var answeredToken = -1
+    private var reloadedToken = -1
+    private var lastReloadAt = Date.distantPast
+    private var loadedOnce = false
+    private var wasBackgrounded = false
+
+    func noteLoaded() {
+        loadedOnce = true
+    }
+
+    func noteBackground() {
+        wasBackgrounded = true
+    }
+
+    func install(on webView: WKWebView) {
+        if !(webView.navigationDelegate is AdvantageWebNavigationProxy) {
+            if proxy.forward == nil {
+                proxy.forward = webView.navigationDelegate as? WebViewDelegationHandler
+            }
+            webView.navigationDelegate = proxy
+        }
+        self.webView = webView
+    }
+
+    /// sceneWillEnterForeground and applicationDidBecomeActive both call this.
+    /// The first launch is a fresh page, so the ping waits until the app has
+    /// loaded once and then been in the background. That is when a frozen
+    /// content process looks like a normal screen and ignores taps.
+    func pingOnForeground() {
+        guard loadedOnce, wasBackgrounded, let webView else { return }
+        pingToken += 1
+        let token = pingToken
+        let timeout = Self.healthTimeout
+        webView.evaluateJavaScript("1") { [weak self, weak webView] _, error in
+            guard let self, let webView, token == self.pingToken else { return }
+            if self.reloadedToken == token { return }
+            self.answeredToken = token
+            if error != nil {
+                self.reload(webView, reason: "ping-error")
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self, weak webView] in
+            guard let self, let webView else { return }
+            guard token == self.pingToken, self.answeredToken != token, self.reloadedToken != token else { return }
+            self.reload(webView, reason: "ping-timeout")
+        }
+    }
+
+    func reload(_ webView: WKWebView, reason: String) {
+        let now = Date()
+        if now.timeIntervalSince(lastReloadAt) < 2 { return }
+        guard webView.url != nil else { return }
+        lastReloadAt = now
+        reloadedToken = pingToken
+        NSLog("Advantage web view reload (\(reason)). Same WKWebView keeps localStorage, the unlock, and the purchase record.")
+        webView.reload()
+    }
+}
+
+/// Capacitor's navigation delegate stays the forwarder. Process death reloads
+/// this same web view. Other navigation decisions are forwarded unchanged.
+final class AdvantageWebNavigationProxy: NSObject, WKNavigationDelegate {
+    weak var forward: WebViewDelegationHandler?
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        AdvantageWebViewRecovery.shared.reload(webView, reason: "process-terminated")
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        forward?.webView(webView, didStartProvisionalNavigation: navigation)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        AdvantageWebViewRecovery.shared.noteLoaded()
+        forward?.webView(webView, didFinish: navigation)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        forward?.webView(webView, didFail: navigation, withError: error)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        forward?.webView(webView, didFailProvisionalNavigation: navigation, withError: error)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+        guard let forward else {
+            decisionHandler(.allow)
+            return
+        }
+        forward.webView(webView, decidePolicyFor: navigationAction, decisionHandler: decisionHandler)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        type: WKMediaCaptureType,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        // Forward Capacitor's existing decision. This does not add a microphone
+        // permission or a usage string. Voice control stays stubbed on iOS.
+        guard let forward else {
+            decisionHandler(.deny)
+            return
+        }
+        forward.webView(
+            webView,
+            requestMediaCapturePermissionFor: origin,
+            initiatedByFrame: frame,
+            type: type,
+            decisionHandler: decisionHandler
+        )
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        guard let forward else {
+            decisionHandler(.deny)
+            return
+        }
+        forward.webView(
+            webView,
+            requestDeviceOrientationAndMotionPermissionFor: origin,
+            initiatedByFrame: frame,
+            decisionHandler: decisionHandler
+        )
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        didReceive challenge: URLAuthenticationChallenge,
+        completionHandler: @escaping @MainActor (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
+    ) {
+        guard let forward else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        forward.webView(webView, didReceive: challenge, completionHandler: completionHandler)
+    }
 }
 
 @objc(AdvantageRoundEndAlertsPlugin)
@@ -645,6 +820,9 @@ class AdvantageBridgeViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
+        if let webView {
+            AdvantageWebViewRecovery.shared.install(on: webView)
+        }
         AdvantageAudioResume.shared.attach(self)
         configureAdvantagePlaybackSession()
         bridge?.registerPluginInstance(AdvantagePurchasesPlugin())
@@ -676,5 +854,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
+    }
+
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        AdvantageWebViewRecovery.shared.pingOnForeground()
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        AdvantageWebViewRecovery.shared.noteBackground()
     }
 }

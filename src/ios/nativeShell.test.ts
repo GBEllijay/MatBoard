@@ -231,6 +231,8 @@ test('an audio interruption resumes playback and tells the page to resume', () =
   const audio = read('../lib/audio.ts');
   assert.match(delegate, /AVAudioSession\.interruptionNotification/);
   assert.match(delegate, /AVAudioSession\.mediaServicesWereResetNotification/);
+  assert.match(delegate, /AVAudioSession\.routeChangeNotification/);
+  assert.match(delegate, /lastAdvantagePlaybackRestore/);
   assert.match(delegate, /InterruptionType\(rawValue: typeValue\)/);
   assert.match(delegate, /return type == \.ended/);
   assert.match(delegate, /func restoreAdvantagePlaybackAfterInterruption\(\)/);

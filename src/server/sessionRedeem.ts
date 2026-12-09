@@ -8,6 +8,7 @@ import {
   countActiveDevices,
   emailHint,
   recordPurchase,
+  rememberStripeCustomer,
   touchDevice,
   type PurchaseSource,
 } from './purchaseRecords.ts';
@@ -155,6 +156,7 @@ export async function handleSessionRedeem(
     });
     licenseId = recorded.licenseId;
     accountId = recorded.accountId;
+    if (whiteMonthly) await rememberStripeCustomer(db, licenseId, customerId(session));
     const cloudEdition = cloudMeta ? cloudEditionForCheckoutProduct(product) : null;
     if (cloudEdition && cloudSub) {
       await recordCloudGrant(db, { licenseId, edition: cloudEdition, subscriptionId: cloudSub, now: stamp });

@@ -333,9 +333,9 @@ test('the homepage hero buy button uses the price constant and opens /buy', () =
   assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*margin-top:\s*24px/s);
   assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*align-items:\s*stretch/s);
   assert.match(css, /\.sfh--e \.sfh-cta \.sfh-buy \{[^}]*width:\s*100%/s);
-  // On phone the unpacked mats hero keeps the buy button and fine print with the lead, before the boards.
-  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*order:\s*4/s);
-  assert.match(css, /\.sfh--e \.sfh-stage \{[^}]*order:\s*5/s);
+  // On a phone the live previews sit under the lead and above the buy block.
+  assert.match(css, /\.sfh--e \.sfh-stage \{[^}]*order:\s*4/s);
+  assert.match(css, /\.sfh--e \.sfh-cta \{[^}]*order:\s*5/s);
   assert.match(css, /\.sfh--e \.sfh-text \{[^}]*padding:\s*32px 36px 36px/s);
   assert.doesNotMatch(pageCss, /\.sf-bottom-buy \.sfh-buy \{[^}]*width:\s*100%/s);
   // The default mats hero keeps the button inside the left text card, under the body copy.
@@ -543,13 +543,14 @@ test('homepage adds a woodblock band and a 21-skin rail without touching the her
 
 test('the White buy page has clearly marked App Store and Google Play placeholders', () => {
   const page = readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8');
+  const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   assert.match(page, /TODO: Replace these placeholder store actions/);
-  assert.match(page, /aria-label=\{t\('common:appStoreComingSoon'\)\}/);
-  assert.match(page, /aria-label=\{t\('common:googlePlayComingSoon'\)\}/);
-  assert.match(page, /t\('common:appStoreComingSoon2'\)/);
-  assert.match(page, /t\('common:googlePlayComingSoon2'\)/);
-  assert.match(page, /href="#"/);
-  assert.match(page, /event\.preventDefault\(\)/);
+  assert.match(page, /<StoreBadges \/>/);
+  assert.match(hero, /aria-disabled="true"/);
+  assert.match(hero, /href="#"/);
+  assert.match(hero, /event\.preventDefault\(\)/);
+  assert.match(hero, /STOREFRONT_MONTHLY_SOON/);
   assert.doesNotMatch(page, /apps\.apple\.com|play\.google\.com/i);
+  assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
 });
 

@@ -147,7 +147,7 @@ function StoreBadge({
   );
 }
 
-function StoreBadges() {
+export function StoreBadges() {
   useTranslation();
   const code = badgeCode();
   return (

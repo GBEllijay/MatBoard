@@ -15,7 +15,7 @@ import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { readIosWhiteBuild } from '../lib/iosWhiteBuild';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { useTrainingSkin, useTrainingState } from '../hooks/useStores';
-import { unlockAudio } from '../lib/audio';
+import { startClockWithoutAudioWait } from '../lib/clockStart';
 import { formatMmSs } from '../lib/format';
 import { fullscreenSupported, requestPageFullscreen } from '../lib/fullscreen';
 import { ROUNDS_FULLSCREEN_STATE, readRoundsDeviceEnv, roundsChipAction, roundsDisplayPath } from '../lib/roundsFullscreen';
@@ -52,11 +52,7 @@ export function TrainingControllerPage() {
     : t('timer:roundCounted', { current: training.currentRound, rounds: training.rounds });
 
   const toggleClock = () => {
-    void unlockAudio()
-      .catch(() => undefined)
-      .then(() => {
-        toggleTrainingClock();
-      });
+    startClockWithoutAudioWait(() => toggleTrainingClock());
   };
 
   /**

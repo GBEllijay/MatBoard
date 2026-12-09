@@ -12,7 +12,7 @@ import { BuyInstructorEditionPage, BuyProEditionPage, BuyStudentEditionPage } fr
 import { BuyWhitePage } from './BuyWhite.tsx';
 import { BuyCoachPage, BuyMediaPage, BuyProPage, BuyStudentPage } from './BuyTier.tsx';
 import { EXPECTED_ONE_TIME_CENTS } from '../server/stripeCheckout.ts';
-import { CLOUD_ADDON_CHECKBOX, INSTRUCTOR_LIST_PRICE_CENTS, STUDENT_STORAGE_LINE, WHITE_STORAGE_LINE } from '../lib/productPrices.ts';
+import { CLOUD_ADDON_CHECKBOX, INSTRUCTOR_LIST_PRICE_CENTS, STUDENT_STORAGE_LINE } from '../lib/productPrices.ts';
 import { INSTRUCTOR_DISPLAY_PRICE_CENTS } from '../lib/tierBuyPages.ts';
 import { formatUsdFromCents } from '../lib/whitePurchase.ts';
 
@@ -88,6 +88,19 @@ test('/buy: White checkout stays; other products are hidden until they are for s
   assert.doesNotMatch(m.host.querySelector('.alpha-code')?.textContent ?? '', /Request an alpha code/);
   assert.ok(m.host.querySelector('form.alpha-code__form input#promotion-code[name="promotionCode"]'));
   assert.ok([...m.host.querySelectorAll('form.alpha-code__form button')].some((b) => b.textContent === 'Unlock'));
+  m.done();
+});
+
+test('/buy Included lists mock tournament brackets with the bracket roster', () => {
+  const m = mount('/buy');
+  const included = [...m.host.querySelectorAll('.buy__block')].find((block) => block.querySelector('h3')?.textContent === 'Included');
+  const items = [...(included?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
+  assert.deepEqual(items, [
+    'Tournament Style BJJ Scoreboard',
+    'Fully Customizable Round Timer',
+    'Mock Tournament Brackets with Bracket Roster',
+  ]);
+  assert.doesNotMatch(included?.textContent ?? '', /\balpha\b/i);
   m.done();
 });
 
@@ -192,7 +205,7 @@ test('/editions/instructor open link targets /coach-unlimited once Instructor (c
 test('each buy page states where the work is stored, and only Media, Instructor, and Pro offer Cloud', () => {
   const cloud = CLOUD_ADDON_CHECKBOX;
   const white = mount('/buy');
-  assert.match(white.host.textContent ?? '', new RegExp(WHITE_STORAGE_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(white.host.textContent ?? '', /OneDrive|Google Drive/i);
   assert.equal(white.host.querySelector('input[name="advantageCloud"]'), null);
   white.done();
 
