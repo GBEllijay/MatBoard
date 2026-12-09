@@ -1,5 +1,6 @@
 import { verifyToken } from '../lib/entitlementToken.ts';
 import type { D1Database } from './d1.ts';
+import { API_PRODUCT_ID } from './routes.ts';
 import { stripeErrorMessage, type StripeRuntimeEnv } from './stripeCheckout.ts';
 import { signingMaterial } from './tokenIssue.ts';
 
@@ -18,9 +19,23 @@ export type PortalEnv = StripeRuntimeEnv & {
 };
 
 /**
- * Stripe Customer Portal for the Pro subscriber on this token.
- * A seat token is rejected. The portal is where the card is updated.
+ * Stripe Customer Portal for the subscriber on this token.
+ * Pro uses the license's stored Stripe customer. White monthly does too,
+ * and only when this license has an active white-monthly grant.
+ * A seat token is rejected. A bare email is never a customer id.
  */
+async function activeWhiteMonthly(db: D1Database, licenseId: string): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `SELECT id FROM grants
+       WHERE license_id = ? AND product = ? AND source = 'stripe_subscription' AND status = 'active'
+       LIMIT 1`,
+    )
+    .bind(licenseId, API_PRODUCT_ID)
+    .first<{ id: string }>();
+  return Boolean(row?.id);
+}
+
 export async function handleBillingPortal(
   request: Request,
   env: PortalEnv,
@@ -50,7 +65,13 @@ export async function handleBillingPortal(
     return json(403, { ok: false, error: 'Ask your gym owner to check billing.' });
   }
   const pro = claims.grants.includes('pro') || claims.subs?.state === 'grace' || claims.subs?.state === 'locked' || claims.subs?.state === 'active';
-  if (!pro) return json(403, { ok: false, error: 'Billing is available for Advantage Pro.' });
+  const whiteMonthly = !pro && claims.grants.includes('white') && (await activeWhiteMonthly(db, claims.sub));
+  if (!pro && !whiteMonthly) {
+    const message = claims.grants.includes('white')
+      ? 'Billing is available for an Advantage Monthly subscription.'
+      : 'Billing is available for Advantage Pro.';
+    return json(403, { ok: false, error: message });
+  }
   const identity = await db
     .prepare(
       `SELECT stripe_customer_id AS customerId FROM identities
@@ -61,7 +82,7 @@ export async function handleBillingPortal(
   if (!identity?.customerId) {
     return json(409, { ok: false, error: 'No billing profile is stored for this device yet. Restore the purchase, then try again.' });
   }
-  let returnUrl = new URL(request.url).origin + '/pro/paused';
+  let returnUrl = new URL(request.url).origin + (whiteMonthly ? '/buy' : '/pro/paused');
   if (typeof body.returnUrl === 'string') {
     try {
       const candidate = new URL(body.returnUrl);

@@ -80,7 +80,7 @@ Terms of Use: https://advantagebjjtimer.com/terms. Privacy Policy: https://advan
 
 Payment will be charged to your card through Stripe when you subscribe. The subscription automatically renews each month at the then-current subscription price until you cancel it.
 
-To cancel, email advantageappllc@gmail.com from the address you used to buy and we will cancel it for you. Canceling stops future charges. You keep access through the end of the period you have already paid for.
+To manage or cancel, open the purchase page at https://advantagebjjtimer.com/buy and choose Manage or cancel. That opens Stripe's billing page for the monthly subscription on this device. Canceling stops future charges. You keep access through the end of the period you have already paid for. Trouble? Email advantageappllc@gmail.com.
 
 ## 7. No credit from the subscription toward the one-time purchase
 

@@ -8,7 +8,7 @@ import {
   type WhiteEntitlement,
 } from './entitlements.ts';
 import { ensureAccountByEmail } from './accountId.ts';
-import { recordPurchase } from './purchaseRecords.ts';
+import { recordPurchase, rememberStripeCustomer } from './purchaseRecords.ts';
 import { ensureHalfOffCode, mintHalfOffCode, noteHalfOffRedemption, readHalfOffCode } from './proBundle.ts';
 import { recordExtraProfileSlot } from './profileSlots.ts';
 import { lookupCheckoutSessionId, revokeOneTimePurchase } from './refundRevoke.ts';
@@ -399,6 +399,7 @@ async function mirrorPurchase(
     sourceRef: string;
     sessionId: string;
     subscriptionId?: string;
+    stripeCustomerId?: string;
     status?: 'active' | 'inactive';
     now: Date;
   },
@@ -411,6 +412,7 @@ async function mirrorPurchase(
     sourceRef: input.sourceRef,
     sessionId: input.sessionId,
     subscriptionId: input.subscriptionId,
+    stripeCustomerId: input.stripeCustomerId,
     pepper: extras.pepper ?? '',
     now: input.now,
     status: input.status ?? 'active',
@@ -430,6 +432,7 @@ async function writeWhiteMonthlyGrant(
     email: string;
     sessionId: string;
     subscriptionId: string;
+    stripeCustomerId?: string;
     status: 'active' | 'inactive';
     now: Date;
   },
@@ -440,9 +443,13 @@ async function writeWhiteMonthlyGrant(
     source: 'stripe_subscription',
     sourceRef: input.subscriptionId,
     sessionId: input.sessionId,
+    stripeCustomerId: input.stripeCustomerId,
     status: input.status,
     now: input.now,
   });
+  if (extras.db && licenseId && input.stripeCustomerId) {
+    await rememberStripeCustomer(extras.db, licenseId, input.stripeCustomerId);
+  }
   if (!extras.db || !licenseId || input.status !== 'inactive') return licenseId;
   await extras.db
     .prepare(
@@ -828,6 +835,7 @@ export async function handleWebhook(
       email,
       sessionId,
       subscriptionId,
+      stripeCustomerId: parsed.action === 'grant-white-monthly' ? parsed.grant.customerId : undefined,
       status: entitled ? 'active' : 'inactive',
       now: now(),
     });

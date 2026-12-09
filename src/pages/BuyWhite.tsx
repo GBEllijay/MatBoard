@@ -17,6 +17,7 @@ import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { useRestoreSession } from '../hooks/useRestoreSession';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
 import { settleDemoCarryover } from '../lib/demoCarryover';
+import { ENTITLEMENT_TOKEN_KEY } from '../lib/entitlement';
 import { confirmCheckoutSession, withCheckoutNonce } from '../lib/codeRedeemClient';
 import type { WhiteEntitlementStatus } from '../lib/whiteEntitlementClient';
 import { STUDENT_LIST_PRICE_CENTS } from '../lib/productPrices';
@@ -31,6 +32,11 @@ import {
   STOREFRONT_MONTHLY_PRICE_LABEL,
   STOREFRONT_MONTHLY_SOON,
   STOREFRONT_OR,
+  STOREFRONT_BILLING_CLOSED,
+  STOREFRONT_BILLING_FAILED,
+  STOREFRONT_BILLING_FAILED_RETRY,
+  STOREFRONT_BILLING_TROUBLE,
+  STOREFRONT_MANAGE_OR_CANCEL,
   STOREFRONT_PLAN_BILLING,
   STOREFRONT_PLAN_CONTINUE,
   STOREFRONT_PLAN_CURRENT,
@@ -95,6 +101,8 @@ export function BuyWhitePage() {
   const monthlyReady = monthlyOffer === 'ready';
   const [monthlyPending, setMonthlyPending] = useState(false);
   const [monthlyError, setMonthlyError] = useState<string | null>(null);
+  const [portalPending, setPortalPending] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
   const whitePricing = useWhitePublicPricing();
   const checkoutPriceLabel = formatUsdFromCents(whitePricing.activePriceCents);
   const studentOpen = studentEditionEntitled({
@@ -230,6 +238,39 @@ export function BuyWhitePage() {
     }
   }
 
+  async function openBillingPortal() {
+    if (portalPending) return;
+    setPortalError(null);
+    let token = '';
+    try {
+      token = localStorage.getItem(ENTITLEMENT_TOKEN_KEY) ?? '';
+    } catch {
+      token = '';
+    }
+    if (!token) {
+      setPortalError(siteT(STOREFRONT_BILLING_CLOSED));
+      return;
+    }
+    setPortalPending(true);
+    try {
+      const response = await fetch('/api/billing/portal', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ token, returnUrl: window.location.href }),
+      });
+      const body = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !body.url) {
+        setPortalError(body.error || siteT(STOREFRONT_BILLING_FAILED));
+        setPortalPending(false);
+        return;
+      }
+      window.location.assign(body.url);
+    } catch {
+      setPortalError(siteT(STOREFRONT_BILLING_FAILED_RETRY));
+      setPortalPending(false);
+    }
+  }
+
   async function onCheckoutClick() {
     if (pending) return;
     setError(null);
@@ -258,6 +299,21 @@ export function BuyWhitePage() {
       ? t('common:applyCode')
       : siteT(STOREFRONT_PLAN_CONTINUE);
   const showOneTimePrice = oneTimeLabel === siteT(STOREFRONT_PLAN_CONTINUE);
+
+  function manageBilling() {
+    return (
+      <button
+        className="bv2-manage"
+        type="button"
+        data-testid="manage-or-cancel"
+        onClick={() => void openBillingPortal()}
+        disabled={portalPending}
+        aria-busy={portalPending ? true : undefined}
+      >
+        {siteT(STOREFRONT_MANAGE_OR_CANCEL)}
+      </button>
+    );
+  }
 
   return (
     <main className="home home--store home--white home--buy buy-v2" data-buy-page="v2">
@@ -442,6 +498,7 @@ export function BuyWhitePage() {
                     <strong>{STOREFRONT_MONTHLY_PRICE_LABEL}</strong>
                     <span>{siteT(STOREFRONT_MONTHLY_NOTE)}</span>
                   </p>
+                  {manageBilling()}
                   {monthlyError ? (
                     <p className="buy__status buy__status--bad" role="alert">
                       {monthlyError}
@@ -471,6 +528,13 @@ export function BuyWhitePage() {
           </div>
 
           <p className="bv2-stripe">{siteT(STOREFRONT_PLAN_BILLING)}</p>
+          <p className="bv2-manage-row">{manageBilling()}</p>
+          <p className="bv2-trouble">{siteT(STOREFRONT_BILLING_TROUBLE)}</p>
+          {portalError ? (
+            <p className="buy__status buy__status--bad" role="alert">
+              {portalError}
+            </p>
+          ) : null}
 
           <section className="bv2-card">
             <div className="buy__block">

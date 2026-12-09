@@ -11,7 +11,12 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { HeaderAccount } from '../components/HeaderAccount.tsx';
 import { setEntitlementConfigForTests } from '../lib/entitlement.ts';
-import { STOREFRONT_PLAN_BILLING, STOREFRONT_TIMER_SKINS } from '../lib/storefront.ts';
+import {
+  STOREFRONT_BILLING_TROUBLE,
+  STOREFRONT_MANAGE_OR_CANCEL,
+  STOREFRONT_PLAN_BILLING,
+  STOREFRONT_TIMER_SKINS,
+} from '../lib/storefront.ts';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter.ts';
 import { whiteHubAllowed, whiteLiveToolsAllowed } from '../lib/whiteUnlock.ts';
 import { BuyWhitePage } from './BuyWhite.tsx';
@@ -109,7 +114,9 @@ function checkoutCalls() {
 test('buy page copy names both prices and only the cancel path that exists', () => {
   assert.match(STOREFRONT_PLAN_BILLING, /\$19\.99/);
   assert.match(STOREFRONT_PLAN_BILLING, /\$1\.99 per month/);
-  assert.match(STOREFRONT_PLAN_BILLING, new RegExp(SITE_FEEDBACK_EMAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /advantageappllc@gmail\.com/);
+  assert.match(STOREFRONT_BILLING_TROUBLE, new RegExp(SITE_FEEDBACK_EMAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal(STOREFRONT_MANAGE_OR_CANCEL, 'Manage or cancel');
   assert.match(STOREFRONT_PLAN_BILLING, /card through Stripe/);
   assert.match(STOREFRONT_PLAN_BILLING, /auto-renews each month until you cancel/);
   assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /OneDrive|Google Drive|Apple ID|customer portal|Account page/i);
@@ -126,21 +133,29 @@ test('buy page copy names both prices and only the cancel path that exists', () 
   );
   assert.equal(bags['site-en'].plansBilling, STOREFRONT_PLAN_BILLING);
   for (const name of locales) {
-    for (const key of ['planOneTime', 'planMonthly', 'planCurrent', 'continueCheckout', 'plansBilling']) {
+    for (const key of ['planOneTime', 'planMonthly', 'planCurrent', 'continueCheckout', 'plansBilling', 'manageOrCancel', 'billingTrouble']) {
       assert.equal(typeof bags[name][key], 'string', `${name} ${key}`);
       assert.ok(bags[name][key].trim().length > 0, `${name} ${key}`);
     }
     assert.match(bags[name].plansBilling, /\$19\.99/);
     assert.match(bags[name].plansBilling, /\$1\.99/);
-    assert.match(bags[name].plansBilling, /advantageappllc@gmail\.com/);
-    assert.doesNotMatch(bags[name].plansBilling, /OneDrive|Google Drive|Apple ID|customer portal|Account page/i);
+    assert.doesNotMatch(bags[name].plansBilling, /advantageappllc@gmail\.com/);
+    assert.match(bags[name].billingTrouble, /advantageappllc@gmail\.com/);
+    assert.doesNotMatch(bags[name].plansBilling, /OneDrive|Google Drive|Apple ID|customer portal|Account page|\balpha\b/i);
+    assert.doesNotMatch(bags[name].manageOrCancel, /\balpha\b/i);
     assert.notEqual(bags[name].planOneTime, bags[name].planMonthly);
   }
   assert.notEqual(bags['site-es-ES'].plansBilling, bags['site-es-419'].plansBilling);
+  assert.notEqual(bags['site-es-ES'].manageOrCancel, bags['site-es-419'].manageOrCancel);
   assert.match(bags['site-es-ES'].plansBilling, /se introducen/);
   assert.match(bags['site-es-419'].plansBilling, /se escriben/);
   assert.equal(bags['site-pt-BR'].planOneTime, 'Pagamento único');
+  assert.equal(bags['site-pt-BR'].manageOrCancel, 'Gerenciar ou cancelar');
   assert.equal(bags['site-ja'].planCurrent, '現在のプラン');
+  assert.equal(bags['site-ja'].manageOrCancel, '管理または解約');
+  assert.match(read('src/pages/BuyWhite.tsx'), /data-testid="manage-or-cancel"/);
+  assert.match(read('src/pages/BuyWhite.tsx'), /\/api\/billing\/portal/);
+  assert.match(read('src/pages/BuyWhite.tsx'), /JSON\.stringify\(\{ token, returnUrl: window\.location\.href \}\)/);
 });
 
 test('store badge gap, phone order, and buy buttons wrap without a fixed width', () => {
@@ -185,6 +200,16 @@ test('one-time checkout posts no monthly edition and monthly posts white-monthly
   const monthly = checkoutCalls().at(-1);
   assert.equal(monthly?.body?.edition, 'white-monthly');
   assert.equal(assigned.at(-1), 'https://checkout.stripe.com/c/pay/cs_test_storefront_v2');
+  const manages = [...mounted.host.querySelectorAll('[data-testid="manage-or-cancel"]')];
+  assert.ok(manages.length >= 1);
+  assert.match(mounted.host.textContent ?? '', /Trouble\? Email advantageappllc@gmail\.com/);
+  const portalBefore = calls.filter((call) => call.url.includes('/api/billing/portal')).length;
+  await act(async () => {
+    (manages[0] as HTMLButtonElement).click();
+  });
+  await settle();
+  assert.equal(calls.filter((call) => call.url.includes('/api/billing/portal')).length, portalBefore);
+  assert.match(mounted.host.textContent ?? '', /restore the purchase/);
   assert.doesNotMatch(mounted.host.textContent ?? '', /OneDrive|Google Drive|\balpha\b/i);
   mounted.done();
 });

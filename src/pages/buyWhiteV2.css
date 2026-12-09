@@ -273,12 +273,43 @@
   opacity: 0.72;
 }
 
-.buy-v2 .bv2-stripe {
+.buy-v2 .bv2-stripe,
+.buy-v2 .bv2-trouble {
   margin: 4px 0 0;
   text-align: center;
   font-size: 12.5px;
   line-height: 1.45;
   color: #ffffff8c;
+}
+
+.buy-v2 .bv2-manage-row {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+.buy-v2 .bv2-manage {
+  align-self: flex-start;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: #f0c24b;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.buy-v2 .bv2-manage:disabled {
+  cursor: wait;
+  opacity: 0.72;
 }
 
 .buy-v2 .bv2-card {
