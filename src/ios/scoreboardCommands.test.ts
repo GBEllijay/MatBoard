@@ -6,6 +6,7 @@ import {
   parseBoardCommand,
   scoreboardCommandOpensMatch,
 } from './scoreboardCommandParse.ts';
+import { SCOREBOARD_SIRI_GROUPS, SCOREBOARD_SIRI_NOTE, TIMER_SIRI_GROUPS } from './siriPhraseHelpCopy.ts';
 
 test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and a result', () => {
   assert.deepEqual(parseBoardCommand('board points blue 3'), { kind: 'points', side: 'blue', delta: 3 });
@@ -25,9 +26,20 @@ test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and
     side: 'white',
     method: 'submission',
   });
+  assert.deepEqual(parseBoardCommand('board clock 10'), { kind: 'clock', deltaSec: 10 });
+  assert.deepEqual(parseBoardCommand('board clock -10'), { kind: 'clock', deltaSec: -10 });
+  assert.deepEqual(parseBoardCommand('board clock 5'), { kind: 'clock', deltaSec: 5 });
+  assert.deepEqual(parseBoardCommand('board clock -1'), { kind: 'clock', deltaSec: -1 });
+  assert.equal(parseBoardCommand('board clock 7'), null);
+  assert.deepEqual(parseBoardCommand('board reset-score'), { kind: 'reset-score' });
+  assert.deepEqual(parseBoardCommand('board reset-match'), { kind: 'reset-match' });
   assert.equal(boardFlashLabel({ kind: 'points', side: 'blue', delta: 3 }), 'BLUE +3');
   assert.equal(boardFlashLabel({ kind: 'advantage', side: 'white' }), 'WHITE ADVANTAGE');
   assert.equal(boardFlashLabel({ kind: 'undo' }), 'UNDONE');
+  assert.equal(boardFlashLabel({ kind: 'clock', deltaSec: 10 }), 'TIMER +10s');
+  assert.equal(boardFlashLabel({ kind: 'clock', deltaSec: -10 }), 'TIMER -10s');
+  assert.equal(boardFlashLabel({ kind: 'reset-score' }), 'RESET SCORE');
+  assert.equal(boardFlashLabel({ kind: 'reset-match' }), 'RESET MATCH');
 });
 
 test('a scoreboard call opens the match screen unless that screen is already up', () => {
@@ -51,13 +63,58 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(apply, /kind: 'disadvantages'/);
   assert.match(apply, /declareMatchOutcome/);
   assert.match(apply, /type: 'toggleClock'/);
+  assert.match(apply, /type: 'adjustClock'/);
+  assert.match(apply, /type: 'resetScores'/);
+  assert.match(apply, /type: 'resetClock'/);
   assert.match(intents, /"Start \\\(\.applicationName\)"/);
   assert.match(intents, /"Pause \\\(\.applicationName\)"/);
   assert.match(intents, /"Next round in \\\(\.applicationName\)"/);
-  assert.match(intents, /title: "Combate fight"/);
-  assert.match(intents, /title: "Parou stop"/);
-  assert.equal(intents.includes('title: "Combate"\n'), false);
-  assert.equal(intents.includes('title: "Parou"\n'), false);
+  assert.match(intents, /title: "Start the match"/);
+  assert.match(intents, /title: "Pause the match"/);
+  assert.match(intents, /title: "Reset the match"/);
+  assert.match(intents, /title: "Reset the score"/);
+  assert.doesNotMatch(intents, /Combate fight/);
+  assert.doesNotMatch(intents, /Parou stop/);
+  assert.doesNotMatch(intents, /"Reset round on/);
   const shortcuts = intents.match(/AppShortcut\(/g) ?? [];
   assert.equal(shortcuts.length, 10);
+});
+
+test('the round timer lists only timer phrases, and the match controller lists only scoreboard phrases', () => {
+  const timerOptions = readFileSync(new URL('../components/TrainingOptions.tsx', import.meta.url), 'utf8');
+  const match = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
+  const help = readFileSync(new URL('./SiriPhraseHelp.tsx', import.meta.url), 'utf8');
+  assert.match(timerOptions, /<VoiceCommandsField \/>\s*<TimerSiriHelp \/>/);
+  assert.match(match, /<ScoreboardSiriHelp \/>/);
+  assert.match(help, /if \(!IOS_WHITE_BUNDLE\) return null/);
+
+  const timer = TIMER_SIRI_GROUPS.flatMap((group) => group.lines);
+  const board = SCOREBOARD_SIRI_GROUPS.flatMap((group) => group.lines);
+  const spoken = [...timer, ...board, SCOREBOARD_SIRI_NOTE].join('\n');
+  assert.doesNotMatch(spoken, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
+  assert.equal(timer.length, 45);
+  assert.equal(board.length, 68);
+  for (const phrase of ['Start Advantage', 'Pause Advantage', 'Resume Advantage', 'Reset Advantage', 'Stop Advantage', 'Next round on Advantage', 'Skip rest on Advantage']) {
+    assert.equal(timer.includes(phrase), true);
+    assert.equal(board.includes(phrase), false);
+  }
+  for (const phrase of [
+    'Blue two on Advantage',
+    'White advantage on Advantage',
+    'Blue DQ medical on Advantage',
+    'White win by submission on Advantage',
+    'Start the match on Advantage',
+    'Pause the match on Advantage',
+    'Reset the match on Advantage',
+    'Reset the score on Advantage',
+    'Add ten seconds on Advantage',
+    'Remove ten seconds on Advantage',
+    'Add one second on Advantage',
+    'Remove five seconds on Advantage',
+  ]) {
+    assert.equal(board.includes(phrase), true);
+    assert.equal(timer.includes(phrase), false);
+  }
+  assert.equal(board.some((line) => /Combate|Parou|Reset round on Advantage/.test(line)), false);
+  assert.equal(timer.some((line) => line.startsWith('Blue ') || line.startsWith('White ')), false);
 });

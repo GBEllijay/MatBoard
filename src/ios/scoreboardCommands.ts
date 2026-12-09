@@ -56,6 +56,22 @@ export function applyScoreboardCommand(command: string): ScoreboardSiriResult | 
     remember(parsed);
     return { label: boardFlashLabel(parsed), cue: false };
   }
+  if (parsed.kind === 'clock') {
+    dispatchMatch({ type: 'adjustClock', deltaMs: parsed.deltaSec * 1000 });
+    remember(parsed);
+    return { label: boardFlashLabel(parsed), cue: false };
+  }
+  if (parsed.kind === 'reset-score') {
+    dispatchMatch({ type: 'resetScores' });
+    remember(parsed);
+    return { label: boardFlashLabel(parsed), cue: false };
+  }
+  if (parsed.kind === 'reset-match') {
+    dispatchMatch({ type: 'resetScores' });
+    dispatchMatch({ type: 'resetClock' });
+    remember(parsed);
+    return { label: boardFlashLabel(parsed), cue: false };
+  }
   if (parsed.kind === 'points') {
     dispatchMatch({ type: 'bump', side: parsed.side, kind: 'points', delta: parsed.delta });
   } else if (parsed.kind === 'advantage') {

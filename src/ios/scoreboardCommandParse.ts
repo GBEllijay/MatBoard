@@ -10,7 +10,12 @@ export type BoardCommand =
   | { kind: 'match-start' }
   | { kind: 'match-stop' }
   | { kind: 'dq'; side: BoardSide; reason: 'medical' | 'technical' }
-  | { kind: 'win'; side: BoardSide; method: 'submission' | 'points' | 'decision' };
+  | { kind: 'win'; side: BoardSide; method: 'submission' | 'points' | 'decision' }
+  | { kind: 'clock'; deltaSec: number }
+  | { kind: 'reset-score' }
+  | { kind: 'reset-match' };
+
+const CLOCK_SECONDS = new Set([1, 5, 10]);
 
 export const MATCH_SCOREBOARD_PATH = '/match?from=white';
 
@@ -51,6 +56,13 @@ export function parseBoardCommand(command: string): BoardCommand | null {
     if (!side || (method !== 'submission' && method !== 'points' && method !== 'decision')) return null;
     return { kind: 'win', side, method };
   }
+  if (kind === 'clock') {
+    const deltaSec = Number(parts[2]);
+    if (!Number.isInteger(deltaSec) || !CLOCK_SECONDS.has(Math.abs(deltaSec))) return null;
+    return { kind: 'clock', deltaSec };
+  }
+  if (kind === 'reset-score') return { kind: 'reset-score' };
+  if (kind === 'reset-match') return { kind: 'reset-match' };
   return null;
 }
 
@@ -74,6 +86,14 @@ export function boardFlashLabel(command: BoardCommand): string {
       const method = command.method === 'submission' ? 'SUBMISSION' : command.method === 'points' ? 'POINTS' : 'DECISION';
       return `${command.side.toUpperCase()} WIN ${method}`;
     }
+    case 'clock': {
+      const sign = command.deltaSec < 0 ? '' : '+';
+      return `TIMER ${sign}${command.deltaSec}s`;
+    }
+    case 'reset-score':
+      return 'RESET SCORE';
+    case 'reset-match':
+      return 'RESET MATCH';
     default:
       return '';
   }

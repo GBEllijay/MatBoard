@@ -1,0 +1,121 @@
+/**
+ * Spoken Siri phrases for the in-app help. The name Advantage stands in for
+ * Advantage, Advantage Timer, Advantage Scoreboard, and Advantage BJJ Scoreboard.
+ * Each line is one phrase. These stay English because that is what Siri hears.
+ */
+
+export type SiriPhraseGroup = { heading: string; lines: string[] };
+
+const APP = 'Advantage';
+
+function onIn(lead: string): string[] {
+  return [`${lead} on ${APP}`, `${lead} in ${APP}`];
+}
+
+export const TIMER_SIRI_GROUPS: SiriPhraseGroup[] = [
+  {
+    heading: 'Start',
+    lines: [
+      `Start ${APP}`,
+      `Start a round in ${APP}`,
+      `Start a round on ${APP}`,
+      `Start the timer in ${APP}`,
+      `Start the timer on ${APP}`,
+      `Start the round in ${APP}`,
+      `Start the round on ${APP}`,
+      `Start round with ${APP}`,
+    ],
+  },
+  {
+    heading: 'Pause',
+    lines: [
+      `Pause ${APP}`,
+      `Pause a round in ${APP}`,
+      `Pause a round on ${APP}`,
+      `Pause the timer in ${APP}`,
+      `Pause the timer on ${APP}`,
+      `Pause the round in ${APP}`,
+      `Pause the round on ${APP}`,
+      `Pause round with ${APP}`,
+    ],
+  },
+  {
+    heading: 'Resume',
+    lines: [
+      `Resume ${APP}`,
+      `Resume a round in ${APP}`,
+      `Resume a round on ${APP}`,
+      `Resume the timer in ${APP}`,
+      `Resume the timer on ${APP}`,
+      `Resume the round in ${APP}`,
+      `Resume the round on ${APP}`,
+      `Resume round with ${APP}`,
+    ],
+  },
+  {
+    heading: 'Reset',
+    lines: [
+      `Reset ${APP}`,
+      `Reset a round in ${APP}`,
+      `Reset a round on ${APP}`,
+      `Reset the timer in ${APP}`,
+      `Reset the timer on ${APP}`,
+      `Reset the round in ${APP}`,
+      `Reset the round on ${APP}`,
+      `Reset round with ${APP}`,
+    ],
+  },
+  {
+    heading: 'Stop',
+    lines: [
+      `Stop ${APP}`,
+      `Stop the round on ${APP}`,
+      `Stop the round in ${APP}`,
+      `Stop the timer on ${APP}`,
+      `Stop the timer in ${APP}`,
+      `Stop a round on ${APP}`,
+      `Stop the round with ${APP}`,
+    ],
+  },
+  {
+    heading: 'Next round',
+    lines: [
+      `Next round in ${APP}`,
+      `Next round on ${APP}`,
+      `Skip the rest in ${APP}`,
+      `Skip the rest on ${APP}`,
+      `Skip rest on ${APP}`,
+      `Next round with ${APP}`,
+    ],
+  },
+];
+
+const COLORS = ['Blue', 'White'];
+const POINT_WORDS = ['two', 'three', 'four'];
+const MARKS = ['advantage', 'ad', 'penalty', 'DQ medical', 'DQ technical', 'win by submission', 'win by points', 'win by decision'];
+
+export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
+  {
+    heading: 'Points',
+    lines: COLORS.flatMap((color) => POINT_WORDS.flatMap((points) => onIn(`${color} ${points}`))),
+  },
+  {
+    heading: 'Advantage, penalty, win, and DQ',
+    lines: COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
+  },
+  {
+    heading: 'Undo and the match clock',
+    lines: ['Scratch that', 'Undo', 'Start the match', 'Pause the match', 'Reset the match', 'Reset the score'].flatMap(
+      (call) => onIn(call),
+    ),
+  },
+  {
+    heading: 'Add or remove seconds',
+    lines: ['Add', 'Remove'].flatMap((change) =>
+      ['one second', 'five seconds', 'ten seconds'].flatMap((amount) => onIn(`${change} ${amount}`)),
+    ),
+  },
+];
+
+export const SCOREBOARD_SIRI_NOTE =
+  'Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. Add and remove change the match clock by one, five, or ten seconds.';

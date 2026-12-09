@@ -58,17 +58,10 @@ test('Instructions on the White hub and the iOS home list the round timer tips',
 
   assert.match(ios, /Turn sideways to enlarge the clock/);
   assert.doesNotMatch(ios, /Tap the round line for fullscreen/);
-  for (const phrase of [
-    'Start Advantage',
-    'Pause Advantage',
-    'Resume Advantage',
-    'Reset Advantage',
-    'Stop Advantage',
-    'Next round on Advantage',
-    'Skip rest on Advantage',
-  ]) {
-    assert.match(ios, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  }
+  assert.match(ios, /Siri phrases for the round timer are in the round timer options/);
+  assert.match(ios, /Siri phrases for the scoreboard are on the match controller/);
+  assert.doesNotMatch(ios, /Start Advantage/);
+  assert.doesNotMatch(ios, /Skip rest on Advantage/);
   assert.doesNotMatch(ios, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
   assert.doesNotMatch(ios, /Advantage, start/);
 });

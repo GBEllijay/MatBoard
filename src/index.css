@@ -5376,6 +5376,28 @@ label {
   color: var(--muted);
 }
 
+/* Same type as the instructions panel: help copy inside a controller fieldset. */
+.siri-help h4 {
+  margin: 0.85rem 0 0.3rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.siri-help ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.siri-help li {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .cue-preview .presets {
   margin: 0.35rem 0 0;
 }
