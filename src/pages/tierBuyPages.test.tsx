@@ -91,6 +91,19 @@ test('/buy: White checkout stays; other products are hidden until they are for s
   m.done();
 });
 
+test('/buy Included lists mock tournament brackets with the bracket roster', () => {
+  const m = mount('/buy');
+  const included = [...m.host.querySelectorAll('.buy__block')].find((block) => block.querySelector('h3')?.textContent === 'Included');
+  const items = [...(included?.querySelectorAll('li') ?? [])].map((li) => li.textContent);
+  assert.deepEqual(items, [
+    'Tournament Style BJJ Scoreboard',
+    'Fully Customizable Round Timer',
+    'Mock Tournament Brackets with Bracket Roster',
+  ]);
+  assert.doesNotMatch(included?.textContent ?? '', /\balpha\b/i);
+  m.done();
+});
+
 test('/editions/student: blue belt, $19.99, no checkout unless entitled, demo, restore, higher tiers', () => {
   localStorage.clear();
   const m = mount('/editions/student');
