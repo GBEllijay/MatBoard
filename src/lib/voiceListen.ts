@@ -1,6 +1,7 @@
 import {
   normalizeVoiceTranscript,
   parseVoiceCommand,
+  voiceErrorIsTransient,
   voiceShouldListen,
   voiceShouldRestart,
   type VoiceCommand,
@@ -118,6 +119,9 @@ export function createVoiceListenController(deps: {
   let starting = false;
   let pendingRestart = false;
   let burst = 0;
+  let transientCount = 0;
+  let deferRestart = false;
+  let restartTimer: ReturnType<typeof setTimeout> | null = null;
   let continuousMode = true;
   let emptyEnds: number[] = [];
   let audioLive = false;
@@ -150,6 +154,19 @@ export function createVoiceListenController(deps: {
     emptyEnds = emptyEnds.filter((at) => now - at <= CONTINUOUS_EMPTY_WINDOW_MS);
     emptyEnds.push(now);
     if (emptyEnds.length >= CONTINUOUS_EMPTY_ENDS) continuousMode = false;
+  }
+
+  function clearRestartTimer(): void {
+    if (restartTimer == null) return;
+    clearTimeout(restartTimer);
+    restartTimer = null;
+  }
+
+  /** First quiet Chrome end restarts at once. Later ones wait, then wait longer. */
+  function transientDelay(): number {
+    transientCount += 1;
+    if (transientCount <= 1) return 0;
+    return Math.min(400 * 2 ** (transientCount - 2), 4000);
   }
 
   function stop(): void {
@@ -200,6 +217,7 @@ export function createVoiceListenController(deps: {
         if (transcripts.length === 0) return;
         sessionHadFinal = true;
         emptyEnds = [];
+        transientCount = 0;
         for (const transcript of transcripts) {
           deps.onHeard?.(transcript);
           if (deps.interpret) {
@@ -221,11 +239,15 @@ export function createVoiceListenController(deps: {
           deps.onBlocked?.();
           return;
         }
-        if (error === 'service-not-allowed') {
+        if (error === 'service-not-allowed' || error === 'language-not-supported') {
           enabled = false;
           armedAt = null;
           pendingRestart = false;
           silence();
+        }
+        if (voiceErrorIsTransient(error)) {
+          deferRestart = true;
+          return;
         }
         deps.onError?.(error);
       };
@@ -241,7 +263,22 @@ export function createVoiceListenController(deps: {
         const still = !endedByUs && voiceShouldRestart(listening());
         if (!endedByUs && !sessionHadFinal && listening()) noteEmptyEnd();
         if (!still) silence();
-        if (!still) return;
+        if (!still) {
+          deferRestart = false;
+          return;
+        }
+        if (deferRestart) {
+          deferRestart = false;
+          const delay = transientDelay();
+          if (delay > 0) {
+            clearRestartTimer();
+            restartTimer = setTimeout(() => {
+              restartTimer = null;
+              if (listening()) start();
+            }, delay);
+            return;
+          }
+        }
         // An end that fires inside start() cannot call start() yet: starting is true.
         if (starting) pendingRestart = true;
         else start();
@@ -282,6 +319,9 @@ export function createVoiceListenController(deps: {
       armedAt = null;
       finals.seen.clear();
       finals.lastKey = '';
+      deferRestart = false;
+      transientCount = 0;
+      clearRestartTimer();
       sync();
     },
     sync,

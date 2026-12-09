@@ -328,7 +328,7 @@ test('continuous mode that ends with no results falls back to one-shot sessions'
   assert.equal(made[4].continuous, false, 'the fallback restarts after each result');
   made[4].fireResult('Advantage, next round', 0);
   assert.deepEqual(commands, ['reset', 'next round']);
-  assert.ok(errors.includes('no-speech'));
+  assert.equal(errors.includes('no-speech'), false, 'a quiet Chrome end is not shown as a failure');
 
   const before = made.length;
   made[made.length - 1].fireError('service-not-allowed');
@@ -372,6 +372,17 @@ test('one tap turns listening on or off, and a saved preference does not look on
     armed: true,
     listen: true,
   });
+});
+
+test('a referee pair runs the round timer, and one word does not', () => {
+  assert.equal(parseVoiceCommand('combate fight'), 'start');
+  assert.equal(parseVoiceCommand('fight combate'), 'start');
+  assert.equal(parseVoiceCommand('Parou, stop!'), 'stop');
+  assert.equal(parseVoiceCommand('stop parou'), 'stop');
+  assert.equal(parseVoiceCommand('fight'), null);
+  assert.equal(parseVoiceCommand('combate'), null);
+  assert.equal(parseVoiceCommand('parou'), null);
+  assert.equal(parseVoiceCommand('Advantage, start'), 'start');
 });
 
 test('spoken commands map onto the timer buttons', () => {

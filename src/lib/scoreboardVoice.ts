@@ -1,3 +1,4 @@
+import { refereeClockCommand, REFEREE_CLOCK_HELP } from './refereeClock.ts';
 import { normalizeVoiceTranscript } from './voiceCommands.ts';
 
 /**
@@ -10,7 +11,7 @@ export const SCOREBOARD_VOICE_DEBOUNCE_MS = 1200;
 
 /** Same listening switch as the round timer. This hint is the scoreboard one. */
 export const SCOREBOARD_VOICE_SWITCH_COPY =
-  'Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". The clock does not need a color: say timer start, start, time, or pause. Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". The clock does not need a color: say timer start, start, time, or pause. Say "Combate, fight!" to start the clock and "Parou, stop!" to stop it. Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const SCOREBOARD_VOICE_HELP_TITLE = 'Scoreboard';
 
@@ -70,7 +71,7 @@ export const SCOREBOARD_VOICE_HELP: readonly ScoreboardVoiceHelpGroup[] = [
       'timer plus 5 seconds',
       'timer minus 5 seconds',
     ],
-    note: 'The clock does not need a color. Time means stop, the way a referee calls time. Pause means stop. Resume and start mean start. The whole phrase has to be the command. A short uh, okay, or please on the end is fine. Plus and add put time on. Minus and remove take time off.',
+    note: `The clock does not need a color. Time means stop, the way a referee calls time. Pause means stop. Resume and start mean start. ${REFEREE_CLOCK_HELP} A lone fight, combate, or parou does nothing. The whole phrase has to be the command. A short uh, okay, or please on the end is fine. Plus and add put time on. Minus and remove take time off.`,
   },
   {
     title: 'Fixes',
@@ -261,6 +262,9 @@ const TIMER_RESET = new Set(['timer reset', 'reset timer', 'reset the timer']);
 function parseTimerCommand(text: string): ScoreboardVoiceCommand | null {
   const phrase = stripEdgeFillers(text);
   if (!phrase || hasWord(phrase, 'blue') || hasWord(phrase, 'white')) return null;
+  const referee = refereeClockCommand(phrase);
+  if (referee === 'start') return { kind: 'timer-start' };
+  if (referee === 'stop') return { kind: 'timer-stop' };
   if (TIMER_START.has(phrase)) return { kind: 'timer-start' };
   if (TIMER_STOP.has(phrase)) return { kind: 'timer-stop' };
   if (TIMER_RESET.has(phrase)) return { kind: 'timer-reset' };

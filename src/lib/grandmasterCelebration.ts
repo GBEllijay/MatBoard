@@ -185,6 +185,51 @@ function grandmasterOutcome(input: {
  * Crossing the threshold mid-match stays quiet.
  * `refDecisionSide` uses the win cheer, and only after the bout is over.
  */
+export type GrandmasterCheerCause = 'win' | 'points';
+
+/**
+ * Why this board deserves a cheer right now, or null when it does not.
+ * Points means the points number only. Advantages and penalties are not added in.
+ * The same rule is what `matchGrandmasterView` shows.
+ */
+export function grandmasterCheerCause(input: Parameters<typeof matchGrandmasterView>[0]): GrandmasterCheerCause | null {
+  if (!input.prefs.enabled || input.outcome?.call === 'dq') return null;
+  const outcome = grandmasterOutcome(input);
+  if (input.prefs.onWin && outcome?.call === 'win') return 'win';
+  const ended = input.matchComplete || input.outcome != null;
+  if (!ended || !input.prefs.onPoints) return null;
+  if (!pointsSide(input.bluePoints, input.whitePoints, input.prefs.pointsThreshold)) return null;
+  return 'points';
+}
+
+export type GrandmasterCheerWatch = {
+  serial: number;
+  cause: GrandmasterCheerCause | null;
+  /** This bout already started a cheer while the scoreboard was open. */
+  latched: boolean;
+};
+
+/**
+ * A cheer starts only when a quiet bout becomes a win or a finished points total
+ * while this page is open. The first sample is a mount, a return, or a saved
+ * match, so a cause that is already true does not play. One cheer per bout.
+ */
+export function stepGrandmasterCheer(
+  watch: GrandmasterCheerWatch | null,
+  next: { serial: number; cause: GrandmasterCheerCause | null },
+): { watch: GrandmasterCheerWatch; show: boolean } {
+  if (!watch || watch.serial !== next.serial) {
+    return { watch: { serial: next.serial, cause: next.cause, latched: false }, show: false };
+  }
+  if (watch.latched) {
+    return { watch, show: next.cause != null && next.cause === watch.cause };
+  }
+  if (watch.cause == null && next.cause != null) {
+    return { watch: { serial: next.serial, cause: next.cause, latched: true }, show: true };
+  }
+  return { watch: { serial: next.serial, cause: next.cause, latched: false }, show: false };
+}
+
 export function matchGrandmasterView(input: {
   prefs: GrandmasterCelebrationPrefs;
   outcome: MatchOutcome | null;

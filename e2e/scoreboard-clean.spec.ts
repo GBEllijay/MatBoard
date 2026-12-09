@@ -230,3 +230,74 @@ test('round timer options have no Fullscreen checkbox, and Rounds opens the time
   await expect.poll(async () => page.evaluate(() => (window as unknown as { __fs: { enters: number } }).__fs.enters)).toBeGreaterThan(0);
   await context.close();
 });
+
+test('the Advantage back button does not cover controller text while scrolling at 412x915', async ({ page }) => {
+  await unlock(page);
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto('/match/control?from=white', { waitUntil: 'domcontentloaded' });
+  const back = page.locator('main.controller .play-exit');
+  await expect(back).toBeVisible();
+  const hits = await page.evaluate(() => {
+    const mark = document.querySelector('main.controller .play-exit');
+    const root = document.querySelector('main.controller');
+    if (!(mark instanceof HTMLElement) || !(root instanceof HTMLElement)) return ['missing'];
+    const found: string[] = [];
+    const max = document.documentElement.scrollHeight;
+    for (let y = 0; y <= max; y += 40) {
+      window.scrollTo(0, y);
+      const box = mark.getBoundingClientRect();
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        const text = node.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        if (text && !mark.contains(node)) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) {
+            if (rect.width < 1 || rect.height < 1) continue;
+            const vertical = Math.min(box.bottom, rect.bottom) - Math.max(box.top, rect.top);
+            const horizontal = Math.min(box.right, rect.right) - Math.max(box.left, rect.left);
+            if (vertical > 0.5 && horizontal > 0.5) found.push(text.slice(0, 80));
+          }
+        }
+        node = walker.nextNode();
+      }
+    }
+    return found;
+  });
+  expect(hits).toEqual([]);
+});
+
+test('reopening a paused mid-match does not bring out Master Carlos', async ({ page }) => {
+  await unlock(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'matboard.match.v1',
+      JSON.stringify({
+        blue: { name: 'Competitor 1', gym: '', rank: '', points: 2, advantages: 1, disadvantages: 2 },
+        white: { name: 'Competitor 2', gym: '', rank: '', points: 5, advantages: 2, disadvantages: 0 },
+        durationMs: 300000,
+        remainingMs: 114000,
+        running: false,
+        startedAt: null,
+        grandmaster: {
+          enabled: true,
+          onWin: true,
+          onPoints: true,
+          pointsThreshold: 10,
+          masterId: null,
+          cheerKey: null,
+          boutSerial: 1,
+        },
+        outcome: null,
+        revision: 3,
+      }),
+    );
+  });
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto('/match?from=white', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('button', { name: 'Start or pause match clock' })).toHaveText('01:54');
+  await expect(page.locator('.kids-grandmaster')).toHaveCount(0);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.kids-grandmaster')).toHaveCount(0);
+});

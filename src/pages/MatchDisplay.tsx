@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
 import { ScoreboardVoiceFlash, useScoreboardVoice } from '../components/VoiceCommandsToggle';
@@ -37,7 +37,14 @@ import { fullscreenElement } from '../lib/fullscreen';
 import { wantsDisplayFullscreen } from '../lib/scoreboardFullscreen';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
-import { grandmasterCheerKey, grandmasterMatchComplete, matchGrandmasterView } from '../lib/grandmasterCelebration';
+import {
+  grandmasterCheerCause,
+  grandmasterCheerKey,
+  grandmasterMatchComplete,
+  matchGrandmasterView,
+  stepGrandmasterCheer,
+  type GrandmasterCheerWatch,
+} from '../lib/grandmasterCelebration';
 import { resolveGrandmasterId } from '../lib/grandmasters';
 import { advantageEggDemoFromSearch, advantageEggShouldPlay, advantageEggStamp } from '../lib/advantageWinEgg';
 import { easterEggActive } from '../lib/easterEggs';
@@ -148,22 +155,29 @@ export function MatchDisplayPage() {
   const { prefs: photoPrefs } = useEffectiveTimerBackdrop();
   /** Media Edition and above. skinFor already fell back to the default when locked here. */
   const polished = customRecordId || board.kidsSkin ? null : polishedSkinById(skin);
+  const grandmasterInput = {
+    prefs: match.grandmaster,
+    outcome: match.outcome,
+    blueName: match.blue.name,
+    whiteName: match.white.name,
+    bluePoints: match.blue.points,
+    whitePoints: match.white.points,
+    matchComplete: grandmasterMatchComplete({
+      running: match.running,
+      remainingMs: remaining,
+      outcome: match.outcome,
+    }),
+  };
   const grandmaster = board.showGrandmaster
-    ? matchGrandmasterView({
-        prefs: match.grandmaster,
-        outcome: match.outcome,
-        blueName: match.blue.name,
-        whiteName: match.white.name,
-        bluePoints: match.blue.points,
-        whitePoints: match.white.points,
-        matchComplete: grandmasterMatchComplete({
-          running: match.running,
-          remainingMs: remaining,
-          outcome: match.outcome,
-        }),
-      })
+    ? matchGrandmasterView(grandmasterInput)
     : { show: false, lines: [] as string[] };
-  const cheerKey = grandmaster.show ? grandmasterCheerKey(match.grandmaster.boutSerial) : null;
+  const cheerWatch = useRef<GrandmasterCheerWatch | null>(null);
+  const cheerStep = stepGrandmasterCheer(cheerWatch.current, {
+    serial: match.grandmaster.boutSerial,
+    cause: board.showGrandmaster ? grandmasterCheerCause(grandmasterInput) : null,
+  });
+  cheerWatch.current = cheerStep.watch;
+  const cheerKey = cheerStep.show ? grandmasterCheerKey(match.grandmaster.boutSerial) : null;
   const forcedMaster = grandmasterIdFromLocation();
   const masterId = cheerKey ? resolveGrandmasterId(match.grandmaster, cheerKey) : null;
   useEffect(() => {
@@ -393,7 +407,7 @@ export function MatchDisplayPage() {
       ) : null}
 
       {splash ? <OutcomeSplash outcome={splash} name={splashName} /> : null}
-      {grandmaster.show && masterId ? (
+      {cheerStep.show && masterId ? (
         <GrandmasterCheer lines={grandmaster.lines} masterId={forcedMaster ?? masterId} board />
       ) : null}
       {/* Easter egg (controller toggle, off by default, independent of the grandmaster cheer toggle): tied points, won on advantages. Adults and kids. Steps aside only while that cheer is actually on screen. */}
@@ -403,7 +417,7 @@ export function MatchDisplayPage() {
           outcome: match.outcome,
           blue: match.blue,
           white: match.white,
-          masterCheerShowing: Boolean(grandmaster.show && masterId),
+          masterCheerShowing: Boolean(cheerStep.show && masterId),
         })}
         stamp={advantageEggStamp(match.outcome)}
         outcomeAt={match.outcome?.at ?? null}
