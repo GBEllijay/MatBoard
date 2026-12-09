@@ -20,6 +20,8 @@ const FORBIDDEN_KEYS = new Set([
   'licensecode',
   'redemptioncode',
   'unlockcode',
+  // Two-minute scan-to-login secret. Not user data. Export drops it. Import refuses it.
+  'loginqrtoken',
 ]);
 
 export function isForbiddenPacketKey(key: string): boolean {

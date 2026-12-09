@@ -54,6 +54,9 @@ export const API_SEATS_ACCEPT_PATH = '/api/seats/accept';
 
 export const API_SEATS_REVOKE_PATH = '/api/seats/revoke';
 
+/** Owner mints a 2-minute sign-in QR for a seat that already has an email login. */
+export const API_SEATS_QR_PATH = '/api/seats/qr';
+
 export const API_SEATS_RESET_PATH = '/api/seats/reset';
 
 export const API_SEATS_LIST_PATH = '/api/seats/list';

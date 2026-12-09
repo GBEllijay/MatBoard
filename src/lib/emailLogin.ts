@@ -19,6 +19,7 @@ import { ownerPassOutranksSeat } from './ownerPassRank.ts';
 import { acceptRestoredToken } from './restoreAccept.ts';
 import { applyClaimedStudentLicense } from './studentLicenseClient.ts';
 import { writeExtraProfileSlots } from './studentProfiles.ts';
+import { LOGIN_QR_API, LOGIN_QR_INVALID } from './loginQr.ts';
 
 export const LOGIN_HINT_KEY = 'advantage.login.v1';
 export const LOGIN_EVENT = 'advantage-login-changed';
@@ -202,6 +203,32 @@ async function loginCall(path: string, body: Record<string, unknown>, fallback: 
 
 export function signInWithPassword(email: string, password: string, fetchImpl: typeof fetch = fetch): Promise<LoginResult> {
   return loginCall('/api/login/signin', { email, password }, "That email and password don't match.", fetchImpl);
+}
+
+/** Look up a sign-in QR without using it. Opening /q/<token> calls this so the button can name the seat. */
+export async function previewLoginQr(
+  token: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true; name: string } | { ok: false; error: string; reason?: string; status: number }> {
+  try {
+    const { status, body } = await post(LOGIN_QR_API, { token }, fetchImpl);
+    if (status === 200 && body.ok === true && body.preview === true && typeof body.name === 'string') {
+      return { ok: true, name: body.name };
+    }
+    return {
+      ok: false,
+      status,
+      error: typeof body.error === 'string' ? body.error : LOGIN_QR_INVALID,
+      ...(typeof body.reason === 'string' ? { reason: body.reason } : {}),
+    };
+  } catch {
+    return { ok: false, status: 0, error: 'Could not reach the server. Check your connection and try again.' };
+  }
+}
+
+/** Use a sign-in QR once. The seat's existing password is not changed. */
+export function signInWithQr(token: string, fetchImpl: typeof fetch = fetch): Promise<LoginResult> {
+  return loginCall(LOGIN_QR_API, { token, confirm: true }, LOGIN_QR_INVALID, fetchImpl);
 }
 
 /** First sign-in with the invite code an instructor made for this email. Sets the password. */

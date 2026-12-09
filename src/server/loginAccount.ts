@@ -14,6 +14,8 @@
  *                            A reset signs out every other session.
  *   GET  /api/login/me       profile only
  *   POST /api/login/me       { deviceId?, publicJwk? } profile plus a fresh device pass
+ *   POST /api/login/qr       { token } previews the seat name. { token, confirm: true }
+ *                            consumes the 2-minute single-use QR and signs in.
  *   POST /api/login/signout  revokes this session. Data on the device stays (PR 459).
  *
  * The session is a random token in an HttpOnly Secure SameSite=Lax cookie scoped to
@@ -66,6 +68,15 @@ import {
   loginPayloadOpensAlpha,
 } from './alphaSession.ts';
 import { ALPHA_SIGNIN_UNAVAILABLE } from './alphaLoginPage.ts';
+import {
+  LOGIN_QR_EXPIRED,
+  LOGIN_QR_INVALID,
+  LOGIN_QR_RATE,
+  LOGIN_QR_REVOKED,
+  LOGIN_QR_USED,
+  loginQrTokenOk,
+} from '../lib/loginQr.ts';
+import { consumeLoginQr, loginQrBlock, readLoginQrByToken, LOGIN_QR_REDEEM_LIMIT, LOGIN_QR_WINDOW_MS } from './loginQr.ts';
 
 export const LOGIN_COOKIE = 'adv_session';
 export const LOGIN_COOKIE_PATH = '/api/login';
@@ -965,10 +976,64 @@ export async function handleLoginSignOut(
   return json(200, { ok: true, signedIn: false }, clearedCookie());
 }
 
+/**
+ * Phone scanned the owner's sign-in QR. A post without confirm only checks the token
+ * and returns the seat name, so opening the page does not use it up. confirm: true
+ * consumes it, expires it, and signs in with the seat's existing password.
+ */
+export async function handleLoginQr(
+  request: Request,
+  env: LoginEnv,
+  db: D1Database | null,
+  now: () => Date = () => new Date(),
+  fetchImpl?: typeof fetch,
+): Promise<Response> {
+  if (request.method !== 'POST') return json(405, { ok: false, error: 'Method not allowed.' });
+  if (crossSite(request)) return json(403, { ok: false, error: LOGIN_QR_INVALID });
+  if (!ready(env, db)) return json(503, { ok: false, error: LOGIN_UNAVAILABLE });
+  const pepper = env.CODE_HASH_PEPPER?.trim() ?? '';
+  const body = await readBody(request);
+  if (!body) return json(400, { ok: false, reason: 'invalid', error: LOGIN_QR_INVALID });
+  const token = typeof body.token === 'string' ? body.token.trim() : '';
+  if (!loginQrTokenOk(token)) return json(400, { ok: false, reason: 'invalid', error: LOGIN_QR_INVALID });
+  const stamp = now();
+  const ipKey = await keyedHash(clientIp(request) || 'unknown', pepper, 'ip');
+  if (!(await bumpRate(db, `login-qr-ip:${ipKey}`, LOGIN_QR_REDEEM_LIMIT, stamp.getTime(), LOGIN_QR_WINDOW_MS))) {
+    return json(429, { ok: false, error: LOGIN_QR_RATE });
+  }
+  const row = await readLoginQrByToken(db, pepper, token);
+  if (!row) return json(400, { ok: false, reason: 'invalid', error: LOGIN_QR_INVALID });
+  const block = loginQrBlock(row, stamp);
+  if (block === 'used') return json(400, { ok: false, reason: 'used', error: LOGIN_QR_USED });
+  if (block === 'expired') return json(400, { ok: false, reason: 'expired', error: LOGIN_QR_EXPIRED });
+  const seat = await seatEmailLabel(db, row.seatId);
+  const password = await readPassword(db, row.emailHash);
+  if (!seat || seat.revoked || !password) {
+    if (body.confirm === true) await consumeLoginQr(db, row.id, stamp);
+    if (!seat || seat.revoked) return json(400, { ok: false, reason: 'revoked', error: LOGIN_QR_REVOKED });
+    return json(400, { ok: false, reason: 'invalid', error: LOGIN_QR_INVALID });
+  }
+  const name = (seat.email || password.emailMask || 'this instructor').slice(0, 254);
+  if (body.confirm !== true) return json(200, { ok: true, preview: true, name });
+  if (!(await consumeLoginQr(db, row.id, stamp))) return json(400, { ok: false, reason: 'used', error: LOGIN_QR_USED });
+  const fresh = await seatEmailLabel(db, row.seatId);
+  if (!fresh || fresh.revoked) return json(400, { ok: false, reason: 'revoked', error: LOGIN_QR_REVOKED });
+  return signInResponse(db, env, {
+    emailHash: password.emailHash,
+    emailMask: password.emailMask ?? (fresh.email ? maskEmail(fresh.email) : '•••'),
+    storedLicenseId: password.licenseId,
+    body,
+    request,
+    now: stamp,
+    fetchImpl,
+  });
+}
+
 export const LOGIN_PATHS = {
   signin: '/api/login/signin',
   invite: '/api/login/invite',
   code: '/api/login/code',
+  qr: '/api/login/qr',
   me: '/api/login/me',
   signout: '/api/login/signout',
   sync: '/api/login/sync',
@@ -986,6 +1051,7 @@ export async function handleLogin(
   try {
     if (path === LOGIN_PATHS.signin) return await handleLoginSignIn(request, env, db, now, fetchImpl);
     if (path === LOGIN_PATHS.invite) return await handleLoginInvite(request, env, db, now, fetchImpl);
+    if (path === LOGIN_PATHS.qr) return await handleLoginQr(request, env, db, now, fetchImpl);
     if (path === LOGIN_PATHS.code) return await handleLoginCode(request, env, db, now, fetchImpl);
     if (path === LOGIN_PATHS.me) return await handleLoginMe(request, env, db, now, fetchImpl);
     if (path === LOGIN_PATHS.signout) return await handleLoginSignOut(request, env, db, now);

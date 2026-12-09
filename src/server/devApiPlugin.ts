@@ -15,6 +15,7 @@ import {
   handleSeatAccept,
   handleSeatIssue,
   handleSeatList,
+  handleSeatLoginQr,
   handleSeatReset,
   handleSeatRevoke,
   handleSeatSync,
@@ -45,6 +46,7 @@ import {
   API_SEATS_REVOKE_PATH,
   API_SEATS_SYNC_PATH,
   API_SEATS_PERMISSIONS_PATH,
+  API_SEATS_QR_PATH,
   API_STUDENT_LICENSES_CLAIM_PATH,
   API_STUDENT_LICENSES_ISSUE_PATH,
   API_STUDENT_LICENSES_LIST_PATH,
@@ -247,6 +249,11 @@ function attach(
     if (path === API_SEATS_PERMISSIONS_PATH) {
       const request = await toWebRequest(req as NodeRequest);
       await writeResponse(res as NodeResponse, await handleSeatPermissions(request, env, devDb));
+      return;
+    }
+    if (path === API_SEATS_QR_PATH) {
+      const request = await toWebRequest(req as NodeRequest);
+      await writeResponse(res as NodeResponse, await handleSeatLoginQr(request, env, devDb));
       return;
     }
     if (path.startsWith('/api/login/')) {
