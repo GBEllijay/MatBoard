@@ -6,6 +6,7 @@ import {
   STUDENT_HOME_DESCRIPTION,
 } from './productNames.ts';
 import { COACH_PRICE_LINE, PRO_PRICE_LINE, STUDENT_PRICE_LINE } from './productPrices.ts';
+import { SITE_FEEDBACK_EMAIL } from './siteFooter.ts';
 import { formatUsdFromCents, WHITE_BUY_PATH, WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS, WHITE_PRICE_LABEL } from './whitePurchase.ts';
 
 /** Public storefront buy button. Same checkout route as the White paywall. */
@@ -37,6 +38,21 @@ export const STOREFRONT_MONTHLY_CANCEL_NOTE =
   "You're on the monthly plan. Buying the one-time unlock cancels your monthly at the end of this billing period.";
 export const STOREFRONT_MONTHLY_SOON = 'Coming soon';
 export const STOREFRONT_OR = 'or';
+export const STOREFRONT_PLAN_ONE_TIME = 'One-time';
+export const STOREFRONT_PLAN_MONTHLY = 'Monthly';
+export const STOREFRONT_PLAN_CURRENT = 'Current plan';
+export const STOREFRONT_PLAN_CONTINUE = 'Continue to checkout';
+/**
+ * Buy-page billing note. Manage or cancel opens the Stripe customer portal
+ * for the White monthly subscription stored on this device. Email is the fallback.
+ */
+export const STOREFRONT_PLAN_BILLING =
+  'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are billed by card through Stripe. Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
+export const STOREFRONT_MANAGE_OR_CANCEL = 'Manage or cancel';
+export const STOREFRONT_BILLING_TROUBLE = `Trouble? Email ${SITE_FEEDBACK_EMAIL}`;
+export const STOREFRONT_BILLING_CLOSED = 'This device needs to restore the purchase before billing can be opened.';
+export const STOREFRONT_BILLING_FAILED = 'Billing could not be opened.';
+export const STOREFRONT_BILLING_FAILED_RETRY = 'Billing could not be opened. Check your connection and try again.';
 export const STOREFRONT_STORES_LEAD = 'Prefer an app store?';
 export const STOREFRONT_APP_STORE_LABEL = 'Download on the App Store';
 export const STOREFRONT_PLAY_STORE_LABEL = 'Get it on Google Play';

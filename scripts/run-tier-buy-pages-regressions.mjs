@@ -4,12 +4,14 @@ import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import { paidChunksStub } from './paidChunksStub.mjs';
 
-mkdirSync('node_modules/.cache', { recursive: true });
+const outdir = resolve('.regression-cache');
+mkdirSync(outdir, { recursive: true });
 
-const entries = ['src/pages/tierBuyPages.test.tsx', 'src/pages/whiteUpgrade.test.tsx', 'src/pages/editionLadder.test.tsx', 'src/pages/whiteHubCards.test.tsx'];
+const entries = ['src/pages/tierBuyPages.test.tsx', 'src/pages/whiteUpgrade.test.tsx', 'src/pages/editionLadder.test.tsx', 'src/pages/whiteHubCards.test.tsx', 'src/pages/buyWhiteV2.test.tsx'];
 let status = 0;
 for (const entry of entries) {
-  const outfile = resolve('node_modules/.cache', `${entry.replaceAll('/', '-')}.mjs`);
+  // Node's test runner will not execute a file under node_modules, even when the path is explicit.
+  const outfile = resolve(outdir, `${entry.replaceAll('/', '-')}.mjs`);
   await build({
     entryPoints: [entry],
     bundle: true,

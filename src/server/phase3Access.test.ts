@@ -276,6 +276,106 @@ test('billing portal returns a Stripe url and seats do not get one', async () =>
   assert.equal(denied.status, 403);
 });
 
+test('white monthly portal uses the stored customer and rejects everyone else', async () => {
+  const keys = await pair();
+  const db = sqliteD1();
+  const now = new Date('2026-10-03T00:00:00.000Z');
+  const signing = { ...env, ENTITLEMENT_SIGNING_KEY: keys.secret };
+  await recordPurchase(db, {
+    email: 'month@gym.test',
+    product: 'advantage-white',
+    source: 'stripe_subscription',
+    sourceRef: 'sub_white_month',
+    sessionId: 'cs_white_month',
+    stripeCustomerId: 'cus_white_month',
+    pepper: 'pepper',
+    now,
+  });
+  const license = await db
+    .prepare(`SELECT license_id AS licenseId FROM grants WHERE source_ref = ?`)
+    .bind('sub_white_month')
+    .first<{ licenseId: string }>();
+  const token = await issueToken(keys.secret, {
+    licenseId: license?.licenseId ?? '',
+    grants: ['white'],
+    tier: 'white',
+    src: 'stripe',
+    deviceId: 'white-device',
+    now,
+    kind: 'onetime',
+  });
+  let posted = '';
+  const portal = await handleBillingPortal(
+    new Request('http://localhost/api/billing/portal', {
+      method: 'POST',
+      body: JSON.stringify({
+        token,
+        email: 'someone-else@gym.test',
+        returnUrl: 'http://localhost/buy?checkout=success',
+      }),
+    }),
+    signing,
+    db,
+    async (_input, init) => {
+      posted = String(init?.body ?? '');
+      return new Response(JSON.stringify({ url: 'https://billing.stripe.com/p/session/white' }), { status: 200 });
+    },
+  );
+  assert.equal(portal.status, 200);
+  assert.equal(((await portal.json()) as { url: string }).url, 'https://billing.stripe.com/p/session/white');
+  const fields = new URLSearchParams(posted);
+  assert.equal(fields.get('customer'), 'cus_white_month');
+  assert.equal(fields.get('return_url'), 'http://localhost/buy?checkout=success');
+  assert.equal(fields.get('email'), null);
+
+  const emailed = await handleBillingPortal(
+    new Request('http://localhost/api/billing/portal', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'month@gym.test' }),
+    }),
+    signing,
+    db,
+    async () => {
+      throw new Error('stripe must not be called');
+    },
+  );
+  assert.equal(emailed.status, 400);
+
+  await recordPurchase(db, {
+    email: 'once@gym.test',
+    product: 'advantage-white',
+    source: 'stripe_payment',
+    sourceRef: 'cs_white_once',
+    sessionId: 'cs_white_once',
+    stripeCustomerId: 'cus_white_once',
+    pepper: 'pepper',
+    now,
+  });
+  const onceLicense = await db
+    .prepare(`SELECT license_id AS licenseId FROM grants WHERE source_ref = ?`)
+    .bind('cs_white_once')
+    .first<{ licenseId: string }>();
+  const onceToken = await issueToken(keys.secret, {
+    licenseId: onceLicense?.licenseId ?? '',
+    grants: ['white'],
+    tier: 'white',
+    src: 'stripe',
+    deviceId: 'once-device',
+    now,
+    kind: 'onetime',
+  });
+  const once = await handleBillingPortal(
+    new Request('http://localhost/api/billing/portal', { method: 'POST', body: JSON.stringify({ token: onceToken }) }),
+    signing,
+    db,
+    async () => {
+      throw new Error('one-time white must not open the portal');
+    },
+  );
+  assert.equal(once.status, 403);
+  assert.match(((await once.json()) as { error: string }).error, /Advantage Monthly/);
+});
+
 test('seats start at 5 free, inherit the owner status, and keep email as a label', async () => {
   const keys = await pair();
   const db = sqliteD1();

@@ -159,6 +159,21 @@ export async function recordPurchase(db: D1Database, input: PurchaseWrite): Prom
   return { licenseId, accountId: account?.accountId ?? '' };
 }
 
+/**
+ * Fill a blank Stripe customer id on this license. A customer id already stored
+ * stays, so a later purchase cannot point this license at someone else's customer.
+ */
+export async function rememberStripeCustomer(db: D1Database, licenseId: string, customerId: string): Promise<void> {
+  if (!customerId.startsWith('cus_')) return;
+  await db
+    .prepare(
+      `UPDATE identities SET stripe_customer_id = ?
+       WHERE license_id = ? AND (stripe_customer_id IS NULL OR stripe_customer_id = '')`,
+    )
+    .bind(customerId, licenseId)
+    .run();
+}
+
 const CODE_DOOR_SUFFIX = /:(white|student|coach|pro|media)$/;
 
 /**

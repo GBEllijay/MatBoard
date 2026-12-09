@@ -116,6 +116,33 @@ test('a blank or non-price monthly env returns 503 instead of throwing', async (
   }
 });
 
+test('one-time checkout stays a payment and monthly checkout stays white-monthly', async () => {
+  const posts: string[] = [];
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.includes('/v1/prices/')) {
+      const id = url.endsWith('price_white_monthly') ? 'price_white_monthly' : 'price_white';
+      const amount = id === 'price_white_monthly' ? WHITE_MONTHLY_PRICE_CENTS : 1999;
+      return new Response(JSON.stringify({ id, unit_amount: amount, currency: 'usd', product: 'prod_white' }), { status: 200 });
+    }
+    posts.push(String(init?.body ?? ''));
+    return new Response(JSON.stringify({ id: 'cs_test', url: 'https://checkout.stripe.com/c/pay/cs_test' }), { status: 200 });
+  };
+  const once = await handleCheckout(jsonRequest({}), env, fetchImpl);
+  assert.equal(once.status, 200);
+  const onceFields = new URLSearchParams(posts[0]);
+  assert.equal(onceFields.get('mode'), 'payment');
+  assert.equal(onceFields.get('line_items[0][price]'), 'price_white');
+  assert.equal(onceFields.get('metadata[edition]'), null);
+  assert.equal(onceFields.get('metadata[product]'), 'advantage-white');
+  const month = await handleCheckout(jsonRequest({ edition: 'white-monthly' }), env, fetchImpl);
+  assert.equal(month.status, 200);
+  const monthFields = new URLSearchParams(posts[1]);
+  assert.equal(monthFields.get('mode'), 'subscription');
+  assert.equal(monthFields.get('line_items[0][price]'), 'price_white_monthly');
+  assert.equal(monthFields.get('metadata[edition]'), 'white-monthly');
+});
+
 test('monthly checkout opens a mocked subscription session at $1.99 and refuses any other amount', async () => {
   const posts: string[] = [];
   const fetchImpl: typeof fetch = async (input, init) => {

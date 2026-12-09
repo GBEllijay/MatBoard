@@ -1484,6 +1484,12 @@
   scroll-snap-align: start;
 }
 
+.home.home--store a.sf-skin-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .home.home--store .sf-skin-card figure {
   margin: 0;
 }

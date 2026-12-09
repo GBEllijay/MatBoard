@@ -650,7 +650,10 @@ export type ProCheckoutGrant = {
 };
 
 /** Monthly Advantage unlock. Same fields as a Pro subscription grant, product stays advantage-white. */
-export type WhiteMonthlyGrant = ProCheckoutGrant;
+export type WhiteMonthlyGrant = ProCheckoutGrant & {
+  /** Stripe customer on the Checkout Session, when Stripe sent one. */
+  customerId?: string;
+};
 
 export type WhiteMonthlySync = {
   subscriptionId: string;
@@ -898,6 +901,7 @@ function checkoutDecision(row: Record<string, unknown>, env: StripeRuntimeEnv = 
     if (typeof row.id !== 'string' || !row.id.startsWith('cs_')) return { action: 'invalid' };
     const subscriptionId = readSubscriptionId(row);
     if (!subscriptionId) return { action: 'retry-white-monthly' };
+    const customerId = customerIdOf(row);
     return {
       action: 'grant-white-monthly',
       grant: {
@@ -906,6 +910,7 @@ function checkoutDecision(row: Record<string, unknown>, env: StripeRuntimeEnv = 
         subscriptionId,
         amountTotal: money(row, 'amount_total'),
         currency: currencyOf(row),
+        ...(customerId ? { customerId } : {}),
       },
     };
   }
