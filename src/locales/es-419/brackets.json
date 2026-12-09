@@ -213,5 +213,13 @@
   "switchingClears": "Si cambias a {{placement}}, se borran los resultados y se rehace el sorteo. Los nombres quedan en el orden de cabezas de serie.",
   "placedFromRoster": "Se colocaron {{count}} desde el Bracket Roster.",
   "placedFromCheckIn": "Se colocaron {{count}} desde el check-in.",
-  "athleteNamePlaceholder": "Nombre de atleta"
+  "athleteNamePlaceholder": "Nombre de atleta",
+  "peekBracketsTitle": "Torneo simulado",
+  "peekBracketsBody": "Arma un torneo simulado con llaves de verdad.",
+  "peekRosterTitle": "Bracket Roster",
+  "peekRosterBody": "Arma tu lista con cinturones, academias y pesos.",
+  "peekClose": "Cerrar",
+  "peekBuy": "Comprar Advantage",
+  "peekBracketsAlt": "Torneo simulado de ocho personas con nombres de ejemplo. Dos combates ya están decididos.",
+  "peekRosterAlt": "Tarjetas de ejemplo del Bracket Roster, con colores de cinturón, academias y divisiones."
 }

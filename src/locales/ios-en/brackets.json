@@ -213,5 +213,13 @@
   "switchingClears": "Switching to {{placement}} clears results and rebuilds the draw. Names stay in seed order.",
   "placedFromRoster": "Placed {{count}} from the Bracket Roster.",
   "placedFromCheckIn": "Placed {{count}} from check-in.",
-  "athleteNamePlaceholder": "Name for the bracket"
+  "athleteNamePlaceholder": "Name for the bracket",
+  "peekBracketsTitle": "Mock tournament",
+  "peekBracketsBody": "Run a mock tournament with real brackets.",
+  "peekRosterTitle": "Bracket Roster",
+  "peekRosterBody": "Build your roster with belts, gyms and weights.",
+  "peekClose": "Close",
+  "peekBuy": "Buy Advantage",
+  "peekBracketsAlt": "Eight-person mock tournament with sample names. Two matches are already decided.",
+  "peekRosterAlt": "Sample Bracket Roster list with belt colors, gyms and divisions."
 }

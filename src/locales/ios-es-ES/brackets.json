@@ -17,5 +17,13 @@
   "checkInAtLeastTwoPeopleToFill": "Haz check-in de al menos dos personas para rellenar la llave.",
   "emptyBody": "Toca Editar nombres para rellenar esta llave y luego Marcador en un combate.",
   "fillOverwrite_one": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombre, se sobrescribirá.",
-  "fillOverwrite_other": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombres, se sobrescribirá."
+  "fillOverwrite_other": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombres, se sobrescribirá.",
+  "peekBracketsTitle": "Torneo simulado",
+  "peekBracketsBody": "Haz un torneo simulado con llaves de verdad.",
+  "peekRosterTitle": "Bracket Roster",
+  "peekRosterBody": "Monta tu lista con cinturones, gimnasios y pesos.",
+  "peekClose": "Cerrar",
+  "peekBuy": "Comprar Advantage",
+  "peekBracketsAlt": "Torneo simulado de ocho personas con nombres de ejemplo. Dos combates ya están decididos.",
+  "peekRosterAlt": "Tarjetas de ejemplo del Bracket Roster, con colores de cinturón, gimnasios y divisiones."
 }

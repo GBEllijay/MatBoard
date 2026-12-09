@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { AccountLink } from '../components/AccountLink';
 import { AlphaTesterLink } from '../components/AlphaTesterLink';
+import { MissingPeek, useMissingPeek } from '../components/MissingPeek';
 import { UpdateToLatestButton } from '../components/UpdateToLatestButton';
+import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { WHITE_BRACKETS_PATH } from '../lib/bracketRosterStore';
 import {
   SITE_FEEDBACK_EMAIL,
@@ -28,11 +30,13 @@ import { LanguageFooter } from '../components/LanguageSetting.tsx';
 import { siteT } from '../i18n/site.ts';
 import { t } from '../i18n/t.ts';
 import { useTranslation } from 'react-i18next';
-import { StorefrontHero, StorefrontOffer } from './StorefrontHero';
+import { MonthlyButton, StorefrontBuyButton, StorefrontHero, StorefrontOffer } from './StorefrontHero';
 import './storefront.css';
 
 export function StorefrontPage() {
   useTranslation();
+  const unlocked = useWhiteUnlocked();
+  const { peek, open: guard, close: closePeek } = useMissingPeek(unlocked);
   return (
     <main className="home home--store">
       <div className="sf-scroll">
@@ -42,7 +46,11 @@ export function StorefrontPage() {
             <nav className="sf-nav" aria-label="Advantage BJJ Scoreboard">
               <div className="sf-nav-links">
                 {STOREFRONT_NAV.map((item) => (
-                  <Link key={item.href} to={item.href}>
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    onClick={item.href === '/white#brackets' ? guard('brackets') : undefined}
+                  >
                     {siteT(item.label)}
                   </Link>
                 ))}
@@ -122,17 +130,17 @@ export function StorefrontPage() {
         </section>
 
         <section className="sf-between sf-between--brackets" id="brackets" aria-labelledby="store-brackets">
-          <Link className="sf-between-copy" to={WHITE_BRACKETS_PATH} aria-label={siteT('Open Mock tournament')}>
+          <Link className="sf-between-copy" to={WHITE_BRACKETS_PATH} aria-label={siteT('Open Mock tournament')} onClick={guard('brackets')}>
             <div className="sf-eyebrow">{siteT(STOREFRONT_BRACKETS.eyebrow)}</div>
             <h2 id="store-brackets">{siteT(STOREFRONT_BRACKETS.title)}</h2>
             <p>{siteT(STOREFRONT_BRACKETS.body)}</p>
           </Link>
-          <Woodblock shot={STOREFRONT_WOODBLOCKS.brackets} to={WHITE_BRACKETS_PATH} />
+          <Woodblock shot={STOREFRONT_WOODBLOCKS.brackets} to={WHITE_BRACKETS_PATH} onClick={guard('brackets')} />
         </section>
 
         <section className="sf-between sf-between--roster" id="bracket-roster" aria-labelledby="store-roster">
-          <Woodblock shot={STOREFRONT_ROSTER} to={STOREFRONT_ROSTER.to} />
-          <Link className="sf-between-copy" to={STOREFRONT_ROSTER.to} aria-label={siteT('Open Bracket Roster')}>
+          <Woodblock shot={STOREFRONT_ROSTER} to={STOREFRONT_ROSTER.to} onClick={guard('roster')} />
+          <Link className="sf-between-copy" to={STOREFRONT_ROSTER.to} aria-label={siteT('Open Bracket Roster')} onClick={guard('roster')}>
             <div className="sf-eyebrow">{siteT(STOREFRONT_ROSTER.eyebrow)}</div>
             <h2 id="store-roster">{siteT(STOREFRONT_ROSTER.title)}</h2>
             <p>{siteT(STOREFRONT_ROSTER.body)}</p>
@@ -190,6 +198,12 @@ export function StorefrontPage() {
         <UpdateToLatestButton />
       </footer>
       </div>
+      {peek ? (
+        <MissingPeek kind={peek} onClose={closePeek}>
+          <StorefrontBuyButton />
+          <MonthlyButton />
+        </MissingPeek>
+      ) : null}
     </main>
   );
 }
@@ -207,13 +221,15 @@ type StorefrontPrint = {
 function Woodblock({
   shot,
   to = STOREFRONT_SCOREBOARD_HREF,
+  onClick,
 }: {
   shot: StorefrontPrint;
   to?: string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <figure className="sf-figure">
-      <Link className="sf-figure-hit" to={to}>
+      <Link className="sf-figure-hit" to={to} onClick={onClick}>
         <div className="sf-print">
           <picture>
             <source srcSet={shot.webp} type="image/webp" />

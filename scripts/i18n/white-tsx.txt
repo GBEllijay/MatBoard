@@ -29,6 +29,7 @@ src/components/KidsBracketChrome.tsx
 src/components/KidsScoreboardSwitcher.tsx
 src/components/LinkedBoutBanner.tsx
 src/components/LiveBoutCard.tsx
+src/components/MissingPeek.tsx
 src/components/OutcomeCalls.tsx
 src/components/OutcomeSplash.tsx
 src/components/PhotoDeleteConfirm.tsx

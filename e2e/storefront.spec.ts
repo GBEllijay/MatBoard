@@ -355,6 +355,11 @@ test('Bracket Roster row matches the other feature cards and stacks the picture 
   await roster.screenshot({ path: '/opt/cursor/artifacts/bracket-roster-row-phone.png' });
 
   await roster.locator('a.sf-between-copy').click();
+  const rosterPeek = page.getByRole('dialog');
+  await expect(rosterPeek).toBeVisible();
+  await expect(rosterPeek).toContainText('Build your roster with belts, gyms and weights.');
+  await expect(page).toHaveURL(/\/$/);
+  await rosterPeek.getByRole('link', { name: 'Buy Advantage $19.99' }).click();
   await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
 });
 
@@ -372,7 +377,13 @@ test('Buy Advantage $19.99 opens /buy, and the Mock tournament card opens White 
   await expect(page.getByRole('link', { name: 'Start with White. Grow into Pro.', exact: true })).toHaveCount(0);
 
   await brackets.click();
-  await expect(page).toHaveURL(/\/white\/brackets/);
+  const peek = page.getByRole('dialog');
+  await expect(peek).toBeVisible();
+  await expect(peek).toContainText('Run a mock tournament with real brackets.');
+  await expect(peek.locator('img')).toHaveAttribute('src', '/peek/brackets-sample.webp');
+  await expect(page).toHaveURL(/\/$/);
+  await peek.getByRole('button', { name: 'Close' }).click();
+  await expect(peek).toHaveCount(0);
 });
 
 test('legacy student and owner-code home links still open the edition picker', async ({ page }) => {
