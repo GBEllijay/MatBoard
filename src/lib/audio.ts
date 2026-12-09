@@ -313,21 +313,69 @@ export function armAudioUnlockOnFirstGesture(): void {
 let iosPlaybackReady: Promise<void> | null = null;
 
 /**
+ * A resume() or native session that never settles must not pin the cue path.
+ * The clock does not wait on this. The next beep starts a fresh attempt.
+ */
+export const AUDIO_RESUME_TIMEOUT_MS = 700;
+
+type Settled<T> = { ok: true; value: T } | { ok: false; reason: 'timeout' | 'rejected' };
+
+function settleWithin<T>(promise: Promise<T>, ms: number): Promise<Settled<T>> {
+  return new Promise((resolve) => {
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      resolve({ ok: false, reason: 'timeout' });
+    }, ms);
+    promise.then(
+      (value) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve({ ok: true, value });
+      },
+      () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve({ ok: false, reason: 'rejected' });
+      },
+    );
+  });
+}
+
+/**
  * Ask the native layer to re-apply playback + mixWithOthers. The promise is
  * started in the gesture and awaited only after resume(). WKWebView can reset
  * the category after launch, so the iOS build asks again once, then again the
  * next time the app comes to the foreground. Later cues reuse that.
+ * A bridge call that never settles is dropped so the next beep can ask again.
  */
 function ensureIosPlaybackSession(): Promise<void> {
   if (!readIosWhiteBuild()) return Promise.resolve();
   if (iosPlaybackReady) return iosPlaybackReady;
-  iosPlaybackReady = import('../ios/devicePlugin.ts')
+  let settled = false;
+  const pending = import('../ios/devicePlugin.ts')
     .then((mod) => mod.AdvantageDevice.preparePlayback())
     .then(() => undefined)
-    .catch(() => {
-      iosPlaybackReady = null;
+    .catch(() => undefined);
+  const ready = new Promise<void>((resolve) => {
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      if (iosPlaybackReady === ready) iosPlaybackReady = null;
+      resolve();
+    }, AUDIO_RESUME_TIMEOUT_MS);
+    pending.then(() => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
     });
-  return iosPlaybackReady;
+  });
+  iosPlaybackReady = ready;
+  return ready;
 }
 
 /** True when this document already has an unlocked context that can be heard. */
@@ -389,8 +437,9 @@ async function runResume(): Promise<boolean> {
     startNativeSession: () => ensureIosPlaybackSession(),
   });
   let running = await resumed;
-  await native;
-  if (!running) running = await resumeOrReplace();
+  // The native session is started in the gesture and must not hang the cue.
+  await settleWithin(native, AUDIO_RESUME_TIMEOUT_MS);
+  if (!running && lastResumeNote !== 'timed-out') running = await resumeOrReplace();
   logIosAudio(running);
   return running;
 }
@@ -422,16 +471,26 @@ async function tryResume(audio: AudioContext, allowRetire: boolean): Promise<boo
     if (allowRetire) await retireContext(audio);
     return false;
   }
-  let failed = false;
+  let resumePromise: Promise<void>;
   try {
-    await audio.resume();
-    lastResumeNote = 'resolved';
+    resumePromise = Promise.resolve(audio.resume()).then(() => undefined);
   } catch (error) {
-    failed = true;
     lastResumeNote = error instanceof Error ? error.name : 'rejected';
+    resumePromise = Promise.reject(error);
   }
+  const settled = await settleWithin(resumePromise, AUDIO_RESUME_TIMEOUT_MS);
   const after = audioState(audio);
-  if (after === 'running') return true;
+  if (after === 'running') {
+    lastResumeNote = 'resolved';
+    return true;
+  }
+  // Leave the context up. The clock is already running. The next beep calls resume() again.
+  if (!settled.ok && settled.reason === 'timeout') {
+    lastResumeNote = 'timed-out';
+    return false;
+  }
+  const failed = !settled.ok;
+  lastResumeNote = failed ? 'rejected' : 'resolved';
   const interrupted = before === 'interrupted' || after === 'interrupted';
   if (allowRetire && (after === 'closed' || (interrupted && (failed || after === 'interrupted')))) {
     await retireContext(audio);
@@ -487,7 +546,8 @@ function bindResumeSignals(): void {
   window.addEventListener('focus', () => resumeIfContextExists());
   window.addEventListener('advantage:audio-resume', () => {
     if (readIosWhiteBuild()) iosPlaybackReady = null;
-    void ensureAudioRunning();
+    // Force a new attempt. A resume that is still hanging must not swallow this one.
+    void beginResume(true);
   });
 }
 
@@ -824,7 +884,7 @@ async function playAfterResume(play: () => void): Promise<void> {
     if (!running) return;
     play();
   } catch {
-    /* no Web Audio */
+    /* no Web Audio; the next beep tries again */
   }
 }
 

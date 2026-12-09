@@ -11,8 +11,9 @@ type GainNode = {
   gain: { value: number; setValueAtTime: (value: number) => void; cancelScheduledValues: () => void; exponentialRampToValueAtTime: (value: number) => void };
 };
 
-const plan: { initial: string; resume: (ctx: FakeContext) => void } = {
+const plan: { initial: string; hang: boolean; resume: (ctx: FakeContext) => void } = {
   initial: 'suspended',
+  hang: false,
   resume(ctx) {
     ctx.state = 'running';
   },
@@ -53,6 +54,7 @@ class FakeContext {
   resume() {
     this.resumeCount += 1;
     trace.push('resume');
+    if (plan.hang) return new Promise<void>(() => {});
     return (async () => {
       const before = this.state;
       plan.resume(this);
@@ -186,6 +188,7 @@ function installDom() {
 
 async function loadAudio() {
   seq += 1;
+  plan.hang = false;
   installDom();
   return import(`./audio.ts?resume=${seq}`) as Promise<typeof import('./audio.ts')>;
 }
@@ -453,6 +456,38 @@ test('advantage:audio-resume leaves a running context alone', async () => {
   assert.equal(contexts.length, 1);
   assert.equal(contexts[0].resumeCount, 0);
   assert.equal(contexts[0].closeCount, 0);
+  assert.equal(audio.isAudioRunning(), true);
+});
+
+test('a resume that never settles gives up, and the next beep tries again', async () => {
+  plan.initial = 'suspended';
+  const audio = await loadAudio();
+  plan.hang = true;
+  const first = audio.ensureAudioRunning();
+  const raced = await Promise.race([
+    first.then((running) => `settled:${running}`),
+    new Promise((resolve) => setTimeout(() => resolve('still-pending'), 40)),
+  ]);
+  assert.equal(raced, 'still-pending');
+  assert.equal(await first, false);
+  assert.equal(contexts[0].state, 'suspended');
+  assert.equal(contexts[0].closeCount, 0);
+  assert.equal(contexts[0].resumeCount, 1);
+  assert.equal(audio.isAudioRunning(), false);
+
+  const second = audio.ensureAudioRunning();
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(contexts[0].resumeCount, 2);
+  assert.equal(await second, false);
+
+  plan.hang = false;
+  plan.resume = (ctx) => {
+    ctx.state = 'running';
+  };
+  audio.playStartCue();
+  await flush();
+  assert.equal(contexts[0].state, 'running');
+  assert.equal(contexts[0].starts, 4);
   assert.equal(audio.isAudioRunning(), true);
 });
 
