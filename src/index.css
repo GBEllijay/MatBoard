@@ -22484,6 +22484,14 @@ body:has(main.home--buy) .header-account {
   right: calc(0.9rem + var(--safe-r));
 }
 
+/* The pill stays fixed, so cards scroll under it. Inset card text past the
+   widest label (Iniciar sesión, 138px) plus the 0.9rem corner inset. */
+@media (max-width: 520px) {
+  body:has(main.home--buy) .home--buy .buy__card {
+    padding-right: calc(8.8rem + var(--safe-r));
+  }
+}
+
 /* Preview-only White unlock badge. Pages preview hosts only. */
 .preview-white-badge {
   position: fixed;

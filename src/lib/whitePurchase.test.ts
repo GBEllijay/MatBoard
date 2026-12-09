@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { API_CHECKOUT_PATH, API_ENTITLEMENT_PATH, API_PRODUCT_ID } from '../server/routes.ts';
 import {
@@ -43,6 +44,7 @@ test('buy page lists included tools, browser install, and the Coach and Pro foot
   assert.deepEqual(WHITE_INCLUDED, [
     'Tournament Style BJJ Scoreboard',
     'Fully Customizable Round Timer',
+    'Mock Tournament Brackets with Bracket Roster',
   ]);
   assert.equal(
     WHITE_FEATURES[0],
@@ -54,6 +56,26 @@ test('buy page lists included tools, browser install, and the Coach and Pro foot
     WHITE_UPGRADE_NOTE,
     'Instructor Edition and Pro are in alpha testing. Email advantageappllc@gmail.com to request an alpha code.',
   );
+});
+
+test('Included lists mock tournament brackets with the bracket roster', () => {
+  const bullet = 'Mock Tournament Brackets with Bracket Roster';
+  assert.equal(WHITE_INCLUDED.includes(bullet), true);
+  assert.doesNotMatch(bullet, /\balpha\b/i);
+  const catalogs: Record<string, string> = {
+    'en/common.json': bullet,
+    'ios-en/common.json': bullet,
+    'es-419/common.json': 'Llaves de torneo simulado con el Bracket Roster',
+    'ios-es-419/common.json': 'Llaves de torneo simulado con el Bracket Roster',
+    'pt-BR/common.json': 'Chaves de torneio simulado com o Bracket Roster',
+    'ios-pt-BR/common.json': 'Chaves de torneio simulado com o Bracket Roster',
+    'ja/common.json': '模擬トーナメントのトーナメント表とBracket Roster',
+    'ios-ja/common.json': '模擬トーナメントのトーナメント表とBracket Roster',
+  };
+  for (const [file, value] of Object.entries(catalogs)) {
+    const bag = JSON.parse(readFileSync(new URL(`../locales/${file}`, import.meta.url), 'utf8')) as Record<string, string>;
+    assert.equal(bag.featureMockBrackets, value, file);
+  }
 });
 
 test('client and server agree on product id and API paths', () => {

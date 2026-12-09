@@ -16,7 +16,11 @@ import {
 } from './purchases';
 
 const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software';
-const INCLUDED = ['Tournament Style BJJ Scoreboard', 'Fully Customizable Round Timer'] as const;
+const INCLUDED = [
+  'Tournament Style BJJ Scoreboard',
+  'Fully Customizable Round Timer',
+  'Mock Tournament Brackets with Bracket Roster',
+] as const;
 const FEATURES = [
   'Runs on this iPhone or iPad.',
   'Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring.',

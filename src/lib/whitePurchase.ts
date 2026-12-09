@@ -43,6 +43,7 @@ export const WHITE_BUY_SUBTITLE = 'BJJ scoreboard, round timer, and mock tournam
 export const WHITE_INCLUDED = [
   'Tournament Style BJJ Scoreboard',
   'Fully Customizable Round Timer',
+  'Mock Tournament Brackets with Bracket Roster',
 ] as const;
 
 export const WHITE_FEATURES = [
