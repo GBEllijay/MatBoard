@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
+import { ScoreboardVoiceFlash, useScoreboardVoice, VoiceCommandsField } from '../components/VoiceCommandsToggle';
 import { FullscreenChip } from '../components/FullscreenChip';
 import { PhotoLetterbox } from '../components/PhotoLetterbox';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
@@ -92,6 +93,7 @@ export function MatchDisplayPage() {
 
   useBoutQuerySync();
   useBracketOutcomeReturn();
+  useScoreboardVoice();
   useVisibleViewportHeight();
   useWakeLock(match.running);
   useIosKeepAwake(match.running);
@@ -216,6 +218,7 @@ export function MatchDisplayPage() {
       onClick={onBoardClick}
     >
       <IosPreviewNote overlay />
+      <ScoreboardVoiceFlash />
       {customUrl ? (
         <>
           <PhotoLetterbox src={customUrl} className="display__skin-bg" customSkin />
@@ -231,6 +234,7 @@ export function MatchDisplayPage() {
           )}
         </div>
         <div className="display__chrome-end">
+          <VoiceCommandsField surface="scoreboard" compact />
           <ScoreboardSkinPicker />
           {fs.active ? null : (
             <FullscreenChip

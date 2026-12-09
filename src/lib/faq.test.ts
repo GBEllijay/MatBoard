@@ -86,8 +86,18 @@ test('skip rest and voice commands are separate Scoreboard questions', () => {
   );
   assert.deepEqual(
     filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id),
-    ['round-timer-voice'],
+    ['round-timer-voice', 'scoreboard-voice'],
   );
+  const boardVoice = FAQ_ENTRIES.find((entry) => entry.id === 'scoreboard-voice');
+  assert.ok(boardVoice);
+  assert.equal(FAQ_ENTRIES[restAt + 2]?.id, 'scoreboard-voice');
+  assert.equal(boardVoice.category, 'Scoreboard');
+  assert.equal(boardVoice.question, 'How do I use voice commands on the scoreboard?');
+  assert.match(boardVoice.paragraphs.join('\n'), /do not say Advantage first/);
+  assert.match(boardVoice.paragraphs.join('\n'), /blue three/);
+  assert.match(boardVoice.paragraphs.join('\n'), /Scratch that/);
+  assert.match(boardVoice.paragraphs.join('\n'), /Next match loads the next unplayed/);
+  assert.equal(/alpha|Student|Coach|Instructor|\bPro\b/i.test([boardVoice.question, ...boardVoice.paragraphs].join('\n')), false);
 });
 
 test('phone and browser answers: Safari on iPhone, Home Screen, private browsing, Android install', () => {

@@ -1,0 +1,183 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { dispatchMatch, getMatch, defaultMatch } from './matchStore.ts';
+import {
+  getTournament,
+  nextUnplayedMatchId,
+  resetTournament,
+  setCompetitorCount,
+} from './tournamentStore.ts';
+import {
+  applyScoreboardVoiceCommand,
+  handleScoreboardTranscript,
+  resetScoreboardVoiceForTests,
+} from './scoreboardVoiceApply.ts';
+
+function memoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, value);
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+  };
+}
+
+function freshBoard(): void {
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: memoryStorage(),
+    configurable: true,
+  });
+  resetTournament();
+  dispatchMatch({ type: 'replace', state: defaultMatch() });
+  resetScoreboardVoiceForTests();
+}
+
+test('voice penalties follow the adult and kids ladders, and scratch that undoes them', () => {
+  freshBoard();
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Adult Blue Belt' });
+
+  applyScoreboardVoiceCommand({ kind: 'penalty', side: 'blue' });
+  assert.equal(getMatch().blue.disadvantages, 1);
+  assert.equal(getMatch().white.advantages, 0);
+  assert.equal(getMatch().white.points, 0);
+
+  applyScoreboardVoiceCommand({ kind: 'penalty', side: 'blue' });
+  assert.equal(getMatch().white.advantages, 1);
+  applyScoreboardVoiceCommand({ kind: 'penalty', side: 'blue' });
+  assert.equal(getMatch().blue.disadvantages, 3);
+  assert.equal(getMatch().white.points, 2);
+  assert.equal(getMatch().outcome, null);
+
+  applyScoreboardVoiceCommand({ kind: 'penalty', side: 'blue' });
+  assert.equal(getMatch().blue.disadvantages, 4);
+  assert.equal(getMatch().outcome?.call, 'dq');
+  assert.equal(getMatch().outcome?.side, 'blue');
+  const dq = getMatch().outcome;
+  assert.equal(dq && dq.call === 'dq' ? dq.reason : '', 'technical');
+  assert.equal(getMatch().running, false);
+
+  assert.equal(applyScoreboardVoiceCommand({ kind: 'scratch' }), true);
+  assert.equal(getMatch().blue.disadvantages, 3);
+  assert.equal(getMatch().white.points, 2);
+  assert.equal(getMatch().outcome, null);
+
+  dispatchMatch({ type: 'resetScores' });
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Kids 2 Grey' });
+  for (let i = 0; i < 5; i += 1) {
+    handleScoreboardTranscript('white penalty', 0.9, 10_000 + i * 2_000);
+  }
+  assert.equal(getMatch().white.disadvantages, 5);
+  assert.equal(getMatch().blue.advantages, 1);
+  assert.equal(getMatch().blue.points, 6);
+  assert.equal(getMatch().outcome, null);
+  handleScoreboardTranscript('white penalty', 0.9, 30_000);
+  assert.equal(getMatch().white.disadvantages, 6);
+  assert.equal(getMatch().outcome?.call, 'dq');
+  assert.equal(getMatch().outcome?.side, 'white');
+});
+
+test('points clamp at zero, a tap can be undone, and a later name stays', () => {
+  freshBoard();
+  handleScoreboardTranscript('blue two', 0.9, 1_000);
+  assert.equal(getMatch().blue.points, 2);
+  handleScoreboardTranscript('blue minus five', 0.9, 3_000);
+  assert.equal(getMatch().blue.points, 0, 'minus clamps at zero');
+  handleScoreboardTranscript('scratch that', 0.9, 5_000);
+  assert.equal(getMatch().blue.points, 2);
+
+  dispatchMatch({ type: 'bump', side: 'white', kind: 'points', delta: 1 });
+  dispatchMatch({ type: 'setCompetitor', side: 'white', field: 'name', value: 'Ana' });
+  handleScoreboardTranscript('scratch that', 0.9, 7_000);
+  assert.equal(getMatch().white.points, 0);
+  assert.equal(getMatch().white.name, 'Ana');
+
+  handleScoreboardTranscript('blue one hundred', 0.9, 9_000);
+  assert.equal(getMatch().blue.points, 99);
+});
+
+test('wins, the clock, reset, and next match use the existing match actions', () => {
+  freshBoard();
+  setCompetitorCount(2);
+  dispatchMatch({
+    type: 'loadBracketBout',
+    matchId: 'final-0',
+    blueName: 'Ana',
+    whiteName: 'Bea',
+    blueGym: '',
+    whiteGym: '',
+    round: 'Final',
+    division: 'Adult',
+  });
+  handleScoreboardTranscript('blue win by points', 0.95, 1_000);
+  assert.equal(getMatch().outcome?.call, 'win');
+  const win = getMatch().outcome;
+  assert.equal(win && win.call === 'win' ? win.method : '', 'points');
+  assert.equal(getMatch().outcome?.side, 'blue');
+  assert.equal(getMatch().running, false);
+  assert.equal(getTournament().results['final-0']?.winnerSide, 'a');
+  handleScoreboardTranscript('scratch that', 0.95, 3_000);
+  assert.equal(getMatch().outcome, null);
+  assert.equal(getTournament().results['final-0'], undefined);
+  assert.equal(getMatch().blue.name, 'Ana');
+
+  const duration = getMatch().durationMs;
+  handleScoreboardTranscript('timer start', 0.9, 5_000);
+  assert.equal(getMatch().running, true);
+  handleScoreboardTranscript('timer start', 0.9, 7_000);
+  assert.equal(getMatch().running, true, 'start does not pause');
+  handleScoreboardTranscript('timer pause', 0.9, 9_000);
+  assert.equal(getMatch().running, false);
+  const paused = getMatch().remainingMs;
+  handleScoreboardTranscript('timer plus 5 seconds', 0.9, 11_000);
+  assert.equal(getMatch().remainingMs, paused + 5_000);
+  handleScoreboardTranscript('timer minus 2 seconds', 0.9, 13_000);
+  assert.equal(getMatch().remainingMs, paused + 3_000);
+  handleScoreboardTranscript('timer reset', 0.9, 15_000);
+  assert.equal(getMatch().running, false);
+  assert.equal(getMatch().remainingMs, duration);
+
+  handleScoreboardTranscript('blue three', 0.9, 17_000);
+  handleScoreboardTranscript('reset score', 0.9, 19_000);
+  assert.equal(getMatch().blue.points, 0);
+  handleScoreboardTranscript('blue three', 0.9, 21_000);
+  dispatchMatch({ type: 'adjustClock', deltaMs: -1_000 });
+  handleScoreboardTranscript('reset match', 0.9, 23_000);
+  assert.equal(getMatch().blue.points, 0);
+  assert.equal(getMatch().remainingMs, getMatch().durationMs);
+  assert.equal(getMatch().running, false);
+
+  resetTournament();
+  setCompetitorCount(4);
+  dispatchMatch({ type: 'setBracketMatchId', value: null });
+  const first = nextUnplayedMatchId(getTournament(), null);
+  const second = nextUnplayedMatchId(getTournament(), first);
+  assert.equal(first, 'sf-0');
+  assert.equal(second, 'sf-1');
+  handleScoreboardTranscript('next match', 0.9, 25_000);
+  assert.equal(getMatch().bracketMatchId, 'sf-0');
+  assert.equal(getMatch().running, false);
+  handleScoreboardTranscript('blue four', 0.9, 27_000);
+  assert.equal(getMatch().blue.points, 4);
+  handleScoreboardTranscript('next match', 0.9, 29_000);
+  assert.equal(getMatch().bracketMatchId, 'sf-1');
+  assert.equal(getMatch().blue.points, 0);
+  assert.equal(getMatch().white.points, 0);
+  assert.equal(getMatch().running, false);
+  assert.equal(getMatch().remainingMs, getMatch().durationMs);
+
+  handleScoreboardTranscript('blue three', 0.9, 31_000);
+  handleScoreboardTranscript('blue three', 0.9, 31_400);
+  assert.equal(getMatch().blue.points, 3, 'a duplicate final does not score twice');
+  handleScoreboardTranscript('go blue', 0.9, 33_000);
+  assert.equal(getMatch().blue.points, 3);
+  handleScoreboardTranscript('blue two white two', 0.2, 35_000);
+  assert.equal(getMatch().blue.points, 3);
+  assert.equal(getMatch().white.points, 0);
+});

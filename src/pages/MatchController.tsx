@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Chrome } from '../components/Chrome';
+import { ScoreboardVoiceFlash, useScoreboardVoice, VoiceCommandsField } from '../components/VoiceCommandsToggle';
 import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { ScoreboardSkinSwitcher } from '../components/ScoreboardSkinSwitcher';
 import { Sheet } from '../components/Sheet';
@@ -77,6 +78,7 @@ export function MatchControllerPage() {
 
   useBoutQuerySync();
   useBracketOutcomeReturn();
+  useScoreboardVoice();
 
   useEffect(() => {
     const focus = parseDisplayFocus(focusParam);
@@ -125,6 +127,7 @@ export function MatchControllerPage() {
   return (
     <main className={`controller ${scoreboardSkinClass(skin)}${board.kidsSkin ? ` ${kidsBoardClass(board.kidsSkin)}` : ''}${suite.fromSuite ? ' origin-suite' : ''}`}>
       <IosPreviewNote overlay />
+      <ScoreboardVoiceFlash />
       <PlayExitMark to={suite.homePath} />
       {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
       <Chrome
@@ -195,6 +198,7 @@ export function MatchControllerPage() {
           <button type="button" className="btn btn--ghost" onClick={() => dispatchMatch({ type: 'resetScores' })}>
             {t('scoreboard:resetScores')}</button>
         </div>
+        <VoiceCommandsField surface="scoreboard" />
         <WheelPicker
           label={t('scoreboard:matchLength')}
           value={match.durationMs}

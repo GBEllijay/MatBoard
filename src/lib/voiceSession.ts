@@ -5,6 +5,7 @@ import {
   nextVoiceSwitchState,
   readVoiceCommandsEnabled,
   voiceArmActive,
+  parseVoiceCommand,
   voiceCommandsOffered,
   voiceTimerAction,
   voiceUiAfterPageHide,
@@ -73,7 +74,11 @@ export function subscribeVoiceUi(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
+export type VoiceSurface = 'timer' | 'scoreboard';
+
 let refs = 0;
+const surfaceRefs: Record<VoiceSurface, number> = { timer: 0, scoreboard: 0 };
+let activeSurface: VoiceSurface = 'timer';
 let armedAt: number | null = null;
 let autoOffTimer: ReturnType<typeof setTimeout> | null = null;
 let controller: VoiceListenController | null = null;
@@ -118,6 +123,17 @@ function ensureController(): VoiceListenController {
     visible: pageVisible,
     createRecognition: browserRecognition,
     onCommand: (command) => dispatchVoiceCommand(command),
+    interpret: (transcript, confidence) => {
+      if (activeSurface === 'scoreboard') {
+        // Loaded only on the scoreboard so the round-timer session does not pull match code.
+        void import('./scoreboardVoiceApply.ts').then((mod) => {
+          mod.handleScoreboardTranscript(transcript, confidence);
+        });
+        return;
+      }
+      const command = parseVoiceCommand(transcript);
+      if (command) dispatchVoiceCommand(command);
+    },
     onListening: (listening) => setUi({ listening }),
     onHeard: (phrase) => setUi({ lastHeard: phrase }),
     onError: (code) => {
@@ -208,9 +224,12 @@ export function applyVoiceSwitchTap(turnOn = !ui.armed): void {
  * Listening never starts here. A hop between those two pages keeps an arm.
  * Leaving both stops the microphone and forgets the arm. The saved switch stays.
  */
-export function retainVoiceSession(): () => void {
+export function retainVoiceSession(surface: VoiceSurface = 'timer'): () => void {
   bindStorage();
   refs += 1;
+  surfaceRefs[surface] += 1;
+  activeSurface = surface;
+  if (surface === 'scoreboard') void import('./scoreboardVoiceApply.ts');
   const onVisibility = () => controller?.sync();
   const onPageHide = () => {
     armedAt = null;
@@ -228,6 +247,9 @@ export function retainVoiceSession(): () => void {
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
     if (typeof window !== 'undefined') window.removeEventListener('pagehide', onPageHide);
     refs -= 1;
+    surfaceRefs[surface] = Math.max(0, surfaceRefs[surface] - 1);
+    if (surfaceRefs.scoreboard > 0) activeSurface = 'scoreboard';
+    else if (surfaceRefs.timer > 0) activeSurface = 'timer';
     queueMicrotask(() => {
       if (refs > 0) return;
       armedAt = null;

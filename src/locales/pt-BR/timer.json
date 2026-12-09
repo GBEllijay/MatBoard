@@ -23,6 +23,7 @@
   "phaseLabelExit": "{{phase}} · {{round}}. Toque para sair da tela cheia",
   "phaseLabelEnter": "{{phase}} · {{round}}. Toque para tela cheia",
   "voiceSwitch": "Toque no botão uma vez. Espere o rótulo azul Ouvindo e depois diga \"Advantage, iniciar\", \"Advantage, parar\", \"Advantage, pausar\", \"Advantage, continuar\", \"Advantage, zerar\" ou \"Advantage, próximo round\". No Chrome e no Edge, o navegador envia a fala para o Google ou a Microsoft reconhecer. O Advantage nunca grava nem guarda áudio.",
+  "scoreboardVoiceSwitch": "",
   "openRounds": "Abrir Rounds",
   "rounds": "Rounds",
   "roundCount": "Rounds",

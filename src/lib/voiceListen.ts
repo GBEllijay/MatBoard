@@ -27,8 +27,22 @@ export type VoiceRecognition = {
 
 export type VoiceResultEvent = {
   resultIndex: number;
-  results: ArrayLike<{ isFinal?: boolean; 0?: { transcript?: string } }>;
+  results: ArrayLike<{ isFinal?: boolean; 0?: { transcript?: string; confidence?: number } }>;
 };
+
+/** Confidence attached to a transcript, when the browser reported one. */
+export function voiceTranscriptConfidence(event: VoiceResultEvent, transcript: string): number | null {
+  const want = normalizeVoiceTranscript(transcript);
+  const length = event.results?.length ?? 0;
+  for (let i = 0; i < length; i += 1) {
+    const alternative = event.results[i]?.[0];
+    if (!alternative || normalizeVoiceTranscript(alternative.transcript ?? '') !== want) continue;
+    return typeof alternative.confidence === 'number' && Number.isFinite(alternative.confidence)
+      ? alternative.confidence
+      : null;
+  }
+  return null;
+}
 
 /** Consecutive empty continuous sessions inside this window fall back to one-shot recognition. */
 const CONTINUOUS_EMPTY_ENDS = 2;
@@ -89,6 +103,8 @@ export function createVoiceListenController(deps: {
   visible: () => boolean;
   createRecognition: () => VoiceRecognition;
   onCommand: (command: VoiceCommand) => void;
+  /** When set, the phrase is handled here instead of the round-timer parser. */
+  interpret?: (transcript: string, confidence: number | null) => void;
   /** True only after the recognition reports audio (onaudiostart, or onstart when that is all the browser fires). */
   onListening: (listening: boolean) => void;
   onBlocked?: () => void;
@@ -186,6 +202,10 @@ export function createVoiceListenController(deps: {
         emptyEnds = [];
         for (const transcript of transcripts) {
           deps.onHeard?.(transcript);
+          if (deps.interpret) {
+            deps.interpret(transcript, voiceTranscriptConfidence(event, transcript));
+            continue;
+          }
           const command = parseVoiceCommand(transcript);
           if (command) deps.onCommand(command);
         }

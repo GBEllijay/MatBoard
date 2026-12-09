@@ -194,6 +194,7 @@ export const BACKUP_REGISTRY: readonly RegistryEntry[] = [
   { key: 'advantage.account.reference', excluded: 'secret', why: 'Support reference; the packet manifest carries it as accountId' },
   { key: 'advantage.ownerTest.v1', excluded: 'secret', why: 'Owner test grant' },
   { key: 'advantage.signOut.cleanup.v1', excluded: 'ephemeral', why: 'Sign-out cleanup marker' },
+  { key: 'matboard.scoreboardVoice.heard.v1', excluded: 'ephemeral', why: 'Last scoreboard voice phrase, so two open scoreboards do not count one call-out twice. It is not a setting.' },
   { key: 'advantage.whiteUnlocked', excluded: 'secret', why: 'Unlock flag' },
   { key: 'advantage.whiteExpiresAt', excluded: 'secret', why: 'Unlock expiry' },
   { key: 'advantage.whiteRelocked', excluded: 'secret', why: 'Relock flag' },

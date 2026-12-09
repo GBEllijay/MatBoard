@@ -306,6 +306,7 @@ timer:phaseAriaWebEnter,{{phase}} · {{round}}. Tap for fullscreen. Hold 3 secon
 timer:phaseLabelExit,{{phase}} · {{round}}. Tap to exit fullscreen,Round timer · phase label,
 timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,Round timer · phase label,
 timer:voiceSwitch,"Tap the switch once. Wait for the blue Listening label, then say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Round timer · voice helper. Web only; not in the iOS bundle,
+timer:scoreboardVoiceSwitch,"Tap the switch once. Wait for the blue Listening label, then say the color and the call, such as ""blue three"" or ""white advantage"". Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Scoreboard voice switch. Website only; the iOS catalog drops it because it says browser,
 timer:openRounds,Open Rounds,RoundsCard · accessibility,
 timer:rounds,Rounds,RoundsCard · strong,16
 timer:roundCount,Rounds,,

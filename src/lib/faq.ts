@@ -64,6 +64,16 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     keywords: 'voice advantage start stop pause resume reset',
   },
   {
+    id: 'scoreboard-voice',
+    category: 'Scoreboard',
+    question: 'How do I use voice commands on the scoreboard?',
+    paragraphs: [
+      'Voice commands on the scoreboard use the same listening switch as the round timer. They are off until you turn them on. On the scoreboard, do not say Advantage first, because advantage is a score. Start with blue or white. Blue is the top name on a bracket card. White is the bottom name.',
+      'Say blue three or white two for points, blue minus two to take points away, blue advantage, blue penalty, blue DQ medical, blue DQ technical, blue win by submission, blue win by referee decision, or blue win by points. The timer hears timer start, timer stop, timer plus 5 seconds, timer minus 5 seconds, and timer reset. Scratch that undoes the last change. Reset score clears the scores. Reset match clears the scores and the clock. Next match loads the next unplayed bracket match and leaves the clock stopped. A phrase that names both colors is ignored. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
+    ],
+    keywords: 'voice blue white points penalty timer scratch scoreboard',
+  },
+  {
     id: 'built-for-safari',
     category: 'Phone and browser',
     question: 'Which browser should I use on my phone?',

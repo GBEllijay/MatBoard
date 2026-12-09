@@ -225,6 +225,9 @@
   "timer:voiceSwitch": {
     "context": "Round timer · voice helper. Web only; not in the iOS bundle"
   },
+  "timer:scoreboardVoiceSwitch": {
+    "context": "Scoreboard voice switch. Website only; the iOS catalog drops it because it says browser"
+  },
   "brackets:winnerSemifinal": {
     "context": "Bracket · empty slot",
     "maxLength": 28
