@@ -23,12 +23,15 @@ test('/products title is centered on the card column at narrow and portrait widt
   assert.match(css, /@media \(min-width: 740px\) and \(orientation: landscape\), \(min-width: 1100px\) \{[\s\S]*?\.home__mark \{[^}]*text-align: left;/);
 });
 
-test('/products center logo is a router link to the homepage', () => {
-  assert.match(home, /<HomeMark to="\/" motto=\{HOME_MOTTO\}/);
+test('/products center logo stays on the editions ladder for an alpha tester and on the storefront for a public visitor', () => {
+  assert.match(home, /const homeTo = useAlphaHomePath\(\)/);
+  assert.match(home, /<HomeMark to=\{homeTo\} motto=\{HOME_MOTTO\}/);
+  assert.doesNotMatch(home, /<HomeMark to="\/"/);
 });
 
-test('/products has a top-left back mark that falls back to the homepage', () => {
-  assert.match(home, /<HistoryBackMark fallback="\/" \/>/);
+test('/products has a top-left back mark that falls back to the same home target', () => {
+  assert.match(home, /<HistoryBackMark fallback=\{homeTo\} \/>/);
+  assert.doesNotMatch(home, /<HistoryBackMark fallback="\/"/);
   assert.match(back, /className="play-exit play-exit--history"/);
   assert.match(back, /aria-label="Back"/);
   assert.match(back, /to=\{fallback\}/);

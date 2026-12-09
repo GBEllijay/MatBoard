@@ -215,7 +215,7 @@ test('an alpha tester still gets the tester footer, and the legal article stays 
   assertLegalPage(page.host, WEB_TERMS_MARKDOWN, WEB_TERMS_HEADINGS, 'all');
   assert.match(page.host.textContent ?? '', /Alpha test login/);
   const login = [...page.host.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Alpha test login');
-  assert.equal(login?.getAttribute('href'), '/account');
+  assert.equal(login?.getAttribute('href'), '/products');
   unmount(page);
   setStudentEditionUnlocked(false);
   clearEntitlementToken();

@@ -267,7 +267,7 @@ test('HeaderAccount is hidden on Media Console playback and stays on the Pro men
 });
 
 test('the products page keeps mid-page Account and Sign out, and gets the pinned header too', () => {
-  assert.match(homePage, /<HistoryBackMark fallback="\/" \/>/);
+  assert.match(homePage, /<HistoryBackMark fallback=\{homeTo\} \/>/);
   assert.match(homePage, /<AccountLink \/>/);
   assert.match(homePage, /<SignOutButton \/>/);
   assert.doesNotMatch(header, /HIDDEN_PATHS = new Set\(\[[^\]]*\'\/products\'/);
