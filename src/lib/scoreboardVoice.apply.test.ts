@@ -215,3 +215,20 @@ test('a plain match takes a submission win, and time starts and stops the clock'
   const method = getMatch().outcome;
   assert.equal(method && method.call === 'win' ? method.method : '', 'submission');
 });
+
+test('a parou-like word only stops, and stopping an already stopped clock does nothing', () => {
+  freshBoard();
+  assert.equal(getMatch().running, false);
+  assert.equal(handleScoreboardTranscript('bottle, stop', 0.95, 1_000).verdict, 'Ignored: clock already stopped');
+  assert.equal(getMatch().running, false);
+  assert.equal(handleScoreboardTranscript('pato, fight', 0.95, 3_000).verdict, 'Ignored: not a command');
+  assert.equal(getMatch().running, false);
+  assert.equal(handleScoreboardTranscript('kombucha', 0.95, 4_000).verdict, 'Ignored: not a command');
+  const started = handleScoreboardTranscript('kombuch, fight', 0.95, 5_000);
+  assert.equal(started.verdict, 'Accepted: kombuch');
+  assert.equal(getMatch().running, true);
+  assert.equal(handleScoreboardTranscript('bottle, stop', 0.95, 7_000).verdict, 'Accepted: bottle');
+  assert.equal(getMatch().running, false);
+  assert.equal(handleScoreboardTranscript('pato, stop', 0.95, 9_000).verdict, 'Ignored: clock already stopped');
+  assert.equal(getMatch().running, false);
+});

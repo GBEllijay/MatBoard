@@ -20,7 +20,7 @@
   "stopPausesARunningRoundDuringRestNext": "「Stop」で進行中のラウンドを一時停止します。休憩中は「Next round」と「Skip rest」で次のラウンドが始まります。ラウンド中は時計に影響しません。",
   "tapTheRoundLineForFullscreen": "ラウンド表示をタップすると全画面になります。",
   "voiceCommands": "音声コマンド",
-  "turnOnVoiceCommandsThenSay": "チェックボックスを一度タップし、青い「聞き取り中」が出てから、次のように話します。時計を始めるには「Combate, fight!」、止めるには「Parou, stop!」と言います。",
+  "turnOnVoiceCommandsThenSay": "チェックボックスを一度タップし、青い「聞き取り中」が出てから、次のように話します。時計を始めるには「Combate, fight!」、止めるには「Parou, stop!」と言います。つづりだけでなく、聞こえた音でも判別します。",
   "advantageStart": "Advantage, start",
   "advantageStop": "Advantage, stop",
   "advantagePause": "Advantage, pause",

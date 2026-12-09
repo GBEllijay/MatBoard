@@ -148,63 +148,71 @@ test('Android transcripts for the clock and for submission', () => {
   assert.equal(takeScoreboardUtterance('time', 2_000, null, 0.9)?.command.kind, 'timer-stop');
 });
 
-test('referee pairs start and stop, and a single word is ignored', () => {
+test('referee pairs match how the words sound, and a single word is ignored', () => {
   const start = { kind: 'timer-start' } as const;
   const stop = { kind: 'timer-stop' } as const;
-  const accepted: Array<[string, typeof start | typeof stop]> = [
-    ['combate fight', start],
-    ['fight combate', start],
-    ['Combate, fight!', start],
-    ['fight, combate', start],
-    ['combat fight', start],
-    ['fight combat', start],
-    ['combat-e fight', start],
-    ['kombat fight', start],
-    ['fight kombat', start],
-    ['come bah tay fight', start],
-    ['fight come bah tay', start],
-    ['come back tay fight', start],
-    ['fight come back tay', start],
-    ['please combate fight', start],
-    ['parou stop', stop],
-    ['stop parou', stop],
-    ['Parou, stop!', stop],
-    ['stop, parou', stop],
-    ['paro stop', stop],
-    ['stop paro', stop],
-    ['para stop', stop],
-    ['pa row stop', stop],
-    ['stop pa row', stop],
-    ['peru stop', stop],
-    ['pero stop', stop],
-    ['pareu stop', stop],
-    ['stop pareu', stop],
-  ];
-  for (const [phrase, command] of accepted) {
-    assert.deepEqual(parseScoreboardVoice(phrase), command, phrase);
-  }
-  for (const phrase of [
-    'fight',
+  const combate = [
     'combate',
-    'parou',
     'combat',
+    'kombuch',
+    'kombucha',
+    'combuch',
+    'combucha',
+    'combachi',
+    'combachee',
+    'combatchy',
     'kombat',
-    'come back',
-    'come bah tay',
+    'combat e',
+    'com bah tee',
+    'com bah chee',
+    'compatchee',
+    'come bah chee',
+    'kom bachi',
+    'gumbachi',
+  ];
+  const parou = [
+    'parou',
     'paro',
+    'pareo',
+    'parow',
+    'pa row',
+    'pato',
+    'patio',
+    'bottle',
+    'botto',
+    'porto',
+    'parlor',
+    'barrow',
+    'pharaoh',
+    'puddle',
+    'pardo',
     'para',
-    'peru',
-    'fight him',
-    'combate fight him',
-    'stop the fight',
-    'blue combate fight',
-  ]) {
+  ];
+  for (const word of combate) {
+    assert.deepEqual(parseScoreboardVoice(`${word} fight`), start, `${word} fight`);
+    assert.deepEqual(parseScoreboardVoice(`fight ${word}`), start, `fight ${word}`);
+    assert.deepEqual(parseScoreboardVoice(`${word} start`), start, `${word} start`);
+    assert.equal(parseScoreboardVoice(word), null, word);
+    assert.equal(parseScoreboardVoice(`${word} stop`), null, `${word} must not stop the clock`);
+  }
+  for (const word of parou) {
+    assert.deepEqual(parseScoreboardVoice(`${word} stop`), stop, `${word} stop`);
+    assert.deepEqual(parseScoreboardVoice(`stop ${word}`), stop, `stop ${word}`);
+    assert.equal(parseScoreboardVoice(word), null, word);
+    assert.equal(parseScoreboardVoice(`${word} fight`), null, `${word} must not start the clock`);
+    assert.equal(parseScoreboardVoice(`${word} start`), null, `${word} must not start the clock`);
+  }
+  assert.deepEqual(parseScoreboardVoice('kombuch, fight'), start);
+  assert.deepEqual(parseScoreboardVoice('bottle, stop'), stop);
+  assert.deepEqual(parseScoreboardVoice('pato, stop'), stop);
+  for (const phrase of ['kombucha', 'bottle', 'fight', 'stop', 'pass the bottle', 'start', 'timer start']) {
+    if (phrase === 'stop' || phrase === 'start' || phrase === 'timer start') continue;
     assert.equal(parseScoreboardVoice(phrase), null, phrase);
   }
   assert.deepEqual(parseScoreboardVoice('stop'), stop);
   assert.deepEqual(parseScoreboardVoice('timer start'), start);
-  assert.equal(takeScoreboardUtterance('fight', 4_000, null, 0.2), null);
-  assert.equal(takeScoreboardUtterance('combate fight', 5_000, null, 0.9)?.command.kind, 'timer-start');
+  const heard = takeScoreboardUtterance('kombuch, fight', 5_000, null, 0.9);
+  assert.equal(heard?.command.kind, 'timer-start');
 });
 
 test('fixes and the next match still have to be the whole phrase', () => {

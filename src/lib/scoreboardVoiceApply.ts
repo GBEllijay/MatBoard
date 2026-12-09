@@ -1,4 +1,5 @@
 import { declareMatchOutcome, linkedBracketMatchId, openBracketBout } from './bracketBout.ts';
+import { matchRefereeClock } from './refereeClock.ts';
 import { normalizeVoiceTranscript } from './voiceCommands.ts';
 import { dispatchMatch, getMatch, scoreboardCanUndo } from './matchStore.ts';
 import { showScoreboardVoiceBanner } from './scoreboardVoiceBanner.ts';
@@ -144,5 +145,9 @@ export function handleScoreboardTranscript(
     return heard('Ignored: nothing changed');
   }
   showScoreboardVoiceBanner(scoreboardVoiceLabel(command), now);
+  const referee = matchRefereeClock(phrase);
+  if (referee && ((referee.action === 'start' && command.kind === 'timer-start') || (referee.action === 'stop' && command.kind === 'timer-stop'))) {
+    return heard(`Accepted: ${referee.variant}`);
+  }
   return heard('Accepted');
 }

@@ -231,10 +231,16 @@ test('round timer options have no Fullscreen checkbox, and Rounds opens the time
   await context.close();
 });
 
-test('the Advantage back button does not cover controller text while scrolling at 412x915', async ({ page }) => {
+for (const viewport of [
+  { width: 412, height: 915 },
+  { width: 390, height: 844 },
+  { width: 915, height: 412 },
+] as const) {
+  test(`the Advantage back button does not cover controller text while scrolling at ${viewport.width}x${viewport.height}`, async ({ page }) => {
   await unlock(page);
-  await page.setViewportSize({ width: 412, height: 915 });
+  await page.setViewportSize(viewport);
   await page.goto('/match/control?from=white', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('10-second warning')).toBeVisible();
   const back = page.locator('main.controller .play-exit');
   await expect(back).toBeVisible();
   const hits = await page.evaluate(() => {
@@ -265,8 +271,9 @@ test('the Advantage back button does not cover controller text while scrolling a
     }
     return found;
   });
-  expect(hits).toEqual([]);
-});
+  expect(hits, hits.join('; ')).toEqual([]);
+  });
+}
 
 test('reopening a paused mid-match does not bring out Master Carlos', async ({ page }) => {
   await unlock(page);
