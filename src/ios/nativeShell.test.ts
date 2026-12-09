@@ -133,7 +133,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /advantage\.roundCommands\.v1/);
   assert.match(intents, /retainUntilConsumed: true/);
   assert.match(intents, /NSLog\("Advantage round command:/);
-  assert.equal((intents.match(/static var openAppWhenRun: Bool \{ true \}/g) ?? []).length, 6);
+  assert.equal((intents.match(/static var openAppWhenRun: Bool \{ true \}/g) ?? []).length, 10);
   assert.match(intents, /struct NextRoundIntent/);
   assert.match(intents, /prepare\("next"/);
   assert.match(intents, /dialog: "Next round\."/);
@@ -209,14 +209,25 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     assert.match(intents, phrase);
   }
   const phraseBlocks = [...intents.matchAll(/phrases: \[([\s\S]*?)\]/g)].map((match) => match[1]);
-  assert.equal(phraseBlocks.length, 6);
+  assert.equal(phraseBlocks.length, 10);
   for (const block of phraseBlocks) {
     const count = (block.match(/\\\(\.applicationName\)/g) ?? []).length;
     assert.ok(count > 0 && count <= 10);
   }
-  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 45);
+  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 53);
+  assert.match(intents, /plus \\\(points\.spoken\)/);
+  assert.match(intents, /board points/);
+  assert.match(intents, /board \\\(kind\)/);
+  assert.match(intents, /"penalty"/);
+  assert.match(intents, /board undo/);
+  assert.match(intents, /board match-start/);
+  assert.match(intents, /board match-stop/);
+  assert.match(intents, /Combate fight/);
+  assert.match(intents, /Parou stop/);
+  assert.doesNotMatch(intents, /"Combate \\\(\.applicationName\)"|"Parou \\\(\.applicationName\)"/);
   assert.match(intents, /There is no named preset list/);
-  assert.doesNotMatch(intents, /AppEnum|StartPreset|remaining|score/);
+  const roundTimerIntents = intents.slice(0, intents.indexOf('enum ScoreSide'));
+  assert.doesNotMatch(roundTimerIntents, /AppEnum|StartPreset|remaining|score/);
   assert.match(intents, /func drainRoundCommands/);
   assert.match(delegate, /AdvantageDevicePlugin\(\)/);
   assert.match(delegate, /AdvantageRoundCommandsPlugin\(\)/);
