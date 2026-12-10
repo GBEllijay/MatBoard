@@ -5376,7 +5376,12 @@ label {
   color: var(--muted);
 }
 
-/* Same type as the instructions panel: help copy inside a controller fieldset. */
+/* Same underline as Instructions & suggestions. The phrase list stays in the sheet. */
+.siri-help__open {
+  margin: 0.45rem 0.15rem 0.15rem;
+}
+
+/* Same type as the instructions panel: help copy inside the help sheet. */
 .siri-help h4 {
   margin: 0.85rem 0 0.3rem;
   color: var(--ink);

@@ -9,6 +9,7 @@
   "skipRest": "Skip rest",
   "duringRestSkipRestStartsTheNextWork": "During rest, Skip rest starts the next work round.",
   "siri": "Siri",
+  "siriVoiceCommands": "Siri voice commands",
   "siriPhrasesAreOnEachController": "Siri phrases for the round timer are in the round timer options. Siri phrases for the scoreboard are on the match controller.",
   "askSiriThePhrasesRegisterAfterTheApp": "Ask Siri. The phrases register after the app is opened once. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard.",
   "startAdvantage": "Start Advantage",

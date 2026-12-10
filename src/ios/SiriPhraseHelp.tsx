@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Sheet } from '../components/Sheet';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { t } from '../i18n/t.ts';
 import {
@@ -9,8 +11,7 @@ import {
 
 function SiriPhraseList({ groups, note }: { groups: SiriPhraseGroup[]; note: string }) {
   return (
-    <fieldset className="siri-help">
-      <legend>{t('help:siri')}</legend>
+    <div className="siri-help">
       <p className="cue-preview-hint">{t('help:askSiriThePhrasesRegisterAfterTheApp')}</p>
       {groups.map((group) => (
         <div key={group.heading}>
@@ -23,18 +24,45 @@ function SiriPhraseList({ groups, note }: { groups: SiriPhraseGroup[]; note: str
         </div>
       ))}
       <p className="cue-preview-hint">{note}</p>
-    </fieldset>
+    </div>
+  );
+}
+
+/** One link. The phrase list lives in the same help sheet the controllers already use. */
+export function SiriCommandsButton({ groups, note }: { groups: SiriPhraseGroup[]; note: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="controller__suggest siri-help__open"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        {t('help:siriVoiceCommands')}</button>
+      <Sheet
+        className="sheet--help"
+        pinClose
+        portal
+        stacked
+        open={open}
+        title={t('help:siriVoiceCommands')}
+        onClose={() => setOpen(false)}
+      >
+        <SiriPhraseList groups={groups} note={note} />
+      </Sheet>
+    </>
   );
 }
 
 /** Round-timer phrases only. */
 export function TimerSiriHelp() {
   if (!IOS_WHITE_BUNDLE) return null;
-  return <SiriPhraseList groups={TIMER_SIRI_GROUPS} note={t('help:stopPausesARunningRoundDuringRestNext')} />;
+  return <SiriCommandsButton groups={TIMER_SIRI_GROUPS} note={t('help:stopPausesARunningRoundDuringRestNext')} />;
 }
 
 /** Scoreboard phrases only. */
 export function ScoreboardSiriHelp() {
   if (!IOS_WHITE_BUNDLE) return null;
-  return <SiriPhraseList groups={SCOREBOARD_SIRI_GROUPS} note={SCOREBOARD_SIRI_NOTE} />;
+  return <SiriCommandsButton groups={SCOREBOARD_SIRI_GROUPS} note={SCOREBOARD_SIRI_NOTE} />;
 }

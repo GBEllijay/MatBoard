@@ -348,8 +348,8 @@ export function MatchControllerPage() {
         }}
       />
 
-      <ScoreboardSiriHelp />
       <section className="controller__help">
+        <ScoreboardSiriHelp />
         <button
           type="button"
           className="controller__suggest"

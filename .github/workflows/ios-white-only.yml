@@ -33,6 +33,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Siri voice commands open and close
+        run: node scripts/run-siri-phrase-help.mjs
+
       - name: Build the White iOS web bundle
         run: npm run build:ios
 

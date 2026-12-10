@@ -85,8 +85,15 @@ test('the round timer lists only timer phrases, and the match controller lists o
   const match = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
   const help = readFileSync(new URL('./SiriPhraseHelp.tsx', import.meta.url), 'utf8');
   assert.match(timerOptions, /<VoiceCommandsField \/>\s*<TimerSiriHelp \/>/);
-  assert.match(match, /<ScoreboardSiriHelp \/>/);
+  assert.match(match, /<section className="controller__help">\s*<ScoreboardSiriHelp \/>/);
   assert.match(help, /if \(!IOS_WHITE_BUNDLE\) return null/);
+  assert.match(help, /help:siriVoiceCommands/);
+  assert.match(help, /className="sheet--help"/);
+  assert.match(help, /pinClose/);
+  assert.match(help, /onClose=\{\(\) => setOpen\(false\)\}/);
+  assert.equal(help.includes('<fieldset'), false);
+  assert.doesNotMatch(timerOptions, /Start Advantage|Blue two on Advantage/);
+  assert.doesNotMatch(match, /Blue two on Advantage|Start Advantage/);
 
   const timer = TIMER_SIRI_GROUPS.flatMap((group) => group.lines);
   const board = SCOREBOARD_SIRI_GROUPS.flatMap((group) => group.lines);
