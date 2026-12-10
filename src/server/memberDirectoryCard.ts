@@ -83,7 +83,14 @@ function box(style: Record<string, string | number>, ...children: Array<ReactNod
 }
 
 function text(value: string, style: Record<string, string | number>): ReactNode {
-  return createElement('div', { style: { display: 'flex', fontFamily: 'Inter', ...style } }, value);
+  const lines = value.split('\n');
+  if (lines.length === 1) return createElement('div', { style: { display: 'flex', fontFamily: 'Inter', ...style } }, value);
+  const width = style.width;
+  return createElement(
+    'div',
+    { style: { display: 'flex', flexDirection: 'column', fontFamily: 'Inter', width } },
+    ...lines.map((line) => createElement('div', { style: { display: 'flex', fontFamily: 'Inter', ...style } }, line)),
+  );
 }
 
 type QrArt = { href: string; side: number };
@@ -171,14 +178,115 @@ function memberMark(model: DirectoryCardModel, maxSide = 400): ReactNode {
   );
 }
 
-function fitName(name: string, width: number): { text: string; size: number } {
-  let size = 140;
-  while (size > 88) {
-    if (name.length <= charsPerLine(width, size)) return { text: name, size };
-    size -= 4;
+/**
+ * Inter Bold advance widths, as a fraction of the font size.
+ * A single average (0.46) is too narrow for capitals, so AllSkidUSA.com was drawn past the column and clipped.
+ */
+const BOLD_EM: Record<string, number> = {
+  ' ': 0.237, '.': 0.334, '-': 0.468, '&': 0.672, '/': 0.388, '@': 1.016, '…': 1.002,
+  '0': 0.674, '1': 0.431, '2': 0.630, '3': 0.646, '4': 0.676, '5': 0.622, '6': 0.649, '7': 0.582, '8': 0.651, '9': 0.649,
+  A: 0.747, B: 0.662, C: 0.740, D: 0.722, E: 0.607, F: 0.587, G: 0.750, H: 0.747, I: 0.281, J: 0.584, K: 0.719, L: 0.565, M: 0.932,
+  N: 0.762, O: 0.771, P: 0.648, Q: 0.777, R: 0.657, S: 0.655, T: 0.667, U: 0.732, V: 0.747, W: 1.038, X: 0.738, Y: 0.731, Z: 0.664,
+  a: 0.581, b: 0.630, c: 0.588, d: 0.630, e: 0.596, f: 0.398, g: 0.632, h: 0.623, i: 0.271, j: 0.271, k: 0.580, l: 0.271, m: 0.913,
+  n: 0.623, o: 0.613, p: 0.630, q: 0.630, r: 0.407, s: 0.560, t: 0.366, u: 0.623, v: 0.600, w: 0.850, x: 0.580, y: 0.602, z: 0.573,
+};
+
+function boldEm(char: string): number {
+  const known = BOLD_EM[char];
+  if (known) return known;
+  if (/\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}/u.test(char)) return 1;
+  if (char >= 'A' && char <= 'Z') return 0.78;
+  return 0.65;
+}
+
+/** Width of Inter Bold text at this font size. Used for names and the offer line. */
+export function directoryBoldWidth(value: string, size: number): number {
+  let width = 0;
+  for (const char of value) width += boldEm(char) * size;
+  return width;
+}
+
+function ellipsizeBold(value: string, size: number, width: number): string {
+  if (directoryBoldWidth(value, size) <= width) return value;
+  let kept = '';
+  for (const char of value) {
+    if (directoryBoldWidth(`${kept}${char}…`, size) > width) break;
+    kept += char;
   }
-  if (name.length <= charsPerLine(width, 88) * 3) return { text: name, size: 88 };
-  return { text: clipLines(name, width, 88, 3), size: 88 };
+  return `${kept.trimEnd()}…`;
+}
+
+function chunkWord(word: string, size: number, width: number): string[] {
+  const chunks: string[] = [];
+  let current = '';
+  for (const char of word) {
+    const next = `${current}${char}`;
+    if (current && directoryBoldWidth(next, size) > width) {
+      chunks.push(current);
+      current = char;
+    } else current = next;
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+/** Pack words onto lines. A word wider than the column is broken, then the last line is ellipsized. */
+function wrapBold(value: string, size: number, width: number, maxLines: number): { lines: string[]; fit: boolean } {
+  const pieces = value.trim().split(/\s+/).flatMap((word) => (directoryBoldWidth(word, size) <= width ? [word] : chunkWord(word, size, width)));
+  const lines: string[] = [];
+  let line = '';
+  let index = 0;
+  while (index < pieces.length) {
+    const piece = pieces[index] ?? '';
+    const next = line ? `${line} ${piece}` : piece;
+    if (directoryBoldWidth(next, size) <= width) {
+      line = next;
+      index += 1;
+      continue;
+    }
+    if (!line) {
+      lines.push(ellipsizeBold(piece, size, width));
+      return { lines: lines.slice(0, maxLines), fit: false };
+    }
+    lines.push(line);
+    line = '';
+    if (lines.length === maxLines) break;
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  if (index < pieces.length) {
+    const last = lines.length ? lines[lines.length - 1] ?? '' : '';
+    const replaced = ellipsizeBold(last, size, width);
+    if (lines.length) lines[lines.length - 1] = replaced;
+    else lines.push(replaced);
+    return { lines, fit: false };
+  }
+  return { lines, fit: true };
+}
+
+function fitName(name: string, column: number, maxSize = 140): { text: string; size: number } {
+  const clean = name.trim();
+  const cap = Math.min(140, maxSize);
+  if (cap > 88) {
+    for (let size = cap; size > 88; size -= 4) {
+      if (directoryBoldWidth(clean, size) <= column) return { text: clean, size };
+    }
+  }
+  const size = Math.min(88, cap);
+  const wrapped = wrapBold(clean, size, column, cap > 88 ? 3 : 2);
+  if (wrapped.fit && wrapped.lines.length > 1 && clean.split(/\s+/).every((word) => directoryBoldWidth(word, size) <= column)) {
+    return { text: clean, size };
+  }
+  return { text: wrapped.lines.join('\n'), size };
+}
+
+/** One or two lines for the Member offer headline, measured so the glyphs stay inside the column. */
+export function fitDirectoryHeadline(value: string, column: number): { text: string; size: number } {
+  const start = value.trim().length > 18 ? 110 : 128;
+  for (let size = start; size >= 72; size -= 4) {
+    const wrapped = wrapBold(value, size, column, 2);
+    if (wrapped.fit) return { text: wrapped.lines.join('\n'), size };
+  }
+  return { text: wrapBold(value, 72, column, 2).lines.join('\n'), size: 72 };
 }
 
 const TAGLINE_FLOOR = 40;
@@ -240,15 +348,15 @@ function fitRibbon(value: string, width: number): { text: string; size: number }
   if (!value) return { text: '', size: 48 };
   let size = 52;
   while (size >= 36) {
-    if (value.length <= charsPerLine(width, size)) return { text: value, size };
+    if (directoryBoldWidth(value, size) <= width) return { text: value, size };
     size -= 4;
   }
-  return { text: clipLines(value, width, 36, 1), size: 36 };
+  return { text: ellipsizeBold(value, 36, width), size: 36 };
 }
 
 function codePillWidth(code: string): number {
   if (!code) return 0;
-  return code.length * 26 + 64;
+  return Math.ceil(directoryBoldWidth(code, 40) + 2 * Math.max(0, code.length - 1) + 48);
 }
 
 function planHeight(plan: DirectoryCopyPlan, width: number): number {
@@ -257,7 +365,10 @@ function planHeight(plan: DirectoryCopyPlan, width: number): number {
   if (plan.ribbon || plan.offerCode) {
     height += Math.max(plan.ribbon ? plan.ribbonSize + 12 : 0, plan.offerCode ? 64 : 0);
   }
-  if (plan.showName && plan.name.text) height += lineCount(plan.name.text, width, plan.name.size, 3) * plan.name.size * 1.1;
+  if (plan.showName && plan.name.text) {
+    const lines = plan.name.text.includes('\n') ? plan.name.text.split('\n').length : lineCount(plan.name.text, width, plan.name.size, 3);
+    height += lines * plan.name.size * 1.1;
+  }
   if (plan.showCategory) height += 52;
   if (plan.tagline) height += 16 + lineCount(plan.tagline.text, width, plan.tagline.size, 2) * plan.tagline.size * 1.2;
   if (plan.detail) height += 14 + lineCount(plan.detail, width, 44, 3) * 50;
@@ -294,9 +405,7 @@ export function planDirectoryCopy(input: {
   const tagFloor = Math.max(TAGLINE_FLOOR, input.taglineMin ?? TAGLINE_FLOOR);
   const tagCeil = Math.max(tagFloor, input.taglineMax ?? 64);
   const protectTagline = tagFloor > TAGLINE_FLOOR;
-  let nameSize = input.nameStart ?? 140;
-  let name = fitName(input.fields.businessName, width);
-  name = { text: name.text, size: Math.min(name.size, nameSize) };
+  let name = fitName(input.fields.businessName, width, input.nameStart ?? 140);
   const fullTag = input.fields.description.trim();
   const fullDetail = detailLine(input.fields);
   const fullEmail = visitLine(input.fields);
@@ -330,8 +439,7 @@ export function planDirectoryCopy(input: {
     };
   };
   const shrinkName = () => {
-    name = { ...name, size: name.size - 4 };
-    name = { text: clipLines(input.fields.businessName, width, name.size, 3), size: name.size };
+    name = fitName(input.fields.businessName, width, name.size - 4);
   };
   while (tagLines === 2 && tagSize > tagFloor && fullTag.length > charsPerLine(width, tagSize) * 2) {
     tagSize -= 4;
@@ -472,7 +580,7 @@ function story(model: DirectoryCardModel, ink: string, detailColor: string, back
   const offerRow = plan.ribbon || plan.offerCode
     ? box(
         { alignItems: 'center', marginBottom: 10, width, justifyContent: options?.center ? 'center' : 'flex-start' },
-        plan.ribbon ? lineText(plan.ribbon, { fontSize: plan.ribbonSize, fontWeight: 700, color: accent, marginRight: plan.offerCode ? 16 : 0 }) : null,
+        plan.ribbon ? lineText(plan.ribbon, { fontSize: plan.ribbonSize, fontWeight: 700, color: accent, marginRight: plan.offerCode ? 16 : 0, width: Math.max(80, width - codePillWidth(plan.offerCode) - (plan.offerCode ? 16 : 0)) }) : null,
         plan.offerCode
           ? box(
               { background: accent, borderRadius: 14, paddingLeft: 16, paddingRight: 16, paddingTop: 6, paddingBottom: 6 },
@@ -505,8 +613,30 @@ function textWidthBeforeQr(leftEdge: number, qrSide = CARD_QR_SIDE): number {
   return Math.max(280, qrLeft - 64 - leftEdge);
 }
 
+/** Column the business name is painted in. The fit test uses the same numbers as the cards. */
+export function directoryNameColumn(style: DirectoryCardStyle): number {
+  switch (style) {
+    case 'classic':
+      return textWidthBeforeQr(96 + 220 + 24);
+    case 'split':
+      return textWidthBeforeQr(412 + 40);
+    case 'band':
+      return textWidthBeforeQr(96 + 220 + 40);
+    case 'photo':
+      return textWidthBeforeQr(96);
+    case 'spotlight':
+      return 1100;
+    case 'light':
+      return CARD_WIDTH - 24 - 96 - 36 - CARD_QR_SIDE - 96;
+    case 'offer':
+      return textWidthBeforeQr(96) - 228;
+    default:
+      return textWidthBeforeQr(96);
+  }
+}
+
 function classicCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
-  const width = textWidthBeforeQr(96 + 220 + 24);
+  const width = directoryNameColumn('classic');
   return shell(model, NAVY, box(
     { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 64 },
     box({ alignItems: 'flex-start', flexGrow: 1, maxHeight: directoryCopyBudget(0), overflow: 'hidden' }, memberMark(model, 220), box({ width: 24 }), story(model, WHITE, SECONDARY_ON_NAVY, NAVY, width, directoryCopyBudget(40))),
@@ -517,7 +647,7 @@ function classicCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
 function splitCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const accent = accentOf(model, NAVY);
   const panel = 412;
-  const width = textWidthBeforeQr(panel + 40);
+  const width = directoryNameColumn('split');
   return shell(model, CREAM, box({ width: CARD_WIDTH, height: CARD_HEIGHT },
     box({ width: panel, height: CARD_HEIGHT, boxSizing: 'border-box', background: accent, alignItems: 'center', justifyContent: 'center', padding: 96 },
       memberMark(model, 220),
@@ -538,7 +668,7 @@ function bandCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
     box({ flexGrow: 1, maxHeight: 700, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', padding: 24, paddingRight: 96 + CARD_QR_SIDE + 24, paddingLeft: 96 },
       memberMark(model, 220),
       box({ width: 40 }),
-      story(model, INK, '#3d4654', CREAM, textWidthBeforeQr(96 + 220 + 40), 640),
+      story(model, INK, '#3d4654', CREAM, directoryNameColumn('band'), 640),
     ),
     box({ paddingLeft: 96 }, footerRow(model, '#3d4654')),
   ), qr, 'Scan to visit', '#102033');
@@ -578,13 +708,13 @@ function photoCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
       position: 'absolute',
       left: 96,
       bottom: 96 + FOOTER_BLOCK,
-      width: textWidthBeforeQr(96),
+      width: directoryNameColumn('photo'),
       height: 1080 - 280 - 96 - FOOTER_BLOCK,
       justifyContent: 'flex-end',
       overflow: 'hidden',
     },
       // 500 keeps a 56px tagline in the band under y=560. A long name can still grow up toward the logo.
-      story(model, WHITE, '#ffffff', '#102033', textWidthBeforeQr(96), 500, { shadow: '0 2px 12px rgba(0,0,0,.6)', taglineMin: 52, taglineMax: 56 }),
+      story(model, WHITE, '#ffffff', '#102033', directoryNameColumn('photo'), 500, { shadow: '0 2px 12px rgba(0,0,0,.6)', taglineMin: 52, taglineMax: 56 }),
     ),
     box({ position: 'absolute', left: 96, bottom: 96, width: CARD_WIDTH - 96 - 36 - CARD_QR_SIDE - 96 }, footerRow(model, '#d5dbe3')),
     placeQr(qr, 'Scan to visit', WHITE),
@@ -605,7 +735,7 @@ function spotlightCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
         { width: markHeight, height: markHeight, borderRadius: markHeight / 2, background: accent, alignItems: 'center', justifyContent: 'center' },
         text(directoryInitials(fields.businessName), { fontSize: 140, fontWeight: 700, color: inkOn(accent) }),
       );
-  const width = 1100;
+  const width = directoryNameColumn('spotlight');
   return shell(model, NAVY, box(
     { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', alignItems: 'center', paddingTop: 96, paddingBottom: 96, paddingRight: 96 + 320 + 36 },
     mark,
@@ -624,7 +754,7 @@ function lightCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
         memberMark(model, 200),
         box({ height: 20 }),
         box({ height: 480, overflow: 'hidden' },
-          story(model, NAVY_TEXT, '#3d4654', PAPER, CARD_WIDTH - 24 - 96 - 36 - CARD_QR_SIDE - 96, 460),
+          story(model, NAVY_TEXT, '#3d4654', PAPER, directoryNameColumn('light'), 460),
         ),
       ),
       footerRow(model, '#3d4654'),
@@ -636,10 +766,10 @@ function offerCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
   const offer = shownDirectoryOffer(fields, model.offersAllowed === true);
   if (!offer) return classicCard(model, qr);
-  const width = textWidthBeforeQr(96);
+  const width = directoryNameColumn('offer') + 228;
   const plan = planDirectoryCopy({
     fields,
-    width: width - 220,
+    width: directoryNameColumn('offer'),
     budget: directoryCopyBudget(280),
     offersAllowed: true,
     includeFinePrint: true,
@@ -647,13 +777,12 @@ function offerCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
     nameStart: 80,
   });
   const color = accentOf(model, NAVY);
-  const headline = offerHeadline(offer);
-  const headlineSize = headline.length > 18 ? 110 : 128;
-  const fine = plan.finePrint && !headline.toLowerCase().includes(plan.finePrint.toLowerCase()) ? plan.finePrint : '';
+  const headline = fitDirectoryHeadline(offerHeadline(offer), width);
+  const fine = plan.finePrint && !offerHeadline(offer).toLowerCase().includes(plan.finePrint.toLowerCase()) ? plan.finePrint : '';
   return shell(model, NAVY, box(
     { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', paddingTop: 96, paddingLeft: 96, paddingRight: 96 + CARD_QR_SIDE + 64, paddingBottom: 120 },
     box({ flexDirection: 'column' },
-      text(clipLines(headline, width, headlineSize, 2), { fontSize: headlineSize, fontWeight: 700, color, width, lineHeight: 1.02 }),
+      text(headline.text, { fontSize: headline.size, fontWeight: 700, color, width, lineHeight: 1.02 }),
       offer.redeem === 'code'
         ? box(
             { marginTop: 24, background: color, borderRadius: 24, paddingLeft: 28, paddingRight: 28, paddingTop: 8, paddingBottom: 8, alignSelf: 'flex-start' },
@@ -664,7 +793,7 @@ function offerCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
       box({ alignItems: 'center' },
         memberMark(model, 200),
         box({ width: 28 }),
-        text(plan.name.text, { fontSize: 80, fontWeight: 700, color: WHITE, width: width - 228 }),
+        text(plan.name.text, { fontSize: plan.name.size, fontWeight: 700, color: WHITE, width: directoryNameColumn('offer') }),
       ),
       fine ? text(fine, { fontSize: 36, color: SECONDARY_ON_NAVY, marginTop: 16, width }) : null,
       plan.email ? text(plan.email, { fontSize: 36, fontWeight: 700, color: WHITE, marginTop: 12, width }) : null,

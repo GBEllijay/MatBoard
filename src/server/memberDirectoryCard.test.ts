@@ -11,7 +11,7 @@ import test from 'node:test';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 import { DIRECTORY_EXAMPLES, cardQrTarget, contrastRatio, qrTargetFor, type DirectoryFields } from '../lib/memberDirectory.ts';
-import { CARD_HEIGHT, CARD_QR_MARGIN, CARD_WIDTH, planDirectoryCopy, renderDirectoryPng, renderDirectorySvg } from './memberDirectoryCard.ts';
+import { CARD_HEIGHT, CARD_QR_MARGIN, CARD_WIDTH, directoryBoldWidth, directoryNameColumn, fitDirectoryHeadline, planDirectoryCopy, renderDirectoryPng, renderDirectorySvg } from './memberDirectoryCard.ts';
 import { nodeDirectoryDeps } from './memberDirectoryNode.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -459,6 +459,97 @@ test('the worst-case card keeps every box inside the safe margin without overlap
         assert.equal(overlaps(a, b), false, `${style} overlap ${JSON.stringify(a)} ${JSON.stringify(b)}`);
       }
     }
+  }
+});
+
+test('an unbroken name stays inside the column on every look', async () => {
+  const deps = await nodeDirectoryDeps(join(root, '../..'));
+  await deps.bootWasm?.();
+  const fonts = deps.fonts ?? [];
+  const photo = `data:image/png;base64,${readFileSync(join(root, 'fixtures/member-directory-storefront.png')).toString('base64')}`;
+  const logo = markPng(240, 240, [224, 176, 74, 255], [16, 32, 51, 255]);
+  const gymLogo = markPng(240, 120, [16, 32, 51, 255], [224, 176, 74, 255]);
+  const name = 'AllSkidUSA.com';
+  const longWord = `${name}${name}${name}`.slice(0, 40);
+  assert.equal(longWord.length, 40);
+  assert.equal(longWord.includes(' '), false);
+  const fields: DirectoryFields = {
+    ...DIRECTORY_EXAMPLES[0].fields,
+    businessName: name,
+    offer: {
+      enabled: true,
+      kind: 'custom',
+      percent: 20,
+      amount: '',
+      custom: 'Free first session for new clients only',
+      redeem: 'code',
+      code: 'MAT20',
+      offerUrl: '',
+      finePrint: 'New clients only',
+    },
+  };
+  const out = '/opt/cursor/artifacts';
+  await mkdir(out, { recursive: true });
+  for (const style of ['classic', 'split', 'band', 'photo', 'spotlight', 'light', 'offer'] as const) {
+    const column = directoryNameColumn(style);
+    const plan = planDirectoryCopy({
+      fields,
+      width: column,
+      budget: style === 'offer' ? 500 : 700,
+      offersAllowed: true,
+      hero: style === 'offer',
+      nameStart: style === 'offer' ? 80 : style === 'spotlight' ? 120 : 140,
+      taglineMin: style === 'photo' || style === 'spotlight' ? 52 : undefined,
+      taglineMax: style === 'photo' || style === 'spotlight' ? 56 : undefined,
+    });
+    for (const line of plan.name.text.split('\n')) {
+      assert.ok(directoryBoldWidth(line, plan.name.size) <= column + 1, `${style} name "${line}" at ${plan.name.size}px is ${directoryBoldWidth(line, plan.name.size)} in ${column}`);
+    }
+    assert.equal(plan.name.text.includes(name) || plan.name.text.includes('…'), true, style);
+    if (style !== 'offer') {
+      assert.equal(plan.offerCode, 'MAT20', style);
+      assert.ok(plan.ribbon.length > 0, `${style} dropped the offer words`);
+      const pill = directoryBoldWidth(plan.offerCode, 40) + 2 * Math.max(0, plan.offerCode.length - 1) + 48;
+      assert.ok(directoryBoldWidth(plan.ribbon, plan.ribbonSize) + pill <= column + 1, `${style} ribbon "${plan.ribbon}" plus pill`);
+    } else {
+      const headline = fitDirectoryHeadline(fields.offer?.custom ?? '', column + 228);
+      for (const line of headline.text.split('\n')) {
+        assert.ok(directoryBoldWidth(line, headline.size) <= column + 228 + 1, `${style} headline "${line}"`);
+      }
+    }
+    const crowded = planDirectoryCopy({
+      fields: { ...fields, businessName: longWord },
+      width: column,
+      budget: 800,
+      offersAllowed: true,
+      nameStart: style === 'offer' ? 80 : 140,
+    });
+    assert.equal(crowded.name.size, style === 'offer' ? 80 : 88, `${style} long word size ${crowded.name.size}`);
+    for (const line of crowded.name.text.split('\n')) {
+      assert.ok(directoryBoldWidth(line, crowded.name.size) <= column + 1, `${style} long word "${line}"`);
+    }
+    assert.ok(crowded.name.text.split('\n').length <= (style === 'offer' ? 2 : 3), style);
+    const png = await renderDirectoryPng(
+      {
+        slide: 'card',
+        style,
+        gymName: 'Northside Training',
+        accentColor: '#e0b04a',
+        offersAllowed: true,
+        fallbackStyle: 'classic',
+        gymLogoDataUrl: gymLogo,
+        gymLogoLuminance: 50,
+        fields,
+        logoDataUrl: logo,
+        logoWidth: 240,
+        logoHeight: 240,
+        logoLuminance: 180,
+        photoDataUrl: style === 'photo' ? photo : '',
+      },
+      fonts,
+    );
+    assertQrInside(png, qrTargetFor(fields));
+    await writeFile(join(out, `directory-name-${style}.png`), png);
   }
 });
 
