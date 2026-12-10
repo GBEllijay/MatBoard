@@ -143,6 +143,7 @@ import {
   FOLDERS,
   fileMatchesFolder,
   folderById,
+  folderUsesEventSlides,
   isAcceptedVideoFile,
   getSaverPrefs,
   INTERVAL_PRESETS_SEC,
@@ -919,10 +920,10 @@ export function ScreensaverPage() {
     }
     const folder = folderById(folderId);
     let picked = [...files];
-    // Events only: each PDF becomes one picture per page, saved like any Events photo.
+    // Events and Member Directory: each PDF becomes one picture per page.
     let pdfAdded = '';
     let pdfFailed = '';
-    if (folderId === 'events' && picked.some(isPdfFile)) {
+    if (folderUsesEventSlides(folderId) && picked.some(isPdfFile)) {
       setAddOpen(false);
       savingRef.current = true;
       setPickerNote('');
@@ -1049,7 +1050,7 @@ export function ScreensaverPage() {
         setPickerNote('');
       }
       if (added) {
-        const purpose = folderId === 'gallery' ? 'gallery' : folderId === 'shop' ? 'pro-shop' : folderId === 'events' ? 'events' : folderId === 'market' ? 'members-market' : '';
+        const purpose = folderId === 'gallery' ? 'gallery' : folderId === 'shop' ? 'pro-shop' : folderId === 'events' ? 'events' : folderId === 'directory' ? 'member-directory' : '';
         if (purpose === 'gallery') {
           await copyGalleryToCloud(matched, false);
         } else if (purpose) {
@@ -1061,7 +1062,7 @@ export function ScreensaverPage() {
               role: 'owner',
               kind: file.type.startsWith('video/') ? 'video' : 'photo',
               dateKey,
-              fileName: file.name || (purpose === 'pro-shop' ? 'product-card' : purpose === 'members-market' ? 'member-card' : 'photo'),
+              fileName: file.name || (purpose === 'pro-shop' ? 'product-card' : purpose === 'member-directory' ? 'member-card' : 'photo'),
               bytes: file,
               mime: file.type || (file.type.startsWith('video/') ? 'video/mp4' : 'image/jpeg'),
             }).catch((error: unknown) => ({ failed: true, message: error instanceof Error ? error.message : '' }));
@@ -1122,7 +1123,7 @@ export function ScreensaverPage() {
     !seat ||
     (focusFolder === 'shop'
       ? seatPermissionAllows(seat.permissions, 'proShopAccess')
-      : focusFolder === 'events' || focusFolder === 'market'
+      : focusFolder === 'events' || focusFolder === 'directory'
         ? seatPermissionAllows(seat.permissions, 'eventsAccess')
         : seatPermissionAllows(seat.permissions, 'galleryUpload'));
   const emptyCopy =
@@ -1134,14 +1135,14 @@ export function ScreensaverPage() {
         ? 'Nothing is set to play. Turn on Pro Shop in options, then tap a left preview so at least one card is On.'
         : focusFolder === 'events'
           ? 'Nothing is set to play. Turn on Events in options, then tap a left preview so at least one photo is On.'
-          : focusFolder === 'market'
-            ? 'Nothing is set to play. Turn on Members Market in options, then tap a left preview so at least one card is On.'
+          : focusFolder === 'directory'
+            ? 'Nothing is set to play. Turn on Member Directory in options, then tap a left preview so at least one card is On.'
             : 'Nothing is set to play. Turn on Gallery in options, then tap a left preview so at least one photo or video is On.';
 
   const visibleFolders = FOLDERS.filter((folder) => {
     if (!seat) return true;
     if (folder.id === 'shop') return seatPermissionAllows(seat.permissions, 'proShopAccess');
-    if (folder.id === 'events' || folder.id === 'market') return seatPermissionAllows(seat.permissions, 'eventsAccess');
+    if (folder.id === 'events' || folder.id === 'directory') return seatPermissionAllows(seat.permissions, 'eventsAccess');
     if (folder.id === 'gallery') return seatPermissionAllows(seat.permissions, 'galleryUpload');
     return true;
   });
@@ -1175,7 +1176,7 @@ export function ScreensaverPage() {
         ]
       : []),
   ];
-  // Gallery first, then Schedule, Pro Shop, Events, Members Market: the order the TV plays them.
+  // Gallery first, then Schedule, Pro Shop, Events, Member Directory: the order the TV plays them.
   mediaTiles.sort((a, b) => MEDIA_TILE_ORDER.indexOf(a.id) - MEDIA_TILE_ORDER.indexOf(b.id));
 
   const addSheets = (
@@ -1186,7 +1187,7 @@ export function ScreensaverPage() {
         title={addKind === 'video' ? 'Add videos' : folderById(addFolderRef.current).addLabel}
         captureInputId={addKind === 'video' ? 'saver-video-record' : 'saver-photo-capture'}
         libraryInputId={addKind === 'video' ? 'saver-video-library' : 'saver-photo-library'}
-        libraryHint={addKind !== 'video' && addFolderRef.current === 'events' ? EVENTS_LIBRARY_HINT : undefined}
+        libraryHint={addKind !== 'video' && folderUsesEventSlides(addFolderRef.current) ? EVENTS_LIBRARY_HINT : undefined}
         stacked={options && !cameraMode}
         stay={sendingDaily ? DAILY_VIDEO_STAY : undefined}
         onPickPhotos={sendingDaily ? undefined : () => openPhotosPick(addFolderRef.current, addKind === 'video' ? 'video' : 'photo')}
@@ -1274,7 +1275,7 @@ export function ScreensaverPage() {
       <DeviceMediaInput
         id="saver-photo-library"
         inputRef={photoLibraryRef}
-        accept={addFolderRef.current === 'events' ? EVENTS_PICKER_ACCEPT : PHOTO_PICKER_ACCEPT}
+        accept={folderUsesEventSlides(addFolderRef.current) ? EVENTS_PICKER_ACCEPT : PHOTO_PICKER_ACCEPT}
         multiple
         onFiles={onFiles}
       />
@@ -1829,7 +1830,7 @@ function BatchStatus({
   );
 }
 
-const MEDIA_TILE_ORDER = ['gallery', 'schedule', 'shop', 'events', 'market'];
+const MEDIA_TILE_ORDER = ['gallery', 'schedule', 'shop', 'events', 'directory'];
 export const GROUP_INTO_EVENT = 'Group into an event (optional)';
 export const GROUP_INTO_EVENT_HINT = 'Photos you do not group still play on their own.';
 export const SCHEDULE_FOLDER_NOTE =
@@ -2045,7 +2046,7 @@ function SaverSlide({
           // Event flyers and PDF pages are often portrait and fill the screen's full height.
           // The slow zoom would crop their title and footer, so those hold still.
           const img = event.currentTarget;
-          setTall(item.folderId === 'events' && img.naturalHeight > img.naturalWidth);
+          setTall(folderUsesEventSlides(item.folderId) && img.naturalHeight > img.naturalWidth);
         }}
       />
       {item.caption ? <p className="saver-caption">{item.caption}</p> : null}

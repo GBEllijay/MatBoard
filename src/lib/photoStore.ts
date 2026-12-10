@@ -34,6 +34,7 @@ import {
   gallerySchedule,
   galleryShowDate,
 } from './gallerySchedule.ts';
+import { applyMemberDirectoryPlay, readBrowserMemberDirectoryPlay, writeMemberDirectoryPlay } from './memberDirectoryPlay.ts';
 
 const DB_NAME = 'matboard';
 const STORE = 'photos';
@@ -110,21 +111,21 @@ export const FOLDERS = [
       'Tap the left preview to play or skip that photo. Checked / bright = On. Top photo plays first when In order is on. Hold the grip, then drag — or tap Up / Down. Add a QR link under the name. Add QR for another code beside the same photo.',
   },
   {
-    id: 'market',
-    label: 'Members Market',
+    id: 'directory',
+    label: 'Member Directory',
     ready: true,
     comingSoon: '',
     itemNoun: 'card',
     itemNounPlural: 'cards',
-    addLabel: 'Add cards',
+    addLabel: 'Add photos',
     videoAddLabel: '',
-    accept: 'image/*',
+    accept: EVENTS_PICKER_ACCEPT,
     mimePrefix: 'image/',
-    labelPrefix: 'Member',
+    labelPrefix: 'Card',
     emptyCopy:
-      'No Members Market cards yet. Add a member business card or a directory page. The TV plays each one as a photo. Photos stay on this device.',
+      'No member cards yet. Add a photo or a PDF. Each PDF page becomes its own slide, the same way Events does. Cards stay on this device.',
     orderHint:
-      'Tap the left preview to play or skip that card. Checked / bright = On. Top card plays first when In order is on. Hold the grip, then drag — or tap Up / Down.',
+      'Tap the left preview to play or skip that card. Checked / bright = On. Top card plays first when In order is on. Hold the grip, then drag — or tap Up / Down. Tall pages hold still so the whole card stays on screen.',
   },
 ] as const;
 
@@ -145,7 +146,17 @@ function folderFlagRecord(value: boolean | ((id: FolderId) => boolean)): Record<
   ) as Record<FolderId, boolean>;
 }
 
-export const DEFAULT_FOLDER_PLAY = folderFlagRecord(true);
+/** Member Directory stays off until a gym turns it on. The other folders stay on unless saved off. */
+export function folderPlaysByDefault(id: FolderId): boolean {
+  return id !== 'directory';
+}
+
+/** Events and Member Directory share the image and PDF slide renderer, including tall pages. */
+export function folderUsesEventSlides(folderId: string): boolean {
+  return folderId === 'events' || folderId === 'directory';
+}
+
+export const DEFAULT_FOLDER_PLAY = folderFlagRecord(folderPlaysByDefault);
 
 export function folderExpandedState(openId: FolderId | null): Record<FolderId, boolean> {
   return folderFlagRecord((id) => id === openId);
@@ -353,8 +364,8 @@ export function isVideoItem(item: StoredPhoto): boolean {
 }
 
 export function isPlayableItem(item: StoredPhoto): boolean {
-  // A Cloud Events PDF plays as one slide per page (the console renders the pages).
-  return isImageItem(item) || isVideoItem(item) || (item.folderId === 'events' && isPdfMime(item.mime));
+  // A Cloud Events or Member Directory PDF plays as one slide per page.
+  return isImageItem(item) || isVideoItem(item) || (folderUsesEventSlides(item.folderId) && isPdfMime(item.mime));
 }
 
 export function mediaKind(item: StoredPhoto): 'image' | 'video' | null {
@@ -392,7 +403,7 @@ export function mimeFromFile(file: File, folder: { mimePrefix: string }): string
 
 function normalizeFolderPlay(raw: unknown): Record<FolderId, boolean> {
   const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  return folderFlagRecord((id) => obj[id] !== false);
+  return folderFlagRecord((id) => (folderPlaysByDefault(id) ? obj[id] !== false : obj[id] === true));
 }
 
 function normalizeShuffle(raw: unknown): boolean {
@@ -410,18 +421,20 @@ export function clampIntervalSec(n: number): number {
 }
 
 /**
- * Enabled folders play in FOLDERS order (Gallery, then Pro Shop, then Events, then Members Market),
- * list order (sortOrder) inside each. Gallery holds photos and videos. Items
- * with Play Off stay in the folder list but skip the TV queue.
+ * Enabled folders play in FOLDERS order (Gallery, then Pro Shop, then Events, then
+ * Member Directory), list order (sortOrder) inside each. The schedule board is
+ * inserted after Gallery by the slideshow. Gallery holds photos and videos.
+ * Items with Play Off stay in the folder list but skip the TV queue.
+ * A missing Member Directory flag stays off.
  */
 export function playableItems(
   items: StoredPhoto[],
-  folderPlay: Record<FolderId, boolean>,
+  folderPlay: Record<string, boolean>,
   storyIds?: readonly string[] | null,
 ): StoredPhoto[] {
   return buildPlayQueue(items, {
     folderIds: FOLDER_IDS,
-    folderEnabled: folderPlay,
+    folderEnabled: { ...DEFAULT_FOLDER_PLAY, ...folderPlay },
     isPlayable: isPlayableItem,
     storyIds,
   });
@@ -791,9 +804,11 @@ export async function getSaverPrefs(): Promise<SaverPrefs> {
       const shopCastReq = store.get('shopCastMode');
       const eventsCastReq = store.get('eventsCastMode');
       tx.oncomplete = () => {
+        const folderPlay = normalizeFolderPlay(playReq.result);
+        applyMemberDirectoryPlay(folderPlay, readBrowserMemberDirectoryPlay());
         resolve({
           intervalSec: clampIntervalSec(Number(intervalReq.result ?? DEFAULT_INTERVAL_SEC)),
-          folderPlay: normalizeFolderPlay(playReq.result),
+          folderPlay,
           shuffle: normalizeShuffle(shuffleReq.result),
           muteVideo: normalizeMuteVideo(muteVideoReq.result),
           shopCastMode: normalizeShopCastMode(shopCastReq.result),
@@ -803,9 +818,11 @@ export async function getSaverPrefs(): Promise<SaverPrefs> {
       tx.onerror = () => reject(tx.error);
     });
   } catch {
+    const folderPlay = { ...DEFAULT_FOLDER_PLAY };
+    applyMemberDirectoryPlay(folderPlay, readBrowserMemberDirectoryPlay());
     return {
       intervalSec: DEFAULT_INTERVAL_SEC,
-      folderPlay: { ...DEFAULT_FOLDER_PLAY },
+      folderPlay,
       shuffle: DEFAULT_SHUFFLE,
       muteVideo: DEFAULT_MUTE_VIDEO,
       shopCastMode: normalizeShopCastMode(undefined),
@@ -827,6 +844,7 @@ export async function setFolderPlay(folderId: FolderId, enabled: boolean): Promi
   const tx = db.transaction(PREFS, 'readwrite');
   tx.objectStore(PREFS).put({ ...prefs.folderPlay, [folderId]: enabled }, 'folderPlay');
   await txDone(tx);
+  if (folderId === 'directory') writeMemberDirectoryPlay(enabled);
 }
 
 export async function setSaverShuffle(shuffle: boolean): Promise<void> {

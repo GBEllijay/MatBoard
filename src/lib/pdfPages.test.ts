@@ -126,7 +126,8 @@ test('tall-page layout fix: Images + QR fits the whole page inside its box; tall
   const still = cssBlock(css, '.saver__frame--still .saver__img');
   assert.match(still, /animation:\s*none/);
   const page = readFileSync(new URL('../pages/Screensaver.tsx', import.meta.url), 'utf8');
-  assert.match(page, /setTall\(item\.folderId === 'events' && img\.naturalHeight > img\.naturalWidth\)/);
+  assert.match(page, /setTall\(folderUsesEventSlides\(item\.folderId\) && img\.naturalHeight > img\.naturalWidth\)/);
+  assert.match(readFileSync(new URL('./photoStore.ts', import.meta.url), 'utf8'), /folderId === 'events' \|\| folderId === 'directory'/);
 });
 
 test('the PDF-added banner auto-clears when playback is on screen or after 4 seconds; errors stay', () => {

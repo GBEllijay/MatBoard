@@ -13,7 +13,7 @@ import { normalizeQrLinks } from './eventSlides.ts';
 import { galleryCaption, gallerySchedule, galleryShowDate } from './gallerySchedule.ts';
 import { buyLinkForQr, normalizeStartsSlide } from './shopSlides.ts';
 
-export const CLOUD_INDEX_FOLDERS = ['gallery', 'pro-shop', 'events', 'members-market'] as const;
+export const CLOUD_INDEX_FOLDERS = ['gallery', 'pro-shop', 'events', 'member-directory'] as const;
 export type CloudIndexFolder = (typeof CLOUD_INDEX_FOLDERS)[number];
 
 /** Names on Pro Shop cards often carry the price and a short description, so keep room for them. */
@@ -81,7 +81,7 @@ const ITEM_PATH: Record<CloudIndexFolder, RegExp> = {
   gallery: /^gallery\/(approved|pending)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/,
   'pro-shop': /^pro-shop\/(pending\/)?[A-Za-z0-9._-]{1,80}$/,
   events: /^events\/(pending\/)?[A-Za-z0-9._-]{1,80}$/,
-  'members-market': /^members-market\/(pending\/)?[A-Za-z0-9._-]{1,80}$/,
+  'member-directory': /^member-directory\/(pending\/)?[A-Za-z0-9._-]{1,80}$/,
 };
 
 export function isCloudIndexFolder(value: unknown): value is CloudIndexFolder {

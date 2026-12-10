@@ -7,8 +7,9 @@
  *
  * Every feature line below comes from shipped code:
  *  - Included: WHITE_INCLUDED (lib/whitePurchase) plus MEDIA_CONSOLE_NAME.
- *  - Media Console: FOLDERS (lib/photoStore), MEDIA_CONSOLE_INSTRUCTIONS
- *    (lib/productNames), the Settings sheet in pages/Screensaver.tsx
+ *  - Media Console: Gallery, Class Schedule, Pro Shop, and Events from FOLDERS
+ *    (lib/photoStore). The fifth folder is left off this public page.
+ *    MEDIA_CONSOLE_INSTRUCTIONS (lib/productNames), the Settings sheet in pages/Screensaver.tsx
  *    (Photo interval, Play order, Pro Shop / Events on the TV, Video sound,
  *    GymLogoControl), and the Google Photos / Google Drive pickers.
  */
@@ -60,12 +61,8 @@ export const MEDIA_EDITION_FEATURES: readonly MediaEditionFeature[] = [
     body: 'Add a photo, a name, and QR links for registration, brackets, or tickets.',
   },
   {
-    title: 'Members Market',
-    body: 'Add member business cards and directory pages. The TV plays each one as a photo.',
-  },
-  {
     title: 'Play order and timing',
-    body: 'Enabled folders play Gallery, then Pro Shop, then Events, then Members Market. Set the photo interval, play in order or shuffle. Videos play all the way through.',
+    body: 'Enabled folders play Gallery, then Pro Shop, then Events. Set the photo interval, play in order or shuffle. Videos play all the way through.',
   },
   {
     title: 'Video sound',

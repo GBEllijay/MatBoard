@@ -30,7 +30,7 @@ const SIDE_FOLDER_LABEL: Record<string, string> = {
   'pro-shop': 'Pro Shop',
   events: 'Events',
   schedule: 'Schedule',
-  'members-market': 'Members Market',
+  'member-directory': 'Member Directory',
 };
 
 /** "Gallery photo", "Pro Shop file", "Daily video"… for one pending Cloud row. */

@@ -115,14 +115,19 @@ test('features are White plus the real Media Console', () => {
   assert.deepEqual([...MEDIA_EDITION_INCLUDED], [...WHITE_INCLUDED, MEDIA_CONSOLE_NAME]);
   assert.deepEqual(
     MEDIA_EDITION_FEATURES.map((f) => f.title),
-    ['Gallery', 'Class Schedule', 'Pro Shop', 'Events', 'Members Market', 'Play order and timing', 'Video sound', 'Gym logo', 'Stays on this device'],
+    ['Gallery', 'Class Schedule', 'Pro Shop', 'Events', 'Play order and timing', 'Video sound', 'Gym logo', 'Stays on this device'],
   );
-  // Folder names are the Media Console's own folders.
-  for (const folder of FOLDERS) assert.ok(MEDIA_EDITION_FEATURES.some((f) => f.title === folder.label), folder.label);
+  // Public sales copy lists Gallery, Pro Shop, and Events. Member Directory stays off this page.
+  for (const folder of FOLDERS) {
+    if (folder.id === 'directory') continue;
+    assert.ok(MEDIA_EDITION_FEATURES.some((f) => f.title === folder.label), folder.label);
+  }
+  const publicCopy = MEDIA_EDITION_FEATURES.map((feature) => `${feature.title} ${feature.body}`).join('\n');
+  assert.doesNotMatch(publicCopy, /Member Directory|member-directory/);
   // Lines quoted from the Media Console instructions stay in sync with the app.
   const instructions = MEDIA_CONSOLE_INSTRUCTIONS.join(' ');
   for (const quoted of [
-    'Enabled folders play Gallery, then Pro Shop, then Events, then Members Market.',
+    'Enabled folders play Gallery, then Pro Shop, then Events, then Member Directory.',
     'Casts the full week or month after Gallery, before Pro Shop.'.replace('Casts', 'casts'),
     'The TV builds a QR from that link.',
     'Clips stay muted unless Play video sound is on, so gym music in another tab can keep going.',

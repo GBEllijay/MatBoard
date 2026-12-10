@@ -1,5 +1,5 @@
 /**
- * Advantage Cloud folders: Gallery, Pro Shop, Events, Schedule, Members Market.
+ * Advantage Cloud folders: Gallery, Pro Shop, Events, Schedule, Member Directory.
  * Gallery keeps the existing gallery/{lane}/{date}/ keys. The folder list for
  * Gallery (the TV slideshow source) is approved Gallery files only, with no
  * daily videos mixed in. Pro Shop, Events, and Schedule are pro-shop/,
@@ -146,12 +146,12 @@ function decide(fetcher: typeof fetch, token: string, action: 'gallery-approve' 
 }
 
 test('side folder paths: flat approved keys, {folder}/pending/ for waiting uploads, nothing else', () => {
-  assert.deepEqual([...CLOUD_SIDE_FOLDERS], ['pro-shop', 'events', 'schedule', 'members-market']);
+  assert.deepEqual([...CLOUD_SIDE_FOLDERS], ['pro-shop', 'events', 'schedule', 'member-directory']);
   assert.equal(sideFolderCloudPath('pro-shop', 'Rash guard.jpg'), 'pro-shop/Rash-guard.jpg');
-  assert.equal(sideFolderCloudPath('members-market', 'Acme Bakery.png'), 'members-market/Acme-Bakery.png');
-  assert.equal(sideFolderCloudPath('members-market', 'Acme Bakery.png', 'pending'), 'members-market/pending/Acme-Bakery.png');
-  assert.deepEqual(parseSideFolderCloudPath('members-market/acme.png'), { folder: 'members-market', name: 'acme.png', lane: 'approved' });
-  assert.equal(parseSideFolderCloudPath('members-market/2026/acme.png'), null);
+  assert.equal(sideFolderCloudPath('member-directory', 'Acme Bakery.png'), 'member-directory/Acme-Bakery.png');
+  assert.equal(sideFolderCloudPath('member-directory', 'Acme Bakery.png', 'pending'), 'member-directory/pending/Acme-Bakery.png');
+  assert.deepEqual(parseSideFolderCloudPath('member-directory/acme.png'), { folder: 'member-directory', name: 'acme.png', lane: 'approved' });
+  assert.equal(parseSideFolderCloudPath('member-directory/2026/acme.png'), null);
   assert.equal(sideFolderCloudPath('members', 'a.png'), null);
   assert.equal(sideFolderCloudPath('pro-shop', 'Rash guard.jpg', 'pending'), 'pro-shop/pending/Rash-guard.jpg');
   assert.equal(sideFolderCloudPath('schedule', 'week/../x.pdf'), 'schedule/x.pdf');
@@ -188,8 +188,8 @@ test('Gallery folder list is approved Gallery photos and videos only; old flat P
   // Flat objects from before approval existed count as approved. Pending ones stay out.
   put('pro-shop/gi.jpg', 'image/jpeg');
   put('pro-shop/pending/new-gi.jpg', 'image/jpeg');
-  put('members-market/acme.png', 'image/png');
-  put('members-market/pending/waiting.png', 'image/png');
+  put('member-directory/acme.png', 'image/png');
+  put('member-directory/pending/waiting.png', 'image/png');
   put('events/seminar.jpg', 'image/jpeg');
   put('schedule/November.pdf', 'application/pdf');
 
@@ -203,7 +203,7 @@ test('Gallery folder list is approved Gallery photos and videos only; old flat P
   assert.equal(listed.canDelete, true);
   assert.equal(listed.uploadLane, 'approved');
 
-  const expected = { 'pro-shop': ['pro-shop/gi.jpg'], events: ['events/seminar.jpg'], schedule: ['schedule/November.pdf'], 'members-market': ['members-market/acme.png'] } as const;
+  const expected = { 'pro-shop': ['pro-shop/gi.jpg'], events: ['events/seminar.jpg'], schedule: ['schedule/November.pdf'], 'member-directory': ['member-directory/acme.png'] } as const;
   for (const folder of CLOUD_SIDE_FOLDERS) {
     const side = await listCloudFolder({ folder, token: tokens.owner, fetcher });
     assert.ok(side && !('error' in side));

@@ -119,10 +119,10 @@ test('Cloud shows five folders to tap instead of every image; Gallery opens and 
   assert.match(host.textContent ?? '', /Advantage Cloud/);
   const folderIds = [...host.querySelectorAll('[data-cloud-folder-open]')].map((node) => node.getAttribute('data-cloud-folder-open'));
   // The Schedule upload folder never fed the TV, so it shows only while it still holds files.
-  assert.deepEqual(folderIds, ['gallery', 'pro-shop', 'events', 'members-market']);
+  assert.deepEqual(folderIds, ['gallery', 'pro-shop', 'events', 'member-directory']);
   assert.deepEqual(
     [...host.querySelectorAll('.cloud-folders__label')].map((node) => node.textContent),
-    ['Gallery', 'Pro Shop', 'Events', 'Members Market'],
+    ['Gallery', 'Pro Shop', 'Events', 'Member Directory'],
   );
   assert.doesNotMatch(host.textContent ?? '', /Class photos/);
   // Folder view: no tiles and no thumbnails until a folder is opened.

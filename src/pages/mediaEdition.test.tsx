@@ -129,7 +129,8 @@ test('header card then gallery, no white band, images in order', () => {
 test('feature list renders the real Media Console features', () => {
   const m = mount('/media');
   const titles = [...m.host.querySelectorAll('.media-edition__features strong')].map((n) => n.textContent);
-  assert.deepEqual(titles, ['Gallery', 'Class Schedule', 'Pro Shop', 'Events', 'Members Market', 'Play order and timing', 'Video sound', 'Gym logo', 'Stays on this device']);
+  assert.deepEqual(titles, ['Gallery', 'Class Schedule', 'Pro Shop', 'Events', 'Play order and timing', 'Video sound', 'Gym logo', 'Stays on this device']);
+  assert.doesNotMatch(m.host.textContent ?? '', /Member Directory|member-directory/);
   const included = [...m.host.querySelectorAll('.buy__block ul li')].map((n) => n.textContent);
   assert.deepEqual(included, [
     'Tournament Style BJJ Scoreboard',

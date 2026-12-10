@@ -28,18 +28,18 @@ import {
   type CloudItemDetails,
   type CloudMediaIndex,
 } from './cloudMediaIndex.ts';
-import type { FolderId, StoredPhoto } from './photoStore.ts';
+import { folderUsesEventSlides, type FolderId, type StoredPhoto } from './photoStore.ts';
 
 type Fetcher = typeof fetch;
 
 /** The networked top folders. Class Schedule is the schedule board, not a media folder. */
-export const NETWORKED_FOLDERS: readonly FolderId[] = ['gallery', 'shop', 'events', 'market'];
+export const NETWORKED_FOLDERS: readonly FolderId[] = ['gallery', 'shop', 'events', 'directory'];
 
 const CLOUD_OF: Record<FolderId, CloudIndexFolder> = {
   gallery: 'gallery',
   shop: 'pro-shop',
   events: 'events',
-  market: 'members-market',
+  directory: 'member-directory',
 };
 
 export function cloudFolderOfDevice(folderId: FolderId): CloudIndexFolder {
@@ -50,7 +50,7 @@ export function deviceFolderOfCloud(folder: CloudFolderId): FolderId | null {
   if (folder === 'gallery') return 'gallery';
   if (folder === 'pro-shop') return 'shop';
   if (folder === 'events') return 'events';
-  if (folder === 'members-market') return 'market';
+  if (folder === 'member-directory') return 'directory';
   return null;
 }
 
@@ -112,8 +112,8 @@ export type CloudFolderSnapshot = {
 
 function playableInFolder(folderId: FolderId, item: CloudFolderItem): boolean {
   if (item.kind === 'photo') return true;
-  // Events PDFs already in Cloud play: the console renders each page as a slide.
-  if (folderId === 'events' && (isPdfMime(item.mime) || /\.pdf$/i.test(item.name))) return true;
+  // Events and Member Directory PDFs already in Cloud play: each page is a slide.
+  if (folderUsesEventSlides(folderId) && (isPdfMime(item.mime) || /\.pdf$/i.test(item.name))) return true;
   // Gallery videos already in Cloud keep playing. Pro Shop and Events are photo cards.
   return folderId === 'gallery' && item.kind === 'video';
 }
@@ -139,7 +139,7 @@ export function cloudRowsForFolder(snapshot: CloudFolderSnapshot): StoredPhoto[]
     rows.push({
       id: cloudRowId(item.path),
       cloudPath: item.path,
-      mime: folderId === 'events' && /\.pdf$/i.test(item.name) ? PDF_MIME : item.mime,
+      mime: folderUsesEventSlides(folderId) && /\.pdf$/i.test(item.name) ? PDF_MIME : item.mime,
       blob: placeholderBlob(),
       addedAt: 0,
       label: details.label?.trim() ? details.label : labelFromFileName(item.name),
@@ -206,6 +206,7 @@ export function detailsOfDeviceRow(row: StoredPhoto): CloudItemDetails {
   const base: CloudItemDetails = { label: row.label, playEnabled: row.playEnabled !== false, sortOrder: row.sortOrder };
   if (row.folderId === 'shop') return { ...base, buyUrl: row.buyUrl, startsSlide: row.startsSlide };
   if (row.folderId === 'events') return { ...base, qrLinks: [...row.qrLinks] };
+  if (row.folderId === 'directory') return base;
   return { ...base, caption: row.caption, schedule: row.schedule, showDate: row.showDate };
 }
 
