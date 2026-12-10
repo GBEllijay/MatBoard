@@ -110,11 +110,20 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   },
   {
     heading: 'Points',
-    lines: COLORS.flatMap((color) => POINT_WORDS.flatMap((points) => onIn(`${color} ${points}`))),
+    note: 'Two points for white names the white competitor. Blue followed immediately by two can be heard as Bluetooth.',
+    lines: [
+      ...['Two', 'Three', 'Four'].flatMap((amount) => ['blue', 'white'].flatMap((color) => onIn(`${amount} points for ${color}`))),
+      ...['two', 'three', 'four'].flatMap((amount) => ['Blue side', 'White side'].flatMap((color) => onIn(`${color} ${amount}`))),
+      ...COLORS.flatMap((color) => POINT_WORDS.flatMap((points) => onIn(`${color} ${points}`))),
+    ],
   },
   {
     heading: 'Advantage, penalty, win, and DQ',
-    lines: COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
+    note: 'Advantage for white side keeps white from being dropped next to the app name.',
+    lines: [
+      ...['Advantage', 'Ad', 'Penalty'].flatMap((mark) => ['blue side', 'white side'].flatMap((color) => onIn(`${mark} for ${color}`))),
+      ...COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
+    ],
   },
   {
     heading: 'Undo and reset',

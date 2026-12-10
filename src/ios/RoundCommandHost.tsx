@@ -13,6 +13,7 @@ import {
   applyRoundCommand,
   roundCommandAccess,
   roundCommandOpensTimer,
+  scoreboardClockForRoundPhrase,
   unseenRoundCommands,
   type RoundCommandActions,
 } from './roundCommands';
@@ -61,6 +62,21 @@ export function RoundCommandHost() {
       let buy = false;
       const path = window.location.pathname;
       for (const command of fresh) {
+        if (!command.command.startsWith('board ') && !scoreboardCommandOpensMatch(path)) {
+          const mapped = scoreboardClockForRoundPhrase(command.command);
+          if (mapped === 'match-start' || mapped === 'match-stop') {
+            const clockResult = applyScoreboardCommand(`board ${mapped}`);
+            if (clockResult) {
+              showScoreboardSiriFlash(clockResult.label);
+              if (clockResult.cue) cue = true;
+            }
+            continue;
+          }
+          if (mapped === 'stay') {
+            showScoreboardSiriFlash('ROUND TIMER');
+            continue;
+          }
+        }
         if (command.command.startsWith('board ')) {
           const visit = previewVisitSnapshot();
           const matchVisit = visit.countedFamily === 'match';

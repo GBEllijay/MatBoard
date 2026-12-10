@@ -7,6 +7,7 @@ import {
   scoreboardCommandOpensMatch,
 } from './scoreboardCommandParse.ts';
 import { SCOREBOARD_SIRI_GROUPS, SCOREBOARD_SIRI_NOTE, TIMER_SIRI_GROUPS } from './siriPhraseHelpCopy.ts';
+import { scoreboardClockForRoundPhrase } from './roundCommands.ts';
 
 test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and a result', () => {
   assert.deepEqual(parseBoardCommand('board points blue 3'), { kind: 'points', side: 'blue', delta: 3 });
@@ -42,6 +43,15 @@ test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and
   assert.equal(boardFlashLabel({ kind: 'reset-score' }), 'RESET SCORE');
   assert.equal(boardFlashLabel({ kind: 'reset-match' }), 'RESET MATCH');
   assert.equal(boardFlashLabel({ kind: 'reset-clock' }), 'RESET CLOCK');
+});
+
+test('a round-timer phrase on the scoreboard runs the match clock and does not leave', () => {
+  assert.equal(scoreboardClockForRoundPhrase('start'), 'match-start');
+  assert.equal(scoreboardClockForRoundPhrase('resume'), 'match-start');
+  assert.equal(scoreboardClockForRoundPhrase('pause'), 'match-stop');
+  assert.equal(scoreboardClockForRoundPhrase('reset'), 'stay');
+  assert.equal(scoreboardClockForRoundPhrase('next'), 'stay');
+  assert.equal(scoreboardClockForRoundPhrase('board match-start'), null);
 });
 
 test('a scoreboard call opens the match screen unless that screen is already up', () => {
@@ -90,6 +100,24 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(intents, /case \.scoreboardResume:\s*command = "board match-start"/);
   assert.match(intents, /title: "Reset the match"/);
   assert.match(intents, /title: "Reset the score"/);
+  assert.match(intents, /\$points\) on/);
+  assert.match(intents, /\$mark\) on/);
+  assert.match(intents, /\$action\) on/);
+  assert.match(intents, /\$change\) on/);
+  assert.match(intents, /return "board points white 2"/);
+  assert.match(intents, /return "board points white 3"/);
+  assert.match(intents, /return "board points white 4"/);
+  assert.match(intents, /return "board points blue 3"/);
+  assert.match(intents, /return "board points blue 4"/);
+  assert.match(intents, /title: "Two points for white"/);
+  assert.match(intents, /title: "Four points for blue"/);
+  assert.match(intents, /title: "White side four"/);
+  assert.match(intents, /title: "Advantage for white side"/);
+  assert.match(intents, /title: "Penalty for white side"/);
+  assert.match(intents, /"White plus four\."/);
+  assert.match(intents, /"Blue plus three\."/);
+  const pointsSwitch = intents.slice(intents.indexOf('var queued: String'), intents.indexOf('var spokenLine'));
+  assert.equal(pointsSwitch.includes('default:'), false);
   assert.doesNotMatch(intents, /Combate fight/);
   assert.doesNotMatch(intents, /Parou stop/);
   assert.doesNotMatch(intents, /"Reset round on/);
@@ -117,7 +145,7 @@ test('the round timer lists only timer phrases, and the match controller lists o
   const spoken = [...timer, ...board, SCOREBOARD_SIRI_NOTE].join('\n');
   assert.doesNotMatch(spoken, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
   assert.equal(timer.length, 45);
-  assert.equal(board.length, 78);
+  assert.equal(board.length, 114);
   assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.heading, 'Scoreboard clock');
   assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines.slice(0, 4), [
     'Start the scoreboard clock on Advantage',
@@ -148,6 +176,14 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'Resume the scoreboard clock in Advantage',
     'Reset the scoreboard clock on Advantage',
     'Reset the scoreboard clock in Advantage',
+    'Two points for white on Advantage',
+    'Four points for blue on Advantage',
+    'White side four on Advantage',
+    'Advantage for white side on Advantage',
+    'White advantage on Advantage',
+    'White penalty on Advantage',
+    'Blue four on Advantage',
+    'White three on Advantage',
     'Add one second on Advantage',
     'Remove five seconds on Advantage',
   ]) {

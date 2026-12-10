@@ -215,8 +215,12 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     assert.ok(count > 0 && count <= 10);
   }
   assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 53);
-  assert.match(intents, /plus \\\(call\.spokenValue\)/);
-  assert.match(intents, /board points/);
+  assert.match(intents, /points\.spokenLine/);
+  assert.match(intents, /points\.queued/);
+  assert.match(intents, /board points blue 2/);
+  assert.match(intents, /board points white 4/);
+  assert.match(intents, /board points blue 4/);
+  assert.match(intents, /board points white 2/);
   assert.match(intents, /board advantage/);
   assert.match(intents, /title: "Blue penalty"/);
   assert.match(intents, /board undo/);
@@ -242,6 +246,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   const roundTimerIntents = intents.slice(0, intents.indexOf('enum ScoreSide'));
   assert.doesNotMatch(roundTimerIntents, /AppEnum|StartPreset|remaining|score/);
   assert.match(intents, /func drainRoundCommands/);
+  assert.match(appDelegate, /AdvantageAppShortcuts\.updateAppShortcutParameters\(\)/);
   assert.match(delegate, /AdvantageDevicePlugin\(\)/);
   assert.match(delegate, /AdvantageRoundCommandsPlugin\(\)/);
   assert.match(appDelegate, /AdvantageIdleTimer\.reapply\(\)/);

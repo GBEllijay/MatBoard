@@ -52,6 +52,25 @@ export function applyRoundCommand(
   }
 }
 
+/**
+ * A round-timer phrase while the scoreboard is already up.
+ * Start and pause run the match clock. Reset and next stay on the scoreboard.
+ */
+export function scoreboardClockForRoundPhrase(command: string): 'match-start' | 'match-stop' | 'stay' | null {
+  switch (command) {
+    case 'start':
+    case 'resume':
+      return 'match-start';
+    case 'pause':
+      return 'match-stop';
+    case 'reset':
+    case 'next':
+      return 'stay';
+    default:
+      return null;
+  }
+}
+
 export function roundCommandOpensTimer(pathname: string, effect: RoundCommandEffect): boolean {
   if (effect === 'ignored') return false;
   const path = pathname.split('?')[0].replace(/\/+$/, '') || '/';
