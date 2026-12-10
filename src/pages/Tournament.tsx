@@ -680,7 +680,7 @@ export function TournamentPage() {
             {kidsSkins || !plainCoach ? (
               <KidsScoreboardSwitcher
                 prefs={kids}
-                suppressed={skinButtonSuppressed}
+                suppressed={skinButtonSuppressed || menuHidden}
                 themes={plainCoach ? [] : bracketThemeOptions(whiteProductOpen, polishedBracketSkins, competitionBracketSkins)}
                 theme={shownTheme}
                 showKids={kidsSkins}
@@ -762,16 +762,6 @@ export function TournamentPage() {
               onClick={() => setConfirmReset(true)}
             >
               {t('brackets:reset')}</button>
-            <button
-              type="button"
-              className="chip tournament__menu-x"
-              aria-label={t('brackets:hideBracketMenu')}
-              onClick={(event) => {
-                event.stopPropagation();
-                hideBracketMenu();
-              }}
-            >
-              {t('ios:text')}</button>
             <button
               type="button"
               className={`chip play-fs${fs.showFallback && !menuHidden ? ' chip--gold play-fs--nudge' : ''}`}

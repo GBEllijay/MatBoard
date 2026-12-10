@@ -1019,7 +1019,7 @@ test('Podium & Mat Strip registers as a White-gated theme with mat edges, gold f
     assert.ok(skins, 'Skins button is on the White bar');
     skins.click();
     await settle();
-    const podiumChip = [...mounted.host.querySelectorAll('.kids-skin__themes button')].find(
+    const podiumChip = [...document.querySelectorAll('.kids-skin__themes button')].find(
       (button) => button.textContent?.trim() === 'Podium & Mat Strip',
     );
     assert.ok(podiumChip, 'Podium & Mat Strip is listed in Skins for White');
@@ -1058,7 +1058,7 @@ test('Podium & Mat Strip registers as a White-gated theme with mat edges, gold f
     assert.ok(skins, 'Skins stays on the bar when Podium is gated off');
     skins.click();
     await settle();
-    const labels = [...closed.host.querySelectorAll('.kids-skin__themes button')].map((button) => button.textContent?.trim());
+    const labels = [...document.querySelectorAll('.kids-skin__themes button')].map((button) => button.textContent?.trim());
     assert.equal(labels.includes('Podium & Mat Strip'), false);
     assert.equal(labels.includes('Advantage'), true);
     assert.equal(labels.includes('Dark'), true);
@@ -1109,9 +1109,9 @@ test('the White bar drops Seeded and keeps Advantage and Dark inside Skins', asy
       skins.click();
     });
     await settle();
-    const themes = [...mounted.host.querySelectorAll('.kids-skin__themes button')].map((button) => button.textContent?.trim());
+    const themes = [...document.querySelectorAll('.kids-skin__themes button')].map((button) => button.textContent?.trim());
     assert.deepEqual(themes, ['Advantage', 'Dark', 'Podium & Mat Strip']);
-    assert.equal(mounted.host.querySelectorAll('.kids-skin__grid .kids-skin__thumb').length, 6);
+    assert.equal(document.querySelectorAll('.kids-skin__grid .kids-skin__thumb').length, 6);
   } finally {
     unmount(mounted);
     resetTournament();
@@ -1355,10 +1355,8 @@ test('bracket fullscreen hides the bottom menu, a pan keeps it hidden, and Show 
     assert.equal(main.classList.contains('tournament--fill'), false);
     assert.equal(tools.hidden, false);
     assert.equal(mounted.host.querySelector('.tournament__show-menu'), null);
-    const hide = tools.querySelector('.tournament__menu-x');
+    assert.equal(tools.querySelector('.tournament__menu-x'), null, 'the X duplicated Hide menu');
     const fullscreen = tools.querySelector('.play-fs');
-    assert.ok(hide instanceof HTMLButtonElement);
-    assert.equal(hide.getAttribute('aria-label'), 'Hide bracket menu');
     assert.ok(fullscreen instanceof HTMLButtonElement);
     assert.match(fullscreen.textContent ?? '', /Fullscreen/);
     assert.ok(tools.textContent?.includes('TV Clean'));
@@ -1368,10 +1366,10 @@ test('bracket fullscreen hides the bottom menu, a pan keeps it hidden, and Show 
     };
 
     await act(async () => {
-      hide.click();
+      fullscreen.click();
     });
     await settle();
-    assert.equal(main.classList.contains('tournament--fill'), true, 'the X fills the screen');
+    assert.equal(main.classList.contains('tournament--fill'), true, 'Hide menu fills the screen');
     assert.equal(tools.hidden, true);
     assert.equal(main.classList.contains('tournament--clean'), true, 'TV Clean stays on');
     const restore = mounted.host.querySelector('.tournament__show-menu');
