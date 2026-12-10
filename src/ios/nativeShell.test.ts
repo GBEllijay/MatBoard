@@ -126,17 +126,18 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /supportedModes: IntentModes \{ \[\.background, \.foreground\(\.dynamic\)\] \}/);
   assert.match(intents, /continueInForeground\(alwaysConfirm: false\)/);
   assert.match(intents, /foreground failed/);
-  assert.match(intents, /dialog: "Round started\."/);
-  assert.match(intents, /dialog: "Round paused\."/);
-  assert.match(intents, /dialog: "Round resumed\."/);
-  assert.match(intents, /dialog: "Round reset\."/);
+  assert.match(intents, /prepare\("start", on: self\)\s*return \.result\(\)/);
+  assert.doesNotMatch(intents, /dialog: "Round started\."/);
+  assert.doesNotMatch(intents, /dialog: "Round paused\."/);
+  assert.doesNotMatch(intents, /dialog: "Round resumed\."/);
+  assert.doesNotMatch(intents, /dialog: "Round reset\."/);
   assert.match(intents, /advantage\.roundCommands\.v1/);
   assert.match(intents, /retainUntilConsumed: true/);
   assert.match(intents, /NSLog\("Advantage round command:/);
   assert.equal((intents.match(/static var openAppWhenRun: Bool \{ true \}/g) ?? []).length, 10);
   assert.match(intents, /struct NextRoundIntent/);
   assert.match(intents, /prepare\("next"/);
-  assert.match(intents, /dialog: "Next round\."/);
+  assert.doesNotMatch(intents, /dialog: "Next round\."/);
   assert.match(intents, /struct StopRoundIntent/);
   assert.match(intents, /Stop is pause/);
   const plist = read('../../ios/App/App/Info.plist');
@@ -215,7 +216,6 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     assert.ok(count > 0 && count <= 10);
   }
   assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 53);
-  assert.match(intents, /points\.spokenLine/);
   assert.match(intents, /points\.queued/);
   assert.match(intents, /board points blue 2/);
   assert.match(intents, /board points white 4/);
@@ -227,7 +227,8 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /"board penalty white"/);
   assert.match(intents, /"board penalty blue"/);
   assert.match(intents, /"board advantage white"/);
-  assert.match(intents, /"Clock started\."/);
+  assert.match(intents, /AdvantageSiriDialog\.silent/);
+  assert.match(intents, /AdvantageSiriDialog\.missed/);
   assert.match(intents, /"Missed\."/);
   assert.match(intents, /board undo/);
   assert.match(intents, /board match-start/);
@@ -249,7 +250,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.doesNotMatch(intents, /Parou stop/);
   assert.doesNotMatch(intents, /"Reset round on/);
   assert.match(intents, /There is no named preset list/);
-  const roundTimerIntents = intents.slice(0, intents.indexOf('enum ScoreSide'));
+  const roundTimerIntents = intents.slice(0, intents.indexOf('enum ScorePointsCall'));
   assert.doesNotMatch(roundTimerIntents, /AppEnum|StartPreset|remaining|score/);
   assert.match(intents, /func drainRoundCommands/);
   assert.match(appDelegate, /AdvantageAppShortcuts\.updateAppShortcutParameters\(\)/);

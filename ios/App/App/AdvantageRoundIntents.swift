@@ -142,9 +142,9 @@ public struct StartRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("start", on: self)
-        return .result(dialog: "Round started.")
+        return .result()
     }
 }
 
@@ -159,9 +159,9 @@ public struct PauseRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("pause", on: self)
-        return .result(dialog: "Round paused.")
+        return .result()
     }
 }
 
@@ -176,9 +176,9 @@ public struct ResumeRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("resume", on: self)
-        return .result(dialog: "Round resumed.")
+        return .result()
     }
 }
 
@@ -193,9 +193,9 @@ public struct ResetRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("reset", on: self)
-        return .result(dialog: "Round reset.")
+        return .result()
     }
 }
 
@@ -211,9 +211,9 @@ public struct StopRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("pause", on: self)
-        return .result(dialog: "Round paused.")
+        return .result()
     }
 }
 
@@ -229,10 +229,16 @@ public struct NextRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("next", on: self)
-        return .result(dialog: "Next round.")
+        return .result()
     }
+}
+
+/// A hit is an empty dialog, so Siri speaks nothing. Missed. needs this result type.
+enum AdvantageSiriDialog {
+    static let missed = IntentDialog(stringLiteral: "Missed.")
+    static let silent = IntentDialog(stringLiteral: "")
 }
 
 /// Opens the app, then leaves the command for the page. A foreground failure is logged and does not fail the shortcut.
@@ -437,15 +443,6 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
     }
 }
 
-/// The two corners. A plain helper, not an App Intents type: Siri phrases may
-/// use only one parameter, so each shortcut takes one combined call instead.
-enum ScoreSide: String {
-    case blue
-    case white
-
-    var spoken: String { self == .blue ? "Blue" : "White" }
-}
-
 @available(iOS 17.0, *)
 public enum ScorePointsCall: String, AppEnum {
     case blueTwo, blueThree, blueFour
@@ -489,16 +486,6 @@ public enum ScorePointsCall: String, AppEnum {
         }
     }
 
-    var spokenLine: String {
-        switch self {
-        case .blueTwo, .twoForBlue, .blueSideTwo: return "Blue two."
-        case .blueThree, .threeForBlue, .blueSideThree: return "Blue three."
-        case .blueFour, .fourForBlue, .blueSideFour: return "Blue four."
-        case .whiteTwo, .twoForWhite, .whiteSideTwo: return "White two."
-        case .whiteThree, .threeForWhite, .whiteSideThree: return "White three."
-        case .whiteFour, .fourForWhite, .whiteSideFour: return "White four."
-        }
-    }
 }
 
 @available(iOS 17.0, *)
@@ -538,54 +525,37 @@ public enum ScoreMarkCall: String, AppEnum {
         .penaltyForWhite: DisplayRepresentation(title: "Penalty for white side"),
     ]
 
-    var side: ScoreSide {
-        switch self {
-        case .blueAdvantage, .blueAd, .bluePenalty, .blueDQMedical, .blueDQTechnical,
-             .blueWinSubmission, .blueWinPoints, .blueWinDecision,
-             .advantageForBlue, .adForBlue, .penaltyForBlue:
-            return .blue
-        case .whiteAdvantage, .whiteAd, .whitePenalty, .whiteDQMedical, .whiteDQTechnical,
-             .whiteWinSubmission, .whiteWinPoints, .whiteWinDecision,
-             .advantageForWhite, .adForWhite, .penaltyForWhite:
-            return .white
-        }
-    }
-
     /// Fixed command per case. The spoken title is not parsed to choose the side.
-    var action: (command: String, line: String) {
+    var command: String {
         switch self {
-        case .blueAdvantage, .advantageForBlue:
-            return ("board advantage blue", "Blue advantage.")
-        case .blueAd, .adForBlue:
-            return ("board advantage blue", "Blue ad.")
+        case .blueAdvantage, .blueAd, .advantageForBlue, .adForBlue:
+            return "board advantage blue"
         case .bluePenalty, .penaltyForBlue:
-            return ("board penalty blue", "Blue penalty.")
-        case .whiteAdvantage, .advantageForWhite:
-            return ("board advantage white", "White advantage.")
-        case .whiteAd, .adForWhite:
-            return ("board advantage white", "White ad.")
+            return "board penalty blue"
+        case .whiteAdvantage, .whiteAd, .advantageForWhite, .adForWhite:
+            return "board advantage white"
         case .whitePenalty, .penaltyForWhite:
-            return ("board penalty white", "White penalty.")
+            return "board penalty white"
         case .blueDQMedical:
-            return ("board dq blue medical", "Blue DQ.")
+            return "board dq blue medical"
         case .blueDQTechnical:
-            return ("board dq blue technical", "Blue DQ.")
+            return "board dq blue technical"
         case .whiteDQMedical:
-            return ("board dq white medical", "White DQ.")
+            return "board dq white medical"
         case .whiteDQTechnical:
-            return ("board dq white technical", "White DQ.")
+            return "board dq white technical"
         case .blueWinSubmission:
-            return ("board win blue submission", "Blue wins.")
+            return "board win blue submission"
         case .blueWinPoints:
-            return ("board win blue points", "Blue wins.")
+            return "board win blue points"
         case .blueWinDecision:
-            return ("board win blue decision", "Blue wins.")
+            return "board win blue decision"
         case .whiteWinSubmission:
-            return ("board win white submission", "White wins.")
+            return "board win white submission"
         case .whiteWinPoints:
-            return ("board win white points", "White wins.")
+            return "board win white points"
         case .whiteWinDecision:
-            return ("board win white decision", "White wins.")
+            return "board win white decision"
         }
     }
 }
@@ -646,17 +616,6 @@ public enum ClockNudge: String, AppEnum {
         case .removeTen: return "board clock -10"
         }
     }
-
-    var spoken: String {
-        switch self {
-        case .addOne: return "Plus one."
-        case .addFive: return "Plus five."
-        case .addTen: return "Plus ten."
-        case .removeOne: return "Minus one."
-        case .removeFive: return "Minus five."
-        case .removeTen: return "Minus ten."
-        }
-    }
 }
 
 @available(iOS 17.0, *)
@@ -677,10 +636,10 @@ public struct ScorePointsIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let points else {
-            return .result(dialog: "Missed.")
+            return .result(dialog: AdvantageSiriDialog.missed)
         }
         await AdvantageRoundRunner.prepare(points.queued, on: self)
-        return .result(dialog: IntentDialog(stringLiteral: points.spokenLine))
+        return .result(dialog: AdvantageSiriDialog.silent)
     }
 }
 
@@ -702,11 +661,10 @@ public struct ScoreMarkIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let mark else {
-            return .result(dialog: "Missed.")
+            return .result(dialog: AdvantageSiriDialog.missed)
         }
-        let chosen = mark.action
-        await AdvantageRoundRunner.prepare(chosen.command, on: self)
-        return .result(dialog: IntentDialog(stringLiteral: chosen.line))
+        await AdvantageRoundRunner.prepare(mark.command, on: self)
+        return .result(dialog: AdvantageSiriDialog.silent)
     }
 }
 
@@ -728,41 +686,25 @@ public struct ScoreCallIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let action else {
-            return .result(dialog: "Missed.")
+            return .result(dialog: AdvantageSiriDialog.missed)
         }
         let command: String
-        let line: String
         switch action {
         case .scratch, .undo:
             command = "board undo"
-            line = "Undone."
-        case .matchStart:
+        case .matchStart, .scoreboardStart, .scoreboardResume:
             command = "board match-start"
-            line = "Started."
-        case .matchPause:
+        case .matchPause, .scoreboardPause, .scoreboardStop:
             command = "board match-stop"
-            line = "Paused."
-        case .scoreboardStart:
-            command = "board match-start"
-            line = "Clock started."
-        case .scoreboardPause, .scoreboardStop:
-            command = "board match-stop"
-            line = "Clock paused."
-        case .scoreboardResume:
-            command = "board match-start"
-            line = "Clock resumed."
         case .scoreboardReset:
             command = "board reset-clock"
-            line = "Clock reset."
         case .resetMatch:
             command = "board reset-match"
-            line = "Match reset."
         case .resetScore:
             command = "board reset-score"
-            line = "Score cleared."
         }
         await AdvantageRoundRunner.prepare(command, on: self)
-        return .result(dialog: IntentDialog(stringLiteral: line))
+        return .result(dialog: AdvantageSiriDialog.silent)
     }
 }
 
@@ -784,9 +726,9 @@ public struct ScoreClockIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let change else {
-            return .result(dialog: "Missed.")
+            return .result(dialog: AdvantageSiriDialog.missed)
         }
         await AdvantageRoundRunner.prepare(change.queued, on: self)
-        return .result(dialog: IntentDialog(stringLiteral: change.spoken))
+        return .result(dialog: AdvantageSiriDialog.silent)
     }
 }
