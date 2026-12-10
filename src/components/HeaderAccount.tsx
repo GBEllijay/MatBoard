@@ -21,6 +21,9 @@ import { t } from '../i18n/t.ts';
  * Gallery, Events, Schedule, or Pro Shop, and the account chip is not needed there.
  * The Media Console options sheet already hides it; this covers playback after
  * the sheet closes. The /schedule editor and /pro menu keep the account control.
+ * Public directory join and edit pages (/directory/join, /directory/listing, /j)
+ * hide it too. A member filling in a listing does not sign in, and the pill was
+ * covering the top of the form.
  */
 const HIDDEN_PATHS = new Set([
   '/',
@@ -63,7 +66,8 @@ export function HeaderAccount() {
   }, []);
   // Any open sheet owns the top-right corner (its Close). Do not rely on CSS :has() alone.
   const sheetOpen = useSyncExternalStore(subscribeSheetLayer, isSheetLayerOpen, () => false);
-  if (HIDDEN_PATHS.has(pathname) || pathname.startsWith('/white/') || isAppStoreLegalPath(pathname) || whiteController || sheetOpen) return null;
+  const directoryForm = pathname.startsWith('/directory/join') || pathname.startsWith('/directory/listing') || pathname.startsWith('/j/');
+  if (HIDDEN_PATHS.has(pathname) || pathname.startsWith('/white/') || directoryForm || isAppStoreLegalPath(pathname) || whiteController || sheetOpen) return null;
   return (
     <Link
       className="header-account"

@@ -462,6 +462,71 @@ test('the worst-case card keeps every box inside the safe margin without overlap
   }
 });
 
+test('photo and spotlight keep the tagline at 52 to 56 pixels', () => {
+  const tagline = 'Morning bread, lunch sandwiches, weekend cakes, and coffee for gyms all around the harbor.';
+  const fields: DirectoryFields = {
+    ...DIRECTORY_EXAMPLES[0].fields,
+    businessName: 'Northside Bakery',
+    description: tagline,
+  };
+  const photo = planDirectoryCopy({
+    fields,
+    width: 1244,
+    budget: 500,
+    offersAllowed: false,
+    taglineMin: 52,
+    taglineMax: 56,
+  });
+  const spotlight = planDirectoryCopy({
+    fields,
+    width: 1100,
+    budget: 464,
+    offersAllowed: false,
+    nameStart: 120,
+    taglineMin: 52,
+    taglineMax: 56,
+  });
+  assert.ok(photo.tagline);
+  assert.ok(spotlight.tagline);
+  assert.equal(photo.tagline.size, 56, `photo tagline ${photo.tagline.size}`);
+  assert.equal(photo.tagline.text.endsWith('…'), false);
+  assert.ok(spotlight.tagline.size >= 52 && spotlight.tagline.size <= 56, `spotlight tagline ${spotlight.tagline.size}`);
+});
+
+test('a long name keeps a short offer line beside the code', () => {
+  const fields: DirectoryFields = {
+    ...DIRECTORY_EXAMPLES[0].fields,
+    businessName: 'Northside Family Chiropractic & Wellness Center',
+    description: 'Morning bread, lunch sandwiches, weekend cakes, and coffee for gyms all around the harbor.',
+    offer: {
+      enabled: true,
+      kind: 'custom',
+      percent: 20,
+      amount: '',
+      custom: 'Free first session for new clients only',
+      redeem: 'code',
+      code: 'MAT20',
+      offerUrl: '',
+      finePrint: 'New clients only',
+    },
+  };
+  const plan = planDirectoryCopy({
+    fields,
+    width: 1000,
+    budget: 732,
+    offersAllowed: true,
+  });
+  assert.equal(plan.offerCode, 'MAT20');
+  assert.match(plan.ribbon, /Free first session/);
+});
+
+test('the public directory forms hide the floating sign-in pill', () => {
+  const header = readFileSync(join(root, '../components/HeaderAccount.tsx'), 'utf8');
+  assert.match(header, /pathname\.startsWith\('\/directory\/join'\)/);
+  assert.match(header, /pathname\.startsWith\('\/directory\/listing'\)/);
+  assert.match(header, /pathname\.startsWith\('\/j\/'\)/);
+});
+
 test('photo text clears contrast on the sample storefront', () => {
   const file = PNG.sync.read(readFileSync(join(root, 'fixtures/member-directory-storefront.png')));
   const scale = Math.max(CARD_WIDTH / file.width, CARD_HEIGHT / file.height);

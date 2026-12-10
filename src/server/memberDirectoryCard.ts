@@ -246,10 +246,17 @@ function fitRibbon(value: string, width: number): { text: string; size: number }
   return { text: clipLines(value, width, 36, 1), size: 36 };
 }
 
+function codePillWidth(code: string): number {
+  if (!code) return 0;
+  return code.length * 26 + 64;
+}
+
 function planHeight(plan: DirectoryCopyPlan, width: number): number {
   let height = 0;
-  if (plan.ribbon) height += plan.ribbonSize + 12;
-  if (plan.offerCode) height += 64;
+  // The offer words sit beside the code pill, so they share one row.
+  if (plan.ribbon || plan.offerCode) {
+    height += Math.max(plan.ribbon ? plan.ribbonSize + 12 : 0, plan.offerCode ? 64 : 0);
+  }
   if (plan.showName && plan.name.text) height += lineCount(plan.name.text, width, plan.name.size, 3) * plan.name.size * 1.1;
   if (plan.showCategory) height += 52;
   if (plan.tagline) height += 16 + lineCount(plan.tagline.text, width, plan.tagline.size, 2) * plan.tagline.size * 1.2;
@@ -261,7 +268,9 @@ function planHeight(plan: DirectoryCopyPlan, width: number): number {
 
 /**
  * Drops and shrinks until the story fits the budget.
- * Fine print goes first, then the email, then the tagline shrinks toward 40px, then the tagline becomes one line.
+ * The offer wording is shortened first and stays beside the code unless nothing else can go.
+ * Fine print goes next, then the detail, then the email, then the tagline shrinks toward its floor.
+ * Photo and Spotlight pass a 52px floor so the tagline stays at 52–56px.
  * The footer is not part of this stack. The caller always paints it.
  */
 export function planDirectoryCopy(input: {
@@ -275,9 +284,16 @@ export function planDirectoryCopy(input: {
   includeFinePrint?: boolean;
   /** The deal is painted by the caller. This plan is only the name, email, and fine print. */
   hero?: boolean;
+  /** Smallest tagline size. Photo and Spotlight use 52. Other looks use 40. */
+  taglineMin?: number;
+  /** Largest tagline size. Photo and Spotlight use 56. Other looks start at 64. */
+  taglineMax?: number;
 }): DirectoryCopyPlan {
   const showName = input.showName !== false;
   const width = Math.max(200, input.width);
+  const tagFloor = Math.max(TAGLINE_FLOOR, input.taglineMin ?? TAGLINE_FLOOR);
+  const tagCeil = Math.max(tagFloor, input.taglineMax ?? 64);
+  const protectTagline = tagFloor > TAGLINE_FLOOR;
   let nameSize = input.nameStart ?? 140;
   let name = fitName(input.fields.businessName, width);
   name = { text: name.text, size: Math.min(name.size, nameSize) };
@@ -287,13 +303,14 @@ export function planDirectoryCopy(input: {
   const offer = shownDirectoryOffer(input.fields, input.offersAllowed);
   let finePrint = input.includeFinePrint ? (offer?.finePrint ?? '') : '';
   let email = fullEmail;
-  let tagSize = 64;
+  let tagSize = tagCeil;
   let tagLines: 1 | 2 = 2;
   let detailLines = 3;
   const bits = input.hero ? { line: '', code: '' } : offerBits(input.fields, input.offersAllowed);
-  let offerLine = bits.line;
+  const offerLine = bits.line;
   const offerCode = bits.code;
-  let ribbon = fitRibbon(offerLine, width);
+  const ribbonWidth = Math.max(160, width - codePillWidth(offerCode) - 16);
+  let ribbon = fitRibbon(offerLine, ribbonWidth);
   const build = (): DirectoryCopyPlan => {
     const tagline = !input.hero && fullTag
       ? { text: avoidOrphan(clipLines(fullTag, width, tagSize, tagLines)), size: tagSize }
@@ -312,18 +329,17 @@ export function planDirectoryCopy(input: {
       finePrint,
     };
   };
-  while (tagLines === 2 && tagSize > TAGLINE_FLOOR && fullTag.length > charsPerLine(width, tagSize) * 2) {
+  const shrinkName = () => {
+    name = { ...name, size: name.size - 4 };
+    name = { text: clipLines(input.fields.businessName, width, name.size, 3), size: name.size };
+  };
+  while (tagLines === 2 && tagSize > tagFloor && fullTag.length > charsPerLine(width, tagSize) * 2) {
     tagSize -= 4;
   }
   let plan = build();
   const tooTall = () => planHeight(plan, width) > input.budget;
   if (tooTall() && offerLine) {
-    ribbon = { text: clipLines(offerLine, width, 36, 1), size: 36 };
-    plan = build();
-  }
-  if (tooTall() && offerLine) {
-    offerLine = '';
-    ribbon = { text: '', size: 36 };
+    ribbon = { text: clipLines(offerLine, ribbonWidth, 40, 1), size: 40 };
     plan = build();
   }
   if (offer?.finePrint && tooTall()) {
@@ -334,7 +350,17 @@ export function planDirectoryCopy(input: {
     detailLines = 1;
     plan = build();
   }
-  while (tagSize > TAGLINE_FLOOR && tooTall()) {
+  if (protectTagline) {
+    if (detailLines > 0 && tooTall()) {
+      detailLines = 0;
+      plan = build();
+    }
+    if (email && tooTall()) {
+      email = '';
+      plan = build();
+    }
+  }
+  while (tagSize > tagFloor && tooTall()) {
     tagSize -= 4;
     plan = build();
   }
@@ -342,17 +368,24 @@ export function planDirectoryCopy(input: {
     tagLines = 1;
     plan = build();
   }
-  if (email && tooTall()) {
+  if (!protectTagline && email && tooTall()) {
     email = '';
     plan = build();
   }
   while (name.size > 88 && tooTall()) {
-    name = { ...name, size: name.size - 4 };
-    name = { text: clipLines(input.fields.businessName, width, name.size, 3), size: name.size };
+    shrinkName();
     plan = build();
   }
   if (tooTall()) {
     detailLines = 0;
+    plan = build();
+  }
+  if (!protectTagline && email && tooTall()) {
+    email = '';
+    plan = build();
+  }
+  if (tooTall() && offerLine) {
+    ribbon = { text: '', size: 36 };
     plan = build();
   }
   return plan;
@@ -416,7 +449,7 @@ function footerRow(model: DirectoryCardModel, color: string): ReactNode {
   );
 }
 
-function story(model: DirectoryCardModel, ink: string, detailColor: string, background: string, width: number, budget: number, options?: { withName?: boolean; shadow?: string; nameStart?: number; center?: boolean }): ReactNode {
+function story(model: DirectoryCardModel, ink: string, detailColor: string, background: string, width: number, budget: number, options?: { withName?: boolean; shadow?: string; nameStart?: number; center?: boolean; taglineMin?: number; taglineMax?: number }): ReactNode {
   const fields = model.fields ?? emptyFields();
   const plan = planDirectoryCopy({
     fields,
@@ -425,6 +458,8 @@ function story(model: DirectoryCardModel, ink: string, detailColor: string, back
     offersAllowed: model.offersAllowed === true,
     showName: options?.withName !== false,
     nameStart: options?.nameStart,
+    taglineMin: options?.taglineMin,
+    taglineMax: options?.taglineMax,
   });
   const accent = accentOf(model, background);
   const shadow = options?.shadow ?? '';
@@ -434,14 +469,20 @@ function story(model: DirectoryCardModel, ink: string, detailColor: string, back
     if (shadow) next.textShadow = shadow;
     return text(value, next);
   };
+  const offerRow = plan.ribbon || plan.offerCode
+    ? box(
+        { alignItems: 'center', marginBottom: 10, width, justifyContent: options?.center ? 'center' : 'flex-start' },
+        plan.ribbon ? lineText(plan.ribbon, { fontSize: plan.ribbonSize, fontWeight: 700, color: accent, marginRight: plan.offerCode ? 16 : 0 }) : null,
+        plan.offerCode
+          ? box(
+              { background: accent, borderRadius: 14, paddingLeft: 16, paddingRight: 16, paddingTop: 6, paddingBottom: 6 },
+              text(plan.offerCode, { fontSize: 40, fontWeight: 700, color: inkOn(accent), letterSpacing: 2 }),
+            )
+          : null,
+      )
+    : null;
   return box({ flexDirection: 'column', width, alignItems: options?.center ? 'center' : 'flex-start' },
-    plan.ribbon ? lineText(plan.ribbon, { fontSize: plan.ribbonSize, fontWeight: 700, color: accent, width, marginBottom: 8 }) : null,
-    plan.offerCode
-      ? box(
-          { marginBottom: 10, background: accent, borderRadius: 14, paddingLeft: 16, paddingRight: 16, paddingTop: 6, paddingBottom: 6, alignSelf: options?.center ? 'center' : 'flex-start' },
-          text(plan.offerCode, { fontSize: 40, fontWeight: 700, color: inkOn(accent), letterSpacing: 2 }),
-        )
-      : null,
+    offerRow,
     plan.showName ? lineText(plan.name.text, { fontSize: plan.name.size, fontWeight: 700, color: ink, width, lineHeight: 1.05 }) : null,
     plan.showCategory ? lineText(kindLabel(fields.kind, model.locale), { fontSize: 36, fontWeight: 700, color: accent, marginTop: 12, letterSpacing: model.locale === 'ja' ? 1 : 4 }) : null,
     plan.tagline ? lineText(plan.tagline.text, { fontSize: plan.tagline.size, color: ink, marginTop: 12, width, lineHeight: 1.15 }) : null,
@@ -533,8 +574,17 @@ function photoCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
       background: 'linear-gradient(to right, rgba(16,32,51,0.85) 0%, rgba(16,32,51,0) 100%)',
     }),
     box({ position: 'absolute', top: 96, left: 96 }, photoMark(model)),
-    box({ position: 'absolute', left: 96, top: 560, width: textWidthBeforeQr(96), height: 1080 - 560 - 96 - FOOTER_BLOCK, overflow: 'hidden' },
-      story(model, WHITE, '#ffffff', '#102033', textWidthBeforeQr(96), 1080 - 560 - 96 - FOOTER_BLOCK - 40, { shadow: '0 2px 12px rgba(0,0,0,.6)' }),
+    box({
+      position: 'absolute',
+      left: 96,
+      bottom: 96 + FOOTER_BLOCK,
+      width: textWidthBeforeQr(96),
+      height: 1080 - 280 - 96 - FOOTER_BLOCK,
+      justifyContent: 'flex-end',
+      overflow: 'hidden',
+    },
+      // 500 keeps a 56px tagline in the band under y=560. A long name can still grow up toward the logo.
+      story(model, WHITE, '#ffffff', '#102033', textWidthBeforeQr(96), 500, { shadow: '0 2px 12px rgba(0,0,0,.6)', taglineMin: 52, taglineMax: 56 }),
     ),
     box({ position: 'absolute', left: 96, bottom: 96, width: CARD_WIDTH - 96 - 36 - CARD_QR_SIDE - 96 }, footerRow(model, '#d5dbe3')),
     placeQr(qr, 'Scan to visit', WHITE),
@@ -560,7 +610,7 @@ function spotlightCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
     { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', alignItems: 'center', paddingTop: 96, paddingBottom: 96, paddingRight: 96 + 320 + 36 },
     mark,
     box({ height: 28 }),
-    story(model, WHITE, SECONDARY_ON_NAVY, NAVY, width, directoryCopyBudget(markHeight + 28), { nameStart: 120, center: true }),
+    story(model, WHITE, SECONDARY_ON_NAVY, NAVY, width, directoryCopyBudget(markHeight + 28), { nameStart: 120, center: true, taglineMin: 52, taglineMax: 56 }),
     footerRow(model, SECONDARY_ON_NAVY),
   ), qr, 'Scan to visit', SECONDARY_ON_NAVY);
 }
