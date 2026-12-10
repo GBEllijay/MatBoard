@@ -26,11 +26,12 @@ function row(partial: Partial<PhotoRow> & Pick<PhotoRow, 'id' | 'folderId'>): Ph
   };
 }
 
-test('Console folders are Gallery, Pro Shop, and Events', () => {
+test('Console folders are Gallery, Pro Shop, Events, and Members Market', () => {
   assert.deepEqual(
     FOLDERS.map((folder) => folder.id),
-    ['gallery', 'shop', 'events'],
+    ['gallery', 'shop', 'events', 'market'],
   );
+  assert.equal(FOLDERS[3].label, 'Members Market');
   assert.equal(FOLDERS[0].videoAddLabel, 'Add videos');
   assert.equal(FOLDERS[0].addLabel, 'Add photos');
   assert.equal(FOLDERS[1].label, 'Pro Shop');

@@ -5,14 +5,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { listCloudFolder, type CloudFolderListing } from './advantageCloudFolders.ts';
-import { applyCloudIndexPatch, emptyCloudIndex, type CloudIndexPatch, type CloudMediaIndex } from './cloudMediaIndex.ts';
+import { applyCloudIndexPatch, cloudIndexItemPathOk, emptyCloudIndex, type CloudIndexPatch, type CloudMediaIndex } from './cloudMediaIndex.ts';
 import {
   CLOUD_BACKED_NOTE,
   DEVICE_ONLY_NOTE,
   DEVICE_ONLY_SIGN_IN_NOTE,
   addToEventPatch,
   chooseMediaBacking,
+  cloudFolderOfDevice,
   cloudRowsForFolder,
+  deviceFolderOfCloud,
+  NETWORKED_FOLDERS,
   folderBackingNote,
   mergeBackedRows,
   migrationFileName,
@@ -261,6 +264,26 @@ test('Events as the only slideshow folder plays its photos, grouped or not; a Cl
   const queue = playableItems([...rows, galleryRow], { gallery: false, shop: false, events: true });
   assert.deepEqual(queue.map((row) => row.cloudPath), ['events/b.png', 'events/a.png', 'events/flyer.pdf']);
   assert.equal(queue[2]!.mime, 'application/pdf');
+});
+
+test('Members Market: the device folder `market` is the Cloud folder `members-market`; its photos play, its PDFs do not', () => {
+  assert.equal(cloudFolderOfDevice('market'), 'members-market');
+  assert.equal(deviceFolderOfCloud('members-market'), 'market');
+  assert.ok(NETWORKED_FOLDERS.includes('market'));
+  assert.equal(cloudIndexItemPathOk('members-market', 'members-market/acme.png'), true);
+  assert.equal(cloudIndexItemPathOk('members-market', 'members-market/pending/acme.png'), true);
+  assert.equal(cloudIndexItemPathOk('members-market', 'events/acme.png'), false);
+  assert.equal(cloudIndexItemPathOk('events', 'members-market/acme.png'), false);
+  const rows = cloudRowsForFolder({
+    folderId: 'market',
+    listing: listing('members-market', [{ path: 'members-market/a.png' }, { path: 'members-market/guide.pdf', kind: 'file' }]),
+    index: emptyCloudIndex('members-market'),
+    canEdit: true,
+  });
+  assert.deepEqual(rows.map((row) => row.cloudPath), ['members-market/a.png']);
+  assert.equal(rows[0]!.folderId, 'market');
+  const queue = playableItems(rows, { gallery: false, shop: false, events: false, market: true });
+  assert.equal(queue.length, 1);
 });
 
 test('A PDF in Pro Shop or Gallery is still not a slide (only Events renders PDF pages)', () => {

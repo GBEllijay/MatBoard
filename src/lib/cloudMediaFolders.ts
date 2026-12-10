@@ -33,9 +33,14 @@ import type { FolderId, StoredPhoto } from './photoStore.ts';
 type Fetcher = typeof fetch;
 
 /** The networked top folders. Class Schedule is the schedule board, not a media folder. */
-export const NETWORKED_FOLDERS: readonly FolderId[] = ['gallery', 'shop', 'events'];
+export const NETWORKED_FOLDERS: readonly FolderId[] = ['gallery', 'shop', 'events', 'market'];
 
-const CLOUD_OF: Record<FolderId, CloudIndexFolder> = { gallery: 'gallery', shop: 'pro-shop', events: 'events' };
+const CLOUD_OF: Record<FolderId, CloudIndexFolder> = {
+  gallery: 'gallery',
+  shop: 'pro-shop',
+  events: 'events',
+  market: 'members-market',
+};
 
 export function cloudFolderOfDevice(folderId: FolderId): CloudIndexFolder {
   return CLOUD_OF[folderId];
@@ -45,6 +50,7 @@ export function deviceFolderOfCloud(folder: CloudFolderId): FolderId | null {
   if (folder === 'gallery') return 'gallery';
   if (folder === 'pro-shop') return 'shop';
   if (folder === 'events') return 'events';
+  if (folder === 'members-market') return 'market';
   return null;
 }
 

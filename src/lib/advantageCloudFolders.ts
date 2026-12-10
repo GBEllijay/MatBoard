@@ -1,5 +1,5 @@
 /**
- * Advantage Cloud folders on the Gallery page: Gallery, Pro Shop, Events, Schedule.
+ * Advantage Cloud folders on the Gallery page: Gallery, Pro Shop, Events, Schedule, Members Market.
  *
  * Gallery is the one folder the TV slideshow plays. It keeps the existing
  * `gallery/{lane}/{date}/{file}` keys (it used to be labeled "Class photos"), so
@@ -7,8 +7,8 @@
  * Gallery files are listed. Daily videos are not part of Gallery; they keep their
  * own folder (`videos/daily/`) and their own pages.
  *
- * Pro Shop, Events, and Schedule are flat folders (`pro-shop/`, `events/`,
- * `schedule/`), the same layout the gym tree uses in Google Drive and OneDrive.
+ * Pro Shop, Events, Schedule, and Members Market are flat folders (`pro-shop/`,
+ * `events/`, `schedule/`, `members-market/`), the same layout the gym tree uses in Google Drive and OneDrive.
  * Everyone who can open the folders may upload. While the owner's approval
  * switch is on, a seat's upload waits (`gallery/pending/…`, `{folder}/pending/…`)
  * until the owner approves it in Review Inbox. The server decides; this file only asks.
@@ -45,6 +45,7 @@ export const CLOUD_FOLDERS: readonly CloudFolderInfo[] = [
   { id: 'pro-shop', label: 'Pro Shop', hint: 'Product photos, price lists, and gear for the Pro Shop.' },
   { id: 'events', label: 'Events', hint: 'Flyers and photos for seminars, tournaments, and gym events.' },
   { id: 'schedule', label: 'Schedule', hint: 'The class schedule as a photo or PDF.' },
+  { id: 'members-market', label: 'Members Market', hint: 'Member business cards and the directory pages for the gym display.' },
 ];
 
 export const CLOUD_FOLDERS_TITLE = 'Advantage Cloud';

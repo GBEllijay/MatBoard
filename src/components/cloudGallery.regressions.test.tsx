@@ -109,7 +109,7 @@ function folders(byId: Partial<Record<string, FolderItem[]>>, rights = { canUplo
   });
 }
 
-test('Cloud shows four folders to tap instead of every image; Gallery opens and plays only Gallery', async () => {
+test('Cloud shows five folders to tap instead of every image; Gallery opens and plays only Gallery', async () => {
   const opened: string[] = [];
   const { root, host } = mount(
     <CloudGallerySection load={folders({ gallery: [galleryClip, galleryPhoto], 'pro-shop': [shopCard] })} store={fakeStore(opened)} />,
@@ -119,10 +119,10 @@ test('Cloud shows four folders to tap instead of every image; Gallery opens and 
   assert.match(host.textContent ?? '', /Advantage Cloud/);
   const folderIds = [...host.querySelectorAll('[data-cloud-folder-open]')].map((node) => node.getAttribute('data-cloud-folder-open'));
   // The Schedule upload folder never fed the TV, so it shows only while it still holds files.
-  assert.deepEqual(folderIds, ['gallery', 'pro-shop', 'events']);
+  assert.deepEqual(folderIds, ['gallery', 'pro-shop', 'events', 'members-market']);
   assert.deepEqual(
     [...host.querySelectorAll('.cloud-folders__label')].map((node) => node.textContent),
-    ['Gallery', 'Pro Shop', 'Events'],
+    ['Gallery', 'Pro Shop', 'Events', 'Members Market'],
   );
   assert.doesNotMatch(host.textContent ?? '', /Class photos/);
   // Folder view: no tiles and no thumbnails until a folder is opened.

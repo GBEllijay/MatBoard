@@ -47,6 +47,7 @@ export function cloudPathScope(relativePath: string): CloudDataScope {
     relativePath.startsWith('pro-shop/') ||
     relativePath.startsWith('events/') ||
     relativePath.startsWith('schedule/') ||
+    relativePath.startsWith('members-market/') ||
     relativePath.startsWith('instructors/') ||
     relativePath.startsWith('skins/') ||
     relativePath.startsWith('pending/')

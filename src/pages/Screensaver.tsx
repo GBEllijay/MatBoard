@@ -1049,7 +1049,7 @@ export function ScreensaverPage() {
         setPickerNote('');
       }
       if (added) {
-        const purpose = folderId === 'gallery' ? 'gallery' : folderId === 'shop' ? 'pro-shop' : folderId === 'events' ? 'events' : '';
+        const purpose = folderId === 'gallery' ? 'gallery' : folderId === 'shop' ? 'pro-shop' : folderId === 'events' ? 'events' : folderId === 'market' ? 'members-market' : '';
         if (purpose === 'gallery') {
           await copyGalleryToCloud(matched, false);
         } else if (purpose) {
@@ -1061,7 +1061,7 @@ export function ScreensaverPage() {
               role: 'owner',
               kind: file.type.startsWith('video/') ? 'video' : 'photo',
               dateKey,
-              fileName: file.name || (purpose === 'pro-shop' ? 'product-card' : 'photo'),
+              fileName: file.name || (purpose === 'pro-shop' ? 'product-card' : purpose === 'members-market' ? 'member-card' : 'photo'),
               bytes: file,
               mime: file.type || (file.type.startsWith('video/') ? 'video/mp4' : 'image/jpeg'),
             }).catch((error: unknown) => ({ failed: true, message: error instanceof Error ? error.message : '' }));
@@ -1122,7 +1122,7 @@ export function ScreensaverPage() {
     !seat ||
     (focusFolder === 'shop'
       ? seatPermissionAllows(seat.permissions, 'proShopAccess')
-      : focusFolder === 'events'
+      : focusFolder === 'events' || focusFolder === 'market'
         ? seatPermissionAllows(seat.permissions, 'eventsAccess')
         : seatPermissionAllows(seat.permissions, 'galleryUpload'));
   const emptyCopy =
@@ -1134,12 +1134,14 @@ export function ScreensaverPage() {
         ? 'Nothing is set to play. Turn on Pro Shop in options, then tap a left preview so at least one card is On.'
         : focusFolder === 'events'
           ? 'Nothing is set to play. Turn on Events in options, then tap a left preview so at least one photo is On.'
-          : 'Nothing is set to play. Turn on Gallery in options, then tap a left preview so at least one photo or video is On.';
+          : focusFolder === 'market'
+            ? 'Nothing is set to play. Turn on Members Market in options, then tap a left preview so at least one card is On.'
+            : 'Nothing is set to play. Turn on Gallery in options, then tap a left preview so at least one photo or video is On.';
 
   const visibleFolders = FOLDERS.filter((folder) => {
     if (!seat) return true;
     if (folder.id === 'shop') return seatPermissionAllows(seat.permissions, 'proShopAccess');
-    if (folder.id === 'events') return seatPermissionAllows(seat.permissions, 'eventsAccess');
+    if (folder.id === 'events' || folder.id === 'market') return seatPermissionAllows(seat.permissions, 'eventsAccess');
     if (folder.id === 'gallery') return seatPermissionAllows(seat.permissions, 'galleryUpload');
     return true;
   });
@@ -1173,7 +1175,7 @@ export function ScreensaverPage() {
         ]
       : []),
   ];
-  // Gallery first, then Schedule, Pro Shop, Events: the order the TV plays them.
+  // Gallery first, then Schedule, Pro Shop, Events, Members Market: the order the TV plays them.
   mediaTiles.sort((a, b) => MEDIA_TILE_ORDER.indexOf(a.id) - MEDIA_TILE_ORDER.indexOf(b.id));
 
   const addSheets = (
@@ -1827,7 +1829,7 @@ function BatchStatus({
   );
 }
 
-const MEDIA_TILE_ORDER = ['gallery', 'schedule', 'shop', 'events'];
+const MEDIA_TILE_ORDER = ['gallery', 'schedule', 'shop', 'events', 'market'];
 export const GROUP_INTO_EVENT = 'Group into an event (optional)';
 export const GROUP_INTO_EVENT_HINT = 'Photos you do not group still play on their own.';
 export const SCHEDULE_FOLDER_NOTE =

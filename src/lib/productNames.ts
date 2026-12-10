@@ -470,7 +470,7 @@ export const MEDIA_CONSOLE_INSTRUCTIONS = [
   'Tap the left preview on a photo or video to include or skip it. Checked and bright is On. Dimmed is Off.',
   'Off items stay in the list and keep their order.',
   'One On clip loops alone. Several play in list order.',
-  'Enabled folders play Gallery, then Pro Shop, then Events.',
+  'Enabled folders play Gallery, then Pro Shop, then Events, then Members Market.',
   'Class Schedule casts the full week or month after Gallery, before Pro Shop.',
   'Turn Class Schedule Off to keep Gallery, Pro Shop, and Events.',
   'Add class schedule opens the editor. Export a CSV backup before clearing site data.',
@@ -685,7 +685,7 @@ export function visibleProHubs(input: ProSurfaceInput): readonly (typeof PRO_HUB
   return hubs;
 }
 
-export type MediaFolderId = 'gallery' | 'events' | 'shop';
+export type MediaFolderId = 'gallery' | 'events' | 'shop' | 'market';
 
 export type MediaPermissionFlags = {
   galleryUpload: boolean;
@@ -716,6 +716,7 @@ export const MEDIA_FOLDER_ROUTES: readonly { path: string; folder: MediaFolderId
   { path: '/events', folder: 'events' },
   { path: '/proshop', folder: 'shop' },
   { path: '/pro-shop', folder: 'shop' },
+  { path: '/members-market', folder: 'market' },
 ];
 
 /** Paths that open the seat's Media Console on `/pro`. */
@@ -746,7 +747,8 @@ export function mediaFolderDoorOpen(
   if (!mediaConsoleDoorOpen(input)) return false;
   if (!input.seated) return true;
   if (!permissions) return false;
-  const surface = MEDIA_SURFACES.find((item) => item.folder === folder);
+  // Members Market is not its own hub or permission: it opens with the Events grant.
+  const surface = MEDIA_SURFACES.find((item) => item.folder === (folder === 'market' ? 'events' : folder));
   return surface ? permissions[surface.permission] : false;
 }
 

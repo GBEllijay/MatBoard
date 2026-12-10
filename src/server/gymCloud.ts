@@ -1498,7 +1498,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
     if (op === 'media-index') {
       if (!cloudFolderAccess(actor)) return json(403, { ok: false, cloud: false, error: CLOUD_UNAVAILABLE_MESSAGE });
       const folder = url.searchParams.get('folder') ?? '';
-      if (!isCloudIndexFolder(folder)) return json(400, { ok: false, error: 'Choose Gallery, Pro Shop, or Events.' });
+      if (!isCloudIndexFolder(folder)) return json(400, { ok: false, error: 'Choose Gallery, Pro Shop, Events, or Members Market.' });
       const [index, canEdit] = await Promise.all([readMediaIndex(bucket, actor.licenseId, folder), mediaIndexEditAllowed(env, actor)]);
       return json(200, { ok: true, folder, index, canEdit });
     }
@@ -1795,7 +1795,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
 
   if (body.action === 'media-index') {
     const folder = (body as { folder?: unknown }).folder;
-    if (!isCloudIndexFolder(folder)) return json(400, { ok: false, error: 'Choose Gallery, Pro Shop, or Events.' });
+    if (!isCloudIndexFolder(folder)) return json(400, { ok: false, error: 'Choose Gallery, Pro Shop, Events, or Members Market.' });
     if (!(await mediaIndexEditAllowed(env, actor))) {
       return json(403, { ok: false, error: cloudFolderAccess(actor) ? MEDIA_INDEX_EDIT_REFUSED : CLOUD_FOLDER_WRITE_REFUSED });
     }
@@ -2045,7 +2045,7 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
     });
     const folderPath = sideFolderCloudPath(typeof body.folder === 'string' ? body.folder : '', fileName, lane);
     const folderKey = folderPath ? cloudObjectKey(actor.licenseId, folderPath) : null;
-    if (!folderPath || !folderKey) return json(400, { ok: false, error: 'Choose Pro Shop, Events, or Schedule, and a file name.' });
+    if (!folderPath || !folderKey) return json(400, { ok: false, error: 'Choose Pro Shop, Events, Schedule, or Members Market, and a file name.' });
     // A seat never replaces a file that is already in the folder. The owner can.
     if (actor.kind !== 'owner' && lane === 'approved' && (await bucket.head(folderKey))) {
       return json(409, { ok: false, error: 'A file with that name is already in this folder. Rename it and send again.' });

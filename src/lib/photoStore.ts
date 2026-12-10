@@ -109,6 +109,23 @@ export const FOLDERS = [
     orderHint:
       'Tap the left preview to play or skip that photo. Checked / bright = On. Top photo plays first when In order is on. Hold the grip, then drag — or tap Up / Down. Add a QR link under the name. Add QR for another code beside the same photo.',
   },
+  {
+    id: 'market',
+    label: 'Members Market',
+    ready: true,
+    comingSoon: '',
+    itemNoun: 'card',
+    itemNounPlural: 'cards',
+    addLabel: 'Add cards',
+    videoAddLabel: '',
+    accept: 'image/*',
+    mimePrefix: 'image/',
+    labelPrefix: 'Member',
+    emptyCopy:
+      'No Members Market cards yet. Add a member business card or a directory page. The TV plays each one as a photo. Photos stay on this device.',
+    orderHint:
+      'Tap the left preview to play or skip that card. Checked / bright = On. Top card plays first when In order is on. Hold the grip, then drag — or tap Up / Down.',
+  },
 ] as const;
 
 export type FolderId = (typeof FOLDERS)[number]['id'];
@@ -393,7 +410,7 @@ export function clampIntervalSec(n: number): number {
 }
 
 /**
- * Enabled folders play in FOLDERS order (Gallery, then Pro Shop, then Events),
+ * Enabled folders play in FOLDERS order (Gallery, then Pro Shop, then Events, then Members Market),
  * list order (sortOrder) inside each. Gallery holds photos and videos. Items
  * with Play Off stay in the folder list but skip the TV queue.
  */

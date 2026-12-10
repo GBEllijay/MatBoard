@@ -60,8 +60,12 @@ export const MEDIA_EDITION_FEATURES: readonly MediaEditionFeature[] = [
     body: 'Add a photo, a name, and QR links for registration, brackets, or tickets.',
   },
   {
+    title: 'Members Market',
+    body: 'Add member business cards and directory pages. The TV plays each one as a photo.',
+  },
+  {
     title: 'Play order and timing',
-    body: 'Enabled folders play Gallery, then Pro Shop, then Events. Set the photo interval, play in order or shuffle. Videos play all the way through.',
+    body: 'Enabled folders play Gallery, then Pro Shop, then Events, then Members Market. Set the photo interval, play in order or shuffle. Videos play all the way through.',
   },
   {
     title: 'Video sound',
