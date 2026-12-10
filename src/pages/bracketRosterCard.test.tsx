@@ -222,7 +222,7 @@ test('Check In toggles a few cards and Fill bracket places only those people', (
     </>,
   );
   assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/bracket-roster');
-  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in · 0 ready');
   assert.equal(page.host.querySelectorAll('.roster-card__checkin').length, 4);
   clickLabeled(page.host, 'Fill bracket');
   assert.match(page.host.textContent ?? '', /Check in at least two people to fill the bracket\./);
@@ -231,7 +231,7 @@ test('Check In toggles a few cards and Fill bracket places only those people', (
 
   clickLabeled(page.host, 'Check in Mat Burns');
   clickLabeled(page.host, 'Check in Neonne Bellay');
-  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '2 checked in');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '2 checked in · 0 ready');
   const mat = [...page.host.querySelectorAll('[data-testid="bracket-roster-card"]')].find((card) =>
     card.textContent?.includes('Mat Burns'),
   );
@@ -246,9 +246,9 @@ test('Check In toggles a few cards and Fill bracket places only those people', (
   assert.equal(sheetJustin?.querySelector('.bracket-roster__sheet-check'), null);
 
   clickLabeled(page.host, 'Check in all');
-  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '4 checked in');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '4 checked in · 0 ready');
   clickLabeled(page.host, 'Clear check-ins');
-  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in · 0 ready');
   clickLabeled(page.host, 'Check in Mat Burns');
   clickLabeled(page.host, 'Check in Neonne Bellay');
   clickLabeled(page.host, 'Fill bracket');
@@ -306,4 +306,181 @@ test('Weigh-ins hides the made-weight check until the tournament toggle is on', 
   unmount(page);
   resetBracketRosterForTests();
   resetTournament();
+});
+
+function controlLabels(host: ParentNode): string[] {
+  return [...host.querySelectorAll('.bracket-roster__files .btn')].map((node) => node.textContent?.trim() ?? '');
+}
+
+async function flushClick(host: ParentNode, label: string) {
+  const node = [...host.querySelectorAll('button, a')].find(
+    (el) => el.getAttribute('aria-label') === label || el.textContent?.trim() === label,
+  ) as HTMLElement | undefined;
+  assert.ok(node, label);
+  await act(async () => {
+    node.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+test('Ready all and Clear ready sit with the other roster controls and skip a missed weight', () => {
+  localStorage.clear();
+  resetBracketRosterForTests();
+  resetTournament();
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.match(css, /\.bracket-roster \.bracket-roster__files \{[^}]*grid-template-columns:\s*1fr 1fr/s);
+  assert.match(css, /\.bracket-roster \.bracket-roster__files \.btn \{[^}]*min-height:\s*44px/s);
+  assert.match(css, /\.bracket-roster \.bracket-roster__sheet-scroll \{[^}]*min-width:\s*0/s);
+  for (const [name, weight] of [['Mat Burns', '170'], ['Justin Fulgard', '185'], ['Kip E. Skape', '']] as const) {
+    assert.ok(addBracketRosterEntry({
+      name,
+      gym: 'Harbor Gym',
+      weight,
+      division: 'Adult',
+      age: '29',
+      rank: 'Purple',
+    }));
+  }
+  const page = mount(
+    <>
+      <LocationEcho />
+      <BracketRosterPage />
+    </>,
+  );
+  assert.deepEqual(controlLabels(page.host), [
+    'Load sample list',
+    'Fill bracket',
+    'Check in all',
+    'Clear check-ins',
+    'Ready all',
+    'Clear ready',
+    'Weigh-ins',
+  ]);
+  const files = page.host.querySelector('.bracket-roster__files');
+  for (const label of ['Ready all', 'Clear ready', 'Check in all', 'Clear check-ins', 'Weigh-ins']) {
+    const button = [...(files?.querySelectorAll('button') ?? [])].find((node) => node.textContent?.trim() === label);
+    assert.ok(button, label);
+    assert.equal(button.classList.contains('btn'), true);
+    assert.equal(button.classList.contains('btn--ghost'), true);
+  }
+  assert.equal(
+    [...(files?.querySelectorAll('button') ?? [])].find((node) => node.textContent?.trim() === 'Clear ready')?.hasAttribute('disabled'),
+    true,
+  );
+
+  clickLabeled(page.host, 'Weigh-ins');
+  assert.equal(page.host.querySelector('[aria-pressed="true"]')?.textContent?.trim(), 'Weigh-ins');
+  clickLabeled(page.host, 'Made weight for Mat Burns');
+  clickLabeled(page.host, 'Ready all');
+  assert.equal(page.host.querySelector('.bracket-roster__ready-note')?.textContent, 'Ready 2 of 3. 1 missed weight.');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '2 checked in · 2 ready');
+  const justin = [...page.host.querySelectorAll('[data-testid="bracket-roster-card"]')].find((card) =>
+    card.textContent?.includes('Justin Fulgard'),
+  );
+  assert.equal(justin?.textContent?.includes('Missed weight'), true);
+  assert.equal(justin?.querySelector('.bracket-roster__ready')?.getAttribute('aria-pressed'), 'false');
+  assert.equal(justin?.querySelector('.roster-card__checkin')?.getAttribute('aria-pressed'), 'false');
+  const mat = [...page.host.querySelectorAll('[data-testid="bracket-roster-card"]')].find((card) =>
+    card.textContent?.includes('Mat Burns'),
+  );
+  assert.equal(mat?.querySelector('.bracket-roster__ready')?.getAttribute('aria-pressed'), 'true');
+  assert.equal(mat?.querySelector('.bracket-roster__made')?.getAttribute('aria-pressed'), 'true');
+
+  clickLabeled(page.host, 'Clear ready');
+  assert.equal(page.host.querySelector('.bracket-roster__ready-note')?.textContent, 'Ready cleared.');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '2 checked in · 0 ready');
+  assert.equal(mat?.querySelector('.bracket-roster__ready')?.getAttribute('aria-pressed'), 'false');
+  assert.equal(mat?.querySelector('.roster-card__checkin')?.getAttribute('aria-pressed'), 'true');
+  assert.equal(mat?.querySelector('.bracket-roster__made')?.getAttribute('aria-pressed'), 'true');
+
+  clickLabeled(page.host, 'Check in all');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '3 checked in · 0 ready');
+  clickLabeled(page.host, 'Clear check-ins');
+  assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in · 0 ready');
+  clickLabeled(page.host, 'Fill bracket');
+  assert.match(page.host.textContent ?? '', /Check in at least two people to fill the bracket\./);
+  assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/bracket-roster');
+  clickLabeled(page.host, 'Check in Mat Burns');
+  clickLabeled(page.host, 'Check in Kip E. Skape');
+  clickLabeled(page.host, 'Fill bracket');
+  assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/brackets?from=white');
+  assert.deepEqual(
+    seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean),
+    ['Mat Burns', 'Kip E. Skape'],
+  );
+  unmount(page);
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('Load sample list, import, and Share/Export still move the Bracket Roster', async () => {
+  localStorage.clear();
+  resetBracketRosterForTests();
+  resetTournament();
+  const sample = readFileSync('public/samples/bracket-roster-sample.csv', 'utf8');
+  const names = sample.trim().split(/\r?\n/).slice(1).filter(Boolean);
+  assert.equal(names.length, 15);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes('bracket-roster-sample.csv')) {
+      return new Response(sample, { status: 200, headers: { 'Content-Type': 'text/csv' } });
+    }
+    return new Response('missing', { status: 404 });
+  }) as typeof fetch;
+  const blobs: Blob[] = [];
+  const createObjectURL = (blob: Blob) => {
+    blobs.push(blob);
+    return 'blob:roster-test';
+  };
+  const urlWithCreate = URL as typeof URL & { createObjectURL?: (blob: Blob) => string; revokeObjectURL?: (url: string) => void };
+  const previousCreate = urlWithCreate.createObjectURL;
+  const previousRevoke = urlWithCreate.revokeObjectURL;
+  urlWithCreate.createObjectURL = createObjectURL;
+  urlWithCreate.revokeObjectURL = () => {};
+  const page = mount(<BracketRosterPage />);
+  try {
+    await flushClick(page.host, 'Load sample list');
+    assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 15);
+    assert.match(page.host.textContent ?? '', /Loaded 15 sample competitors\./);
+    assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in · 0 ready');
+    const sheetNames = [...page.host.querySelectorAll('tbody tr td:nth-child(2)')].map((cell) => cell.textContent?.trim());
+    assert.equal(sheetNames.filter(Boolean).length, 15);
+
+    const incoming = 'name,gym,weight,division,age,rank\nAda Lovelace,Example,130,Adult,30,Blue\nGrace Hopper,Example,140,Adult,40,Purple\n';
+    const input = page.host.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File([incoming], 'roster.csv', { type: 'text/csv' });
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: { 0: file, length: 1, item: (index: number) => (index === 0 ? file : null) },
+    });
+    await act(async () => {
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 2);
+    assert.match(page.host.textContent ?? '', /Loaded 2 competitors\./);
+    assert.equal(page.host.textContent?.includes('Ada Lovelace'), true);
+    assert.equal(page.host.textContent?.includes('Mat Burns'), false);
+
+    await flushClick(document, 'Share/Export');
+    const menu = document.getElementById('bracket-roster-export-menu');
+    assert.ok(menu);
+    await flushClick(menu, 'Save file');
+    assert.equal(blobs.length, 1);
+    const csv = (await blobs[0].text()).replace(/^\uFEFF/, '');
+    assert.match(csv, /name,gym,weight,division,age,rank/);
+    assert.match(csv, /Ada Lovelace,Example,130,Adult,30,Blue/);
+    assert.match(csv, /Grace Hopper,Example,140,Adult,40,Purple/);
+    assert.equal(csv.includes('ready'), false);
+    assert.match(page.host.textContent ?? '', /Saved Advantage-Bracket-Roster-/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (previousCreate) urlWithCreate.createObjectURL = previousCreate;
+    else delete urlWithCreate.createObjectURL;
+    if (previousRevoke) urlWithCreate.revokeObjectURL = previousRevoke;
+    unmount(page);
+    resetBracketRosterForTests();
+    resetTournament();
+  }
 });

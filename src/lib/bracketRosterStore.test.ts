@@ -28,6 +28,8 @@ import {
   setBracketRosterCheckedIn,
   setBracketRosterMadeWeight,
   setBracketRosterReady,
+  clearBracketRosterReady,
+  readyAllBracketRoster,
   updateBracketRosterEntry,
   upsertBracketRosterName,
 } from './bracketRosterStore.ts';
@@ -37,6 +39,7 @@ import {
   getWhiteRoster,
   resetWhiteRoster,
 } from './whiteRosterStore.ts';
+import { collectKeys, decodeValue } from './backup/editionBackup.ts';
 import { applyWhiteDeviceBackup, buildWhiteDeviceBackup, parseWhiteDeviceBackup } from './backup/whiteDeviceBackup.ts';
 import { getKidsScoreboard, setKidsEnabled } from './kidsScoreboard.ts';
 import { fillSeedNames, getTournament, resetTournament, setBracketWeighIns } from './tournamentStore.ts';
@@ -707,6 +710,147 @@ test('Ready requires Checked In, and an older save loads unchecked and not ready
   assert.equal(restored.entries[0]?.name, 'Mat Burns');
   assert.equal(restored.entries[0]?.weight, '170');
   resetTournament();
+  resetBracketRosterForTests();
+});
+
+test('Ready all skips a missed weigh-in, and Clear ready leaves check-in and made weight', () => {
+  resetBracketRosterForTests();
+  resetTournament();
+  const made = addBracketRosterEntry({
+    name: 'Mat Burns',
+    gym: 'Harbor Gym',
+    weight: '170',
+    division: 'Adult',
+    age: '29',
+    rank: 'Purple',
+  });
+  const missed = addBracketRosterEntry({
+    name: 'Justin Fulgard',
+    gym: 'Eastside',
+    weight: '185',
+    division: 'Adult',
+    age: '32',
+    rank: 'Brown',
+  });
+  const blank = addBracketRosterEntry({
+    name: 'Kip E. Skape',
+    gym: 'Blue Roof',
+    weight: '',
+    division: 'Masters',
+    age: '44',
+    rank: '',
+  });
+  const presentMiss = addBracketRosterEntry({
+    name: 'Brittney Slicer',
+    gym: 'Riverside',
+    weight: '125',
+    division: 'Adult',
+    age: '26',
+    rank: 'Blue',
+  });
+  assert.ok(made && missed && blank && presentMiss);
+  setBracketRosterMadeWeight(made.id, true);
+  setBracketRosterCheckedIn(presentMiss.id, true);
+  setBracketRosterReady(missed.id, true);
+  setBracketWeighIns(true);
+
+  const leftAlone = readyAllBracketRoster(true);
+  const row = (name: string) => getBracketRoster().entries.find((entry) => entry.name === name)!;
+  assert.equal(row('Justin Fulgard').ready, true, 'Ready all does not turn off a Ready flag already set');
+  assert.equal(row('Justin Fulgard').madeWeight, false, 'Ready all does not mark a missed weight as made');
+  assert.equal(leftAlone.missed, 2);
+  assert.equal(leftAlone.ready, 3);
+
+  setBracketRosterCheckedIn(missed.id, false);
+  const skipped = readyAllBracketRoster(true);
+  assert.equal(row('Mat Burns').ready, true);
+  assert.equal(row('Mat Burns').checkedIn, true);
+  assert.equal(row('Mat Burns').madeWeight, true);
+  assert.equal(row('Kip E. Skape').ready, true, 'a blank weight is not a miss yet');
+  assert.equal(row('Kip E. Skape').checkedIn, true);
+  assert.equal(row('Kip E. Skape').madeWeight, false);
+  assert.equal(row('Justin Fulgard').ready, false);
+  assert.equal(row('Justin Fulgard').checkedIn, false);
+  assert.equal(row('Justin Fulgard').madeWeight, false);
+  assert.equal(row('Brittney Slicer').ready, false, 'a missed weight that is only checked in stays not Ready');
+  assert.equal(row('Brittney Slicer').checkedIn, true);
+  assert.equal(row('Brittney Slicer').madeWeight, false);
+  assert.deepEqual(skipped, { ready: 2, total: 4, missed: 2 });
+
+  const placed = seedWhiteBracketFromRoster(8);
+  assert.equal(placed, 3, 'Fill bracket still places whoever is checked in, Ready or not');
+  assert.deepEqual(
+    seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean),
+    ['Mat Burns', 'Kip E. Skape', 'Brittney Slicer'],
+  );
+
+  clearBracketRosterReady();
+  assert.equal(getBracketRoster().entries.every((entry) => entry.ready === false), true);
+  assert.equal(row('Mat Burns').checkedIn, true);
+  assert.equal(row('Mat Burns').madeWeight, true);
+  assert.equal(row('Brittney Slicer').checkedIn, true);
+  assert.equal(row('Justin Fulgard').checkedIn, false);
+
+  setBracketWeighIns(false);
+  const everyone = readyAllBracketRoster(false);
+  assert.deepEqual(everyone, { ready: 4, total: 4, missed: 0 });
+  assert.equal(row('Justin Fulgard').ready, true);
+  assert.equal(row('Justin Fulgard').madeWeight, false, 'weigh-ins off does not invent a made weight');
+  clearBracketRosterCheckIns();
+  assert.equal(getBracketRoster().entries.every((entry) => entry.checkedIn === false && entry.ready === false), true);
+  assert.equal(checkInAllBracketRoster(), 4);
+  assert.equal(getBracketRoster().entries.every((entry) => entry.checkedIn && entry.ready === false), true);
+  resetBracketRosterForTests();
+  resetTournament();
+});
+
+test('White and academy backups keep Ready, and the CSV still leaves it out', () => {
+  resetBracketRosterForTests();
+  const atlas = addBracketRosterEntry({
+    name: 'Mat Burns',
+    gym: 'Harbor Gym',
+    weight: '170',
+    division: 'Adult',
+    age: '29',
+    rank: 'Purple',
+  });
+  assert.ok(atlas);
+  setBracketRosterReady(atlas.id, true);
+  setBracketRosterMadeWeight(atlas.id, true);
+  const exportedOn = new Date('2026-12-10T00:00:00.000Z');
+  const white = buildWhiteDeviceBackup(localStorage, exportedOn);
+  const raw = white.entries.find((entry) => entry.key === BRACKET_ROSTER_STORAGE_KEY)?.value ?? '';
+  assert.match(raw, /"ready":true/);
+  assert.match(raw, /"madeWeight":true/);
+  assert.match(raw, /"checkedIn":true/);
+  resetBracketRosterForTests();
+  const parsed = parseWhiteDeviceBackup(JSON.stringify(white));
+  assert.ok(parsed);
+  assert.ok(applyWhiteDeviceBackup(localStorage, parsed) >= 1);
+  const restored = reloadBracketRosterForTests();
+  assert.equal(restored.entries[0]?.name, 'Mat Burns');
+  assert.equal(restored.entries[0]?.ready, true);
+  assert.equal(restored.entries[0]?.checkedIn, true);
+  assert.equal(restored.entries[0]?.madeWeight, true);
+
+  const collected = collectKeys(localStorage, 'academy');
+  const stored = collected.section.keys[BRACKET_ROSTER_STORAGE_KEY];
+  assert.ok(stored && 'json' in stored);
+  const decoded = decodeValue(stored);
+  assert.match(decoded ?? '', /"ready":true/);
+  resetBracketRosterForTests();
+  assert.ok(decoded);
+  localStorage.setItem(BRACKET_ROSTER_STORAGE_KEY, decoded);
+  const fromAcademy = reloadBracketRosterForTests();
+  assert.equal(fromAcademy.entries[0]?.ready, true);
+  assert.equal(fromAcademy.entries[0]?.checkedIn, true);
+  assert.equal(fromAcademy.entries[0]?.madeWeight, true);
+
+  const csv = formatBracketRosterCsv(fromAcademy.entries, exportedOn);
+  assert.match(csv, /name,gym,weight,division,age,rank/);
+  assert.equal(csv.includes('ready'), false);
+  assert.equal(csv.includes('checkedIn'), false);
+  assert.equal(csv.includes('madeWeight'), false);
   resetBracketRosterForTests();
 });
 

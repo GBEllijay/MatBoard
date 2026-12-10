@@ -1898,6 +1898,38 @@
     "context": "BracketRoster · secondary button",
     "maxLength": 24
   },
+  "brackets:readyAll": {
+    "context": "BracketRoster · secondary button. Marks every eligible competitor Ready.",
+    "maxLength": 24
+  },
+  "brackets:clearReady": {
+    "context": "BracketRoster · secondary button. Clears Ready and leaves check-in alone.",
+    "maxLength": 24
+  },
+  "brackets:readyNow": {
+    "context": "BracketRoster · helper, after the number. English stays lowercase, like checked in.",
+    "maxLength": 16
+  },
+  "brackets:readyAllSummary": {
+    "context": "BracketRoster · status. {{ready}} is how many are Ready. {{total}} is the whole list.",
+    "maxLength": 80
+  },
+  "brackets:missedWeightCount_one": {
+    "context": "BracketRoster · status. Appended when weigh-ins are on and someone did not make weight. pt-BR: 0 and 1 use one.",
+    "maxLength": 80
+  },
+  "brackets:missedWeightCount_other": {
+    "context": "BracketRoster · status",
+    "maxLength": 80
+  },
+  "brackets:missedWeightCount_many": {
+    "context": "BracketRoster · status. rare CLDR many",
+    "maxLength": 80
+  },
+  "brackets:readyCleared": {
+    "context": "BracketRoster · status after Clear ready",
+    "maxLength": 40
+  },
   "brackets:checkedIn": {
     "context": "BracketRoster · helper",
     "maxLength": 120

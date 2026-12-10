@@ -22406,7 +22406,16 @@ a.plan-pick {
 
 /* Letter row, column-name row, and about seven data rows.
    The sheet scrolls on its own. A fade on the bottom edge means more rows
-   are below. Web and iOS share this stylesheet. */
+   are below. Web and iOS share this stylesheet.
+   min-width: 0 keeps a wide phone spreadsheet inside the sheet. Without it
+   the sheet stretches the check-in and Ready buttons past the screen. */
+.bracket-roster .names-sheet,
+.bracket-roster .bracket-roster__files,
+.bracket-roster .bracket-roster__form,
+.bracket-roster .bracket-roster__sheet-scroll {
+  min-width: 0;
+}
+
 .bracket-roster .bracket-roster__sheet-scroll {
   --sheet-view: 14.5rem;
   max-height: var(--sheet-view);
@@ -22451,7 +22460,8 @@ a.plan-pick {
   text-align: center;
 }
 
-.bracket-roster__checked {
+.bracket-roster__checked,
+.bracket-roster__ready-note {
   grid-column: 1 / -1;
   margin: 0;
   font-weight: 750;
