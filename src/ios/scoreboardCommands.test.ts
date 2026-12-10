@@ -120,6 +120,13 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(intents, /case \.blue: return "board penalty blue"/);
   assert.match(intents, /if let penalty/);
   assert.equal(intents.includes('self.mark = .blueAdvantage'), false);
+  assert.equal(intents.includes('self.points = .blueTwo'), false);
+  assert.equal(intents.includes('self.change = .addTen'), false);
+  assert.equal(intents.includes('self.action = .scratch'), false);
+  assert.match(intents, /guard let points else/);
+  assert.match(intents, /guard let change else/);
+  assert.match(intents, /guard let action else/);
+  assert.match(intents, /Didn't catch that\./);
   assert.match(intents, /return \("board penalty white", "White penalty\."\)/);
   assert.match(intents, /return \("board penalty blue", "Blue penalty\."\)/);
   assert.match(intents, /"White plus four\."/);

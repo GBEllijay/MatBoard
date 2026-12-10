@@ -683,13 +683,16 @@ public struct ScorePointsIntent: AppIntent {
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     @Parameter(title: "Points")
-    public var points: ScorePointsCall
+    public var points: ScorePointsCall?
 
     public init() {
-        self.points = .blueTwo
+        self.points = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let points else {
+            return .result(dialog: "Didn't catch that.")
+        }
         await AdvantageRoundRunner.prepare(points.queued, on: self)
         return .result(dialog: IntentDialog(stringLiteral: points.spokenLine))
     }
@@ -721,7 +724,7 @@ public struct ScoreMarkIntent: AppIntent {
             return .result(dialog: IntentDialog(stringLiteral: penalty.spokenLine))
         }
         guard let mark else {
-            return .result(dialog: "No score.")
+            return .result(dialog: "Didn't catch that.")
         }
         let chosen = mark.action
         await AdvantageRoundRunner.prepare(chosen.command, on: self)
@@ -739,13 +742,16 @@ public struct ScoreCallIntent: AppIntent {
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     @Parameter(title: "Action")
-    public var action: ScoreCall
+    public var action: ScoreCall?
 
     public init() {
-        self.action = .scratch
+        self.action = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let action else {
+            return .result(dialog: "Didn't catch that.")
+        }
         let command: String
         let line: String
         switch action {
@@ -792,13 +798,16 @@ public struct ScoreClockIntent: AppIntent {
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     @Parameter(title: "Change")
-    public var change: ClockNudge
+    public var change: ClockNudge?
 
     public init() {
-        self.change = .addTen
+        self.change = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let change else {
+            return .result(dialog: "Didn't catch that.")
+        }
         await AdvantageRoundRunner.prepare("board clock \(change.delta)", on: self)
         return .result(dialog: IntentDialog(stringLiteral: change.spoken))
     }
