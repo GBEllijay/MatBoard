@@ -351,7 +351,7 @@ test('Member Directory on the TV round-trips in the Pro backup and stays off whe
   if (!parsed.ok) return;
   assert.equal(parsed.plan.values['matboard.mediaConsole.memberDirectory.v1'], JSON.stringify({ play: true }));
   assert.equal(
-    parsed.plan.lines.some((line) => line.label === 'Member Directory on the TV' && line.change === 'add'),
+    parsed.plan.lines.some((line) => line.label === 'Member Directory settings' && line.change === 'add'),
     true,
   );
   await applyEditionRestore(fresh, parsed.plan);

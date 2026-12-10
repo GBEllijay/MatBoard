@@ -6,6 +6,8 @@ import { emailSenderFromEnv } from './emailSender.ts';
 import { handleCheckout, handleEntitlement, handleWebhook } from './handlers.ts';
 import { handleOwnerTest } from './ownerTest.ts';
 import { handlePublicConfig } from './publicConfig.ts';
+import { handleDirectoryRequest, type DirectoryEnv } from './memberDirectory.ts';
+import { nodeDirectoryDeps } from './memberDirectoryNode.ts';
 import { handleLogin } from './loginAccount.ts';
 import { handleRestoreRequest, handleRestoreVerify, handleRevokeOtherDevices } from './restoreAccess.ts';
 import { handleSessionRedeem } from './sessionRedeem.ts';
@@ -204,6 +206,7 @@ async function writeResponse(res: NodeResponse, response: Response): Promise<voi
 
 const devLedger = new MemoryRedemptionLedger();
 const devDb = sqliteD1();
+let directoryDeps: ReturnType<typeof nodeDirectoryDeps> | null = null;
 
 function attach(
   middlewares: Connect.Server,
@@ -254,6 +257,20 @@ function attach(
     if (path === API_SEATS_QR_PATH) {
       const request = await toWebRequest(req as NodeRequest);
       await writeResponse(res as NodeResponse, await handleSeatLoginQr(request, env, devDb));
+      return;
+    }
+    if (path.startsWith('/api/directory')) {
+      try {
+        const request = await toWebRequest(req as NodeRequest);
+        directoryDeps ??= nodeDirectoryDeps(projectRoot());
+        const deps = await directoryDeps;
+        const directoryEnv: DirectoryEnv = { ...env, ENTITLEMENTS_DB: devDb };
+        await writeResponse(res as NodeResponse, await handleDirectoryRequest(request, directoryEnv, deps));
+      } catch {
+        res.statusCode = 500;
+        res.setHeader('content-type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ ok: false, error: 'unavailable' }));
+      }
       return;
     }
     if (path.startsWith('/api/login/')) {

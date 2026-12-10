@@ -294,10 +294,9 @@ const INSTRUCTOR_FOLDER_KEY = /^instructors\/[A-Za-z0-9_-]{1,80}\/(videos|photos
  * Gallery is not here: it keeps `gallery/{lane}/{date}/{file}`.
  * Member Directory keys are `groups/{licenseId}/member-directory/{file}`.
  *
- * TODO: A future secret-checked webhook will write JotForm submissions as card
- * images into `member-directory`. Do not add that endpoint here. It should use
- * sideFolderCloudPath('member-directory', fileName, lane) after the secret check,
- * so the owner's approval switch (on: pending, off: show immediately) still applies.
+ * The public form and the secret sync endpoint live in src/server/memberDirectory.ts.
+ * They write with the same flat names, and the approval switch still chooses pending or live.
+ * Do not add a second writer here.
  */
 export const CLOUD_SIDE_FOLDERS = ['pro-shop', 'events', 'schedule', 'member-directory'] as const;
 export type CloudSideFolder = (typeof CLOUD_SIDE_FOLDERS)[number];

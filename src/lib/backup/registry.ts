@@ -124,7 +124,7 @@ export const BACKUP_REGISTRY: readonly RegistryEntry[] = [
   { key: 'matboard.voiceCommands.v1', edition: 'academy', section: 'settings', label: 'Round timer voice commands' },
   { key: 'matboard.match.v1', edition: 'academy', section: 'settings', label: 'Scoreboard settings and last match' },
   { key: 'advantage.mediaConsoleArt', edition: 'academy', section: 'settings', label: 'Media Console header art' },
-  { key: 'matboard.mediaConsole.memberDirectory.v1', edition: 'academy', section: 'settings', label: 'Member Directory on the TV' },
+  { key: 'matboard.mediaConsole.memberDirectory.v1', edition: 'academy', section: 'settings', label: 'Member Directory settings' },
 
   // ---------------- Instructor Edition: personal instructor data ----------------
   { key: 'matboard.instructor.profile.v1', edition: 'instructor', section: 'character', label: 'Instructor character sheet', keepImages: true },

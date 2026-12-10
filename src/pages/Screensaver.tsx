@@ -16,6 +16,7 @@ import { EventCastSlide } from '../components/EventCastSlide';
 import { ShopCastSlide } from '../components/ShopCastSlide';
 import { useCurrentSeat } from '../components/SeatSessionBar';
 import { ToolboxFolder } from '../components/ToolboxFolder';
+import { MemberDirectorySettings } from '../components/MemberDirectorySettings';
 import { FullscreenChip } from '../components/FullscreenChip';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { TvTip } from '../components/TvTip';
@@ -1503,6 +1504,13 @@ export function ScreensaverPage() {
               folder.id !== 'gallery' || !seat || seatPermissionAllows(seat.permissions, 'galleryUpload');
             return (
             <Fragment key={folder.id}>
+            {folder.id === 'directory' ? (
+              <MemberDirectorySettings
+                owner={!seat}
+                play={folderPlay.directory === true}
+                onPlay={(next) => commitFolderPlay('directory', next)}
+              />
+            ) : null}
             <ToolboxFolder
               bare
               onBack={() => setOpenSection(null)}

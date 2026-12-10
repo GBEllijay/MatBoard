@@ -1,0 +1,239 @@
+.directory-join {
+  min-height: 100vh;
+  background: #f4efe6;
+  color: #102033;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.directory-join__sheet {
+  width: min(100%, 40rem);
+  margin: 0 auto;
+}
+
+.directory-join h1 {
+  font-size: 2.4rem;
+  line-height: 1.05;
+  margin: 0.75rem 0 0.4rem;
+}
+
+.directory-join__lead,
+.directory-join__gym {
+  font-size: 1.15rem;
+  line-height: 1.4;
+  margin: 0 0 0.75rem;
+}
+
+.directory-join__gym {
+  font-weight: 700;
+}
+
+.directory-join__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.directory-join__langs button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #102033;
+  background: transparent;
+  color: #102033;
+  font-size: 1rem;
+}
+
+.directory-join__langs button[aria-pressed='true'] {
+  background: #102033;
+  color: #f4efe6;
+}
+
+.directory-join form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 1rem;
+}
+
+.directory-join input,
+.directory-join textarea,
+.directory-join select {
+  font: inherit;
+  font-weight: 500;
+  font-size: 1.125rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.8rem;
+  border: 1px solid #102033;
+  background: #fff;
+  color: #102033;
+  width: 100%;
+}
+
+.directory-join textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.directory-join__hint {
+  font-weight: 500;
+  color: #5c564e;
+}
+
+.directory-join__types {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.directory-join__types button {
+  min-height: 3.5rem;
+  border-radius: 0.8rem;
+  border: 1px solid #102033;
+  background: #fff;
+  color: #102033;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.directory-join__types button[aria-pressed='true'] {
+  background: #102033;
+  color: #f4efe6;
+}
+
+.directory-join__check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.8rem;
+  font-weight: 600;
+}
+
+.directory-join__check input {
+  width: 1.6rem;
+  height: 1.6rem;
+  min-height: 1.6rem;
+  margin-top: 0.15rem;
+}
+
+.directory-join__submit,
+.directory-join__secondary {
+  width: 100%;
+  min-height: 3.75rem;
+  border: 0;
+  border-radius: 0.9rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.directory-join__submit {
+  background: #8f2d2d;
+  color: #fff;
+  margin-top: 0.5rem;
+}
+
+.directory-join__submit:disabled {
+  opacity: 0.55;
+}
+
+.directory-join__secondary {
+  background: transparent;
+  color: #8f2d2d;
+  border: 1px solid #8f2d2d;
+  margin-top: 0.75rem;
+}
+
+.directory-join__note {
+  font-size: 1.05rem;
+  margin: 0.75rem 0;
+}
+
+.directory-join__note--bad {
+  color: #8f2d2d;
+  font-weight: 700;
+}
+
+.directory-join__link {
+  display: block;
+  word-break: break-all;
+  background: #fff;
+  border-radius: 0.8rem;
+  padding: 0.9rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 1rem;
+}
+
+.directory-settings {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.directory-settings h3 {
+  margin: 0;
+}
+
+.directory-settings p,
+.directory-settings label {
+  margin: 0;
+}
+
+.directory-settings input:not([type='checkbox']) {
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 500;
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.8rem;
+  border: 1px solid #102033;
+  width: 100%;
+  background: #fff;
+  color: #102033;
+}
+
+.directory-settings .toggle input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: #102033;
+}
+
+.directory-settings__qr {
+  width: min(100%, 16rem);
+  height: auto;
+  background: #fff;
+}
+
+.directory-settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.directory-settings__row button,
+.directory-settings__row a {
+  min-height: 3rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.7rem;
+  border: 1px solid #102033;
+  background: #102033;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.directory-settings__secret {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+  background: #f4efe6;
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+}
