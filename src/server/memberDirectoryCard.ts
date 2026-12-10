@@ -56,8 +56,10 @@ export type DirectoryCardModel = {
    * Offer type and the outer shell follow it. The six looks are tuned for the TV frame.
    */
   frame?: { width: number; height: number };
-  /** Public Get listed address, used on the join slide. */
+  /** Public Get listed address encoded in the slide QR. */
   joinUrl?: string;
+  /** Typed address, in full, under that QR. Example: advantagebjjtimer.com/j/K7MPQ2 */
+  shortJoinUrl?: string;
 };
 
 let wasmReady: Promise<void> | null = null;
@@ -179,16 +181,155 @@ function fitName(name: string, width: number): { text: string; size: number } {
   return { text: name.length > cap ? `${name.slice(0, cap).trimEnd()}…` : name, size: 88 };
 }
 
-function fitTagline(value: string, width: number): { text: string; size: number } {
-  let size = 64;
-  while (size >= 56) {
-    const perLine = Math.max(10, Math.floor(width / (size * 0.5)));
-    if (value.length <= perLine * 2) return { text: value, size };
+const TAGLINE_FLOOR = 40;
+const FOOTER_BLOCK = 116;
+
+/** Height left for the story once the safe margin and the footer are reserved. */
+export function directoryCopyBudget(reserved: number): number {
+  return CARD_HEIGHT - CARD_QR_MARGIN * 2 - FOOTER_BLOCK - reserved;
+}
+
+function charsPerLine(width: number, size: number): number {
+  return Math.max(4, Math.floor(width / (size * 0.46)));
+}
+
+function lineCount(value: string, width: number, size: number, maxLines: number): number {
+  if (!value) return 0;
+  return Math.min(maxLines, Math.max(1, Math.ceil(value.length / charsPerLine(width, size))));
+}
+
+function clipLines(value: string, width: number, size: number, maxLines: number): string {
+  const perLine = charsPerLine(width, size);
+  if (value.length <= perLine * maxLines) return value;
+  const cap = Math.max(1, perLine * maxLines - 1);
+  return `${value.slice(0, cap).trimEnd()}…`;
+}
+
+export type DirectoryCopyPlan = {
+  ribbon: string;
+  ribbonSize: number;
+  name: { text: string; size: number };
+  showName: boolean;
+  showCategory: boolean;
+  tagline: { text: string; size: number } | null;
+  detail: string;
+  email: string;
+  finePrint: string;
+};
+
+function ribbonText(fields: DirectoryFields, offersAllowed: boolean): string {
+  const offer = shownDirectoryOffer(fields, offersAllowed);
+  if (!offer) return '';
+  const redeem = offer.redeem === 'code' ? offer.code : offerRedeemLine(offer);
+  return redeem ? `${offerHeadline(offer)}  ·  ${redeem}` : offerHeadline(offer);
+}
+
+function fitRibbon(value: string, width: number): { text: string; size: number } {
+  if (!value) return { text: '', size: 48 };
+  let size = 52;
+  while (size >= 36) {
+    if (value.length <= charsPerLine(width, size)) return { text: value, size };
     size -= 4;
   }
-  const perLine = Math.max(10, Math.floor(width / (56 * 0.5)));
-  const cap = perLine * 2 - 1;
-  return { text: value.length > cap ? `${value.slice(0, cap).trimEnd()}…` : value, size: 56 };
+  return { text: clipLines(value, width, 36, 1), size: 36 };
+}
+
+function planHeight(plan: DirectoryCopyPlan, width: number): number {
+  let height = 0;
+  if (plan.ribbon) height += plan.ribbonSize + 12;
+  if (plan.showName && plan.name.text) height += lineCount(plan.name.text, width, plan.name.size, 2) * plan.name.size * 1.1;
+  if (plan.showCategory) height += 52;
+  if (plan.tagline) height += 16 + lineCount(plan.tagline.text, width, plan.tagline.size, 2) * plan.tagline.size * 1.2;
+  if (plan.detail) height += 14 + lineCount(plan.detail, width, 44, 3) * 50;
+  if (plan.email) height += 52;
+  if (plan.finePrint) height += 44;
+  return height + 24;
+}
+
+/**
+ * Drops and shrinks until the story fits the budget.
+ * Fine print goes first, then the email, then the tagline shrinks toward 40px, then the tagline becomes one line.
+ * The footer is not part of this stack. The caller always paints it.
+ */
+export function planDirectoryCopy(input: {
+  fields: DirectoryFields;
+  width: number;
+  budget: number;
+  offersAllowed: boolean;
+  showName?: boolean;
+  nameStart?: number;
+  /** Member offer look keeps the fine print until the stack is too tall. Other looks use one ribbon line. */
+  includeFinePrint?: boolean;
+  /** The deal is painted by the caller. This plan is only the name, email, and fine print. */
+  hero?: boolean;
+}): DirectoryCopyPlan {
+  const showName = input.showName !== false;
+  const width = Math.max(200, input.width);
+  let nameSize = input.nameStart ?? 140;
+  let name = fitName(input.fields.businessName, width);
+  name = { text: name.text, size: Math.min(name.size, nameSize) };
+  const fullTag = input.fields.description.trim();
+  const fullDetail = detailLine(input.fields);
+  const fullEmail = visitLine(input.fields);
+  const offer = shownDirectoryOffer(input.fields, input.offersAllowed);
+  let finePrint = input.includeFinePrint ? (offer?.finePrint ?? '') : '';
+  let email = fullEmail;
+  let tagSize = 64;
+  let tagLines: 1 | 2 = 2;
+  let detailLines = 3;
+  const ribbon = input.hero ? { text: '', size: 48 } : fitRibbon(ribbonText(input.fields, input.offersAllowed), width);
+  const build = (): DirectoryCopyPlan => {
+    const tagline = !input.hero && fullTag
+      ? { text: clipLines(fullTag, width, tagSize, tagLines), size: tagSize }
+      : null;
+    const detail = !input.hero && fullDetail && detailLines > 0 ? clipLines(fullDetail, width, 44, detailLines) : '';
+    return {
+      ribbon: ribbon.text,
+      ribbonSize: ribbon.size,
+      name,
+      showName,
+      showCategory: !input.hero,
+      tagline,
+      detail,
+      email,
+      finePrint,
+    };
+  };
+  while (tagLines === 2 && tagSize > TAGLINE_FLOOR && fullTag.length > charsPerLine(width, tagSize) * 2) {
+    tagSize -= 4;
+  }
+  let plan = build();
+  const tooTall = () => planHeight(plan, width) > input.budget;
+  if (offer?.finePrint && tooTall()) {
+    finePrint = '';
+    plan = build();
+  }
+  if (detailLines > 1 && tooTall()) {
+    detailLines = 1;
+    plan = build();
+  }
+  while (tagSize > TAGLINE_FLOOR && tooTall()) {
+    tagSize -= 4;
+    plan = build();
+  }
+  if (tagLines === 2 && tooTall()) {
+    tagLines = 1;
+    plan = build();
+  }
+  if (email && tooTall()) {
+    email = '';
+    plan = build();
+  }
+  while (name.size > 88 && tooTall()) {
+    name = { ...name, size: name.size - 4 };
+    name = { text: clipLines(input.fields.businessName, width, name.size, 2), size: name.size };
+    plan = build();
+  }
+  if (tooTall()) {
+    detailLines = 0;
+    plan = build();
+  }
+  return plan;
 }
 
 function kindLabel(kind: DirectoryFields['kind'] | undefined): string {
@@ -229,7 +370,7 @@ function footerLine(model: DirectoryCardModel): string {
 
 function footerRow(model: DirectoryCardModel, color: string): ReactNode {
   const logo = model.gymLogoDataUrl?.trim() ?? '';
-  return box({ alignItems: 'center', marginTop: 28 },
+  return box({ alignItems: 'center', marginTop: 12 },
     logo
       ? box(
           { width: 84, height: 84, background: plateFor(model.gymLogoLuminance), borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
@@ -240,46 +381,31 @@ function footerRow(model: DirectoryCardModel, color: string): ReactNode {
   );
 }
 
-function codeRow(code: string, color: string, size: number): ReactNode {
-  const cell = Math.round(size * 0.72);
-  return box(
-    { alignItems: 'center', marginTop: 8 },
-    ...[...code].map((char) => text(char, { fontSize: size, fontWeight: 700, color, width: cell, justifyContent: 'center' })),
-  );
-}
-
-function offerBlock(model: DirectoryCardModel, width: number, background: string): ReactNode | null {
-  const offer = shownDirectoryOffer(model.fields, model.offersAllowed === true);
-  if (!offer) return null;
-  const frame = frameOf(model);
-  const color = accentOf(model, background);
-  const headline = offerHeadline(offer);
-  const size = px(frame, headline.length > 22 ? 72 : 96);
-  return box(
-    { flexDirection: 'column', marginBottom: px(frame, 16), width },
-    text(headline, { fontSize: size, fontWeight: 700, color, width, lineHeight: 1.05 }),
-    offer.redeem === 'code'
-      ? codeRow(offer.code, color, px(frame, 64))
-      : text(offerRedeemLine(offer), { fontSize: px(frame, 44), fontWeight: 700, color, marginTop: 8, width }),
-    offer.finePrint ? text(offer.finePrint, { fontSize: px(frame, 32), color, marginTop: 8, width }) : null,
-  );
-}
-
-function story(model: DirectoryCardModel, ink: string, detail: string, background: string, width: number, withName = true, shadow = ''): ReactNode {
+function story(model: DirectoryCardModel, ink: string, detailColor: string, background: string, width: number, budget: number, options?: { withName?: boolean; shadow?: string; nameStart?: number; center?: boolean }): ReactNode {
   const fields = model.fields ?? emptyFields();
-  const name = fitName(fields.businessName, width);
-  const tag = fields.description ? fitTagline(fields.description, width) : null;
-  const visit = visitLine(fields);
-  const line = detailLine(fields);
+  const plan = planDirectoryCopy({
+    fields,
+    width,
+    budget,
+    offersAllowed: model.offersAllowed === true,
+    showName: options?.withName !== false,
+    nameStart: options?.nameStart,
+  });
   const accent = accentOf(model, background);
-  const lineText = (value: string, style: Record<string, string | number>) => text(value, shadow ? { ...style, textShadow: shadow } : style);
-  return box({ flexDirection: 'column' },
-    offerBlock(model, width, background),
-    withName ? lineText(name.text, { fontSize: name.size, fontWeight: 700, color: ink, width, lineHeight: 1.05 }) : null,
-    lineText(kindLabel(fields.kind), { fontSize: 36, fontWeight: 700, color: accent, marginTop: 14, letterSpacing: 4 }),
-    tag ? lineText(tag.text, { fontSize: tag.size, color: ink, marginTop: 16, width, lineHeight: 1.15 }) : null,
-    line ? lineText(line, { fontSize: 44, color: detail, marginTop: 14, width }) : null,
-    visit ? lineText(visit, { fontSize: 36, fontWeight: 700, color: ink, marginTop: 16, width }) : null,
+  const shadow = options?.shadow ?? '';
+  const lineText = (value: string, style: Record<string, string | number>) => {
+    const next: Record<string, string | number> = { ...style };
+    if (options?.center) next.justifyContent = 'center';
+    if (shadow) next.textShadow = shadow;
+    return text(value, next);
+  };
+  return box({ flexDirection: 'column', width, alignItems: options?.center ? 'center' : 'flex-start' },
+    plan.ribbon ? lineText(plan.ribbon, { fontSize: plan.ribbonSize, fontWeight: 700, color: accent, width, marginBottom: 8 }) : null,
+    plan.showName ? lineText(plan.name.text, { fontSize: plan.name.size, fontWeight: 700, color: ink, width, lineHeight: 1.05 }) : null,
+    plan.showCategory ? lineText(kindLabel(fields.kind), { fontSize: 36, fontWeight: 700, color: accent, marginTop: 12, letterSpacing: 4 }) : null,
+    plan.tagline ? lineText(plan.tagline.text, { fontSize: plan.tagline.size, color: ink, marginTop: 12, width, lineHeight: 1.15 }) : null,
+    plan.detail ? lineText(plan.detail, { fontSize: plan.detail.length > charsPerLine(width, 44) ? 36 : 44, color: detailColor, marginTop: 12, width }) : null,
+    plan.email ? lineText(plan.email, { fontSize: 36, fontWeight: 700, color: ink, marginTop: 12, width }) : null,
   );
 }
 
@@ -293,9 +419,10 @@ function shell(model: DirectoryCardModel, background: string, content: ReactNode
 }
 
 function classicCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
+  const width = CARD_WIDTH - 96 - 400 - 48 - 36 - CARD_QR_SIDE - 96;
   return shell(model, NAVY, box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'space-between', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 36 },
-    box({ alignItems: 'center', flexGrow: 1 }, memberMark(model), box({ width: 48 }), story(model, WHITE, SECONDARY_ON_NAVY, NAVY, 820)),
+    { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 36 },
+    box({ alignItems: 'center', justifyContent: 'center', flexGrow: 1, maxHeight: directoryCopyBudget(0), overflow: 'hidden' }, memberMark(model), box({ width: 48 }), story(model, WHITE, SECONDARY_ON_NAVY, NAVY, width, directoryCopyBudget(0))),
     footerRow(model, SECONDARY_ON_NAVY),
   ), qr, 'Scan to visit', SECONDARY_ON_NAVY);
 }
@@ -304,17 +431,19 @@ function splitCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
   const accent = accentOf(model, NAVY);
   const onAccent = inkOn(accent);
-  const name = fitName(fields.businessName, 620);
+  const panel = 680;
+  const width = CARD_WIDTH - panel - 96 - 36 - CARD_QR_SIDE - 96;
+  const name = fitName(fields.businessName, panel - 192);
   return shell(model, CREAM, box({ width: CARD_WIDTH, height: CARD_HEIGHT },
-    box({ width: 820, height: CARD_HEIGHT, boxSizing: 'border-box', background: accent, flexDirection: 'column', justifyContent: 'space-between', padding: 96 },
+    box({ width: panel, height: CARD_HEIGHT, boxSizing: 'border-box', background: accent, flexDirection: 'column', justifyContent: 'space-between', padding: 96 },
       memberMark(model),
       box({ flexDirection: 'column' },
-        text(name.text, { fontSize: name.size, fontWeight: 700, color: onAccent, width: 620 }),
+        text(name.text, { fontSize: name.size, fontWeight: 700, color: onAccent, width: panel - 192 }),
         text(kindLabel(fields.kind), { fontSize: 36, fontWeight: 700, color: onAccent, marginTop: 16, letterSpacing: 4 }),
       ),
     ),
-    box({ flexGrow: 1, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'space-between', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 24 },
-      story(model, INK, '#3d4654', CREAM, 560, false),
+    box({ flexGrow: 1, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 24 },
+      box({ flexGrow: 1, justifyContent: 'center', maxHeight: directoryCopyBudget(0), overflow: 'hidden' }, story(model, INK, '#3d4654', CREAM, width, directoryCopyBudget(0), { withName: false })),
       footerRow(model, '#3d4654'),
     ),
   ), qr, 'Scan to visit', '#3d4654');
@@ -322,16 +451,16 @@ function splitCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
 
 function bandCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const accent = accentOf(model, NAVY);
-  return shell(model, CREAM, box({ width: CARD_WIDTH, height: CARD_HEIGHT, flexDirection: 'column' },
-    box({ height: 160, background: accent, paddingLeft: 96, paddingRight: 96, alignItems: 'center' },
+  return shell(model, CREAM, box({ width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', paddingBottom: 96 },
+    box({ height: 160, boxSizing: 'border-box', background: accent, paddingTop: 96, paddingLeft: 96, paddingRight: 96, alignItems: 'center' },
       text('Member Directory', { fontSize: 48, fontWeight: 700, color: inkOn(accent) }),
     ),
-    box({ flexGrow: 1, alignItems: 'center', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 24 },
+    box({ flexGrow: 1, maxHeight: 700, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', padding: 24, paddingRight: 96 + CARD_QR_SIDE + 24, paddingLeft: 96 },
       memberMark(model),
       box({ width: 40 }),
-      story(model, INK, '#3d4654', CREAM, 780),
+      story(model, INK, '#3d4654', CREAM, CARD_WIDTH - 96 - 400 - 40 - 96 - CARD_QR_SIDE - 48, 640),
     ),
-    box({ paddingLeft: 96, paddingBottom: 96 }, footerRow(model, '#3d4654')),
+    box({ paddingLeft: 96 }, footerRow(model, '#3d4654')),
   ), qr, 'Scan to visit', '#3d4654');
 }
 
@@ -357,10 +486,10 @@ function photoCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
       background: 'linear-gradient(to bottom, rgba(14,23,38,0) 35%, rgba(14,23,38,0.9) 100%)',
     }),
     box({ position: 'absolute', top: 96, left: 96 }, photoMark(model)),
-    box({ position: 'absolute', left: 96, bottom: 96, width: 980 },
-      story(model, WHITE, '#d5dbe3', '#0e1726', 980, true, '0 2px 12px rgba(0,0,0,.6)'),
-      footerRow(model, '#d5dbe3'),
+    box({ position: 'absolute', left: 96, top: 300, width: CARD_WIDTH - 96 - 36 - CARD_QR_SIDE - 96, height: 1080 - 300 - 96 - FOOTER_BLOCK, overflow: 'hidden' },
+      story(model, WHITE, '#d5dbe3', '#0e1726', CARD_WIDTH - 96 - 36 - CARD_QR_SIDE - 96, 1080 - 300 - 96 - FOOTER_BLOCK - 80, { shadow: '0 2px 12px rgba(0,0,0,.6)' }),
     ),
+    box({ position: 'absolute', left: 96, bottom: 96, width: CARD_WIDTH - 96 - 36 - CARD_QR_SIDE - 96 }, footerRow(model, '#d5dbe3')),
     placeQr(qr, 'Scan to visit', WHITE),
   );
 }
@@ -369,24 +498,22 @@ function spotlightCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
   const accent = accentOf(model, NAVY);
   const logo = model.logoDataUrl?.trim() ?? '';
-  const tag = fields.description ? fitTagline(fields.description, 1400) : null;
-  const visit = visitLine(fields);
+  const markHeight = logo ? 280 : 320;
   const mark = logo
     ? box(
-        { width: 640, height: 560, background: plateFor(model.logoLuminance), borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-        createElement('img', { src: logo, width: 520, height: 480, style: { width: 520, height: 480, objectFit: 'contain' } }),
+        { width: 560, height: markHeight, background: plateFor(model.logoLuminance), borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+        createElement('img', { src: logo, width: 480, height: markHeight - 48, style: { width: 480, height: markHeight - 48, objectFit: 'contain' } }),
       )
     : box(
-        { width: 480, height: 480, borderRadius: 240, background: accent, alignItems: 'center', justifyContent: 'center' },
-        text(directoryInitials(fields.businessName), { fontSize: 160, fontWeight: 700, color: inkOn(accent) }),
+        { width: markHeight, height: markHeight, borderRadius: markHeight / 2, background: accent, alignItems: 'center', justifyContent: 'center' },
+        text(directoryInitials(fields.businessName), { fontSize: 140, fontWeight: 700, color: inkOn(accent) }),
       );
+  const width = 1100;
   return shell(model, NAVY, box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', alignItems: 'center', paddingTop: 72, paddingBottom: 96, paddingRight: 96 + 320 + 36 },
+    { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', alignItems: 'center', paddingTop: 96, paddingBottom: 96, paddingRight: 96 + 320 + 36 },
     mark,
-    text(fitName(fields.businessName, 1100).text, { fontSize: 120, fontWeight: 700, color: WHITE, marginTop: 36, width: 1100, justifyContent: 'center' }),
-    tag ? text(tag.text, { fontSize: 52, color: SECONDARY_ON_NAVY, marginTop: 12, width: 1000, justifyContent: 'center' }) : null,
-    visit ? text(visit, { fontSize: 36, fontWeight: 700, color: WHITE, marginTop: 8, width: 1000, justifyContent: 'center' }) : null,
-    offerBlock(model, 1200, NAVY),
+    box({ height: 28 }),
+    story(model, WHITE, SECONDARY_ON_NAVY, NAVY, width, directoryCopyBudget(markHeight + 28), { nameStart: 120, center: true }),
     footerRow(model, SECONDARY_ON_NAVY),
   ), qr, 'Scan to visit', SECONDARY_ON_NAVY);
 }
@@ -396,10 +523,12 @@ function lightCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   return shell(model, PAPER, box({ width: CARD_WIDTH, height: CARD_HEIGHT },
     box({ width: 24, height: CARD_HEIGHT, background: accent }),
     box({ flexGrow: 1, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'space-between', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 24 },
-      box({ flexDirection: 'column' },
-        memberMark(model, 240),
-        box({ height: 28 }),
-        story(model, NAVY_TEXT, '#3d4654', PAPER, 900),
+      box({ flexDirection: 'column', maxHeight: directoryCopyBudget(0), overflow: 'hidden' },
+        memberMark(model, 200),
+        box({ height: 20 }),
+        box({ height: 480, overflow: 'hidden' },
+          story(model, NAVY_TEXT, '#3d4654', PAPER, CARD_WIDTH - 24 - 96 - 36 - CARD_QR_SIDE - 96, 460),
+        ),
       ),
       footerRow(model, '#3d4654'),
     ),
@@ -410,22 +539,36 @@ function offerCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
   const offer = shownDirectoryOffer(fields, model.offersAllowed === true);
   if (!offer) return classicCard(model, qr);
-  const name = fitName(fields.businessName, 1100);
-  const visit = visitLine(fields);
+  const width = CARD_WIDTH - 96 - 36 - CARD_QR_SIDE - 96;
+  const plan = planDirectoryCopy({
+    fields,
+    width,
+    budget: directoryCopyBudget(360),
+    offersAllowed: true,
+    includeFinePrint: true,
+    hero: true,
+    nameStart: 72,
+  });
   const color = accentOf(model, NAVY);
   const headline = offerHeadline(offer);
+  const headlineSize = headline.length > 18 ? 110 : 128;
   return shell(model, NAVY, box(
     { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'space-between', padding: 96, paddingRight: 96 + CARD_QR_SIDE + 36 },
     box({ flexDirection: 'column' },
-      text(headline, { fontSize: headline.length > 22 ? 72 : 96, fontWeight: 700, color, width: 1100, lineHeight: 1.05 }),
+      text(clipLines(headline, width, headlineSize, 2), { fontSize: headlineSize, fontWeight: 700, color, width, lineHeight: 1.02 }),
       offer.redeem === 'code'
-        ? codeRow(offer.code, color, 72)
-        : text(offerRedeemLine(offer), { fontSize: 48, fontWeight: 700, color: WHITE, marginTop: 16, width: 1100 }),
-      offer.finePrint ? text(offer.finePrint, { fontSize: 32, color: SECONDARY_ON_NAVY, marginTop: 12, width: 1000 }) : null,
-      text(name.text, { fontSize: Math.min(72, name.size), fontWeight: 700, color: WHITE, marginTop: 36, width: 1100 }),
-      visit ? text(visit, { fontSize: 36, fontWeight: 700, color: WHITE, marginTop: 16, width: 1000 }) : null,
+        ? box(
+            { marginTop: 28, background: color, borderRadius: 24, paddingLeft: 28, paddingRight: 28, paddingTop: 8, paddingBottom: 8, alignSelf: 'flex-start' },
+            text(offer.code, { fontSize: 72, fontWeight: 700, color: inkOn(color), letterSpacing: 4 }),
+          )
+        : text(offerRedeemLine(offer), { fontSize: 64, fontWeight: 700, color: WHITE, marginTop: 24, width }),
     ),
-    footerRow(model, SECONDARY_ON_NAVY),
+    box({ flexDirection: 'column' },
+      text(plan.name.text, { fontSize: plan.name.size, fontWeight: 700, color: WHITE, marginBottom: 16, width }),
+      plan.finePrint ? text(plan.finePrint, { fontSize: 32, color: SECONDARY_ON_NAVY, marginBottom: 8, width }) : null,
+      plan.email ? text(plan.email, { fontSize: 36, fontWeight: 700, color: WHITE, marginBottom: 12, width }) : null,
+      footerRow(model, SECONDARY_ON_NAVY),
+    ),
   ), qr, 'Scan to visit', SECONDARY_ON_NAVY);
 }
 
@@ -457,15 +600,30 @@ function titleSlide(model: DirectoryCardModel): ReactNode {
 
 function joinSlide(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const accent = accentOf(model, NAVY);
-  const url = (model.joinUrl || '').replace(/^https?:\/\//, '');
-  const shortUrl = url.length > 42 ? `${url.slice(0, 41)}…` : url;
-  return shell(model, NAVY, box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'center', padding: 96, paddingRight: 96 + (qr?.side ?? 440) + 48 },
-    text('Get listed', { fontSize: 132, fontWeight: 700, color: WHITE, width: 1000 }),
-    text('Scan to add your business', { fontSize: 56, color: SECONDARY_ON_NAVY, marginTop: 24, width: 900 }),
-    text(model.gymName || 'Advantage', { fontSize: 44, color: accent, marginTop: 20, width: 900 }),
-    footerRow(model, SECONDARY_ON_NAVY),
-  ), qr, shortUrl || 'Scan to add your business', SECONDARY_ON_NAVY);
+  const typed = (model.shortJoinUrl || model.joinUrl || '').replace(/^https?:\/\//, '');
+  const logo = model.gymLogoDataUrl?.trim() ?? '';
+  return box(
+    { position: 'relative', width: CARD_WIDTH, height: CARD_HEIGHT, background: NAVY },
+    box(
+      { width: CARD_WIDTH, height: CARD_HEIGHT, boxSizing: 'border-box', flexDirection: 'column', justifyContent: 'center', padding: 96, paddingRight: 96 + 720 + 24 },
+      logo
+        ? box(
+            { width: 160, height: 160, background: plateFor(model.gymLogoLuminance), borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
+            createElement('img', { src: logo, width: 128, height: 128, style: { width: 128, height: 128, objectFit: 'contain' } }),
+          )
+        : null,
+      text('Get listed', { fontSize: 160, fontWeight: 700, color: WHITE, width: 980 }),
+      text('Scan to add your business', { fontSize: 64, color: SECONDARY_ON_NAVY, marginTop: 20, width: 980 }),
+      text(model.gymName || 'Advantage', { fontSize: 44, color: accent, marginTop: 18, width: 900 }),
+    ),
+    qr
+      ? box(
+          { position: 'absolute', right: 96, bottom: 96, width: 720, flexDirection: 'column', alignItems: 'center' },
+          createElement('img', { src: qr.href, width: qr.side, height: qr.side, style: { width: qr.side, height: qr.side } }),
+          text(typed, { fontSize: 42, fontWeight: 700, color: SECONDARY_ON_NAVY, marginTop: 16, width: 720, justifyContent: 'center' }),
+        )
+      : null,
+  );
 }
 
 function emptyFields(): DirectoryFields {
@@ -511,27 +669,31 @@ function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   return copy.buffer;
 }
 
-/** Draw one card. Fonts are Inter (Latin) plus Noto Sans JP, passed in by the caller. */
-export async function renderDirectoryPng(model: DirectoryCardModel, fonts: readonly Uint8Array[]): Promise<Uint8Array> {
+async function directorySvg(model: DirectoryCardModel, fonts: readonly Uint8Array[]): Promise<string> {
   if (!wasmReady) throw new Error('Card renderer is not ready.');
   await wasmReady;
   const satori = (await import('satori')).default;
-  const { Resvg } = await import('@resvg/resvg-wasm');
   const [regular, bold, jpRegular, jpBold] = fonts;
   if (!regular || !bold) throw new Error('Card fonts are missing.');
   const face = (name: string, data: Uint8Array, weight: 400 | 700): CardFont => ({ name, data: asArrayBuffer(data), weight });
-  // Latin stays on Inter. Noto Sans JP is the fallback for Japanese letters.
   const used: CardFont[] = [face('Inter', regular, 400), face('Inter', bold, 700)];
   if (jpRegular) used.push(face('Noto Sans JP', jpRegular, 400));
   if (jpBold) used.push(face('Noto Sans JP', jpBold, 700));
   const words = qrText(model);
   const qrSide = model.slide === 'join' ? 440 : model.style === 'spotlight' ? 320 : CARD_QR_SIDE;
   const qr = words ? await qrArt(words, '#000000', qrSide) : null;
-  const svg = await satori(cardTree(model, qr), {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
-    fonts: used,
-  });
+  return satori(cardTree(model, qr), { width: CARD_WIDTH, height: CARD_HEIGHT, fonts: used });
+}
+
+/** SVG for the fit test. Same tree the PNG uses. */
+export async function renderDirectorySvg(model: DirectoryCardModel, fonts: readonly Uint8Array[]): Promise<string> {
+  return directorySvg(model, fonts);
+}
+
+/** Draw one card. Fonts are Inter (Latin) plus Noto Sans JP, passed in by the caller. */
+export async function renderDirectoryPng(model: DirectoryCardModel, fonts: readonly Uint8Array[]): Promise<Uint8Array> {
+  const { Resvg } = await import('@resvg/resvg-wasm');
+  const svg = await directorySvg(model, fonts);
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: CARD_WIDTH },
     font: { fontBuffers: [...fonts], defaultFontFamily: 'Inter' },

@@ -23,8 +23,11 @@ import {
   directoryImageKind,
   directoryObjectKey,
   directoryRelativePath,
+  directoryShortCode,
+  directoryShortUrl,
   directoryToken,
   isDirectoryCardStyle,
+  isDirectoryShortCode,
   isDirectoryEditToken,
   isDirectoryJoinToken,
   isDirectorySecret,
@@ -46,6 +49,7 @@ import {
   insertGym,
   readGymByLicense,
   readGymBySecretHash,
+  readGymByShortCode,
   readGymByTokenHash,
   listListings,
   readListingByEditHash,
@@ -297,10 +301,18 @@ async function writeAutoSlides(
   now: Date,
 ): Promise<boolean> {
   try {
-    const joinUrl = `${origin}/directory/join/${gym.token}`;
+    const joinUrl = gym.shortCode ? `https://${directoryShortUrl(gym.shortCode)}` : `${origin}/directory/join/${gym.token}`;
     const gymLogoDataUrl = await loadGymLogo(bucket, gym.licenseId);
     const title = await draw({ slide: 'title', style: gym.cardStyle, gymName: gym.gymName, accentColor: gym.accentColor, gymLogoDataUrl }, deps);
-    const join = await draw({ slide: 'join', style: gym.cardStyle, gymName: gym.gymName, accentColor: gym.accentColor, gymLogoDataUrl, joinUrl }, deps);
+    const join = await draw({
+      slide: 'join',
+      style: gym.cardStyle,
+      gymName: gym.gymName,
+      accentColor: gym.accentColor,
+      gymLogoDataUrl,
+      joinUrl,
+      shortJoinUrl: gym.shortCode ? directoryShortUrl(gym.shortCode) : '',
+    }, deps);
     await bucket.put(directoryObjectKey(gym.licenseId, `member-directory/${DIRECTORY_TITLE_FILE}`), title, { httpMetadata: { contentType: 'image/png' } });
     await bucket.put(directoryObjectKey(gym.licenseId, `member-directory/${DIRECTORY_JOIN_FILE}`), join, { httpMetadata: { contentType: 'image/png' } });
     await labelSlides(bucket, gym.licenseId, now);
@@ -814,6 +826,8 @@ function settingsPayload(gym: DirectoryGymRow, approvalRequired: boolean, slides
     ok: true,
     joinToken: gym.token,
     joinPath: `/directory/join/${gym.token}`,
+    shortCode: gym.shortCode,
+    shortUrl: gym.shortCode ? directoryShortUrl(gym.shortCode) : '',
     approvalRequired,
     cardStyle: gym.cardStyle,
     accentColor: gym.accentColor,
@@ -827,6 +841,39 @@ function settingsPayload(gym: DirectoryGymRow, approvalRequired: boolean, slides
   };
 }
 
+async function unusedShortCode(db: NonNullable<DirectoryEnv['ENTITLEMENTS_DB']>): Promise<string> {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const code = directoryShortCode();
+    if (!(await readGymByShortCode(db, code))) return code;
+  }
+  return directoryShortCode();
+}
+
+async function assignShortCode(db: NonNullable<DirectoryEnv['ENTITLEMENTS_DB']>, licenseId: string, publishedAt: string): Promise<string> {
+  const gym = await readGymByLicense(db, licenseId);
+  const code = await unusedShortCode(db);
+  if (!gym) return code;
+  await updateGymToken(db, { licenseId, token: gym.token, tokenHash: gym.tokenHash, shortCode: code, publishedAt });
+  return code;
+}
+
+async function handleShortGet(request: Request, env: DirectoryEnv, code: string, nowMs: number): Promise<Response> {
+  const pepper = pepperOf(env);
+  const ipBlock = await limited(await rateBucket('directory-short', clientIp(request), pepper || 'rate-only'), READ_IP_LIMIT, nowMs);
+  if (ipBlock) return ipBlock;
+  if (!isDirectoryShortCode(code)) return json(404, { ok: false, error: 'closed' });
+  const db = dbOf(env);
+  if (!db) return json(503, { ok: false, error: 'unavailable' });
+  try {
+    const gym = await readGymByShortCode(db, code);
+    if (!gym) return json(404, { ok: false, error: 'closed' });
+    return json(200, { ok: true, joinPath: `/directory/join/${gym.token}` });
+  } catch (error) {
+    if (directoryTableMissing(error)) return json(503, { ok: false, error: 'unavailable', message: DIRECTORY_NOT_READY });
+    throw error;
+  }
+}
+
 async function ensureGym(env: DirectoryEnv, licenseId: string, deps: DirectoryDeps, request: Request, now: Date): Promise<DirectoryGymRow | Response> {
   const db = dbOf(env);
   const pepper = pepperOf(env);
@@ -834,7 +881,7 @@ async function ensureGym(env: DirectoryEnv, licenseId: string, deps: DirectoryDe
   if (!db || !pepper || !bucket) return json(503, { ok: false, error: 'unavailable' });
   try {
     const existing = await readGymByLicense(db, licenseId);
-    if (existing) return existing;
+    if (existing) return existing.shortCode ? existing : { ...existing, shortCode: await assignShortCode(db, existing.licenseId, now.toISOString()) };
     const token = directoryToken('mdj');
     const publishedAt = now.toISOString();
     await insertGym(db, {
@@ -843,6 +890,7 @@ async function ensureGym(env: DirectoryEnv, licenseId: string, deps: DirectoryDe
       tokenHash: await hashToken(token, pepper, 'member-directory-join'),
       cardStyle: 'classic',
       gymName: '',
+      shortCode: await unusedShortCode(db),
       publishedAt,
     });
     const created = await readGymByLicense(db, licenseId);
@@ -877,7 +925,13 @@ async function handleSettings(request: Request, env: DirectoryEnv, deps: Directo
   const stamp = now.toISOString();
   if (action === 'rotate') {
     const token = directoryToken('mdj');
-    await updateGymToken(db, { licenseId: gym.licenseId, token, tokenHash: await hashToken(token, pepper, 'member-directory-join'), publishedAt: stamp });
+    await updateGymToken(db, {
+      licenseId: gym.licenseId,
+      token,
+      tokenHash: await hashToken(token, pepper, 'member-directory-join'),
+      shortCode: await unusedShortCode(db),
+      publishedAt: stamp,
+    });
     gym = (await readGymByLicense(db, gym.licenseId)) ?? gym;
     const slides = await writeAutoSlides(bucket, gym, originOf(request), deps, now);
     return json(200, settingsPayload(gym, await licenseGalleryApprovalRequired(env, gym.licenseId), slides));
@@ -898,7 +952,13 @@ async function handleSettings(request: Request, env: DirectoryEnv, deps: Directo
     const nextHash = await hashToken(body.value.joinToken, pepper, 'member-directory-join');
     const owner = await readGymByTokenHash(db, nextHash);
     if (owner && owner.licenseId !== gym.licenseId) return json(409, { ok: false, error: 'That link is already in use.' });
-    await updateGymToken(db, { licenseId: gym.licenseId, token: body.value.joinToken, tokenHash: nextHash, publishedAt });
+    await updateGymToken(db, {
+      licenseId: gym.licenseId,
+      token: body.value.joinToken,
+      tokenHash: nextHash,
+      shortCode: gym.shortCode || (await unusedShortCode(db)),
+      publishedAt,
+    });
   }
   const accentColor = parseAccentColor(body.value.accentColor ?? gym.accentColor);
   const allowMemberOffers = typeof body.value.allowMemberOffers === 'boolean' ? body.value.allowMemberOffers : gym.allowMemberOffers;
@@ -938,6 +998,9 @@ export async function handleDirectoryRequest(request: Request, env: DirectoryEnv
   try {
     if (parts[0] === 'api' && parts[1] === 'directory' && parts[2] === 'settings') return await handleSettings(request, env, deps, now);
     if (parts[0] === 'api' && parts[1] === 'directory' && parts[2] === 'sync') return await handleSync(request, env, deps, now);
+    if (parts[0] === 'api' && parts[1] === 'directory' && parts[2] === 'j' && parts[3]) {
+      return await handleShortGet(request, env, decodeURIComponent(parts[3]), now.getTime());
+    }
     if (parts[0] === 'api' && parts[1] === 'directory' && parts[2] === 'join' && parts[3]) {
       if (request.method === 'GET') return await handleJoinGet(request, env, decodeURIComponent(parts[3]), now.getTime());
       if (request.method === 'POST') return await handleJoinPost(request, env, decodeURIComponent(parts[3]), deps, now);

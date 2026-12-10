@@ -3,6 +3,7 @@
  * Every QR has to sit fully inside the frame, quiet zone included, and scan back to its link.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import test from 'node:test';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 import { DIRECTORY_EXAMPLES, cardQrTarget, qrTargetFor, type DirectoryFields } from '../lib/memberDirectory.ts';
-import { CARD_HEIGHT, CARD_WIDTH, renderDirectoryPng } from './memberDirectoryCard.ts';
+import { CARD_HEIGHT, CARD_QR_MARGIN, CARD_WIDTH, renderDirectoryPng, renderDirectorySvg } from './memberDirectoryCard.ts';
 import { nodeDirectoryDeps } from './memberDirectoryNode.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -93,7 +94,7 @@ test('every card and the Get listed slide keeps a scannable QR inside the frame'
 
   const logo = markPng(240, 240, [224, 176, 74, 255], [16, 32, 51, 255]);
   const gymLogo = markPng(240, 120, [16, 32, 51, 255], [224, 176, 74, 255]);
-  const photo = solidPng(1400, 800, [40, 90, 120, 255]);
+  const photo = `data:image/png;base64,${readFileSync(join(root, 'fixtures/member-directory-storefront.png')).toString('base64')}`;
   const longName = 'Northside Family Chiropractic & Wellness Center';
   const longOffer = 'Free first session for new clients only!!'.slice(0, 40);
   const deal: DirectoryFields = {
@@ -168,11 +169,21 @@ test('every card and the Get listed slide keeps a scannable QR inside the frame'
     fonts,
   );
   await writeFile(join(out, 'directory-slide-title.png'), titled);
+  const shortJoin = 'https://advantagebjjtimer.com/j/K7MPQ2';
   const listedWithLogo = await renderDirectoryPng(
-    { slide: 'join', style: 'classic', gymName: 'Northside Training', accentColor: '#e0b04a', gymLogoDataUrl: gymLogo, gymLogoLuminance: 50, joinUrl: JOIN_URL },
+    {
+      slide: 'join',
+      style: 'classic',
+      gymName: 'Northside Training',
+      accentColor: '#e0b04a',
+      gymLogoDataUrl: gymLogo,
+      gymLogoLuminance: 50,
+      joinUrl: shortJoin,
+      shortJoinUrl: 'advantagebjjtimer.com/j/K7MPQ2',
+    },
     fonts,
   );
-  assertQrInside(listedWithLogo, JOIN_URL);
+  assertQrInside(listedWithLogo, shortJoin);
   await writeFile(join(out, 'directory-slide-get-listed.png'), listedWithLogo);
   const noLogo = await renderDirectoryPng(
     {
@@ -317,3 +328,123 @@ function solidPng(width: number, height: number, rgba: [number, number, number, 
   }
   return `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`;
 }
+
+type Box = { x: number; y: number; w: number; h: number };
+
+function svgBoxes(svg: string): Box[] {
+  const boxes: Box[] = [];
+  const tag = /<(?:rect|mask|image)\b([^>]*)\/?>/g;
+  for (const match of svg.matchAll(tag)) {
+    const attrs = match[1];
+    const num = (name: string) => {
+      const found = new RegExp(`\\b${name}="(-?[\\d.]+)"`).exec(attrs);
+      return found ? Number(found[1]) : null;
+    };
+    const x = num('x');
+    const y = num('y');
+    const w = num('width');
+    const h = num('height');
+    if (x === null || y === null || w === null || h === null || w <= 0 || h <= 0) continue;
+    boxes.push({ x, y, w, h });
+  }
+  return boxes;
+}
+
+function isFullBleed(box: Box): boolean {
+  return box.x <= 1 && box.y <= 1 && box.w >= CARD_WIDTH - 2 && box.h >= CARD_HEIGHT - 2;
+}
+
+function isEdgeBar(box: Box): boolean {
+  return box.x <= 1 && box.w <= 32 && box.h >= 400;
+}
+
+function isBackdrop(box: Box): boolean {
+  return box.w >= CARD_WIDTH - 8 || (box.h >= CARD_HEIGHT - 8 && box.w >= 180);
+}
+
+function contains(outer: Box, inner: Box): boolean {
+  return outer.x <= inner.x + 8 && outer.y <= inner.y + 8 && outer.x + outer.w + 8 >= inner.x + inner.w && outer.y + outer.h + 8 >= inner.y + inner.h;
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return x > 6 && y > 6;
+}
+
+test('the worst-case card keeps every box inside the safe margin without overlaps', async () => {
+  const deps = await nodeDirectoryDeps(join(root, '../..'));
+  await deps.bootWasm?.();
+  const fonts = deps.fonts ?? [];
+  const photo = `data:image/png;base64,${readFileSync(join(root, 'fixtures/member-directory-storefront.png')).toString('base64')}`;
+  const tagline = 'Morning bread, lunch sandwiches, weekend cakes, and coffee for gyms all around the harbor.';
+  assert.equal(tagline.length, 90);
+  const fields: DirectoryFields = {
+    businessName: 'Northside Family Chiropractic & Wellness',
+    description: tagline,
+    audience: 'Families, athletes, and the office next door',
+    area: 'Harbor district and the north side of town',
+    kind: 'services',
+    offerings: 'Bread, sandwiches, cakes, and weekend coffee',
+    contact: 'hello@northside-family.example',
+    showContact: true,
+    website: 'https://northside.example',
+    facebook: '',
+    instagram: '',
+    consent: true,
+    offer: {
+      enabled: true,
+      kind: 'custom',
+      percent: 20,
+      amount: '',
+      custom: 'Free first session for new clients only',
+      redeem: 'code',
+      code: 'MAT20OFF',
+      offerUrl: '',
+      finePrint: 'New clients only. One visit per person.',
+    },
+  };
+  assert.equal(fields.businessName.length, 40);
+  assert.equal(fields.description.length, 90);
+  const logo = markPng(240, 240, [224, 176, 74, 255], [16, 32, 51, 255]);
+  const gymLogo = markPng(240, 120, [16, 32, 51, 255], [224, 176, 74, 255]);
+  const safe = CARD_QR_MARGIN;
+  for (const style of ['classic', 'split', 'band', 'photo', 'spotlight', 'light', 'offer'] as const) {
+    const svg = await renderDirectorySvg(
+      {
+        slide: 'card',
+        style,
+        gymName: 'Northside Training',
+        accentColor: '#e0b04a',
+        offersAllowed: true,
+        fallbackStyle: 'classic',
+        gymLogoDataUrl: gymLogo,
+        gymLogoLuminance: 50,
+        fields,
+        logoDataUrl: logo,
+        logoWidth: 240,
+        logoHeight: 240,
+        logoLuminance: 180,
+        photoDataUrl: style === 'photo' ? photo : '',
+      },
+      fonts,
+    );
+    const content = svgBoxes(svg).filter((box) => !isFullBleed(box) && !isEdgeBar(box) && !isBackdrop(box));
+    for (const box of content) {
+      assert.ok(box.x >= safe - 1, `${style} left ${box.x} size ${box.w}x${box.h} at ${box.y}`);
+      assert.ok(box.y >= safe - 1, `${style} top ${box.y} size ${box.w}x${box.h} at ${box.x}`);
+      assert.ok(box.x + box.w <= CARD_WIDTH - safe + 1, `${style} right ${box.x + box.w} of ${box.w}x${box.h}`);
+      assert.ok(box.y + box.h <= CARD_HEIGHT - safe + 1, `${style} bottom ${box.y + box.h} of ${box.w}x${box.h} at ${box.x},${box.y}`);
+    }
+    const footer = content.some((box) => box.x < 900 && box.y > 760 && box.y + box.h <= CARD_HEIGHT - safe + 1);
+    assert.equal(footer, true, `${style} footer is missing from the bottom row`);
+    for (let i = 0; i < content.length; i += 1) {
+      for (let j = i + 1; j < content.length; j += 1) {
+        const a = content[i];
+        const b = content[j];
+        if (!a || !b || contains(a, b) || contains(b, a)) continue;
+        assert.equal(overlaps(a, b), false, `${style} overlap ${JSON.stringify(a)} ${JSON.stringify(b)}`);
+      }
+    }
+  }
+});

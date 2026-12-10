@@ -12,6 +12,8 @@ type SettingsStore = {
 };
 
 export const DIRECTORY_JOIN_PREFIX = 'mdj_';
+/** Typed on the Get listed slide. No 0, O, 1, or I, so it can be read from across the gym. */
+export const DIRECTORY_SHORT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const DIRECTORY_EDIT_PREFIX = 'mde_';
 export const DIRECTORY_SECRET_PREFIX = 'mds_';
 
@@ -117,6 +119,7 @@ export type DirectorySettings = {
 };
 
 const JOIN_TOKEN = /^mdj_[A-Za-z0-9_-]{20,80}$/;
+const SHORT_CODE = new RegExp(`^[${DIRECTORY_SHORT_ALPHABET}]{6}$`);
 const EDIT_TOKEN = /^mde_[A-Za-z0-9_-]{20,80}$/;
 const SECRET_TOKEN = /^mds_[A-Za-z0-9_-]{20,80}$/;
 const LISTING_ID = /^(?:lst|ext)-[A-Za-z0-9._-]{1,64}$/;
@@ -190,6 +193,24 @@ export function resolveDirectoryLook(input: {
 
 export function isDirectoryJoinToken(value: string): boolean {
   return JOIN_TOKEN.test(value);
+}
+
+export function isDirectoryShortCode(value: string): boolean {
+  return SHORT_CODE.test(value);
+}
+
+/** Six characters a person can read off the TV and type. */
+export function directoryShortCode(): string {
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  let code = '';
+  for (const byte of bytes) code += DIRECTORY_SHORT_ALPHABET[byte % DIRECTORY_SHORT_ALPHABET.length];
+  return code;
+}
+
+/** What the Get listed slide prints under the QR. The long token still opens the form. */
+export function directoryShortUrl(code: string): string {
+  return `advantagebjjtimer.com/j/${code}`;
 }
 
 export function isDirectoryEditToken(value: string): boolean {

@@ -128,6 +128,13 @@ test('an unknown link is refused and a real gym token opens the form', async () 
   assert.equal(settings.ok, true);
   assert.equal(settings.approvalRequired, true);
   assert.match(settings.joinToken, /^mdj_/);
+  const withShort = settings as typeof settings & { shortCode?: string; shortUrl?: string };
+  assert.match(withShort.shortCode ?? '', /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/);
+  assert.equal(withShort.shortUrl, `advantagebjjtimer.com/j/${withShort.shortCode}`);
+  const jumped = (await (await call(`/api/directory/j/${withShort.shortCode}`, { headers: { 'x-forwarded-for': '203.0.113.11' } })).json()) as { ok: boolean; joinPath: string };
+  assert.equal(jumped.ok, true);
+  assert.equal(jumped.joinPath, `/directory/join/${settings.joinToken}`);
+  assert.equal((await call('/api/directory/j/BADCODE')).status, 404);
   const opened = (await (await call(`/api/directory/join/${settings.joinToken}`, { headers: { 'x-forwarded-for': '203.0.113.10' } })).json()) as {
     ok: boolean;
     gymName: string;

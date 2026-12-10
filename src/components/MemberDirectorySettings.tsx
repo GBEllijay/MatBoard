@@ -22,6 +22,7 @@ type SettingsBody = {
   ok?: boolean;
   joinToken?: string;
   joinPath?: string;
+  shortUrl?: string;
   approvalRequired?: boolean;
   cardStyle?: DirectoryCardStyle;
   accentColor?: string;
@@ -94,6 +95,7 @@ export function MemberDirectorySettings({
   const [cardStyle, setCardStyle] = useState<DirectoryCardStyle>(preview?.cardStyle ?? 'classic');
   const [approval, setApproval] = useState(preview?.approvalRequired ?? true);
   const [joinUrl, setJoinUrl] = useState(preview?.joinUrl ?? '');
+  const [shortUrl, setShortUrl] = useState('');
   const [qr, setQr] = useState('');
   const [secretSet, setSecretSet] = useState(false);
   const [secretOnce, setSecretOnce] = useState('');
@@ -177,6 +179,7 @@ export function MemberDirectorySettings({
       setApproval(approvalRequired);
       setSecretSet(next.syncSecretSet === true);
       setJoinUrl(`${window.location.origin}${next.joinPath}`);
+      setShortUrl(next.shortUrl ?? '');
     })();
     return () => {
       cancel = true;
@@ -364,6 +367,7 @@ export function MemberDirectorySettings({
       <p>Changing the look applies to new listings and the two automatic slides. Cards already up stay as they are until that member edits them.</p>
       {qr ? <img className="directory-settings__qr" src={qr} alt="QR code for the Get listed page" /> : null}
       <p className="directory-join__link">{joinUrl}</p>
+      {shortUrl ? <p>Type this if you can't scan: {shortUrl}</p> : null}
       <div className="directory-settings__row">
         <button type="button" onClick={() => void save({ gymName, cardStyle, approvalRequired: approval })}>
           Save

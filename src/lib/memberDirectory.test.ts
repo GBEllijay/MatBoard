@@ -8,7 +8,11 @@ import { applyEditionRestore, buildEditionBackup, parseEditionRestore } from './
 import {
   DIRECTORY_EXAMPLES,
   decodeDirectoryImage,
+  DIRECTORY_SHORT_ALPHABET,
   directoryInitials,
+  directoryShortCode,
+  directoryShortUrl,
+  isDirectoryShortCode,
   directoryRelativePath,
   directoryToken,
   isDirectoryJoinToken,
@@ -211,6 +215,17 @@ test('gold stays gold on navy, a soft logo is warned, and Get listed returns at 
   assert.equal(woven[0].id, 'gallery-1');
   const directory = woven.filter((row) => row.folderId === 'directory').map((row) => row.id);
   assert.deepEqual(directory, ['card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'member-directory/Get-listed.png', 'card-5', 'member-directory/Get-listed.png']);
+});
+
+test('a short join code is six readable characters and does not use 0, O, 1, or I', () => {
+  const code = directoryShortCode();
+  assert.equal(code.length, 6);
+  assert.equal(isDirectoryShortCode(code), true);
+  assert.equal(/[01IO]/.test(code), false);
+  for (const char of code) assert.equal(DIRECTORY_SHORT_ALPHABET.includes(char), true);
+  assert.equal(directoryShortUrl('K7MPQ2'), 'advantagebjjtimer.com/j/K7MPQ2');
+  assert.equal(isDirectoryShortCode('K7MPQ2'), true);
+  assert.equal(isDirectoryShortCode('K7MP0O'), false);
 });
 
 test('the public sales page and the iPhone app do not advertise this sign-up', () => {

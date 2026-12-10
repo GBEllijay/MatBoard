@@ -11,6 +11,7 @@ import {
   directoryRelativePath,
   isDirectoryCardStyle,
   isDirectoryListingId,
+  isDirectoryShortCode,
   listingIdFromCardPath,
   parseAccentColor,
   parseEnabledLooks,
@@ -28,6 +29,7 @@ export type DirectoryGymRow = {
   membersChooseLook: boolean;
   enabledLooks: DirectoryCardStyle[];
   allowMemberOffers: boolean;
+  shortCode: string;
   gymName: string;
   syncSecretHash: string;
   publishedAt: string;
@@ -52,6 +54,7 @@ type GymSql = {
   members_choose: number | null;
   enabled_looks: string | null;
   allow_offers: number | null;
+  short_code: string | null;
   gym_name: string;
   sync_secret_hash: string | null;
   published_at: string;
@@ -82,6 +85,7 @@ function gymFrom(row: GymSql): DirectoryGymRow {
     membersChooseLook: row.members_choose === 1,
     enabledLooks: parseEnabledLooks(row.enabled_looks ?? undefined),
     allowMemberOffers: row.allow_offers === 1,
+    shortCode: isDirectoryShortCode(row.short_code ?? '') ? (row.short_code ?? '') : '',
     gymName: row.gym_name ?? '',
     syncSecretHash: row.sync_secret_hash ?? '',
     publishedAt: row.published_at,
@@ -100,7 +104,7 @@ function listingFrom(row: ListingSql): DirectoryListingRow {
   };
 }
 
-const GYM_COLUMNS = 'license_id, token, token_hash, card_style, accent_color, members_choose, enabled_looks, allow_offers, gym_name, sync_secret_hash, published_at, updated_at';
+const GYM_COLUMNS = 'license_id, token, token_hash, card_style, accent_color, members_choose, enabled_looks, allow_offers, short_code, gym_name, sync_secret_hash, published_at, updated_at';
 
 export async function readGymByTokenHash(db: D1Database, tokenHash: string): Promise<DirectoryGymRow | null> {
   const row = await db.prepare(`SELECT ${GYM_COLUMNS} FROM member_directory_gyms WHERE token_hash = ? LIMIT 1`).bind(tokenHash).first<GymSql>();
@@ -119,14 +123,14 @@ export async function readGymBySecretHash(db: D1Database, secretHash: string): P
 
 export async function insertGym(
   db: D1Database,
-  row: { licenseId: string; token: string; tokenHash: string; cardStyle: DirectoryCardStyle; gymName: string; publishedAt: string },
+  row: { licenseId: string; token: string; tokenHash: string; cardStyle: DirectoryCardStyle; gymName: string; shortCode: string; publishedAt: string },
 ): Promise<void> {
   await db
     .prepare(
-      `INSERT INTO member_directory_gyms (license_id, token, token_hash, card_style, gym_name, sync_secret_hash, published_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, NULL, ?, ?)`,
+      `INSERT INTO member_directory_gyms (license_id, token, token_hash, card_style, gym_name, short_code, sync_secret_hash, published_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
     )
-    .bind(row.licenseId, row.token, row.tokenHash, row.cardStyle, row.gymName, row.publishedAt, row.publishedAt)
+    .bind(row.licenseId, row.token, row.tokenHash, row.cardStyle, row.gymName, row.shortCode, row.publishedAt, row.publishedAt)
     .run();
 }
 
@@ -163,12 +167,18 @@ export async function updateGymSettings(
 
 export async function updateGymToken(
   db: D1Database,
-  row: { licenseId: string; token: string; tokenHash: string; publishedAt: string },
+  row: { licenseId: string; token: string; tokenHash: string; shortCode: string; publishedAt: string },
 ): Promise<void> {
   await db
-    .prepare(`UPDATE member_directory_gyms SET token = ?, token_hash = ?, published_at = ?, updated_at = ? WHERE license_id = ?`)
-    .bind(row.token, row.tokenHash, row.publishedAt, row.publishedAt, row.licenseId)
+    .prepare(`UPDATE member_directory_gyms SET token = ?, token_hash = ?, short_code = ?, published_at = ?, updated_at = ? WHERE license_id = ?`)
+    .bind(row.token, row.tokenHash, row.shortCode, row.publishedAt, row.publishedAt, row.licenseId)
     .run();
+}
+
+export async function readGymByShortCode(db: D1Database, shortCode: string): Promise<DirectoryGymRow | null> {
+  if (!isDirectoryShortCode(shortCode)) return null;
+  const row = await db.prepare(`SELECT ${GYM_COLUMNS} FROM member_directory_gyms WHERE short_code = ? LIMIT 1`).bind(shortCode).first<GymSql>();
+  return row ? gymFrom(row) : null;
 }
 
 export async function updateGymSecret(db: D1Database, licenseId: string, secretHash: string, updatedAt: string): Promise<void> {

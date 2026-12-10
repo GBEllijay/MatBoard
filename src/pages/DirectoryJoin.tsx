@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { HomeMark } from '../components/HomeMark';
 import { SiteFooter } from '../components/SiteFooter';
@@ -107,6 +107,31 @@ async function fileToBase64(file: File): Promise<string> {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   return btoa(binary);
+}
+
+/** Typed address from the TV. Sends the person to the real join page. The long token still guards the form. */
+export function ShortJoinRedirect() {
+  const { code = '' } = useParams();
+  const navigate = useNavigate();
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    let cancel = false;
+    void fetch(`/api/directory/j/${encodeURIComponent(code)}`)
+      .then(async (response) => {
+        const body = (await response.json()) as { ok?: boolean; joinPath?: string };
+        if (cancel) return;
+        if (response.ok && body.joinPath) navigate(body.joinPath, { replace: true });
+        else setMissing(true);
+      })
+      .catch(() => {
+        if (!cancel) setMissing(true);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [code, navigate]);
+  if (missing) return <p className="directory-join">That link is not open.</p>;
+  return null;
 }
 
 export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
