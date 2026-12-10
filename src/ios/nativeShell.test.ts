@@ -233,6 +233,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /title: "Pause the scoreboard clock"/);
   assert.match(intents, /title: "Stop the scoreboard clock"/);
   assert.match(intents, /title: "Resume the scoreboard clock"/);
+  assert.match(intents, /title: "Reset the scoreboard clock"/);
   assert.match(intents, /title: "Add ten seconds"/);
   assert.doesNotMatch(intents, /Combate fight/);
   assert.doesNotMatch(intents, /Parou stop/);

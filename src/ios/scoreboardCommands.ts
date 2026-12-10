@@ -66,6 +66,11 @@ export function applyScoreboardCommand(command: string): ScoreboardSiriResult | 
     remember(parsed);
     return { label: boardFlashLabel(parsed), cue: false };
   }
+  if (parsed.kind === 'reset-clock') {
+    dispatchMatch({ type: 'resetClock' });
+    remember(parsed);
+    return { label: boardFlashLabel(parsed), cue: false };
+  }
   if (parsed.kind === 'reset-match') {
     dispatchMatch({ type: 'resetScores' });
     dispatchMatch({ type: 'resetClock' });

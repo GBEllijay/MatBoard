@@ -103,6 +103,7 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
       ...onIn('Pause the scoreboard clock'),
       ...onIn('Stop the scoreboard clock'),
       ...onIn('Resume the scoreboard clock'),
+      ...onIn('Reset the scoreboard clock'),
       ...onIn('Start the match'),
       ...onIn('Pause the match'),
     ],
@@ -128,4 +129,4 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
 ];
 
 export const SCOREBOARD_SIRI_NOTE =
-  'Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. Add and remove change the match clock by one, five, or ten seconds.';
+  'Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. Add and remove change the match clock by one, five, or ten seconds.';

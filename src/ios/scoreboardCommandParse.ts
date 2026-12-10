@@ -13,7 +13,8 @@ export type BoardCommand =
   | { kind: 'win'; side: BoardSide; method: 'submission' | 'points' | 'decision' }
   | { kind: 'clock'; deltaSec: number }
   | { kind: 'reset-score' }
-  | { kind: 'reset-match' };
+  | { kind: 'reset-match' }
+  | { kind: 'reset-clock' };
 
 const CLOCK_SECONDS = new Set([1, 5, 10]);
 
@@ -63,6 +64,7 @@ export function parseBoardCommand(command: string): BoardCommand | null {
   }
   if (kind === 'reset-score') return { kind: 'reset-score' };
   if (kind === 'reset-match') return { kind: 'reset-match' };
+  if (kind === 'reset-clock') return { kind: 'reset-clock' };
   return null;
 }
 
@@ -94,6 +96,8 @@ export function boardFlashLabel(command: BoardCommand): string {
       return 'RESET SCORE';
     case 'reset-match':
       return 'RESET MATCH';
+    case 'reset-clock':
+      return 'RESET CLOCK';
     default:
       return '';
   }

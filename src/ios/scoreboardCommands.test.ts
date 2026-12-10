@@ -33,6 +33,7 @@ test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and
   assert.equal(parseBoardCommand('board clock 7'), null);
   assert.deepEqual(parseBoardCommand('board reset-score'), { kind: 'reset-score' });
   assert.deepEqual(parseBoardCommand('board reset-match'), { kind: 'reset-match' });
+  assert.deepEqual(parseBoardCommand('board reset-clock'), { kind: 'reset-clock' });
   assert.equal(boardFlashLabel({ kind: 'points', side: 'blue', delta: 3 }), 'BLUE +3');
   assert.equal(boardFlashLabel({ kind: 'advantage', side: 'white' }), 'WHITE ADVANTAGE');
   assert.equal(boardFlashLabel({ kind: 'undo' }), 'UNDONE');
@@ -40,6 +41,7 @@ test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and
   assert.equal(boardFlashLabel({ kind: 'clock', deltaSec: -10 }), 'TIMER -10s');
   assert.equal(boardFlashLabel({ kind: 'reset-score' }), 'RESET SCORE');
   assert.equal(boardFlashLabel({ kind: 'reset-match' }), 'RESET MATCH');
+  assert.equal(boardFlashLabel({ kind: 'reset-clock' }), 'RESET CLOCK');
 });
 
 test('a scoreboard call opens the match screen unless that screen is already up', () => {
@@ -66,6 +68,12 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(apply, /type: 'adjustClock'/);
   assert.match(apply, /type: 'resetScores'/);
   assert.match(apply, /type: 'resetClock'/);
+  const clockReset = apply.slice(apply.indexOf("parsed.kind === 'reset-clock'"), apply.indexOf("parsed.kind === 'reset-match'"));
+  assert.match(clockReset, /type: 'resetClock'/);
+  assert.doesNotMatch(clockReset, /resetScores/);
+  const matchReset = apply.slice(apply.indexOf("parsed.kind === 'reset-match'"), apply.indexOf("parsed.kind === 'points'"));
+  assert.match(matchReset, /type: 'resetScores'/);
+  assert.match(matchReset, /type: 'resetClock'/);
   assert.match(intents, /"Start \\\(\.applicationName\)"/);
   assert.match(intents, /"Pause \\\(\.applicationName\)"/);
   assert.match(intents, /"Next round in \\\(\.applicationName\)"/);
@@ -75,6 +83,8 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(intents, /title: "Pause the scoreboard clock"/);
   assert.match(intents, /title: "Stop the scoreboard clock"/);
   assert.match(intents, /title: "Resume the scoreboard clock"/);
+  assert.match(intents, /title: "Reset the scoreboard clock"/);
+  assert.match(intents, /case \.scoreboardReset:\s*command = "board reset-clock"/);
   assert.match(intents, /case \.scoreboardStart:\s*command = "board match-start"/);
   assert.match(intents, /case \.scoreboardPause, \.scoreboardStop:\s*command = "board match-stop"/);
   assert.match(intents, /case \.scoreboardResume:\s*command = "board match-start"/);
@@ -107,7 +117,7 @@ test('the round timer lists only timer phrases, and the match controller lists o
   const spoken = [...timer, ...board, SCOREBOARD_SIRI_NOTE].join('\n');
   assert.doesNotMatch(spoken, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
   assert.equal(timer.length, 45);
-  assert.equal(board.length, 76);
+  assert.equal(board.length, 78);
   assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.heading, 'Scoreboard clock');
   assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines.slice(0, 4), [
     'Start the scoreboard clock on Advantage',
@@ -136,6 +146,8 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'Start the scoreboard clock on Advantage',
     'Stop the scoreboard clock on Advantage',
     'Resume the scoreboard clock in Advantage',
+    'Reset the scoreboard clock on Advantage',
+    'Reset the scoreboard clock in Advantage',
     'Add one second on Advantage',
     'Remove five seconds on Advantage',
   ]) {

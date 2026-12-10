@@ -544,6 +544,7 @@ public enum ScoreCall: String, AppEnum {
     case scoreboardPause
     case scoreboardStop
     case scoreboardResume
+    case scoreboardReset
     case resetMatch
     case resetScore
 
@@ -557,6 +558,7 @@ public enum ScoreCall: String, AppEnum {
         .scoreboardPause: DisplayRepresentation(title: "Pause the scoreboard clock"),
         .scoreboardStop: DisplayRepresentation(title: "Stop the scoreboard clock"),
         .scoreboardResume: DisplayRepresentation(title: "Resume the scoreboard clock"),
+        .scoreboardReset: DisplayRepresentation(title: "Reset the scoreboard clock"),
         .resetMatch: DisplayRepresentation(title: "Reset the match"),
         .resetScore: DisplayRepresentation(title: "Reset the score"),
     ]
@@ -683,6 +685,9 @@ public struct ScoreCallIntent: AppIntent {
         case .scoreboardResume:
             command = "board match-start"
             line = "Scoreboard clock resumed."
+        case .scoreboardReset:
+            command = "board reset-clock"
+            line = "Scoreboard clock reset."
         case .resetMatch:
             command = "board reset-match"
             line = "Match reset."
