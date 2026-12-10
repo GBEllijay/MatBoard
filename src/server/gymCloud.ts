@@ -6,6 +6,8 @@
  */
 
 import { applyCloudIndexPatch, cloudIndexKey, isCloudIndexFolder, normalizeCloudIndex, type CloudIndexFolder, type CloudMediaIndex } from '../lib/cloudMediaIndex.ts';
+import { directoryJsonCompanion, isDirectorySidecar } from '../lib/memberDirectory.ts';
+import { noteDirectoryDecision } from './memberDirectoryStore.ts';
 import {
   CLOUD_CHUNK_BYTES,
   CLOUD_DAILY_DROP_ONLY,
@@ -793,7 +795,8 @@ async function listSideFolder(bucket: GymMediaBucket, actor: Actor, folder: Clou
       const relative = relativePath(actor.licenseId, object.key);
       const parsed = parseSideFolderCloudPath(relative);
       // Pending uploads ({folder}/pending/) stay out until the owner approves them.
-      if (!parsed || parsed.folder !== folder || parsed.lane !== 'approved') continue;
+      // Member Directory keeps a JSON file beside each card. That file is not a slide.
+      if (!parsed || parsed.folder !== folder || parsed.lane !== 'approved' || isDirectorySidecar(relative)) continue;
       const mime = cloudMimeOf(object.httpMetadata?.contentType, parsed.name);
       const kind = mime.startsWith('image/') ? 'photo' : mime.startsWith('video/') ? 'video' : 'file';
       rows.push({ name: parsed.name, path: relative, size: object.size, mime, folder, dateKey: '', kind });
@@ -815,7 +818,7 @@ async function listSideFolderPending(bucket: GymMediaBucket, actor: Actor): Prom
       for (const object of listed.objects) {
         const relative = relativePath(actor.licenseId, object.key);
         const parsed = parseSideFolderCloudPath(relative);
-        if (!parsed || parsed.lane !== 'pending') continue;
+        if (!parsed || parsed.lane !== 'pending' || isDirectorySidecar(relative)) continue;
         const mime = cloudMimeOf(object.httpMetadata?.contentType, parsed.name);
         const kind = mime.startsWith('image/') ? 'photo' : mime.startsWith('video/') ? 'video' : 'file';
         rows.push({ name: parsed.name, path: relative, size: object.size, mime, folder, dateKey: '', kind });
@@ -918,7 +921,7 @@ export async function licenseGalleryApprovalRequired(env: GymCloudEnv, licenseId
   }
 }
 
-async function writeLicenseGalleryApproval(
+export async function writeLicenseGalleryApproval(
   env: GymCloudEnv,
   licenseId: string,
   required: boolean,
@@ -1756,9 +1759,15 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
     if (sidePending) {
       const pendingObject = await bucket.head(sidePending);
       if (!pendingObject) return json(404, { ok: false, error: 'That file is not waiting for approval.' });
+      const companion = directoryJsonCompanion(path);
+      const companionKey = companion ? cloudObjectKey(actor.licenseId, companion) : null;
       if (body.action === 'gallery-reject') {
         // Only the pending copy goes. An approved file with the same name stays.
-        await deleteMediaKeys(bucket, actor.licenseId, [sidePending]);
+        // A Member Directory card also drops the JSON saved beside it.
+        await deleteMediaKeys(bucket, actor.licenseId, companionKey ? [sidePending, companionKey] : [sidePending]);
+        if (path.startsWith('member-directory/')) {
+          await noteDirectoryDecision(env.ENTITLEMENTS_DB, bucket, actor.licenseId, path, 'rejected', stamp.toISOString()).catch(() => undefined);
+        }
         return json(200, { ok: true, lane: 'rejected', deleted: true, path });
       }
       const approvedPath = sideFolderApprovedPath(path);
@@ -1768,7 +1777,19 @@ export async function handleGymCloud(request: Request, env: GymCloudEnv, now: ()
       if (!room.ok) return json(409, { ok: false, error: cloudFullMessage(room.used, cap) });
       const copied = await copyGymObject(bucket, sidePending, approvedKey, pendingObject.size, pendingObject.httpMetadata?.contentType || 'image/jpeg');
       if (!copied) return json(500, { ok: false, error: 'That did not save. Try again.' });
+      if (companion && companionKey) {
+        const approvedCompanion = directoryJsonCompanion(approvedPath);
+        const approvedCompanionKey = approvedCompanion ? cloudObjectKey(actor.licenseId, approvedCompanion) : null;
+        const companionObject = await bucket.head(companionKey);
+        if (approvedCompanionKey && companionObject) {
+          await copyGymObject(bucket, companionKey, approvedCompanionKey, companionObject.size, 'application/json');
+          await bucket.delete(companionKey);
+        }
+      }
       await bucket.delete(sidePending);
+      if (path.startsWith('member-directory/')) {
+        await noteDirectoryDecision(env.ENTITLEMENTS_DB, bucket, actor.licenseId, path, 'approved', stamp.toISOString()).catch(() => undefined);
+      }
       return json(200, { ok: true, lane: 'approved', path: approvedPath });
     }
     const sourceKey = parseGalleryCloudPath(path)?.lane === 'pending' ? cloudObjectKey(actor.licenseId, path) : null;

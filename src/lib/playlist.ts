@@ -66,11 +66,33 @@ export function buildPlayQueue<T extends PlaylistItem>(
     }
     return ordered;
   }
-  return options.folderIds.flatMap((folderId) =>
+  return weaveDirectoryGetListed(options.folderIds.flatMap((folderId) =>
     options.folderEnabled[folderId] === false
       ? []
       : eligible.filter((item) => item.folderId === folderId).sort(comparePlaylistItems),
-  );
+  ));
+}
+
+/** Get listed plays every 5 member cards, and at least once whenever the directory is in the loop. */
+export function weaveDirectoryGetListed<T extends { id: string; folderId: string; label?: string }>(queue: T[]): T[] {
+  const isJoin = (item: T) => item.folderId === 'directory' && /get-listed/i.test(`${item.id} ${item.label ?? ''}`);
+  const join = queue.find(isJoin);
+  if (!join) return queue;
+  const others: T[] = [];
+  const cards: T[] = [];
+  for (const item of queue) {
+    if (item === join) continue;
+    if (item.folderId === 'directory') cards.push(item);
+    else others.push(item);
+  }
+  const woven: T[] = [];
+  if (!cards.length) woven.push(join);
+  cards.forEach((card, index) => {
+    woven.push(card);
+    if ((index + 1) % 5 === 0) woven.push(join);
+  });
+  if (cards.length % 5 !== 0) woven.push(join);
+  return [...others, ...woven];
 }
 
 export function moveItemIds(ids: string[], from: number, to: number): string[] {

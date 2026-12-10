@@ -140,6 +140,7 @@ import { MediaEditionGate } from './components/MediaEditionGate';
 import { GuardRedirect } from './components/GuardRedirect';
 import { MEDIA_EDITION_OLD_PATH, MEDIA_EDITION_PATH } from './lib/mediaEdition';
 import { RestoreAccessPage } from './pages/RestoreAccess';
+import { DirectoryJoinPage, ShortJoinRedirect } from './pages/DirectoryJoin';
 import { AccountPage } from './pages/Account';
 import { LoginQrPage } from './pages/LoginQr';
 import { InAppBrowserHint } from './components/InAppBrowserHint';
@@ -521,6 +522,9 @@ export default function App() {
       <Route path={MEDIA_EDITION_PATH} element={<MediaEditionRoute />} />
       <Route path={MEDIA_EDITION_OLD_PATH} element={<Navigate to={MEDIA_EDITION_PATH} replace />} />
       <Route path="/restore" element={<RestoreAccessPage />} />
+      <Route path="/j/:code" element={<ShortJoinRedirect />} />
+      <Route path="/directory/join/:token" element={<DirectoryJoinPage mode="join" />} />
+      <Route path="/directory/listing/:token" element={<DirectoryJoinPage mode="edit" />} />
       <Route path="/account" element={<AccountPage />} />
       <Route path="/q/:token" element={<LoginQrPage />} />
       <Route path="/join/student" element={<StudentJoinPage />} />

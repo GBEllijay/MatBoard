@@ -26,7 +26,18 @@ export function readMemberDirectoryPlay(storage: { getItem(key: string): string 
 export function writeMemberDirectoryPlay(play: boolean): void {
   try {
     if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(MEMBER_DIRECTORY_PLAY_KEY, memberDirectoryPlayJson(play));
+    // Keep the join link, approval choice, and card style that share this key.
+    let current: Record<string, unknown> = {};
+    const raw = localStorage.getItem(MEMBER_DIRECTORY_PLAY_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (parsed && typeof parsed === 'object') current = parsed as Record<string, unknown>;
+      } catch {
+        current = {};
+      }
+    }
+    localStorage.setItem(MEMBER_DIRECTORY_PLAY_KEY, JSON.stringify({ ...current, play }));
   } catch {
     /* Private mode: the IndexedDB switch still works on this device. */
   }

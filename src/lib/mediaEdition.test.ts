@@ -123,7 +123,7 @@ test('features are White plus the real Media Console', () => {
     assert.ok(MEDIA_EDITION_FEATURES.some((f) => f.title === folder.label), folder.label);
   }
   const publicCopy = MEDIA_EDITION_FEATURES.map((feature) => `${feature.title} ${feature.body}`).join('\n');
-  assert.doesNotMatch(publicCopy, /Member Directory|member-directory/);
+  assert.doesNotMatch(publicCopy, /Member Directory|member-directory|Get listed|directory\/join/);
   // Lines quoted from the Media Console instructions stay in sync with the app.
   const instructions = MEDIA_CONSOLE_INSTRUCTIONS.join(' ');
   for (const quoted of [
