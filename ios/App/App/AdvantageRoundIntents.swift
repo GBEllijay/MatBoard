@@ -412,6 +412,8 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "\(\.$mark) on \(.applicationName)",
                 "\(\.$mark) in \(.applicationName)",
+                "\(\.$penalty) penalty on \(.applicationName)",
+                "\(\.$penalty) penalty in \(.applicationName)",
             ],
             shortTitle: "Score mark",
             systemImageName: "flag"
@@ -503,10 +505,10 @@ public enum ScorePointsCall: String, AppEnum {
 
 @available(iOS 17.0, *)
 public enum ScoreMarkCall: String, AppEnum {
-    case blueAdvantage, blueAd, bluePenalty
+    case blueAdvantage, blueAd
     case blueDQMedical, blueDQTechnical
     case blueWinSubmission, blueWinPoints, blueWinDecision
-    case whiteAdvantage, whiteAd, whitePenalty
+    case whiteAdvantage, whiteAd
     case whiteDQMedical, whiteDQTechnical
     case whiteWinSubmission, whiteWinPoints, whiteWinDecision
     case advantageForBlue, adForBlue, penaltyForBlue
@@ -516,7 +518,6 @@ public enum ScoreMarkCall: String, AppEnum {
     public static var caseDisplayRepresentations: [ScoreMarkCall: DisplayRepresentation] = [
         .blueAdvantage: DisplayRepresentation(title: "Blue advantage", synonyms: ["Blew advantage"]),
         .blueAd: DisplayRepresentation(title: "Blue ad", synonyms: ["Blew ad"]),
-        .bluePenalty: DisplayRepresentation(title: "Blue penalty", synonyms: ["Blue penalties", "Blew penalty", "Blew penalties"]),
         .blueDQMedical: DisplayRepresentation(title: "Blue DQ medical", synonyms: ["Blew DQ medical"]),
         .blueDQTechnical: DisplayRepresentation(title: "Blue DQ technical", synonyms: ["Blew DQ technical"]),
         .blueWinSubmission: DisplayRepresentation(title: "Blue win by submission", synonyms: ["Blew win by submission"]),
@@ -524,7 +525,6 @@ public enum ScoreMarkCall: String, AppEnum {
         .blueWinDecision: DisplayRepresentation(title: "Blue win by decision", synonyms: ["Blew win by decision"]),
         .whiteAdvantage: DisplayRepresentation(title: "White advantage"),
         .whiteAd: DisplayRepresentation(title: "White ad"),
-        .whitePenalty: DisplayRepresentation(title: "White penalty", synonyms: ["White penalties"]),
         .whiteDQMedical: DisplayRepresentation(title: "White DQ medical"),
         .whiteDQTechnical: DisplayRepresentation(title: "White DQ technical"),
         .whiteWinSubmission: DisplayRepresentation(title: "White win by submission"),
@@ -540,11 +540,11 @@ public enum ScoreMarkCall: String, AppEnum {
 
     var side: ScoreSide {
         switch self {
-        case .blueAdvantage, .blueAd, .bluePenalty, .blueDQMedical, .blueDQTechnical,
+        case .blueAdvantage, .blueAd, .blueDQMedical, .blueDQTechnical,
              .blueWinSubmission, .blueWinPoints, .blueWinDecision,
              .advantageForBlue, .adForBlue, .penaltyForBlue:
             return .blue
-        case .whiteAdvantage, .whiteAd, .whitePenalty, .whiteDQMedical, .whiteDQTechnical,
+        case .whiteAdvantage, .whiteAd, .whiteDQMedical, .whiteDQTechnical,
              .whiteWinSubmission, .whiteWinPoints, .whiteWinDecision,
              .advantageForWhite, .adForWhite, .penaltyForWhite:
             return .white
@@ -558,8 +558,10 @@ public enum ScoreMarkCall: String, AppEnum {
         switch self {
         case .blueAdvantage, .blueAd, .whiteAdvantage, .whiteAd, .advantageForBlue, .adForBlue, .advantageForWhite, .adForWhite:
             return ("board advantage \(c)", "\(s) advantage.")
-        case .bluePenalty, .whitePenalty, .penaltyForBlue, .penaltyForWhite:
-            return ("board penalty \(c)", "\(s) penalty.")
+        case .penaltyForWhite:
+            return ("board penalty white", "White penalty.")
+        case .penaltyForBlue:
+            return ("board penalty blue", "Blue penalty.")
         case .blueDQMedical, .whiteDQMedical:
             return ("board dq \(c) medical", "\(s) disqualified.")
         case .blueDQTechnical, .whiteDQTechnical:
@@ -570,6 +572,34 @@ public enum ScoreMarkCall: String, AppEnum {
             return ("board win \(c) points", "\(s) wins.")
         case .blueWinDecision, .whiteWinDecision:
             return ("board win \(c) decision", "\(s) wins.")
+        }
+    }
+}
+
+/// "White penalty on Advantage" is this phrase, not a mark value.
+/// The mark shortcut starts empty, so a missed penalty cannot become a blue advantage.
+@available(iOS 17.0, *)
+public enum PenaltySide: String, AppEnum {
+    case blue
+    case white
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Penalty")
+    public static var caseDisplayRepresentations: [PenaltySide: DisplayRepresentation] = [
+        .blue: DisplayRepresentation(title: "Blue", synonyms: ["Blew"]),
+        .white: DisplayRepresentation(title: "White"),
+    ]
+
+    var queued: String {
+        switch self {
+        case .blue: return "board penalty blue"
+        case .white: return "board penalty white"
+        }
+    }
+
+    var spokenLine: String {
+        switch self {
+        case .blue: return "Blue penalty."
+        case .white: return "White penalty."
         }
     }
 }
@@ -675,13 +705,24 @@ public struct ScoreMarkIntent: AppIntent {
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     @Parameter(title: "Mark")
-    public var mark: ScoreMarkCall
+    public var mark: ScoreMarkCall?
+
+    @Parameter(title: "Penalty")
+    public var penalty: PenaltySide?
 
     public init() {
-        self.mark = .blueAdvantage
+        self.mark = nil
+        self.penalty = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let penalty {
+            await AdvantageRoundRunner.prepare(penalty.queued, on: self)
+            return .result(dialog: IntentDialog(stringLiteral: penalty.spokenLine))
+        }
+        guard let mark else {
+            return .result(dialog: "No score.")
+        }
         let chosen = mark.action
         await AdvantageRoundRunner.prepare(chosen.command, on: self)
         return .result(dialog: IntentDialog(stringLiteral: chosen.line))

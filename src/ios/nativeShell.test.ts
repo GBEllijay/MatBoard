@@ -214,7 +214,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     const count = (block.match(/\\\(\.applicationName\)/g) ?? []).length;
     assert.ok(count > 0 && count <= 10);
   }
-  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 53);
+  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 55);
   assert.match(intents, /points\.spokenLine/);
   assert.match(intents, /points\.queued/);
   assert.match(intents, /board points blue 2/);
@@ -222,7 +222,10 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /board points blue 4/);
   assert.match(intents, /board points white 2/);
   assert.match(intents, /board advantage/);
-  assert.match(intents, /title: "Blue penalty"/);
+  assert.match(intents, /\$penalty\) penalty on/);
+  assert.match(intents, /\$penalty\) penalty in/);
+  assert.match(intents, /return "board penalty white"/);
+  assert.match(intents, /return "board penalty blue"/);
   assert.match(intents, /board undo/);
   assert.match(intents, /board match-start/);
   assert.match(intents, /board match-stop/);

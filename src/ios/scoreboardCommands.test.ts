@@ -114,6 +114,14 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(intents, /title: "White side four"/);
   assert.match(intents, /title: "Advantage for white side"/);
   assert.match(intents, /title: "Penalty for white side"/);
+  assert.match(intents, /\$penalty\) penalty on/);
+  assert.match(intents, /\$penalty\) penalty in/);
+  assert.match(intents, /case \.white: return "board penalty white"/);
+  assert.match(intents, /case \.blue: return "board penalty blue"/);
+  assert.match(intents, /if let penalty/);
+  assert.equal(intents.includes('self.mark = .blueAdvantage'), false);
+  assert.match(intents, /return \("board penalty white", "White penalty\."\)/);
+  assert.match(intents, /return \("board penalty blue", "Blue penalty\."\)/);
   assert.match(intents, /"White plus four\."/);
   assert.match(intents, /"Blue plus three\."/);
   const pointsSwitch = intents.slice(intents.indexOf('var queued: String'), intents.indexOf('var spokenLine'));
