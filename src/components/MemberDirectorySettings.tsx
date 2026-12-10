@@ -10,6 +10,8 @@ import { readCloudBearer } from '../lib/advantageCloudMedia';
 import { readGalleryApproval, writeGalleryApproval } from '../lib/galleryApproval';
 import { readGymName } from '../lib/gymName';
 import {
+  DIRECTORY_ACCENT_DEFAULT,
+  DIRECTORY_CARD_STYLES,
   readDirectorySettings,
   writeDirectorySettings,
   type DirectoryCardStyle,
@@ -22,6 +24,11 @@ type SettingsBody = {
   joinPath?: string;
   approvalRequired?: boolean;
   cardStyle?: DirectoryCardStyle;
+  accentColor?: string;
+  membersChooseLook?: boolean;
+  enabledLooks?: DirectoryCardStyle[];
+  gymLogoDataUrl?: string;
+  allowMemberOffers?: boolean;
   gymName?: string;
   syncSecretSet?: boolean;
   publishedAt?: string;
@@ -40,10 +47,23 @@ export type DirectorySettingsPreview = {
 };
 
 const STYLES: { id: DirectoryCardStyle; label: string; hint: string }[] = [
-  { id: 'classic', label: 'Classic', hint: 'Navy card with a gold line. This is the one new listings use until you pick another.' },
-  { id: 'split', label: 'Split', hint: 'Red panel on the left, cream details on the right.' },
-  { id: 'band', label: 'Band', hint: 'Cream card with a navy band across the top.' },
+  { id: 'classic', label: 'Classic', hint: 'Navy card. This is the one new listings use until you pick another.' },
+  { id: 'split', label: 'Split', hint: 'Your accent color on the left, cream details on the right.' },
+  { id: 'band', label: 'Band', hint: 'Cream card with your accent color across the top and the logo beside the name.' },
+  { id: 'photo', label: 'Photo', hint: 'A photo of the work fills the screen. With no photo, Classic is used.' },
+  { id: 'spotlight', label: 'Spotlight', hint: 'A large centered logo. This look works best when members have logos.' },
+  { id: 'light', label: 'Light', hint: 'Off-white card with an accent bar on the left and the logo above the name.' },
+  { id: 'offer', label: 'Member offer', hint: 'The deal is the largest line. A card with no offer uses the gym’s normal look instead.' },
 ];
+
+async function readFileBase64(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  const mime = file.type || 'image/png';
+  return `data:${mime};base64,${btoa(binary)}`;
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char);
@@ -79,6 +99,11 @@ export function MemberDirectorySettings({
   const [secretOnce, setSecretOnce] = useState('');
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
+  const [accent, setAccent] = useState(DIRECTORY_ACCENT_DEFAULT);
+  const [membersChoose, setMembersChoose] = useState(Boolean(preview));
+  const [enabled, setEnabled] = useState<DirectoryCardStyle[]>([...DIRECTORY_CARD_STYLES]);
+  const [gymLogo, setGymLogo] = useState('');
+  const [allowOffers, setAllowOffers] = useState(false);
 
   useEffect(() => {
     if (!joinUrl) {
@@ -118,6 +143,10 @@ export function MemberDirectorySettings({
           cardStyle: local.cardStyle,
           gymName: local.gymName || readGymName(),
           approvalRequired: local.approvalRequired ?? body.approvalRequired,
+          accentColor: local.accentColor,
+          membersChooseLook: local.membersChooseLook,
+          enabledLooks: local.enabledLooks,
+          allowMemberOffers: local.allowMemberOffers,
           publishedAt: local.publishedAt,
         });
         if (published.ok && published.joinToken) next = published;
@@ -127,10 +156,20 @@ export function MemberDirectorySettings({
       writeDirectorySettings(localStorage, {
         joinToken: next.joinToken,
         cardStyle: next.cardStyle ?? 'classic',
+        accentColor: next.accentColor,
+        membersChooseLook: next.membersChooseLook === true,
+        enabledLooks: next.enabledLooks,
+        gymLogoDataUrl: next.gymLogoDataUrl,
+        allowMemberOffers: next.allowMemberOffers === true,
         gymName: next.gymName ?? '',
         approvalRequired,
         publishedAt: next.publishedAt ?? '',
       });
+      setAccent(next.accentColor || DIRECTORY_ACCENT_DEFAULT);
+      setMembersChoose(next.membersChooseLook === true);
+      if (next.enabledLooks?.length) setEnabled(next.enabledLooks);
+      if (next.gymLogoDataUrl) setGymLogo(next.gymLogoDataUrl);
+      setAllowOffers(next.allowMemberOffers === true);
       const gallery = readGalleryApproval(localStorage);
       writeGalleryApproval(localStorage, { ...gallery, required: approvalRequired });
       setGymName(next.gymName || readGymName());
@@ -147,11 +186,22 @@ export function MemberDirectorySettings({
   const save = async (patch: Record<string, unknown>) => {
     if (preview) {
       if (typeof patch.gymName === 'string') setGymName(patch.gymName);
-      if (patch.cardStyle === 'classic' || patch.cardStyle === 'split' || patch.cardStyle === 'band') setCardStyle(patch.cardStyle);
+      if (typeof patch.cardStyle === 'string' && DIRECTORY_CARD_STYLES.includes(patch.cardStyle as DirectoryCardStyle)) setCardStyle(patch.cardStyle as DirectoryCardStyle);
       if (typeof patch.approvalRequired === 'boolean') setApproval(patch.approvalRequired);
       return;
     }
-    const saved = await postSettings({ action: 'save', gymName, cardStyle, approvalRequired: approval, ...patch });
+    const saved = await postSettings({
+      action: 'save',
+      gymName,
+      cardStyle,
+      accentColor: accent,
+      membersChooseLook: membersChoose,
+      enabledLooks: enabled,
+      allowMemberOffers: allowOffers,
+      ...(gymLogo.startsWith('data:') ? { gymLogoBase64: gymLogo } : {}),
+      approvalRequired: approval,
+      ...patch,
+    });
     if (!saved.ok || !saved.joinToken) {
       setNote(saved.message || 'That did not save.');
       return;
@@ -159,6 +209,11 @@ export function MemberDirectorySettings({
     writeDirectorySettings(localStorage, {
       joinToken: saved.joinToken,
       cardStyle: saved.cardStyle ?? cardStyle,
+      accentColor: saved.accentColor ?? accent,
+      membersChooseLook: saved.membersChooseLook === true,
+      enabledLooks: saved.enabledLooks ?? enabled,
+      gymLogoDataUrl: gymLogo,
+      allowMemberOffers: saved.allowMemberOffers === true,
       gymName: saved.gymName ?? gymName,
       approvalRequired: saved.approvalRequired !== false,
       publishedAt: saved.publishedAt ?? new Date().toISOString(),
@@ -226,6 +281,19 @@ export function MemberDirectorySettings({
         />
         Require approval before a new listing goes on the screens
       </label>
+      <label className="toggle">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={allowOffers}
+          onChange={(event) => {
+            setAllowOffers(event.target.checked);
+            void save({ allowMemberOffers: event.target.checked });
+          }}
+        />
+        Allow member offers
+      </label>
+      <p>Off until you turn it on. Members can then add a percent off, a dollar amount, or a short offer. Turning this off hides every offer on the TV and keeps the words, so turning it back on brings them back. Advantage does not create or check promo codes.</p>
       <div className="directory-settings__row" role="group" aria-label="Card look">
         {STYLES.map((style) => (
           <button
@@ -242,6 +310,57 @@ export function MemberDirectorySettings({
         ))}
       </div>
       <p>{STYLES.find((style) => style.id === cardStyle)?.hint}</p>
+      {cardStyle === 'spotlight' ? <p>Spotlight works best when members have logos. With no logo it shows a large monogram.</p> : null}
+      <label>
+        Accent color
+        <input type="color" value={accent} onChange={(event) => setAccent(event.target.value)} />
+      </label>
+      <p>Gold is the starting color. A color that is hard to read on the card is adjusted.</p>
+      <label className="toggle">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={membersChoose}
+          onChange={(event) => {
+            setMembersChoose(event.target.checked);
+            void save({ membersChooseLook: event.target.checked });
+          }}
+        />
+        Let members choose their look
+      </label>
+      <div className="directory-settings__row" role="group" aria-label="Looks members can pick">
+        {STYLES.map((style) => (
+          <label key={style.id} className="toggle">
+            <input
+              type="checkbox"
+              checked={enabled.includes(style.id)}
+              onChange={(event) => {
+                const next = event.target.checked ? [...enabled, style.id] : enabled.filter((id) => id !== style.id);
+                const safe = next.length ? next : [style.id];
+                setEnabled(safe);
+                void save({ enabledLooks: safe });
+              }}
+            />
+            {style.label}
+          </label>
+        ))}
+      </div>
+      <label>
+        Gym logo
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            void readFileBase64(file).then((encoded) => {
+              setGymLogo(encoded);
+              void save({ gymLogoBase64: encoded });
+            });
+          }}
+        />
+      </label>
+      {gymLogo ? <img src={gymLogo} alt="Gym logo" width={72} height={72} /> : null}
       <p>Changing the look applies to new listings and the two automatic slides. Cards already up stay as they are until that member edits them.</p>
       {qr ? <img className="directory-settings__qr" src={qr} alt="QR code for the Get listed page" /> : null}
       <p className="directory-join__link">{joinUrl}</p>

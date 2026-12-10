@@ -176,6 +176,7 @@ import {
 import { itemsInFolder } from '../lib/playlist';
 import { loadTechniqueBoard, readTrainingClipBlob } from '../lib/techniqueStore';
 import { isWithinRetention, loadTrainingArchive, localDateKey, planHasContent, plansOnDay } from '../lib/trainingNotesStore';
+import { DIRECTORY_SLIDE_MS } from '../lib/memberDirectory';
 import { insertScheduleCastSlide, scheduleCastDwellMs } from '../lib/scheduleCast';
 import { setScheduleCastEnabled } from '../lib/scheduleStore';
 import {
@@ -429,7 +430,7 @@ export function ScreensaverPage() {
   useEffect(() => {
     if (!playing || !currentSlide || currentIsVideo) return;
     if (order.length <= 1) return;
-    const dwell = currentSlide.kind === 'schedule' ? scheduleCastDwellMs(intervalMs) : intervalMs;
+    const dwell = currentSlide.kind === 'schedule' ? scheduleCastDwellMs(intervalMs) : currentPhoto?.folderId === 'directory' ? DIRECTORY_SLIDE_MS : intervalMs;
     const id = window.setTimeout(advance, dwell);
     return () => window.clearTimeout(id);
   }, [playing, currentSlide, currentIsVideo, order.length, intervalMs, advance, index]);

@@ -49,6 +49,27 @@
   color: #f4efe6;
 }
 
+.directory-join__looks {
+  border: 1px solid #d9d3c8;
+  border-radius: 12px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.directory-join__code {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.directory-join__looks label {
+  align-items: center;
+  flex-direction: row;
+  gap: 10px;
+  min-height: 44px;
+}
+
 .directory-join form label {
   display: flex;
   flex-direction: column;

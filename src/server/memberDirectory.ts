@@ -15,9 +15,12 @@ import { applyCloudIndexPatch, cloudIndexKey, normalizeCloudIndex } from '../lib
 import {
   DIRECTORY_CONSENT_TEXT,
   DIRECTORY_JOIN_FILE,
+  decodeDirectoryImage,
   DIRECTORY_LIMITS,
   DIRECTORY_TITLE_FILE,
-  decodeDirectoryImage,
+  bytesToDataUrl,
+  directoryGymLogoKey,
+  directoryImageKind,
   directoryObjectKey,
   directoryRelativePath,
   directoryToken,
@@ -27,8 +30,11 @@ import {
   isDirectorySecret,
   listingIdForExternal,
   newDirectoryListingId,
+  parseAccentColor,
   parseDirectoryFields,
-  qrTargetFor,
+  parseEnabledLooks,
+  cardQrTarget,
+  resolveDirectoryLook,
   type DirectoryCardStyle,
   type DirectoryFields,
 } from '../lib/memberDirectory.ts';
@@ -41,6 +47,7 @@ import {
   readGymByLicense,
   readGymBySecretHash,
   readGymByTokenHash,
+  listListings,
   readListingByEditHash,
   readListingByExternal,
   updateGymSecret,
@@ -87,6 +94,13 @@ type DirectoryRecord = {
   cardStyle: DirectoryCardStyle;
   qrTarget: string;
   logoDataUrl: string | null;
+  logoWidth?: number;
+  logoHeight?: number;
+  logoLuminance?: number;
+  photoDataUrl?: string | null;
+  photoCrop?: 'top' | 'center' | 'bottom';
+  /** A ready-made picture from the outside form. Redrawing the gym's looks leaves it alone. */
+  imageCard?: boolean;
   locale: string;
   consentText: string;
   createdAt: string;
@@ -259,6 +273,22 @@ async function labelSlides(bucket: GymMediaBucket, licenseId: string, now: Date)
   await bucket.put(key, new TextEncoder().encode(JSON.stringify(merged.index)), { httpMetadata: { contentType: 'application/json' } });
 }
 
+async function loadGymLogo(bucket: GymMediaBucket, licenseId: string): Promise<string> {
+  const object = await bucket.get(directoryGymLogoKey(licenseId));
+  if (!object) return '';
+  const bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
+  const kind = directoryImageKind(bytes);
+  return kind ? bytesToDataUrl(bytes, kind) : '';
+}
+
+async function saveGymLogo(bucket: GymMediaBucket, licenseId: string, base64: string): Promise<boolean> {
+  const decoded = decodeDirectoryImage(base64, DIRECTORY_LIMITS.logoBytes);
+  if (!decoded.ok) return false;
+  const mime = decoded.ext === 'jpg' ? 'image/jpeg' : decoded.ext === 'webp' ? 'image/webp' : 'image/png';
+  await bucket.put(directoryGymLogoKey(licenseId), decoded.bytes, { httpMetadata: { contentType: mime } });
+  return true;
+}
+
 async function writeAutoSlides(
   bucket: GymMediaBucket,
   gym: DirectoryGymRow,
@@ -268,8 +298,9 @@ async function writeAutoSlides(
 ): Promise<boolean> {
   try {
     const joinUrl = `${origin}/directory/join/${gym.token}`;
-    const title = await draw({ slide: 'title', style: gym.cardStyle, gymName: gym.gymName }, deps);
-    const join = await draw({ slide: 'join', style: gym.cardStyle, gymName: gym.gymName, joinUrl }, deps);
+    const gymLogoDataUrl = await loadGymLogo(bucket, gym.licenseId);
+    const title = await draw({ slide: 'title', style: gym.cardStyle, gymName: gym.gymName, accentColor: gym.accentColor, gymLogoDataUrl }, deps);
+    const join = await draw({ slide: 'join', style: gym.cardStyle, gymName: gym.gymName, accentColor: gym.accentColor, gymLogoDataUrl, joinUrl }, deps);
     await bucket.put(directoryObjectKey(gym.licenseId, `member-directory/${DIRECTORY_TITLE_FILE}`), title, { httpMetadata: { contentType: 'image/png' } });
     await bucket.put(directoryObjectKey(gym.licenseId, `member-directory/${DIRECTORY_JOIN_FILE}`), join, { httpMetadata: { contentType: 'image/png' } });
     await labelSlides(bucket, gym.licenseId, now);
@@ -309,6 +340,13 @@ async function storeSubmission(input: {
   logoDataUrl: string | null;
   keepLogo: boolean;
   image: { bytes: Uint8Array; ext: 'png' | 'jpg' | 'webp' } | null;
+  requestedStyle?: unknown;
+  photoDataUrl?: string | null;
+  photoCrop?: 'top' | 'center' | 'bottom';
+  logoWidth?: number;
+  logoHeight?: number;
+  logoLuminance?: number;
+  gymLogoDataUrl?: string;
   approvalRequired: boolean;
   previous: DirectoryRecord | null;
   deps: DirectoryDeps;
@@ -321,9 +359,20 @@ async function storeSubmission(input: {
     id: input.listingId,
     externalId: input.externalId || null,
     fields,
-    cardStyle: input.gym.cardStyle,
-    qrTarget: qrTargetFor(fields),
+    cardStyle: resolveDirectoryLook({
+      requested: input.requestedStyle,
+      cardStyle: input.gym.cardStyle,
+      membersChooseLook: input.gym.membersChooseLook,
+      enabledLooks: input.gym.enabledLooks,
+    }),
+    qrTarget: cardQrTarget(fields, input.gym.allowMemberOffers),
     logoDataUrl,
+    logoWidth: input.logoWidth,
+    logoHeight: input.logoHeight,
+    logoLuminance: input.logoLuminance,
+    photoDataUrl: input.photoDataUrl,
+    photoCrop: input.photoCrop,
+    imageCard: Boolean(input.image),
     locale: input.locale,
     consentText: DIRECTORY_CONSENT_TEXT,
     createdAt: input.previous?.createdAt || input.nowIso,
@@ -331,7 +380,22 @@ async function storeSubmission(input: {
   };
   const drawn = input.image ?? {
     bytes: await draw(
-      { slide: 'card', style: input.gym.cardStyle, gymName: input.gym.gymName, fields, logoDataUrl: logoDataUrl ?? '' },
+      {
+        slide: 'card',
+        style: record.cardStyle,
+        gymName: input.gym.gymName,
+        accentColor: input.gym.accentColor,
+        offersAllowed: input.gym.allowMemberOffers,
+        fallbackStyle: input.gym.cardStyle,
+        gymLogoDataUrl: input.gymLogoDataUrl || (await loadGymLogo(input.bucket, input.gym.licenseId)),
+        fields,
+        logoDataUrl: logoDataUrl ?? '',
+        logoWidth: input.logoWidth,
+        logoHeight: input.logoHeight,
+        logoLuminance: input.logoLuminance,
+        photoDataUrl: input.photoDataUrl ?? '',
+        photoCrop: input.photoCrop,
+      },
       input.deps,
     ),
     ext: 'png' as const,
@@ -394,10 +458,16 @@ async function handleJoinGet(request: Request, env: DirectoryEnv, token: string,
   if (ipBlock) return ipBlock;
   const gym = await publicGym(env, token);
   if (gym instanceof Response) return gym;
+  const bucket = bucketOf(env);
   return json(200, {
     ok: true,
     gymName: gym.gymName,
     cardStyle: gym.cardStyle,
+    accentColor: gym.accentColor,
+    membersChooseLook: gym.membersChooseLook,
+    enabledLooks: gym.enabledLooks,
+    allowMemberOffers: gym.allowMemberOffers,
+    gymLogoDataUrl: bucket ? await loadGymLogo(bucket, gym.licenseId) : '',
     turnstileSiteKey: env.TURNSTILE_SITE_KEY?.trim() || null,
   });
 }
@@ -426,6 +496,9 @@ async function handleJoinPost(request: Request, env: DirectoryEnv, token: string
     if (!logo.ok) return json(400, { ok: false, error: 'logo' });
     logoDataUrl = `data:${logo.ext === 'jpg' ? 'image/jpeg' : logo.ext === 'webp' ? 'image/webp' : 'image/png'};base64,${body.value.logoBase64.trim().replace(/^data:[^,]*,/, '')}`;
   }
+  if (typeof body.value.photoBase64 === 'string' && body.value.photoBase64.trim() && !photoFromBody(body.value)) {
+    return json(400, { ok: false, error: 'photo' });
+  }
   const bucket = bucketOf(env);
   const db = dbOf(env);
   if (!bucket || !db) return json(503, { ok: false, error: 'unavailable' });
@@ -446,6 +519,12 @@ async function handleJoinPost(request: Request, env: DirectoryEnv, token: string
       logoDataUrl,
       keepLogo: false,
       image: null,
+      requestedStyle: body.value.style,
+      photoDataUrl: photoFromBody(body.value),
+      photoCrop: cropFromBody(body.value),
+      logoWidth: numberField(body.value.logoWidth),
+      logoHeight: numberField(body.value.logoHeight),
+      logoLuminance: numberField(body.value.logoLuminance),
       approvalRequired,
       previous: null,
       deps,
@@ -498,6 +577,7 @@ async function handleListingGet(request: Request, env: DirectoryEnv, token: stri
     ok: true,
     gymName: found.gym.gymName,
     status: stored.lane === 'pending' ? 'pending' : 'live',
+    allowMemberOffers: found.gym.allowMemberOffers,
     fields: stored.record.fields,
     logoDataUrl: stored.record.logoDataUrl,
     turnstileSiteKey: env.TURNSTILE_SITE_KEY?.trim() || null,
@@ -657,6 +737,22 @@ async function handleSync(request: Request, env: DirectoryEnv, deps: DirectoryDe
   }
 }
 
+function numberField(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+function cropFromBody(body: Record<string, unknown>): 'top' | 'center' | 'bottom' {
+  return body.photoCrop === 'top' || body.photoCrop === 'bottom' ? body.photoCrop : 'center';
+}
+
+function photoFromBody(body: Record<string, unknown>): string | null {
+  if (typeof body.photoBase64 !== 'string' || !body.photoBase64.trim()) return null;
+  const photo = decodeDirectoryImage(body.photoBase64, DIRECTORY_LIMITS.photoBytes);
+  if (!photo.ok) return null;
+  const mime = photo.ext === 'jpg' ? 'image/jpeg' : photo.ext === 'webp' ? 'image/webp' : 'image/png';
+  return `data:${mime};base64,${body.photoBase64.trim().replace(/^data:[^,]*,/, '')}`;
+}
+
 function imageFields(externalId: string): DirectoryFields {
   return {
     businessName: externalId,
@@ -674,6 +770,45 @@ function imageFields(externalId: string): DirectoryFields {
   };
 }
 
+async function redrawDirectoryCards(
+  bucket: GymMediaBucket,
+  db: NonNullable<DirectoryEnv['ENTITLEMENTS_DB']>,
+  gym: DirectoryGymRow,
+  deps: DirectoryDeps,
+): Promise<void> {
+  const rows = await listListings(db, gym.licenseId);
+  const gymLogoDataUrl = await loadGymLogo(bucket, gym.licenseId);
+  for (const row of rows) {
+    const found = await readRecord(bucket, gym.licenseId, row.listingId);
+    if (!found || found.record.imageCard) continue;
+    const lane = found.lane;
+    const bytes = await draw(
+      {
+        slide: 'card',
+        style: found.record.cardStyle,
+        fallbackStyle: gym.cardStyle,
+        gymName: gym.gymName,
+        accentColor: gym.accentColor,
+        offersAllowed: gym.allowMemberOffers,
+        gymLogoDataUrl,
+        fields: found.record.fields,
+        logoDataUrl: found.record.logoDataUrl ?? '',
+        logoWidth: found.record.logoWidth,
+        logoHeight: found.record.logoHeight,
+        logoLuminance: found.record.logoLuminance,
+        photoDataUrl: found.record.photoDataUrl ?? '',
+        photoCrop: found.record.photoCrop,
+      },
+      deps,
+    );
+    await writeCard(bucket, gym.licenseId, row.listingId, lane, 'png', bytes, {
+      ...found.record,
+      qrTarget: cardQrTarget(found.record.fields, gym.allowMemberOffers),
+      updatedAt: gym.updatedAt,
+    });
+  }
+}
+
 function settingsPayload(gym: DirectoryGymRow, approvalRequired: boolean, slides: boolean | null) {
   return {
     ok: true,
@@ -681,6 +816,10 @@ function settingsPayload(gym: DirectoryGymRow, approvalRequired: boolean, slides
     joinPath: `/directory/join/${gym.token}`,
     approvalRequired,
     cardStyle: gym.cardStyle,
+    accentColor: gym.accentColor,
+    membersChooseLook: gym.membersChooseLook,
+    enabledLooks: gym.enabledLooks,
+    allowMemberOffers: gym.allowMemberOffers,
     gymName: gym.gymName,
     syncSecretSet: Boolean(gym.syncSecretHash),
     publishedAt: gym.publishedAt,
@@ -728,7 +867,8 @@ async function handleSettings(request: Request, env: DirectoryEnv, deps: Directo
   const pepper = pepperOf(env);
   if (!db || !bucket || !pepper) return json(503, { ok: false, error: 'unavailable' });
   if (request.method === 'GET') {
-    return json(200, settingsPayload(gym, await licenseGalleryApprovalRequired(env, gym.licenseId), null));
+    const payload = settingsPayload(gym, await licenseGalleryApprovalRequired(env, gym.licenseId), null);
+    return json(200, { ...payload, gymLogoDataUrl: await loadGymLogo(bucket, gym.licenseId) });
   }
   if (request.method !== 'POST') return json(405, { ok: false, error: 'unavailable' });
   const body = await readBody(request);
@@ -760,12 +900,33 @@ async function handleSettings(request: Request, env: DirectoryEnv, deps: Directo
     if (owner && owner.licenseId !== gym.licenseId) return json(409, { ok: false, error: 'That link is already in use.' });
     await updateGymToken(db, { licenseId: gym.licenseId, token: body.value.joinToken, tokenHash: nextHash, publishedAt });
   }
-  await updateGymSettings(db, { licenseId: gym.licenseId, cardStyle, gymName, publishedAt: action === 'publish' ? publishedAt : stamp });
+  const accentColor = parseAccentColor(body.value.accentColor ?? gym.accentColor);
+  const allowMemberOffers = typeof body.value.allowMemberOffers === 'boolean' ? body.value.allowMemberOffers : gym.allowMemberOffers;
+  const offersChanged = allowMemberOffers !== gym.allowMemberOffers;
+  const membersChooseLook = typeof body.value.membersChooseLook === 'boolean' ? body.value.membersChooseLook : gym.membersChooseLook;
+  const enabledLooks = body.value.enabledLooks === undefined ? gym.enabledLooks : parseEnabledLooks(body.value.enabledLooks);
+  const chosen = enabledLooks.includes(cardStyle) ? cardStyle : enabledLooks[0];
+  if (typeof body.value.gymLogoBase64 === 'string' && body.value.gymLogoBase64.trim()) {
+    const savedLogo = await saveGymLogo(bucket, gym.licenseId, body.value.gymLogoBase64);
+    if (!savedLogo) return json(400, { ok: false, error: 'logo' });
+  }
+  if (body.value.clearGymLogo === true) await bucket.delete(directoryGymLogoKey(gym.licenseId));
+  await updateGymSettings(db, {
+    licenseId: gym.licenseId,
+    cardStyle: chosen,
+    gymName,
+    accentColor,
+    membersChooseLook,
+    enabledLooks,
+    allowMemberOffers,
+    publishedAt: action === 'publish' ? publishedAt : stamp,
+  });
   if (typeof body.value.approvalRequired === 'boolean') {
     const written = await writeLicenseGalleryApproval(env, gym.licenseId, body.value.approvalRequired, now);
     if (written !== 'ok') return json(503, { ok: false, error: 'unavailable', message: 'Gallery approval storage is not set up yet. Apply migrations/0007_gallery_approval.sql.' });
   }
   gym = (await readGymByLicense(db, gym.licenseId)) ?? gym;
+  if (offersChanged) await redrawDirectoryCards(bucket, db, gym, deps);
   const slides = await writeAutoSlides(bucket, gym, originOf(request), deps, now);
   return json(200, settingsPayload(gym, await licenseGalleryApprovalRequired(env, gym.licenseId), slides));
 }

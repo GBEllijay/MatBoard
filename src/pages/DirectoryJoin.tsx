@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { HomeMark } from '../components/HomeMark';
 import { SiteFooter } from '../components/SiteFooter';
 import { shrinkImageFile } from '../lib/imageShrink';
-import { emptyDirectoryFields, type DirectoryFields, type DirectoryKind } from '../lib/memberDirectory';
+import { DIRECTORY_CARD_STYLES, emptyDirectoryFields, emptyDirectoryOffer, logoSizeWarning, photoSizeWarning, type DirectoryCardStyle, type DirectoryFields, type DirectoryKind, type DirectoryOffer } from '../lib/memberDirectory';
 import { loadTurnstile, type TurnstileApi } from '../lib/turnstile';
 import './directoryJoin.css';
 
@@ -18,6 +18,10 @@ type JoinMode = 'join' | 'edit';
 type LoadBody = {
   ok?: boolean;
   gymName?: string;
+  cardStyle?: DirectoryCardStyle;
+  membersChooseLook?: boolean;
+  enabledLooks?: DirectoryCardStyle[];
+  allowMemberOffers?: boolean;
   fields?: DirectoryFields;
   logoDataUrl?: string | null;
   status?: 'live' | 'pending';
@@ -47,6 +51,8 @@ function errorKey(code: string | undefined): string {
       return 'directoryErrLink';
     case 'kind':
       return 'directoryErrKind';
+    case 'offer':
+      return 'directoryErrOffer';
     case 'logo':
     case 'image':
       return 'directoryErrLogo';
@@ -59,6 +65,28 @@ function errorKey(code: string | undefined): string {
     default:
       return 'directoryErrGeneric';
   }
+}
+
+async function measureImage(file: File): Promise<{ width: number; height: number; luminance: number }> {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = 24;
+  canvas.height = 24;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx?.drawImage(bitmap, 0, 0, 24, 24);
+  const data = ctx?.getImageData(0, 0, 24, 24).data;
+  let sum = 0;
+  let count = 0;
+  if (data) {
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 16) continue;
+      sum += data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722;
+      count += 1;
+    }
+  }
+  const size = { width: bitmap.width, height: bitmap.height, luminance: count ? sum / count : 128 };
+  bitmap.close();
+  return size;
 }
 
 async function fileToBase64(file: File): Promise<string> {
@@ -88,6 +116,15 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
   const preview = import.meta.env.DEV && token === 'preview';
   const [fields, setFields] = useState<DirectoryFields>(emptyDirectoryFields());
   const [gymName, setGymName] = useState(preview ? 'Northside Training' : '');
+  const [look, setLook] = useState<DirectoryCardStyle>('classic');
+  const [chooseLook, setChooseLook] = useState(preview);
+  const [enabledLooks, setEnabledLooks] = useState<DirectoryCardStyle[]>([...DIRECTORY_CARD_STYLES]);
+  const [logoWarn, setLogoWarn] = useState(false);
+  const [logoSize, setLogoSize] = useState<{ width: number; height: number; luminance: number } | null>(null);
+  const [photoBase64, setPhotoBase64] = useState('');
+  const [photoWarn, setPhotoWarn] = useState(false);
+  const [photoCrop, setPhotoCrop] = useState<'top' | 'center' | 'bottom'>('center');
+  const [allowOffers, setAllowOffers] = useState(preview);
   const [logoName, setLogoName] = useState('');
   const [logoBase64, setLogoBase64] = useState('');
   const [note, setNote] = useState('');
@@ -119,8 +156,12 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
           return;
         }
         setGymName(body.gymName ?? '');
+        if (body.cardStyle) setLook(body.cardStyle);
+        setChooseLook(body.membersChooseLook === true);
+        if (body.enabledLooks?.length) setEnabledLooks(body.enabledLooks);
+        setAllowOffers(body.allowMemberOffers === true);
         setSiteKey(body.turnstileSiteKey ?? null);
-        if (body.fields) setFields(body.fields);
+        if (body.fields) setFields({ ...emptyDirectoryFields(), ...body.fields, offer: body.fields.offer ?? emptyDirectoryOffer() });
         setReady(true);
       })
       .catch(() => {
@@ -153,6 +194,9 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
   }, [mode, preview, ready, siteKey]);
 
   const set = (patch: Partial<DirectoryFields>) => setFields((current) => ({ ...current, ...patch }));
+  const setOffer = (patch: Partial<DirectoryOffer>) =>
+    setFields((current) => ({ ...current, offer: { ...(current.offer ?? emptyDirectoryOffer()), ...patch } }));
+  const offer = fields.offer ?? emptyDirectoryOffer();
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -173,7 +217,9 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
           turnstileToken,
           locale: i18n.language,
           fields,
-          ...(logoBase64 ? { logoBase64 } : {}),
+          style: look,
+          ...(logoBase64 ? { logoBase64, logoWidth: logoSize?.width, logoHeight: logoSize?.height, logoLuminance: logoSize?.luminance } : {}),
+          ...(photoBase64 ? { photoBase64, photoCrop } : {}),
         }),
       });
       const body = (await response.json()) as LoadBody;
@@ -251,7 +297,7 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
             <p className="directory-join__lead">{t('directoryJoinLead')}</p>
             <label>
               {t('directoryBusinessName')}
-              <input required value={fields.businessName} maxLength={80} onChange={(event) => set({ businessName: event.target.value })} />
+              <input required value={fields.businessName} maxLength={40} onChange={(event) => set({ businessName: event.target.value })} />
             </label>
             <label>
               {t('directoryLogo')}
@@ -263,14 +309,55 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
                   const file = event.target.files?.[0];
                   if (!file) return;
                   setLogoName(file.name);
-                  void fileToBase64(file).then(setLogoBase64);
+                  void Promise.all([fileToBase64(file), measureImage(file)]).then(([encoded, size]) => {
+                    setLogoBase64(encoded);
+                    setLogoSize(size);
+                    setLogoWarn(logoSizeWarning(size.width, size.height));
+                  });
                 }}
               />
               {logoName ? <span className="directory-join__hint">{logoName}</span> : null}
+              {logoWarn ? <span className="directory-join__hint">{t('directoryLogoSmall')}</span> : null}
             </label>
+            {chooseLook ? (
+              <fieldset className="directory-join__looks">
+                <legend>{t('directoryLooks')}</legend>
+                {enabledLooks.filter((style) => style !== 'offer' || offer.enabled).map((style) => (
+                  <label key={style} className={look === style ? 'is-on' : ''}>
+                    <input type="radio" name="look" checked={look === style} onChange={() => setLook(style)} />
+                    {t(`directoryLook${style[0].toUpperCase()}${style.slice(1)}`)}
+                  </label>
+                ))}
+              </fieldset>
+            ) : null}
+            {look === 'photo' ? (
+              <label>
+                {t('directoryPhoto')}
+                <span className="directory-join__hint">{t('directoryPhotoHint')}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    void Promise.all([fileToBase64(file), measureImage(file)]).then(([encoded, size]) => {
+                      setPhotoBase64(encoded);
+                      setPhotoWarn(photoSizeWarning(size.width));
+                    });
+                  }}
+                />
+                {photoWarn ? <span className="directory-join__hint">{t('directoryPhotoSmall')}</span> : null}
+                <span className="directory-join__hint">{t('directoryCrop')}</span>
+                <select value={photoCrop} onChange={(event) => setPhotoCrop(event.target.value as 'top' | 'center' | 'bottom')}>
+                  <option value="top">{t('directoryCropTop')}</option>
+                  <option value="center">{t('directoryCropCenter')}</option>
+                  <option value="bottom">{t('directoryCropBottom')}</option>
+                </select>
+              </label>
+            ) : null}
             <label>
               {t('directoryDescription')}
-              <textarea value={fields.description} maxLength={180} onChange={(event) => set({ description: event.target.value })} />
+              <textarea value={fields.description} maxLength={90} onChange={(event) => set({ description: event.target.value })} />
             </label>
             <label>
               {t('directoryAudience')}
@@ -291,6 +378,76 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
               {t('directoryOfferings')}
               <textarea value={fields.offerings} maxLength={180} onChange={(event) => set({ offerings: event.target.value })} />
             </label>
+            {allowOffers ? (
+              <fieldset className="directory-join__looks">
+                <legend>{t('directoryOffer')}</legend>
+                <label className="directory-join__check">
+                  <input
+                    type="checkbox"
+                    checked={offer.enabled}
+                    onChange={(event) => {
+                      setOffer({ enabled: event.target.checked });
+                      if (!event.target.checked && look === 'offer') setLook('classic');
+                    }}
+                  />
+                  <span>{t('directoryOfferShow')}</span>
+                </label>
+                {offer.enabled ? (
+                  <>
+                    <span className="directory-join__hint">{t('directoryOfferHelp')}</span>
+                    <div className="directory-join__types" role="group" aria-label={t('directoryOfferType')}>
+                      {(['percent', 'amount', 'custom'] as const).map((kind) => (
+                        <button key={kind} type="button" aria-pressed={offer.kind === kind} onClick={() => setOffer({ kind })}>
+                          {t(kind === 'percent' ? 'directoryOfferPercent' : kind === 'amount' ? 'directoryOfferAmount' : 'directoryOfferCustom')}
+                        </button>
+                      ))}
+                    </div>
+                    {offer.kind === 'percent' ? (
+                      <label>
+                        {t('directoryOfferPercent')}
+                        <input type="number" min={1} max={100} value={offer.percent} onChange={(event) => setOffer({ percent: Number(event.target.value) })} />
+                      </label>
+                    ) : null}
+                    {offer.kind === 'amount' ? (
+                      <label>
+                        {t('directoryOfferAmount')}
+                        <input inputMode="decimal" value={offer.amount} maxLength={8} onChange={(event) => setOffer({ amount: event.target.value })} />
+                      </label>
+                    ) : null}
+                    {offer.kind === 'custom' ? (
+                      <label>
+                        {t('directoryOfferCustom')}
+                        <input value={offer.custom} maxLength={40} onChange={(event) => setOffer({ custom: event.target.value })} />
+                      </label>
+                    ) : null}
+                    <div className="directory-join__types" role="group" aria-label={t('directoryOfferRedeem')}>
+                      {(['code', 'membership', 'qr'] as const).map((redeem) => (
+                        <button key={redeem} type="button" aria-pressed={offer.redeem === redeem} onClick={() => setOffer({ redeem })}>
+                          {t(redeem === 'code' ? 'directoryOfferCode' : redeem === 'membership' ? 'directoryOfferMembership' : 'directoryOfferQr')}
+                        </button>
+                      ))}
+                    </div>
+                    {offer.redeem === 'code' ? (
+                      <label>
+                        {t('directoryOfferCode')}
+                        <input className="directory-join__code" value={offer.code} maxLength={20} onChange={(event) => setOffer({ code: event.target.value })} />
+                      </label>
+                    ) : null}
+                    {offer.redeem === 'qr' ? (
+                      <label>
+                        {t('directoryOfferUrl')}
+                        <span className="directory-join__hint">{t('directoryOfferUrlHint')}</span>
+                        <input value={offer.offerUrl} maxLength={120} inputMode="url" onChange={(event) => setOffer({ offerUrl: event.target.value })} />
+                      </label>
+                    ) : null}
+                    <label>
+                      {t('directoryOfferFine')}
+                      <input value={offer.finePrint} maxLength={60} onChange={(event) => setOffer({ finePrint: event.target.value })} />
+                    </label>
+                  </>
+                ) : null}
+              </fieldset>
+            ) : null}
             <label>
               {t('directoryContact')}
               <input value={fields.contact} maxLength={80} inputMode="email" autoComplete="email" onChange={(event) => set({ contact: event.target.value })} />
@@ -301,15 +458,15 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
             </label>
             <label>
               {t('directoryWebsite')}
-              <input value={fields.website} maxLength={200} inputMode="url" onChange={(event) => set({ website: event.target.value })} />
+              <input value={fields.website} maxLength={120} inputMode="url" onChange={(event) => set({ website: event.target.value })} />
             </label>
             <label>
               {t('directoryFacebook')}
-              <input value={fields.facebook} maxLength={200} onChange={(event) => set({ facebook: event.target.value })} />
+              <input value={fields.facebook} maxLength={120} onChange={(event) => set({ facebook: event.target.value })} />
             </label>
             <label>
               {t('directoryInstagram')}
-              <input value={fields.instagram} maxLength={200} onChange={(event) => set({ instagram: event.target.value })} />
+              <input value={fields.instagram} maxLength={120} onChange={(event) => set({ instagram: event.target.value })} />
             </label>
             <label className="directory-join__check">
               <input required type="checkbox" checked={fields.consent} onChange={(event) => set({ consent: event.target.checked })} />

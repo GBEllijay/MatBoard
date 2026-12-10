@@ -12,6 +12,8 @@ import {
   isDirectoryCardStyle,
   isDirectoryListingId,
   listingIdFromCardPath,
+  parseAccentColor,
+  parseEnabledLooks,
   type DirectoryCardStyle,
 } from '../lib/memberDirectory.ts';
 
@@ -22,6 +24,10 @@ export type DirectoryGymRow = {
   token: string;
   tokenHash: string;
   cardStyle: DirectoryCardStyle;
+  accentColor: string;
+  membersChooseLook: boolean;
+  enabledLooks: DirectoryCardStyle[];
+  allowMemberOffers: boolean;
   gymName: string;
   syncSecretHash: string;
   publishedAt: string;
@@ -42,6 +48,10 @@ type GymSql = {
   token: string;
   token_hash: string;
   card_style: string;
+  accent_color: string | null;
+  members_choose: number | null;
+  enabled_looks: string | null;
+  allow_offers: number | null;
   gym_name: string;
   sync_secret_hash: string | null;
   published_at: string;
@@ -68,6 +78,10 @@ function gymFrom(row: GymSql): DirectoryGymRow {
     token: row.token,
     tokenHash: row.token_hash,
     cardStyle: isDirectoryCardStyle(row.card_style) ? row.card_style : 'classic',
+    accentColor: parseAccentColor(row.accent_color),
+    membersChooseLook: row.members_choose === 1,
+    enabledLooks: parseEnabledLooks(row.enabled_looks ?? undefined),
+    allowMemberOffers: row.allow_offers === 1,
     gymName: row.gym_name ?? '',
     syncSecretHash: row.sync_secret_hash ?? '',
     publishedAt: row.published_at,
@@ -86,7 +100,7 @@ function listingFrom(row: ListingSql): DirectoryListingRow {
   };
 }
 
-const GYM_COLUMNS = 'license_id, token, token_hash, card_style, gym_name, sync_secret_hash, published_at, updated_at';
+const GYM_COLUMNS = 'license_id, token, token_hash, card_style, accent_color, members_choose, enabled_looks, allow_offers, gym_name, sync_secret_hash, published_at, updated_at';
 
 export async function readGymByTokenHash(db: D1Database, tokenHash: string): Promise<DirectoryGymRow | null> {
   const row = await db.prepare(`SELECT ${GYM_COLUMNS} FROM member_directory_gyms WHERE token_hash = ? LIMIT 1`).bind(tokenHash).first<GymSql>();
@@ -118,11 +132,32 @@ export async function insertGym(
 
 export async function updateGymSettings(
   db: D1Database,
-  row: { licenseId: string; cardStyle: DirectoryCardStyle; gymName: string; publishedAt: string },
+  row: {
+    licenseId: string;
+    cardStyle: DirectoryCardStyle;
+    gymName: string;
+    accentColor: string;
+    membersChooseLook: boolean;
+    enabledLooks: readonly DirectoryCardStyle[];
+    allowMemberOffers: boolean;
+    publishedAt: string;
+  },
 ): Promise<void> {
   await db
-    .prepare(`UPDATE member_directory_gyms SET card_style = ?, gym_name = ?, published_at = ?, updated_at = ? WHERE license_id = ?`)
-    .bind(row.cardStyle, row.gymName, row.publishedAt, row.publishedAt, row.licenseId)
+    .prepare(
+      `UPDATE member_directory_gyms SET card_style = ?, gym_name = ?, accent_color = ?, members_choose = ?, enabled_looks = ?, allow_offers = ?, published_at = ?, updated_at = ? WHERE license_id = ?`,
+    )
+    .bind(
+      row.cardStyle,
+      row.gymName,
+      row.accentColor,
+      row.membersChooseLook ? 1 : 0,
+      row.enabledLooks.join(','),
+      row.allowMemberOffers ? 1 : 0,
+      row.publishedAt,
+      row.publishedAt,
+      row.licenseId,
+    )
     .run();
 }
 
@@ -146,6 +181,14 @@ export async function readListingByEditHash(db: D1Database, editHash: string): P
     .bind(editHash)
     .first<ListingSql>();
   return row ? listingFrom(row) : null;
+}
+
+export async function listListings(db: D1Database, licenseId: string): Promise<DirectoryListingRow[]> {
+  const rows = await db
+    .prepare(`SELECT license_id, listing_id, edit_token_hash, external_id, lane, updated_at FROM member_directory_listings WHERE license_id = ?`)
+    .bind(licenseId)
+    .all<ListingSql>();
+  return rows.results.map(listingFrom);
 }
 
 export async function readListingByExternal(db: D1Database, licenseId: string, externalId: string): Promise<DirectoryListingRow | null> {

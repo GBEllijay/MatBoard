@@ -21,24 +21,50 @@ export const DIRECTORY_JOIN_FILE = 'Get-listed.png';
 export const DIRECTORY_CONSENT_TEXT = 'The gym may display this on its screens.';
 
 export const DIRECTORY_LIMITS = {
-  businessName: 80,
-  description: 180,
+  businessName: 40,
+  description: 90,
   audience: 80,
   area: 80,
   offerings: 180,
   contact: 80,
   link: 200,
   gymName: 80,
+  offerCustom: 40,
+  offerFine: 60,
+  offerCode: 20,
   logoBytes: 500_000,
+  photoBytes: 1_200_000,
   imageBytes: 2_000_000,
   bodyChars: 1_800_000,
 } as const;
 
-export const DIRECTORY_CARD_STYLES = ['classic', 'split', 'band'] as const;
+export const DIRECTORY_CARD_STYLES = ['classic', 'split', 'band', 'photo', 'spotlight', 'light', 'offer'] as const;
 export type DirectoryCardStyle = (typeof DIRECTORY_CARD_STYLES)[number];
+
+/** Used on every look until the gym picks another. Gold, adjusted per background when it would be hard to read. */
+export const DIRECTORY_ACCENT_DEFAULT = '#e0b04a';
+
+/** How long one Member Directory card stays on the TV. Other folders keep their own timing. */
+export const DIRECTORY_SLIDE_MS = 11_000;
 
 export const DIRECTORY_KINDS = ['services', 'products'] as const;
 export type DirectoryKind = (typeof DIRECTORY_KINDS)[number];
+
+export type DirectoryOfferKind = 'percent' | 'amount' | 'custom';
+export type DirectoryOfferRedeem = 'code' | 'membership' | 'qr';
+
+/** A deal the business already set up. Advantage stores the words. It does not create or check the code. */
+export type DirectoryOffer = {
+  enabled: boolean;
+  kind: DirectoryOfferKind;
+  percent: number;
+  amount: string;
+  custom: string;
+  redeem: DirectoryOfferRedeem;
+  code: string;
+  offerUrl: string;
+  finePrint: string;
+};
 
 export type DirectoryFields = {
   businessName: string;
@@ -53,6 +79,8 @@ export type DirectoryFields = {
   facebook: string;
   instagram: string;
   consent: boolean;
+  /** Absent on cards saved before offers existed. That means no offer. */
+  offer?: DirectoryOffer;
 };
 
 export type DirectoryFieldError =
@@ -63,13 +91,26 @@ export type DirectoryFieldError =
   | 'kind'
   | 'logo'
   | 'image'
+  | 'photo'
+  | 'look'
+  | 'offer'
   | 'external-id';
 
 export type DirectorySettings = {
   play: boolean | null;
   approvalRequired: boolean | null;
   joinToken: string;
+  /** The look new listings use when a member does not pick one. */
   cardStyle: DirectoryCardStyle;
+  /** When on, the Get listed page shows the enabled looks. */
+  membersChooseLook: boolean;
+  enabledLooks: DirectoryCardStyle[];
+  /** #rrggbb. Painted on every look. */
+  accentColor: string;
+  /** Gym mark, a data URL. The member's logo is separate. */
+  gymLogoDataUrl: string;
+  /** When off, offer fields stay hidden and no card paints a deal. Saved offer text is kept. */
+  allowMemberOffers: boolean;
   gymName: string;
   /** When these settings were last saved. A newer backup wins over the server copy. */
   publishedAt: string;
@@ -95,11 +136,56 @@ export function emptyDirectoryFields(): DirectoryFields {
     facebook: '',
     instagram: '',
     consent: false,
+    offer: emptyDirectoryOffer(),
+  };
+}
+
+export function emptyDirectoryOffer(): DirectoryOffer {
+  return {
+    enabled: false,
+    kind: 'percent',
+    percent: 10,
+    amount: '',
+    custom: '',
+    redeem: 'membership',
+    code: '',
+    offerUrl: '',
+    finePrint: '',
   };
 }
 
 export function isDirectoryCardStyle(value: unknown): value is DirectoryCardStyle {
-  return value === 'classic' || value === 'split' || value === 'band';
+  return typeof value === 'string' && (DIRECTORY_CARD_STYLES as readonly string[]).includes(value);
+}
+
+export function parseAccentColor(value: unknown): string {
+  if (typeof value !== 'string') return DIRECTORY_ACCENT_DEFAULT;
+  const color = value.trim().toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(color) ? color : DIRECTORY_ACCENT_DEFAULT;
+}
+
+/** Empty or unknown input keeps every look. A list with nothing valid falls back to Classic. */
+export function parseEnabledLooks(value: unknown): DirectoryCardStyle[] {
+  const raw = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [...DIRECTORY_CARD_STYLES];
+  const looks: DirectoryCardStyle[] = [];
+  for (const item of raw) {
+    const name = typeof item === 'string' ? item.trim() : '';
+    if (isDirectoryCardStyle(name) && !looks.includes(name)) looks.push(name);
+  }
+  return looks.length ? looks : ['classic'];
+}
+
+/** The look a new card uses. A member's pick counts only when the gym allows it and that look is on. */
+export function resolveDirectoryLook(input: {
+  requested?: unknown;
+  cardStyle: DirectoryCardStyle;
+  membersChooseLook: boolean;
+  enabledLooks: readonly DirectoryCardStyle[];
+}): DirectoryCardStyle {
+  const enabled = input.enabledLooks.length ? input.enabledLooks : (['classic'] as const);
+  const fallback = enabled.includes(input.cardStyle) ? input.cardStyle : enabled[0];
+  if (!input.membersChooseLook || !isDirectoryCardStyle(input.requested)) return fallback;
+  return enabled.includes(input.requested) ? input.requested : fallback;
 }
 
 export function isDirectoryJoinToken(value: string): boolean {
@@ -167,6 +253,11 @@ export function directoryObjectKey(licenseId: string, relativePath: string): str
   return `groups/${licenseId}/${relativePath}`;
 }
 
+/** Gym mark for the cards. Outside the play folder, so it is not a slide. */
+export function directoryGymLogoKey(licenseId: string): string {
+  return `groups/${licenseId}/member-directory-files/gym-logo`;
+}
+
 export const DIRECTORY_CARD_EXTENSIONS = ['png', 'jpg', 'webp'] as const;
 
 /** The JSON saved beside a card. Title slides have none. */
@@ -197,6 +288,15 @@ export function listingIdFromCardPath(relativePath: string): string | null {
 function clip(value: unknown, max: number): string {
   if (typeof value !== 'string') return '';
   return value.normalize('NFC').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
+}
+
+function tidyDirectoryText(value: unknown, max: number): string {
+  const stripped = clip(value, max).replace(/\p{Extended_Pictographic}/gu, '').replace(/\uFE0F/g, '').replace(/\s+/g, ' ').trim();
+  const letters = stripped.replace(/[^\p{L}]/gu, '');
+  if (letters.length < 4) return stripped;
+  const caps = [...letters].filter((char) => char === char.toUpperCase() && char !== char.toLowerCase()).length;
+  if (caps / letters.length < 0.8) return stripped;
+  return stripped.toLocaleLowerCase().replace(/(^|\s)(\p{L})/gu, (_match, space: string, char: string) => space + char.toLocaleUpperCase());
 }
 
 function asHttps(value: string): string | null {
@@ -235,11 +335,128 @@ export function qrTargetFor(fields: Pick<DirectoryFields, 'website' | 'facebook'
   return fields.website || fields.facebook || fields.instagram || '';
 }
 
+const CJK = /\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}/u;
+
+/** One or two letters for the circle. Skips "The", emoji, and punctuation. Japanese uses the first character. */
 export function directoryInitials(businessName: string): string {
-  const words = businessName.trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return '?';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return `${words[0][0] ?? ''}${words[1][0] ?? ''}`.toUpperCase();
+  const cjk = businessName.match(CJK);
+  const withoutEmoji = businessName.normalize('NFC').replace(/\p{Extended_Pictographic}/gu, '').replace(/\uFE0F/g, '');
+  if (cjk && !/[A-Za-z]/.test(withoutEmoji)) return cjk[0];
+  const cleaned = withoutEmoji.replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  let words = cleaned.split(' ').filter(Boolean);
+  if (words[0]?.toLowerCase() === 'the' && words.length > 1) words = words.slice(1);
+  if (!words.length) return cjk?.[0] ?? '?';
+  const firstChar = (word: string) => [...word].find((char) => /\p{L}|\p{N}/u.test(char)) ?? '';
+  if (CJK.test(words[0])) return [...words[0]].find((char) => CJK.test(char)) ?? words[0][0] ?? '?';
+  if (words.length === 1) {
+    const letters = [...words[0]].filter((char) => /\p{L}/u.test(char));
+    if (letters.length >= 2) return (letters[0] + letters[1]).toUpperCase();
+    if (letters.length === 1) return letters[0].toUpperCase();
+    return (firstChar(words[0]) || '?').toUpperCase();
+  }
+  const a = firstChar(words[0]);
+  const b = firstChar(words[1]);
+  return `${a}${b}`.toUpperCase() || '?';
+}
+
+/** A logo under 600px on its long side is too soft on a gym TV. The upload can still continue. */
+export function logoSizeWarning(width: number, height: number): boolean {
+  return Math.max(width, height) > 0 && Math.max(width, height) < 600;
+}
+
+/** A Photo background under 1280px wide looks soft when it fills the TV. */
+export function photoSizeWarning(width: number): boolean {
+  return width > 0 && width < 1280;
+}
+
+function relativeLuminance(hex: string): number {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const channel = (value: number) => {
+    const s = value / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+}
+
+/** WCAG contrast. 1 is identical. */
+export function contrastRatio(foreground: string, background: string): number {
+  const lighter = Math.max(relativeLuminance(foreground), relativeLuminance(background));
+  const darker = Math.min(relativeLuminance(foreground), relativeLuminance(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function mixHex(from: string, to: string, amount: number): string {
+  const parse = (hex: string) => Number.parseInt(hex.slice(1), 16);
+  const a = parse(from);
+  const b = parse(to);
+  const channel = (shift: number) => Math.round((((a >> shift) & 255) * (1 - amount)) + (((b >> shift) & 255) * amount));
+  return `#${[channel(16), channel(8), channel(0)].map((part) => part.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * Accent painted on one background. Gold stays gold on navy.
+ * On a light card it is darkened until it clears 3:1. The saved color is left as the gym set it.
+ */
+export function accentOn(accent: string, background: string): string {
+  const start = parseAccentColor(accent);
+  if (contrastRatio(start, background) >= 3) return start;
+  const toward = relativeLuminance(background) > 0.4 ? '#1a1206' : '#fff4d2';
+  for (let step = 1; step <= 8; step += 1) {
+    const mixed = mixHex(start, toward, step / 8);
+    if (contrastRatio(mixed, background) >= 3) return mixed;
+  }
+  return relativeLuminance(background) > 0.4 ? '#6b5010' : DIRECTORY_ACCENT_DEFAULT;
+}
+
+/** @deprecated Use accentOn with the surface the text sits on. Kept so older calls still get a readable gold. */
+export function readableAccent(value: unknown, background = '#102033'): string {
+  return accentOn(typeof value === 'string' ? value : DIRECTORY_ACCENT_DEFAULT, background);
+}
+
+export function offerHeadline(offer: DirectoryOffer): string {
+  if (offer.kind === 'percent') return `${offer.percent}% off`;
+  if (offer.kind === 'amount') return `$${offer.amount} off`;
+  return offer.custom;
+}
+
+export function offerRedeemLine(offer: DirectoryOffer): string {
+  if (offer.redeem === 'code') return offer.code;
+  if (offer.redeem === 'qr') return 'Scan the QR';
+  return 'Show your gym membership';
+}
+
+/** What the card paints. The gym switch hides every deal without deleting the saved words. */
+export function shownDirectoryOffer(fields: DirectoryFields | undefined, allowMemberOffers: boolean): DirectoryOffer | null {
+  if (!allowMemberOffers) return null;
+  const offer = fields?.offer;
+  if (!offer?.enabled) return null;
+  if (offer.kind === 'percent' && (offer.percent < 1 || offer.percent > 100)) return null;
+  if (offer.kind === 'amount' && !offer.amount) return null;
+  if (offer.kind === 'custom' && !offer.custom) return null;
+  if (offer.redeem === 'code' && !offer.code) return null;
+  return offer;
+}
+
+/** Website, unless the offer is showing and it has its own link. */
+export function cardQrTarget(fields: DirectoryFields, allowMemberOffers: boolean): string {
+  const offer = shownDirectoryOffer(fields, allowMemberOffers);
+  if (offer?.redeem === 'qr' && offer.offerUrl) return offer.offerUrl;
+  return qrTargetFor(fields);
+}
+
+/**
+ * Member offer is painted only when that card has a deal.
+ * Otherwise the gym's normal look is used, and that choice is kept for when the deal comes back.
+ */
+export function paintDirectoryStyle(
+  style: DirectoryCardStyle,
+  fields: DirectoryFields | undefined,
+  allowMemberOffers: boolean,
+  fallback: DirectoryCardStyle = 'classic',
+): DirectoryCardStyle {
+  if (style !== 'offer') return style;
+  if (shownDirectoryOffer(fields, allowMemberOffers)) return 'offer';
+  return fallback !== 'offer' ? fallback : 'classic';
 }
 
 /**
@@ -251,6 +468,10 @@ export function parseDirectoryFields(input: unknown): { ok: true; fields: Direct
   const raw = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
   const kind = raw.kind === 'products' ? 'products' : raw.kind === 'services' ? 'services' : null;
   if (!kind) return { ok: false, error: 'kind' };
+  if (typeof raw.website === 'string' && raw.website.trim().length > 120) return { ok: false, error: 'link' };
+  if (typeof raw.facebook === 'string' && raw.facebook.trim().length > 120) return { ok: false, error: 'link' };
+  if (typeof raw.instagram === 'string' && raw.instagram.trim().length > 120) return { ok: false, error: 'link' };
+  if (typeof raw.contact === 'string' && raw.contact.trim().length > DIRECTORY_LIMITS.contact) return { ok: false, error: 'contact' };
   const website = asHttps(clip(raw.website, DIRECTORY_LIMITS.link));
   const facebook = socialLink(clip(raw.facebook, DIRECTORY_LIMITS.link), 'facebook.com');
   const instagram = socialLink(clip(raw.instagram, DIRECTORY_LIMITS.link), 'instagram.com');
@@ -259,24 +480,73 @@ export function parseDirectoryFields(input: unknown): { ok: true; fields: Direct
   const showContact = raw.showContact === true;
   if (contact && !looksLikeEmail(contact) && !looksLikePhone(contact)) return { ok: false, error: 'contact' };
   if (showContact && !contact) return { ok: false, error: 'contact' };
-  const businessName = clip(raw.businessName, DIRECTORY_LIMITS.businessName);
+  const businessName = tidyDirectoryText(raw.businessName, DIRECTORY_LIMITS.businessName);
   if (!businessName) return { ok: false, error: 'business-name' };
   if (raw.consent !== true) return { ok: false, error: 'consent' };
+  const offer = parseDirectoryOffer(raw.offer);
+  if (!offer.ok) return offer;
   return {
     ok: true,
     fields: {
       businessName,
-      description: clip(raw.description, DIRECTORY_LIMITS.description),
-      audience: clip(raw.audience, DIRECTORY_LIMITS.audience),
-      area: clip(raw.area, DIRECTORY_LIMITS.area),
+      description: tidyDirectoryText(raw.description, DIRECTORY_LIMITS.description),
+      audience: tidyDirectoryText(raw.audience, DIRECTORY_LIMITS.audience),
+      area: tidyDirectoryText(raw.area, DIRECTORY_LIMITS.area),
       kind,
-      offerings: clip(raw.offerings, DIRECTORY_LIMITS.offerings),
+      offerings: tidyDirectoryText(raw.offerings, DIRECTORY_LIMITS.offerings),
       contact,
       showContact,
       website,
       facebook,
       instagram,
       consent: true,
+      offer: offer.offer,
+    },
+  };
+}
+
+function parseDirectoryOffer(input: unknown): { ok: true; offer: DirectoryOffer } | { ok: false; error: 'offer' | 'link' } {
+  if (!input || typeof input !== 'object') return { ok: true, offer: emptyDirectoryOffer() };
+  const raw = input as Record<string, unknown>;
+  const enabled = raw.enabled === true;
+  const kind: DirectoryOfferKind = raw.kind === 'amount' || raw.kind === 'custom' ? raw.kind : 'percent';
+  const parsedPercent = typeof raw.percent === 'number' ? raw.percent : Number.parseInt(String(raw.percent ?? ''), 10);
+  const percent = Number.isFinite(parsedPercent) ? Math.min(100, Math.max(0, Math.round(parsedPercent))) : 0;
+  const amountSource = typeof raw.amount === 'number' ? String(raw.amount) : typeof raw.amount === 'string' ? raw.amount.trim() : '';
+  const amountMatch = /^(\d{1,5})(?:\.(\d{1,2}))?$/.exec(amountSource);
+  const amount = amountMatch ? (amountMatch[2] ? `${amountMatch[1]}.${amountMatch[2].padEnd(2, '0')}` : amountMatch[1]) : '';
+  const custom = tidyDirectoryText(raw.custom, DIRECTORY_LIMITS.offerCustom);
+  const redeem: DirectoryOfferRedeem = raw.redeem === 'code' || raw.redeem === 'qr' ? raw.redeem : 'membership';
+  const code = (typeof raw.code === 'string' ? raw.code : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, DIRECTORY_LIMITS.offerCode);
+  const finePrint = tidyDirectoryText(raw.finePrint, DIRECTORY_LIMITS.offerFine);
+  let offerUrl = '';
+  if (typeof raw.offerUrl === 'string' && raw.offerUrl.trim()) {
+    if (raw.offerUrl.trim().length > 120) return { ok: false, error: 'link' };
+    const parsed = asHttps(clip(raw.offerUrl, DIRECTORY_LIMITS.link));
+    if (parsed === null) {
+      if (enabled && redeem === 'qr') return { ok: false, error: 'link' };
+    } else {
+      offerUrl = parsed;
+    }
+  }
+  if (enabled) {
+    if (kind === 'percent' && (percent < 1 || percent > 100)) return { ok: false, error: 'offer' };
+    if (kind === 'amount' && (!amount || amount === '0' || amount === '0.00')) return { ok: false, error: 'offer' };
+    if (kind === 'custom' && !custom) return { ok: false, error: 'offer' };
+    if (redeem === 'code' && !code) return { ok: false, error: 'offer' };
+  }
+  return {
+    ok: true,
+    offer: {
+      enabled,
+      kind,
+      percent: percent >= 1 ? percent : 10,
+      amount,
+      custom,
+      redeem,
+      code,
+      offerUrl,
+      finePrint,
     },
   };
 }
@@ -332,6 +602,11 @@ type RawSettings = {
   approvalRequired?: unknown;
   joinToken?: unknown;
   cardStyle?: unknown;
+  membersChooseLook?: unknown;
+  enabledLooks?: unknown;
+  accentColor?: unknown;
+  gymLogoDataUrl?: unknown;
+  allowMemberOffers?: unknown;
   gymName?: unknown;
   publishedAt?: unknown;
 };
@@ -355,6 +630,11 @@ export function readDirectorySettings(storage: SettingsStore | null | undefined)
     approvalRequired: typeof parsed?.approvalRequired === 'boolean' ? parsed.approvalRequired : null,
     joinToken: typeof parsed?.joinToken === 'string' && isDirectoryJoinToken(parsed.joinToken) ? parsed.joinToken : '',
     cardStyle: isDirectoryCardStyle(parsed?.cardStyle) ? parsed.cardStyle : 'classic',
+    membersChooseLook: parsed?.membersChooseLook === true,
+    enabledLooks: parseEnabledLooks(parsed?.enabledLooks ?? [...DIRECTORY_CARD_STYLES]),
+    accentColor: parseAccentColor(parsed?.accentColor),
+    gymLogoDataUrl: typeof parsed?.gymLogoDataUrl === 'string' && parsed.gymLogoDataUrl.startsWith('data:image/') ? parsed.gymLogoDataUrl.slice(0, 700_000) : '',
+    allowMemberOffers: parsed?.allowMemberOffers === true,
     gymName: typeof parsed?.gymName === 'string' ? parsed.gymName.slice(0, DIRECTORY_LIMITS.gymName) : '',
     publishedAt: typeof parsed?.publishedAt === 'string' ? parsed.publishedAt.slice(0, 40) : '',
   };
@@ -372,6 +652,11 @@ export function writeDirectorySettings(
   if (typeof patch.approvalRequired === 'boolean') next.approvalRequired = patch.approvalRequired;
   if (typeof patch.joinToken === 'string') next.joinToken = patch.joinToken;
   if (isDirectoryCardStyle(patch.cardStyle)) next.cardStyle = patch.cardStyle;
+  if (typeof patch.membersChooseLook === 'boolean') next.membersChooseLook = patch.membersChooseLook;
+  if (patch.enabledLooks) next.enabledLooks = parseEnabledLooks(patch.enabledLooks);
+  if (typeof patch.accentColor === 'string') next.accentColor = parseAccentColor(patch.accentColor);
+  if (typeof patch.gymLogoDataUrl === 'string') next.gymLogoDataUrl = patch.gymLogoDataUrl.startsWith('data:image/') ? patch.gymLogoDataUrl.slice(0, 700_000) : '';
+  if (typeof patch.allowMemberOffers === 'boolean') next.allowMemberOffers = patch.allowMemberOffers;
   if (typeof patch.gymName === 'string') next.gymName = patch.gymName.slice(0, DIRECTORY_LIMITS.gymName);
   if (typeof patch.publishedAt === 'string') next.publishedAt = patch.publishedAt;
   storage.setItem(MEMBER_DIRECTORY_PLAY_KEY, JSON.stringify(next));

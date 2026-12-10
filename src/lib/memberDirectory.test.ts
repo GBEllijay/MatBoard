@@ -15,12 +15,19 @@ import {
   isDirectorySidecar,
   listingIdForExternal,
   newDirectoryListingId,
+  accentOn,
+  cardQrTarget,
+  contrastRatio,
+  logoSizeWarning,
   parseDirectoryFields,
+  photoSizeWarning,
   qrTargetFor,
   readDirectorySettings,
+  shownDirectoryOffer,
   writeDirectorySettings,
 } from './memberDirectory.ts';
 import { readMemberDirectoryPlay } from './memberDirectoryPlay.ts';
+import { weaveDirectoryGetListed } from './playlist.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const WHEN = new Date('2026-12-10T12:00:00.000Z');
@@ -73,6 +80,19 @@ test('directory fields require a name, consent, and a real contact or link', () 
   assert.equal(qrTargetFor(ok.fields), 'https://facebook.com/harbor.supplies');
   assert.equal(directoryInitials('Northside Bakery'), 'NB');
   assert.equal(directoryInitials('北'), '北');
+  assert.equal(directoryInitials('Harbor'), 'HA');
+  assert.equal(directoryInitials('The Harbor Gym'), 'HG');
+  assert.equal(directoryInitials('3rd Street Mats'), '3S');
+  assert.equal(directoryInitials('🍞 Harbor Gym'), 'HG');
+  assert.equal(directoryInitials('北のパン屋'), '北');
+  const caps = parseDirectoryFields({ businessName: 'NORTHSIDE BAKERY', kind: 'services', consent: true });
+  assert.equal(caps.ok, true);
+  if (caps.ok) assert.equal(caps.fields.businessName, 'Northside Bakery');
+  const emoji = parseDirectoryFields({ businessName: 'Northside 🍞 Bakery', kind: 'services', consent: true });
+  assert.equal(emoji.ok, true);
+  if (emoji.ok) assert.equal(emoji.fields.businessName, 'Northside Bakery');
+  const longLink = parseDirectoryFields({ businessName: 'Northside Bakery', kind: 'services', consent: true, website: `https://northside.example/${'a'.repeat(130)}` });
+  assert.equal(longLink.ok, false);
 });
 
 test('a listing id is stable for the same outside form id and the card path matches the folder rule', () => {
@@ -111,6 +131,9 @@ test('Play on TV keeps the join link, and the Pro backup round-trips the directo
     approvalRequired: true,
     publishedAt: '2026-12-10T12:00:00.000Z',
     play: false,
+    allowMemberOffers: true,
+    accentColor: '#e0b04a',
+    membersChooseLook: true,
   });
   assert.equal(readDirectorySettings(store).cardStyle, 'split');
   assert.equal(readDirectorySettings(store).joinToken, 'mdj_exampletokenexampletokenexample12');
@@ -132,6 +155,62 @@ test('Play on TV keeps the join link, and the Pro backup round-trips the directo
   assert.equal(restored.approvalRequired, true);
   assert.equal(restored.joinToken, 'mdj_exampletokenexampletokenexample12');
   assert.equal(restored.gymName, 'Northside Training');
+  assert.equal(restored.allowMemberOffers, true);
+  assert.equal(restored.accentColor, '#e0b04a');
+  assert.equal(restored.membersChooseLook, true);
+});
+
+test('a member offer is kept, hidden when the gym switch is off, and can point the QR at its own link', () => {
+  const base = { businessName: 'Northside Bakery', kind: 'services', consent: true, website: 'https://northside.example' };
+  const saved = parseDirectoryFields({
+    ...base,
+    offer: { enabled: true, kind: 'custom', custom: 'FREE FIRST SESSION', redeem: 'code', code: 'mat-20!', finePrint: 'NEW CLIENTS ONLY' },
+  });
+  assert.equal(saved.ok, true);
+  if (!saved.ok) return;
+  assert.equal(saved.fields.offer?.custom, 'Free First Session');
+  assert.equal(saved.fields.offer?.code, 'MAT20');
+  assert.equal(saved.fields.offer?.finePrint, 'New Clients Only');
+  assert.equal(shownDirectoryOffer(saved.fields, true)?.code, 'MAT20');
+  assert.equal(shownDirectoryOffer(saved.fields, false), null);
+  assert.equal(cardQrTarget(saved.fields, false), 'https://northside.example/');
+  const linked = parseDirectoryFields({
+    ...base,
+    offer: { enabled: true, kind: 'percent', percent: 20, redeem: 'qr', offerUrl: 'https://northside.example/offer' },
+  });
+  assert.equal(linked.ok, true);
+  if (!linked.ok) return;
+  assert.equal(cardQrTarget(linked.fields, true), 'https://northside.example/offer');
+  assert.equal(cardQrTarget(linked.fields, false), 'https://northside.example/');
+  const missing = parseDirectoryFields({ ...base, offer: { enabled: true, kind: 'amount', amount: '0', redeem: 'code', code: '' } });
+  assert.equal(missing.ok, false);
+  const quiet = parseDirectoryFields({ ...base, offer: { enabled: false, kind: 'custom', custom: 'Free first session', code: 'KEEP' } });
+  assert.equal(quiet.ok, true);
+  if (quiet.ok) {
+    assert.equal(quiet.fields.offer?.enabled, false);
+    assert.equal(quiet.fields.offer?.custom, 'Free first session');
+    assert.equal(shownDirectoryOffer(quiet.fields, true), null);
+  }
+});
+
+test('gold stays gold on navy, a soft logo is warned, and Get listed returns at least once a loop', () => {
+  assert.equal(accentOn('#e0b04a', '#102033'), '#e0b04a');
+  const onPaper = accentOn('#e0b04a', '#f7f5f0');
+  assert.notEqual(onPaper, '#e0b04a');
+  assert.ok(contrastRatio(onPaper, '#f7f5f0') >= 3);
+  assert.equal(logoSizeWarning(500, 200), true);
+  assert.equal(logoSizeWarning(800, 400), false);
+  assert.equal(photoSizeWarning(1000), true);
+  const item = (id: string, folderId: string) => ({ id, folderId, label: id, sortOrder: 0, addedAt: 0 });
+  const queue = [
+    item('gallery-1', 'gallery'),
+    ...Array.from({ length: 6 }, (_, index) => item(`card-${index}`, 'directory')),
+    item('member-directory/Get-listed.png', 'directory'),
+  ];
+  const woven = weaveDirectoryGetListed(queue);
+  assert.equal(woven[0].id, 'gallery-1');
+  const directory = woven.filter((row) => row.folderId === 'directory').map((row) => row.id);
+  assert.deepEqual(directory, ['card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'member-directory/Get-listed.png', 'card-5', 'member-directory/Get-listed.png']);
 });
 
 test('the public sales page and the iPhone app do not advertise this sign-up', () => {
