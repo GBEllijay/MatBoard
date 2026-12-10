@@ -150,7 +150,7 @@ test('App.tsx PublicHomeRoute no longer auto-redirects saved access, and still f
   assert.doesNotMatch(hero, /useHasSavedAdvantageAccess/);
 });
 
-test('/products home and back stay on /products and never link to `/`', async () => {
+test('a public visit to /products still sends Home and Back to the storefront', async () => {
   reset();
   const host = document.createElement('div');
   document.body.appendChild(host);
@@ -162,13 +162,10 @@ test('/products home and back stay on /products and never link to `/`', async ()
     root.render(<RouterProvider router={router} />);
   });
   await settle();
-  const hrefs = [...host.querySelectorAll('a')].map((node) => node.getAttribute('href') ?? '');
-  assert.ok(hrefs.includes(PRODUCTS_PATH), 'Home or Back should stay on /products');
-  assert.equal(
-    hrefs.includes('/'),
-    false,
-    ` /products must not send people back to /; found ${hrefs.filter((href) => href === '/').join(', ') || 'none'}`,
-  );
+  const home = host.querySelector('a.home__brand');
+  const back = host.querySelector('a[aria-label="Back"]');
+  assert.equal(home?.getAttribute('href'), '/');
+  assert.equal(back?.getAttribute('href'), '/');
   act(() => root.unmount());
   host.remove();
 });

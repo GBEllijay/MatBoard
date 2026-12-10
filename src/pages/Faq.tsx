@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { useNoindexMeta } from '../hooks/useNoindexMeta';
 import { SiteFooter } from '../components/SiteFooter';
 import {
@@ -20,9 +21,10 @@ const EMPTY_PUBLIC = 'No questions match that. Try restore or scoreboard.';
 /** Public /faq. Scoreboard, round timer, and phone only. Alpha FAQ is not on this page. */
 export function FaqPage() {
   useNoindexMeta();
+  const homeTo = useAlphaHomePath();
   return (
     <main className="faq-page">
-      <HomeMark to="/" />
+      <HomeMark to={homeTo} />
       <FaqBoard
         to={(path) => path}
         entries={FAQ_ENTRIES}
