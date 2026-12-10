@@ -6,12 +6,15 @@
  */
 
 import { createElement, type ReactNode } from 'react';
-import QRCode from 'qrcode';
+import { toDataURL } from 'qrcode';
 import type { DirectoryCardStyle, DirectoryFields } from '../lib/memberDirectory.ts';
 import { directoryInitials, qrTargetFor } from '../lib/memberDirectory.ts';
+import { QR_ERROR_CORRECTION, QR_QUIET_ZONE } from '../lib/qr.ts';
 
 export const CARD_WIDTH = 1920;
 export const CARD_HEIGHT = 1080;
+/** Pixels between the QR picture (quiet zone included) and the frame edge. */
+export const CARD_QR_MARGIN = 64;
 
 const NAVY = '#102033';
 const CREAM = '#f4efe6';
@@ -56,22 +59,33 @@ function text(value: string, style: Record<string, string | number>): ReactNode 
   return createElement('div', { style: { display: 'flex', fontFamily: 'Inter', ...style } }, value);
 }
 
-function qrGrid(value: string, pixels: number, dark: string): ReactNode | null {
+type QrArt = { href: string; side: number };
+
+/** One PNG, quiet zone included, so the code cannot spill past a box of this size. */
+async function qrArt(value: string, dark: string, width: number): Promise<QrArt | null> {
   if (!value) return null;
-  const qr = QRCode.create(value, { errorCorrectionLevel: 'M' });
-  const modules = qr.modules.size;
-  const cell = Math.max(2, Math.floor(pixels / modules));
-  const size = cell * modules;
-  const cells: ReactNode[] = [];
-  for (let y = 0; y < modules; y += 1) {
-    for (let x = 0; x < modules; x += 1) {
-      const on = Boolean(qr.modules.get(x, y));
-      cells.push(createElement('div', { key: `${x}-${y}`, style: { display: 'flex', width: cell, height: cell, background: on ? dark : WHITE } }));
-    }
-  }
+  const href = await toDataURL(value, {
+    errorCorrectionLevel: QR_ERROR_CORRECTION,
+    margin: QR_QUIET_ZONE,
+    width,
+    color: { dark, light: '#ffffff' },
+  });
+  const bytes = Uint8Array.from(atob(href.slice(href.indexOf(',') + 1)), (char) => char.charCodeAt(0));
+  const side = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(16);
+  return { href, side };
+}
+
+/** Parked in the corner. `right` and `bottom` are pixels from the frame, not from the padding. */
+function placeQr(art: QrArt | null, right: number, bottom: number): ReactNode | null {
+  if (!art) return null;
   return box(
-    { width: size + 28, height: size + 28, background: WHITE, padding: 14, borderRadius: 16, flexWrap: 'wrap' },
-    box({ width: size, height: size, flexWrap: 'wrap' }, ...cells),
+    { position: 'absolute', right, bottom, width: art.side, height: art.side },
+    createElement('img', {
+      src: art.href,
+      width: art.side,
+      height: art.side,
+      style: { width: art.side, height: art.side },
+    }),
   );
 }
 
@@ -95,7 +109,7 @@ function badge(model: DirectoryCardModel, size: number, color: string, ink: stri
       alignItems: 'center',
       justifyContent: 'center',
     },
-    text(initials, { fontSize: Math.round(size * 0.34), fontWeight: 700, color: ink, letterSpacing: 2 }),
+    text(initials, { fontSize: Math.round(size * 0.36), fontWeight: 700, color: ink }),
   );
 }
 
@@ -103,7 +117,7 @@ function kindLabel(kind: DirectoryFields['kind'] | undefined): string {
   return kind === 'products' ? 'Products' : 'Services';
 }
 
-function detailColumn(fields: DirectoryFields, ink: string, muted: string, showQr: ReactNode | null, footerLine = ''): ReactNode {
+function detailColumn(fields: DirectoryFields, ink: string, muted: string, footerLine = ''): ReactNode {
   const lines: ReactNode[] = [
     text(fields.businessName, { fontSize: 76, fontWeight: 700, color: ink, letterSpacing: -1 }),
     text(kindLabel(fields.kind), { fontSize: 28, fontWeight: 700, color: muted, marginTop: 8, letterSpacing: 2 }),
@@ -114,63 +128,62 @@ function detailColumn(fields: DirectoryFields, ink: string, muted: string, showQ
   if (fields.area) lines.push(text(fields.area, { fontSize: 28, color: muted, marginTop: 8 }));
   if (fields.showContact && fields.contact) lines.push(text(fields.contact, { fontSize: 30, fontWeight: 700, color: ink, marginTop: 22 }));
   if (footerLine) lines.push(text(footerLine, { fontSize: 28, color: GOLD, marginTop: 28 }));
-  return box({ flexDirection: 'column', flexGrow: 1, justifyContent: 'center' }, ...lines, showQr ? box({ marginTop: 28 }, showQr) : null);
+  return box({ flexDirection: 'column', flexGrow: 1, justifyContent: 'center' }, ...lines);
 }
 
-function classicCard(model: DirectoryCardModel): ReactNode {
+function classicCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
-  const qr = qrGrid(qrTargetFor(fields), 220, NAVY);
-  return box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, background: NAVY, flexDirection: 'column', padding: 72 },
-    box({ width: CARD_WIDTH - 144, height: 8, background: GOLD, marginBottom: 48 }),
-    box({ flexGrow: 1, alignItems: 'center' }, badge(model, 420, CREAM, NAVY), box({ width: 64 }), detailColumn(fields, WHITE, MUTED, null, footer(model.gymName))),
-    box({ justifyContent: 'flex-end', marginTop: 24 }, qr),
+  return frame(NAVY, qr,
+    box({ width: CARD_WIDTH, height: CARD_HEIGHT, flexDirection: 'column', padding: 72 },
+      box({ width: CARD_WIDTH - 144, height: 8, background: GOLD, marginBottom: 48 }),
+      box({ flexGrow: 1, alignItems: 'center' }, badge(model, 420, CREAM, NAVY), box({ width: 64 }), detailColumn(fields, WHITE, MUTED, footer(model.gymName))),
+    ),
   );
 }
 
-function splitCard(model: DirectoryCardModel): ReactNode {
+function splitCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
-  const qr = qrGrid(qrTargetFor(fields), 200, RED);
-  return box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, background: CREAM },
-    box(
-      { width: 680, height: CARD_HEIGHT, background: RED, flexDirection: 'column', padding: 64, justifyContent: 'center' },
-      badge(model, 280, CREAM, RED),
-      text(fields.businessName, { fontSize: 64, fontWeight: 700, color: WHITE, marginTop: 36 }),
-      text(kindLabel(fields.kind), { fontSize: 26, color: '#f0d2d2', marginTop: 12, letterSpacing: 2 }),
-    ),
-    box(
-      { flexGrow: 1, flexDirection: 'column', padding: 72, justifyContent: 'space-between' },
+  return frame(CREAM, qr,
+    box({ width: CARD_WIDTH, height: CARD_HEIGHT },
       box(
-        { flexDirection: 'column' },
-        fields.description ? text(fields.description, { fontSize: 40, color: INK, lineHeight: 1.3 }) : null,
-        fields.offerings ? text(fields.offerings, { fontSize: 32, color: INK, marginTop: 24 }) : null,
-        fields.audience ? text(fields.audience, { fontSize: 28, color: '#5c564e', marginTop: 20 }) : null,
-        fields.area ? text(fields.area, { fontSize: 28, color: '#5c564e', marginTop: 8 }) : null,
-        fields.showContact && fields.contact ? text(fields.contact, { fontSize: 32, fontWeight: 700, color: INK, marginTop: 28 }) : null,
+        { width: 680, height: CARD_HEIGHT, background: RED, flexDirection: 'column', padding: 64, justifyContent: 'center' },
+        badge(model, 280, CREAM, RED),
+        text(fields.businessName, { fontSize: 64, fontWeight: 700, color: WHITE, marginTop: 36 }),
+        text(kindLabel(fields.kind), { fontSize: 26, color: '#f0d2d2', marginTop: 12, letterSpacing: 2 }),
       ),
-      box({ justifyContent: 'space-between', alignItems: 'flex-end' }, text(footer(model.gymName), { fontSize: 26, color: RED }), qr),
+      box(
+        { flexGrow: 1, flexDirection: 'column', padding: 72, paddingRight: CARD_QR_MARGIN + 300, justifyContent: 'space-between' },
+        box(
+          { flexDirection: 'column' },
+          fields.description ? text(fields.description, { fontSize: 40, color: INK, lineHeight: 1.3 }) : null,
+          fields.offerings ? text(fields.offerings, { fontSize: 32, color: INK, marginTop: 24 }) : null,
+          fields.audience ? text(fields.audience, { fontSize: 28, color: '#5c564e', marginTop: 20 }) : null,
+          fields.area ? text(fields.area, { fontSize: 28, color: '#5c564e', marginTop: 8 }) : null,
+          fields.showContact && fields.contact ? text(fields.contact, { fontSize: 32, fontWeight: 700, color: INK, marginTop: 28 }) : null,
+        ),
+        text(footer(model.gymName), { fontSize: 26, color: RED }),
+      ),
     ),
   );
 }
 
-function bandCard(model: DirectoryCardModel): ReactNode {
+function bandCard(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const fields = model.fields ?? emptyFields();
-  const qr = qrGrid(qrTargetFor(fields), 200, NAVY);
-  return box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, background: CREAM, flexDirection: 'column' },
-    box(
-      { height: 168, background: NAVY, paddingLeft: 72, paddingRight: 72, alignItems: 'center', justifyContent: 'space-between' },
-      text('Member Directory', { fontSize: 42, fontWeight: 700, color: WHITE }),
-      text(model.gymName || 'Advantage', { fontSize: 32, color: GOLD }),
+  return frame(CREAM, qr,
+    box({ width: CARD_WIDTH, height: CARD_HEIGHT, flexDirection: 'column' },
+      box(
+        { height: 168, background: NAVY, paddingLeft: 72, paddingRight: 72, alignItems: 'center', justifyContent: 'space-between' },
+        text('Member Directory', { fontSize: 42, fontWeight: 700, color: WHITE }),
+        text(model.gymName || 'Advantage', { fontSize: 32, color: GOLD }),
+      ),
+      box(
+        { flexGrow: 1, padding: 72, alignItems: 'center' },
+        badge(model, 340, NAVY, CREAM),
+        box({ width: 56 }),
+        detailColumn(fields, INK, '#5c564e'),
+      ),
+      box({ height: 120, paddingLeft: 72, paddingBottom: 36, alignItems: 'flex-end' }, text(footer(model.gymName), { fontSize: 26, color: RED })),
     ),
-    box(
-      { flexGrow: 1, padding: 72, alignItems: 'center' },
-      badge(model, 340, NAVY, CREAM),
-      box({ width: 56 }),
-      detailColumn(fields, INK, '#5c564e', null),
-    ),
-    box({ height: 280, paddingLeft: 72, paddingRight: 72, paddingBottom: 36, alignItems: 'flex-end', justifyContent: 'space-between' }, text(footer(model.gymName), { fontSize: 26, color: RED }), qr),
   );
 }
 
@@ -208,21 +221,28 @@ function titleSlide(model: DirectoryCardModel): ReactNode {
   );
 }
 
-function joinSlide(model: DirectoryCardModel): ReactNode {
+function joinSlide(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   const gym = model.gymName || 'Advantage';
-  const qr = qrGrid(model.joinUrl || '', 360, model.style === 'split' ? RED : NAVY);
   const ink = model.style === 'classic' ? WHITE : INK;
   const bg = model.style === 'classic' ? NAVY : CREAM;
   const accent = model.style === 'split' ? RED : GOLD;
-  return box(
-    { width: CARD_WIDTH, height: CARD_HEIGHT, background: bg, alignItems: 'center', justifyContent: 'space-between', padding: 96 },
+  const bottom = qr ? Math.round((CARD_HEIGHT - qr.side) / 2) : CARD_QR_MARGIN;
+  return frame(bg, qr, box(
+    { width: CARD_WIDTH, height: CARD_HEIGHT, alignItems: 'center', padding: 96, paddingRight: (qr?.side ?? 420) + CARD_QR_MARGIN + 48 },
     box(
-      { flexDirection: 'column', flexGrow: 1, justifyContent: 'center', paddingRight: 48 },
+      { flexDirection: 'column', flexGrow: 1, justifyContent: 'center' },
       text('Get listed', { fontSize: 108, fontWeight: 700, color: ink }),
       text('Scan to add your business', { fontSize: 40, color: model.style === 'classic' ? MUTED : '#5c564e', marginTop: 20 }),
       text(gym, { fontSize: 36, color: accent, marginTop: 28 }),
     ),
-    qr,
+  ), bottom);
+}
+
+function frame(background: string, qr: QrArt | null, content: ReactNode, bottom = CARD_QR_MARGIN): ReactNode {
+  return box(
+    { position: 'relative', width: CARD_WIDTH, height: CARD_HEIGHT, background },
+    content,
+    placeQr(qr, CARD_QR_MARGIN, bottom),
   );
 }
 
@@ -247,12 +267,22 @@ function emptyFields(): DirectoryFields {
   };
 }
 
-function cardTree(model: DirectoryCardModel): ReactNode {
+function cardTree(model: DirectoryCardModel, qr: QrArt | null): ReactNode {
   if (model.slide === 'title') return titleSlide(model);
-  if (model.slide === 'join') return joinSlide(model);
-  if (model.style === 'split') return splitCard(model);
-  if (model.style === 'band') return bandCard(model);
-  return classicCard(model);
+  if (model.slide === 'join') return joinSlide(model, qr);
+  if (model.style === 'split') return splitCard(model, qr);
+  if (model.style === 'band') return bandCard(model, qr);
+  return classicCard(model, qr);
+}
+
+function qrInk(model: DirectoryCardModel): string {
+  return model.style === 'split' ? RED : NAVY;
+}
+
+function qrText(model: DirectoryCardModel): string {
+  if (model.slide === 'join') return model.joinUrl?.trim() ?? '';
+  if (model.slide === 'title') return '';
+  return qrTargetFor(model.fields ?? emptyFields());
 }
 
 function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -274,7 +304,9 @@ export async function renderDirectoryPng(model: DirectoryCardModel, fonts: reado
   const used: CardFont[] = [face('Inter', regular, 400), face('Inter', bold, 700)];
   if (jpRegular) used.push(face('Noto Sans JP', jpRegular, 400));
   if (jpBold) used.push(face('Noto Sans JP', jpBold, 700));
-  const svg = await satori(cardTree(model), {
+  const words = qrText(model);
+  const qr = words ? await qrArt(words, qrInk(model), model.slide === 'join' ? 420 : 280) : null;
+  const svg = await satori(cardTree(model, qr), {
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
     fonts: used,

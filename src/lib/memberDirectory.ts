@@ -406,7 +406,7 @@ export const DIRECTORY_EXAMPLES: readonly {
   {
     style: 'split',
     gymName: 'Northside Training',
-    logo: true,
+    logo: false,
     fields: {
       businessName: 'Harbor Supplies',
       description: 'Mats, tape, and bottles for the training room.',

@@ -24,6 +24,7 @@
     "src/lib/maskEmail.ts",
     "src/lib/loginQr.ts",
     "src/lib/memberDirectory.ts",
-    "src/lib/memberDirectoryPlay.ts"],
+    "src/lib/memberDirectoryPlay.ts",
+    "src/lib/qr.ts"],
   "exclude": ["src/server/**/*.test.ts"]
 }
