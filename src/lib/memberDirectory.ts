@@ -33,7 +33,7 @@ export const DIRECTORY_LIMITS = {
   gymName: 80,
   offerCustom: 40,
   offerFine: 60,
-  offerCode: 20,
+  offerCode: 16,
   logoBytes: 500_000,
   photoBytes: 1_200_000,
   imageBytes: 2_000_000,

@@ -2,7 +2,15 @@
   min-height: 100vh;
   background: #f4efe6;
   color: #102033;
+  color-scheme: light;
   padding: 1.25rem 1rem 3rem;
+}
+
+.directory-join .site-footer a {
+  color: #102033;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 .directory-join__sheet {
@@ -126,18 +134,45 @@
   color: #f4efe6;
 }
 
-.directory-join__check {
+.directory-join form label.directory-join__check,
+.directory-settings .toggle {
+  display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.8rem;
+  min-height: 48px;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.directory-join__check input {
-  width: 1.6rem;
-  height: 1.6rem;
-  min-height: 1.6rem;
-  margin-top: 0.15rem;
+.directory-join__check input,
+.directory-settings .toggle input[type='checkbox'] {
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+  flex: 0 0 auto;
+  border: 2px solid #102033;
+  border-radius: 4px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.directory-join__check input:checked,
+.directory-settings .toggle input[type='checkbox']:checked {
+  background: #102033;
+}
+
+.directory-join__check input:checked::after,
+.directory-settings .toggle input[type='checkbox']:checked::after {
+  content: '';
+  width: 0.35rem;
+  height: 0.7rem;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
 }
 
 .directory-join__submit,
@@ -151,9 +186,10 @@
 }
 
 .directory-join__submit {
-  background: #8f2d2d;
-  color: #fff;
+  background: #fff;
+  color: #0e1726;
   margin-top: 0.5rem;
+  box-shadow: 0 8px 18px -10px rgba(14, 23, 38, 0.45), inset 0 0 0 1px rgba(14, 23, 38, 0.28);
 }
 
 .directory-join__submit:disabled {
@@ -162,8 +198,8 @@
 
 .directory-join__secondary {
   background: transparent;
-  color: #8f2d2d;
-  border: 1px solid #8f2d2d;
+  color: #0e1726;
+  border: 1px solid #0e1726;
   margin-top: 0.75rem;
 }
 
@@ -243,12 +279,64 @@
   padding: 0.5rem 0.9rem;
   border-radius: 0.7rem;
   border: 1px solid #102033;
-  background: #102033;
-  color: #fff;
+  background: #fff;
+  color: #102033;
   font-weight: 700;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+}
+
+.directory-settings__row button[aria-pressed='true'] {
+  background: #102033;
+  color: #fff;
+  box-shadow: inset 0 0 0 3px #e0b04a;
+}
+
+.directory-join__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.directory-join__file-btn,
+.directory-join__picked {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.directory-join__file-btn {
+  justify-content: center;
+  border: 1px solid #102033;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: #102033;
+}
+
+.directory-join__picked img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #102033;
+  border-radius: 8px;
+}
+
+.directory-join__picked button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #102033;
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .directory-settings__secret {

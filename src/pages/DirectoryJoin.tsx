@@ -150,7 +150,7 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
   const [photoWarn, setPhotoWarn] = useState(false);
   const [photoCrop, setPhotoCrop] = useState<'top' | 'center' | 'bottom'>('center');
   const [allowOffers, setAllowOffers] = useState(preview);
-  const [logoName, setLogoName] = useState('');
+  const [logoPreview, setLogoPreview] = useState('');
   const [logoBase64, setLogoBase64] = useState('');
   const [note, setNote] = useState('');
   const [bad, setBad] = useState(false);
@@ -225,8 +225,13 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!fields.consent) {
+      setBad(true);
+      setNote('');
+      return;
+    }
     if (preview) {
-      setEditUrl(`${window.location.origin}/directory/listing/mde_example`);
+      setEditUrl('https://advantagebjjtimer.com/directory/listing/mde_example');
       setEmailed(false);
       return;
     }
@@ -328,12 +333,13 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
               {t('directoryLogo')}
               <span className="directory-join__hint">{t('directoryLogoHint')}</span>
               <input
+                className="directory-join__file"
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (!file) return;
-                  setLogoName(file.name);
+                  setLogoPreview(URL.createObjectURL(file));
                   void Promise.all([fileToBase64(file), measureImage(file)]).then(([encoded, size]) => {
                     setLogoBase64(encoded);
                     setLogoSize(size);
@@ -341,7 +347,27 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
                   });
                 }}
               />
-              {logoName ? <span className="directory-join__hint">{logoName}</span> : null}
+              {logoPreview ? (
+                <span className="directory-join__picked">
+                  <img src={logoPreview} alt="" />
+                  <span>{t('directoryLogoChange')}</span>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setLogoBase64('');
+                      setLogoPreview('');
+                      setLogoSize(null);
+                      setLogoWarn(false);
+                    }}
+                  >
+                    {t('directoryLogoRemove')}
+                  </button>
+                </span>
+              ) : (
+                <span className="directory-join__file-btn">{t('directoryLogoAdd')}</span>
+              )}
               {logoWarn ? <span className="directory-join__hint">{t('directoryLogoSmall')}</span> : null}
             </label>
             {chooseLook ? (
@@ -455,7 +481,7 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
                     {offer.redeem === 'code' ? (
                       <label>
                         {t('directoryOfferCode')}
-                        <input className="directory-join__code" value={offer.code} maxLength={20} onChange={(event) => setOffer({ code: event.target.value })} />
+                        <input className="directory-join__code" value={offer.code} maxLength={16} onChange={(event) => setOffer({ code: event.target.value })} />
                       </label>
                     ) : null}
                     {offer.redeem === 'qr' ? (
@@ -494,9 +520,15 @@ export function DirectoryJoinPage({ mode }: { mode: JoinMode }) {
               <input value={fields.instagram} maxLength={120} onChange={(event) => set({ instagram: event.target.value })} />
             </label>
             <label className="directory-join__check">
-              <input required type="checkbox" checked={fields.consent} onChange={(event) => set({ consent: event.target.checked })} />
-              <span>{t('directoryConsent')}</span>
+              <input
+                type="checkbox"
+                checked={fields.consent}
+                aria-invalid={bad && !fields.consent}
+                onChange={(event) => set({ consent: event.target.checked })}
+              />
+              <span>{t('directoryConsent', { gym: gymName || t('directoryConsentGym') })}</span>
             </label>
+            {bad && !fields.consent ? <p className="directory-join__note directory-join__note--bad" role="alert">{t('directoryErrConsent')}</p> : null}
             {siteKey ? <div className="restore__turnstile" ref={widgetHost} data-testid="turnstile" /> : null}
             {siteKey ? <p className="directory-join__hint">{t('directoryPersonCheck')}</p> : null}
             {!preview && ready && siteKey === null ? <p className="directory-join__note directory-join__note--bad">{t('directoryErrUnavailable')}</p> : null}

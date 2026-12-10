@@ -7,7 +7,7 @@ import test from 'node:test';
 import { issueToken } from './tokenIssue.ts';
 import type { PrivateJwk } from '../lib/entitlementToken.ts';
 import { handleGymCloud, type GymCloudEnv, type GymMediaBucket } from './gymCloud.ts';
-import { handleDirectoryRequest, type DirectoryDeps, type DirectoryEnv } from './memberDirectory.ts';
+import { directoryLinkOrigin, handleDirectoryRequest, type DirectoryDeps, type DirectoryEnv } from './memberDirectory.ts';
 import { memoryEmailSender } from './emailSender.ts';
 import { sqliteD1 } from './sqliteD1.ts';
 const now = new Date('2026-12-10T15:00:00.000Z');
@@ -262,4 +262,15 @@ test('too many submits from one address are refused', async () => {
   }
   assert.equal(accepted > 0, true);
   assert.equal(blocked, true);
+});
+
+test('an edit link never uses a dev host', () => {
+  const local = new Request('http://127.0.0.1:5173/api/directory/join/mdj_example', { headers: { host: '127.0.0.1:5173' } });
+  assert.equal(directoryLinkOrigin(local), 'https://advantagebjjtimer.com');
+  const preview = new Request('http://localhost:5173/api/directory/join/mdj_example');
+  assert.equal(directoryLinkOrigin(preview), 'https://advantagebjjtimer.com');
+  const live = new Request('https://cursor-member-directory-sign.matboard.pages.dev/api/directory/join/mdj_example', {
+    headers: { host: 'cursor-member-directory-sign.matboard.pages.dev', 'x-forwarded-proto': 'https' },
+  });
+  assert.equal(directoryLinkOrigin(live), 'https://cursor-member-directory-sign.matboard.pages.dev');
 });

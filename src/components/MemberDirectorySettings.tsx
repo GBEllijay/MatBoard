@@ -351,6 +351,7 @@ export function MemberDirectorySettings({
       <label>
         Gym logo
         <input
+          className="directory-join__file"
           type="file"
           accept="image/png,image/jpeg,image/webp"
           onChange={(event) => {
@@ -362,8 +363,26 @@ export function MemberDirectorySettings({
             });
           }}
         />
+        {gymLogo ? (
+          <span className="directory-join__picked">
+            <img src={gymLogo} alt="" />
+            <span>Change</span>
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setGymLogo('');
+                void save({ clearGymLogo: true });
+              }}
+            >
+              Remove
+            </button>
+          </span>
+        ) : (
+          <span className="directory-join__file-btn">Add your logo</span>
+        )}
       </label>
-      {gymLogo ? <img src={gymLogo} alt="Gym logo" width={72} height={72} /> : null}
       <p>Changing the look applies to new listings and the two automatic slides. Cards already up stay as they are until that member edits them.</p>
       {qr ? <img className="directory-settings__qr" src={qr} alt="QR code for the Get listed page" /> : null}
       <p className="directory-join__link">{joinUrl}</p>

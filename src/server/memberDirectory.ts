@@ -117,8 +117,22 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
 
+const DIRECTORY_PUBLIC_ORIGIN = 'https://advantagebjjtimer.com';
+
+/** Edit links and mail use the public site. A dev host never becomes the link a member sees. */
+export function directoryLinkOrigin(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ?? '';
+  const host = forwarded || request.headers.get('host')?.trim() || new URL(request.url).host;
+  const hostname = host.split(':')[0]?.toLowerCase() ?? '';
+  if (!hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '0.0.0.0' || hostname.endsWith('.localhost')) {
+    return DIRECTORY_PUBLIC_ORIGIN;
+  }
+  const proto = (request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || (hostname.endsWith('.pages.dev') ? 'https' : new URL(request.url).protocol.replace(':', ''))).replace(/:$/, '');
+  return `${proto}://${host}`;
+}
+
 function originOf(request: Request): string {
-  return new URL(request.url).origin;
+  return directoryLinkOrigin(request);
 }
 
 function localeOf(value: unknown): string {
@@ -407,6 +421,7 @@ async function storeSubmission(input: {
         logoLuminance: input.logoLuminance,
         photoDataUrl: input.photoDataUrl ?? '',
         photoCrop: input.photoCrop,
+        locale: input.locale,
       },
       input.deps,
     ),
@@ -810,6 +825,7 @@ async function redrawDirectoryCards(
         logoLuminance: found.record.logoLuminance,
         photoDataUrl: found.record.photoDataUrl ?? '',
         photoCrop: found.record.photoCrop,
+        locale: found.record.locale,
       },
       deps,
     );

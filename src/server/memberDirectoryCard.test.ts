@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
-import { DIRECTORY_EXAMPLES, cardQrTarget, qrTargetFor, type DirectoryFields } from '../lib/memberDirectory.ts';
-import { CARD_HEIGHT, CARD_QR_MARGIN, CARD_WIDTH, renderDirectoryPng, renderDirectorySvg } from './memberDirectoryCard.ts';
+import { DIRECTORY_EXAMPLES, cardQrTarget, contrastRatio, qrTargetFor, type DirectoryFields } from '../lib/memberDirectory.ts';
+import { CARD_HEIGHT, CARD_QR_MARGIN, CARD_WIDTH, planDirectoryCopy, renderDirectoryPng, renderDirectorySvg } from './memberDirectoryCard.ts';
 import { nodeDirectoryDeps } from './memberDirectoryNode.ts';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -85,6 +85,10 @@ test('every card and the Get listed slide keeps a scannable QR inside the frame'
       slide: 'card',
       style: 'classic',
       gymName: 'Northside Training',
+      locale: 'ja',
+      accentColor: '#e0b04a',
+      gymLogoDataUrl: markPng(240, 120, [16, 32, 51, 255], [224, 176, 74, 255]),
+      gymLogoLuminance: 50,
       fields: { ...DIRECTORY_EXAMPLES[0].fields, businessName: '北のパン屋', description: '朝のパン' },
     },
     fonts,
@@ -438,6 +442,15 @@ test('the worst-case card keeps every box inside the safe margin without overlap
     }
     const footer = content.some((box) => box.x < 900 && box.y > 760 && box.y + box.h <= CARD_HEIGHT - safe + 1);
     assert.equal(footer, true, `${style} footer is missing from the bottom row`);
+    const fullName = 'Northside Family Chiropractic & Wellness Center';
+    const named = planDirectoryCopy({
+      fields: { ...fields, businessName: fullName },
+      width: style === 'spotlight' ? 1100 : 1000,
+      budget: 800,
+      offersAllowed: true,
+    });
+    assert.equal(named.name.text, fullName, `${style} name`);
+    assert.equal(named.offerCode, 'MAT20OFF', `${style} code`);
     for (let i = 0; i < content.length; i += 1) {
       for (let j = i + 1; j < content.length; j += 1) {
         const a = content[i];
@@ -447,4 +460,37 @@ test('the worst-case card keeps every box inside the safe margin without overlap
       }
     }
   }
+});
+
+test('photo text clears contrast on the sample storefront', () => {
+  const file = PNG.sync.read(readFileSync(join(root, 'fixtures/member-directory-storefront.png')));
+  const scale = Math.max(CARD_WIDTH / file.width, CARD_HEIGHT / file.height);
+  const drawnW = file.width * scale;
+  const drawnH = file.height * scale;
+  const offsetX = (CARD_WIDTH - drawnW) / 2;
+  const offsetY = (CARD_HEIGHT - drawnH) / 2;
+  const sample = (x0: number, y0: number, x1: number, y1: number) => {
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let count = 0;
+    for (let y = y0; y < y1; y += 8) {
+      for (let x = x0; x < x1; x += 8) {
+        const srcX = Math.min(file.width - 1, Math.max(0, Math.round((x - offsetX) / scale)));
+        const srcY = Math.min(file.height - 1, Math.max(0, Math.round((y - offsetY) / scale)));
+        const index = (file.width * srcY + srcX) << 2;
+        const scrim = x < CARD_WIDTH * 0.65 ? 0.85 * (1 - x / (CARD_WIDTH * 0.65)) : 0;
+        const mix = (channel: number) => Math.round(channel * (1 - scrim) + 16 * scrim);
+        r += mix(file.data[index] ?? 0);
+        g += mix(file.data[index + 1] ?? 0);
+        b += mix(file.data[index + 2] ?? 0);
+        count += 1;
+      }
+    }
+    const hex = (value: number) => Math.round(value / count).toString(16).padStart(2, '0');
+    return `#${hex(r)}${hex(g)}${hex(b)}`;
+  };
+  const behindName = sample(96, 560, 700, 700);
+  assert.ok(contrastRatio('#ffffff', behindName) >= 4.5, `white on ${behindName}`);
+  assert.ok(contrastRatio('#e0b04a', behindName) >= 3, `gold on ${behindName}`);
 });

@@ -174,6 +174,12 @@ test('a member offer is kept, hidden when the gym switch is off, and can point t
   if (!saved.ok) return;
   assert.equal(saved.fields.offer?.custom, 'Free First Session');
   assert.equal(saved.fields.offer?.code, 'MAT20');
+  const longCode = parseDirectoryFields({
+    ...base,
+    offer: { enabled: true, kind: 'percent', percent: 10, redeem: 'code', code: 'ABCDEFGHIJKLMNOPQRST' },
+  });
+  assert.equal(longCode.ok, true);
+  if (longCode.ok) assert.equal(longCode.fields.offer?.code, 'ABCDEFGHIJKLMNOP');
   assert.equal(saved.fields.offer?.finePrint, 'New Clients Only');
   assert.equal(shownDirectoryOffer(saved.fields, true)?.code, 'MAT20');
   assert.equal(shownDirectoryOffer(saved.fields, false), null);
