@@ -15,6 +15,8 @@
 
 .directory-join__sheet {
   width: min(100%, 40rem);
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -63,6 +65,9 @@
   display: grid;
   gap: 8px;
   padding: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .directory-join__code {
@@ -80,8 +85,16 @@
 
 .directory-join__look-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 319px) {
+  .directory-join__look-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .directory-join__look-grid label {
@@ -90,13 +103,16 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.35rem;
+  min-width: 0;
   min-height: 48px;
+  max-width: 100%;
   margin: 0;
   padding: 0.45rem;
   border: 2px solid #d9d3c8;
   border-radius: 12px;
   background: #fff;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .directory-join__look-grid label.is-on {
@@ -191,6 +207,8 @@
 
 .directory-thumb {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
@@ -203,6 +221,8 @@
 .directory-thumb em,
 .directory-thumb b {
   display: block;
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -371,6 +391,11 @@
 .directory-settings__advanced p {
   color: #8f2d2d;
   font-weight: 700;
+}
+
+.directory-join form {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .directory-join form label {

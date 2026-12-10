@@ -50,14 +50,14 @@ export type DirectorySettingsPreview = {
   play: boolean;
 };
 
-const STYLES: { id: DirectoryCardStyle; label: string; hint: string }[] = [
-  { id: 'classic', label: 'Classic', hint: 'Navy card. This is the one new listings use until you pick another.' },
-  { id: 'split', label: 'Split', hint: 'Your accent color on the left, cream details on the right.' },
-  { id: 'band', label: 'Band', hint: 'Cream card with your accent color across the top and the logo beside the name.' },
-  { id: 'photo', label: 'Photo', hint: 'A photo of the work fills the screen. With no photo, Classic is used.' },
-  { id: 'spotlight', label: 'Spotlight', hint: 'A large centered logo. This look works best when members have logos.' },
-  { id: 'light', label: 'Light', hint: 'Off-white card with an accent bar on the left and the logo above the name.' },
-  { id: 'offer', label: 'Member offer', hint: 'The deal is the largest line. A card with no offer uses the gym’s normal look instead.' },
+const STYLES: { id: DirectoryCardStyle; note: string }[] = [
+  { id: 'classic', note: 'directoryDefaultNoteClassic' },
+  { id: 'split', note: 'directoryDefaultNoteSplit' },
+  { id: 'band', note: 'directoryDefaultNoteBand' },
+  { id: 'photo', note: 'directoryDefaultNotePhoto' },
+  { id: 'spotlight', note: 'directoryDefaultNoteSpotlight' },
+  { id: 'light', note: 'directoryDefaultNoteLight' },
+  { id: 'offer', note: 'directoryDefaultNoteOffer' },
 ];
 
 async function readFileBase64(file: File): Promise<string> {
@@ -302,7 +302,12 @@ export function MemberDirectorySettings({
         Allow member offers
       </label>
       <p>Off until you turn it on. Members can then add a percent off, a dollar amount, or a short offer. Turning this off hides every offer on the TV and keeps the words, so turning it back on brings them back. Advantage does not create or check promo codes.</p>
-      <p>{STYLES.find((style) => style.id === cardStyle)?.hint}</p>
+      <p>
+        {t('directoryDefaultLead', {
+          look: t(`directoryLook${cardStyle[0].toUpperCase()}${cardStyle.slice(1)}`),
+          note: t(STYLES.find((style) => style.id === cardStyle)?.note ?? 'directoryDefaultNoteClassic'),
+        })}
+      </p>
       {cardStyle === 'spotlight' ? <p>Spotlight works best when members have logos. With no logo it shows a large monogram.</p> : null}
       <label>
         Accent color

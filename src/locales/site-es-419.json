@@ -262,5 +262,13 @@
   "directoryOff": "No",
   "directoryAdvanced": "Avanzado",
   "directoryNewLink": "Enlace nuevo",
-  "directoryNewLinkWarn": "Un enlace nuevo deja sin uso los códigos QR que ya se imprimieron."
+  "directoryNewLinkWarn": "Un enlace nuevo deja sin uso los códigos QR que ya se imprimieron.",
+  "directoryDefaultLead": "Estilo predeterminado: {{look}} ({{note}}). Los anuncios nuevos empiezan con este estilo.",
+  "directoryDefaultNoteClassic": "azul marino",
+  "directoryDefaultNoteSplit": "el color de acento a la izquierda",
+  "directoryDefaultNoteBand": "el color de acento arriba",
+  "directoryDefaultNotePhoto": "una foto llena la tarjeta",
+  "directoryDefaultNoteSpotlight": "un logotipo grande",
+  "directoryDefaultNoteLight": "blanco roto",
+  "directoryDefaultNoteOffer": "la oferta es la línea más grande"
 }

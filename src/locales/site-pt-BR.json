@@ -262,5 +262,13 @@
   "directoryOff": "Desligado",
   "directoryAdvanced": "Avançado",
   "directoryNewLink": "Novo link",
-  "directoryNewLinkWarn": "Um novo link invalida os QR codes que já foram impressos."
+  "directoryNewLinkWarn": "Um novo link invalida os QR codes que já foram impressos.",
+  "directoryDefaultLead": "Visual padrão: {{look}} ({{note}}). Novos anúncios começam com este visual.",
+  "directoryDefaultNoteClassic": "azul-marinho",
+  "directoryDefaultNoteSplit": "a cor de destaque à esquerda",
+  "directoryDefaultNoteBand": "a cor de destaque no topo",
+  "directoryDefaultNotePhoto": "uma foto preenche o cartão",
+  "directoryDefaultNoteSpotlight": "um logotipo grande",
+  "directoryDefaultNoteLight": "off-white",
+  "directoryDefaultNoteOffer": "a oferta é a linha maior"
 }

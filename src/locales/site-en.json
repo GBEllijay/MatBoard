@@ -264,5 +264,13 @@
   "directoryOff": "Off",
   "directoryAdvanced": "Advanced",
   "directoryNewLink": "New link",
-  "directoryNewLinkWarn": "A new link breaks QR codes that are already printed."
+  "directoryNewLinkWarn": "A new link breaks QR codes that are already printed.",
+  "directoryDefaultLead": "Default look: {{look}} ({{note}}). New listings start with this look.",
+  "directoryDefaultNoteClassic": "navy",
+  "directoryDefaultNoteSplit": "accent on the left",
+  "directoryDefaultNoteBand": "accent across the top",
+  "directoryDefaultNotePhoto": "a picture fills the card",
+  "directoryDefaultNoteSpotlight": "a large logo",
+  "directoryDefaultNoteLight": "off-white",
+  "directoryDefaultNoteOffer": "the deal is the largest line"
 }

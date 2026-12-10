@@ -264,5 +264,13 @@
   "directoryOff": "オフ",
   "directoryAdvanced": "詳細設定",
   "directoryNewLink": "新しいリンク",
-  "directoryNewLinkWarn": "新しいリンクにすると、印刷済みのQRコードは使えなくなります。"
+  "directoryNewLinkWarn": "新しいリンクにすると、印刷済みのQRコードは使えなくなります。",
+  "directoryDefaultLead": "標準の見た目: {{look}}（{{note}}）。新しい掲載はこの見た目から始まります。",
+  "directoryDefaultNoteClassic": "紺",
+  "directoryDefaultNoteSplit": "左にアクセントカラー",
+  "directoryDefaultNoteBand": "上にアクセントカラー",
+  "directoryDefaultNotePhoto": "写真がカードいっぱいに入る",
+  "directoryDefaultNoteSpotlight": "大きなロゴ",
+  "directoryDefaultNoteLight": "オフホワイト",
+  "directoryDefaultNoteOffer": "特典が一番大きな行"
 }

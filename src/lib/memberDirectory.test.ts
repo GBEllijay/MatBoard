@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sideFolderCloudPath } from './advantageCloudMedia.ts';
@@ -299,6 +299,102 @@ test('the join form and gym settings keep the approved flow', () => {
     const catalog = readFileSync(join(root, 'src/locales', file), 'utf8');
     for (const key of keys) assert.match(catalog, new RegExp(`"${key}"`), `${file} ${key}`);
     assert.doesNotMatch(catalog, /alpha tester|Alpha/i, file);
+  }
+});
+
+test('the look picker has no horizontal overflow at 360px', async () => {
+  const css = readFileSync(join(root, 'src/pages/directoryJoin.css'), 'utf8');
+  assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.directory-join__looks\s*\{[^}]*min-width:\s*0/);
+  assert.match(css, /\.directory-join__look-grid label\s*\{[^}]*min-height:\s*48px/);
+  assert.match(css, /box-shadow:\s*inset 0 0 0 3px #e0b04a/);
+  const en = JSON.parse(readFileSync(join(root, 'src/locales/site-en.json'), 'utf8')) as Record<string, string>;
+  const classic = en.directoryDefaultLead.replace('{{look}}', en.directoryLookClassic).replace('{{note}}', en.directoryDefaultNoteClassic);
+  assert.equal(classic, 'Default look: Classic (navy). New listings start with this look.');
+  const settings = readFileSync(join(root, 'src/components/MemberDirectorySettings.tsx'), 'utf8');
+  assert.match(settings, /directoryDefaultLead/);
+  assert.doesNotMatch(settings, /Navy card\. This is the one new listings/);
+
+  const chromeBin = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'].find((path) => {
+    try {
+      readFileSync(path, { flag: 'r' });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  if (!chromeBin) return;
+  const { spawn } = await import('node:child_process');
+  const htmlPath = '/tmp/directory-look-picker.fixture.html';
+  const cssHref = `file://${join(root, 'src/pages/directoryJoin.css')}`;
+  const cards = ['Classic', 'Split', 'Band', 'Photo', 'Spotlight', 'Light', 'Member offer']
+    .map(
+      (label) => `<label class="${label === 'Classic' ? 'is-on' : ''}"><input type="radio" name="look"><div class="directory-thumb directory-thumb--classic"><div class="directory-thumb__mark"><span>NB</span></div><div class="directory-thumb__copy"><strong>Northside Bakery</strong></div></div><span>${label}</span></label>`,
+    )
+    .join('');
+  writeFileSync(
+    htmlPath,
+    `<!doctype html><html><head><link rel="stylesheet" href="${cssHref}"></head><body><main class="directory-join"><div class="directory-join__sheet"><form><fieldset class="directory-join__looks"><legend>Card look</legend><div class="directory-join__look-grid">${cards}</div></fieldset></form></div></main></body></html>`,
+  );
+  const chrome = spawn(chromeBin, ['--headless=old', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--remote-debugging-port=9224', '--user-data-dir=/tmp/chrome-look-grid', 'about:blank'], { stdio: 'ignore' });
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const version = (await fetch('http://127.0.0.1:9224/json/version').then((response) => response.json())) as { webSocketDebuggerUrl: string };
+    const tabs = (await fetch('http://127.0.0.1:9224/json/list').then((response) => response.json())) as { id: string; type: string; webSocketDebuggerUrl: string }[];
+    const page = tabs.find((tab) => tab.type === 'page');
+    assert.ok(page);
+    const browser = new WebSocket(version.webSocketDebuggerUrl);
+    const ws = new WebSocket(page.webSocketDebuggerUrl);
+    let seq = 0;
+    const pending = new Map<number, (message: { result?: { windowId?: number; result?: { value?: string } } }) => void>();
+    const onMessage = (event: MessageEvent) => {
+      const message = JSON.parse(String(event.data)) as { id?: number; result?: { windowId?: number; result?: { value?: string } } };
+      if (message.id && pending.has(message.id)) pending.get(message.id)?.(message);
+    };
+    browser.addEventListener('message', onMessage);
+    ws.addEventListener('message', onMessage);
+    const send = (socket: WebSocket, method: string, params: Record<string, unknown> = {}) =>
+      new Promise<{ result?: { windowId?: number; result?: { value?: string } } }>((resolve, reject) => {
+        const id = ++seq;
+        const timer = setTimeout(() => reject(new Error(method)), 8000);
+        pending.set(id, (message) => {
+          clearTimeout(timer);
+          pending.delete(id);
+          resolve(message);
+        });
+        socket.send(JSON.stringify({ id, method, params }));
+      });
+    await Promise.all([new Promise((resolve) => browser.addEventListener('open', resolve)), new Promise((resolve) => ws.addEventListener('open', resolve))]);
+    const win = await send(browser, 'Browser.getWindowForTarget', { targetId: page.id });
+    await send(browser, 'Browser.setWindowBounds', { windowId: win.result?.windowId, bounds: { width: 360, height: 800, windowState: 'normal' } });
+    await send(ws, 'Page.navigate', { url: `file://${htmlPath}` });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const measured = await send(ws, 'Runtime.evaluate', {
+      expression: `(() => {
+        const grid = document.querySelector('.directory-join__look-grid');
+        const rects = [...grid.querySelectorAll('label')].map((el) => el.getBoundingClientRect());
+        return JSON.stringify({
+          gridOverflow: grid.scrollWidth - grid.clientWidth,
+          pageOverflow: document.documentElement.scrollWidth - innerWidth,
+          minHeight: Math.min(...rects.map((rect) => rect.height)),
+          maxRight: Math.max(...rects.map((rect) => rect.right)),
+          inner: innerWidth,
+        });
+      })()`,
+      returnByValue: true,
+    });
+    const value = JSON.parse(measured.result?.result?.value ?? '{}') as { gridOverflow: number; pageOverflow: number; minHeight: number; maxRight: number; inner: number };
+    assert.equal(value.inner, 360);
+    assert.ok(value.gridOverflow <= 1, `grid overflow ${value.gridOverflow}`);
+    assert.ok(value.pageOverflow <= 1, `page overflow ${value.pageOverflow}`);
+    assert.ok(value.minHeight >= 48, `tap target ${value.minHeight}`);
+    assert.ok(value.maxRight <= 360, `right edge ${value.maxRight}`);
+    ws.close();
+    browser.close();
+  } finally {
+    chrome.kill();
+    const { rmSync } = await import('node:fs');
+    rmSync(htmlPath, { force: true });
   }
 });
 

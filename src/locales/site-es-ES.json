@@ -126,5 +126,13 @@
   "directoryOff": "No",
   "directoryAdvanced": "Avanzado",
   "directoryNewLink": "Enlace nuevo",
-  "directoryNewLinkWarn": "Un enlace nuevo invalida los códigos QR que ya están impresos."
+  "directoryNewLinkWarn": "Un enlace nuevo invalida los códigos QR que ya están impresos.",
+  "directoryDefaultLead": "Estilo predeterminado: {{look}} ({{note}}). Las fichas nuevas empiezan con este estilo.",
+  "directoryDefaultNoteClassic": "azul marino",
+  "directoryDefaultNoteSplit": "el color de acento a la izquierda",
+  "directoryDefaultNoteBand": "el color de acento arriba",
+  "directoryDefaultNotePhoto": "una foto llena la ficha",
+  "directoryDefaultNoteSpotlight": "un logotipo grande",
+  "directoryDefaultNoteLight": "blanco roto",
+  "directoryDefaultNoteOffer": "la oferta es la línea más grande"
 }
