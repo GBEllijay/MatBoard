@@ -412,8 +412,6 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "\(\.$mark) on \(.applicationName)",
                 "\(\.$mark) in \(.applicationName)",
-                "\(\.$penalty) penalty on \(.applicationName)",
-                "\(\.$penalty) penalty in \(.applicationName)",
             ],
             shortTitle: "Score mark",
             systemImageName: "flag"
@@ -493,22 +491,22 @@ public enum ScorePointsCall: String, AppEnum {
 
     var spokenLine: String {
         switch self {
-        case .blueTwo, .twoForBlue, .blueSideTwo: return "Blue plus two."
-        case .blueThree, .threeForBlue, .blueSideThree: return "Blue plus three."
-        case .blueFour, .fourForBlue, .blueSideFour: return "Blue plus four."
-        case .whiteTwo, .twoForWhite, .whiteSideTwo: return "White plus two."
-        case .whiteThree, .threeForWhite, .whiteSideThree: return "White plus three."
-        case .whiteFour, .fourForWhite, .whiteSideFour: return "White plus four."
+        case .blueTwo, .twoForBlue, .blueSideTwo: return "Blue two."
+        case .blueThree, .threeForBlue, .blueSideThree: return "Blue three."
+        case .blueFour, .fourForBlue, .blueSideFour: return "Blue four."
+        case .whiteTwo, .twoForWhite, .whiteSideTwo: return "White two."
+        case .whiteThree, .threeForWhite, .whiteSideThree: return "White three."
+        case .whiteFour, .fourForWhite, .whiteSideFour: return "White four."
         }
     }
 }
 
 @available(iOS 17.0, *)
 public enum ScoreMarkCall: String, AppEnum {
-    case blueAdvantage, blueAd
+    case blueAdvantage, blueAd, bluePenalty
     case blueDQMedical, blueDQTechnical
     case blueWinSubmission, blueWinPoints, blueWinDecision
-    case whiteAdvantage, whiteAd
+    case whiteAdvantage, whiteAd, whitePenalty
     case whiteDQMedical, whiteDQTechnical
     case whiteWinSubmission, whiteWinPoints, whiteWinDecision
     case advantageForBlue, adForBlue, penaltyForBlue
@@ -518,6 +516,7 @@ public enum ScoreMarkCall: String, AppEnum {
     public static var caseDisplayRepresentations: [ScoreMarkCall: DisplayRepresentation] = [
         .blueAdvantage: DisplayRepresentation(title: "Blue advantage", synonyms: ["Blew advantage"]),
         .blueAd: DisplayRepresentation(title: "Blue ad", synonyms: ["Blew ad"]),
+        .bluePenalty: DisplayRepresentation(title: "Blue penalty", synonyms: ["Blue penalties", "Blew penalty", "Blew penalties"]),
         .blueDQMedical: DisplayRepresentation(title: "Blue DQ medical", synonyms: ["Blew DQ medical"]),
         .blueDQTechnical: DisplayRepresentation(title: "Blue DQ technical", synonyms: ["Blew DQ technical"]),
         .blueWinSubmission: DisplayRepresentation(title: "Blue win by submission", synonyms: ["Blew win by submission"]),
@@ -525,6 +524,7 @@ public enum ScoreMarkCall: String, AppEnum {
         .blueWinDecision: DisplayRepresentation(title: "Blue win by decision", synonyms: ["Blew win by decision"]),
         .whiteAdvantage: DisplayRepresentation(title: "White advantage"),
         .whiteAd: DisplayRepresentation(title: "White ad"),
+        .whitePenalty: DisplayRepresentation(title: "White penalty", synonyms: ["White penalties"]),
         .whiteDQMedical: DisplayRepresentation(title: "White DQ medical"),
         .whiteDQTechnical: DisplayRepresentation(title: "White DQ technical"),
         .whiteWinSubmission: DisplayRepresentation(title: "White win by submission"),
@@ -540,66 +540,52 @@ public enum ScoreMarkCall: String, AppEnum {
 
     var side: ScoreSide {
         switch self {
-        case .blueAdvantage, .blueAd, .blueDQMedical, .blueDQTechnical,
+        case .blueAdvantage, .blueAd, .bluePenalty, .blueDQMedical, .blueDQTechnical,
              .blueWinSubmission, .blueWinPoints, .blueWinDecision,
              .advantageForBlue, .adForBlue, .penaltyForBlue:
             return .blue
-        case .whiteAdvantage, .whiteAd, .whiteDQMedical, .whiteDQTechnical,
+        case .whiteAdvantage, .whiteAd, .whitePenalty, .whiteDQMedical, .whiteDQTechnical,
              .whiteWinSubmission, .whiteWinPoints, .whiteWinDecision,
              .advantageForWhite, .adForWhite, .penaltyForWhite:
             return .white
         }
     }
 
-    /// The queued board command and the spoken answer, the same as before.
+    /// Fixed command per case. The spoken title is not parsed to choose the side.
     var action: (command: String, line: String) {
-        let c = side.rawValue
-        let s = side.spoken
         switch self {
-        case .blueAdvantage, .blueAd, .whiteAdvantage, .whiteAd, .advantageForBlue, .adForBlue, .advantageForWhite, .adForWhite:
-            return ("board advantage \(c)", "\(s) advantage.")
-        case .penaltyForWhite:
-            return ("board penalty white", "White penalty.")
-        case .penaltyForBlue:
+        case .blueAdvantage, .advantageForBlue:
+            return ("board advantage blue", "Blue advantage.")
+        case .blueAd, .adForBlue:
+            return ("board advantage blue", "Blue ad.")
+        case .bluePenalty, .penaltyForBlue:
             return ("board penalty blue", "Blue penalty.")
-        case .blueDQMedical, .whiteDQMedical:
-            return ("board dq \(c) medical", "\(s) disqualified.")
-        case .blueDQTechnical, .whiteDQTechnical:
-            return ("board dq \(c) technical", "\(s) disqualified.")
-        case .blueWinSubmission, .whiteWinSubmission:
-            return ("board win \(c) submission", "\(s) wins.")
-        case .blueWinPoints, .whiteWinPoints:
-            return ("board win \(c) points", "\(s) wins.")
-        case .blueWinDecision, .whiteWinDecision:
-            return ("board win \(c) decision", "\(s) wins.")
-        }
-    }
-}
-
-/// "White penalty on Advantage" is this phrase, not a mark value.
-/// The mark shortcut starts empty, so a missed penalty cannot become a blue advantage.
-@available(iOS 17.0, *)
-public enum PenaltySide: String, AppEnum {
-    case blue
-    case white
-
-    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Penalty")
-    public static var caseDisplayRepresentations: [PenaltySide: DisplayRepresentation] = [
-        .blue: DisplayRepresentation(title: "Blue", synonyms: ["Blew"]),
-        .white: DisplayRepresentation(title: "White"),
-    ]
-
-    var queued: String {
-        switch self {
-        case .blue: return "board penalty blue"
-        case .white: return "board penalty white"
-        }
-    }
-
-    var spokenLine: String {
-        switch self {
-        case .blue: return "Blue penalty."
-        case .white: return "White penalty."
+        case .whiteAdvantage, .advantageForWhite:
+            return ("board advantage white", "White advantage.")
+        case .whiteAd, .adForWhite:
+            return ("board advantage white", "White ad.")
+        case .whitePenalty, .penaltyForWhite:
+            return ("board penalty white", "White penalty.")
+        case .blueDQMedical:
+            return ("board dq blue medical", "Blue DQ.")
+        case .blueDQTechnical:
+            return ("board dq blue technical", "Blue DQ.")
+        case .whiteDQMedical:
+            return ("board dq white medical", "White DQ.")
+        case .whiteDQTechnical:
+            return ("board dq white technical", "White DQ.")
+        case .blueWinSubmission:
+            return ("board win blue submission", "Blue wins.")
+        case .blueWinPoints:
+            return ("board win blue points", "Blue wins.")
+        case .blueWinDecision:
+            return ("board win blue decision", "Blue wins.")
+        case .whiteWinSubmission:
+            return ("board win white submission", "White wins.")
+        case .whiteWinPoints:
+            return ("board win white points", "White wins.")
+        case .whiteWinDecision:
+            return ("board win white decision", "White wins.")
         }
     }
 }
@@ -650,25 +636,25 @@ public enum ClockNudge: String, AppEnum {
         .removeTen: DisplayRepresentation(title: "Remove ten seconds", synonyms: ["Remove ten"]),
     ]
 
-    var delta: Int {
+    var queued: String {
         switch self {
-        case .addOne: return 1
-        case .addFive: return 5
-        case .addTen: return 10
-        case .removeOne: return -1
-        case .removeFive: return -5
-        case .removeTen: return -10
+        case .addOne: return "board clock 1"
+        case .addFive: return "board clock 5"
+        case .addTen: return "board clock 10"
+        case .removeOne: return "board clock -1"
+        case .removeFive: return "board clock -5"
+        case .removeTen: return "board clock -10"
         }
     }
 
     var spoken: String {
         switch self {
-        case .addOne: return "Added one second."
-        case .addFive: return "Added five seconds."
-        case .addTen: return "Added ten seconds."
-        case .removeOne: return "Removed one second."
-        case .removeFive: return "Removed five seconds."
-        case .removeTen: return "Removed ten seconds."
+        case .addOne: return "Plus one."
+        case .addFive: return "Plus five."
+        case .addTen: return "Plus ten."
+        case .removeOne: return "Minus one."
+        case .removeFive: return "Minus five."
+        case .removeTen: return "Minus ten."
         }
     }
 }
@@ -691,7 +677,7 @@ public struct ScorePointsIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let points else {
-            return .result(dialog: "Didn't catch that.")
+            return .result(dialog: "Missed.")
         }
         await AdvantageRoundRunner.prepare(points.queued, on: self)
         return .result(dialog: IntentDialog(stringLiteral: points.spokenLine))
@@ -710,21 +696,13 @@ public struct ScoreMarkIntent: AppIntent {
     @Parameter(title: "Mark")
     public var mark: ScoreMarkCall?
 
-    @Parameter(title: "Penalty")
-    public var penalty: PenaltySide?
-
     public init() {
         self.mark = nil
-        self.penalty = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
-        if let penalty {
-            await AdvantageRoundRunner.prepare(penalty.queued, on: self)
-            return .result(dialog: IntentDialog(stringLiteral: penalty.spokenLine))
-        }
         guard let mark else {
-            return .result(dialog: "Didn't catch that.")
+            return .result(dialog: "Missed.")
         }
         let chosen = mark.action
         await AdvantageRoundRunner.prepare(chosen.command, on: self)
@@ -750,7 +728,7 @@ public struct ScoreCallIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let action else {
-            return .result(dialog: "Didn't catch that.")
+            return .result(dialog: "Missed.")
         }
         let command: String
         let line: String
@@ -760,28 +738,28 @@ public struct ScoreCallIntent: AppIntent {
             line = "Undone."
         case .matchStart:
             command = "board match-start"
-            line = "Match started."
+            line = "Started."
         case .matchPause:
             command = "board match-stop"
-            line = "Match paused."
+            line = "Paused."
         case .scoreboardStart:
             command = "board match-start"
-            line = "Scoreboard clock started."
+            line = "Clock started."
         case .scoreboardPause, .scoreboardStop:
             command = "board match-stop"
-            line = "Scoreboard clock paused."
+            line = "Clock paused."
         case .scoreboardResume:
             command = "board match-start"
-            line = "Scoreboard clock resumed."
+            line = "Clock resumed."
         case .scoreboardReset:
             command = "board reset-clock"
-            line = "Scoreboard clock reset."
+            line = "Clock reset."
         case .resetMatch:
             command = "board reset-match"
             line = "Match reset."
         case .resetScore:
             command = "board reset-score"
-            line = "Score reset."
+            line = "Score cleared."
         }
         await AdvantageRoundRunner.prepare(command, on: self)
         return .result(dialog: IntentDialog(stringLiteral: line))
@@ -806,9 +784,9 @@ public struct ScoreClockIntent: AppIntent {
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let change else {
-            return .result(dialog: "Didn't catch that.")
+            return .result(dialog: "Missed.")
         }
-        await AdvantageRoundRunner.prepare("board clock \(change.delta)", on: self)
+        await AdvantageRoundRunner.prepare(change.queued, on: self)
         return .result(dialog: IntentDialog(stringLiteral: change.spoken))
     }
 }
