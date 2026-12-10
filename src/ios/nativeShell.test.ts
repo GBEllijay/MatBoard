@@ -215,10 +215,10 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     assert.ok(count > 0 && count <= 10);
   }
   assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 53);
-  assert.match(intents, /plus \\\(points\.spoken\)/);
+  assert.match(intents, /plus \\\(call\.spokenValue\)/);
   assert.match(intents, /board points/);
-  assert.match(intents, /board \\\(kind\)/);
-  assert.match(intents, /"penalty"/);
+  assert.match(intents, /board advantage/);
+  assert.match(intents, /title: "Blue penalty"/);
   assert.match(intents, /board undo/);
   assert.match(intents, /board match-start/);
   assert.match(intents, /board match-stop/);
@@ -229,7 +229,11 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
   assert.match(intents, /title: "Pause the match"/);
   assert.match(intents, /title: "Reset the match"/);
   assert.match(intents, /title: "Reset the score"/);
-  assert.match(intents, /title: "ten seconds"/);
+  assert.match(intents, /title: "Start the scoreboard clock"/);
+  assert.match(intents, /title: "Pause the scoreboard clock"/);
+  assert.match(intents, /title: "Stop the scoreboard clock"/);
+  assert.match(intents, /title: "Resume the scoreboard clock"/);
+  assert.match(intents, /title: "Add ten seconds"/);
   assert.doesNotMatch(intents, /Combate fight/);
   assert.doesNotMatch(intents, /Parou stop/);
   assert.doesNotMatch(intents, /"Reset round on/);

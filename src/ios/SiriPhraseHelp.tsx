@@ -16,6 +16,7 @@ function SiriPhraseList({ groups, note }: { groups: SiriPhraseGroup[]; note: str
       {groups.map((group) => (
         <div key={group.heading}>
           <h4>{group.heading}</h4>
+          {group.note ? <p className="cue-preview-hint">{group.note}</p> : null}
           <ul>
             {group.lines.map((line) => (
               <li key={line}>{line}</li>

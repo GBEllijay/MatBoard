@@ -71,6 +71,13 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(intents, /"Next round in \\\(\.applicationName\)"/);
   assert.match(intents, /title: "Start the match"/);
   assert.match(intents, /title: "Pause the match"/);
+  assert.match(intents, /title: "Start the scoreboard clock"/);
+  assert.match(intents, /title: "Pause the scoreboard clock"/);
+  assert.match(intents, /title: "Stop the scoreboard clock"/);
+  assert.match(intents, /title: "Resume the scoreboard clock"/);
+  assert.match(intents, /case \.scoreboardStart:\s*command = "board match-start"/);
+  assert.match(intents, /case \.scoreboardPause, \.scoreboardStop:\s*command = "board match-stop"/);
+  assert.match(intents, /case \.scoreboardResume:\s*command = "board match-start"/);
   assert.match(intents, /title: "Reset the match"/);
   assert.match(intents, /title: "Reset the score"/);
   assert.doesNotMatch(intents, /Combate fight/);
@@ -100,7 +107,17 @@ test('the round timer lists only timer phrases, and the match controller lists o
   const spoken = [...timer, ...board, SCOREBOARD_SIRI_NOTE].join('\n');
   assert.doesNotMatch(spoken, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
   assert.equal(timer.length, 45);
-  assert.equal(board.length, 68);
+  assert.equal(board.length, 76);
+  assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.heading, 'Scoreboard clock');
+  assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines.slice(0, 4), [
+    'Start the scoreboard clock on Advantage',
+    'Start the scoreboard clock in Advantage',
+    'Pause the scoreboard clock on Advantage',
+    'Pause the scoreboard clock in Advantage',
+  ]);
+  assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.note, 'Phrases that say timer control the round timer.');
+  assert.equal(board.includes('Start the match on Advantage'), true);
+  assert.equal(board.includes('Pause the match on Advantage'), true);
   for (const phrase of ['Start Advantage', 'Pause Advantage', 'Resume Advantage', 'Reset Advantage', 'Stop Advantage', 'Next round on Advantage', 'Skip rest on Advantage']) {
     assert.equal(timer.includes(phrase), true);
     assert.equal(board.includes(phrase), false);
@@ -116,6 +133,9 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'Reset the score on Advantage',
     'Add ten seconds on Advantage',
     'Remove ten seconds on Advantage',
+    'Start the scoreboard clock on Advantage',
+    'Stop the scoreboard clock on Advantage',
+    'Resume the scoreboard clock in Advantage',
     'Add one second on Advantage',
     'Remove five seconds on Advantage',
   ]) {

@@ -4,7 +4,7 @@
  * Each line is one phrase. These stay English because that is what Siri hears.
  */
 
-export type SiriPhraseGroup = { heading: string; lines: string[] };
+export type SiriPhraseGroup = { heading: string; lines: string[]; note?: string };
 
 const APP = 'Advantage';
 
@@ -96,6 +96,18 @@ const MARKS = ['advantage', 'ad', 'penalty', 'DQ medical', 'DQ technical', 'win 
 
 export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   {
+    heading: 'Scoreboard clock',
+    note: 'Phrases that say timer control the round timer.',
+    lines: [
+      ...onIn('Start the scoreboard clock'),
+      ...onIn('Pause the scoreboard clock'),
+      ...onIn('Stop the scoreboard clock'),
+      ...onIn('Resume the scoreboard clock'),
+      ...onIn('Start the match'),
+      ...onIn('Pause the match'),
+    ],
+  },
+  {
     heading: 'Points',
     lines: COLORS.flatMap((color) => POINT_WORDS.flatMap((points) => onIn(`${color} ${points}`))),
   },
@@ -104,10 +116,8 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
     lines: COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
   },
   {
-    heading: 'Undo and the match clock',
-    lines: ['Scratch that', 'Undo', 'Start the match', 'Pause the match', 'Reset the match', 'Reset the score'].flatMap(
-      (call) => onIn(call),
-    ),
+    heading: 'Undo and reset',
+    lines: ['Scratch that', 'Undo', 'Reset the match', 'Reset the score'].flatMap((call) => onIn(call)),
   },
   {
     heading: 'Add or remove seconds',

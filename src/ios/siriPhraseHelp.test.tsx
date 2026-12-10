@@ -87,6 +87,9 @@ test('the scoreboard link opens only the scoreboard phrases, and Close puts them
   click(link!);
   const sheet = document.querySelector('.sheet.sheet--help');
   assert.ok(sheet);
+  assert.match(sheet?.textContent ?? '', /Scoreboard clock/);
+  assert.match(sheet?.textContent ?? '', /Start the scoreboard clock on Advantage/);
+  assert.match(sheet?.textContent ?? '', /Phrases that say timer control the round timer/);
   assert.match(sheet?.textContent ?? '', /Blue two on Advantage/);
   assert.match(sheet?.textContent ?? '', /White advantage on Advantage/);
   assert.match(sheet?.textContent ?? '', /Reset the match on Advantage/);

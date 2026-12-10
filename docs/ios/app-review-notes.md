@@ -114,6 +114,10 @@ These are separate from the round-timer phrases above. Each one opens the match 
 - “White penalty on Advantage”
 - “Scratch that on Advantage”
 - “Undo on Advantage”
+- “Start the scoreboard clock on Advantage”
+- “Pause the scoreboard clock on Advantage”
+- “Stop the scoreboard clock on Advantage”
+- “Resume the scoreboard clock on Advantage”
 - “Start the match on Advantage”
 - “Pause the match on Advantage”
 - “Reset the match on Advantage”
@@ -135,4 +139,4 @@ These are separate from the round-timer phrases above. Each one opens the match 
 - “Remove five seconds on Advantage”
 - “Remove ten seconds on Advantage”
 
-A points call shows a large BLUE +3 (or the color and number said) and Siri says “Blue plus three.” Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. There is no “Reset round on Advantage” phrase, because that collides with the round timer’s “Reset the round on Advantage.” Add and remove change the match clock by one, five, or ten seconds and the board shows TIMER +10s or TIMER -10s. The same phrase with “in” works wherever “on” is written.
+A points call shows a large BLUE +3 (or the color and number said) and Siri says “Blue plus three.” Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. There is no “Reset round on Advantage” phrase, because that collides with the round timer’s “Reset the round on Advantage.” “Start the timer on Advantage” stays on the round timer. The scoreboard clock uses “Start the scoreboard clock,” “Pause the scoreboard clock,” “Stop the scoreboard clock” (pause), and “Resume the scoreboard clock.” Add and remove change the match clock by one, five, or ten seconds and the board shows TIMER +10s or TIMER -10s. The same phrase with “in” works wherever “on” is written.
