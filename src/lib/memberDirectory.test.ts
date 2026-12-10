@@ -17,8 +17,11 @@ import {
   directoryToken,
   isDirectoryJoinToken,
   isDirectorySidecar,
+  defaultDirectoryLook,
+  directoryShareHrefs,
   listingIdForExternal,
   newDirectoryListingId,
+  nextDirectoryLooks,
   accentOn,
   cardQrTarget,
   contrastRatio,
@@ -232,6 +235,71 @@ test('a short join code is six readable characters and does not use 0, O, 1, or 
   assert.equal(directoryShortUrl('K7MPQ2'), 'advantagebjjtimer.com/j/K7MPQ2');
   assert.equal(isDirectoryShortCode('K7MPQ2'), true);
   assert.equal(isDirectoryShortCode('K7MP0O'), false);
+});
+
+test('gym look switches keep one look on and move the default with it', () => {
+  const turnedOff = nextDirectoryLooks({ enabled: ['classic', 'photo'], cardStyle: 'photo', id: 'photo', on: false });
+  assert.deepEqual(turnedOff.enabled, ['classic']);
+  assert.equal(turnedOff.cardStyle, 'classic');
+  const last = nextDirectoryLooks({ enabled: ['classic'], cardStyle: 'classic', id: 'classic', on: false });
+  assert.deepEqual(last.enabled, ['classic']);
+  assert.equal(last.cardStyle, 'classic');
+  const chosen = defaultDirectoryLook(['classic'], 'spotlight');
+  assert.deepEqual(chosen.enabled, ['classic', 'spotlight']);
+  assert.equal(chosen.cardStyle, 'spotlight');
+});
+
+test('the edit link can be texted or emailed when the phone has no share sheet', () => {
+  const links = directoryShareHrefs('https://advantagebjjtimer.com/directory/listing/mde_example', 'Your listing link');
+  assert.equal(links.sms.startsWith('sms:?&body='), true);
+  assert.equal(decodeURIComponent(links.sms.slice('sms:?&body='.length)), 'https://advantagebjjtimer.com/directory/listing/mde_example');
+  assert.equal(links.email.startsWith('mailto:?subject='), true);
+  assert.match(links.email, /body=/);
+});
+
+test('the join form and gym settings keep the approved flow', () => {
+  const form = readFileSync(join(root, 'src/pages/DirectoryJoin.tsx'), 'utf8');
+  const nameAt = form.indexOf('directoryBusinessName');
+  const offerAt = form.indexOf('directoryOfferings');
+  const logoAt = form.indexOf('directoryLogo');
+  assert.ok(nameAt > 0 && offerAt > nameAt && offerAt < logoAt);
+  assert.match(form, /directory-join__look-grid/);
+  assert.match(form, /directory-join__preview/);
+  assert.ok(form.indexOf('directory-join__preview') < form.lastIndexOf('directory-join__submit'));
+  assert.match(form, /navigator\.share/);
+  assert.match(form, /directoryShareHrefs/);
+  assert.match(form, /directoryPending/);
+  assert.match(form, /directory-join__types--stack/);
+  const settings = readFileSync(join(root, 'src/components/MemberDirectorySettings.tsx'), 'utf8');
+  assert.match(settings, /nextDirectoryLooks/);
+  assert.match(settings, /defaultDirectoryLook/);
+  assert.match(settings, /directory-settings__looks/);
+  assert.match(settings, /<details className="directory-settings__advanced"/);
+  assert.match(settings, /directoryNewLinkWarn/);
+  const advancedAt = settings.indexOf('directory-settings__advanced');
+  const newLinkAt = settings.indexOf('directoryNewLink');
+  assert.ok(advancedAt > 0 && newLinkAt > advancedAt);
+  const keys = [
+    'directoryCount',
+    'directoryPhName',
+    'directoryPreview',
+    'directoryShare',
+    'directoryShareText',
+    'directoryShareEmail',
+    'directoryPending',
+    'directoryDefault',
+    'directoryOn',
+    'directoryOff',
+    'directoryAdvanced',
+    'directoryNewLink',
+    'directoryNewLinkWarn',
+    'directorySampleOffer',
+  ];
+  for (const file of ['site-en.json', 'site-pt-BR.json', 'site-es-419.json', 'site-es-ES.json', 'site-ja.json']) {
+    const catalog = readFileSync(join(root, 'src/locales', file), 'utf8');
+    for (const key of keys) assert.match(catalog, new RegExp(`"${key}"`), `${file} ${key}`);
+    assert.doesNotMatch(catalog, /alpha tester|Alpha/i, file);
+  }
 });
 
 test('the public sales page and the iPhone app do not advertise this sign-up', () => {

@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { readCloudBearer } from '../lib/advantageCloudMedia';
 import { readGalleryApproval, writeGalleryApproval } from '../lib/galleryApproval';
@@ -12,6 +13,8 @@ import { readGymName } from '../lib/gymName';
 import {
   DIRECTORY_ACCENT_DEFAULT,
   DIRECTORY_CARD_STYLES,
+  defaultDirectoryLook,
+  nextDirectoryLooks,
   readDirectorySettings,
   writeDirectorySettings,
   type DirectoryCardStyle,
@@ -91,7 +94,9 @@ export function MemberDirectorySettings({
   onPlay: (next: boolean) => void;
   preview?: DirectorySettingsPreview;
 }) {
+  const { t } = useTranslation('site');
   const [gymName, setGymName] = useState(preview?.gymName ?? '');
+  const [advancedOpen] = useState(() => Boolean(preview) && new URLSearchParams(window.location.search).get('advanced') === '1');
   const [cardStyle, setCardStyle] = useState<DirectoryCardStyle>(preview?.cardStyle ?? 'classic');
   const [approval, setApproval] = useState(preview?.approvalRequired ?? true);
   const [joinUrl, setJoinUrl] = useState(preview?.joinUrl ?? '');
@@ -297,21 +302,6 @@ export function MemberDirectorySettings({
         Allow member offers
       </label>
       <p>Off until you turn it on. Members can then add a percent off, a dollar amount, or a short offer. Turning this off hides every offer on the TV and keeps the words, so turning it back on brings them back. Advantage does not create or check promo codes.</p>
-      <div className="directory-settings__row" role="group" aria-label="Card look">
-        {STYLES.map((style) => (
-          <button
-            key={style.id}
-            type="button"
-            aria-pressed={cardStyle === style.id}
-            onClick={() => {
-              setCardStyle(style.id);
-              void save({ cardStyle: style.id, gymName });
-            }}
-          >
-            {style.label}
-          </button>
-        ))}
-      </div>
       <p>{STYLES.find((style) => style.id === cardStyle)?.hint}</p>
       {cardStyle === 'spotlight' ? <p>Spotlight works best when members have logos. With no logo it shows a large monogram.</p> : null}
       <label>
@@ -331,22 +321,42 @@ export function MemberDirectorySettings({
         />
         Let members choose their look
       </label>
-      <div className="directory-settings__row" role="group" aria-label="Looks members can pick">
-        {STYLES.map((style) => (
-          <label key={style.id} className="toggle">
-            <input
-              type="checkbox"
-              checked={enabled.includes(style.id)}
-              onChange={(event) => {
-                const next = event.target.checked ? [...enabled, style.id] : enabled.filter((id) => id !== style.id);
-                const safe = next.length ? next : [style.id];
-                setEnabled(safe);
-                void save({ enabledLooks: safe });
-              }}
-            />
-            {style.label}
-          </label>
-        ))}
+      <div className="directory-settings__looks" role="list" aria-label={t('directoryLooks')}>
+        {STYLES.map((style) => {
+          const on = enabled.includes(style.id);
+          return (
+            <div key={style.id} className="directory-settings__look" role="listitem">
+              <span>{t(`directoryLook${style.id[0].toUpperCase()}${style.id.slice(1)}`)}</span>
+              <label className="toggle">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={on}
+                  aria-label={t(on ? 'directoryOn' : 'directoryOff')}
+                  onChange={(event) => {
+                    const next = nextDirectoryLooks({ enabled, cardStyle, id: style.id, on: event.target.checked });
+                    setEnabled(next.enabled);
+                    setCardStyle(next.cardStyle);
+                    void save({ enabledLooks: next.enabled, cardStyle: next.cardStyle });
+                  }}
+                />
+                {t(on ? 'directoryOn' : 'directoryOff')}
+              </label>
+              <button
+                type="button"
+                aria-pressed={cardStyle === style.id}
+                onClick={() => {
+                  const next = defaultDirectoryLook(enabled, style.id);
+                  setEnabled(next.enabled);
+                  setCardStyle(next.cardStyle);
+                  void save({ enabledLooks: next.enabled, cardStyle: next.cardStyle, gymName });
+                }}
+              >
+                {t('directoryDefault')}
+              </button>
+            </div>
+          );
+        })}
       </div>
       <label>
         Gym logo
@@ -402,11 +412,15 @@ export function MemberDirectorySettings({
         <button type="button" onClick={printQr}>
           Print QR
         </button>
+      </div>
+      <details className="directory-settings__advanced" {...(advancedOpen ? { open: true } : {})}>
+        <summary>{t('directoryAdvanced')}</summary>
+        <p>{t('directoryNewLinkWarn')}</p>
         <button
           type="button"
           onClick={() => {
             if (preview) return;
-            if (!window.confirm('Replace the public link? Printed QR codes for the old link will stop working.')) return;
+            if (!window.confirm(t('directoryNewLinkWarn'))) return;
             void (async () => {
               const rotated = await postSettings({ action: 'rotate' });
               if (!rotated.ok || !rotated.joinPath || !rotated.joinToken) {
@@ -419,9 +433,9 @@ export function MemberDirectorySettings({
             })();
           }}
         >
-          New link
+          {t('directoryNewLink')}
         </button>
-      </div>
+      </details>
       <h3>Outside form</h3>
       <p>A gym that already collects listings in its own form can send them here. The secret is shown once. Store it somewhere safe. It is not written into the backup.</p>
       {secretOnce ? <p className="directory-settings__secret">{secretOnce}</p> : <p>{secretSet ? 'A secret is already set.' : 'No secret yet.'}</p>}

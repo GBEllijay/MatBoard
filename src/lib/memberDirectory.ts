@@ -191,6 +191,39 @@ export function resolveDirectoryLook(input: {
   return enabled.includes(input.requested) ? input.requested : fallback;
 }
 
+/** One row in gym settings: the look stays on, or turns off, and the default moves if it was that look. */
+export function nextDirectoryLooks(input: {
+  enabled: readonly DirectoryCardStyle[];
+  cardStyle: DirectoryCardStyle;
+  id: DirectoryCardStyle;
+  on: boolean;
+}): { enabled: DirectoryCardStyle[]; cardStyle: DirectoryCardStyle } {
+  const next = input.on
+    ? input.enabled.includes(input.id) ? [...input.enabled] : [...input.enabled, input.id]
+    : input.enabled.filter((id) => id !== input.id);
+  const enabled = next.length ? next : [input.id];
+  const cardStyle = enabled.includes(input.cardStyle) ? input.cardStyle : (enabled[0] ?? 'classic');
+  return { enabled, cardStyle };
+}
+
+/** Mark one look as the default. Turning it on is part of choosing it. */
+export function defaultDirectoryLook(
+  enabled: readonly DirectoryCardStyle[],
+  id: DirectoryCardStyle,
+): { enabled: DirectoryCardStyle[]; cardStyle: DirectoryCardStyle } {
+  const next = enabled.includes(id) ? [...enabled] : [...enabled, id];
+  return { enabled: next, cardStyle: id };
+}
+
+/** Text and email fallbacks when the phone has no share sheet. */
+export function directoryShareHrefs(url: string, subject: string): { sms: string; email: string } {
+  const body = encodeURIComponent(url);
+  return {
+    sms: `sms:?&body=${body}`,
+    email: `mailto:?subject=${encodeURIComponent(subject)}&body=${body}`,
+  };
+}
+
 export function isDirectoryJoinToken(value: string): boolean {
   return JOIN_TOKEN.test(value);
 }
