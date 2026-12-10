@@ -20,6 +20,7 @@ import {
   keepLocalMedia,
 } from './editionBackup.ts';
 import { editionKeys, entryHasEdition } from './registry.ts';
+import { readMemberDirectoryPlay } from '../memberDirectoryPlay.ts';
 
 const WHEN = new Date('2026-11-28T20:00:00.000Z');
 const PHOTO = 'data:image/jpeg;base64,c3R1ZGVudC1waG90bw==';
@@ -337,6 +338,26 @@ test('Undo restore puts every value back, including keys the restore added', asy
   assert.match(store.getItem('matboard.roster.v1') ?? '', /Before Student/);
   assert.equal(store.getItem('matboard.coach.techniqueTree.v1'), null, 'a key the restore added is removed again');
   assert.equal(store.getItem(ROLLBACK_KEY), null);
+});
+
+test('Member Directory on the TV round-trips in the Pro backup and stays off when a backup never saved it', async () => {
+  assert.equal(editionKeys('academy').some((entry) => entry.key === 'matboard.mediaConsole.memberDirectory.v1'), true);
+  const store = memory();
+  store.setItem('matboard.mediaConsole.memberDirectory.v1', JSON.stringify({ play: true }));
+  const built = await buildEditionBackup({ storage: store, edition: 'academy', now: WHEN });
+  const fresh = memory();
+  const parsed = await parseEditionRestore(built.text, 'academy', fresh);
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.equal(parsed.plan.values['matboard.mediaConsole.memberDirectory.v1'], JSON.stringify({ play: true }));
+  assert.equal(
+    parsed.plan.lines.some((line) => line.label === 'Member Directory on the TV' && line.change === 'add'),
+    true,
+  );
+  await applyEditionRestore(fresh, parsed.plan);
+  assert.equal(fresh.getItem('matboard.mediaConsole.memberDirectory.v1'), JSON.stringify({ play: true }));
+  assert.equal(readMemberDirectoryPlay(fresh), true);
+  assert.equal(readMemberDirectoryPlay(memory()), null);
 });
 
 test('media helpers drop pictures and put local ones back', () => {

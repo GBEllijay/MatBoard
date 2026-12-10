@@ -26,7 +26,12 @@ import { addFolderFiles } from '../lib/photoStore';
  * Daily video rows keep their rule (the owner or an Instructors seat).
  */
 
-const SIDE_FOLDER_LABEL: Record<string, string> = { 'pro-shop': 'Pro Shop', events: 'Events', schedule: 'Schedule' };
+const SIDE_FOLDER_LABEL: Record<string, string> = {
+  'pro-shop': 'Pro Shop',
+  events: 'Events',
+  schedule: 'Schedule',
+  'member-directory': 'Member Directory',
+};
 
 /** "Gallery photo", "Pro Shop file", "Daily video"… for one pending Cloud row. */
 export function cloudPendingLabel(item: Pick<ApprovalItem, 'source' | 'kind' | 'path'>): string {

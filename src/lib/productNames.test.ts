@@ -550,6 +550,9 @@ test('a media grant opens Media Console with Pro locked; a seat without one stay
   assert.equal(homeConsoleLabel(lockedCoachWithGallery), 'Open Media Console');
   assert.equal(mediaFolderDoorOpen(lockedCoachWithGallery, galleryOnly, 'gallery'), true);
   assert.equal(mediaFolderDoorOpen(lockedCoachWithGallery, galleryOnly, 'events'), false);
+  // Member Directory follows the Events grant.
+  assert.equal(mediaFolderDoorOpen(lockedCoachWithGallery, galleryOnly, 'directory'), false);
+  assert.equal(mediaFolderDoorOpen(lockedCoachWithGallery, { ...galleryOnly, eventsAccess: true }, 'directory'), true);
   assert.equal(mediaFolderDoorOpen(lockedCoachWithGallery, galleryOnly, 'shop'), false);
   assert.equal(closedDoorPath(true), '/products');
   assert.equal(closedDoorPath(false), '/coming-soon');
@@ -601,11 +604,12 @@ test('a media grant opens Media Console with Pro locked; a seat without one stay
     PRO_HUBS.map((hub) => hub.title),
   );
   assert.equal(mediaFolderDoorOpen(owner, null, 'events'), true);
+  assert.equal(mediaFolderDoorOpen(owner, null, 'directory'), true);
   assert.equal(mediaConsoleDoorOpen({ ...owner, proUnlocked: false }), false);
   assert.equal(mediaFolderDoorOpen({ ...owner, proUnlocked: false }, null, 'gallery'), false);
   assert.deepEqual(
     MEDIA_FOLDER_ROUTES.map((route) => route.path),
-    ['/gallery', '/events', '/proshop', '/pro-shop'],
+    ['/gallery', '/events', '/proshop', '/pro-shop', '/member-directory'],
   );
   assert.deepEqual([...MEDIA_CONSOLE_ROUTES], ['/media-console', '/console']);
   // /media is the Media Edition screen now, not a /pro alias.
