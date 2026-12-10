@@ -20,6 +20,10 @@ test('academy material, shared copies, and student journals stay in different sc
   assert.equal(cloudPathScope('videos/daily/2026-11-08/fixture.jpg'), 'academy');
   assert.equal(cloudPathScope('lessons/current/2026-W45/2026-11-08.json'), 'academy');
   assert.equal(cloudPathScope('roster/master.json'), 'academy');
+  assert.equal(cloudPathScope('events/seminar.jpg'), 'academy');
+  assert.equal(cloudPathScope('member-directory/Alex.jpg'), 'academy');
+  assert.equal(cloudPathScope('member-directory/pending/Blair.jpg'), 'academy');
+  assert.equal(cloudObjectKey('license-1', 'member-directory/Alex.jpg'), 'groups/license-1/member-directory/Alex.jpg');
   assert.equal(cloudPathScope('students/stu-1/inbox/update.json'), 'shared');
   assert.equal(cloudPathScope('card-shares/share-1.json'), 'shared');
   assert.equal(cloudPathScope('matboard.studentEdition.v1'), 'refused');

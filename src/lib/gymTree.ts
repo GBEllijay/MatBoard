@@ -22,6 +22,7 @@ export const GYM_PURPOSES = [
   'instructor-pointer',
   'events',
   'pro-shop',
+  'member-directory',
   'handoff-invite',
   'handoff-review',
   'technique-tree',
@@ -57,9 +58,10 @@ export type GymRoute =
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Local Media Console folder id to the tree folder. `shop` is `pro-shop`. */
-export function treeFolderForConsole(folderId: 'gallery' | 'shop' | 'events'): string {
+export function treeFolderForConsole(folderId: 'gallery' | 'shop' | 'events' | 'directory'): string {
   if (folderId === 'shop') return 'pro-shop';
   if (folderId === 'events') return 'events';
+  if (folderId === 'directory') return 'member-directory';
   return 'gallery/approved';
 }
 
@@ -146,7 +148,7 @@ export function routeUpload(input: {
   seatId?: string;
 }): GymRoute {
   if (!input.purpose || !isGymPurpose(input.purpose)) return { ok: false, reason: 'missing-purpose' };
-  if (!isCalendarDateKey(input.dateKey) && input.purpose !== 'events' && input.purpose !== 'pro-shop' && input.purpose !== 'handoff-invite' && input.purpose !== 'handoff-review' && input.purpose !== 'technique-tree' && input.purpose !== 'roster') {
+  if (!isCalendarDateKey(input.dateKey) && input.purpose !== 'events' && input.purpose !== 'pro-shop' && input.purpose !== 'member-directory' && input.purpose !== 'handoff-invite' && input.purpose !== 'handoff-review' && input.purpose !== 'technique-tree' && input.purpose !== 'roster') {
     return { ok: false, reason: 'bad-date' };
   }
   const purpose = input.purpose;
@@ -278,9 +280,9 @@ export function routeUpload(input: {
     };
   }
 
-  if (purpose === 'events' || purpose === 'pro-shop') {
+  if (purpose === 'events' || purpose === 'pro-shop' || purpose === 'member-directory') {
     if (input.role === 'student' || input.role === 'none') return { ok: false, reason: 'role-hidden' };
-    const fileName = fileNameOf(input.fileName, purpose === 'events' ? 'event-photo' : 'product-card');
+    const fileName = fileNameOf(input.fileName, purpose === 'events' ? 'event-photo' : purpose === 'member-directory' ? 'member-card' : 'product-card');
     return { ok: true, purpose, lane: null, kind: input.kind, fileName, path: `${purpose}/${fileName}` };
   }
 

@@ -7,8 +7,9 @@
  *
  * Every feature line below comes from shipped code:
  *  - Included: WHITE_INCLUDED (lib/whitePurchase) plus MEDIA_CONSOLE_NAME.
- *  - Media Console: FOLDERS (lib/photoStore), MEDIA_CONSOLE_INSTRUCTIONS
- *    (lib/productNames), the Settings sheet in pages/Screensaver.tsx
+ *  - Media Console: Gallery, Class Schedule, Pro Shop, and Events from FOLDERS
+ *    (lib/photoStore). The fifth folder is left off this public page.
+ *    MEDIA_CONSOLE_INSTRUCTIONS (lib/productNames), the Settings sheet in pages/Screensaver.tsx
  *    (Photo interval, Play order, Pro Shop / Events on the TV, Video sound,
  *    GymLogoControl), and the Google Photos / Google Drive pickers.
  */

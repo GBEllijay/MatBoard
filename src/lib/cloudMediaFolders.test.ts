@@ -5,14 +5,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { listCloudFolder, type CloudFolderListing } from './advantageCloudFolders.ts';
-import { applyCloudIndexPatch, emptyCloudIndex, type CloudIndexPatch, type CloudMediaIndex } from './cloudMediaIndex.ts';
+import { expandPdfRows } from './pdfPages.ts';
+import { applyCloudIndexPatch, cloudIndexItemPathOk, emptyCloudIndex, type CloudIndexPatch, type CloudMediaIndex } from './cloudMediaIndex.ts';
 import {
   CLOUD_BACKED_NOTE,
   DEVICE_ONLY_NOTE,
   DEVICE_ONLY_SIGN_IN_NOTE,
   addToEventPatch,
   chooseMediaBacking,
+  cloudFolderOfDevice,
   cloudRowsForFolder,
+  deviceFolderOfCloud,
+  NETWORKED_FOLDERS,
   folderBackingNote,
   mergeBackedRows,
   migrationFileName,
@@ -261,6 +265,61 @@ test('Events as the only slideshow folder plays its photos, grouped or not; a Cl
   const queue = playableItems([...rows, galleryRow], { gallery: false, shop: false, events: true });
   assert.deepEqual(queue.map((row) => row.cloudPath), ['events/b.png', 'events/a.png', 'events/flyer.pdf']);
   assert.equal(queue[2]!.mime, 'application/pdf');
+});
+
+test('Member Directory maps to member-directory and plays photos and PDF pages after Events', () => {
+  assert.equal(cloudFolderOfDevice('directory'), 'member-directory');
+  assert.equal(deviceFolderOfCloud('member-directory'), 'directory');
+  assert.ok(NETWORKED_FOLDERS.includes('directory'));
+  assert.equal(cloudIndexItemPathOk('member-directory', 'member-directory/acme.png'), true);
+  assert.equal(cloudIndexItemPathOk('member-directory', 'member-directory/pending/acme.png'), true);
+  assert.equal(cloudIndexItemPathOk('member-directory', 'events/acme.png'), false);
+  assert.equal(cloudIndexItemPathOk('events', 'member-directory/acme.png'), false);
+  const gallery = cloudRowsForFolder({
+    folderId: 'gallery',
+    listing: listing('gallery', [{ path: 'gallery/approved/2026-11-12/class.jpg' }]),
+    index: emptyCloudIndex('gallery'),
+    canEdit: true,
+  });
+  const shop = cloudRowsForFolder({
+    folderId: 'shop',
+    listing: listing('pro-shop', [{ path: 'pro-shop/gi.jpg' }]),
+    index: emptyCloudIndex('pro-shop'),
+    canEdit: true,
+  });
+  const events = cloudRowsForFolder({
+    folderId: 'events',
+    listing: listing('events', [{ path: 'events/flyer.jpg' }]),
+    index: emptyCloudIndex('events'),
+    canEdit: true,
+  });
+  const rows = cloudRowsForFolder({
+    folderId: 'directory',
+    listing: listing('member-directory', [{ path: 'member-directory/a.png' }, { path: 'member-directory/guide.pdf', kind: 'file' }]),
+    index: emptyCloudIndex('member-directory'),
+    canEdit: true,
+  });
+  assert.equal(rows[1]!.mime, 'application/pdf');
+  assert.equal(rows[1]!.folderId, 'directory');
+  const on = { gallery: true, shop: true, events: true, directory: true };
+  assert.deepEqual(playableItems([...gallery, ...shop, ...events, ...rows], on).map((row) => row.cloudPath), [
+    'gallery/approved/2026-11-12/class.jpg',
+    'pro-shop/gi.jpg',
+    'events/flyer.jpg',
+    'member-directory/a.png',
+    'member-directory/guide.pdf',
+  ]);
+  assert.deepEqual(
+    playableItems([...gallery, ...shop, ...events, ...rows], { gallery: true, shop: true, events: true }).map((row) => row.folderId),
+    ['gallery', 'shop', 'events'],
+  );
+  const pages = expandPdfRows(rows, { [rows[1]!.id]: [{ id: `${rows[1]!.id}#p1` }, { id: `${rows[1]!.id}#p2` }] });
+  assert.deepEqual(
+    pages.map((row) => row.id),
+    [rows[0]!.id, `${rows[1]!.id}#p1`, `${rows[1]!.id}#p2`],
+  );
+  assert.equal(pages[1]!.mime, 'image/jpeg');
+  assert.equal(pages[1]!.folderId, 'directory');
 });
 
 test('A PDF in Pro Shop or Gallery is still not a slide (only Events renders PDF pages)', () => {

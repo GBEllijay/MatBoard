@@ -2,16 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FolderBatchError, type FolderSaveProgress } from './folderBatch.ts';
 import {
+  DEFAULT_FOLDER_PLAY,
   DEVICE_STORAGE_FULL_NOTE,
   FOLDERS,
   StorageQuotaError,
   addFolderFiles,
   fileMatchesFolder,
+  folderUsesEventSlides,
   isStorageQuotaError,
   listPhotos,
   migrateLegacyVideoFolder,
+  playableItems,
   quotaAddNote,
   type PhotoRow,
+  type StoredPhoto,
 } from './photoStore.ts';
 
 function row(partial: Partial<PhotoRow> & Pick<PhotoRow, 'id' | 'folderId'>): PhotoRow {
@@ -26,11 +30,19 @@ function row(partial: Partial<PhotoRow> & Pick<PhotoRow, 'id' | 'folderId'>): Ph
   };
 }
 
-test('Console folders are Gallery, Pro Shop, and Events', () => {
+test('Console folders are Gallery, Pro Shop, Events, and Member Directory', () => {
   assert.deepEqual(
     FOLDERS.map((folder) => folder.id),
-    ['gallery', 'shop', 'events'],
+    ['gallery', 'shop', 'events', 'directory'],
   );
+  assert.equal(FOLDERS[3].label, 'Member Directory');
+  assert.equal(DEFAULT_FOLDER_PLAY.gallery, true);
+  assert.equal(DEFAULT_FOLDER_PLAY.shop, true);
+  assert.equal(DEFAULT_FOLDER_PLAY.events, true);
+  assert.equal(DEFAULT_FOLDER_PLAY.directory, false);
+  assert.equal(folderUsesEventSlides('events'), true);
+  assert.equal(folderUsesEventSlides('directory'), true);
+  assert.equal(folderUsesEventSlides('gallery'), false);
   assert.equal(FOLDERS[0].videoAddLabel, 'Add videos');
   assert.equal(FOLDERS[0].addLabel, 'Add photos');
   assert.equal(FOLDERS[1].label, 'Pro Shop');
@@ -40,6 +52,40 @@ test('Console folders are Gallery, Pro Shop, and Events', () => {
   assert.equal(FOLDERS[2].comingSoon, '');
   assert.equal(FOLDERS[2].addLabel, 'Add photos');
   assert.equal(FOLDERS[2].videoAddLabel, '');
+});
+
+function slide(id: string, folderId: StoredPhoto['folderId']): StoredPhoto {
+  return {
+    id,
+    label: id,
+    sortOrder: 0,
+    addedAt: 1,
+    folderId,
+    playEnabled: true,
+    mime: 'image/jpeg',
+    blob: new Blob(['x']),
+    buyUrl: '',
+    startsSlide: true,
+    qrLinks: [],
+    driveFileId: null,
+    caption: '',
+    schedule: 'always',
+    showDate: '',
+    techniqueClipId: '',
+    loopSec: 0,
+  };
+}
+
+test('Member Directory plays after Events and stays off until a gym turns it on', () => {
+  const items = [slide('g', 'gallery'), slide('s', 'shop'), slide('e', 'events'), slide('d', 'directory')];
+  assert.deepEqual(
+    playableItems(items, DEFAULT_FOLDER_PLAY).map((item) => item.folderId),
+    ['gallery', 'shop', 'events'],
+  );
+  assert.deepEqual(
+    playableItems(items, { ...DEFAULT_FOLDER_PLAY, directory: true }).map((item) => item.folderId),
+    ['gallery', 'shop', 'events', 'directory'],
+  );
 });
 
 test('Gallery accepts photos and videos; other folders stay images', () => {
