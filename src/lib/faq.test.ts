@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAQ_ALL, FAQ_ENTRIES, FAQ_PATH, STUDENT_FAQ_PATH, faqCategories, faqHref, filterFaq } from './faq.ts';
 import { FAQ_ALPHA_ENTRIES } from './faqAlpha.ts';
+import {
+  DND_ANDROID_MENU_NAMES,
+  DND_BANNED,
+  DND_IPHONE_MENU_NAMES,
+  DND_LANGUAGES,
+  DND_QUESTION,
+  DND_WEBSITE_ANSWER,
+  DND_WRONG_MENU_NAMES,
+  resolveDnd,
+  type DndLanguage,
+} from './doNotDisturbFaq.testdata.ts';
 import { studentPageBack, studentScreen } from './studentHubMenu.ts';
 import { TECHNIQUE_TREE_PREVIEW_BANNER } from './techniqueTreePreview.ts';
 
@@ -113,4 +126,81 @@ test('phone and browser answers: Safari on iPhone, Home Screen, private browsing
   assert.equal(/journal|profile|belt|academy|Student Edition|\balpha\b/i.test(publicText), false);
   assert.match(publicText, /Tap Install app/);
   assert.equal(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL)[0]?.id, 'private-browsing');
+});
+
+const EXISTING_PUBLIC_FAQ_FINGERPRINT = '7c5d6bba442a2ca5de552dc7914a111ca5f46ac3e9b5cd248d4092ce770d4e7b';
+
+const EXISTING_PUBLIC_FAQ_LINKS = [
+  ['scoreboard-opens', ['/buy']],
+  ['restore-a-purchase', ['/restore']],
+  ['round-timer-rest', []],
+  ['round-timer-voice', []],
+  ['built-for-safari', ['/faq#add-to-home-screen']],
+  ['add-to-home-screen', []],
+  ['private-browsing', ['/faq#add-to-home-screen']],
+  ['android-install', []],
+];
+
+function siteBag(lang: DndLanguage): Record<string, unknown> {
+  return JSON.parse(readFileSync(new URL(`../locales/site-${lang}.json`, import.meta.url), 'utf8'));
+}
+
+test('Do Not Disturb is a Scoreboard question right after voice commands, with the owner wording', () => {
+  const index = FAQ_ENTRIES.findIndex((entry) => entry.id === 'do-not-disturb');
+  assert.ok(index > 0);
+  const entry = FAQ_ENTRIES[index];
+  assert.equal(FAQ_ENTRIES[index - 1]?.id, 'round-timer-voice');
+  assert.equal(entry.category, 'Scoreboard');
+  assert.equal(entry.question, DND_QUESTION.en);
+  assert.deepEqual([...entry.paragraphs], [DND_WEBSITE_ANSWER.en]);
+  assert.equal(entry.steps, undefined);
+  assert.equal(entry.links, undefined);
+  assert.doesNotMatch([entry.question, ...entry.paragraphs].join('\n'), DND_BANNED);
+  assert.match(entry.paragraphs[0], /^Try turning on Do Not Disturb/);
+  assert.match(entry.paragraphs[0], /can help keep the timer and scoreboard undisturbed/);
+});
+
+test('the other public FAQ entries, their links, and their search results are unchanged', () => {
+  const others = FAQ_ENTRIES.filter((entry) => entry.id !== 'do-not-disturb');
+  assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'), EXISTING_PUBLIC_FAQ_FINGERPRINT);
+  assert.deepEqual(
+    others.map((entry) => [entry.id, (entry.links ?? []).map((link) => link.to)]),
+    EXISTING_PUBLIC_FAQ_LINKS,
+  );
+  assert.deepEqual(faqCategories(), ['Purchases and access', 'Scoreboard', 'Phone and browser']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'skip rest', FAQ_ALL).map((entry) => entry.id), ['round-timer-rest']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id), ['round-timer-voice']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL).map((entry) => entry.id), ['private-browsing']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'restore', FAQ_ALL).map((entry) => entry.id), ['restore-a-purchase', 'round-timer-voice']);
+  assert.deepEqual(
+    filterFaq(FAQ_ENTRIES, '', 'Scoreboard').map((entry) => entry.id),
+    ['round-timer-rest', 'round-timer-voice', 'do-not-disturb'],
+  );
+  for (const query of ['do not disturb', 'calls', 'focus', 'notifications']) {
+    assert.deepEqual(filterFaq(FAQ_ENTRIES, query, FAQ_ALL).map((entry) => entry.id), ['do-not-disturb'], query);
+  }
+});
+
+test('the website Do Not Disturb question and answer resolve in all five languages', () => {
+  const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, siteBag(lang)])) as Record<DndLanguage, Record<string, unknown>>;
+  assert.equal(bags.en['faqdo-not-disturbQ'], FAQ_ENTRIES.find((entry) => entry.id === 'do-not-disturb')?.question);
+  for (const lang of DND_LANGUAGES) {
+    assert.equal(resolveDnd(bags, lang, 'faqdo-not-disturbQ'), DND_QUESTION[lang], lang);
+    assert.equal(resolveDnd(bags, lang, 'faqdo-not-disturbP0'), DND_WEBSITE_ANSWER[lang], lang);
+    assert.doesNotMatch(`${DND_QUESTION[lang]}\n${DND_WEBSITE_ANSWER[lang]}`, DND_BANNED, lang);
+  }
+  assert.equal('faqdo-not-disturbP0' in bags['es-ES'], true);
+  assert.equal('faqdo-not-disturbQ' in bags['es-ES'], false, 'es-ES stays sparse: the question matches es-419');
+  const keys = Object.keys(bags.en);
+  assert.equal(keys.indexOf('faqdo-not-disturbQ'), keys.indexOf('faqround-timer-voiceP0') + 1);
+});
+
+test('the website answers use the verified iPhone and Android menu names in each language', () => {
+  for (const lang of DND_LANGUAGES) {
+    const answer = DND_WEBSITE_ANSWER[lang];
+    for (const name of [...DND_IPHONE_MENU_NAMES[lang], ...DND_ANDROID_MENU_NAMES[lang]]) {
+      assert.ok(answer.includes(name), `${lang} is missing ${name}`);
+    }
+    assert.doesNotMatch(answer, DND_WRONG_MENU_NAMES, lang);
+  }
 });

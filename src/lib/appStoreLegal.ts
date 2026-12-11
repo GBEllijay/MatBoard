@@ -52,12 +52,20 @@ export const APP_STORE_PRODUCT_FULL =
 
 export const APP_STORE_PRODUCT_SHORT = 'Advantage BJJ Scoreboard';
 
+/** `key` is an `ios:` catalog key whose English value equals `text`. Blocks without a key stay as written. */
 export type LegalBlock =
-  | { type: 'p'; text: string }
+  | { type: 'p'; text: string; key?: string }
   | { type: 'ul'; items: string[] }
   | { type: 'pending'; text: string };
 
-export type LegalSection = { heading: string; blocks: LegalBlock[] };
+/** `headingKey` translates the question after the heading number. Sections without it stay English. */
+export type LegalSection = { heading: string; headingKey?: string; blocks: LegalBlock[] };
+
+export const APP_STORE_FAQ_DND_QUESTION_KEY = 'ios:appStoreFaqDoNotDisturbQ';
+export const APP_STORE_FAQ_DND_ANSWER_KEY = 'ios:appStoreFaqDoNotDisturbA';
+export const APP_STORE_FAQ_DND_QUESTION = 'How do I keep calls from interrupting a round or a match?';
+export const APP_STORE_FAQ_DND_ANSWER =
+  "Try turning on Do Not Disturb before class or a tournament. Swipe down from the top-right corner, tap Focus, then Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done.";
 
 export type LegalDoc = {
   path: string;
@@ -296,6 +304,17 @@ export const APP_STORE_FAQ: LegalDoc = {
         {
           type: 'p',
           text: 'Next round skips rest: “Next round in Advantage”, “Next round on Advantage”, “Skip the rest in Advantage”, “Skip the rest on Advantage”, “Skip rest on Advantage”, “Next round with Advantage”. During a work round, Next round does not change the clock. During rest, it starts the next work round. Siri says “Next round.”',
+        },
+      ],
+    },
+    {
+      heading: `18. ${APP_STORE_FAQ_DND_QUESTION}`,
+      headingKey: APP_STORE_FAQ_DND_QUESTION_KEY,
+      blocks: [
+        {
+          type: 'p',
+          text: APP_STORE_FAQ_DND_ANSWER,
+          key: APP_STORE_FAQ_DND_ANSWER_KEY,
         },
       ],
     },

@@ -39,5 +39,7 @@
   "runTheBoutOnThisIphoneShowThe": "Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.",
   "youCanTypeACompetitorNameOnThe": "You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",
   "advantageUnlockFine": "Advantage Unlock is {{price}} one time.",
-  "advantageMonthlyFine": "Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions."
+  "advantageMonthlyFine": "Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.",
+  "appStoreFaqDoNotDisturbQ": "How do I keep calls from interrupting a round or a match?",
+  "appStoreFaqDoNotDisturbA": "Try turning on Do Not Disturb before class or a tournament. Swipe down from the top-right corner, tap Focus, then Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done."
 }
