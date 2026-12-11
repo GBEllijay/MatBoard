@@ -10,6 +10,7 @@ import { withCheckoutNonce } from '../lib/codeRedeemClient';
 import { ALPHA_PRODUCT_STATUS } from '../lib/productPrices';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { SiteFooter } from '../components/SiteFooter';
 import { HigherTierList } from '../components/TierBuyParts';
 import {
@@ -73,10 +74,12 @@ export function MediaEditionPage() {
     };
   }, []);
 
+  const homeTo = useAlphaHomePath();
+
   return (
     <main className="home home--buy home--media">
       <div className="home__inner">
-        <HomeMark to="/" />
+        <HomeMark to={homeTo} />
         <article className="buy media-edition">
           <header className="buy__card buy__card--belt media-edition__head">
             <span className="belt-tip belt-tip--purple buy__belt" aria-hidden="true">

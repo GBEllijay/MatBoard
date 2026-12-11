@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { SiteFooter } from '../components/SiteFooter';
 import { ENTITLEMENT_TOKEN_KEY, entitlementSnapshot, proAccessPaused } from '../lib/entitlement';
 import { refreshEntitlement } from '../lib/entitlementRefresh';
@@ -52,10 +53,12 @@ export function ProLockedPage() {
     else setNote(ok ? 'Pro is still paused.' : 'Could not refresh yet. Try again when you are online.');
   }
 
+  const homeTo = useAlphaHomePath();
+
   return (
     <main className="home">
       <div className="home__inner">
-        <HomeMark to="/" />
+        <HomeMark to={homeTo} />
         <article className="buy">
           <header className="buy__card">
             <h2>Pro is paused: your data is safe</h2>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { previewLoginQr, signInWithQr } from '../lib/emailLogin';
 import { loginQrSignInLabel, loginQrTokenOk } from '../lib/loginQr';
 
@@ -50,10 +51,12 @@ export function LoginQrPage() {
     });
   };
 
+  const homeTo = useAlphaHomePath();
+
   return (
     <main className="home">
       <div className="home__inner">
-        <HomeMark to="/" />
+        <HomeMark to={homeTo} />
         <article className="buy account login-qr">
           <header className="buy__card">
             <h2>Sign in</h2>

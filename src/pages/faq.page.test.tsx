@@ -484,7 +484,7 @@ test('an alpha tester still sees the update button and can reload onto the lates
   assert.match(button.textContent ?? '', /Update to latest/);
   assert.match(page.host.querySelector('.update-latest__stamp')?.textContent ?? '', /This build/);
   const login = [...page.host.querySelectorAll('a')].find((node) => node.textContent?.trim() === 'Alpha test login');
-  assert.equal(login?.getAttribute('href'), '/account');
+  assert.equal(login?.getAttribute('href'), '/products');
   assert.match(page.host.textContent ?? '', /Saved data on this device stays/);
   const replaced: string[] = [];
   const location = window.location;

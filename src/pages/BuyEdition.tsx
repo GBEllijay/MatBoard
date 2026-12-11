@@ -6,6 +6,7 @@ import { AlphaTesterInvite } from '../components/AlphaTesterInvite';
 import { CloudAddonChoice, CloudAddonLine, InstructorCloudCopy } from '../components/CloudAddon';
 import { HalfOffCheckoutNote } from '../components/HalfOffCheckoutNote';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { SiteFooter } from '../components/SiteFooter';
 import { HigherTierList, TierBeltIcon, TierRestoreCard } from '../components/TierBuyParts';
 import { useHalfOffArrival } from '../hooks/useHalfOffArrival';
@@ -86,10 +87,12 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
     }
   }
 
+  const homeTo = useAlphaHomePath();
+
   return (
     <main className={`home home--buy home--tier home--tier-${tier}`} data-tier-page={tier}>
       <div className="home__inner">
-        <HomeMark to="/" />
+        <HomeMark to={homeTo} />
         <article className="buy">
           <header className={`buy__card buy__card--belt buy__card--tier buy__card--tier-${entry.belt}`}>
             <TierBeltIcon belt={entry.belt} big />

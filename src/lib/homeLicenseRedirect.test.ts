@@ -90,10 +90,11 @@ test('a Student Edition unlock, student code, or instructor seat counts as Advan
   assert.equal(hasSavedAdvantageAccess(), true);
 });
 
-test('the products page must not send people back to the public homepage', () => {
+test('the products page keeps alpha testers on /products and does not hardcode the public homepage', () => {
   const home = readFileSync(new URL('../pages/Home.tsx', import.meta.url), 'utf8');
-  assert.match(home, /fallback=\{PRODUCTS_PATH\}/);
-  assert.match(home, /<HomeMark to=\{PRODUCTS_PATH\}/);
+  assert.match(home, /useAlphaHomePath\(\)/);
+  assert.match(home, /fallback=\{homeTo\}/);
+  assert.match(home, /<HomeMark to=\{homeTo\}/);
   assert.doesNotMatch(home, /HistoryBackMark fallback="\/"/);
   assert.doesNotMatch(home, /<HomeMark to="\/"/);
   assert.equal(PRODUCTS_PATH, '/products');

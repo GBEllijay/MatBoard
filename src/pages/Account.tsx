@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
+import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
+import { accountEditionDoors } from '../lib/accountEditions';
+import { PRODUCTS_PATH } from '../lib/productNames';
 import { SecretField } from '../components/SecretField';
 import { SignOutButton } from '../components/SignOutButton';
 import { SiteFooter } from '../components/SiteFooter';
@@ -213,6 +217,8 @@ function AccountLicenseAndSync() {
 function Profile({ payload, onRefresh, busy }: { payload: LoginPayload; onRefresh: () => void; busy: boolean }) {
   const profile: AccountProfile = payload.profile;
   const grants = profile.license?.grants ?? [];
+  const doors = accountEditionDoors(payload);
+  const alpha = useAlphaTesterAccess();
   return (
     <>
       <header className="buy__card">
@@ -230,15 +236,21 @@ function Profile({ payload, onRefresh, busy }: { payload: LoginPayload; onRefres
       </header>
       <section className="buy__card" aria-label="Editions you own">
         <h3>Your editions</h3>
-        {profile.editions.length ? (
+        {doors.length || alpha ? (
           <ul className="account__editions">
-            {profile.editions.map((door) => (
+            {doors.map((door) => (
               <li key={door}>
-                <Link to={EDITION_PATHS[door] ?? '/products'}>Open {editionName(door)}</Link>
+                <Link to={EDITION_PATHS[door] ?? PRODUCTS_PATH}>Open {editionName(door)}</Link>
               </li>
             ))}
+            {alpha ? (
+              <li>
+                <Link to={PRODUCTS_PATH}>All editions</Link>
+              </li>
+            ) : null}
           </ul>
-        ) : payload.seat ? (
+        ) : null}
+        {doors.length ? null : !profile.license && payload.seat ? (
           <p>Your access comes from your instructor seat below.</p>
         ) : (
           <p>No editions are on this email yet.</p>
@@ -457,10 +469,12 @@ export function AccountPage() {
     </>
   );
 
+  const homeTo = useAlphaHomePath();
+
   return (
     <main className="home">
       <div className="home__inner">
-        <HomeMark to="/" />
+        <HomeMark to={homeTo} />
         <article className="buy account">
           {loading ? (
             <header className="buy__card">

@@ -289,15 +289,21 @@ const SKIN_META_KEY = /^skins\/[a-z0-9]{8,40}\.json$/;
 const GALLERY_KEY = /^gallery\/(pending|approved|rejected)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/;
 const INSTRUCTOR_FOLDER_KEY = /^instructors\/[A-Za-z0-9_-]{1,80}\/(videos|photos)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/;
 /**
- * Pro Shop, Events, and Schedule folders in Advantage Cloud: `{folder}/{file}`.
+ * Pro Shop, Events, Schedule, and Member Directory in Advantage Cloud: `{folder}/{file}`.
  * Same flat layout as the gym tree (`pro-shop/`, `events/`) in Drive and OneDrive.
  * Gallery is not here: it keeps `gallery/{lane}/{date}/{file}`.
+ * Member Directory keys are `groups/{licenseId}/member-directory/{file}`.
+ *
+ * TODO: A future secret-checked webhook will write JotForm submissions as card
+ * images into `member-directory`. Do not add that endpoint here. It should use
+ * sideFolderCloudPath('member-directory', fileName, lane) after the secret check,
+ * so the owner's approval switch (on: pending, off: show immediately) still applies.
  */
-export const CLOUD_SIDE_FOLDERS = ['pro-shop', 'events', 'schedule'] as const;
+export const CLOUD_SIDE_FOLDERS = ['pro-shop', 'events', 'schedule', 'member-directory'] as const;
 export type CloudSideFolder = (typeof CLOUD_SIDE_FOLDERS)[number];
-const SIDE_FOLDER_KEY = /^(pro-shop|events|schedule)\/[A-Za-z0-9._-]{1,80}$/;
+const SIDE_FOLDER_KEY = /^(pro-shop|events|schedule|member-directory)\/[A-Za-z0-9._-]{1,80}$/;
 /** A seat's upload waiting for the owner: `{folder}/pending/{file}`. The flat `{folder}/{file}` is approved. */
-const SIDE_FOLDER_PENDING_KEY = /^(pro-shop|events|schedule)\/pending\/[A-Za-z0-9._-]{1,80}$/;
+const SIDE_FOLDER_PENDING_KEY = /^(pro-shop|events|schedule|member-directory)\/pending\/[A-Za-z0-9._-]{1,80}$/;
 const FROM_INSTRUCTOR_KEY = /^students\/[A-Za-z0-9][A-Za-z0-9._-]{0,79}\/from-instructor\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]{1,80}$/;
 
 /** Uploaded skins per license. The bytes still use the bucket cap below. */
