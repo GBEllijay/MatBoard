@@ -41,3 +41,6 @@ jobs:
 
       - name: Grep the bundle for other editions
         run: bash scripts/ios/verify-white-only.sh
+
+      - name: iPhone Do Not Disturb FAQ is in the bundle
+        run: node --experimental-strip-types --test src/ios/doNotDisturbFaqBundle.test.ts
