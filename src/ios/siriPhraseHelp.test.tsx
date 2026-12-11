@@ -93,6 +93,11 @@ test('the scoreboard link opens only the scoreboard phrases, and Close puts them
   assert.match(sheet?.textContent ?? '', /Phrases that say timer control the round timer/);
   assert.match(sheet?.textContent ?? '', /Blue two on Advantage/);
   assert.match(sheet?.textContent ?? '', /White advantage on Advantage/);
+  assert.match(sheet?.textContent ?? '', /Penalty on white on Advantage/);
+  assert.match(sheet?.textContent ?? '', /White disqualified on Advantage/);
+  assert.match(sheet?.textContent ?? '', /Disqualify white on Advantage/);
+  assert.match(sheet?.textContent ?? '', /White wins by submission on Advantage/);
+  assert.match(sheet?.textContent ?? '', /White submission on Advantage/);
   assert.match(sheet?.textContent ?? '', /Reset the match on Advantage/);
   assert.match(sheet?.textContent ?? '', /Add ten seconds on Advantage/);
   assert.match(sheet?.textContent ?? '', /The phrases register after the app is opened once/);

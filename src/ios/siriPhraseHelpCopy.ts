@@ -94,6 +94,61 @@ const COLORS = ['Blue', 'White'];
 const POINT_WORDS = ['two', 'three', 'four'];
 const MARKS = ['advantage', 'ad', 'penalty', 'DQ medical', 'DQ technical', 'win by submission', 'win by points', 'win by decision'];
 
+const PENALTY_LEADS = [
+  'Penalty blue',
+  'Penalty white',
+  'Penalty on blue',
+  'Penalty on white',
+  'Blue penalties',
+  'White penalties',
+];
+
+const DQ_LEADS = [
+  'Blue DQ',
+  'White DQ',
+  'Blue D Q',
+  'White D Q',
+  'Blue disqualified',
+  'White disqualified',
+  'Disqualify blue',
+  'Disqualify white',
+  'Disqualified blue',
+  'Disqualified white',
+  'Blue disqualified medical',
+  'White disqualified medical',
+  'Blue disqualified technical',
+  'White disqualified technical',
+  'Disqualify blue medical',
+  'Disqualify white medical',
+  'Disqualify blue technical',
+  'Disqualify white technical',
+  'Blue D Q medical',
+  'Blue D Q technical',
+  'White D Q medical',
+  'White D Q technical',
+];
+
+const WIN_LEADS = [
+  'Blue win',
+  'White win',
+  'Blue wins',
+  'White wins',
+  'Blue wins by submission',
+  'White wins by submission',
+  'Blue submission',
+  'White submission',
+  'Blue sub',
+  'White sub',
+  'Blue wins by sub',
+  'White wins by sub',
+  'Blue wins by points',
+  'White wins by points',
+  'Blue wins by decision',
+  'White wins by decision',
+  'Blue wins by referee decision',
+  'White wins by referee decision',
+];
+
 export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   {
     heading: 'Scoreboard clock',
@@ -119,10 +174,13 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   },
   {
     heading: 'Advantage, penalty, win, and DQ',
-    note: 'Advantage for white side keeps white from being dropped next to the app name.',
+    note: 'Advantage for white side keeps white from being dropped next to the app name. Penalty white and penalty on white are the same penalty. A DQ that does not say medical is technical. White wins, with no method, is a referee decision.',
     lines: [
       ...['Advantage', 'Ad', 'Penalty'].flatMap((mark) => ['blue side', 'white side'].flatMap((color) => onIn(`${mark} for ${color}`))),
       ...COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
+      ...PENALTY_LEADS.flatMap((lead) => onIn(lead)),
+      ...DQ_LEADS.flatMap((lead) => onIn(lead)),
+      ...WIN_LEADS.flatMap((lead) => onIn(lead)),
     ],
   },
   {

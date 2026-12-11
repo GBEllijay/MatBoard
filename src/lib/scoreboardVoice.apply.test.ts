@@ -319,3 +319,79 @@ test('auto penalty calculations stay on by default and the whole existing ladder
   applyScoreboardCommand('board reset-score');
   assert.equal(getMatch().blue.disadvantages, 0);
 });
+
+test('siri penalty, DQ, and win commands reach the match store on the named side', () => {
+  freshBoard();
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Adult' });
+  assert.equal(getMatch().autoPenalty, true);
+
+  assert.equal(applyScoreboardCommand('board penalty white')?.label, 'WHITE PENALTY');
+  assert.equal(getMatch().white.disadvantages, 1, 'the first white penalty is marked');
+  assert.equal(getMatch().blue.advantages, 0);
+  assert.equal(getMatch().blue.points, 0);
+  applyScoreboardCommand('board penalty white');
+  assert.equal(getMatch().white.disadvantages, 2);
+  assert.equal(getMatch().blue.advantages, 1, 'the second penalty gives the opponent an advantage');
+  applyScoreboardCommand('board penalty blue');
+  assert.equal(getMatch().blue.disadvantages, 1);
+
+  dispatchMatch({ type: 'resetScores' });
+  dispatchMatch({ type: 'setAutoPenalty', value: false });
+  applyScoreboardCommand('board penalty white');
+  applyScoreboardCommand('board penalty blue');
+  assert.equal(getMatch().white.disadvantages, 1);
+  assert.equal(getMatch().blue.disadvantages, 1);
+  assert.equal(getMatch().blue.advantages, 0, 'the ladder stays off when the toggle is off');
+  assert.equal(getMatch().white.advantages, 0);
+  assert.equal(getMatch().white.points, 0);
+  assert.equal(getMatch().blue.points, 0);
+  assert.equal(getMatch().outcome, null);
+
+  dispatchMatch({ type: 'resetMatch' });
+  dispatchMatch({ type: 'setAutoPenalty', value: true });
+  applyScoreboardCommand('board points white 2');
+  applyScoreboardCommand('board advantage blue');
+  assert.equal(getMatch().white.points, 2);
+  assert.equal(getMatch().blue.advantages, 1);
+
+  const technical = applyScoreboardCommand('board dq white technical');
+  assert.equal(technical?.label, 'WHITE DQ TECHNICAL');
+  const technicalOutcome = getMatch().outcome;
+  assert.equal(technicalOutcome?.call, 'dq');
+  assert.equal(technicalOutcome?.side, 'white');
+  assert.equal(technicalOutcome && technicalOutcome.call === 'dq' ? technicalOutcome.reason : '', 'technical');
+
+  dispatchMatch({ type: 'resetMatch' });
+  const medical = applyScoreboardCommand('board dq blue medical');
+  assert.equal(medical?.label, 'BLUE DQ MEDICAL');
+  const medicalOutcome = getMatch().outcome;
+  assert.equal(medicalOutcome?.side, 'blue');
+  assert.equal(medicalOutcome && medicalOutcome.call === 'dq' ? medicalOutcome.reason : '', 'medical');
+
+  dispatchMatch({ type: 'resetMatch' });
+  const submission = applyScoreboardCommand('board win white submission');
+  assert.equal(submission?.label, 'WHITE WIN SUBMISSION');
+  const submissionOutcome = getMatch().outcome;
+  assert.equal(submissionOutcome?.call, 'win');
+  assert.equal(submissionOutcome?.side, 'white');
+  assert.equal(submissionOutcome && submissionOutcome.call === 'win' ? submissionOutcome.method : '', 'submission');
+
+  dispatchMatch({ type: 'resetMatch' });
+  const points = applyScoreboardCommand('board win blue points');
+  const pointsOutcome = getMatch().outcome;
+  assert.equal(pointsOutcome?.side, 'blue');
+  assert.equal(pointsOutcome && pointsOutcome.call === 'win' ? pointsOutcome.method : '', 'points');
+
+  dispatchMatch({ type: 'resetMatch' });
+  const decision = applyScoreboardCommand('board win white decision');
+  const decisionOutcome = getMatch().outcome;
+  assert.equal(decisionOutcome?.side, 'white');
+  assert.equal(decisionOutcome && decisionOutcome.call === 'win' ? decisionOutcome.method : '', 'decision');
+
+  dispatchMatch({ type: 'resetMatch' });
+  applyScoreboardCommand('board points blue 4');
+  applyScoreboardCommand('board advantage white');
+  assert.equal(getMatch().blue.points, 4);
+  assert.equal(getMatch().white.advantages, 1);
+  assert.equal(getMatch().outcome, null);
+});

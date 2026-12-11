@@ -215,15 +215,24 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     const count = (block.match(/\\\(\.applicationName\)/g) ?? []).length;
     assert.ok(count > 0 && count <= 10);
   }
-  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 53);
+  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 61);
   assert.match(intents, /points\.queued/);
   assert.match(intents, /board points blue 2/);
   assert.match(intents, /board points white 4/);
   assert.match(intents, /board points blue 4/);
   assert.match(intents, /board points white 2/);
   assert.match(intents, /board advantage/);
-  assert.match(intents, /title: "White penalty"/);
-  assert.match(intents, /title: "Blue penalty"/);
+  assert.match(intents, /\$color\) penalty on/);
+  assert.match(intents, /\$color\) penalties on/);
+  assert.match(intents, /"Penalty \\\(\\\.\$color\) on \\\(\.applicationName\)"/);
+  assert.match(intents, /"Penalty on \\\(\\\.\$color\) on \\\(\.applicationName\)"/);
+  assert.match(intents, /title: "White disqualified"/);
+  assert.match(intents, /title: "Disqualify white"/);
+  assert.match(intents, /title: "White DQ"/);
+  assert.match(intents, /title: "White D Q"/);
+  assert.match(intents, /title: "White wins"/);
+  assert.match(intents, /title: "White wins by submission"/);
+  assert.match(intents, /title: "White submission"/);
   assert.match(intents, /"board penalty white"/);
   assert.match(intents, /"board penalty blue"/);
   assert.match(intents, /"board advantage white"/);
