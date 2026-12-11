@@ -5393,6 +5393,33 @@ label {
   color: var(--muted);
 }
 
+/* Same underline as Instructions & suggestions. The phrase list stays in the sheet. */
+.siri-help__open {
+  margin: 0.45rem 0.15rem 0.15rem;
+}
+
+/* Same type as the instructions panel: help copy inside the help sheet. */
+.siri-help h4 {
+  margin: 0.85rem 0 0.3rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.siri-help ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.siri-help li {
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .cue-preview .presets {
   margin: 0.35rem 0 0;
 }
@@ -7836,6 +7863,9 @@ body:has(.sheet) .preview-white-badge {
 /* Mock Tournament — landscape-first single-elim tree (2–64 competitors). */
 .tournament {
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: var(--visible-vh, 100dvh);
   max-height: var(--visible-vh, 100dvh);
   min-height: 0;
@@ -18063,13 +18093,19 @@ a.plan-pick {
 }
 
 .kids-skin__picker {
-  position: absolute;
-  z-index: 32;
-  top: calc(100% + 0.4rem);
-  left: 0;
-  width: min(22.5rem, calc(100vw - 1.4rem));
-  max-height: min(28rem, calc(100dvh - 1rem));
-  overflow: auto;
+  position: fixed;
+  z-index: 36;
+  top: calc(var(--safe-t, 0px) + 8px);
+  left: calc(var(--safe-l, 0px) + 8px);
+  right: auto;
+  bottom: auto;
+  width: min(22.5rem, calc(100vw - var(--safe-l, 0px) - var(--safe-r, 0px) - 1rem));
+  max-height: calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px) - 1rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 0.65rem;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -18080,7 +18116,7 @@ a.plan-pick {
 
 .kids-skin__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--skin-menu-cols, 3), minmax(0, 1fr));
   gap: 0.4rem;
 }
 
@@ -18099,7 +18135,7 @@ a.plan-pick {
 
 .kids-skin__themes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--skin-menu-cols, 3), minmax(0, 1fr));
   gap: 0.4rem;
 }
 

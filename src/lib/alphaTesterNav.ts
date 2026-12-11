@@ -1,4 +1,5 @@
 import { ACCOUNT_PATH } from './emailLogin.ts';
+import { PRODUCTS_PATH } from './productNames.ts';
 import { SITE_FEEDBACK_EMAIL } from './siteFooter.ts';
 import { TIER_BUY_PATHS } from './tierBuyPages.ts';
 
@@ -20,6 +21,23 @@ export const PRO_NOT_FOR_SALE_YET = 'Not for sale yet — alpha testers only';
 export const ALPHA_TESTER_ENTER_CODE_LABEL = 'Enter an alpha code';
 
 export const ALPHA_TESTER_SIGN_IN_PATH = ACCOUNT_PATH;
+
+/**
+ * Footer "Alpha test login".
+ * Someone with alpha access (an open door or a live seat) goes back to the editions ladder.
+ * Not signed in stays on the account sign-in page.
+ */
+export function alphaTesterFooterPath(hasAlphaAccess: boolean): typeof PRODUCTS_PATH | typeof ACCOUNT_PATH {
+  return hasAlphaAccess ? PRODUCTS_PATH : ALPHA_TESTER_SIGN_IN_PATH;
+}
+
+/**
+ * Home mark, and the Back fallback when there is no earlier page.
+ * Alpha access stays on /products. A public visitor still goes to the storefront.
+ */
+export function alphaHomePath(hasAlphaAccess: boolean): '/' | typeof PRODUCTS_PATH {
+  return hasAlphaAccess ? PRODUCTS_PATH : '/';
+}
 
 export function alphaTesterRequestMailto(email = SITE_FEEDBACK_EMAIL): string {
   return `mailto:${email}?subject=${encodeURIComponent(ALPHA_TESTER_REQUEST_SUBJECT)}`;

@@ -13,9 +13,12 @@ import {
   applyRoundCommand,
   roundCommandAccess,
   roundCommandOpensTimer,
+  scoreboardClockForRoundPhrase,
   unseenRoundCommands,
   type RoundCommandActions,
 } from './roundCommands';
+import { applyScoreboardCommand, scoreboardCommandOpensMatch, MATCH_SCOREBOARD_PATH } from './scoreboardCommands';
+import { showScoreboardSiriFlash } from './scoreboardSiriFlashState';
 import { AdvantageRoundCommands } from './roundCommandsPlugin';
 
 const actions: RoundCommandActions = {
@@ -54,10 +57,51 @@ export function RoundCommandHost() {
       const fresh = unseenRoundCommands(result.commands ?? [], seen.current);
       if (!fresh.length) return;
       let open = false;
+      let openMatch = false;
       let cue = false;
       let buy = false;
       const path = window.location.pathname;
       for (const command of fresh) {
+        if (!command.command.startsWith('board ') && !scoreboardCommandOpensMatch(path)) {
+          const mapped = scoreboardClockForRoundPhrase(command.command);
+          if (mapped === 'match-start' || mapped === 'match-stop') {
+            const clockResult = applyScoreboardCommand(`board ${mapped}`);
+            if (clockResult) {
+              showScoreboardSiriFlash(clockResult.label);
+              if (clockResult.cue) cue = true;
+            }
+            continue;
+          }
+          if (mapped === 'stay') {
+            showScoreboardSiriFlash('ROUND TIMER');
+            continue;
+          }
+        }
+        if (command.command.startsWith('board ')) {
+          const visit = previewVisitSnapshot();
+          const matchVisit = visit.countedFamily === 'match';
+          const access = roundCommandAccess({
+            unlocked,
+            command: command.command === 'board match-start' ? 'start' : 'pause',
+            running: getMatch().running,
+            clockRunning: getTraining().running || getMatch().running,
+            count: readPreviewCount(),
+            visitCounted: matchVisit && visit.visitCounted,
+            clockEnded: matchVisit && visit.clockEnded,
+          });
+          if (access === 'buy') {
+            buy = true;
+            continue;
+          }
+          if (access === 'skip') continue;
+          const result = applyScoreboardCommand(command.command);
+          if (!result) continue;
+          showScoreboardSiriFlash(result.label);
+          if (scoreboardCommandOpensMatch(path)) openMatch = true;
+          if (result.cue) cue = true;
+          console.info(`Advantage round command: ${command.command} ${result.label}`);
+          continue;
+        }
         const training = getTraining();
         const visit = previewVisitSnapshot();
         const trainingVisit = visit.countedFamily === 'training';
@@ -84,7 +128,8 @@ export function RoundCommandHost() {
         navigate('/buy', { replace: true });
         return;
       }
-      if (open) navigate(ROUND_TIMER_PATH);
+      if (openMatch) navigate(MATCH_SCOREBOARD_PATH);
+      else if (open) navigate(ROUND_TIMER_PATH);
       if (cue) void unlockAudio().catch(() => undefined);
     };
     const listen = () => {

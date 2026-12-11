@@ -5,8 +5,8 @@ import { ScoreboardVoiceHelp } from './ScoreboardVoiceHelp';
 
 /**
  * Round-timer how-to. It used to sit on the clock. It lives in Instructions
- * so the digits stay clear. Each build lists the controls it actually has:
- * spoken commands on the web, and Siri shortcuts in the app.
+ * so the digits stay clear. The website lists its voice commands here.
+ * The app keeps one line that points at each controller.
  */
 export function RoundTimerInstructions() {
   if (IOS_WHITE_BUNDLE) {
@@ -25,20 +25,7 @@ export function RoundTimerInstructions() {
         <ul>
           <li>{t('help:duringRestSkipRestStartsTheNextWork')}</li>
         </ul>
-        <h4>{t('help:siri')}</h4>
-        <p>
-          {t('help:askSiriThePhrasesRegisterAfterTheApp')}</p>
-        <ul>
-          <li>{t('help:startAdvantage')}</li>
-          <li>{t('help:pauseAdvantage')}</li>
-          <li>{t('help:resumeAdvantage')}</li>
-          <li>{t('help:resetAdvantage')}</li>
-          <li>{t('help:stopAdvantage')}</li>
-          <li>{t('help:nextRoundOnAdvantage')}</li>
-          <li>{t('help:skipRestOnAdvantage')}</li>
-        </ul>
-        <p>
-          {t('help:stopPausesARunningRoundDuringRestNext')}</p>
+        <p>{t('help:siriPhrasesAreOnEachController')}</p>
       </section>
     );
   }

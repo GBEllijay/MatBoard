@@ -97,6 +97,8 @@ export type LoginPayload = {
     email: string | null;
     permissions: Partial<InstructorPermissions>;
     permissionsSource?: 'stored' | 'preset' | 'none';
+    /** Editions this seat opens. Absent on older sign-in answers; the invite list still has them. */
+    editions?: string[];
   };
   academy?: { gym: string; gymName: string; viaInstructorId: string | null; coachConnect: string | null };
   warning?: string;

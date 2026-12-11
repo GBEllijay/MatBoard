@@ -14,6 +14,7 @@ import { TrainingControllerPage } from '../pages/TrainingController';
 import { TrainingPage } from '../pages/Training';
 import { IosBuyPage } from './IosBuyPage';
 import { RoundCommandHost } from './RoundCommandHost';
+import { ScoreboardSiriFlash } from './ScoreboardSiriFlash';
 import { RoundEndAlertHost } from './RoundEndAlertHost';
 import { WhiteBackupPage } from './WhiteBackupPage';
 import { WhiteHome } from './WhiteHome';
@@ -69,6 +70,7 @@ export function IosApp() {
       <IosPreviewHost />
       <RoundEndAlertHost />
       <RoundCommandHost />
+      <ScoreboardSiriFlash />
       <Routes>
         <Route path="/" element={<Navigate to="/white" replace />} />
         <Route path="/lite" element={<Navigate to="/white" replace />} />

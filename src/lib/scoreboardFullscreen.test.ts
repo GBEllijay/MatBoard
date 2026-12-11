@@ -26,6 +26,7 @@ test('web scoreboard fullscreen controls replace Cast and leave the iOS bundle w
   const cast = read('src/lib/cast.ts');
 
   assert.doesNotMatch(options, /FullscreenField/);
+  assert.match(options, /<VoiceCommandsField \/>\s*<TimerSiriHelp \/>/);
   assert.doesNotMatch(toggle, /function FullscreenField|function usePageFullscreen/);
   assert.match(toggle, /if \(IOS_WHITE_BUNDLE\) return null/);
   assert.match(board, /<ControllerFullscreenButton onOpen=\{openFullscreenDisplay\} \/>/);

@@ -12,6 +12,7 @@ import { setTrainingSkin, visibleTrainingSkin } from '../lib/trainingSkin';
 import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
 import { VoiceCommandsField } from './VoiceCommandsToggle';
+import { TimerSiriHelp } from '../ios/SiriPhraseHelp';
 import { WheelPicker } from './WheelPicker';
 import { LanguageSetting } from './LanguageSetting.tsx';
 import { durationOptions, REST_RANGE, ROUND_COUNT_OPTIONS, ROUND_LENGTH_RANGE } from '../lib/timeWheel';
@@ -155,6 +156,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
       </fieldset>
 
       <VoiceCommandsField />
+      <TimerSiriHelp />
 
       {picker ? null : (
       <fieldset>

@@ -63,6 +63,7 @@ import {
   PRO_NOT_FOR_SALE_YET,
   alphaTesterRequestMailto,
 } from '../lib/alphaTesterNav';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 
 export function HomePage() {
   const door = useSeatDoor();
@@ -107,13 +108,14 @@ export function HomePage() {
   const instructorOpenLabel = instructorUnlimited ? 'Open Advantage Instructor Edition' : 'Open Instructor Edition';
   const [ownerTestOpen, setOwnerTestOpen] = useState(false);
   const [signOutNotice] = useState(() => takeSignOutCleanupNotice());
+  const homeTo = useAlphaHomePath();
 
   return (
     <main className="home home--ladder">
       <div className="home__inner">
-        {/* Top-left goes back one page (public home on a direct visit). Center logo is the public home. */}
-        <HistoryBackMark fallback="/" />
-        <HomeMark to="/" motto={HOME_MOTTO} tagline="BJJ scoreboard, round timer, and gym tools." />
+        {/* Alpha testers stay on the editions ladder. A public visit still falls back to the storefront. Back still steps through history when there is an earlier page. */}
+        <HistoryBackMark fallback={homeTo} />
+        <HomeMark to={homeTo} motto={HOME_MOTTO} tagline="BJJ scoreboard, round timer, and gym tools." />
 
         {signOutNotice ? (
           <p className="home__hint" role="alert">

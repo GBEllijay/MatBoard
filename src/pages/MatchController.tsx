@@ -52,6 +52,7 @@ import { needsRefDecision, outcomeSubtitle } from '../lib/outcomes';
 const MATCH_LENGTH_OPTIONS = durationOptions(MATCH_LENGTH_RANGE);
 import { scoreboardSkinClass } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { ScoreboardSiriHelp } from '../ios/SiriPhraseHelp';
 import { LanguageSetting } from '../components/LanguageSetting.tsx';
 import { Trans } from 'react-i18next';
 import { t, tx } from '../i18n/t.ts';
@@ -358,6 +359,7 @@ export function MatchControllerPage() {
       />
 
       <section className="controller__help">
+        <ScoreboardSiriHelp />
         <button
           type="button"
           className="controller__suggest"

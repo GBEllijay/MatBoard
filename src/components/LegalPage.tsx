@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { SITE_FEEDBACK_EMAIL } from '../lib/siteFooter';
+import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { HomeMark } from './HomeMark';
 import { SiteFooter } from './SiteFooter';
 
@@ -20,10 +21,12 @@ export function LegalPage({ title, updated, related, children }: Props) {
     };
   }, [title]);
 
+  const homeTo = useAlphaHomePath();
+
   return (
     <main className="home home--legal">
       <div className="home__inner">
-        <HomeMark to="/" />
+        <HomeMark to={homeTo} />
         <article className="legal">
           <header className="legal__header">
             <h2>{title}</h2>
@@ -34,7 +37,7 @@ export function LegalPage({ title, updated, related, children }: Props) {
           </header>
           {children}
           <nav className="legal__actions" aria-label="Legal">
-            <Link className="btn btn--ghost" to="/">
+            <Link className="btn btn--ghost" to={homeTo}>
               Back to home
             </Link>
             <Link className="btn btn--ghost" to={related.to}>

@@ -72,6 +72,7 @@ src/ios/IosPreviewNote.tsx
 src/ios/RoundCommandHost.tsx
 src/ios/RoundEndAlertHost.tsx
 src/ios/RoundEndAlertsToggle.tsx
+src/ios/SiriPhraseHelp.tsx
 src/ios/WhiteBackupPage.tsx
 src/ios/WhiteHome.tsx
 src/pages/AppStoreLegal.tsx

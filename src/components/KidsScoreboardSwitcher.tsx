@@ -1,4 +1,10 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  bracketSkinMenuFrame,
+  measureSafeInsets,
+  placeBracketSkinMenu,
+} from '../lib/bracketSkinMenuLayout';
 import {
   BRACKET_THEME_LABELS,
   isBracketSkinTheme,
@@ -55,34 +61,41 @@ export function KidsScoreboardSwitcher({
     if (!showing || !root || !picker) return;
     const place = () => {
       const anchor = root.getBoundingClientRect();
-      const width = Math.min(360, window.innerWidth - 16);
-      let left = anchor.left;
-      if (left + width > window.innerWidth - 8) left = window.innerWidth - 8 - width;
-      if (left < 8) left = 8;
-      const margin = 6;
-      const height = picker.offsetHeight;
-      const spaceBelow = window.innerHeight - anchor.bottom - margin;
-      const spaceAbove = anchor.top - margin;
-      const openUp = spaceBelow < height && spaceAbove > spaceBelow;
+      const safe = measureSafeInsets();
+      const viewport = { viewportWidth: window.innerWidth, viewportHeight: window.innerHeight, safe };
+      const frame = bracketSkinMenuFrame(viewport);
+      picker.style.setProperty('--skin-menu-cols', String(frame.columns));
       picker.style.position = 'fixed';
-      picker.style.zIndex = '32';
-      picker.style.left = `${Math.round(left)}px`;
-      picker.style.width = `${Math.round(width)}px`;
+      picker.style.zIndex = '36';
+      picker.style.width = `${Math.round(frame.width)}px`;
+      const placed = placeBracketSkinMenu({
+        ...viewport,
+        anchorTop: anchor.top,
+        anchorBottom: anchor.bottom,
+        anchorLeft: anchor.left,
+        contentHeight: picker.scrollHeight,
+      });
+      const previous = picker.scrollTop;
+      picker.style.left = `${placed.left}px`;
+      picker.style.top = `${placed.top}px`;
+      picker.style.bottom = 'auto';
       picker.style.right = 'auto';
-      if (openUp) {
-        picker.style.top = 'auto';
-        picker.style.bottom = `${Math.round(Math.max(8, window.innerHeight - anchor.top + margin))}px`;
-      } else {
-        picker.style.bottom = 'auto';
-        picker.style.top = `${Math.round(anchor.bottom + margin)}px`;
-      }
+      picker.style.maxHeight = `${placed.maxHeight}px`;
+      picker.style.overflowX = 'hidden';
+      picker.style.overflowY = placed.scrollable ? 'auto' : 'hidden';
+      if (previous) picker.scrollTop = previous;
     };
     place();
+    const onScroll = (event: Event) => {
+      const target = event.target;
+      if (target instanceof Node && picker.contains(target)) return;
+      place();
+    };
     window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('scroll', onScroll, true);
     };
   }, [showing]);
 
@@ -94,7 +107,7 @@ export function KidsScoreboardSwitcher({
     if (!showing) return;
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node | null;
-      if (target && rootRef.current?.contains(target)) return;
+      if (target && (rootRef.current?.contains(target) || pickerRef.current?.contains(target))) return;
       setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -120,20 +133,7 @@ export function KidsScoreboardSwitcher({
     setOpen(false);
   };
 
-  return (
-    <div className="kids-skin" ref={rootRef}>
-      <button
-        type="button"
-        className={`btn kids-skin__btn${kidsOn ? ' kids-skin__btn--on' : ' btn--ghost'}`}
-        aria-expanded={showing}
-        aria-haspopup="dialog"
-        aria-controls={pickerId}
-        disabled={suppressed}
-        aria-label={currentLabel ? t('scoreboard:skinsCurrentlabel', { currentLabel: currentLabel }) : t('timer:skins')}
-        onClick={() => setOpen((value) => !value)}
-      >
-        {t('timer:skins')}</button>
-      {showing ? (
+  const menu = showing ? (
         <div id={pickerId} ref={pickerRef} className="kids-skin__picker" role="dialog" aria-label={t('timer:skins')}>
           {themes.length ? (
             <div className="kids-skin__section">
@@ -207,7 +207,22 @@ export function KidsScoreboardSwitcher({
             </>
           ) : null}
         </div>
-      ) : null}
+  ) : null;
+
+  return (
+    <div className="kids-skin" ref={rootRef}>
+      <button
+        type="button"
+        className={`btn kids-skin__btn${kidsOn ? ' kids-skin__btn--on' : ' btn--ghost'}`}
+        aria-expanded={showing}
+        aria-haspopup="dialog"
+        aria-controls={pickerId}
+        disabled={suppressed}
+        aria-label={currentLabel ? t('scoreboard:skinsCurrentlabel', { currentLabel: currentLabel }) : t('timer:skins')}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {t('timer:skins')}</button>
+      {menu && typeof document !== 'undefined' ? createPortal(menu, document.body) : menu}
     </div>
   );
 }

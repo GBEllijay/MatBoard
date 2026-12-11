@@ -684,6 +684,8 @@ help:tapAnywhereElseForOptions,Tap anywhere else for options.,RoundTimerInstruct
 help:skipRest,Skip rest,RoundTimerInstructions · h4,18
 help:duringRestSkipRestStartsTheNextWork,"During rest, Skip rest starts the next work round.",RoundTimerInstructions · helper,
 help:siri,Siri,RoundTimerInstructions · h4,
+help:siriVoiceCommands,Siri voice commands,,
+help:siriPhrasesAreOnEachController,Siri phrases for the round timer are in the round timer options. Siri phrases for the scoreboard are on the match controller.,,
 help:askSiriThePhrasesRegisterAfterTheApp,"Ask Siri. The phrases register after the app is opened once. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard.",RoundTimerInstructions · helper,
 help:startAdvantage,Start Advantage,RoundTimerInstructions · helper,120
 help:pauseAdvantage,Pause Advantage,RoundTimerInstructions · helper,120

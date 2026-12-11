@@ -142,9 +142,9 @@ public struct StartRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("start", on: self)
-        return .result(dialog: "Round started.")
+        return .result()
     }
 }
 
@@ -159,9 +159,9 @@ public struct PauseRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("pause", on: self)
-        return .result(dialog: "Round paused.")
+        return .result()
     }
 }
 
@@ -176,9 +176,9 @@ public struct ResumeRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("resume", on: self)
-        return .result(dialog: "Round resumed.")
+        return .result()
     }
 }
 
@@ -193,9 +193,9 @@ public struct ResetRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("reset", on: self)
-        return .result(dialog: "Round reset.")
+        return .result()
     }
 }
 
@@ -211,9 +211,9 @@ public struct StopRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("pause", on: self)
-        return .result(dialog: "Round paused.")
+        return .result()
     }
 }
 
@@ -229,10 +229,16 @@ public struct NextRoundIntent: AppIntent {
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
-    public func perform() async throws -> some IntentResult & ProvidesDialog {
+    public func perform() async throws -> some IntentResult {
         await AdvantageRoundRunner.prepare("next", on: self)
-        return .result(dialog: "Next round.")
+        return .result()
     }
+}
+
+/// A hit is an empty dialog, so Siri speaks nothing. Missed. needs this result type.
+enum AdvantageSiriDialog {
+    static let missed = IntentDialog(stringLiteral: "Missed.")
+    static let silent = IntentDialog(stringLiteral: "")
 }
 
 /// Opens the app, then leaves the command for the page. A foreground failure is logged and does not fail the shortcut.
@@ -241,9 +247,23 @@ enum AdvantageRoundRunner {
         NSLog("Advantage round command: \(command) perform")
         AdvantageRoundCommandQueue.enqueue(command)
         if #available(iOS 26.0, *) {
-            await foreground(intent)
+            await foregroundBriefly(intent)
         }
         await AdvantageRoundWindow.makeKey()
+    }
+
+    /// The system shows "Running your shortcut" until perform returns.
+    /// Opening the app must not hold that overlay open.
+    @available(iOS 26.0, *)
+    private static func foregroundBriefly<Intent: AppIntent>(_ intent: Intent) async {
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { await foreground(intent) }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: 350_000_000)
+            }
+            _ = await group.next()
+            group.cancelAll()
+        }
     }
 
     /// iOS 26 runs the shortcut in the background unless perform asks to continue in front. The page is not there until the app is in front.
@@ -291,8 +311,9 @@ enum AdvantageRoundWindow {
 /// The application-name token matches the Home Screen name and the three
 /// INAlternativeAppNames in Info.plist: Advantage, Advantage Timer, and
 /// Advantage Scoreboard. Apple allows 10 shortcuts and 1,000 phrases.
-/// Each shortcut here stays at 8 or fewer. The "with" phrases stay because
-/// that cap is not full.
+/// The six round-timer shortcuts are unchanged. Four bout shortcuts
+/// fill the rest of the 10. Point values are two, three, and four.
+/// Clock seconds use one, five, and ten.
 @available(iOS 17.0, *)
 public struct AdvantageAppShortcuts: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
@@ -383,5 +404,331 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             shortTitle: "Next round",
             systemImageName: "forward.fill"
         )
+        AppShortcut(
+            intent: ScorePointsIntent(),
+            phrases: [
+                "\(\.$points) on \(.applicationName)",
+                "\(\.$points) in \(.applicationName)",
+            ],
+            shortTitle: "Score points",
+            systemImageName: "plus"
+        )
+        AppShortcut(
+            intent: ScoreMarkIntent(),
+            phrases: [
+                "\(\.$mark) on \(.applicationName)",
+                "\(\.$mark) in \(.applicationName)",
+            ],
+            shortTitle: "Score mark",
+            systemImageName: "flag"
+        )
+        AppShortcut(
+            intent: ScoreCallIntent(),
+            phrases: [
+                "\(\.$action) on \(.applicationName)",
+                "\(\.$action) in \(.applicationName)",
+            ],
+            shortTitle: "Scoreboard call",
+            systemImageName: "megaphone"
+        )
+        AppShortcut(
+            intent: ScoreClockIntent(),
+            phrases: [
+                "\(\.$change) on \(.applicationName)",
+                "\(\.$change) in \(.applicationName)",
+            ],
+            shortTitle: "Match clock",
+            systemImageName: "timer"
+        )
+    }
+}
+
+@available(iOS 17.0, *)
+public enum ScorePointsCall: String, AppEnum {
+    case blueTwo, blueThree, blueFour
+    case whiteTwo, whiteThree, whiteFour
+    case twoForBlue, threeForBlue, fourForBlue
+    case twoForWhite, threeForWhite, fourForWhite
+    case blueSideTwo, blueSideThree, blueSideFour
+    case whiteSideTwo, whiteSideThree, whiteSideFour
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Points")
+    public static var caseDisplayRepresentations: [ScorePointsCall: DisplayRepresentation] = [
+        .blueTwo: DisplayRepresentation(title: "Blue two", synonyms: ["Blew two", "Blue to", "Blue too"]),
+        .blueThree: DisplayRepresentation(title: "Blue three", synonyms: ["Blew three"]),
+        .blueFour: DisplayRepresentation(title: "Blue four", synonyms: ["Blew four", "Blue for", "Blue fore"]),
+        .whiteTwo: DisplayRepresentation(title: "White two", synonyms: ["White to", "White too"]),
+        .whiteThree: DisplayRepresentation(title: "White three"),
+        .whiteFour: DisplayRepresentation(title: "White four", synonyms: ["White for", "White fore"]),
+        .twoForBlue: DisplayRepresentation(title: "Two points for blue"),
+        .threeForBlue: DisplayRepresentation(title: "Three points for blue"),
+        .fourForBlue: DisplayRepresentation(title: "Four points for blue"),
+        .twoForWhite: DisplayRepresentation(title: "Two points for white"),
+        .threeForWhite: DisplayRepresentation(title: "Three points for white"),
+        .fourForWhite: DisplayRepresentation(title: "Four points for white"),
+        .blueSideTwo: DisplayRepresentation(title: "Blue side two"),
+        .blueSideThree: DisplayRepresentation(title: "Blue side three"),
+        .blueSideFour: DisplayRepresentation(title: "Blue side four"),
+        .whiteSideTwo: DisplayRepresentation(title: "White side two"),
+        .whiteSideThree: DisplayRepresentation(title: "White side three"),
+        .whiteSideFour: DisplayRepresentation(title: "White side four"),
+    ]
+
+    /// Each case names its own competitor and amount. Nothing falls through to blue or to 2.
+    var queued: String {
+        switch self {
+        case .blueTwo, .twoForBlue, .blueSideTwo: return "board points blue 2"
+        case .blueThree, .threeForBlue, .blueSideThree: return "board points blue 3"
+        case .blueFour, .fourForBlue, .blueSideFour: return "board points blue 4"
+        case .whiteTwo, .twoForWhite, .whiteSideTwo: return "board points white 2"
+        case .whiteThree, .threeForWhite, .whiteSideThree: return "board points white 3"
+        case .whiteFour, .fourForWhite, .whiteSideFour: return "board points white 4"
+        }
+    }
+
+}
+
+@available(iOS 17.0, *)
+public enum ScoreMarkCall: String, AppEnum {
+    case blueAdvantage, blueAd, bluePenalty
+    case blueDQMedical, blueDQTechnical
+    case blueWinSubmission, blueWinPoints, blueWinDecision
+    case whiteAdvantage, whiteAd, whitePenalty
+    case whiteDQMedical, whiteDQTechnical
+    case whiteWinSubmission, whiteWinPoints, whiteWinDecision
+    case advantageForBlue, adForBlue, penaltyForBlue
+    case advantageForWhite, adForWhite, penaltyForWhite
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Mark")
+    public static var caseDisplayRepresentations: [ScoreMarkCall: DisplayRepresentation] = [
+        .blueAdvantage: DisplayRepresentation(title: "Blue advantage", synonyms: ["Blew advantage"]),
+        .blueAd: DisplayRepresentation(title: "Blue ad", synonyms: ["Blew ad"]),
+        .bluePenalty: DisplayRepresentation(title: "Blue penalty", synonyms: ["Blue penalties", "Blew penalty", "Blew penalties"]),
+        .blueDQMedical: DisplayRepresentation(title: "Blue DQ medical", synonyms: ["Blew DQ medical"]),
+        .blueDQTechnical: DisplayRepresentation(title: "Blue DQ technical", synonyms: ["Blew DQ technical"]),
+        .blueWinSubmission: DisplayRepresentation(title: "Blue win by submission", synonyms: ["Blew win by submission"]),
+        .blueWinPoints: DisplayRepresentation(title: "Blue win by points", synonyms: ["Blew win by points"]),
+        .blueWinDecision: DisplayRepresentation(title: "Blue win by decision", synonyms: ["Blew win by decision"]),
+        .whiteAdvantage: DisplayRepresentation(title: "White advantage"),
+        .whiteAd: DisplayRepresentation(title: "White ad"),
+        .whitePenalty: DisplayRepresentation(title: "White penalty", synonyms: ["White penalties"]),
+        .whiteDQMedical: DisplayRepresentation(title: "White DQ medical"),
+        .whiteDQTechnical: DisplayRepresentation(title: "White DQ technical"),
+        .whiteWinSubmission: DisplayRepresentation(title: "White win by submission"),
+        .whiteWinPoints: DisplayRepresentation(title: "White win by points"),
+        .whiteWinDecision: DisplayRepresentation(title: "White win by decision"),
+        .advantageForBlue: DisplayRepresentation(title: "Advantage for blue side"),
+        .adForBlue: DisplayRepresentation(title: "Ad for blue side"),
+        .penaltyForBlue: DisplayRepresentation(title: "Penalty for blue side"),
+        .advantageForWhite: DisplayRepresentation(title: "Advantage for white side"),
+        .adForWhite: DisplayRepresentation(title: "Ad for white side"),
+        .penaltyForWhite: DisplayRepresentation(title: "Penalty for white side"),
+    ]
+
+    /// Fixed command per case. The spoken title is not parsed to choose the side.
+    var command: String {
+        switch self {
+        case .blueAdvantage, .blueAd, .advantageForBlue, .adForBlue:
+            return "board advantage blue"
+        case .bluePenalty, .penaltyForBlue:
+            return "board penalty blue"
+        case .whiteAdvantage, .whiteAd, .advantageForWhite, .adForWhite:
+            return "board advantage white"
+        case .whitePenalty, .penaltyForWhite:
+            return "board penalty white"
+        case .blueDQMedical:
+            return "board dq blue medical"
+        case .blueDQTechnical:
+            return "board dq blue technical"
+        case .whiteDQMedical:
+            return "board dq white medical"
+        case .whiteDQTechnical:
+            return "board dq white technical"
+        case .blueWinSubmission:
+            return "board win blue submission"
+        case .blueWinPoints:
+            return "board win blue points"
+        case .blueWinDecision:
+            return "board win blue decision"
+        case .whiteWinSubmission:
+            return "board win white submission"
+        case .whiteWinPoints:
+            return "board win white points"
+        case .whiteWinDecision:
+            return "board win white decision"
+        }
+    }
+}
+
+/// Undo, the match clock, and the two resets. "Reset the round" stays on the round timer.
+@available(iOS 17.0, *)
+public enum ScoreCall: String, AppEnum {
+    case scratch
+    case undo
+    case matchStart
+    case matchPause
+    case scoreboardStart
+    case scoreboardPause
+    case scoreboardStop
+    case scoreboardResume
+    case scoreboardReset
+    case resetMatch
+    case resetScore
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Call")
+    public static var caseDisplayRepresentations: [ScoreCall: DisplayRepresentation] = [
+        .scratch: DisplayRepresentation(title: "Scratch that"),
+        .undo: DisplayRepresentation(title: "Undo"),
+        .matchStart: DisplayRepresentation(title: "Start the match"),
+        .matchPause: DisplayRepresentation(title: "Pause the match"),
+        .scoreboardStart: DisplayRepresentation(title: "Start the scoreboard clock"),
+        .scoreboardPause: DisplayRepresentation(title: "Pause the scoreboard clock"),
+        .scoreboardStop: DisplayRepresentation(title: "Stop the scoreboard clock"),
+        .scoreboardResume: DisplayRepresentation(title: "Resume the scoreboard clock"),
+        .scoreboardReset: DisplayRepresentation(title: "Reset the scoreboard clock"),
+        .resetMatch: DisplayRepresentation(title: "Reset the match"),
+        .resetScore: DisplayRepresentation(title: "Reset the score"),
+    ]
+}
+
+@available(iOS 17.0, *)
+public enum ClockNudge: String, AppEnum {
+    case addOne, addFive, addTen
+    case removeOne, removeFive, removeTen
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Clock change")
+    public static var caseDisplayRepresentations: [ClockNudge: DisplayRepresentation] = [
+        .addOne: DisplayRepresentation(title: "Add one second", synonyms: ["Add one"]),
+        .addFive: DisplayRepresentation(title: "Add five seconds", synonyms: ["Add five"]),
+        .addTen: DisplayRepresentation(title: "Add ten seconds", synonyms: ["Add ten"]),
+        .removeOne: DisplayRepresentation(title: "Remove one second", synonyms: ["Remove one"]),
+        .removeFive: DisplayRepresentation(title: "Remove five seconds", synonyms: ["Remove five"]),
+        .removeTen: DisplayRepresentation(title: "Remove ten seconds", synonyms: ["Remove ten"]),
+    ]
+
+    var queued: String {
+        switch self {
+        case .addOne: return "board clock 1"
+        case .addFive: return "board clock 5"
+        case .addTen: return "board clock 10"
+        case .removeOne: return "board clock -1"
+        case .removeFive: return "board clock -5"
+        case .removeTen: return "board clock -10"
+        }
+    }
+}
+
+@available(iOS 17.0, *)
+public struct ScorePointsIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Score points"
+    public static var description = IntentDescription("Adds two, three, or four points.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "Points")
+    public var points: ScorePointsCall?
+
+    public init() {
+        self.points = nil
+    }
+
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let points else {
+            return .result(dialog: AdvantageSiriDialog.missed)
+        }
+        await AdvantageRoundRunner.prepare(points.queued, on: self)
+        return .result(dialog: AdvantageSiriDialog.silent)
+    }
+}
+
+@available(iOS 17.0, *)
+public struct ScoreMarkIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Score mark"
+    public static var description = IntentDescription("Adds an advantage or a penalty, or records a win or a disqualification.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "Mark")
+    public var mark: ScoreMarkCall?
+
+    public init() {
+        self.mark = nil
+    }
+
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let mark else {
+            return .result(dialog: AdvantageSiriDialog.missed)
+        }
+        await AdvantageRoundRunner.prepare(mark.command, on: self)
+        return .result(dialog: AdvantageSiriDialog.silent)
+    }
+}
+
+@available(iOS 17.0, *)
+public struct ScoreCallIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Scoreboard call"
+    public static var description = IntentDescription("Undo, start or pause the match clock, or reset the score or the match.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "Action")
+    public var action: ScoreCall?
+
+    public init() {
+        self.action = nil
+    }
+
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let action else {
+            return .result(dialog: AdvantageSiriDialog.missed)
+        }
+        let command: String
+        switch action {
+        case .scratch, .undo:
+            command = "board undo"
+        case .matchStart, .scoreboardStart, .scoreboardResume:
+            command = "board match-start"
+        case .matchPause, .scoreboardPause, .scoreboardStop:
+            command = "board match-stop"
+        case .scoreboardReset:
+            command = "board reset-clock"
+        case .resetMatch:
+            command = "board reset-match"
+        case .resetScore:
+            command = "board reset-score"
+        }
+        await AdvantageRoundRunner.prepare(command, on: self)
+        return .result(dialog: AdvantageSiriDialog.silent)
+    }
+}
+
+@available(iOS 17.0, *)
+public struct ScoreClockIntent: AppIntent {
+    public static var title: LocalizedStringResource = "Match clock"
+    public static var description = IntentDescription("Adds or removes one, five, or ten seconds on the match clock.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    @Parameter(title: "Change")
+    public var change: ClockNudge?
+
+    public init() {
+        self.change = nil
+    }
+
+    public func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let change else {
+            return .result(dialog: AdvantageSiriDialog.missed)
+        }
+        await AdvantageRoundRunner.prepare(change.queued, on: self)
+        return .result(dialog: AdvantageSiriDialog.silent)
     }
 }
