@@ -67,12 +67,13 @@ export const STOREFRONT_HERO = {
 } as const;
 
 /**
- * Homepage voice line. True today: opt-in round-timer voice on the website (Chrome and Edge)
- * and the Siri round-timer shortcuts in the iPhone app. Scoreboard voice is not claimed here.
+ * Homepage voice line, inside the hero card right after the "Cast to your TV" lead.
+ * Website round-timer voice (#739) and scoreboard voice (#748), and the Siri shortcuts for
+ * the round timer and scoreboard (#754) are on main. The iPhone app is not on the App Store yet.
  */
 export const STOREFRONT_VOICE = {
-  headline: 'Run the round timer by voice.',
-  sub: 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.',
+  headline: 'Run the round timer and the scoreboard by voice',
+  sub: 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app coming soon to the App Store.',
 } as const;
 
 /** Top nav. Opens the White hub (or a card on it). No Belt progression link. */

@@ -842,25 +842,47 @@ test('store badges stay apart and buy-page text does not sit under the account c
   }
 });
 
-test('homepage voice line sits under the hero lead, above the buy button, on a phone and a desktop', async ({ page }) => {
+test('homepage voice line sits in the Win by Advantage card right after the lead, with every Coming soon text unchanged', async ({ page }) => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const title = page.getByText('Run the round timer by voice.', { exact: true });
-    const sub = page.getByText('Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.', { exact: true });
+    const title = page.getByText('Run the round timer and the scoreboard by voice', { exact: true });
+    const sub = page.getByText('Turn on voice in Chrome or Edge, or ask Siri in the iPhone app coming soon to the App Store.', { exact: true });
     await expect(title).toBeVisible();
     await expect(sub).toBeVisible();
-    const tops = await page.evaluate(() => {
-      const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? -1;
-      return { lead: top('.sfh-lead'), voice: top('.sfh-voice'), buy: top('a.sfh-buy') };
+    const box = await page.evaluate(() => {
+      const rect = (selector: string) => {
+        const r = document.querySelector(selector)?.getBoundingClientRect();
+        return r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null;
+      };
+      return {
+        card: document.querySelector('.sfh--e .sfh-text') ? rect('.sfh--e .sfh-text') : null,
+        lead: rect('.sfh-lead'),
+        voice: rect('.sfh-voice'),
+        buy: rect('a.sfh-buy'),
+        leadNext: document.querySelector('.sfh-lead')?.nextElementSibling?.className,
+      };
     });
-    expect(tops.lead).toBeGreaterThan(0);
-    expect(tops.voice).toBeGreaterThan(tops.lead);
-    expect(tops.buy).toBeGreaterThan(tops.voice);
+    expect(box.leadNext).toBe('sfh-voice');
+    expect(box.voice!.top).toBeGreaterThanOrEqual(box.lead!.bottom - 1);
+    expect(box.voice!.top - box.lead!.bottom).toBeLessThan(24);
+    expect(box.buy!.top).toBeGreaterThan(box.voice!.bottom);
+    if (viewport.width > 900) {
+      expect(box.voice!.left).toBeGreaterThanOrEqual(box.card!.left);
+      expect(box.voice!.right).toBeLessThanOrEqual(box.card!.right);
+      expect(box.voice!.bottom).toBeLessThanOrEqual(box.card!.bottom);
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+
+    await expect(page.locator('.sfh-appstore')).toHaveText('Coming soon to the App Store');
+    const soon = page.locator('.sfh-store-soon');
+    await expect(soon).toHaveCount(4);
+    for (const text of await soon.allTextContents()) expect(text).toBe('Coming soon');
+    const monthly = page.getByTestId('monthly-subscribe').first();
+    await expect(monthly).toBeVisible();
+    await expect(monthly.locator('.sfh-monthly-label')).toHaveText('Monthly Subscription');
     await expect(page.getByRole('link', { name: 'Buy Advantage $19.99' }).first()).toHaveAttribute('href', '/buy');
     await expect(page.getByRole('link', { name: 'Open the scoreboard' })).toHaveAttribute('href', '/white');
-    await expect(page.getByTestId('monthly-subscribe').first()).toBeVisible();
   }
 });

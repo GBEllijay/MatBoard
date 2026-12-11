@@ -1438,15 +1438,19 @@
 
   .home.home--store .sfh--e .sfh-lead {
     margin-top: 0;
-    padding: 4px 20px 20px;
-    border-radius: 0 0 20px 20px;
+    padding: 4px 20px 12px;
+    border-radius: 0;
   }
 
+  /* Same card as the headline and lead: no gap, no second pill, rounded at the bottom. */
   .home.home--store .sfh--e .sfh-voice {
-    margin-top: 8px;
-    padding: 12px 18px 12px 15px;
-    border-radius: 16px;
-    border-left: 3px solid #f6c000;
+    margin-top: 0;
+    padding: 6px 20px 20px 35px;
+    border-left: 0;
+    border-radius: 0 0 20px 20px;
+    background:
+      linear-gradient(#f6c000, #f6c000) 20px 6px / 3px calc(100% - 26px) no-repeat,
+      rgba(0, 0, 0, 0.64);
   }
 
   .home.home--store .sfh--e .sfh-sub {

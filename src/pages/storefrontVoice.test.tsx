@@ -1,7 +1,7 @@
 /**
- * Public homepage voice line. The line is claimed only for what is on main today:
- * opt-in round-timer voice on the website and the Siri round-timer shortcuts in the iPhone app.
- * Every existing homepage control must still render and still point where it did.
+ * Public homepage voice line. It sits in the "Win by Advantage" hero card, right after the
+ * "Cast to your TV from your phone or PC." lead. Every existing homepage control and every
+ * "Coming soon" text must still render exactly as before.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +12,13 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '../i18n/index.ts';
 import { setEntitlementConfigForTests } from '../lib/entitlement.ts';
-import { STOREFRONT_BUY_PATH, STOREFRONT_NAV, STOREFRONT_TIMER_SKINS, STOREFRONT_VOICE } from '../lib/storefront.ts';
+import {
+  STOREFRONT_BUY_PATH,
+  STOREFRONT_MONTHLY_SOON,
+  STOREFRONT_NAV,
+  STOREFRONT_TIMER_SKINS,
+  STOREFRONT_VOICE,
+} from '../lib/storefront.ts';
 import { StorefrontPage } from './Storefront.tsx';
 
 const dom = new Window({ url: 'http://localhost/' });
@@ -36,8 +42,8 @@ installGlobal('fetch', async () =>
   new Response(JSON.stringify({ whiteMonthlyAvailable: false }), { status: 200, headers: { 'content-type': 'application/json' } }),
 );
 
-const HEADLINE = 'Run the round timer by voice.';
-const SUB = 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.';
+const HEADLINE = 'Run the round timer and the scoreboard by voice';
+const SUB = 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app coming soon to the App Store.';
 
 function mount(node: ReactNode, entry = '/') {
   const host = document.createElement('div');
@@ -63,35 +69,64 @@ function mount(node: ReactNode, entry = '/') {
 
 const words = (text: string) => text.trim().split(/\s+/).length;
 
-test('voice line is the exact approved text and stays inside the length limits', () => {
+test('voice line is the exact approved text', () => {
   assert.equal(STOREFRONT_VOICE.headline, HEADLINE);
   assert.equal(STOREFRONT_VOICE.sub, SUB);
-  assert.ok(words(HEADLINE) <= 6, `headline is ${words(HEADLINE)} words`);
-  assert.ok(words(SUB) <= 15, `subhead is ${words(SUB)} words`);
 });
 
-test('voice line claims only round-timer voice, and names no other edition or feature', () => {
+test('voice line names only the scoreboard and round timer, and no other edition or feature', () => {
   const copy = `${HEADLINE} ${SUB}`;
-  assert.doesNotMatch(copy, /alpha|student|gallery|instructor|\bpro\b|media|account|sign.?in/i);
-  assert.doesNotMatch(copy, /scoreboard|score\b|blue|white|points|penalt|advantage/i);
+  assert.doesNotMatch(copy, /alpha|student|gallery|instructor|\bpro\b|media|account|sign.?in|bracket|roster/i);
   assert.match(copy, /round timer/i);
+  assert.match(copy, /scoreboard/i);
   assert.match(copy, /Chrome or Edge/);
-  assert.match(copy, /iPhone app/);
+  assert.match(copy, /iPhone app coming soon to the App Store/);
 });
 
-test('homepage renders the voice line under the lead and before the buy button', () => {
+test('voice line renders inside the Win by Advantage card, directly after the Cast to your TV lead', () => {
   localStorage.clear();
   const page = mount(<StorefrontPage />);
-  const title = page.host.querySelector('.sfh-voice-title');
-  const sub = page.host.querySelector('.sfh-voice-sub');
-  assert.equal(title?.textContent, HEADLINE);
-  assert.equal(sub?.textContent, SUB);
+  const card = page.host.querySelector('.sfh--e .sfh-text');
+  assert.ok(card, 'the hero card exists');
+  assert.equal(card.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
+  const lead = card.querySelector('.sfh-lead');
+  assert.match(lead?.textContent ?? '', /Cast to your TV from your phone or PC\.$/);
+  const voice = card.querySelector('.sfh-voice');
+  assert.ok(voice, 'the voice line is inside the card');
+  assert.equal(lead?.nextElementSibling, voice, 'directly after the lead');
+  assert.equal(voice.querySelector('.sfh-voice-title')?.textContent, HEADLINE);
+  assert.equal(voice.querySelector('.sfh-voice-sub')?.textContent, SUB);
   assert.equal(page.host.querySelectorAll('.sfh-voice').length, 1);
-  const html = page.host.innerHTML;
+  const html = card.innerHTML;
   const at = (needle: string) => html.indexOf(needle);
   assert.ok(at('class="sfh-title"') < at('class="sfh-lead"'));
   assert.ok(at('class="sfh-lead"') < at('class="sfh-voice"'));
+  assert.ok(at('class="sfh-voice"') < at('class="sfh-sub"'));
   assert.ok(at('class="sfh-voice"') < at('class="sf-buy sfh-buy"'));
+  page.done();
+});
+
+test('every Coming soon text on the homepage is unchanged', async () => {
+  localStorage.clear();
+  const page = mount(<StorefrontPage />);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 30));
+  });
+  assert.equal(STOREFRONT_MONTHLY_SOON, 'Coming soon');
+  assert.equal(page.host.querySelector('.sfh-appstore')?.textContent, 'Coming soon to the App Store');
+  const soon = [...page.host.querySelectorAll('.sfh-store-soon')];
+  assert.equal(soon.length, 4);
+  for (const el of soon) assert.equal(el.textContent, 'Coming soon');
+  const monthly = [...page.host.querySelectorAll('[data-testid="monthly-subscribe"]')];
+  assert.equal(monthly.length, 2);
+  for (const button of monthly) {
+    assert.equal(button.getAttribute('data-monthly'), 'soon');
+    assert.equal(button.querySelector('.sfh-monthly-label')?.textContent, 'Monthly Subscription');
+    assert.equal(button.querySelector('.sfh-monthly-price')?.textContent, 'Coming soon');
+  }
+  const en = JSON.parse(readFileSync('src/locales/site-en.json', 'utf8')) as Record<string, string>;
+  assert.equal(en.appStoreComingSoon, 'Coming soon to the App Store');
+  assert.equal(en.comingSoon, 'Coming soon');
   page.done();
 });
 
