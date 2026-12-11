@@ -310,9 +310,8 @@ test('scoreboard voice copy stays out of the iPhone sources', () => {
   const iosAt = help.indexOf('if (IOS_WHITE_BUNDLE)');
   const webAt = help.indexOf('return (', help.indexOf('</section>', iosAt));
   const ios = help.slice(iosAt, webAt);
-  assert.match(ios, /help:startAdvantage/);
-  assert.match(ios, /help:skipRestOnAdvantage/);
-  assert.doesNotMatch(ios, /ScoreboardVoiceHelp|scratch that|blue three/);
+  assert.match(ios, /help:siriPhrasesAreOnEachController/);
+  assert.doesNotMatch(ios, /ScoreboardVoiceHelp|scratch that|blue three|scoreboardVoice/);
   const stub = read('../ios/voiceCommandsStub.tsx');
   assert.match(stub, /export function ScoreboardVoiceFlash\(\): null/);
   assert.match(stub, /export function useScoreboardVoice\(\): void \{\}/);
