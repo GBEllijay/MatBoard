@@ -41,5 +41,9 @@
   "advantageUnlockFine": "Advantage Unlock is {{price}} one time.",
   "advantageMonthlyFine": "Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.",
   "appStoreFaqDoNotDisturbQ": "How do I keep calls from interrupting a round or a match?",
-  "appStoreFaqDoNotDisturbA": "Try turning on Do Not Disturb before class or a tournament. Swipe down from the top-right corner, tap Focus, then Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done."
+  "appStoreFaqDoNotDisturbA": "Try turning on Do Not Disturb before class or a tournament. Swipe down from the top-right corner, tap Focus, then Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done.",
+  "appStoreFaqWhatIsThisAppQ": "What is this app?",
+  "appStoreFaqWhatIsThisAppA": "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file.",
+  "appStoreFaqRosterStoredQ": "Where is my bracket roster stored?",
+  "appStoreFaqRosterStoredA": "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. You can export your Bracket Roster entries as a CSV spreadsheet file. That is the only way to export them."
 }
