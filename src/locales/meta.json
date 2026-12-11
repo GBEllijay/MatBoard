@@ -2635,6 +2635,12 @@
     "context": "App Store FAQ · question 1 (iPhone)"
   },
   "ios:appStoreFaqWhatIsThisAppA": {
-    "context": "App Store FAQ · answer 1 (iPhone). Keep the product and App Store names, Bracket Roster, CSV, JSON, and the column names name, gym, weight, division, age, rank in English."
+    "context": "App Store FAQ · answer 1 (iPhone). Keep the product and App Store names, Bracket Roster, and CSV in English. Do not mention roster columns, age, weight, rank, JSON, or the backup."
+  },
+  "ios:appStoreFaqRosterStoredQ": {
+    "context": "App Store FAQ · question 14 (iPhone). Keep Bracket Roster in English."
+  },
+  "ios:appStoreFaqRosterStoredA": {
+    "context": "App Store FAQ · answer 14 (iPhone). Keep Bracket Roster and CSV in English. Do not mention age, weight, rank, JSON, backup, AirDrop, Files, import, brackets, timer settings, match length, or sound."
   }
 }

@@ -65,7 +65,13 @@ export const APP_STORE_FAQ_ABOUT_QUESTION_KEY = 'ios:appStoreFaqWhatIsThisAppQ';
 export const APP_STORE_FAQ_ABOUT_ANSWER_KEY = 'ios:appStoreFaqWhatIsThisAppA';
 export const APP_STORE_FAQ_ABOUT_QUESTION = 'What is this app?';
 export const APP_STORE_FAQ_ABOUT_ANSWER =
-  "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file with the columns name, gym, weight, division, age, and rank. The app's separate full backup is a JSON file.";
+  "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file.";
+
+export const APP_STORE_FAQ_ROSTER_QUESTION_KEY = 'ios:appStoreFaqRosterStoredQ';
+export const APP_STORE_FAQ_ROSTER_ANSWER_KEY = 'ios:appStoreFaqRosterStoredA';
+export const APP_STORE_FAQ_ROSTER_QUESTION = 'Where is my bracket roster stored?';
+export const APP_STORE_FAQ_ROSTER_ANSWER =
+  "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. You can export your Bracket Roster entries as a CSV spreadsheet file. That is the only way to export them.";
 
 export const APP_STORE_FAQ_DND_QUESTION_KEY = 'ios:appStoreFaqDoNotDisturbQ';
 export const APP_STORE_FAQ_DND_ANSWER_KEY = 'ios:appStoreFaqDoNotDisturbA';
@@ -252,11 +258,13 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "14. Where are my competitor lists stored?",
+      heading: `14. ${APP_STORE_FAQ_ROSTER_QUESTION}`,
+      headingKey: APP_STORE_FAQ_ROSTER_QUESTION_KEY,
       blocks: [
         {
           type: 'p',
-          text: "Only on this iPhone. Bracket Roster entries (name, gym, weight, division, age, and rank) are entered by you and kept in the app’s on-device storage, along with mock tournament brackets, timer settings, match length, and sound choices. Age and weight can be a minor’s, and they stay on the device only. Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a certification or a verification of anyone’s level. Nothing in that storage is sent to Advantage App, LLC. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.",
+          text: APP_STORE_FAQ_ROSTER_ANSWER,
+          key: APP_STORE_FAQ_ROSTER_ANSWER_KEY,
         },
       ],
     },
