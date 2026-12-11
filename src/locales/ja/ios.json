@@ -42,7 +42,7 @@
   "appStoreFaqWhatIsThisAppQ": "これはどんなアプリですか？",
   "appStoreFaqWhatIsThisAppA": "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software（App Storeでの名前はAdvantage BJJ Scoreboard）は、Advantage App, LLCのiPhoneアプリです。ブラジリアン柔術のスコアボード、ラウンドタイマー、模擬トーナメントのトーナメント表、Bracket Rosterが使えます。Bracket Rosterは選手名簿をこのデバイスに保存し、表計算用のCSVファイルとして書き出せます。",
   "appStoreFaqRosterStoredQ": "Bracket Rosterはどこに保存されますか？",
-  "appStoreFaqRosterStoredA": "このiPhoneの中だけです。Bracket Rosterの項目はアプリのデバイス内ストレージに保存され、そのストレージの内容がAdvantage App, LLCに送信されることはありません。Bracket Rosterの項目は表計算用のCSVファイルとして書き出せます。単独で書き出す方法はこれだけです。",
+  "appStoreFaqRosterStoredA": "このiPhoneの中だけです。Bracket Rosterの項目はアプリのデバイス内ストレージに保存され、そのストレージの内容がAdvantage App, LLCに送信されることはありません。Bracket Roster の項目を書き出すには、CSV スプレッドシートファイルを選んでください。",
   "appStoreFaqAutoPenaltyQ": "スコアは何が自動で入りますか？",
   "appStoreFaqAutoPenaltyA0": "ポイントとアドバンテージは手で入れます。自動で入るのは、コントローラーの任意のスイッチ「ペナルティの自動計算と失格」だけです。最初はオンです。オフにすると、ペナルティは数えて表示するだけです。アドバンテージ、ポイント、失格は審判が手で入れます。",
   "appStoreFaqAutoPenaltyA1": "オンのとき、アプリはこの順番を使います。大人とジュブナイル（16歳以上）は、1回目は記録のみ、2回目は相手にアドバンテージ1、3回目は相手に2ポイント、4回目は失格で試合が終わります。15歳未満は、2回目は相手にアドバンテージ1、3回目・4回目・5回目はそれぞれ相手に2ポイント、6回目は失格で試合が終わります。"
