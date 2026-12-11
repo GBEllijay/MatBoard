@@ -37,17 +37,17 @@ export const ROSTER_QUESTION: Record<DndLanguage, string> = {
 };
 
 export const ROSTER_ANSWER: Record<DndLanguage, string> = {
-  en: "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. You can export your Bracket Roster entries as a CSV spreadsheet file. That is the only way to export them on their own.",
-  'pt-BR': "Somente neste iPhone. Suas entradas do Bracket Roster ficam no armazenamento do app neste aparelho, e nada desse armazenamento é enviado à Advantage App, LLC. Você pode exportar suas entradas do Bracket Roster como uma planilha em arquivo CSV. Essa é a única forma de exportá-las separadamente.",
-  'es-419': "Solo en este iPhone. Tus entradas del Bracket Roster se guardan en el almacenamiento de la app en el dispositivo, y nada de ese almacenamiento se envía a Advantage App, LLC. Puedes exportar tus entradas del Bracket Roster como una hoja de cálculo en un archivo CSV. Es la única forma de exportarlas por separado.",
-  'es-ES': "Solo en este iPhone. Tus entradas del Bracket Roster se guardan en el almacenamiento de la app en el dispositivo, y nada de ese almacenamiento se envía a Advantage App, LLC. Puedes exportar tus entradas del Bracket Roster como una hoja de cálculo en un archivo CSV. Es la única forma de exportarlas por separado.",
-  ja: "このiPhoneの中だけです。Bracket Rosterの項目はアプリのデバイス内ストレージに保存され、そのストレージの内容がAdvantage App, LLCに送信されることはありません。Bracket Rosterの項目は表計算用のCSVファイルとして書き出せます。単独で書き出す方法はこれだけです。",
+  en: "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. To export your Bracket Roster entries, choose the CSV spreadsheet file.",
+  'pt-BR': "Somente neste iPhone. Suas entradas do Bracket Roster ficam no armazenamento do app neste aparelho, e nada desse armazenamento é enviado à Advantage App, LLC. Para exportar as entradas do seu Bracket Roster, escolha o arquivo de planilha CSV.",
+  'es-419': "Solo en este iPhone. Tus entradas del Bracket Roster se guardan en el almacenamiento de la app en el dispositivo, y nada de ese almacenamiento se envía a Advantage App, LLC. Para exportar las entradas de tu Bracket Roster, elige el archivo de hoja de cálculo CSV.",
+  'es-ES': "Solo en este iPhone. Tus entradas del Bracket Roster se guardan en el almacenamiento de la app en el dispositivo, y nada de ese almacenamiento se envía a Advantage App, LLC. Para exportar las entradas de tu Bracket Roster, elige el archivo de hoja de cálculo CSV.",
+  ja: "このiPhoneの中だけです。Bracket Rosterの項目はアプリのデバイス内ストレージに保存され、そのストレージの内容がAdvantage App, LLCに送信されることはありません。Bracket Roster の項目を書き出すには、CSV スプレッドシートファイルを選んでください。",
 };
 
 /**
  * Question 14 leaves out age, weight, rank, the backup and its JSON file, AirDrop, the Files app, import,
  * mock tournament brackets, timer settings, match length, and sound choices, in English and in translation.
- * 「ファイル」 is the Files app; the CSVファイル in the answer is a file.
+ * 「ファイル」 is the Files app; スプレッドシートファイル in the answer is a file.
  */
 export const ROSTER_BANNED = new RegExp(
   [

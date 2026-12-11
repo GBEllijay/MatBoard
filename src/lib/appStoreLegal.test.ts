@@ -515,12 +515,13 @@ test('App Store FAQ 14 is the short bracket roster storage answer, keyed for tra
   assert.deepEqual(roster.blocks, [{ type: 'p', text: ROSTER_ANSWER.en, key: APP_STORE_FAQ_ROSTER_ANSWER_KEY }]);
   assert.equal(APP_STORE_FAQ_ROSTER_QUESTION, ROSTER_QUESTION.en);
   assert.equal(APP_STORE_FAQ_ROSTER_ANSWER, ROSTER_ANSWER.en);
-  assert.match(ROSTER_ANSWER.en, /That is the only way to export them on their own\.$/);
-  assert.match(ROSTER_ANSWER['pt-BR'], /Essa é a única forma de exportá-las separadamente\.$/);
-  assert.match(ROSTER_ANSWER['es-419'], /Es la única forma de exportarlas por separado\.$/);
+  assert.match(ROSTER_ANSWER.en, /To export your Bracket Roster entries, choose the CSV spreadsheet file\.$/);
+  assert.match(ROSTER_ANSWER['pt-BR'], /Para exportar as entradas do seu Bracket Roster, escolha o arquivo de planilha CSV\.$/);
+  assert.match(ROSTER_ANSWER['es-419'], /Para exportar las entradas de tu Bracket Roster, elige el archivo de hoja de cálculo CSV\.$/);
   assert.equal(ROSTER_ANSWER['es-ES'], ROSTER_ANSWER['es-419']);
-  assert.match(ROSTER_ANSWER.ja, /単独で書き出す方法はこれだけです。$/);
+  assert.match(ROSTER_ANSWER.ja, /Bracket Roster の項目を書き出すには、CSV スプレッドシートファイルを選んでください。$/);
   assert.doesNotMatch(ROSTER_ANSWER.en, /export them\.$/);
+  assert.doesNotMatch(ROSTER_ANSWER.en, /on their own/i);
   assert.notEqual(roster.heading, `14. ${ROSTER_OLD_QUESTION_EN}`);
   assert.equal(legalDocPlainText(APP_STORE_FAQ).includes(ROSTER_OLD_ANSWER_EN.slice(0, 60)), false);
   assert.doesNotMatch(`${ROSTER_QUESTION.en}\n${ROSTER_ANSWER.en}`, ROSTER_BANNED);
