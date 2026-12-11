@@ -92,7 +92,7 @@ test('E: board and the whole black round timer stacked as two equal 16:9 blocks 
   assert.match(tsx, /const ROUND_TIMER = \{ src: '\/storefront\/round-timer\.png', width: 1280, height: 720 \}/);
   assert.doesNotMatch(e, /ROUND_TIMER_LIVE|sfh-timer-label|sfh-frame--wide|<Card /);
   assert.doesNotMatch(css, /sfh-timer-label|sfh-frame--wide/);
-  assert.match(e, /<Copy \/>/);
+  assert.match(e, /<Copy voice \/>/);
   assert.match(rule('.home.home--store .sf-hero.sfh--e'), /background: transparent/);
   assert.match(css, /\.sfh--e \.sfh-text \{[^}]*background: rgba\(0, 0, 0, 0\.6\);/);
   assert.match(rule('.home.home--store .sfh--e .sfh-stage'), /flex-direction: column;[^}]*gap: 14px;/);

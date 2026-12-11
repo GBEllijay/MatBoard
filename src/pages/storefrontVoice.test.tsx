@@ -1,7 +1,8 @@
 /**
- * Public homepage voice line. It sits in the "Win by Advantage" hero card, right after the
- * "Cast to your TV from your phone or PC." lead. Every existing homepage control and every
- * "Coming soon" text must still render exactly as before.
+ * Public homepage voice line. It shares one card with the "Points, advantages and penalties..."
+ * text (voice first, then the points line), which stays where it already was: between the hero
+ * lead and the prices on a desktop, right after the store badges on a phone. The rest of the hero
+ * and every "Coming soon" text must render exactly as before.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -43,7 +44,7 @@ installGlobal('fetch', async () =>
 );
 
 const HEADLINE = 'Run the round timer and the scoreboard by voice';
-const SUB = 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app coming soon to the App Store.';
+const SUB = 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.';
 
 function mount(node: ReactNode, entry = '/') {
   const host = document.createElement('div');
@@ -80,29 +81,60 @@ test('voice line names only the scoreboard and round timer, and no other edition
   assert.match(copy, /round timer/i);
   assert.match(copy, /scoreboard/i);
   assert.match(copy, /Chrome or Edge/);
-  assert.match(copy, /iPhone app coming soon to the App Store/);
+  assert.match(copy, /iPhone app/);
 });
 
-test('voice line renders inside the Win by Advantage card, directly after the Cast to your TV lead', () => {
+test('voice line and the points line share one card, voice first, and the points line keeps its place', () => {
   localStorage.clear();
   const page = mount(<StorefrontPage />);
-  const card = page.host.querySelector('.sfh--e .sfh-text');
-  assert.ok(card, 'the hero card exists');
-  assert.equal(card.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
-  const lead = card.querySelector('.sfh-lead');
-  assert.match(lead?.textContent ?? '', /Cast to your TV from your phone or PC\.$/);
-  const voice = card.querySelector('.sfh-voice');
-  assert.ok(voice, 'the voice line is inside the card');
-  assert.equal(lead?.nextElementSibling, voice, 'directly after the lead');
-  assert.equal(voice.querySelector('.sfh-voice-title')?.textContent, HEADLINE);
-  assert.equal(voice.querySelector('.sfh-voice-sub')?.textContent, SUB);
+  const text = page.host.querySelector('.sfh--e .sfh-text');
+  assert.ok(text, 'the hero text card exists');
+  const card = text.querySelector('.sfh-subcard');
+  assert.ok(card, 'the combined card exists');
   assert.equal(page.host.querySelectorAll('.sfh-voice').length, 1);
-  const html = card.innerHTML;
-  const at = (needle: string) => html.indexOf(needle);
-  assert.ok(at('class="sfh-title"') < at('class="sfh-lead"'));
-  assert.ok(at('class="sfh-lead"') < at('class="sfh-voice"'));
-  assert.ok(at('class="sfh-voice"') < at('class="sfh-sub"'));
-  assert.ok(at('class="sfh-voice"') < at('class="sf-buy sfh-buy"'));
+  assert.equal(page.host.querySelectorAll('.sfh-subcard').length, 1);
+  const kids = [...card.children];
+  assert.deepEqual(
+    kids.map((el) => el.className),
+    ['sfh-voice', 'sfh-sub'],
+  );
+  assert.equal(kids[0].querySelector('.sfh-voice-title')?.textContent, HEADLINE);
+  assert.equal(kids[0].querySelector('.sfh-voice-sub')?.textContent, SUB);
+  assert.equal(
+    kids[1].textContent,
+    'Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.',
+  );
+  const lead = text.querySelector('.sfh-lead');
+  assert.equal(lead?.nextElementSibling, card, 'the combined card is where the points line was: right after the lead');
+  assert.equal(card.nextElementSibling?.classList.contains('sfh-cta'), true, 'and right before the prices');
+  assert.equal(text.querySelector('.sfh-lead .sfh-voice'), null);
+  page.done();
+});
+
+test('the rest of the hero card is unchanged', () => {
+  localStorage.clear();
+  const page = mount(<StorefrontPage />);
+  const text = page.host.querySelector('.sfh--e .sfh-text');
+  assert.ok(text);
+  assert.deepEqual(
+    [...text.children].map((el) => el.className.split(' ')[0]),
+    ['sfh-brand', 'sfh-appstore', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
+  );
+  assert.equal(text.querySelector('.sfh-appstore')?.textContent, 'Coming soon to the App Store');
+  assert.equal(text.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
+  assert.equal(
+    text.querySelector('.sfh-lead')?.textContent,
+    'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.',
+  );
+  assert.equal(text.querySelector('.sfh-fine')?.textContent, 'One-time purchase. Yours to keep.');
+  assert.equal(text.querySelector('.sfh-or')?.textContent, 'or');
+  assert.equal(text.querySelector('.sfh-stores-lead')?.textContent, 'Prefer an app store?');
+  assert.equal(text.querySelector('.sfh-brand')?.textContent, 'Advantage');
+  assert.match(text.querySelector('a.sfh-buy')?.textContent ?? '', /^Buy Advantage\$19\.99$/);
+  assert.equal(text.querySelectorAll('.sfh-store-soon').length, 2);
+  const hero = readFileSync('src/pages/StorefrontHero.tsx', 'utf8');
+  assert.match(hero, /variant === 'e'[\s\S]{0,260}<Copy voice \/>/);
+  assert.equal(hero.match(/<Copy voice \/>/g)?.length, 1);
   page.done();
 });
 

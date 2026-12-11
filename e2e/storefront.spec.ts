@@ -842,35 +842,43 @@ test('store badges stay apart and buy-page text does not sit under the account c
   }
 });
 
-test('homepage voice line sits in the Win by Advantage card right after the lead, with every Coming soon text unchanged', async ({ page }) => {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+test('homepage voice block shares the Points card, which stays in place, and every Coming soon text is unchanged', async ({ page }) => {
+  for (const viewport of [{ width: 412, height: 915 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const title = page.getByText('Run the round timer and the scoreboard by voice', { exact: true });
-    const sub = page.getByText('Turn on voice in Chrome or Edge, or ask Siri in the iPhone app coming soon to the App Store.', { exact: true });
-    await expect(title).toBeVisible();
-    await expect(sub).toBeVisible();
+    await expect(page.getByText('Run the round timer and the scoreboard by voice', { exact: true })).toBeVisible();
+    await expect(page.getByText('Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.', { exact: true })).toBeVisible();
     const box = await page.evaluate(() => {
       const rect = (selector: string) => {
         const r = document.querySelector(selector)?.getBoundingClientRect();
         return r ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null;
       };
+      const card = document.querySelector('.sfh-subcard');
       return {
-        card: document.querySelector('.sfh--e .sfh-text') ? rect('.sfh--e .sfh-text') : null,
-        lead: rect('.sfh-lead'),
+        card: rect('.sfh-subcard'),
         voice: rect('.sfh-voice'),
+        points: rect('.sfh-subcard .sfh-sub'),
+        lead: rect('.sfh-lead'),
+        stores: rect('.sfh-stores'),
         buy: rect('a.sfh-buy'),
-        leadNext: document.querySelector('.sfh-lead')?.nextElementSibling?.className,
+        barColor: card ? getComputedStyle(card).borderLeftColor : '',
+        barWidth: card ? getComputedStyle(card).borderLeftWidth : '',
+        barImage: card ? getComputedStyle(card).backgroundImage : '',
+        pointsText: document.querySelector('.sfh-subcard .sfh-sub')?.textContent,
       };
     });
-    expect(box.leadNext).toBe('sfh-voice');
-    expect(box.voice!.top).toBeGreaterThanOrEqual(box.lead!.bottom - 1);
-    expect(box.voice!.top - box.lead!.bottom).toBeLessThan(24);
-    expect(box.buy!.top).toBeGreaterThan(box.voice!.bottom);
+    expect(box.pointsText).toBe('Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.');
+    expect(box.voice!.bottom).toBeLessThanOrEqual(box.points!.top);
+    expect(box.voice!.top).toBeGreaterThanOrEqual(box.card!.top);
+    expect(box.points!.bottom).toBeLessThanOrEqual(box.card!.bottom);
     if (viewport.width > 900) {
-      expect(box.voice!.left).toBeGreaterThanOrEqual(box.card!.left);
-      expect(box.voice!.right).toBeLessThanOrEqual(box.card!.right);
-      expect(box.voice!.bottom).toBeLessThanOrEqual(box.card!.bottom);
+      expect(box.card!.top).toBeGreaterThanOrEqual(box.lead!.bottom);
+      expect(box.buy!.top).toBeGreaterThan(box.card!.bottom);
+      expect(box.barWidth).toBe('3px');
+      expect(box.barColor).toBe('rgb(246, 192, 0)');
+    } else {
+      expect(box.card!.top).toBeGreaterThanOrEqual(box.stores!.bottom);
+      expect(box.barImage).toContain('rgb(246, 192, 0)');
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

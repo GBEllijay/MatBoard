@@ -75,18 +75,24 @@ function RevealCopy() {
   );
 }
 
-function Copy() {
+function Copy({ voice = false }: { voice?: boolean }) {
   return (
     <>
       <h1 className="sfh-title">{siteT(STOREFRONT_HERO.title)}</h1>
       <p className="sfh-lead">
         {siteT(STOREFRONT_HERO.leadBeforeBreak)} {siteT(STOREFRONT_HERO.leadAfterBreak)}
       </p>
-      <div className="sfh-voice">
-        <p className="sfh-voice-title">{siteT(STOREFRONT_VOICE.headline)}</p>
-        <p className="sfh-voice-sub">{siteT(STOREFRONT_VOICE.sub)}</p>
-      </div>
-      <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
+      {voice ? (
+        <div className="sfh-subcard">
+          <div className="sfh-voice">
+            <p className="sfh-voice-title">{siteT(STOREFRONT_VOICE.headline)}</p>
+            <p className="sfh-voice-sub">{siteT(STOREFRONT_VOICE.sub)}</p>
+          </div>
+          <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
+        </div>
+      ) : (
+        <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
+      )}
     </>
   );
 }
@@ -356,7 +362,7 @@ export function StorefrontHero() {
         <div className="sfh-inner">
           <div className="sfh-text">
             <HeroTop />
-            <Copy />
+            <Copy voice />
             <Cta />
           </div>
           <div className="sfh-stage">
