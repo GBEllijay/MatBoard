@@ -27,6 +27,7 @@ const PUBLIC_FAQ_QUESTIONS = [
   'How do I use voice commands on the round timer?',
   'How do I use voice commands on the scoreboard?',
   'How do I keep calls from interrupting a round or a match?',
+  'What does the scoreboard score automatically?',
   'Which browser should I use on my phone?',
   'How do I add Advantage to my Home Screen on iPhone?',
   'Why didn’t my stuff save? I was in private browsing.',
@@ -217,6 +218,7 @@ test('skip rest and voice commands open and close as separate Scoreboard questio
     'How do I use voice commands on the round timer?',
     'How do I use voice commands on the scoreboard?',
     'How do I keep calls from interrupting a round or a match?',
+    'What does the scoreboard score automatically?',
   ]);
   const filteredVoice = page.host.querySelectorAll('button.faq__q')[1] as HTMLButtonElement;
   act(() => {

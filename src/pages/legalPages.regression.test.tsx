@@ -226,7 +226,7 @@ test('an alpha tester still gets the tester footer, and the legal article stays 
   setWindowUrl('http://localhost/terms');
 });
 
-test('the App Store FAQ shows questions 1, 14, and Do Not Disturb (18) in all five languages, and the rest stay as written', async () => {
+test('the App Store FAQ shows questions 1, 14, Do Not Disturb (18), and the penalty ladder (19) in all five languages, and the rest stay as written', async () => {
   setWindowUrl('https://advantagebjjtimer.com/app-store/faq');
   const english = APP_STORE_FAQ.sections
     .map((section, index) => ({ section, index }))
@@ -236,15 +236,22 @@ test('the App Store FAQ shows questions 1, 14, and Do Not Disturb (18) in all fi
       await i18n.changeLanguage(lang);
       const page = mount(<AppStoreFaqPage />);
       const shown = headings(page.host);
-      assert.equal(shown.length, 18, lang);
+      assert.equal(shown.length, 19, lang);
       assert.equal(shown[0], `1. ${ABOUT_QUESTION[lang]}`, lang);
       for (const { section, index } of english) assert.equal(shown[index], section.heading, lang);
       assert.equal(shown[13], `14. ${ROSTER_QUESTION[lang]}`, lang);
       assert.equal(shown[17], `18. ${DND_QUESTION[lang]}`, lang);
+      assert.equal(shown[18], `19. ${i18n.t('ios:appStoreFaqAutoPenaltyQ')}`, lang);
       const sections = [...page.host.querySelectorAll('.legal section')];
-      const last = sections[sections.length - 1];
-      assert.deepEqual([...last.querySelectorAll('p')].map((node) => node.textContent), [DND_IPHONE_ANSWER[lang]], lang);
-      assert.equal(last.querySelectorAll('a').length, 0, lang);
+      const dnd = sections[17];
+      assert.deepEqual([...dnd.querySelectorAll('p')].map((node) => node.textContent), [DND_IPHONE_ANSWER[lang]], lang);
+      assert.equal(dnd.querySelectorAll('a').length, 0, lang);
+      const ladder = sections[18];
+      assert.deepEqual(
+        [...ladder.querySelectorAll('p')].map((node) => node.textContent),
+        [i18n.t('ios:appStoreFaqAutoPenaltyA0'), i18n.t('ios:appStoreFaqAutoPenaltyA1')],
+        lang,
+      );
       assert.deepEqual([...sections[0].querySelectorAll('p')].map((node) => node.textContent), [ABOUT_ANSWER[lang]], lang);
       assert.match(sections[0].textContent ?? '', /CSV/, lang);
       assert.doesNotMatch(sections[0].textContent ?? '', ABOUT_BANNED, lang);

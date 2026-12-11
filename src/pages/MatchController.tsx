@@ -276,6 +276,13 @@ export function MatchControllerPage() {
             onChange={(e) => dispatchMatch({ type: 'setAutoAnnounce', value: e.target.checked })}
           />
           {t('scoreboard:autoAnnounceWinner')}</label>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={match.autoPenalty}
+            onChange={(e) => dispatchMatch({ type: 'setAutoPenalty', value: e.target.checked })}
+          />
+          {t('scoreboard:autoPenaltyCalculations')}</label>
         <VoiceCommandsField surface="scoreboard" />
         {board.showGrandmaster ? (
           <div className="reaction-settings">

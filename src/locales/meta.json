@@ -1734,6 +1734,9 @@
   "scoreboard:autoAnnounceWinner": {
     "context": "MatchController · label"
   },
+  "scoreboard:autoPenaltyCalculations": {
+    "context": "MatchController · label, directly under Auto-announce winner"
+  },
   "scoreboard:easterEgg": {
     "context": "MatchController · chip",
     "maxLength": 12
@@ -2642,5 +2645,14 @@
   },
   "ios:appStoreFaqRosterStoredA": {
     "context": "App Store FAQ · answer 14 (iPhone). Keep Bracket Roster and CSV in English. Do not mention age, weight, rank, JSON, backup, AirDrop, Files, import, brackets, timer settings, match length, or sound."
+  },
+  "ios:appStoreFaqAutoPenaltyQ": {
+    "context": "App Store FAQ · question 19 (iPhone)"
+  },
+  "ios:appStoreFaqAutoPenaltyA0": {
+    "context": "App Store FAQ · answer 19, first paragraph (iPhone)"
+  },
+  "ios:appStoreFaqAutoPenaltyA1": {
+    "context": "App Store FAQ · answer 19, penalty ladder (iPhone)"
   }
 }

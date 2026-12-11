@@ -83,6 +83,16 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     keywords: 'do not disturb dnd focus calls phone call notifications silence quiet interrupt',
   },
   {
+    id: 'auto-penalty',
+    category: 'Scoreboard',
+    question: 'What does the scoreboard score automatically?',
+    paragraphs: [
+      'Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then enters any advantage, points, or disqualification by hand.',
+      'With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.',
+    ],
+    keywords: 'auto penalty dq automatic scoring advantages points ladder kids',
+  },
+  {
     id: 'built-for-safari',
     category: 'Phone and browser',
     question: 'Which browser should I use on my phone?',

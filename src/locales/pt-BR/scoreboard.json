@@ -121,6 +121,7 @@
   "matchEndSound": "Som de fim da luta",
   "matchEndCue": "Sinal de fim da luta",
   "autoAnnounceWinner": "Anunciar resultado automaticamente",
+  "autoPenaltyCalculations": "Cálculos automáticos de punição e DQ",
   "easterEgg": "easter egg",
   "clockEndedInATiePickWinOr": "Fim do tempo com empate. Escolha Vitória ou DQ ao lado de um nome.",
   "instructionsSuggestions": "Instruções e dicas",

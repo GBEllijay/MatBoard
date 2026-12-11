@@ -61,6 +61,20 @@ test('a bracket launch still links the bout and fills the round from that slot',
   assert.match(store, /weight: action\.matchId === current\.bracketMatchId \? current\.weight : ''/);
 });
 
+test('auto penalty calculations sit directly under auto-announce winner and stay off the display', () => {
+  const announce = board.indexOf("type: 'setAutoAnnounce'");
+  const penalty = board.indexOf("type: 'setAutoPenalty'");
+  const announceLabel = board.indexOf("t('scoreboard:autoAnnounceWinner')");
+  const penaltyLabel = board.indexOf("t('scoreboard:autoPenaltyCalculations')");
+  const voice = board.indexOf('<VoiceCommandsField surface="scoreboard" />');
+  assert.ok(announce > 0 && penalty > announce && announceLabel > announce);
+  assert.ok(penaltyLabel > announceLabel && penalty > announceLabel && voice > penaltyLabel);
+  assert.equal(board.slice(announceLabel, penalty).includes('setAutoAnnounce'), false);
+  assert.match(store, /autoPenalty: parsed\.autoPenalty !== false/);
+  assert.match(store, /autoPenalty: true/);
+  assert.doesNotMatch(display, /autoPenalty|setAutoPenalty|Auto penalty calculations/);
+});
+
 test('scoreboard keeps the 3:00, 5:00, and 10:00 length presets', () => {
   assert.match(wheel, /snapsMs: \[3 \* 60_000, 5 \* 60_000, 10 \* 60_000\]/);
   assert.match(wheel, /stepMs: DURATION_STEP_MS/);

@@ -151,7 +151,8 @@ test('Do Not Disturb is the last Scoreboard question, right after scoreboard voi
   assert.ok(index > 0);
   const entry = FAQ_ENTRIES[index];
   assert.equal(FAQ_ENTRIES[index - 1]?.id, 'scoreboard-voice');
-  assert.equal(FAQ_ENTRIES[index + 1]?.id, 'built-for-safari');
+  assert.equal(FAQ_ENTRIES[index + 1]?.id, 'auto-penalty');
+  assert.equal(FAQ_ENTRIES[index + 2]?.id, 'built-for-safari');
   assert.equal(entry.category, 'Scoreboard');
   assert.equal(entry.question, DND_QUESTION.en);
   assert.deepEqual([...entry.paragraphs], [DND_WEBSITE_ANSWER.en]);
@@ -163,7 +164,7 @@ test('Do Not Disturb is the last Scoreboard question, right after scoreboard voi
 });
 
 test('the other public FAQ entries, their links, and their search results are unchanged', () => {
-  const others = FAQ_ENTRIES.filter((entry) => entry.id !== 'do-not-disturb');
+  const others = FAQ_ENTRIES.filter((entry) => entry.id !== 'do-not-disturb' && entry.id !== 'auto-penalty');
   assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'), EXISTING_PUBLIC_FAQ_FINGERPRINT);
   assert.deepEqual(
     others.map((entry) => [entry.id, (entry.links ?? []).map((link) => link.to)]),
@@ -176,7 +177,7 @@ test('the other public FAQ entries, their links, and their search results are un
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'restore', FAQ_ALL).map((entry) => entry.id), ['restore-a-purchase', 'round-timer-voice']);
   assert.deepEqual(
     filterFaq(FAQ_ENTRIES, '', 'Scoreboard').map((entry) => entry.id),
-    ['round-timer-rest', 'round-timer-voice', 'scoreboard-voice', 'do-not-disturb'],
+    ['round-timer-rest', 'round-timer-voice', 'scoreboard-voice', 'do-not-disturb', 'auto-penalty'],
   );
   for (const query of ['do not disturb', 'calls', 'focus', 'notifications']) {
     assert.deepEqual(filterFaq(FAQ_ENTRIES, query, FAQ_ALL).map((entry) => entry.id), ['do-not-disturb'], query);
@@ -205,4 +206,35 @@ test('the website answers use the verified iPhone and Android menu names in each
     }
     assert.doesNotMatch(answer, DND_WRONG_MENU_NAMES, lang);
   }
+});
+
+test('the automatic scoring answer follows Do Not Disturb and is translated', () => {
+  const index = FAQ_ENTRIES.findIndex((entry) => entry.id === 'auto-penalty');
+  const entry = FAQ_ENTRIES[index];
+  assert.equal(FAQ_ENTRIES[index - 1]?.id, 'do-not-disturb');
+  assert.equal(entry.category, 'Scoreboard');
+  assert.equal(entry.question, 'What does the scoreboard score automatically?');
+  assert.match(entry.paragraphs[0] ?? '', /only automatic scoring/);
+  assert.match(entry.paragraphs[0] ?? '', /entered by hand/);
+  assert.match(entry.paragraphs[0] ?? '', /Auto penalty calculations and DQ/);
+  assert.match(entry.paragraphs[1] ?? '', /1st penalty is only marked/);
+  assert.match(entry.paragraphs[1] ?? '', /2nd gives the opponent 1 advantage/);
+  assert.match(entry.paragraphs[1] ?? '', /3rd gives the opponent 2 points/);
+  assert.match(entry.paragraphs[1] ?? '', /4th is a disqualification/);
+  assert.match(entry.paragraphs[1] ?? '', /under 15/);
+  assert.match(entry.paragraphs[1] ?? '', /6th is a disqualification/);
+  const site = (name: string) => JSON.parse(readFileSync(new URL(`../locales/${name}.json`, import.meta.url), 'utf8')) as Record<string, string>;
+  const en = site('site-en');
+  assert.equal(en['faqauto-penaltyQ'], entry.question);
+  assert.equal(en['faqauto-penaltyP0'], entry.paragraphs[0]);
+  assert.equal(en['faqauto-penaltyP1'], entry.paragraphs[1]);
+  assert.equal(Object.keys(en).indexOf('faqauto-penaltyQ'), Object.keys(en).indexOf('faqdo-not-disturbP0') + 1);
+  for (const name of ['site-pt-BR', 'site-es-419', 'site-ja']) {
+    const bag = site(name);
+    assert.notEqual(bag['faqauto-penaltyQ'], entry.question, name);
+    assert.match(bag['faqauto-penaltyP1'] ?? '', /15/, name);
+  }
+  const spain = site('site-es-ES');
+  assert.equal(spain['faqauto-penaltyQ'], undefined);
+  assert.equal(spain['faqauto-penaltyP0'], undefined);
 });

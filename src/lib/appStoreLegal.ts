@@ -71,13 +71,22 @@ export const APP_STORE_FAQ_ROSTER_QUESTION_KEY = 'ios:appStoreFaqRosterStoredQ';
 export const APP_STORE_FAQ_ROSTER_ANSWER_KEY = 'ios:appStoreFaqRosterStoredA';
 export const APP_STORE_FAQ_ROSTER_QUESTION = 'Where is my bracket roster stored?';
 export const APP_STORE_FAQ_ROSTER_ANSWER =
-  "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. You can export your Bracket Roster entries as a CSV spreadsheet file. That is the only way to export them.";
+  "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. You can export your Bracket Roster entries as a CSV spreadsheet file. That is the only way to export them on their own.";
 
 export const APP_STORE_FAQ_DND_QUESTION_KEY = 'ios:appStoreFaqDoNotDisturbQ';
 export const APP_STORE_FAQ_DND_ANSWER_KEY = 'ios:appStoreFaqDoNotDisturbA';
 export const APP_STORE_FAQ_DND_QUESTION = 'How do I keep calls from interrupting a round or a match?';
 export const APP_STORE_FAQ_DND_ANSWER =
   "Try turning on Do Not Disturb before class or a tournament. Swipe down from the top-right corner, tap Focus, then Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done.";
+
+export const APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY = 'ios:appStoreFaqAutoPenaltyQ';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY = 'ios:appStoreFaqAutoPenaltyA0';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY = 'ios:appStoreFaqAutoPenaltyA1';
+export const APP_STORE_FAQ_AUTO_PENALTY_QUESTION = 'What does the scoreboard score automatically?';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0 =
+  'Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then enters any advantage, points, or disqualification by hand.';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1 =
+  'With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.';
 
 export type LegalDoc = {
   path: string;
@@ -331,6 +340,22 @@ export const APP_STORE_FAQ: LegalDoc = {
           type: 'p',
           text: APP_STORE_FAQ_DND_ANSWER,
           key: APP_STORE_FAQ_DND_ANSWER_KEY,
+        },
+      ],
+    },
+    {
+      heading: `19. ${APP_STORE_FAQ_AUTO_PENALTY_QUESTION}`,
+      headingKey: APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY,
+      blocks: [
+        {
+          type: 'p',
+          text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0,
+          key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY,
+        },
+        {
+          type: 'p',
+          text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1,
+          key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY,
         },
       ],
     },

@@ -40,6 +40,12 @@ import {
   APP_STORE_FAQ_DND_ANSWER_KEY,
   APP_STORE_FAQ_DND_QUESTION,
   APP_STORE_FAQ_DND_QUESTION_KEY,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY,
+  APP_STORE_FAQ_AUTO_PENALTY_QUESTION,
+  APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY,
   APP_STORE_FAQ_PATH,
   APP_STORE_LEGAL_PATHS,
   APP_STORE_NOTICE_ADDRESS,
@@ -405,7 +411,7 @@ function iosBag(dir: string): Record<string, unknown> {
 
 test('App Store FAQ 18 is the iPhone Do Not Disturb answer, keyed for translation', () => {
   const faq = APP_STORE_FAQ;
-  assert.equal(faq.sections.length, 18);
+  assert.equal(faq.sections.length, 19);
   const dnd = faq.sections[17];
   assert.equal(dnd.heading, `18. ${DND_QUESTION.en}`);
   assert.equal(dnd.headingKey, APP_STORE_FAQ_DND_QUESTION_KEY);
@@ -509,6 +515,12 @@ test('App Store FAQ 14 is the short bracket roster storage answer, keyed for tra
   assert.deepEqual(roster.blocks, [{ type: 'p', text: ROSTER_ANSWER.en, key: APP_STORE_FAQ_ROSTER_ANSWER_KEY }]);
   assert.equal(APP_STORE_FAQ_ROSTER_QUESTION, ROSTER_QUESTION.en);
   assert.equal(APP_STORE_FAQ_ROSTER_ANSWER, ROSTER_ANSWER.en);
+  assert.match(ROSTER_ANSWER.en, /That is the only way to export them on their own\.$/);
+  assert.match(ROSTER_ANSWER['pt-BR'], /Essa é a única forma de exportá-las separadamente\.$/);
+  assert.match(ROSTER_ANSWER['es-419'], /Es la única forma de exportarlas por separado\.$/);
+  assert.equal(ROSTER_ANSWER['es-ES'], ROSTER_ANSWER['es-419']);
+  assert.match(ROSTER_ANSWER.ja, /単独で書き出す方法はこれだけです。$/);
+  assert.doesNotMatch(ROSTER_ANSWER.en, /export them\.$/);
   assert.notEqual(roster.heading, `14. ${ROSTER_OLD_QUESTION_EN}`);
   assert.equal(legalDocPlainText(APP_STORE_FAQ).includes(ROSTER_OLD_ANSWER_EN.slice(0, 60)), false);
   assert.doesNotMatch(`${ROSTER_QUESTION.en}\n${ROSTER_ANSWER.en}`, ROSTER_BANNED);
@@ -539,5 +551,43 @@ test('App Store FAQ 14 is in all five languages, in the web and iOS catalogs, wi
     }
     assert.equal(a in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
     assert.equal(q in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
+  }
+});
+
+const AUTO_PENALTY_QUESTION = {
+  en: APP_STORE_FAQ_AUTO_PENALTY_QUESTION,
+  'pt-BR': 'O que o placar marca automaticamente?',
+  'es-419': '¿Qué anota el marcador automáticamente?',
+  ja: 'スコアは何が自動で入りますか？',
+} as const;
+
+test('App Store FAQ 19 is the optional penalty ladder, after Do Not Disturb', () => {
+  const faq = APP_STORE_FAQ;
+  const added = faq.sections[18];
+  assert.equal(faq.sections[17]?.heading, `18. ${APP_STORE_FAQ_DND_QUESTION}`);
+  assert.equal(added.heading, `19. ${APP_STORE_FAQ_AUTO_PENALTY_QUESTION}`);
+  assert.equal(added.headingKey, APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY);
+  assert.deepEqual(added.blocks, [
+    { type: 'p', text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0, key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY },
+    { type: 'p', text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1, key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY },
+  ]);
+  const q = APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY.replace(/^ios:/, '');
+  const a0 = APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY.replace(/^ios:/, '');
+  const a1 = APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of ['en', 'pt-BR', 'es-419', 'ja'] as const) {
+      assert.equal(resolveDnd(bags, lang, q), AUTO_PENALTY_QUESTION[lang], `${prefix}${lang}`);
+      assert.match(String(resolveDnd(bags, lang, a1) ?? ''), /15/, `${prefix}${lang}`);
+      if (lang === 'en') {
+        assert.equal(resolveDnd(bags, lang, a0), APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0);
+      } else {
+        assert.notEqual(resolveDnd(bags, lang, a0), APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0, `${prefix}${lang}`);
+      }
+    }
+    assert.equal(resolveDnd(bags, 'es-ES', q), AUTO_PENALTY_QUESTION['es-419']);
+    assert.equal(q in bags['es-ES'], false);
+    assert.equal(a0 in bags['es-ES'], false);
+    assert.equal(a1 in bags['es-ES'], false);
   }
 });
