@@ -841,3 +841,26 @@ test('store badges stay apart and buy-page text does not sit under the account c
     }
   }
 });
+
+test('homepage voice line sits under the hero lead, above the buy button, on a phone and a desktop', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const title = page.getByText('Run the round timer by voice.', { exact: true });
+    const sub = page.getByText('Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.', { exact: true });
+    await expect(title).toBeVisible();
+    await expect(sub).toBeVisible();
+    const tops = await page.evaluate(() => {
+      const top = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().top ?? -1;
+      return { lead: top('.sfh-lead'), voice: top('.sfh-voice'), buy: top('a.sfh-buy') };
+    });
+    expect(tops.lead).toBeGreaterThan(0);
+    expect(tops.voice).toBeGreaterThan(tops.lead);
+    expect(tops.buy).toBeGreaterThan(tops.voice);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.getByRole('link', { name: 'Buy Advantage $19.99' }).first()).toHaveAttribute('href', '/buy');
+    await expect(page.getByRole('link', { name: 'Open the scoreboard' })).toHaveAttribute('href', '/white');
+    await expect(page.getByTestId('monthly-subscribe').first()).toBeVisible();
+  }
+});

@@ -21,6 +21,7 @@ import {
   STOREFRONT_ROUND_TIMER_HREF,
   STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_STORES_LEAD,
+  STOREFRONT_VOICE,
 } from '../lib/storefront';
 import { siteT } from '../i18n/site.ts';
 import i18n from '../i18n/index.ts';
@@ -81,6 +82,10 @@ function Copy() {
       <p className="sfh-lead">
         {siteT(STOREFRONT_HERO.leadBeforeBreak)} {siteT(STOREFRONT_HERO.leadAfterBreak)}
       </p>
+      <div className="sfh-voice">
+        <p className="sfh-voice-title">{siteT(STOREFRONT_VOICE.headline)}</p>
+        <p className="sfh-voice-sub">{siteT(STOREFRONT_VOICE.sub)}</p>
+      </div>
       <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
     </>
   );

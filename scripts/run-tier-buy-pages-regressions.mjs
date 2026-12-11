@@ -7,7 +7,7 @@ import { paidChunksStub } from './paidChunksStub.mjs';
 const outdir = resolve('.regression-cache');
 mkdirSync(outdir, { recursive: true });
 
-const entries = ['src/pages/tierBuyPages.test.tsx', 'src/pages/whiteUpgrade.test.tsx', 'src/pages/editionLadder.test.tsx', 'src/pages/whiteHubCards.test.tsx', 'src/pages/buyWhiteV2.test.tsx'];
+const entries = ['src/pages/tierBuyPages.test.tsx', 'src/pages/whiteUpgrade.test.tsx', 'src/pages/editionLadder.test.tsx', 'src/pages/whiteHubCards.test.tsx', 'src/pages/buyWhiteV2.test.tsx', 'src/pages/storefrontVoice.test.tsx'];
 let status = 0;
 for (const entry of entries) {
   // Node's test runner will not execute a file under node_modules, even when the path is explicit.

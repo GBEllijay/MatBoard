@@ -66,6 +66,15 @@ export const STOREFRONT_HERO = {
   clock: '05:00',
 } as const;
 
+/**
+ * Homepage voice line. True today: opt-in round-timer voice on the website (Chrome and Edge)
+ * and the Siri round-timer shortcuts in the iPhone app. Scoreboard voice is not claimed here.
+ */
+export const STOREFRONT_VOICE = {
+  headline: 'Run the round timer by voice.',
+  sub: 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.',
+} as const;
+
 /** Top nav. Opens the White hub (or a card on it). No Belt progression link. */
 export const STOREFRONT_NAV = [
   { href: '/white#scoreboard', label: 'Scoreboard' },
