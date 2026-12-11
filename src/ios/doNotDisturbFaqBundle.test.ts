@@ -4,7 +4,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { DND_IPHONE_ANSWER, DND_LANGUAGES, DND_QUESTION, DND_WEBSITE_ANSWER } from '../lib/doNotDisturbFaq.testdata.ts';
-import { ABOUT_ANSWER, ABOUT_OLD_ANSWER_EN } from '../lib/appStoreFaqAbout.testdata.ts';
+import {
+  ABOUT_ANSWER,
+  ABOUT_BANNED,
+  ABOUT_OLD_ANSWER_EN,
+  ABOUT_QUESTION,
+  ROSTER_ANSWER,
+  ROSTER_BANNED,
+  ROSTER_OLD_ANSWER_EN,
+  ROSTER_QUESTION,
+} from '../lib/appStoreFaqAbout.testdata.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const bundle = join(root, 'dist-ios');
@@ -37,11 +46,20 @@ test(
 );
 
 test(
-  'the built iOS White bundle carries the corrected App Store FAQ 1 in all five languages',
+  'the built iOS White bundle carries the corrected App Store FAQ 1 and 14 in all five languages, with none of the removed topics',
   { skip: existsSync(bundle) ? false : 'dist-ios is missing; run npm run build:ios' },
   () => {
     const js = bundleScripts(bundle);
-    for (const lang of DND_LANGUAGES) assert.ok(js.includes(ABOUT_ANSWER[lang]), `${lang} question 1 answer`);
+    for (const lang of DND_LANGUAGES) {
+      assert.ok(js.includes(ABOUT_QUESTION[lang]), `${lang} question 1`);
+      assert.ok(js.includes(ABOUT_ANSWER[lang]), `${lang} question 1 answer`);
+      assert.ok(js.includes(ROSTER_QUESTION[lang]), `${lang} question 14`);
+      assert.ok(js.includes(ROSTER_ANSWER[lang]), `${lang} question 14 answer`);
+      assert.doesNotMatch(ABOUT_ANSWER[lang], ABOUT_BANNED, lang);
+      assert.doesNotMatch(`${ROSTER_QUESTION[lang]}\n${ROSTER_ANSWER[lang]}`, ROSTER_BANNED, lang);
+    }
     assert.equal(js.includes(ABOUT_OLD_ANSWER_EN), false, 'the old JSON roster wording is gone');
+    assert.equal(js.includes(ROSTER_OLD_ANSWER_EN.slice(0, 80)), false, 'the old question 14 wording is gone');
+    assert.equal(js.includes('Where are my competitor lists stored?'), false, 'the old question 14 heading is gone');
   },
 );
