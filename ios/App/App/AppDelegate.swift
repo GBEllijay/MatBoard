@@ -11,6 +11,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = AdvantageRoundEndForeground.shared
         configureAdvantagePlaybackSession()
         AdvantageAudioResume.shared.start()
+        if #available(iOS 16.0, *) {
+            AdvantageAppShortcuts.updateAppShortcutParameters()
+        }
         return true
     }
 

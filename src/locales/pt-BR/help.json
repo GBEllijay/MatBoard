@@ -9,6 +9,8 @@
   "skipRest": "Pular descanso",
   "duringRestSkipRestStartsTheNextWork": "No descanso, Pular descanso inicia o próximo round de treino.",
   "siri": "Siri",
+  "siriVoiceCommands": "",
+  "siriPhrasesAreOnEachController": "",
   "askSiriThePhrasesRegisterAfterTheApp": "",
   "startAdvantage": "",
   "pauseAdvantage": "",
