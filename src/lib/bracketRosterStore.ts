@@ -6,6 +6,7 @@
  * are copied in once; that old key is left in place.
  */
 
+import { missedWeight } from './bracketBullpen.ts';
 import { setKidsEnabled } from './kidsScoreboard.ts';
 import { WHITE_BOARD_FROM } from './productNames.ts';
 import { clipName } from './rosterStore.ts';
@@ -296,6 +297,48 @@ export function clearBracketRosterCheckIns(): void {
     entries: state.entries.map((entry) =>
       entry.checkedIn || entry.ready ? { ...entry, checkedIn: false, ready: false } : entry,
     ),
+  });
+}
+
+export type ReadyAllResult = {
+  /** People who are Ready after this action, including anyone already Ready. */
+  ready: number;
+  /** Everyone saved on the Bracket Roster. */
+  total: number;
+  /** Left unchanged: weigh-ins are on and this person has a weight they did not make. */
+  missed: number;
+};
+
+/**
+ * Mark every eligible person Ready. Ready also checks them in, same as the card button.
+ * When weigh-ins are on, a recorded weight that was not marked made is skipped.
+ * That row keeps its check-in, Ready, and made-weight exactly as they were.
+ */
+export function readyAllBracketRoster(weighIns: boolean): ReadyAllResult {
+  const total = state.entries.length;
+  if (!total) return { ready: 0, total: 0, missed: 0 };
+  let missed = 0;
+  let changed = false;
+  const entries = state.entries.map((entry) => {
+    if (missedWeight(entry, weighIns)) {
+      missed += 1;
+      return entry;
+    }
+    if (entry.checkedIn && entry.ready) return entry;
+    changed = true;
+    return { ...entry, checkedIn: true, ready: true };
+  });
+  if (changed) write({ version: 1, entries });
+  const ready = entries.filter((entry) => entry.ready).length;
+  return { ready, total, missed };
+}
+
+/** Clear Ready on every name. Check-in and made weight stay. */
+export function clearBracketRosterReady(): void {
+  if (!state.entries.some((entry) => entry.ready)) return;
+  write({
+    version: 1,
+    entries: state.entries.map((entry) => (entry.ready ? { ...entry, ready: false } : entry)),
   });
 }
 

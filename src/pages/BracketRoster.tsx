@@ -24,6 +24,8 @@ import {
   bracketRosterExportFilename,
   checkInAllBracketRoster,
   clearBracketRosterCheckIns,
+  clearBracketRosterReady,
+  readyAllBracketRoster,
   emptyEntry,
   formatBracketRosterCsv,
   parseBracketRosterCsv,
@@ -60,6 +62,7 @@ export function BracketRosterPage() {
   const [draft, setDraft] = useState<Draft>(blankDraft);
   const [addError, setAddError] = useState('');
   const [fileNote, setFileNote] = useState('');
+  const [readyNote, setReadyNote] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(blankDraft);
   const [editError, setEditError] = useState('');
@@ -202,6 +205,7 @@ export function BracketRosterPage() {
       return;
     }
     replaceBracketRoster(result.entries);
+    setReadyNote('');
     const bits = [t('roster:loadedCompetitors', { count: result.entries.length })];
     if (result.skipped) bits.push(t('roster:skippedRows', { count: result.skipped }));
     if (result.truncated) bits.push(t('roster:keptFirst', { count: result.entries.length }));
@@ -234,7 +238,21 @@ export function BracketRosterPage() {
       return;
     }
     replaceBracketRoster(result.entries);
+    setReadyNote('');
     setFileNote(t('roster:loadedSample', { count: result.entries.length }));
+  };
+
+  const markAllReady = () => {
+    const result = readyAllBracketRoster(weighIns);
+    const summary = t('brackets:readyAllSummary', { ready: result.ready, total: result.total });
+    setReadyNote(
+      result.missed ? `${summary} ${t('brackets:missedWeightCount', { count: result.missed })}` : summary,
+    );
+  };
+
+  const clearAllReady = () => {
+    clearBracketRosterReady();
+    setReadyNote(t('brackets:readyCleared'));
   };
 
   const listed = useMemo(() => sortRoster(roster.entries, 'first'), [roster.entries]);
@@ -276,6 +294,7 @@ export function BracketRosterPage() {
   };
 
   const checkedCount = roster.entries.filter((entry) => entry.checkedIn).length;
+  const readyCount = roster.entries.filter((entry) => entry.ready).length;
 
   const fillBracket = (event: MouseEvent<HTMLAnchorElement>) => {
     const placed = seedWhiteBracketFromRoster();
@@ -412,13 +431,31 @@ export function BracketRosterPage() {
           {t('brackets:clearCheckIns')}</button>
         <button
           type="button"
+          className="btn btn--ghost"
+          onClick={markAllReady}
+          disabled={!roster.entries.length}
+        >
+          {t('brackets:readyAll')}</button>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={clearAllReady}
+          disabled={readyCount === 0}
+        >
+          {t('brackets:clearReady')}</button>
+        <button
+          type="button"
           className={`btn${weighIns ? '' : ' btn--ghost'}`}
           aria-pressed={weighIns}
           onClick={() => setBracketWeighIns(!weighIns)}
         >
           {t('brackets:weighIns')}</button>
-        <p className="bracket-roster__checked" role="status">
-          {checkedCount} {t('brackets:checkedIn')}</p>
+        <p className="bracket-roster__checked" role="status">{checkedCount} {t('brackets:checkedIn')} · {readyCount} {t('brackets:readyNow')}</p>
+        {readyNote ? (
+          <p className="bracket-roster__ready-note" role="status">
+            {readyNote}
+          </p>
+        ) : null}
       </div>
       {fileNote ? (
         <p className="white-roster__lead" role="status">

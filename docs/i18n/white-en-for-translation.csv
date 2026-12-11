@@ -520,6 +520,14 @@ brackets:uploadBracketRosterCsv,Upload Bracket Roster CSV,BracketRoster · acces
 brackets:loadSampleList,Load sample list,BracketRoster · secondary button,24
 brackets:checkInAll,Check in all,BracketRoster · secondary button,24
 brackets:clearCheckIns,Clear check-ins,BracketRoster · secondary button,24
+brackets:readyAll,Ready all,BracketRoster · secondary button. Marks every eligible competitor Ready.,24
+brackets:clearReady,Clear ready,BracketRoster · secondary button. Clears Ready and leaves check-in alone.,24
+brackets:readyNow,ready,"BracketRoster · helper, after the number. English stays lowercase, like checked in.",16
+brackets:readyAllSummary,Ready {{ready}} of {{total}}.,BracketRoster · status. {{ready}} is how many are Ready. {{total}} is the whole list.,80
+brackets:missedWeightCount_one,{{count}} missed weight.,BracketRoster · status. Appended when weigh-ins are on and someone did not make weight. pt-BR: 0 and 1 use one.,80
+brackets:missedWeightCount_other,{{count}} missed weight.,BracketRoster · status,80
+brackets:missedWeightCount_many,{{count}} missed weight.,BracketRoster · status. rare CLDR many,80
+brackets:readyCleared,Ready cleared.,BracketRoster · status after Clear ready,40
 brackets:checkedIn,checked in,BracketRoster · helper,120
 brackets:nameForTheBracket,Name for the bracket,BracketRoster · input placeholder,28
 brackets:gymName,Gym name,BracketRoster · accessibility,
