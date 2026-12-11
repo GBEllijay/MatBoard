@@ -306,7 +306,8 @@ timer:phaseAriaWebExit,{{phase}} · {{round}}. Tap to exit fullscreen. Hold 3 se
 timer:phaseAriaWebEnter,{{phase}} · {{round}}. Tap for fullscreen. Hold 3 seconds to reset the session.,Round timer · accessibility,
 timer:phaseLabelExit,{{phase}} · {{round}}. Tap to exit fullscreen,Round timer · phase label,
 timer:phaseLabelEnter,{{phase}} · {{round}}. Tap for fullscreen,Round timer · phase label,
-timer:voiceSwitch,"Tap the switch once. Wait for the blue Listening label, then say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Round timer · voice helper. Web only; not in the iOS bundle,
+timer:voiceSwitch,"Tap the checkbox once. Wait for the blue Listening label, then say ""Advantage, start"", ""Advantage, stop"", ""Advantage, pause"", ""Advantage, resume"", ""Advantage, reset"", or ""Advantage, next round"". Say ""Combate, fight!"" to start the clock and ""Parou, stop!"" to stop it. The words are matched by how they sound, not only by spelling. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Round timer · voice helper. Web only; not in the iOS bundle,
+timer:scoreboardVoiceSwitch,"Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as ""blue three"" or ""white advantage"". The clock does not need a color: say timer start, start, time, or pause. Say ""Combate, fight!"" to start the clock and ""Parou, stop!"" to stop it. The words are matched by how they sound, not only by spelling. Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.",Scoreboard voice switch. Website only; the iOS catalog drops it because it says browser,
 timer:openRounds,Open Rounds,RoundsCard · accessibility,
 timer:rounds,Rounds,RoundsCard · strong,16
 timer:roundCount,Rounds,,
@@ -324,16 +325,17 @@ timer:backToCurriculum,Back to curriculum,Training · Link,
 timer:roundTime2,Round time,Training · helper,120
 timer:trainingOptions,Training options,Training · Sheet,
 timer:listening,Listening,VoiceCommandsToggle · helper,120
-timer:theBrowserBlockedTheMicrophoneTapTheSwitch,The browser blocked the microphone. Tap the switch to try again.,VoiceCommandsToggle · helper,
+timer:theBrowserBlockedTheMicrophoneTapTheSwitch,The browser blocked the microphone. Tap the checkbox to try again.,VoiceCommandsToggle · helper,
 timer:tapTheSwitchToListenDuringThisVisit,Tap to start listening,"VoiceCommandsToggle · helper. Shown when this visit is not listening, including a saved-on preference",
 timer:voiceHeard,Heard: {{phrase}},VoiceCommandsToggle · diagnostic. {{phrase}} is the last transcript,
+timer:voiceHeardVerdict,Heard: {{phrase}}. {{verdict}},,
 timer:voiceErrorNoSpeech,"No speech was heard. Wait for the blue Listening label, then say ""Advantage, start"".",VoiceCommandsToggle · diagnostic,
 timer:voiceErrorNetwork,The speech service could not be reached. Check the connection and try again.,VoiceCommandsToggle · diagnostic,
 timer:voiceErrorAudioCapture,The microphone could not be opened. Check that a mic is connected and allowed.,VoiceCommandsToggle · diagnostic,
 timer:voiceErrorLanguage,This device doesn't support English speech recognition.,VoiceCommandsToggle · diagnostic,
 timer:voiceErrorService,This device's speech service didn't respond - update Chrome and Speech Recognition and Synthesis from Google,VoiceCommandsToggle · diagnostic. Android speech service,
-timer:voiceErrorStart,Listening didn't start. Tap the switch to try again.,VoiceCommandsToggle · diagnostic,
-timer:voiceErrorUnknown,Voice commands hit a problem. Tap the switch to try again.,VoiceCommandsToggle · diagnostic,
+timer:voiceErrorStart,Listening didn't start. Tap the checkbox to try again.,VoiceCommandsToggle · diagnostic,
+timer:voiceErrorUnknown,Voice commands hit a problem. Tap the checkbox to try again.,VoiceCommandsToggle · diagnostic,
 timer:roundLength,Round length,TrainingOptions · chip,12
 timer:resetClock,Reset clock,TrainingOptions · secondary button,24
 timer:roundMode,Round mode,TrainingOptions · accessibility,
@@ -682,6 +684,8 @@ help:tapAnywhereElseForOptions,Tap anywhere else for options.,RoundTimerInstruct
 help:skipRest,Skip rest,RoundTimerInstructions · h4,18
 help:duringRestSkipRestStartsTheNextWork,"During rest, Skip rest starts the next work round.",RoundTimerInstructions · helper,
 help:siri,Siri,RoundTimerInstructions · h4,
+help:siriVoiceCommands,Siri voice commands,,
+help:siriPhrasesAreOnEachController,Siri phrases for the round timer are in the round timer options. Siri phrases for the scoreboard are on the match controller.,,
 help:askSiriThePhrasesRegisterAfterTheApp,"Ask Siri. The phrases register after the app is opened once. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard.",RoundTimerInstructions · helper,
 help:startAdvantage,Start Advantage,RoundTimerInstructions · helper,120
 help:pauseAdvantage,Pause Advantage,RoundTimerInstructions · helper,120
@@ -693,7 +697,7 @@ help:skipRestOnAdvantage,Skip rest on Advantage,RoundTimerInstructions · helper
 help:stopPausesARunningRoundDuringRestNext,"Stop pauses a running round. During rest, Next round and Skip rest start the next work round. During a work round, they leave the clock.",RoundTimerInstructions · helper,
 help:tapTheRoundLineForFullscreen,Tap the round line for fullscreen.,RoundTimerInstructions · helper,120
 help:voiceCommands,Voice commands,RoundTimerInstructions · h4,14
-help:turnOnVoiceCommandsThenSay,"Tap the switch once. Wait for the blue Listening label, then say:",RoundTimerInstructions · helper,120
+help:turnOnVoiceCommandsThenSay,"Tap the checkbox once. Wait for the blue Listening label, then say one of these. Say ""Combate, fight!"" to start the clock and ""Parou, stop!"" to stop it. The words are matched by how they sound, not only by spelling.",RoundTimerInstructions · helper,120
 help:advantageStart,"Advantage, start",RoundTimerInstructions · helper,120
 help:advantageStop,"Advantage, stop",RoundTimerInstructions · helper,120
 help:advantagePause,"Advantage, pause",RoundTimerInstructions · helper,120

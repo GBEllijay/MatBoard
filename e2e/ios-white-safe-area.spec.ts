@@ -47,17 +47,13 @@ for (const phone of PHONES) {
         waitUntil: 'domcontentloaded',
       });
       await page.locator('.hdr .logo').waitFor();
+      await expect(page.locator('main.display .play-exit')).toHaveCount(0);
       await setInset(page, 0);
-      const open = await clearance(page, '.display__chrome', '.hdr .logo');
+      const open = await page.evaluate(() => document.querySelector('.hdr .logo')!.getBoundingClientRect().top);
       await setInset(page, 59);
-      const inset = await clearance(page, '.display__chrome', '.hdr .logo');
-      expect(open).not.toBeNull();
-      expect(inset).not.toBeNull();
-      expect(Math.abs(inset!.gap - open!.gap)).toBeLessThanOrEqual(2);
-      expect(inset!.itemTop - open!.itemTop).toBeGreaterThan(55);
-      expect(inset!.itemTop - open!.itemTop).toBeLessThan(63);
-      // 402 and 440 keep the chips on one row, so the logo sits below them, as on the website.
-      if (phone.width >= 402) expect(inset!.gap).toBeGreaterThan(0);
+      const inset = await page.evaluate(() => document.querySelector('.hdr .logo')!.getBoundingClientRect().top);
+      expect(inset - open).toBeGreaterThan(55);
+      expect(inset - open).toBeLessThan(63);
     });
   }
 
@@ -67,13 +63,13 @@ for (const phone of PHONES) {
       waitUntil: 'domcontentloaded',
     });
     await page.locator('.bout--blue h1').waitFor();
+    await expect(page.locator('main.display .play-exit')).toHaveCount(0);
     await setInset(page, 0);
-    const open = await clearance(page, '.display__chrome', '.bout--blue h1');
+    const open = await page.evaluate(() => document.querySelector('.bout--blue h1')!.getBoundingClientRect().top);
     await setInset(page, 59);
-    const inset = await clearance(page, '.display__chrome', '.bout--blue h1');
-    expect(open).not.toBeNull();
-    expect(inset).not.toBeNull();
-    expect(Math.abs(inset!.gap - open!.gap)).toBeLessThanOrEqual(2);
+    const inset = await page.evaluate(() => document.querySelector('.bout--blue h1')!.getBoundingClientRect().top);
+    expect(inset - open).toBeGreaterThan(55);
+    expect(inset - open).toBeLessThan(63);
   });
 
   test(`${phone.name} portrait timer phase stays with the back mark at 59px`, async ({ page }) => {

@@ -20,7 +20,7 @@
   "stopPausesARunningRoundDuringRestNext": "Detener pausa un round en marcha. Durante el descanso, Siguiente round y Saltar descanso inician el siguiente round. Durante un round, no cambian el reloj.",
   "tapTheRoundLineForFullscreen": "Toca la línea del round para pantalla completa.",
   "voiceCommands": "Voz",
-  "turnOnVoiceCommandsThenSay": "Toca el interruptor una vez. Espera la etiqueta azul Escuchando y luego di:",
+  "turnOnVoiceCommandsThenSay": "Toca la casilla una vez. Espera la etiqueta azul Escuchando y luego di uno de estos. Di “Combate, fight!” para iniciar el reloj y “Parou, stop!” para detenerlo. Se reconocen por cómo suenan, no solo por cómo se escriben.",
   "advantageStart": "Advantage, inicia",
   "advantageStop": "Advantage, detén",
   "advantagePause": "Advantage, pausa",

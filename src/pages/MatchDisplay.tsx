@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
-import { FullscreenChip } from '../components/FullscreenChip';
+import { ScoreboardVoiceFlash, useScoreboardVoice } from '../components/VoiceCommandsToggle';
 import { PhotoLetterbox } from '../components/PhotoLetterbox';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
 import { OutcomeSplash } from '../components/OutcomeSplash';
@@ -15,7 +15,6 @@ import { PolishedScoreboard } from '../components/PolishedScoreboard';
 import { metalBoardPhase } from '../skins/polished/heavyMetal';
 import { posterBoardState } from '../skins/polished/posterSkins';
 import { ScoreBox } from '../components/ScoreBox';
-import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { useBoutQuerySync, useBracketOutcomeReturn } from '../hooks/useBracketBoutReturn';
 import { useInterval } from '../hooks/useClock';
 import { useCustomSkinUrl } from '../hooks/useCustomSkinUrl';
@@ -39,7 +38,14 @@ import { fullscreenElement } from '../lib/fullscreen';
 import { wantsDisplayFullscreen } from '../lib/scoreboardFullscreen';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
-import { grandmasterCheerKey, grandmasterMatchComplete, matchGrandmasterView } from '../lib/grandmasterCelebration';
+import {
+  grandmasterCheerCause,
+  grandmasterCheerKey,
+  grandmasterMatchComplete,
+  matchGrandmasterView,
+  stepGrandmasterCheer,
+  type GrandmasterCheerWatch,
+} from '../lib/grandmasterCelebration';
 import { resolveGrandmasterId } from '../lib/grandmasters';
 import { advantageEggDemoFromSearch, advantageEggShouldPlay, advantageEggStamp } from '../lib/advantageWinEgg';
 import { easterEggActive } from '../lib/easterEggs';
@@ -93,6 +99,7 @@ export function MatchDisplayPage() {
 
   useBoutQuerySync();
   useBracketOutcomeReturn();
+  useScoreboardVoice();
   useVisibleViewportHeight();
   useWakeLock(match.running);
   useIosKeepAwake(match.running);
@@ -148,22 +155,29 @@ export function MatchDisplayPage() {
   const { prefs: photoPrefs } = useEffectiveTimerBackdrop();
   /** Media Edition and above. skinFor already fell back to the default when locked here. */
   const polished = customRecordId || board.kidsSkin ? null : polishedSkinById(skin);
+  const grandmasterInput = {
+    prefs: match.grandmaster,
+    outcome: match.outcome,
+    blueName: match.blue.name,
+    whiteName: match.white.name,
+    bluePoints: match.blue.points,
+    whitePoints: match.white.points,
+    matchComplete: grandmasterMatchComplete({
+      running: match.running,
+      remainingMs: remaining,
+      outcome: match.outcome,
+    }),
+  };
   const grandmaster = board.showGrandmaster
-    ? matchGrandmasterView({
-        prefs: match.grandmaster,
-        outcome: match.outcome,
-        blueName: match.blue.name,
-        whiteName: match.white.name,
-        bluePoints: match.blue.points,
-        whitePoints: match.white.points,
-        matchComplete: grandmasterMatchComplete({
-          running: match.running,
-          remainingMs: remaining,
-          outcome: match.outcome,
-        }),
-      })
+    ? matchGrandmasterView(grandmasterInput)
     : { show: false, lines: [] as string[] };
-  const cheerKey = grandmaster.show ? grandmasterCheerKey(match.grandmaster.boutSerial) : null;
+  const cheerWatch = useRef<GrandmasterCheerWatch | null>(null);
+  const cheerStep = stepGrandmasterCheer(cheerWatch.current, {
+    serial: match.grandmaster.boutSerial,
+    cause: board.showGrandmaster ? grandmasterCheerCause(grandmasterInput) : null,
+  });
+  cheerWatch.current = cheerStep.watch;
+  const cheerKey = cheerStep.show ? grandmasterCheerKey(match.grandmaster.boutSerial) : null;
   const forcedMaster = grandmasterIdFromLocation();
   const masterId = cheerKey ? resolveGrandmasterId(match.grandmaster, cheerKey) : null;
   useEffect(() => {
@@ -216,6 +230,7 @@ export function MatchDisplayPage() {
       onClick={onBoardClick}
     >
       <IosPreviewNote overlay />
+      <ScoreboardVoiceFlash />
       {customUrl ? (
         <>
           <PhotoLetterbox src={customUrl} className="display__skin-bg" customSkin />
@@ -223,46 +238,6 @@ export function MatchDisplayPage() {
         </>
       ) : null}
       {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
-      <div className="display__chrome">
-        <div className="display__chrome-start">
-          {linkedId ? null : (
-            <Link to={suite.homePath} className="chip">
-              {t('common:home')}</Link>
-          )}
-        </div>
-        <div className="display__chrome-end">
-          <ScoreboardSkinPicker />
-          {fs.active ? null : (
-            <FullscreenChip
-              supported={fs.supported}
-              active={fs.active}
-              nudge={fs.showFallback}
-              shortcut={fs.tvStation}
-              onToggle={() => void fs.toggle()}
-            />
-          )}
-          <Link
-            to={board.originPath(controllerPath(linkedId, endedWithoutWinner ? 'outcome' : undefined))}
-            className="chip chip--gold"
-          >
-            {t('timer:controller')}</Link>
-        </div>
-      </div>
-      {linkedId ? (
-        <Link to={suite.withFrom('/tournament')} className="display-back" aria-label={t('scoreboard:backToBracket')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M14.5 5.5 8 12l6.5 6.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <img src="/advantage-icon.png" alt="" />
-        </Link>
-      ) : null}
       {polished ? <TvTip onFullscreen={() => void fs.enter()} /> : null}
 
       {polished ? (
@@ -432,7 +407,7 @@ export function MatchDisplayPage() {
       ) : null}
 
       {splash ? <OutcomeSplash outcome={splash} name={splashName} /> : null}
-      {grandmaster.show && masterId ? (
+      {cheerStep.show && masterId ? (
         <GrandmasterCheer lines={grandmaster.lines} masterId={forcedMaster ?? masterId} board />
       ) : null}
       {/* Easter egg (controller toggle, off by default, independent of the grandmaster cheer toggle): tied points, won on advantages. Adults and kids. Steps aside only while that cheer is actually on screen. */}
@@ -442,7 +417,7 @@ export function MatchDisplayPage() {
           outcome: match.outcome,
           blue: match.blue,
           white: match.white,
-          masterCheerShowing: Boolean(grandmaster.show && masterId),
+          masterCheerShowing: Boolean(cheerStep.show && masterId),
         })}
         stamp={advantageEggStamp(match.outcome)}
         outcomeAt={match.outcome?.at ?? null}

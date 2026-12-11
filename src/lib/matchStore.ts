@@ -43,11 +43,14 @@ import { applyPenaltyDelta, penaltyLadderFor } from './ibjjfPenalties';
 import { getKidsScoreboard, kidsSkinFromSearch } from './kidsScoreboard';
 import {
   clearMatchResult,
+  getTournament,
   isBracketMatchId,
   rememberEmptyBoutNames,
+  restoreTournamentBoard,
   sanitizeBoutPoints,
   scoreboardSideToBracket,
   setMatchOutcome,
+  type TournamentState,
 } from './tournamentStore';
 
 export { defaultCompetitorName, resolvedCompetitorName } from './competitorName';
@@ -119,6 +122,8 @@ export type MatchAction =
   | { type: 'resetClock' }
   | { type: 'adjustClock'; deltaMs: number }
   | { type: 'resetScores' }
+  | { type: 'resetMatch' }
+  | { type: 'undo' }
   | { type: 'setDuration'; durationMs: number }
   | { type: 'setField'; field: 'round' | 'division' | 'weight'; value: string }
   | { type: 'setCompetitor'; side: Side; field: 'name' | 'gym' | 'rank'; value: string }
@@ -565,6 +570,19 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
           white: { ...current.white, points: 0, advantages: 0, disadvantages: 0 },
         }),
       );
+    case 'resetMatch':
+      return bumpRevision(
+        withoutOutcome({
+          ...current,
+          grandmaster: advanceGrandmasterBout(current.grandmaster),
+          blue: { ...current.blue, points: 0, advantages: 0, disadvantages: 0 },
+          white: { ...current.white, points: 0, advantages: 0, disadvantages: 0 },
+          running: false,
+          remainingMs: current.durationMs,
+          startedAt: null,
+          warned: false,
+        }),
+      );
     case 'setDuration': {
       const durationMs = snapDurationMs(action.durationMs, MATCH_LENGTH_RANGE, DEFAULT_MATCH_MS);
       return bumpRevision(
@@ -729,16 +747,160 @@ function maybeMatchCues(prev: MatchState, next: MatchState): void {
   });
 }
 
+type ScoreboardUndoKind = 'scores' | 'clock' | 'match' | 'outcome' | 'bout';
+
+type ScoreboardUndo = {
+  kind: ScoreboardUndoKind;
+  before: MatchState;
+  board: TournamentState | null;
+  restoreBoard: boolean;
+  clockTouched: boolean;
+};
+
+let scoreboardUndo: ScoreboardUndo | null = null;
+
+function undoKindOf(action: MatchAction): ScoreboardUndoKind | null {
+  if (action.type === 'bump' || action.type === 'resetScores') return 'scores';
+  if (action.type === 'toggleClock' || action.type === 'adjustClock' || action.type === 'resetClock') return 'clock';
+  if (action.type === 'resetMatch') return 'match';
+  if (action.type === 'beginOutcome') return 'outcome';
+  if (action.type === 'loadBracketBout') return 'bout';
+  return null;
+}
+
+function copyMatch(current: MatchState): MatchState {
+  return structuredClone(current);
+}
+
+function copyBoard(): TournamentState | null {
+  try {
+    return structuredClone(getTournament());
+  } catch {
+    return null;
+  }
+}
+
+export function scoreboardCanUndo(): boolean {
+  return scoreboardUndo != null;
+}
+
+/** A win or DQ writes the bracket after the match update. Mark that for scratch that. */
+export function noteScoreboardBoardChanged(): void {
+  if (!scoreboardUndo?.board) return;
+  try {
+    scoreboardUndo.restoreBoard = JSON.stringify(scoreboardUndo.board) !== JSON.stringify(getTournament());
+  } catch {
+    /* keep the earlier flag */
+  }
+}
+
+function matchAfterUndo(record: ScoreboardUndo, current: MatchState): MatchState {
+  const before = record.before;
+  let next: MatchState = { ...current, revision: current.revision + 1 };
+  const scores = record.kind === 'scores' || record.kind === 'match';
+  const clock =
+    record.kind === 'clock' ||
+    record.kind === 'match' ||
+    record.kind === 'outcome' ||
+    (record.kind === 'scores' && record.clockTouched);
+  if (scores) {
+    next = {
+      ...next,
+      blue: {
+        ...next.blue,
+        points: before.blue.points,
+        advantages: before.blue.advantages,
+        disadvantages: before.blue.disadvantages,
+      },
+      white: {
+        ...next.white,
+        points: before.white.points,
+        advantages: before.white.advantages,
+        disadvantages: before.white.disadvantages,
+      },
+      outcome: before.outcome,
+      outcomeFlash: before.outcomeFlash,
+      grandmaster: before.grandmaster,
+    };
+  }
+  if (clock) {
+    next = {
+      ...next,
+      running: before.running,
+      remainingMs: before.remainingMs,
+      startedAt: before.startedAt,
+      warned: before.warned,
+      outcome: before.outcome,
+      outcomeFlash: before.outcomeFlash,
+      grandmaster: record.kind === 'outcome' ? next.grandmaster : before.grandmaster,
+    };
+  }
+  if (record.kind === 'bout') {
+    next = {
+      ...next,
+      blue: { ...before.blue },
+      white: { ...before.white },
+      round: before.round,
+      division: before.division,
+      weight: before.weight,
+      remainingMs: before.remainingMs,
+      running: before.running,
+      startedAt: before.startedAt,
+      warned: before.warned,
+      bracketMatchId: before.bracketMatchId,
+      outcome: before.outcome,
+      outcomeFlash: before.outcomeFlash,
+      grandmaster: before.grandmaster,
+    };
+  }
+  return next;
+}
+
+function applyScoreboardUndo(): void {
+  const record = scoreboardUndo;
+  scoreboardUndo = null;
+  if (!record) return;
+  if (record.restoreBoard && record.board) restoreTournamentBoard(record.board);
+  persist(matchAfterUndo(record, state));
+}
+
 export function dispatchMatch(action: MatchAction): void {
   if (isPresentationReceiver()) {
     sendToPresenters(action);
     return;
   }
+  if (action.type === 'undo') {
+    applyScoreboardUndo();
+    return;
+  }
   if (action.type === 'toggleClock' && !state.running && !allowIosPreviewStart('match')) return;
+  const kind = undoKindOf(action);
+  const before = kind ? copyMatch(state) : null;
+  const beforeBoard = kind ? copyBoard() : null;
   const wasRunning = state.running;
   const next = applyAction(state, action);
+  if (kind && before) {
+    scoreboardUndo = {
+      kind,
+      before,
+      board: beforeBoard,
+      restoreBoard: false,
+      clockTouched:
+        next.running !== before.running ||
+        next.startedAt !== before.startedAt ||
+        next.remainingMs !== before.remainingMs ||
+        next.warned !== before.warned,
+    };
+  }
   persist(next);
   if (wasRunning && !next.running) notePreviewClockStopped(next.remainingMs);
+  if (scoreboardUndo && beforeBoard) {
+    try {
+      scoreboardUndo.restoreBoard = JSON.stringify(beforeBoard) !== JSON.stringify(getTournament());
+    } catch {
+      scoreboardUndo.restoreBoard = false;
+    }
+  }
 }
 
 export function expireMatchClock(): boolean {

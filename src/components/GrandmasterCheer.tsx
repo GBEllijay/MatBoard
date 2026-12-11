@@ -82,10 +82,10 @@ function padBox(box: Box, amount: number): Box {
   };
 }
 
-/** Names, gyms, score cards, and the header links (Home, Controller). Never covered. */
+/** Names, gyms, score cards, the clock digits, and the header links. Never covered. */
 function hardObstacles(display: HTMLElement): Box[] {
   return [
-    ...visibleBoxes([...display.querySelectorAll('.score, .display__chrome a')], false),
+    ...visibleBoxes([...display.querySelectorAll('.score, .clock-btn, .display__chrome a')], false),
     ...visibleBoxes([...display.querySelectorAll('.bout__who h1, .bout__who p')], false),
   ].map((box) => padBox(box, 4));
 }
@@ -372,7 +372,10 @@ export function placeBandFigure(root: HTMLElement, figure: HTMLElement, bubble: 
   if (isPhoneBand(viewportWidth)) {
     const phone = phoneBandFigureBox(displayBox, bandBox.bottom);
     const bandHeight = bandBox.bottom - bandBox.top;
-    if (bandHeight >= 48 && phone.top >= displayBox.top - 1) {
+    const clock = display.querySelector('.clock-btn');
+    const clockBox = clock instanceof HTMLElement ? padBox(boxOf(clock), 6) : null;
+    const coversClock = clockBox != null && overlaps(phone, clockBox);
+    if (!coversClock && bandHeight >= 48 && phone.top >= displayBox.top - 1) {
       const rootBox = boxOf(root);
       writeStyle(figure, 'width', `${PHONE_BAND_FIGURE_WIDTH_PX}px`);
       writeStyle(figure, 'left', `${Math.round(phone.left - rootBox.left)}px`);

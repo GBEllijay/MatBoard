@@ -1159,6 +1159,11 @@ export function undoLastOutcome(): void {
   patchActive((current) => applyUndoOutcome(current, current.lastOutcomeMatchId!));
 }
 
+/** Put the open bracket back to a board captured before the last scoreboard action. */
+export function restoreTournamentBoard(board: TournamentState): void {
+  patchActive(() => board);
+}
+
 export function canUndoLast(current: TournamentState = getTournament()): boolean {
   const id = current.lastOutcomeMatchId;
   return Boolean(id && current.results[id]);
@@ -1294,5 +1299,30 @@ export function nextPlayableMatchId(
   if (ready) return ready;
   if (unplayed.length) return unplayed[0];
   return 'final-0';
+}
+
+/**
+ * The next unplayed, non-bye match after `afterId`, in round order.
+ * With no afterId, the first unplayed match. Does not reload the match
+ * already on screen, and does not return a finished final.
+ */
+export function nextUnplayedMatchId(
+  current: TournamentState,
+  afterId?: BracketMatchId | null,
+): BracketMatchId | null {
+  const ids = matchIdsForSize(current.size);
+  if (!ids.length) return null;
+  const plan = classifyByes(current);
+  const skipped = (id: BracketMatchId) =>
+    Boolean(current.results[id]) || matchHasBye(current, id) || plan?.get(id)?.kind === 'bye';
+  const start = afterId && ids.includes(afterId) ? ids.indexOf(afterId) + 1 : 0;
+  for (let i = start; i < ids.length; i += 1) {
+    if (!skipped(ids[i])) return ids[i];
+  }
+  for (let i = 0; i < start; i += 1) {
+    if (ids[i] === afterId) continue;
+    if (!skipped(ids[i])) return ids[i];
+  }
+  return null;
 }
 

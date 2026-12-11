@@ -168,7 +168,7 @@ describe('advantage-win egg fun-mode toggle', () => {
     assert.doesNotMatch(controller, /<legend>DQ reaction<\/legend>/);
     const display = readFileSync('src/pages/MatchDisplay.tsx', 'utf8');
     assert.match(display, /easterEggActive\(match\.easterEggs, 'advantage-win'/);
-    assert.match(display, /masterCheerShowing: Boolean\(grandmaster\.show && masterId\)/);
+    assert.match(display, /masterCheerShowing: Boolean\(cheerStep\.show && masterId\)/);
   });
 });
 

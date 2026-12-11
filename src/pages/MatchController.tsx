@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Chrome } from '../components/Chrome';
+import { ScoreboardVoiceFlash, useScoreboardVoice, VoiceCommandsField } from '../components/VoiceCommandsToggle';
 import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { ScoreboardSkinSwitcher } from '../components/ScoreboardSkinSwitcher';
 import { Sheet } from '../components/Sheet';
@@ -51,6 +52,7 @@ import { needsRefDecision, outcomeSubtitle } from '../lib/outcomes';
 const MATCH_LENGTH_OPTIONS = durationOptions(MATCH_LENGTH_RANGE);
 import { scoreboardSkinClass } from '../lib/scoreboardSkin';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { ScoreboardSiriHelp } from '../ios/SiriPhraseHelp';
 import { LanguageSetting } from '../components/LanguageSetting.tsx';
 import { Trans } from 'react-i18next';
 import { t, tx } from '../i18n/t.ts';
@@ -77,6 +79,7 @@ export function MatchControllerPage() {
 
   useBoutQuerySync();
   useBracketOutcomeReturn();
+  useScoreboardVoice();
 
   useEffect(() => {
     const focus = parseDisplayFocus(focusParam);
@@ -118,13 +121,20 @@ export function MatchControllerPage() {
       });
       return;
     }
-    if (fullscreenSupported()) void requestPageFullscreen();
+    if (fullscreenSupported()) void requestPageFullscreen().catch(() => undefined);
+    navigate(board.originPath(scoreboardPath(linkedId)), { state: DISPLAY_FULLSCREEN_STATE });
+  };
+
+  /** One tap: show this scoreboard and ask the browser to go fullscreen. A refusal still shows the board. */
+  const openFullscreenDisplay = () => {
+    if (fullscreenSupported()) void requestPageFullscreen().catch(() => undefined);
     navigate(board.originPath(scoreboardPath(linkedId)), { state: DISPLAY_FULLSCREEN_STATE });
   };
 
   return (
     <main className={`controller ${scoreboardSkinClass(skin)}${board.kidsSkin ? ` ${kidsBoardClass(board.kidsSkin)}` : ''}${suite.fromSuite ? ' origin-suite' : ''}`}>
       <IosPreviewNote overlay />
+      <ScoreboardVoiceFlash />
       <PlayExitMark to={suite.homePath} />
       {leftoverLinked ? <LinkedBoutBanner backTo={suite.withFrom('/tournament')} /> : null}
       <Chrome
@@ -136,7 +146,7 @@ export function MatchControllerPage() {
             ) : null}
             <button type="button" className="chip" onClick={openDisplay}>
               {t('scoreboard:display')}</button>
-            {IOS_WHITE_BUNDLE ? null : <ControllerFullscreenButton />}
+            <ControllerFullscreenButton onOpen={openFullscreenDisplay} />
           </>
         }
       />
@@ -266,6 +276,7 @@ export function MatchControllerPage() {
             onChange={(e) => dispatchMatch({ type: 'setAutoAnnounce', value: e.target.checked })}
           />
           {t('scoreboard:autoAnnounceWinner')}</label>
+        <VoiceCommandsField surface="scoreboard" />
         {board.showGrandmaster ? (
           <div className="reaction-settings">
             <GrandmasterControls prefs={match.grandmaster} />
@@ -348,6 +359,7 @@ export function MatchControllerPage() {
       />
 
       <section className="controller__help">
+        <ScoreboardSiriHelp />
         <button
           type="button"
           className="controller__suggest"
