@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { DND_IPHONE_ANSWER, DND_LANGUAGES, DND_QUESTION, DND_WEBSITE_ANSWER } from '../lib/doNotDisturbFaq.testdata.ts';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const bundle = join(root, 'dist-ios');
+
+function bundleScripts(dir: string): string {
+  const parts: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) parts.push(bundleScripts(full));
+    else if (entry.name.endsWith('.js')) parts.push(readFileSync(full, 'utf8'));
+  }
+  return parts.join('\n');
+}
+
+test(
+  'the built iOS White bundle carries the iPhone Do Not Disturb FAQ in all five languages and not the website version',
+  { skip: existsSync(bundle) ? false : 'dist-ios is missing; run npm run build:ios' },
+  () => {
+    const js = bundleScripts(bundle);
+    assert.match(js, /\/app-store\/faq/);
+    assert.match(js, /appStoreFaqDoNotDisturbQ/);
+    assert.match(js, /appStoreFaqDoNotDisturbA/);
+    for (const lang of DND_LANGUAGES) {
+      assert.ok(js.includes(DND_QUESTION[lang]), `${lang} question`);
+      assert.ok(js.includes(DND_IPHONE_ANSWER[lang]), `${lang} iPhone answer`);
+      assert.equal(js.includes(DND_WEBSITE_ANSWER[lang]), false, `${lang} website answer must stay off the iPhone`);
+    }
+    assert.equal(js.includes('faqdo-not-disturb'), false);
+  },
+);
