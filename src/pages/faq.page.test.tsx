@@ -25,6 +25,7 @@ const PUBLIC_FAQ_QUESTIONS = [
   'How do I restore a purchase?',
   'How do I skip rest on the round timer?',
   'How do I use voice commands on the round timer?',
+  'How do I use voice commands on the scoreboard?',
   'How do I keep calls from interrupting a round or a match?',
   'Which browser should I use on my phone?',
   'How do I add Advantage to my Home Screen on iPhone?',
@@ -214,6 +215,7 @@ test('skip rest and voice commands open and close as separate Scoreboard questio
   assert.deepEqual(filtered, [
     'How do I skip rest on the round timer?',
     'How do I use voice commands on the round timer?',
+    'How do I use voice commands on the scoreboard?',
     'How do I keep calls from interrupting a round or a match?',
   ]);
   const filteredVoice = page.host.querySelectorAll('button.faq__q')[1] as HTMLButtonElement;
@@ -520,7 +522,7 @@ test('the iOS White bundle footer does not mount the update button', () => {
   assert.match(button, /readIosWhiteBuild|IOS_WHITE_BUNDLE/);
 });
 
-test('the public /faq shows the Do Not Disturb question after voice commands, in all five languages', async () => {
+test('the public /faq shows the Do Not Disturb question as the last Scoreboard question, in all five languages', async () => {
   clearEntitlementToken();
   setEntitlementReadyForTests(true);
   setWindowUrl('https://advantagebjjtimer.com/faq');

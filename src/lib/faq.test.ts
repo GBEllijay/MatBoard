@@ -128,13 +128,14 @@ test('phone and browser answers: Safari on iPhone, Home Screen, private browsing
   assert.equal(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL)[0]?.id, 'private-browsing');
 });
 
-const EXISTING_PUBLIC_FAQ_FINGERPRINT = '7c5d6bba442a2ca5de552dc7914a111ca5f46ac3e9b5cd248d4092ce770d4e7b';
+const EXISTING_PUBLIC_FAQ_FINGERPRINT = 'e4a8e6e425eb035a1b3cafdeaf8316f4dd0b8c12cf49e14b385808e0f4d81908';
 
 const EXISTING_PUBLIC_FAQ_LINKS = [
   ['scoreboard-opens', ['/buy']],
   ['restore-a-purchase', ['/restore']],
   ['round-timer-rest', []],
   ['round-timer-voice', []],
+  ['scoreboard-voice', []],
   ['built-for-safari', ['/faq#add-to-home-screen']],
   ['add-to-home-screen', []],
   ['private-browsing', ['/faq#add-to-home-screen']],
@@ -145,11 +146,12 @@ function siteBag(lang: DndLanguage): Record<string, unknown> {
   return JSON.parse(readFileSync(new URL(`../locales/site-${lang}.json`, import.meta.url), 'utf8'));
 }
 
-test('Do Not Disturb is a Scoreboard question right after voice commands, with the owner wording', () => {
+test('Do Not Disturb is the last Scoreboard question, right after scoreboard voice commands, with the owner wording', () => {
   const index = FAQ_ENTRIES.findIndex((entry) => entry.id === 'do-not-disturb');
   assert.ok(index > 0);
   const entry = FAQ_ENTRIES[index];
-  assert.equal(FAQ_ENTRIES[index - 1]?.id, 'round-timer-voice');
+  assert.equal(FAQ_ENTRIES[index - 1]?.id, 'scoreboard-voice');
+  assert.equal(FAQ_ENTRIES[index + 1]?.id, 'built-for-safari');
   assert.equal(entry.category, 'Scoreboard');
   assert.equal(entry.question, DND_QUESTION.en);
   assert.deepEqual([...entry.paragraphs], [DND_WEBSITE_ANSWER.en]);
@@ -169,12 +171,12 @@ test('the other public FAQ entries, their links, and their search results are un
   );
   assert.deepEqual(faqCategories(), ['Purchases and access', 'Scoreboard', 'Phone and browser']);
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'skip rest', FAQ_ALL).map((entry) => entry.id), ['round-timer-rest']);
-  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id), ['round-timer-voice']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id), ['round-timer-voice', 'scoreboard-voice']);
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL).map((entry) => entry.id), ['private-browsing']);
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'restore', FAQ_ALL).map((entry) => entry.id), ['restore-a-purchase', 'round-timer-voice']);
   assert.deepEqual(
     filterFaq(FAQ_ENTRIES, '', 'Scoreboard').map((entry) => entry.id),
-    ['round-timer-rest', 'round-timer-voice', 'do-not-disturb'],
+    ['round-timer-rest', 'round-timer-voice', 'scoreboard-voice', 'do-not-disturb'],
   );
   for (const query of ['do not disturb', 'calls', 'focus', 'notifications']) {
     assert.deepEqual(filterFaq(FAQ_ENTRIES, query, FAQ_ALL).map((entry) => entry.id), ['do-not-disturb'], query);
@@ -192,7 +194,7 @@ test('the website Do Not Disturb question and answer resolve in all five languag
   assert.equal('faqdo-not-disturbP0' in bags['es-ES'], true);
   assert.equal('faqdo-not-disturbQ' in bags['es-ES'], false, 'es-ES stays sparse: the question matches es-419');
   const keys = Object.keys(bags.en);
-  assert.equal(keys.indexOf('faqdo-not-disturbQ'), keys.indexOf('faqround-timer-voiceP0') + 1);
+  assert.equal(keys.indexOf('faqdo-not-disturbQ'), keys.indexOf('faqscoreboard-voiceP1') + 1);
 });
 
 test('the website answers use the verified iPhone and Android menu names in each language', () => {
