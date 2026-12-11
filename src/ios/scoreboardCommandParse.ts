@@ -47,8 +47,10 @@ export function parseBoardCommand(command: string): BoardCommand | null {
   if (kind === 'match-stop') return { kind: 'match-stop' };
   if (kind === 'dq') {
     const side = sideOf(parts[2] ?? '');
+    if (!side) return null;
     const reason = parts[3];
-    if (!side || (reason !== 'medical' && reason !== 'technical')) return null;
+    if (reason == null || reason === '') return { kind: 'dq', side, reason: 'technical' };
+    if (reason !== 'medical' && reason !== 'technical') return null;
     return { kind: 'dq', side, reason };
   }
   if (kind === 'win') {

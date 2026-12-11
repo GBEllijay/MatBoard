@@ -30,11 +30,17 @@ jobs:
       - name: Reject source paths that collide on a case-insensitive disk
         run: node --experimental-strip-types --test src/ios/sourceCase.test.ts
 
+      - name: Siri penalty and DQ phrases stay distinct
+        run: node --experimental-strip-types --test src/ios/scoreboardCommands.test.ts
+
       - name: Install
         run: npm ci
 
       - name: Siri voice commands open and close
         run: node scripts/run-siri-phrase-help.mjs
+
+      - name: Siri penalty and DQ reach the scoreboard
+        run: node scripts/run-scoreboard-voice-regressions.mjs
 
       - name: Build the White iOS web bundle
         run: npm run build:ios
