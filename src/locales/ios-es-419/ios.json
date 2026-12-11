@@ -37,7 +37,13 @@
   "youCanTypeACompetitorNameOnThe": "Puedes escribir el nombre de un atleta en el marcador o elegir uno de tu Bracket Roster.",
   "advantageUnlockFine": "Advantage Unlock cuesta {{price}} en un solo pago.",
   "advantageMonthlyFine": "Advantage Monthly cuesta {{price}}. Un mes. La suscripción se renueva automáticamente a menos que la canceles al menos 24 horas antes del final del periodo. El cargo se hace a tu Apple ID. Puedes administrarla o cancelarla en las suscripciones de tu Apple ID.",
-  "appStoreFaqAutoPenaltyQ": "18. ¿Qué anota el marcador automáticamente?",
+  "appStoreFaqDoNotDisturbQ": "¿Cómo evito que las llamadas interrumpan un round o un combate?",
+  "appStoreFaqDoNotDisturbA": "Prueba activar No molestar antes de la clase o de un torneo. Desliza hacia abajo desde la esquina superior derecha, toca Enfoque y luego No molestar. Silencia la mayoría de las llamadas y notificaciones, lo que puede ayudar a que nada interrumpa el temporizador ni el marcador. Vale la pena hacer una prueba rápida en tu teléfono antes de un evento importante. Desactívalo cuando termines.",
+  "appStoreFaqWhatIsThisAppQ": "¿Qué es esta app?",
+  "appStoreFaqWhatIsThisAppA": "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, que aparece en el App Store como Advantage BJJ Scoreboard, es una app para iPhone de Advantage App, LLC. Te da un marcador de jiu-jitsu brasileño, un temporizador de rounds, llaves de torneo simulado y el Bracket Roster, que guarda listas de atletas en este dispositivo y las exporta como una hoja de cálculo en un archivo CSV.",
+  "appStoreFaqRosterStoredQ": "¿Dónde se guarda mi Bracket Roster?",
+  "appStoreFaqRosterStoredA": "Solo en este iPhone. Tus entradas del Bracket Roster se guardan en el almacenamiento de la app en el dispositivo, y nada de ese almacenamiento se envía a Advantage App, LLC. Puedes exportar tus entradas del Bracket Roster como una hoja de cálculo en un archivo CSV. Es la única forma de exportarlas por separado.",
+  "appStoreFaqAutoPenaltyQ": "¿Qué anota el marcador automáticamente?",
   "appStoreFaqAutoPenaltyA0": "Los puntos y las ventajas se anotan a mano. La única puntuación automática es un interruptor opcional en el controlador, Cálculos automáticos de penalización y DQ. Empieza encendido. Si lo apagas, una penalización solo se cuenta y se muestra. El árbitro entonces marca cualquier ventaja, puntos o descalificación a mano.",
   "appStoreFaqAutoPenaltyA1": "Con el interruptor encendido, la app usa esta secuencia. Adultos y juveniles, de 16 años en adelante: la 1.ª penalización solo se marca. La 2.ª da 1 ventaja al rival. La 3.ª da 2 puntos al rival. La 4.ª es una descalificación y termina el combate. Competidores menores de 15 años: la 2.ª da 1 ventaja al rival, la 3.ª, la 4.ª y la 5.ª dan 2 puntos al rival cada una, y la 6.ª es una descalificación y termina el combate."
 }

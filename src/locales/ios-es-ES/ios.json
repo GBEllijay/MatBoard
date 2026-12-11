@@ -1,5 +1,6 @@
 {
   "roundEndAlertsAreOffInIosSettings": "Los avisos de fin de round están desactivados en Ajustes de iOS. Actívalos para Advantage y vuelve.",
   "openSettings": "Abrir Ajustes",
-  "advantageMonthlyIsActiveItAutoRenewsUntil": "Advantage Monthly está activo. Se renueva automáticamente hasta que lo canceles en los ajustes de tu Apple ID."
+  "advantageMonthlyIsActiveItAutoRenewsUntil": "Advantage Monthly está activo. Se renueva automáticamente hasta que lo canceles en los ajustes de tu Apple ID.",
+  "appStoreFaqDoNotDisturbA": "Prueba a activar No molestar antes de la clase o de un torneo. Desliza hacia abajo desde la esquina superior derecha, toca Modos y luego No molestar. Silencia la mayoría de las llamadas y notificaciones, lo que puede ayudar a que nada interrumpa el temporizador ni el marcador. Merece la pena hacer una prueba rápida en tu móvil antes de un evento importante. Desactívalo cuando acabes."
 }

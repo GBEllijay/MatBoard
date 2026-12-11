@@ -21,6 +21,7 @@ import {
   STOREFRONT_ROUND_TIMER_HREF,
   STOREFRONT_SCOREBOARD_HREF,
   STOREFRONT_STORES_LEAD,
+  STOREFRONT_VOICE,
 } from '../lib/storefront';
 import { siteT } from '../i18n/site.ts';
 import i18n from '../i18n/index.ts';
@@ -74,14 +75,24 @@ function RevealCopy() {
   );
 }
 
-function Copy() {
+function Copy({ voice = false }: { voice?: boolean }) {
   return (
     <>
       <h1 className="sfh-title">{siteT(STOREFRONT_HERO.title)}</h1>
       <p className="sfh-lead">
         {siteT(STOREFRONT_HERO.leadBeforeBreak)} {siteT(STOREFRONT_HERO.leadAfterBreak)}
       </p>
-      <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
+      {voice ? (
+        <div className="sfh-subcard">
+          <div className="sfh-voice">
+            <p className="sfh-voice-title">{siteT(STOREFRONT_VOICE.headline)}</p>
+            <p className="sfh-voice-sub">{siteT(STOREFRONT_VOICE.sub)}</p>
+          </div>
+          <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
+        </div>
+      ) : (
+        <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
+      )}
     </>
   );
 }
@@ -351,7 +362,7 @@ export function StorefrontHero() {
         <div className="sfh-inner">
           <div className="sfh-text">
             <HeroTop />
-            <Copy />
+            <Copy voice />
             <Cta />
           </div>
           <div className="sfh-stage">

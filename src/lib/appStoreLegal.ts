@@ -52,12 +52,41 @@ export const APP_STORE_PRODUCT_FULL =
 
 export const APP_STORE_PRODUCT_SHORT = 'Advantage BJJ Scoreboard';
 
+/** `key` is an `ios:` catalog key whose English value equals `text`. Blocks without a key stay as written. */
 export type LegalBlock =
-  | { type: 'p'; text: string; textKey?: string }
+  | { type: 'p'; text: string; key?: string }
   | { type: 'ul'; items: string[] }
   | { type: 'pending'; text: string };
 
+/** `headingKey` translates the question after the heading number. Sections without it stay English. */
 export type LegalSection = { heading: string; headingKey?: string; blocks: LegalBlock[] };
+
+export const APP_STORE_FAQ_ABOUT_QUESTION_KEY = 'ios:appStoreFaqWhatIsThisAppQ';
+export const APP_STORE_FAQ_ABOUT_ANSWER_KEY = 'ios:appStoreFaqWhatIsThisAppA';
+export const APP_STORE_FAQ_ABOUT_QUESTION = 'What is this app?';
+export const APP_STORE_FAQ_ABOUT_ANSWER =
+  "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file.";
+
+export const APP_STORE_FAQ_ROSTER_QUESTION_KEY = 'ios:appStoreFaqRosterStoredQ';
+export const APP_STORE_FAQ_ROSTER_ANSWER_KEY = 'ios:appStoreFaqRosterStoredA';
+export const APP_STORE_FAQ_ROSTER_QUESTION = 'Where is my bracket roster stored?';
+export const APP_STORE_FAQ_ROSTER_ANSWER =
+  "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. You can export your Bracket Roster entries as a CSV spreadsheet file. That is the only way to export them on their own.";
+
+export const APP_STORE_FAQ_DND_QUESTION_KEY = 'ios:appStoreFaqDoNotDisturbQ';
+export const APP_STORE_FAQ_DND_ANSWER_KEY = 'ios:appStoreFaqDoNotDisturbA';
+export const APP_STORE_FAQ_DND_QUESTION = 'How do I keep calls from interrupting a round or a match?';
+export const APP_STORE_FAQ_DND_ANSWER =
+  "Try turning on Do Not Disturb before class or a tournament. Swipe down from the top-right corner, tap Focus, then Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done.";
+
+export const APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY = 'ios:appStoreFaqAutoPenaltyQ';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY = 'ios:appStoreFaqAutoPenaltyA0';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY = 'ios:appStoreFaqAutoPenaltyA1';
+export const APP_STORE_FAQ_AUTO_PENALTY_QUESTION = 'What does the scoreboard score automatically?';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0 =
+  'Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then enters any advantage, points, or disqualification by hand.';
+export const APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1 =
+  'With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.';
 
 export type LegalDoc = {
   path: string;
@@ -119,11 +148,13 @@ export const APP_STORE_FAQ: LegalDoc = {
   ],
   sections: [
     {
-      heading: "1. What is this app?",
+      heading: `1. ${APP_STORE_FAQ_ABOUT_QUESTION}`,
+      headingKey: APP_STORE_FAQ_ABOUT_QUESTION_KEY,
       blocks: [
         {
           type: 'p',
-          text: "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which lets you save competitor lists on this device and export a JSON backup.",
+          text: APP_STORE_FAQ_ABOUT_ANSWER,
+          key: APP_STORE_FAQ_ABOUT_ANSWER_KEY,
         },
       ],
     },
@@ -236,11 +267,13 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: "14. Where are my competitor lists stored?",
+      heading: `14. ${APP_STORE_FAQ_ROSTER_QUESTION}`,
+      headingKey: APP_STORE_FAQ_ROSTER_QUESTION_KEY,
       blocks: [
         {
           type: 'p',
-          text: "Only on this iPhone. Bracket Roster entries (name, gym, weight, division, age, and rank) are entered by you and kept in the app’s on-device storage, along with mock tournament brackets, timer settings, match length, and sound choices. Age and weight can be a minor’s, and they stay on the device only. Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a certification or a verification of anyone’s level. Nothing in that storage is sent to Advantage App, LLC. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.",
+          text: APP_STORE_FAQ_ROSTER_ANSWER,
+          key: APP_STORE_FAQ_ROSTER_ANSWER_KEY,
         },
       ],
     },
@@ -300,18 +333,29 @@ export const APP_STORE_FAQ: LegalDoc = {
       ],
     },
     {
-      heading: '18. What does the scoreboard score automatically?',
-      headingKey: 'ios:appStoreFaqAutoPenaltyQ',
+      heading: `18. ${APP_STORE_FAQ_DND_QUESTION}`,
+      headingKey: APP_STORE_FAQ_DND_QUESTION_KEY,
       blocks: [
         {
           type: 'p',
-          textKey: 'ios:appStoreFaqAutoPenaltyA0',
-          text: 'Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then calls any advantage, points, or disqualification by hand.',
+          text: APP_STORE_FAQ_DND_ANSWER,
+          key: APP_STORE_FAQ_DND_ANSWER_KEY,
+        },
+      ],
+    },
+    {
+      heading: `19. ${APP_STORE_FAQ_AUTO_PENALTY_QUESTION}`,
+      headingKey: APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY,
+      blocks: [
+        {
+          type: 'p',
+          text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0,
+          key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY,
         },
         {
           type: 'p',
-          textKey: 'ios:appStoreFaqAutoPenaltyA1',
-          text: 'With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.',
+          text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1,
+          key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY,
         },
       ],
     },

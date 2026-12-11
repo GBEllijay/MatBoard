@@ -1,10 +1,51 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
+  DND_BANNED,
+  DND_IPHONE_ANSWER,
+  DND_IPHONE_MENU_NAMES,
+  DND_LANGUAGES,
+  DND_QUESTION,
+  DND_WRONG_MENU_NAMES,
+  resolveDnd,
+  type DndLanguage,
+} from './doNotDisturbFaq.testdata.ts';
+import {
+  ABOUT_ANSWER,
+  ABOUT_BANNED,
+  ABOUT_OLD_ANSWER_EN,
+  ABOUT_QUESTION,
+  ROSTER_ANSWER,
+  ROSTER_BANNED,
+  ROSTER_OLD_ANSWER_EN,
+  ROSTER_OLD_QUESTION_EN,
+  ROSTER_QUESTION,
+} from './appStoreFaqAbout.testdata.ts';
+import { bracketRosterExportFilename } from './bracketRosterStore.ts';
+import {
   APP_STORE_DOCS,
+  APP_STORE_FAQ,
+  APP_STORE_FAQ_ABOUT_ANSWER,
+  APP_STORE_FAQ_ABOUT_ANSWER_KEY,
+  APP_STORE_FAQ_ABOUT_QUESTION_KEY,
+  APP_STORE_FAQ_ROSTER_ANSWER,
+  APP_STORE_FAQ_ROSTER_ANSWER_KEY,
+  APP_STORE_FAQ_ROSTER_QUESTION,
+  APP_STORE_FAQ_ROSTER_QUESTION_KEY,
+  APP_STORE_FAQ_DND_ANSWER,
+  APP_STORE_FAQ_DND_ANSWER_KEY,
+  APP_STORE_FAQ_DND_QUESTION,
+  APP_STORE_FAQ_DND_QUESTION_KEY,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1,
+  APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY,
+  APP_STORE_FAQ_AUTO_PENALTY_QUESTION,
+  APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY,
   APP_STORE_FAQ_PATH,
   APP_STORE_LEGAL_PATHS,
   APP_STORE_NOTICE_ADDRESS,
@@ -270,10 +311,6 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.match(copy, /iOS Keychain/);
   assert.match(copy, /Prices may vary by region and are shown in the App Store currency/);
   assert.doesNotMatch(copy, /free trial|system browser|restore-only|day trial/i);
-  assert.match(
-    copy,
-    /Any rank you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets/,
-  );
   assert.match(copy, /on-device storage/);
   assert.match(copy, /kept on this iPhone only/);
   assert.doesNotMatch(copy, /kept on the device only/);
@@ -357,39 +394,200 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });
 
-test('App Store FAQ question 18 is the optional penalty ladder, translated, and 1–17 stay put', () => {
-  const faq = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_FAQ_PATH);
-  assert.ok(faq);
-  assert.equal(faq.sections.length, 18);
+const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = '19f463ea0b6357ab2e0871bca15cbb9557be5aea396918c6584ad1671b8d7177';
+const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
+  '/app-store/terms': 'ac25549069ae9bfd603934c024b2f80ca2e6e83ea20f131f9d91ba7f08cbcce4',
+  '/app-store/privacy': '65c3ab5035c63dde22b9ce2b427c51c38f9c3f44055664d63771e9cf12c7ed9e',
+  '/app-store/support': 'c950bb2ef687f5e7769bbd75c3fecb2fd20ced1acc757e4ac7086a1b62257165',
+};
+
+function sha(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+function iosBag(dir: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(join(root, 'src/locales', dir, 'ios.json'), 'utf8'));
+}
+
+test('App Store FAQ 18 is the iPhone Do Not Disturb answer, keyed for translation', () => {
+  const faq = APP_STORE_FAQ;
+  assert.equal(faq.sections.length, 19);
+  const dnd = faq.sections[17];
+  assert.equal(dnd.heading, `18. ${DND_QUESTION.en}`);
+  assert.equal(dnd.headingKey, APP_STORE_FAQ_DND_QUESTION_KEY);
+  assert.deepEqual(dnd.blocks, [{ type: 'p', text: DND_IPHONE_ANSWER.en, key: APP_STORE_FAQ_DND_ANSWER_KEY }]);
+  assert.equal(APP_STORE_FAQ_DND_QUESTION, DND_QUESTION.en);
+  assert.equal(APP_STORE_FAQ_DND_ANSWER, DND_IPHONE_ANSWER.en);
   assert.equal(faq.sections[16]?.heading, '17. How do I skip rest, and what can I say to Siri?');
-  const added = faq.sections[17];
-  assert.ok(added);
-  assert.equal(added.heading, '18. What does the scoreboard score automatically?');
-  assert.equal(added.headingKey, 'ios:appStoreFaqAutoPenaltyQ');
-  assert.equal(added.blocks[0]?.type, 'p');
-  assert.equal(added.blocks[0] && added.blocks[0].type === 'p' ? added.blocks[0].textKey : '', 'ios:appStoreFaqAutoPenaltyA0');
-  assert.match(legalDocPlainText(faq), /only automatic scoring/);
-  assert.match(legalDocPlainText(faq), /under 15/);
-  const earlier = faq.sections.slice(0, 17);
-  assert.equal(earlier.some((section) => section.headingKey), false);
-  const read = (path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as Record<string, string>;
-  const english = read('src/locales/en/ios.json');
-  assert.equal(english.appStoreFaqAutoPenaltyQ, added.heading);
-  for (const path of [
-    'src/locales/pt-BR/ios.json',
-    'src/locales/es-419/ios.json',
-    'src/locales/ja/ios.json',
-    'src/locales/ios-pt-BR/ios.json',
-    'src/locales/ios-es-419/ios.json',
-    'src/locales/ios-ja/ios.json',
-  ]) {
-    const bag = read(path);
-    assert.notEqual(bag.appStoreFaqAutoPenaltyQ, english.appStoreFaqAutoPenaltyQ, path);
-    assert.match(bag.appStoreFaqAutoPenaltyA1 ?? '', /15/, path);
+  assert.deepEqual(
+    faq.sections.map((section) => Number(/^(\d+)\./.exec(section.heading)?.[1])),
+    faq.sections.map((_, index) => index + 1),
+  );
+  assert.doesNotMatch(legalDocPlainText(faq), /Android|browser|pages\.dev|\balpha\b|TBD|TODO|\[/i);
+  assert.doesNotMatch(`${dnd.heading}\n${DND_IPHONE_ANSWER.en}`, DND_BANNED);
+});
+
+function unchangedFaqSections() {
+  const sections = APP_STORE_FAQ.sections;
+  return [...sections.slice(1, 13), ...sections.slice(14, 17)];
+}
+
+test('App Store FAQ 2 to 13 and 15 to 17, Terms, Privacy, and Support are unchanged', () => {
+  const unchanged = unchangedFaqSections();
+  assert.deepEqual(
+    unchanged.map((section) => Number(/^(\d+)\./.exec(section.heading)?.[1])),
+    [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17],
+  );
+  assert.equal(sha(unchanged), APP_STORE_FAQ_UNCHANGED_FINGERPRINT);
+  assert.ok(unchanged.every((section) => !section.headingKey));
+  for (const doc of APP_STORE_DOCS) {
+    if (doc.path === APP_STORE_FAQ_PATH) continue;
+    assert.equal(sha(doc), OTHER_APP_STORE_DOC_FINGERPRINTS[doc.path], doc.path);
   }
-  for (const path of ['src/locales/es-ES/ios.json', 'src/locales/ios-es-ES/ios.json', 'src/locales/es-ES/scoreboard.json']) {
-    const bag = read(path);
-    assert.equal(bag.appStoreFaqAutoPenaltyQ, undefined, path);
-    assert.equal(bag.autoPenaltyCalculations, undefined, path);
+  assert.deepEqual(APP_STORE_FAQ.related.map((item) => item.to), ['/app-store/terms', '/app-store/privacy', '/app-store/support']);
+});
+
+test('the iPhone Do Not Disturb entry is in all five languages, in the web and iOS catalogs', () => {
+  const q = APP_STORE_FAQ_DND_QUESTION_KEY.replace(/^ios:/, '');
+  const a = APP_STORE_FAQ_DND_ANSWER_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of DND_LANGUAGES) {
+      const where = `${prefix}${lang}`;
+      assert.equal(resolveDnd(bags, lang, q), DND_QUESTION[lang], where);
+      assert.equal(resolveDnd(bags, lang, a), DND_IPHONE_ANSWER[lang], where);
+      assert.doesNotMatch(`${DND_QUESTION[lang]}\n${DND_IPHONE_ANSWER[lang]}`, DND_BANNED, where);
+      assert.doesNotMatch(DND_IPHONE_ANSWER[lang], /Android|サイレント|No interrumpir/, where);
+      for (const name of DND_IPHONE_MENU_NAMES[lang]) assert.ok(DND_IPHONE_ANSWER[lang].includes(name), `${where} is missing ${name}`);
+      assert.doesNotMatch(DND_IPHONE_ANSWER[lang], DND_WRONG_MENU_NAMES, where);
+    }
+    assert.equal(a in bags['es-ES'], true, `${prefix}es-ES answer`);
+    assert.equal(q in bags['es-ES'], false, `${prefix}es-ES stays sparse`);
+  }
+  const iosCatalog = readFileSync(join(root, 'src/i18n/catalog.ios.ts'), 'utf8');
+  for (const lang of DND_LANGUAGES) {
+    assert.match(iosCatalog, new RegExp(`locales/ios-${lang}/ios\\.json`), lang);
+  }
+});
+
+test('App Store FAQ 1 says Bracket Roster exports a CSV, with no roster columns and no backup', () => {
+  const about = APP_STORE_FAQ.sections[0];
+  assert.equal(about.heading, `1. ${ABOUT_QUESTION.en}`);
+  assert.equal(about.headingKey, APP_STORE_FAQ_ABOUT_QUESTION_KEY);
+  assert.deepEqual(about.blocks, [{ type: 'p', text: ABOUT_ANSWER.en, key: APP_STORE_FAQ_ABOUT_ANSWER_KEY }]);
+  assert.equal(APP_STORE_FAQ_ABOUT_ANSWER, ABOUT_ANSWER.en);
+  const text = ABOUT_ANSWER.en;
+  const firstSentence = ABOUT_OLD_ANSWER_EN.split(' It gives you')[0];
+  assert.equal(
+    text,
+    `${firstSentence} It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file.`,
+  );
+  assert.doesNotMatch(text, ABOUT_BANNED);
+  assert.doesNotMatch(text, DND_BANNED);
+  assert.match(bracketRosterExportFilename(new Date('2026-12-11T12:00:00Z')), /^Advantage-Bracket-Roster-.*\.csv$/);
+});
+
+test('App Store FAQ 1 is in all five languages, in the web and iOS catalogs, with CSV and no columns or backup', () => {
+  const q = APP_STORE_FAQ_ABOUT_QUESTION_KEY.replace(/^ios:/, '');
+  const a = APP_STORE_FAQ_ABOUT_ANSWER_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of DND_LANGUAGES) {
+      const where = `${prefix}${lang}`;
+      const answer = resolveDnd(bags, lang, a) ?? '';
+      assert.equal(resolveDnd(bags, lang, q), ABOUT_QUESTION[lang], where);
+      assert.equal(answer, ABOUT_ANSWER[lang], where);
+      assert.ok(answer.includes('Bracket Roster'), where);
+      assert.equal((answer.match(/CSV/g) ?? []).length, 1, `${where} CSV once`);
+      assert.doesNotMatch(answer, ABOUT_BANNED, where);
+      assert.ok(answer.startsWith('Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software'), where);
+      assert.doesNotMatch(answer, DND_BANNED, where);
+    }
+    assert.equal(a in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
+    assert.equal(q in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
+  }
+});
+
+test('App Store FAQ 14 is the short bracket roster storage answer, keyed for translation', () => {
+  const roster = APP_STORE_FAQ.sections[13];
+  assert.equal(roster.heading, `14. ${ROSTER_QUESTION.en}`);
+  assert.equal(roster.headingKey, APP_STORE_FAQ_ROSTER_QUESTION_KEY);
+  assert.deepEqual(roster.blocks, [{ type: 'p', text: ROSTER_ANSWER.en, key: APP_STORE_FAQ_ROSTER_ANSWER_KEY }]);
+  assert.equal(APP_STORE_FAQ_ROSTER_QUESTION, ROSTER_QUESTION.en);
+  assert.equal(APP_STORE_FAQ_ROSTER_ANSWER, ROSTER_ANSWER.en);
+  assert.match(ROSTER_ANSWER.en, /That is the only way to export them on their own\.$/);
+  assert.match(ROSTER_ANSWER['pt-BR'], /Essa é a única forma de exportá-las separadamente\.$/);
+  assert.match(ROSTER_ANSWER['es-419'], /Es la única forma de exportarlas por separado\.$/);
+  assert.equal(ROSTER_ANSWER['es-ES'], ROSTER_ANSWER['es-419']);
+  assert.match(ROSTER_ANSWER.ja, /単独で書き出す方法はこれだけです。$/);
+  assert.doesNotMatch(ROSTER_ANSWER.en, /export them\.$/);
+  assert.notEqual(roster.heading, `14. ${ROSTER_OLD_QUESTION_EN}`);
+  assert.equal(legalDocPlainText(APP_STORE_FAQ).includes(ROSTER_OLD_ANSWER_EN.slice(0, 60)), false);
+  assert.doesNotMatch(`${ROSTER_QUESTION.en}\n${ROSTER_ANSWER.en}`, ROSTER_BANNED);
+  assert.doesNotMatch(ROSTER_ANSWER.en, DND_BANNED);
+  for (const old of ['age', 'weight', 'rank', 'JSON', 'backup', 'AirDrop', 'Files', 'import', 'mock tournament brackets', 'timer settings', 'match length', 'sound choices']) {
+    assert.match(ROSTER_OLD_ANSWER_EN, new RegExp(`\\b${old}\\b`, 'i'), `the banned list catches the old wording: ${old}`);
+    assert.match(old, ROSTER_BANNED, old);
+  }
+});
+
+test('App Store FAQ 14 is in all five languages, in the web and iOS catalogs, with CSV and none of the removed topics', () => {
+  const q = APP_STORE_FAQ_ROSTER_QUESTION_KEY.replace(/^ios:/, '');
+  const a = APP_STORE_FAQ_ROSTER_ANSWER_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of DND_LANGUAGES) {
+      const where = `${prefix}${lang}`;
+      const question = resolveDnd(bags, lang, q) ?? '';
+      const answer = resolveDnd(bags, lang, a) ?? '';
+      assert.equal(question, ROSTER_QUESTION[lang], where);
+      assert.equal(answer, ROSTER_ANSWER[lang], where);
+      assert.ok(answer.includes('Bracket Roster'), where);
+      assert.ok(answer.includes('iPhone'), where);
+      assert.ok(answer.includes('Advantage App, LLC'), where);
+      assert.equal((answer.match(/CSV/g) ?? []).length, 1, `${where} CSV once`);
+      assert.doesNotMatch(`${question}\n${answer}`, ROSTER_BANNED, where);
+      assert.doesNotMatch(answer, DND_BANNED, where);
+    }
+    assert.equal(a in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
+    assert.equal(q in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
+  }
+});
+
+const AUTO_PENALTY_QUESTION = {
+  en: APP_STORE_FAQ_AUTO_PENALTY_QUESTION,
+  'pt-BR': 'O que o placar marca automaticamente?',
+  'es-419': '¿Qué anota el marcador automáticamente?',
+  ja: 'スコアは何が自動で入りますか？',
+} as const;
+
+test('App Store FAQ 19 is the optional penalty ladder, after Do Not Disturb', () => {
+  const faq = APP_STORE_FAQ;
+  const added = faq.sections[18];
+  assert.equal(faq.sections[17]?.heading, `18. ${APP_STORE_FAQ_DND_QUESTION}`);
+  assert.equal(added.heading, `19. ${APP_STORE_FAQ_AUTO_PENALTY_QUESTION}`);
+  assert.equal(added.headingKey, APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY);
+  assert.deepEqual(added.blocks, [
+    { type: 'p', text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0, key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY },
+    { type: 'p', text: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1, key: APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY },
+  ]);
+  const q = APP_STORE_FAQ_AUTO_PENALTY_QUESTION_KEY.replace(/^ios:/, '');
+  const a0 = APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0_KEY.replace(/^ios:/, '');
+  const a1 = APP_STORE_FAQ_AUTO_PENALTY_ANSWER_1_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of ['en', 'pt-BR', 'es-419', 'ja'] as const) {
+      assert.equal(resolveDnd(bags, lang, q), AUTO_PENALTY_QUESTION[lang], `${prefix}${lang}`);
+      assert.match(String(resolveDnd(bags, lang, a1) ?? ''), /15/, `${prefix}${lang}`);
+      if (lang === 'en') {
+        assert.equal(resolveDnd(bags, lang, a0), APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0);
+      } else {
+        assert.notEqual(resolveDnd(bags, lang, a0), APP_STORE_FAQ_AUTO_PENALTY_ANSWER_0, `${prefix}${lang}`);
+      }
+    }
+    assert.equal(resolveDnd(bags, 'es-ES', q), AUTO_PENALTY_QUESTION['es-419']);
+    assert.equal(q in bags['es-ES'], false);
+    assert.equal(a0 in bags['es-ES'], false);
+    assert.equal(a1 in bags['es-ES'], false);
   }
 });

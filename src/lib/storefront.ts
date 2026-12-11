@@ -66,6 +66,12 @@ export const STOREFRONT_HERO = {
   clock: '05:00',
 } as const;
 
+/** Homepage voice block. Shares one card with the "Points, advantages and penalties" line (`STOREFRONT_HERO.sub`). */
+export const STOREFRONT_VOICE = {
+  headline: 'Run the round timer and the scoreboard by voice',
+  sub: 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.',
+} as const;
+
 /** Top nav. Opens the White hub (or a card on it). No Belt progression link. */
 export const STOREFRONT_NAV = [
   { href: '/white#scoreboard', label: 'Scoreboard' },

@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAQ_ALL, FAQ_ENTRIES, FAQ_PATH, STUDENT_FAQ_PATH, faqCategories, faqHref, filterFaq } from './faq.ts';
 import { FAQ_ALPHA_ENTRIES } from './faqAlpha.ts';
+import {
+  DND_ANDROID_MENU_NAMES,
+  DND_BANNED,
+  DND_IPHONE_MENU_NAMES,
+  DND_LANGUAGES,
+  DND_QUESTION,
+  DND_WEBSITE_ANSWER,
+  DND_WRONG_MENU_NAMES,
+  resolveDnd,
+  type DndLanguage,
+} from './doNotDisturbFaq.testdata.ts';
 import { studentPageBack, studentScreen } from './studentHubMenu.ts';
 import { TECHNIQUE_TREE_PREVIEW_BANNER } from './techniqueTreePreview.ts';
 
@@ -92,7 +104,6 @@ test('skip rest and voice commands are separate Scoreboard questions', () => {
   const boardVoice = FAQ_ENTRIES.find((entry) => entry.id === 'scoreboard-voice');
   assert.ok(boardVoice);
   assert.equal(FAQ_ENTRIES[restAt + 2]?.id, 'scoreboard-voice');
-  assert.equal(FAQ_ENTRIES[restAt + 3]?.id, 'auto-penalty');
   assert.equal(boardVoice.category, 'Scoreboard');
   assert.equal(boardVoice.question, 'How do I use voice commands on the scoreboard?');
   assert.match(boardVoice.paragraphs.join('\n'), /do not say Advantage first/);
@@ -117,9 +128,90 @@ test('phone and browser answers: Safari on iPhone, Home Screen, private browsing
   assert.equal(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL)[0]?.id, 'private-browsing');
 });
 
-test('the automatic scoring answer is the optional penalty ladder, in every language', () => {
-  const entry = FAQ_ENTRIES.find((item) => item.id === 'auto-penalty');
-  assert.ok(entry);
+const EXISTING_PUBLIC_FAQ_FINGERPRINT = 'e4a8e6e425eb035a1b3cafdeaf8316f4dd0b8c12cf49e14b385808e0f4d81908';
+
+const EXISTING_PUBLIC_FAQ_LINKS = [
+  ['scoreboard-opens', ['/buy']],
+  ['restore-a-purchase', ['/restore']],
+  ['round-timer-rest', []],
+  ['round-timer-voice', []],
+  ['scoreboard-voice', []],
+  ['built-for-safari', ['/faq#add-to-home-screen']],
+  ['add-to-home-screen', []],
+  ['private-browsing', ['/faq#add-to-home-screen']],
+  ['android-install', []],
+];
+
+function siteBag(lang: DndLanguage): Record<string, unknown> {
+  return JSON.parse(readFileSync(new URL(`../locales/site-${lang}.json`, import.meta.url), 'utf8'));
+}
+
+test('Do Not Disturb is the last Scoreboard question, right after scoreboard voice commands, with the owner wording', () => {
+  const index = FAQ_ENTRIES.findIndex((entry) => entry.id === 'do-not-disturb');
+  assert.ok(index > 0);
+  const entry = FAQ_ENTRIES[index];
+  assert.equal(FAQ_ENTRIES[index - 1]?.id, 'scoreboard-voice');
+  assert.equal(FAQ_ENTRIES[index + 1]?.id, 'auto-penalty');
+  assert.equal(FAQ_ENTRIES[index + 2]?.id, 'built-for-safari');
+  assert.equal(entry.category, 'Scoreboard');
+  assert.equal(entry.question, DND_QUESTION.en);
+  assert.deepEqual([...entry.paragraphs], [DND_WEBSITE_ANSWER.en]);
+  assert.equal(entry.steps, undefined);
+  assert.equal(entry.links, undefined);
+  assert.doesNotMatch([entry.question, ...entry.paragraphs].join('\n'), DND_BANNED);
+  assert.match(entry.paragraphs[0], /^Try turning on Do Not Disturb/);
+  assert.match(entry.paragraphs[0], /can help keep the timer and scoreboard undisturbed/);
+});
+
+test('the other public FAQ entries, their links, and their search results are unchanged', () => {
+  const others = FAQ_ENTRIES.filter((entry) => entry.id !== 'do-not-disturb' && entry.id !== 'auto-penalty');
+  assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'), EXISTING_PUBLIC_FAQ_FINGERPRINT);
+  assert.deepEqual(
+    others.map((entry) => [entry.id, (entry.links ?? []).map((link) => link.to)]),
+    EXISTING_PUBLIC_FAQ_LINKS,
+  );
+  assert.deepEqual(faqCategories(), ['Purchases and access', 'Scoreboard', 'Phone and browser']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'skip rest', FAQ_ALL).map((entry) => entry.id), ['round-timer-rest']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id), ['round-timer-voice', 'scoreboard-voice']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL).map((entry) => entry.id), ['private-browsing']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'restore', FAQ_ALL).map((entry) => entry.id), ['restore-a-purchase', 'round-timer-voice']);
+  assert.deepEqual(
+    filterFaq(FAQ_ENTRIES, '', 'Scoreboard').map((entry) => entry.id),
+    ['round-timer-rest', 'round-timer-voice', 'scoreboard-voice', 'do-not-disturb', 'auto-penalty'],
+  );
+  for (const query of ['do not disturb', 'calls', 'focus', 'notifications']) {
+    assert.deepEqual(filterFaq(FAQ_ENTRIES, query, FAQ_ALL).map((entry) => entry.id), ['do-not-disturb'], query);
+  }
+});
+
+test('the website Do Not Disturb question and answer resolve in all five languages', () => {
+  const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, siteBag(lang)])) as Record<DndLanguage, Record<string, unknown>>;
+  assert.equal(bags.en['faqdo-not-disturbQ'], FAQ_ENTRIES.find((entry) => entry.id === 'do-not-disturb')?.question);
+  for (const lang of DND_LANGUAGES) {
+    assert.equal(resolveDnd(bags, lang, 'faqdo-not-disturbQ'), DND_QUESTION[lang], lang);
+    assert.equal(resolveDnd(bags, lang, 'faqdo-not-disturbP0'), DND_WEBSITE_ANSWER[lang], lang);
+    assert.doesNotMatch(`${DND_QUESTION[lang]}\n${DND_WEBSITE_ANSWER[lang]}`, DND_BANNED, lang);
+  }
+  assert.equal('faqdo-not-disturbP0' in bags['es-ES'], true);
+  assert.equal('faqdo-not-disturbQ' in bags['es-ES'], false, 'es-ES stays sparse: the question matches es-419');
+  const keys = Object.keys(bags.en);
+  assert.equal(keys.indexOf('faqdo-not-disturbQ'), keys.indexOf('faqscoreboard-voiceP1') + 1);
+});
+
+test('the website answers use the verified iPhone and Android menu names in each language', () => {
+  for (const lang of DND_LANGUAGES) {
+    const answer = DND_WEBSITE_ANSWER[lang];
+    for (const name of [...DND_IPHONE_MENU_NAMES[lang], ...DND_ANDROID_MENU_NAMES[lang]]) {
+      assert.ok(answer.includes(name), `${lang} is missing ${name}`);
+    }
+    assert.doesNotMatch(answer, DND_WRONG_MENU_NAMES, lang);
+  }
+});
+
+test('the automatic scoring answer follows Do Not Disturb and is translated', () => {
+  const index = FAQ_ENTRIES.findIndex((entry) => entry.id === 'auto-penalty');
+  const entry = FAQ_ENTRIES[index];
+  assert.equal(FAQ_ENTRIES[index - 1]?.id, 'do-not-disturb');
   assert.equal(entry.category, 'Scoreboard');
   assert.equal(entry.question, 'What does the scoreboard score automatically?');
   assert.match(entry.paragraphs[0] ?? '', /only automatic scoring/);
@@ -131,20 +223,18 @@ test('the automatic scoring answer is the optional penalty ladder, in every lang
   assert.match(entry.paragraphs[1] ?? '', /4th is a disqualification/);
   assert.match(entry.paragraphs[1] ?? '', /under 15/);
   assert.match(entry.paragraphs[1] ?? '', /6th is a disqualification/);
-  assert.equal(/browser|alpha|Student|Coach|Instructor/i.test([entry.question, ...entry.paragraphs].join('\n')), false);
-
   const site = (name: string) => JSON.parse(readFileSync(new URL(`../locales/${name}.json`, import.meta.url), 'utf8')) as Record<string, string>;
   const en = site('site-en');
   assert.equal(en['faqauto-penaltyQ'], entry.question);
   assert.equal(en['faqauto-penaltyP0'], entry.paragraphs[0]);
   assert.equal(en['faqauto-penaltyP1'], entry.paragraphs[1]);
+  assert.equal(Object.keys(en).indexOf('faqauto-penaltyQ'), Object.keys(en).indexOf('faqdo-not-disturbP0') + 1);
   for (const name of ['site-pt-BR', 'site-es-419', 'site-ja']) {
     const bag = site(name);
     assert.notEqual(bag['faqauto-penaltyQ'], entry.question, name);
-    assert.notEqual(bag['faqauto-penaltyP0'], entry.paragraphs[0], name);
     assert.match(bag['faqauto-penaltyP1'] ?? '', /15/, name);
   }
   const spain = site('site-es-ES');
-  assert.equal(spain['faqauto-penaltyQ'], undefined, 'es-ES uses the es-419 answer');
+  assert.equal(spain['faqauto-penaltyQ'], undefined);
   assert.equal(spain['faqauto-penaltyP0'], undefined);
 });

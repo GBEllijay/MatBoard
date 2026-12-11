@@ -37,7 +37,13 @@
   "youCanTypeACompetitorNameOnThe": "Você pode digitar um nome no placar ou escolher um nome do seu Bracket Roster.",
   "advantageUnlockFine": "O Advantage Unlock custa {{price}}, pagamento único.",
   "advantageMonthlyFine": "O Advantage Monthly custa {{price}}. Um mês. A assinatura renova sozinha, a menos que você cancele pelo menos 24 horas antes do fim do período. O pagamento é cobrado no seu ID Apple. Você pode gerenciar ou cancelar nas assinaturas do ID Apple.",
-  "appStoreFaqAutoPenaltyQ": "18. O que o placar marca automaticamente?",
+  "appStoreFaqDoNotDisturbQ": "Como evito que ligações interrompam um round ou uma luta?",
+  "appStoreFaqDoNotDisturbA": "Experimente ativar o Não Perturbe antes da aula ou de um torneio. Deslize para baixo a partir do canto superior direito, toque em Foco e depois em Não Perturbe. Ele silencia a maioria das ligações e notificações, o que pode ajudar a manter o cronômetro e o placar sem interrupções. Vale a pena fazer um teste rápido no seu celular antes de um evento importante. Desative quando terminar.",
+  "appStoreFaqWhatIsThisAppQ": "O que é este app?",
+  "appStoreFaqWhatIsThisAppA": "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listado na App Store como Advantage BJJ Scoreboard, é um app para iPhone da Advantage App, LLC. Ele oferece um placar de jiu-jitsu brasileiro, um cronômetro de rounds, chaves de torneio simulado e o Bracket Roster, que salva listas de atletas neste aparelho e as exporta como uma planilha em arquivo CSV.",
+  "appStoreFaqRosterStoredQ": "Onde fica salvo o meu Bracket Roster?",
+  "appStoreFaqRosterStoredA": "Somente neste iPhone. Suas entradas do Bracket Roster ficam no armazenamento do app neste aparelho, e nada desse armazenamento é enviado à Advantage App, LLC. Você pode exportar suas entradas do Bracket Roster como uma planilha em arquivo CSV. Essa é a única forma de exportá-las separadamente.",
+  "appStoreFaqAutoPenaltyQ": "O que o placar marca automaticamente?",
   "appStoreFaqAutoPenaltyA0": "Pontos e vantagens são lançados na mão. A única pontuação automática é um interruptor opcional no controle, Cálculos automáticos de punição e DQ. Ele começa ligado. Desligado, a punição só é contada e mostrada. O árbitro então marca qualquer vantagem, pontos ou desqualificação na mão.",
   "appStoreFaqAutoPenaltyA1": "Com o interruptor ligado, o app usa esta sequência. Adultos e juvenis, 16 anos ou mais: a 1ª punição só é marcada. A 2ª dá 1 vantagem ao adversário. A 3ª dá 2 pontos ao adversário. A 4ª é desqualificação e encerra a luta. Competidores com menos de 15 anos: a 2ª dá 1 vantagem ao adversário, a 3ª, a 4ª e a 5ª dão 2 pontos ao adversário cada uma, e a 6ª é desqualificação e encerra a luta."
 }

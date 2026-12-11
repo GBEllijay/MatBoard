@@ -17,6 +17,8 @@ import { hasAlphaTesterAccess } from '../lib/alphaTesterAccess.ts';
 import { clearEntitlementToken, doorOpen, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
 import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
 import { setWhiteUnlocked } from '../lib/whiteUnlock.ts';
+import { DND_LANGUAGES, DND_QUESTION, DND_WEBSITE_ANSWER } from '../lib/doNotDisturbFaq.testdata.ts';
+import i18n from '../i18n/index.ts';
 
 const PUBLIC_FAQ_QUESTIONS = [
   'What does Advantage BJJ Scoreboard open?',
@@ -24,6 +26,7 @@ const PUBLIC_FAQ_QUESTIONS = [
   'How do I skip rest on the round timer?',
   'How do I use voice commands on the round timer?',
   'How do I use voice commands on the scoreboard?',
+  'How do I keep calls from interrupting a round or a match?',
   'What does the scoreboard score automatically?',
   'Which browser should I use on my phone?',
   'How do I add Advantage to my Home Screen on iPhone?',
@@ -214,6 +217,7 @@ test('skip rest and voice commands open and close as separate Scoreboard questio
     'How do I skip rest on the round timer?',
     'How do I use voice commands on the round timer?',
     'How do I use voice commands on the scoreboard?',
+    'How do I keep calls from interrupting a round or a match?',
     'What does the scoreboard score automatically?',
   ]);
   const filteredVoice = page.host.querySelectorAll('button.faq__q')[1] as HTMLButtonElement;
@@ -518,4 +522,54 @@ test('the iOS White bundle footer does not mount the update button', () => {
   assert.doesNotMatch(home, /UpdateToLatestButton|SiteFooter/);
   assert.match(button, /useAlphaTesterAccess/);
   assert.match(button, /readIosWhiteBuild|IOS_WHITE_BUNDLE/);
+});
+
+test('the public /faq shows the Do Not Disturb question as the last Scoreboard question, in all five languages', async () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/faq');
+  try {
+    for (const lang of DND_LANGUAGES) {
+      await i18n.changeLanguage(lang);
+      const page = mount(<FaqPage />);
+      const buttons = [...page.host.querySelectorAll('button.faq__q')] as HTMLButtonElement[];
+      assert.equal(buttons.length, PUBLIC_FAQ_QUESTIONS.length, lang);
+      const dnd = buttons.find((button) => questionLabel(button) === DND_QUESTION[lang]);
+      assert.ok(dnd, `${lang} question`);
+      assert.equal(buttons.indexOf(dnd), PUBLIC_FAQ_QUESTIONS.indexOf(DND_QUESTION.en), lang);
+      assert.equal(dnd.getAttribute('aria-controls'), 'faq-do-not-disturb-answer');
+      const panel = () => page.host.querySelector('#faq-do-not-disturb-answer');
+      assert.equal(panel()?.hasAttribute('hidden'), true, lang);
+      act(() => {
+        dnd.click();
+      });
+      assert.equal(dnd.getAttribute('aria-expanded'), 'true', lang);
+      assert.equal(panel()?.textContent, DND_WEBSITE_ANSWER[lang], lang);
+      assert.equal(panel()?.querySelectorAll('a').length, 0, lang);
+      unmount(page);
+    }
+  } finally {
+    await i18n.changeLanguage('en');
+    setWindowUrl('http://localhost/faq');
+  }
+});
+
+test('searching Do Not Disturb on /faq opens only that question', () => {
+  clearEntitlementToken();
+  setEntitlementReadyForTests(true);
+  setWindowUrl('https://advantagebjjtimer.com/faq');
+  const page = mount(<FaqPage />);
+  const input = page.host.querySelector('input[type="search"]') as HTMLInputElement;
+  const setter = Object.getOwnPropertyDescriptor(view.HTMLInputElement.prototype, 'value')?.set;
+  act(() => {
+    setter?.call(input, 'do not disturb');
+    const key = Object.keys(input).find((name) => name.startsWith('__reactProps'));
+    const props = key ? (input as unknown as Record<string, { onChange?: (event: unknown) => void }>)[key] : null;
+    props?.onChange?.({ target: input, currentTarget: input });
+  });
+  const buttons = [...page.host.querySelectorAll('button.faq__q')];
+  assert.deepEqual(buttons.map(questionLabel), [DND_QUESTION.en]);
+  assert.equal(buttons[0]?.getAttribute('aria-expanded'), 'true');
+  unmount(page);
+  setWindowUrl('http://localhost/faq');
 });

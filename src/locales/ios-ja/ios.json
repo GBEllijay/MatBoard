@@ -37,7 +37,13 @@
   "youCanTypeACompetitorNameOnThe": "スコアボードで選手の名前を入力するか、Bracket Rosterから選べます。",
   "advantageUnlockFine": "Advantage Unlockは{{price}}の買い切りです。",
   "advantageMonthlyFine": "Advantage Monthlyは{{price}}です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。",
-  "appStoreFaqAutoPenaltyQ": "18. スコアは何が自動で入りますか？",
+  "appStoreFaqDoNotDisturbQ": "電話でラウンドや試合が中断されないようにするには？",
+  "appStoreFaqDoNotDisturbA": "クラスや大会の前に、おやすみモードをオンにしてみてください。画面の右上隅から下にスワイプし、「集中モード」をタップしてから「おやすみモード」をタップします。ほとんどの電話や通知が鳴らなくなるので、タイマーやスコアボードが邪魔されにくくなります。大事なイベントの前に、お使いのスマートフォンで一度試しておくと安心です。終わったらオフに戻してください。",
+  "appStoreFaqWhatIsThisAppQ": "これはどんなアプリですか？",
+  "appStoreFaqWhatIsThisAppA": "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software（App Storeでの名前はAdvantage BJJ Scoreboard）は、Advantage App, LLCのiPhoneアプリです。ブラジリアン柔術のスコアボード、ラウンドタイマー、模擬トーナメントのトーナメント表、Bracket Rosterが使えます。Bracket Rosterは選手名簿をこのデバイスに保存し、表計算用のCSVファイルとして書き出せます。",
+  "appStoreFaqRosterStoredQ": "Bracket Rosterはどこに保存されますか？",
+  "appStoreFaqRosterStoredA": "このiPhoneの中だけです。Bracket Rosterの項目はアプリのデバイス内ストレージに保存され、そのストレージの内容がAdvantage App, LLCに送信されることはありません。Bracket Rosterの項目は表計算用のCSVファイルとして書き出せます。単独で書き出す方法はこれだけです。",
+  "appStoreFaqAutoPenaltyQ": "スコアは何が自動で入りますか？",
   "appStoreFaqAutoPenaltyA0": "ポイントとアドバンテージは手で入れます。自動で入るのは、コントローラーの任意のスイッチ「ペナルティの自動計算と失格」だけです。最初はオンです。オフにすると、ペナルティは数えて表示するだけです。アドバンテージ、ポイント、失格は審判が手で入れます。",
   "appStoreFaqAutoPenaltyA1": "オンのとき、アプリはこの順番を使います。大人とジュブナイル（16歳以上）は、1回目は記録のみ、2回目は相手にアドバンテージ1、3回目は相手に2ポイント、4回目は失格で試合が終わります。15歳未満は、2回目は相手にアドバンテージ1、3回目・4回目・5回目はそれぞれ相手に2ポイント、6回目は失格で試合が終わります。"
 }
