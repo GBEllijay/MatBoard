@@ -92,7 +92,8 @@ export const TIMER_SIRI_GROUPS: SiriPhraseGroup[] = [
 
 const COLORS = ['Blue', 'White'];
 const POINT_WORDS = ['two', 'three', 'four'];
-const MARKS = ['advantage', 'ad', 'win by submission', 'win by points', 'win by decision'];
+const MARKS = ['advantage', 'ad'];
+const WINS = ['wins by submission', 'wins by points', 'wins by decision'];
 
 export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   {
@@ -119,10 +120,11 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   },
   {
     heading: 'Advantage, penalty, win, and DQ',
-    note: 'Advantage for white side keeps white from being dropped next to the app name. Penalty white and white penalty add a penalty. Disqualify white, white DQ, and white disqualification disqualify that side. Blue uses the same words.',
+    note: 'Advantage for white side keeps white from being dropped next to the app name. Penalty white and white penalty add a penalty. Disqualify white, white DQ, and white disqualification disqualify that side. White wins by submission, white wins by points, and white wins by decision record that win. Blue uses the same words.',
     lines: [
       ...['Advantage', 'Ad'].flatMap((mark) => ['blue side', 'white side'].flatMap((color) => onIn(`${mark} for ${color}`))),
       ...COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
+      ...COLORS.flatMap((color) => WINS.flatMap((win) => onIn(`${color} ${win}`))),
       ...COLORS.flatMap((color) => onIn(`${color} penalty`)),
       ...['blue', 'white'].flatMap((color) => onIn(`Penalty ${color}`)),
       ...['blue', 'white'].flatMap((color) => onIn(`Disqualify ${color}`)),

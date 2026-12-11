@@ -400,3 +400,23 @@ test('a Siri penalty and a Siri DQ for each side reach the store with the ladder
   assert.equal(getMatch().outcome?.call, 'dq');
   assert.equal(getMatch().outcome?.side, 'white');
 });
+
+test('a Siri win for each side and each method reaches the store', () => {
+  freshBoard();
+  const calls = [
+    ['board win blue submission', 'blue', 'submission', 'BLUE WIN SUBMISSION'],
+    ['board win white submission', 'white', 'submission', 'WHITE WIN SUBMISSION'],
+    ['board win blue points', 'blue', 'points', 'BLUE WIN POINTS'],
+    ['board win white points', 'white', 'points', 'WHITE WIN POINTS'],
+    ['board win blue decision', 'blue', 'decision', 'BLUE WIN DECISION'],
+    ['board win white decision', 'white', 'decision', 'WHITE WIN DECISION'],
+  ] as const;
+  for (const [command, side, method, label] of calls) {
+    dispatchMatch({ type: 'resetScores' });
+    assert.equal(applyScoreboardCommand(command)?.label, label, command);
+    const outcome = getMatch().outcome;
+    assert.equal(outcome?.call, 'win', command);
+    assert.equal(outcome?.side, side, command);
+    assert.equal(outcome && outcome.call === 'win' ? outcome.method : '', method, command);
+  }
+});

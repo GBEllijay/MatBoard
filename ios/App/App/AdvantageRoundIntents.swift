@@ -424,6 +424,8 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
                 "\(\.$foul) in \(.applicationName)",
                 "\(\.$dq) on \(.applicationName)",
                 "\(\.$dq) in \(.applicationName)",
+                "\(\.$win) on \(.applicationName)",
+                "\(\.$win) in \(.applicationName)",
             ],
             shortTitle: "Score mark",
             systemImageName: "flag"
@@ -497,9 +499,7 @@ public enum ScorePointsCall: String, AppEnum {
 @available(iOS 17.0, *)
 public enum ScoreMarkCall: String, AppEnum {
     case blueAdvantage, blueAd
-    case blueWinSubmission, blueWinPoints, blueWinDecision
     case whiteAdvantage, whiteAd
-    case whiteWinSubmission, whiteWinPoints, whiteWinDecision
     case advantageForBlue, adForBlue
     case advantageForWhite, adForWhite
 
@@ -507,14 +507,8 @@ public enum ScoreMarkCall: String, AppEnum {
     public static var caseDisplayRepresentations: [ScoreMarkCall: DisplayRepresentation] = [
         .blueAdvantage: DisplayRepresentation(title: "Blue advantage", synonyms: ["Blew advantage"]),
         .blueAd: DisplayRepresentation(title: "Blue ad", synonyms: ["Blew ad"]),
-        .blueWinSubmission: DisplayRepresentation(title: "Blue win by submission", synonyms: ["Blew win by submission"]),
-        .blueWinPoints: DisplayRepresentation(title: "Blue win by points", synonyms: ["Blew win by points"]),
-        .blueWinDecision: DisplayRepresentation(title: "Blue win by decision", synonyms: ["Blew win by decision"]),
         .whiteAdvantage: DisplayRepresentation(title: "White advantage"),
         .whiteAd: DisplayRepresentation(title: "White ad"),
-        .whiteWinSubmission: DisplayRepresentation(title: "White win by submission"),
-        .whiteWinPoints: DisplayRepresentation(title: "White win by points"),
-        .whiteWinDecision: DisplayRepresentation(title: "White win by decision"),
         .advantageForBlue: DisplayRepresentation(title: "Advantage for blue side"),
         .adForBlue: DisplayRepresentation(title: "Ad for blue side"),
         .advantageForWhite: DisplayRepresentation(title: "Advantage for white side"),
@@ -528,17 +522,42 @@ public enum ScoreMarkCall: String, AppEnum {
             return "board advantage blue"
         case .whiteAdvantage, .whiteAd, .advantageForWhite, .adForWhite:
             return "board advantage white"
-        case .blueWinSubmission:
+        }
+    }
+}
+
+/// Win phrases are not advantage values. "Wins" is the word a referee says.
+/// "White wins" and "White win" are not registered: each is the start of
+/// "White wins by submission". One phrase per method, and none starts another.
+@available(iOS 17.0, *)
+public enum WinCall: String, AppEnum {
+    case blueSubmission, whiteSubmission
+    case bluePoints, whitePoints
+    case blueDecision, whiteDecision
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Win")
+    public static var caseDisplayRepresentations: [WinCall: DisplayRepresentation] = [
+        .blueSubmission: DisplayRepresentation(title: "Blue wins by submission"),
+        .whiteSubmission: DisplayRepresentation(title: "White wins by submission"),
+        .bluePoints: DisplayRepresentation(title: "Blue wins by points"),
+        .whitePoints: DisplayRepresentation(title: "White wins by points"),
+        .blueDecision: DisplayRepresentation(title: "Blue wins by decision"),
+        .whiteDecision: DisplayRepresentation(title: "White wins by decision"),
+    ]
+
+    var command: String {
+        switch self {
+        case .blueSubmission:
             return "board win blue submission"
-        case .blueWinPoints:
-            return "board win blue points"
-        case .blueWinDecision:
-            return "board win blue decision"
-        case .whiteWinSubmission:
+        case .whiteSubmission:
             return "board win white submission"
-        case .whiteWinPoints:
+        case .bluePoints:
+            return "board win blue points"
+        case .whitePoints:
             return "board win white points"
-        case .whiteWinDecision:
+        case .blueDecision:
+            return "board win blue decision"
+        case .whiteDecision:
             return "board win white decision"
         }
     }
@@ -709,19 +728,25 @@ public struct ScoreMarkIntent: AppIntent {
     @Parameter(title: "Disqualification")
     public var dq: DqCall?
 
+    @Parameter(title: "Win")
+    public var win: WinCall?
+
     public init() {
         self.mark = nil
         self.foul = nil
         self.dq = nil
+        self.win = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
         let command: String
-        if let foul, dq == nil, mark == nil {
+        if let foul, dq == nil, win == nil, mark == nil {
             command = foul.command
-        } else if let dq, foul == nil, mark == nil {
+        } else if let dq, foul == nil, win == nil, mark == nil {
             command = dq.command
-        } else if let mark, foul == nil, dq == nil {
+        } else if let win, foul == nil, dq == nil, mark == nil {
+            command = win.command
+        } else if let mark, foul == nil, dq == nil, win == nil {
             command = mark.command
         } else {
             return .result(dialog: AdvantageSiriDialog.missed)

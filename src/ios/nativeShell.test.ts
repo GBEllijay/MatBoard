@@ -215,7 +215,7 @@ test('native haptics, idle timer, share sheet, and round shortcuts are in the iO
     const count = (block.match(/\\\(\.applicationName\)/g) ?? []).length;
     assert.ok(count > 0 && count <= 10);
   }
-  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 57);
+  assert.equal((intents.match(/\\\(\.applicationName\)/g) ?? []).length, 59);
   assert.match(intents, /points\.queued/);
   assert.match(intents, /board points blue 2/);
   assert.match(intents, /board points white 4/);

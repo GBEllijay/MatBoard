@@ -148,6 +148,12 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(markAction, /case \.disqualifyBlue, \.blueDq, \.blueDisqualification, \.blueTechnical:\s*return "board dq blue technical"/);
   assert.match(markAction, /case \.whiteMedical:\s*return "board dq white medical"/);
   assert.match(markAction, /case \.blueMedical:\s*return "board dq blue medical"/);
+  assert.match(markAction, /case \.whiteSubmission:\s*return "board win white submission"/);
+  assert.match(markAction, /case \.blueSubmission:\s*return "board win blue submission"/);
+  assert.match(markAction, /case \.whitePoints:\s*return "board win white points"/);
+  assert.match(markAction, /case \.bluePoints:\s*return "board win blue points"/);
+  assert.match(markAction, /case \.whiteDecision:\s*return "board win white decision"/);
+  assert.match(markAction, /case \.blueDecision:\s*return "board win blue decision"/);
   assert.match(markAction, /case \.whiteAdvantage, \.whiteAd, \.advantageForWhite, \.adForWhite:\s*return "board advantage white"/);
   assert.match(markAction, /case \.blueAdvantage, \.blueAd, \.advantageForBlue, \.adForBlue:\s*return "board advantage blue"/);
   assert.equal(markAction.includes('default:'), false);
@@ -214,7 +220,12 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'Blue DQ on Advantage',
     'White disqualification on Advantage',
     'Blue disqualification on Advantage',
-    'White win by submission on Advantage',
+    'White wins by submission on Advantage',
+    'Blue wins by submission on Advantage',
+    'White wins by points on Advantage',
+    'Blue wins by points on Advantage',
+    'White wins by decision on Advantage',
+    'Blue wins by decision on Advantage',
     'Start the match on Advantage',
     'Pause the match on Advantage',
     'Reset the match on Advantage',
@@ -245,6 +256,10 @@ test('the round timer lists only timer phrases, and the match controller lists o
   assert.equal(board.includes('Penalty for white side on Advantage'), false);
   assert.equal(board.includes('Blue DQ medical on Advantage'), false);
   assert.equal(board.includes('White penalties on Advantage'), false);
+  assert.equal(board.includes('White win by submission on Advantage'), false);
+  assert.equal(board.includes('White wins on Advantage'), false);
+  assert.equal(board.includes('White win on Advantage'), false);
+  assert.equal(board.includes('Blue wins on Advantage'), false);
 });
 
 test('penalty and DQ phrases do not collide with advantage phrases, and the phrase cap holds', () => {
@@ -263,12 +278,26 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
   }
   const foul = enums.get('FoulCall') ?? [];
   const dq = enums.get('DqCall') ?? [];
+  const win = enums.get('WinCall') ?? [];
   const mark = enums.get('ScoreMarkCall') ?? [];
+  const points = enums.get('ScorePointsCall') ?? [];
   assert.ok(foul.length >= 4);
   assert.ok(dq.length >= 10);
-  assert.equal(mark.some((lead) => /penalty/i.test(lead)), false);
+  assert.deepEqual(
+    win,
+    [
+      'Blue wins by submission',
+      'White wins by submission',
+      'Blue wins by points',
+      'White wins by points',
+      'Blue wins by decision',
+      'White wins by decision',
+    ],
+  );
+  assert.equal(mark.some((lead) => /penalty|win/i.test(lead)), false);
   assert.equal(foul.some((lead) => /advantage|for (blue|white) side/i.test(lead)), false);
-  assert.equal(dq.some((lead) => /advantage|penalty/i.test(lead)), false);
+  assert.equal(dq.some((lead) => /advantage|penalty|win/i.test(lead)), false);
+  assert.equal(win.some((lead) => /^(blue|white) wins?$/i.test(lead)), false);
 
   function prefixPairs(left: string[], right: string[]): string[] {
     const hits: string[] = [];
@@ -286,9 +315,14 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
   }
   assert.deepEqual(prefixPairs(foul, foul), []);
   assert.deepEqual(prefixPairs(dq, dq), []);
+  assert.deepEqual(prefixPairs(win, win), []);
   assert.deepEqual(prefixPairs(foul, mark), []);
   assert.deepEqual(prefixPairs(dq, mark), []);
+  assert.deepEqual(prefixPairs(win, mark), []);
   assert.deepEqual(prefixPairs(foul, dq), []);
+  assert.deepEqual(prefixPairs(win, foul), []);
+  assert.deepEqual(prefixPairs(win, dq), []);
+  assert.deepEqual(prefixPairs(win, points), []);
 
   const names = new Set<string>();
   const display = plist.match(/<key>CFBundleDisplayName<\/key>\s*<string>([^<]+)<\/string>/);
@@ -302,6 +336,7 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
     mark: 'ScoreMarkCall',
     foul: 'FoulCall',
     dq: 'DqCall',
+    win: 'WinCall',
     action: 'ScoreCall',
     change: 'ClockNudge',
   };
