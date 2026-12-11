@@ -5,10 +5,12 @@ import {
   DEFAULT_GRANDMASTER_POINTS_THRESHOLD,
   DEFAULT_GRANDMASTER_PREFS,
   LEGACY_GRANDMASTER_PREFS_KEY,
+  grandmasterCheerCause,
   grandmasterMatchComplete,
   grandmasterOnScoreboard,
   grandmasterPrefsFromStored,
   matchGrandmasterView,
+  stepGrandmasterCheer,
   parseGrandmasterPrefs,
   parseGrandmasterThreshold,
   refereeDecisionWin,
@@ -170,4 +172,49 @@ test('a cheer switch saved under the previous key stays on, then is stored under
   });
   assert.equal(preferNew.enabled, false);
   assert.equal(preferNew.pointsThreshold, 4);
+});
+
+test('points means the points number, and a paused mid-match does not cheer', () => {
+  const prefs = { ...DEFAULT_GRANDMASTER_PREFS, enabled: true, onWin: true, onPoints: true, pointsThreshold: 10 };
+  const mid = {
+    ...base,
+    prefs,
+    bluePoints: 2,
+    whitePoints: 5,
+    matchComplete: false,
+  };
+  assert.equal(grandmasterCheerCause(mid), null);
+  assert.equal(matchGrandmasterView(mid).show, false);
+  assert.equal(
+    grandmasterCheerCause({ ...mid, bluePoints: 2, whitePoints: 5, matchComplete: true }),
+    null,
+    '2 and 5 are not over 10, even when advantages and penalties on the mat are high',
+  );
+  assert.equal(grandmasterCheerCause({ ...mid, matchComplete: true, whitePoints: 11 }), 'points');
+  assert.equal(grandmasterCheerCause({ ...mid, outcome: win('white'), whitePoints: 5 }), 'win');
+});
+
+test('opening a saved match does not cheer, a live win cheers once, and match-end points cheer once', () => {
+  const savedWin = stepGrandmasterCheer(null, { serial: 1, cause: 'win' });
+  assert.equal(savedWin.show, false);
+  const stillThere = stepGrandmasterCheer(savedWin.watch, { serial: 1, cause: 'win' });
+  assert.equal(stillThere.show, false);
+
+  const opened = stepGrandmasterCheer(null, { serial: 4, cause: null });
+  assert.equal(opened.show, false);
+  const won = stepGrandmasterCheer(opened.watch, { serial: 4, cause: 'win' });
+  assert.equal(won.show, true);
+  const again = stepGrandmasterCheer(won.watch, { serial: 4, cause: 'win' });
+  assert.equal(again.show, true);
+  const settingsOff = stepGrandmasterCheer(again.watch, { serial: 4, cause: null });
+  assert.equal(settingsOff.show, false);
+  const settingsOn = stepGrandmasterCheer(settingsOff.watch, { serial: 4, cause: 'win' });
+  assert.equal(settingsOn.show, true, 'turning the switch back on does not start a second bout');
+
+  const quiet = stepGrandmasterCheer(null, { serial: 2, cause: null });
+  const ended = stepGrandmasterCheer(quiet.watch, { serial: 2, cause: 'points' });
+  assert.equal(ended.show, true);
+  assert.equal(stepGrandmasterCheer(ended.watch, { serial: 2, cause: 'points' }).show, true);
+  const reopened = stepGrandmasterCheer(null, { serial: 2, cause: 'points' });
+  assert.equal(reopened.show, false, 'coming back to a finished bout does not play it again');
 });

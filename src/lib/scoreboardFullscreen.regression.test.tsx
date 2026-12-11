@@ -4,7 +4,7 @@ import { Window } from 'happy-dom';
 import { act, createElement, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { ControllerFullscreenButton, FullscreenField } from '../components/FullscreenToggle.tsx';
+import { ControllerFullscreenButton } from '../components/FullscreenToggle.tsx';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen.ts';
 import { dispatchMatch, getMatch } from '../lib/matchStore.ts';
 import { MatchControllerPage } from '../pages/MatchController.tsx';
@@ -129,33 +129,12 @@ test('fullscreen toggle stays off when the request fails and turns on only when 
   fs.fail = true;
   fs.element = null;
   fs.enabled = true;
-  const field = mount(createElement(FullscreenField));
+  const opened: string[] = [];
+  const chip = mount(createElement(ControllerFullscreenButton, { onOpen: () => opened.push('display') }));
   await settle();
-  const box = field.host.querySelector('input[type="checkbox"]');
-  assert.equal(box?.tagName, 'INPUT');
-  if (!(box instanceof HTMLElement) || !('checked' in box)) throw new Error('fullscreen checkbox missing');
-  assert.equal(box.checked, false);
-  await click(box);
-  assert.equal(box.checked, false);
-  assert.equal(Boolean(document.fullscreenElement), false);
-
-  fs.fail = false;
-  await click(box);
-  assert.equal(box.checked, true);
-  assert.equal(box.labels?.[0]?.textContent?.includes('Exit fullscreen') || field.host.textContent?.includes('Exit fullscreen'), true);
-  await click(box);
-  assert.equal(box.checked, false);
-  await field.done();
-
-  fs.enabled = false;
-  fs.element = null;
-  const hidden = mount(createElement(FullscreenField));
-  await settle();
-  assert.equal(hidden.host.querySelector('input'), null);
-  const chip = mount(createElement(ControllerFullscreenButton));
-  await settle();
-  assert.equal(buttonsNamed(chip.host, 'Fullscreen').length, 0);
-  await hidden.done();
+  assert.equal(buttonsNamed(chip.host, 'Fullscreen').length, 1);
+  await click(buttonNamed(chip.host, 'Fullscreen'));
+  assert.deepEqual(opened, ['display']);
   await chip.done();
 
   fs.enabled = true;
@@ -200,7 +179,8 @@ test('web controller swaps Cast for Full screen, keeps the bout controls, and do
   assert.ok(scrolls > 0, 'the name is scrolled into view without being focused');
   assert.equal(buttonsNamed(mounted.host, 'Cast').length, 0);
   assert.equal(buttonsNamed(mounted.host, 'Fullscreen').length, 1);
-  assert.equal(buttonNamed(mounted.host, 'Fullscreen').getAttribute('aria-pressed'), 'false');
+  assert.equal(mounted.host.querySelector('legend')?.textContent === 'Fullscreen', false);
+  assert.equal([...mounted.host.querySelectorAll('legend')].some((el) => el.textContent?.trim() === 'Fullscreen'), false);
 
   await click(buttonNamed(mounted.host, 'Start'));
   assert.equal(getMatch().running, true);
@@ -232,20 +212,6 @@ test('web controller swaps Cast for Full screen, keeps the bout controls, and do
   assert.equal(getMatch().running, false);
   assert.equal(getMatch().remainingMs, getMatch().durationMs);
 
-  fs.fail = true;
-  const entersBeforeFail = fs.enters;
-  await click(buttonNamed(mounted.host, 'Fullscreen'));
-  assert.ok(fs.enters > entersBeforeFail);
-  assert.equal(buttonNamed(mounted.host, 'Fullscreen').getAttribute('aria-pressed'), 'false');
-  assert.equal(document.fullscreenElement, null);
-
-  fs.fail = false;
-  await click(buttonNamed(mounted.host, 'Fullscreen'));
-  assert.equal(buttonNamed(mounted.host, 'Exit fullscreen').getAttribute('aria-pressed'), 'true');
-  assert.equal(document.fullscreenElement, document.documentElement);
-  await click(buttonNamed(mounted.host, 'Exit fullscreen'));
-  assert.equal(document.fullscreenElement, null);
-
   fs.opened = [];
   fs.enters = 0;
   await click(buttonNamed(mounted.host, 'Display'));
@@ -254,6 +220,17 @@ test('web controller swaps Cast for Full screen, keeps the bout controls, and do
   assert.match(fs.opened[0], /matboard-display|\/match/);
   assert.equal(fs.enters, 0);
   assert.match(router.state.location.pathname, /\/match\/control/);
+
+  fs.fail = true;
+  fs.enters = 0;
+  fs.element = null;
+  await click(buttonNamed(mounted.host, 'Fullscreen'));
+  await settle();
+  assert.ok(fs.enters > 0, 'fullscreen is requested inside the tap');
+  assert.equal(document.fullscreenElement, null);
+  assert.equal(router.state.location.pathname, '/match');
+  assert.equal((router.state.location.state as { displayFullscreen?: boolean } | null)?.displayFullscreen, true);
+  assert.equal(mounted.host.textContent?.includes('scoreboard'), true);
   await mounted.done();
 });
 

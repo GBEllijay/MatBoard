@@ -68,6 +68,9 @@ function iosVoiceStub(): Plugin {
     resolveId(id) {
       const normalized = id.replaceAll('\\', '/');
       if (normalized.includes('/VoiceCommandsToggle')) return stub;
+      if (normalized.includes('/ScoreboardVoiceHelp')) {
+        return fileURLToPath(new URL('./src/ios/scoreboardVoiceHelpStub.tsx', import.meta.url));
+      }
       return undefined;
     },
   };

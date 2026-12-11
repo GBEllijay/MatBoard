@@ -38,6 +38,7 @@ hits = []
 files = 0
 bytes_total = 0
 js_parts = []
+text_parts = []
 for dirpath, _, names in os.walk(root):
     for name in names:
         full = os.path.join(dirpath, name)
@@ -58,6 +59,7 @@ for dirpath, _, names in os.walk(root):
             text = text.replace(token, '')
         if ext == '.js':
             js_parts.append(text)
+        text_parts.append(text)
         for label, pattern in patterns:
             match = pattern.search(text)
             if not match:
@@ -88,6 +90,18 @@ blob = '\n'.join(js_parts)
 for marker in ('sounds/combate.mp3', 'sounds/parou-stop-gaming-mic.mp3', 'AudioContext', 'matboard.audio.v1'):
     if marker not in blob:
         hits.append(f'audio module missing {marker}')
+
+voice_markers = (
+    'scratch that',
+    'no wake word',
+    'blue three',
+    'timer plus',
+    'blue minus',
+)
+voice_text = '\n'.join(text_parts)
+for marker in voice_markers:
+    if marker in voice_text:
+        hits.append(f'scoreboard voice copy in iOS bundle: {marker}')
 
 print(f'bundle files: {files}')
 print(f'bundle bytes: {bytes_total}')

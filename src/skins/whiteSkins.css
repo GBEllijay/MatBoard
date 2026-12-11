@@ -120,7 +120,7 @@
   }
 
   .scoreboard-skin--old-school.display > .bout--blue {
-    padding-top: calc(2.75rem + var(--safe-t));
+    padding-top: 0.55rem;
   }
 
   .scoreboard-skin--old-school.display .bout__who h1 {
@@ -343,8 +343,9 @@
 }
 
 @media (max-width: 820px) and (orientation: portrait) and (min-height: 521px) {
-  .scoreboard-skin--clean-mat-broadcast.display > .bout--blue {
-    padding-top: calc(2.75rem + var(--safe-t));
+  .scoreboard-skin--clean-mat-broadcast.display > .bout--blue,
+  .scoreboard-skin--clean-mat-broadcast.display > .bout--white {
+    padding-top: 0.7rem;
   }
 
   .scoreboard-skin--clean-mat-broadcast.display .bout__who h1 {
@@ -644,7 +645,7 @@
   }
 
   .scoreboard-skin--split-flap-pro.display > .bout--blue {
-    padding-top: calc(2.75rem + var(--safe-t));
+    padding-top: 0.55rem;
   }
 
   .scoreboard-skin--split-flap-pro.display .bout__who h1 {
@@ -821,8 +822,9 @@
 }
 
 @media (max-width: 820px) and (orientation: portrait) and (min-height: 521px) {
-  .scoreboard-skin--high-contrast-daylight.display > .bout--blue {
-    padding-top: calc(2.75rem + var(--safe-t));
+  .scoreboard-skin--high-contrast-daylight.display > .bout--blue,
+  .scoreboard-skin--high-contrast-daylight.display > .bout--white {
+    padding-top: 0.7rem;
   }
 
   .scoreboard-skin--high-contrast-daylight.display .bout__who h1 {

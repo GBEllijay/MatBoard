@@ -4,7 +4,14 @@ import test from 'node:test';
 import { isIncluded } from './backup/registry.ts';
 import { BACKUP_REGISTRY } from './backup/registry.ts';
 import { readIosWhiteBuild } from './iosWhiteBuild.ts';
-import { acceptVoiceFinals, createVoiceListenController, type VoiceRecognition, type VoiceResultEvent } from './voiceListen.ts';
+import {
+  acceptVoiceFinals,
+  chooseVoiceTranscript,
+  createVoiceListenController,
+  type VoiceFinalMemory,
+  type VoiceRecognition,
+  type VoiceResultEvent,
+} from './voiceListen.ts';
 import {
   VOICE_AUTO_OFF_MS,
   VOICE_COMMANDS_KEY,
@@ -159,6 +166,7 @@ test('recognition stops on hide, restarts after silence only while still listeni
   assert.equal(made[0].continuous, true);
   assert.equal(made[0].interimResults, false);
   assert.equal(made[0].lang, 'en-US');
+  assert.equal(made[0].maxAlternatives, 5);
 
   made[0].fireResult('Advantage');
   made[0].fireResult('advantageous start', 1);
@@ -214,20 +222,22 @@ test('a final phrase at index 0 is not dropped, and the same delivery does not r
     resultIndex: index,
     results: [{ isFinal: true, 0: { transcript } }],
   });
-  assert.deepEqual(acceptVoiceFinals(event('Advantage, start'), phrases), ['Advantage, start']);
-  assert.deepEqual(acceptVoiceFinals(event('Advantage, start'), phrases), [], 'same index and phrase');
-  assert.deepEqual(acceptVoiceFinals(event('advantage pause'), phrases), ['advantage pause']);
-  assert.deepEqual(acceptVoiceFinals(event('Advantage, start'), phrases), ['Advantage, start'], 'the phrase counts again after a different one');
+  const texts = (event: VoiceResultEvent, memory: VoiceFinalMemory) =>
+    acceptVoiceFinals(event, memory).map((row) => row.transcript);
+  assert.deepEqual(texts(event('Advantage, start'), phrases), ['Advantage, start']);
+  assert.deepEqual(texts(event('Advantage, start'), phrases), [], 'same index and phrase');
+  assert.deepEqual(texts(event('advantage pause'), phrases), ['advantage pause']);
+  assert.deepEqual(texts(event('Advantage, start'), phrases), ['Advantage, start'], 'the phrase counts again after a different one');
   const grown = memory();
   assert.deepEqual(
-    acceptVoiceFinals(
+    texts(
       { resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'Advantage, start' } }] },
       grown,
     ),
     ['Advantage, start'],
   );
   assert.deepEqual(
-    acceptVoiceFinals(
+    texts(
       {
         resultIndex: 0,
         results: [
@@ -283,6 +293,114 @@ test('a final phrase at index 0 is not dropped, and the same delivery does not r
   assert.deepEqual(listening, [true], 'onaudiostart shows the Listening label');
 });
 
+test('a referee pair in any alternative is accepted, and the Heard line uses the command', () => {
+  assert.equal(chooseVoiceTranscript([{ transcript: 'blue three', confidence: 0.91 }, { transcript: 'paro stop', confidence: 0.4 }])?.transcript, 'blue three');
+  assert.equal(chooseVoiceTranscript([{ transcript: 'power stop', confidence: 0.9 }, { transcript: 'paro stop', confidence: 0.22 }])?.transcript, 'paro stop');
+  assert.equal(chooseVoiceTranscript([{ transcript: 'power stop', confidence: 0.9 }, { transcript: 'paro stop', confidence: 0.22 }])?.confidence, null);
+  assert.equal(chooseVoiceTranscript([{ transcript: 'peru fight', confidence: 0.8 }, { transcript: 'fight', confidence: 0.4 }])?.transcript, 'peru fight');
+  assert.equal(chooseVoiceTranscript([{ transcript: 'bureau', confidence: 0.7 }, { transcript: 'start', confidence: 0.6 }])?.transcript, 'bureau');
+  assert.equal(chooseVoiceTranscript([{ transcript: 'arrow', confidence: 0.8 }, { transcript: 'bureau stop', confidence: 0.15 }])?.transcript, 'bureau stop');
+
+  let now = 2_000;
+  const made: FakeRecognition[] = [];
+  const commands: string[] = [];
+  const heard: string[] = [];
+  const interpreted: Array<{ transcript: string; confidence: number | null }> = [];
+  const controller = createVoiceListenController({
+    now: () => now,
+    visible: () => true,
+    createRecognition: () => {
+      const fake = new FakeRecognition();
+      made.push(fake);
+      return fake;
+    },
+    onCommand: (command) => commands.push(command),
+    onListening: () => undefined,
+    onHeard: (transcript) => heard.push(transcript),
+    interpret: (transcript, confidence) => interpreted.push({ transcript, confidence }),
+  });
+  controller.arm(now);
+  made[0].onresult?.({
+    resultIndex: 0,
+    results: [{
+      isFinal: true,
+      length: 2,
+      0: { transcript: 'power stop', confidence: 0.88 },
+      1: { transcript: 'paro stop', confidence: 0.21 },
+    }],
+  });
+  assert.deepEqual(heard, ['Parou, stop']);
+  assert.deepEqual(interpreted, [{ transcript: 'paro stop', confidence: null }]);
+  assert.deepEqual(commands, [], 'the scoreboard path does not also run the round-timer command');
+
+  made[0].onresult?.({
+    resultIndex: 0,
+    results: [{
+      isFinal: true,
+      length: 2,
+      0: { transcript: 'blue three', confidence: 0.93 },
+      1: { transcript: 'bottle stop', confidence: 0.4 },
+    }],
+  });
+  assert.deepEqual(heard.at(-1), 'blue three');
+  assert.deepEqual(interpreted.at(-1), { transcript: 'blue three', confidence: 0.93 });
+
+  made[0].onresult?.({
+    resultIndex: 0,
+    results: [{
+      isFinal: true,
+      length: 2,
+      0: { transcript: 'pharaoh fight', confidence: 0.7 },
+      1: { transcript: 'fight', confidence: 0.5 },
+    }],
+  });
+  assert.equal(interpreted.at(-1)?.transcript, 'pharaoh fight');
+  assert.deepEqual(commands, []);
+
+  const timerHeard: string[] = [];
+  const timerCommands: string[] = [];
+  const timer = createVoiceListenController({
+    now: () => now,
+    visible: () => true,
+    createRecognition: () => {
+      const fake = new FakeRecognition();
+      made.push(fake);
+      return fake;
+    },
+    onCommand: (command) => timerCommands.push(command),
+    onListening: () => undefined,
+    onHeard: (transcript) => timerHeard.push(transcript),
+  });
+  timer.arm(now);
+  const timerRec = made[made.length - 1];
+  timerRec.onresult?.({
+    resultIndex: 0,
+    results: [{
+      isFinal: true,
+      length: 2,
+      0: { transcript: 'arrow', confidence: 0.8 },
+      1: { transcript: 'bureau stop', confidence: 0.2 },
+    }],
+  });
+  assert.deepEqual(timerCommands, ['stop']);
+  assert.deepEqual(timerHeard, ['Parou, stop']);
+  timerRec.onresult?.({
+    resultIndex: 0,
+    results: [{
+      isFinal: true,
+      length: 2,
+      0: { transcript: 'peru', confidence: 0.6 },
+      1: { transcript: 'start', confidence: 0.55 },
+    }],
+  });
+  assert.deepEqual(timerCommands, ['stop'], 'a Parou-like word, or start beside it, does not start the clock');
+  timerRec.onresult?.({
+    resultIndex: 0,
+    results: [{ isFinal: true, 0: { transcript: 'Advantage, start', confidence: 0.9 } }],
+  });
+  assert.deepEqual(timerCommands, ['stop', 'start']);
+});
+
 test('continuous mode that ends with no results falls back to one-shot sessions', () => {
   let now = 8_000;
   let failStart = false;
@@ -328,7 +446,7 @@ test('continuous mode that ends with no results falls back to one-shot sessions'
   assert.equal(made[4].continuous, false, 'the fallback restarts after each result');
   made[4].fireResult('Advantage, next round', 0);
   assert.deepEqual(commands, ['reset', 'next round']);
-  assert.ok(errors.includes('no-speech'));
+  assert.equal(errors.includes('no-speech'), false, 'a quiet Chrome end is not shown as a failure');
 
   const before = made.length;
   made[made.length - 1].fireError('service-not-allowed');
@@ -374,6 +492,17 @@ test('one tap turns listening on or off, and a saved preference does not look on
   });
 });
 
+test('a referee pair runs the round timer, and one word does not', () => {
+  assert.equal(parseVoiceCommand('combate fight'), 'start');
+  assert.equal(parseVoiceCommand('fight combate'), 'start');
+  assert.equal(parseVoiceCommand('Parou, stop!'), 'stop');
+  assert.equal(parseVoiceCommand('stop parou'), 'stop');
+  assert.equal(parseVoiceCommand('fight'), null);
+  assert.equal(parseVoiceCommand('combate'), null);
+  assert.equal(parseVoiceCommand('parou'), null);
+  assert.equal(parseVoiceCommand('Advantage, start'), 'start');
+});
+
 test('spoken commands map onto the timer buttons', () => {
   assert.equal(voiceTimerAction('start', { running: false }), 'start');
   assert.equal(voiceTimerAction('resume', { running: false }), 'start');
@@ -414,7 +543,7 @@ test('the switch preference round-trips and the copy names the browser', () => {
   assert.equal(readVoiceCommandsEnabled(storage), true);
   writeVoiceCommandsEnabled(storage, false);
   assert.equal(readVoiceCommandsEnabled(storage), false);
-  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Tap the switch once/);
+  assert.match(VOICE_COMMANDS_SWITCH_COPY, /Tap the checkbox once/);
   assert.match(VOICE_COMMANDS_SWITCH_COPY, /blue Listening/);
   assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage, start/);
   assert.match(VOICE_COMMANDS_SWITCH_COPY, /Advantage, next round/);
@@ -425,7 +554,7 @@ test('the switch preference round-trips and the copy names the browser', () => {
   assert.equal(timerCopy.voiceSwitch, VOICE_COMMANDS_SWITCH_COPY);
   assert.equal(timerCopy.tapTheSwitchToListenDuringThisVisit, 'Tap to start listening');
   assert.equal(timerCopy.voiceHeard, 'Heard: {{phrase}}');
-  assert.match(helpCopy.turnOnVoiceCommandsThenSay, /Tap the switch once/);
+  assert.match(helpCopy.turnOnVoiceCommandsThenSay, /Tap the checkbox once/);
   assert.match(helpCopy.turnOnVoiceCommandsThenSay, /blue Listening/);
   assert.equal(
     timerCopy.voiceErrorService,

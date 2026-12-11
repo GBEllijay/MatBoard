@@ -3,7 +3,7 @@
 import { controllerFocusPath, type DisplayFocus } from './matchFocus';
 import { roundFromBracket } from './matchRound';
 import { rosterGymForName } from './rosterStore';
-import { dispatchMatch, getMatch, type OutcomeFlash, type Side } from './matchStore';
+import { dispatchMatch, getMatch, noteScoreboardBoardChanged, type OutcomeFlash, type Side } from './matchStore';
 import {
   inferScoreReason,
   outcomeBanner,
@@ -152,6 +152,7 @@ export function declareMatchOutcome(
       points: sanitizeBoutPoints(winnerPoints, loserPoints),
     });
   }
+  noteScoreboardBoardChanged();
   return true;
 }
 

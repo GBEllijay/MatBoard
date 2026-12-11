@@ -64,7 +64,7 @@ export function TrainingControllerPage() {
       openRoundsWindow(suite.fromSuite);
       return;
     }
-    if (!IOS_WHITE_BUNDLE && fullscreenSupported()) void requestPageFullscreen();
+    if (!IOS_WHITE_BUNDLE && fullscreenSupported()) void requestPageFullscreen().catch(() => undefined);
     navigate(roundsDisplayPath(suite.fromSuite), { state: ROUNDS_FULLSCREEN_STATE });
   };
 

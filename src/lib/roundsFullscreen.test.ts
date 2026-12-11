@@ -33,10 +33,10 @@ test('rounds display path keeps the suite origin', () => {
 test('controller keeps the desktop popup, the Rounds chip, and Open rounds on this device', () => {
   const src = read('src/pages/TrainingController.tsx');
   assert.match(src, /window\.open\(roundsDisplayPath\(fromSuite\), 'matboard-rounds', 'popup,noopener,noreferrer,width=1280,height=720'\)/);
-  assert.match(src, /className="chip chip--gold" onClick=\{openRounds\}>\s*Rounds\s*<\/button>/);
+  assert.match(src, /className="chip chip--gold" onClick=\{openRounds\}>\s*\{t\('timer:rounds'\)\}<\/button>/);
   assert.match(src, /onTitleClick=\{openRounds\}/);
   assert.match(src, /requestPageFullscreen\(\)/);
-  assert.match(src, /Open rounds on this device/);
+  assert.match(src, /t\('timer:openRoundsOnThisDevice'\)/);
   assert.match(src, /<TrainingOptions \/>/);
 });
 

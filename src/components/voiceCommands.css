@@ -20,6 +20,37 @@
   font-size: 0.78rem;
 }
 
+.voice-commands__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.voice-commands__chip input {
+  margin: 0;
+}
+
+.scoreboard-voice-flash {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.35em 0.55em;
+  border-radius: 0.2em;
+  background: rgba(0, 0, 0, 0.88);
+  color: #fff;
+  font-size: clamp(2.4rem, 8vw, 6.5rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0.4rem 1.4rem rgba(0, 0, 0, 0.45);
+}
+
 .training .voice-commands__live {
   position: absolute;
   top: calc(3.55rem + var(--safe-t));

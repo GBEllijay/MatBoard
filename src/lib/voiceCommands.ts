@@ -1,4 +1,5 @@
 import { readIosWhiteBuild } from './iosWhiteBuild.ts';
+import { refereeClockCommand } from './refereeClock.ts';
 
 /**
  * One phrase. Change this constant to switch the wake word, including to "Advantage Timer".
@@ -17,7 +18,7 @@ export const VOICE_COMMANDS = ['start', 'stop', 'pause', 'resume', 'reset', 'nex
 export type VoiceCommand = (typeof VOICE_COMMANDS)[number];
 
 export const VOICE_COMMANDS_SWITCH_COPY =
-  'Tap the switch once. Wait for the blue Listening label, then say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the checkbox once. Wait for the blue Listening label, then say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Say "Combate, fight!" to start the clock and "Parou, stop!" to stop it. The words are matched by how they sound, not only by spelling. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const VOICE_COMMANDS_PRIVACY =
   'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
@@ -71,6 +72,13 @@ export function nextVoiceSwitchState(state: VoiceSwitchState): VoiceSwitchState 
 /** Leaving the page forgets this visit's arm. The saved preference stays. */
 export function voiceUiAfterPageHide(state: VoiceSwitchState): VoiceSwitchState {
   return { enabled: state.enabled, armed: false };
+}
+
+/** Chrome ends a session for these. They are not a broken microphone. */
+const TRANSIENT_VOICE_ERRORS = new Set(['no-speech', 'aborted', 'network']);
+
+export function voiceErrorIsTransient(error: string): boolean {
+  return TRANSIENT_VOICE_ERRORS.has(error);
 }
 
 const VOICE_ERROR_KEYS: Record<string, string> = {
@@ -129,6 +137,8 @@ const COMMANDS_LONGEST_FIRST: readonly VoiceCommand[] = ['next round', 'resume',
  */
 export function parseVoiceCommand(transcript: string, wakeWord = VOICE_WAKE_WORD): VoiceCommand | null {
   const normalized = normalizeVoiceTranscript(transcript);
+  const referee = refereeClockCommand(normalized);
+  if (referee) return referee;
   const wake = normalizeVoiceTranscript(wakeWord);
   if (!wake) return null;
   const idx = wakeIndex(normalized, wake);

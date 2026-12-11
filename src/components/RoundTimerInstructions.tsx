@@ -1,5 +1,6 @@
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { t } from '../i18n/t.ts';
+import { ScoreboardVoiceHelp } from './ScoreboardVoiceHelp';
 
 
 /**
@@ -56,6 +57,7 @@ export function RoundTimerInstructions() {
       </ul>
       <p>
         {t('help:startAndResumeStartTheClockWhenIt')}</p>
+      <ScoreboardVoiceHelp />
     </section>
   );
 }

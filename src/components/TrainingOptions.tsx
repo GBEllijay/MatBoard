@@ -11,7 +11,6 @@ import { RoundEndAlertsToggle } from '../ios/RoundEndAlertsToggle';
 import { setTrainingSkin, visibleTrainingSkin } from '../lib/trainingSkin';
 import { TimerBackdropOptions } from './TimerBackdropOptions';
 import { TimerSkinPicker } from './TimerSkinPicker';
-import { FullscreenField } from './FullscreenToggle';
 import { VoiceCommandsField } from './VoiceCommandsToggle';
 import { TimerSiriHelp } from '../ios/SiriPhraseHelp';
 import { WheelPicker } from './WheelPicker';
@@ -158,7 +157,6 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
 
       <VoiceCommandsField />
       <TimerSiriHelp />
-      <FullscreenField />
 
       {picker ? null : (
       <fieldset>

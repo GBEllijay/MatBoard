@@ -54,6 +54,7 @@ test('Instructions on the White hub and the iOS home list the round timer tips',
   assert.match(web, /Advantage, resume/);
   assert.match(web, /Advantage, reset/);
   assert.match(web, /Advantage, next round/);
+  assert.match(web, /<ScoreboardVoiceHelp \/>/);
   assert.doesNotMatch(web, /Siri/);
 
   assert.match(ios, /Turn sideways to enlarge the clock/);
@@ -64,6 +65,7 @@ test('Instructions on the White hub and the iOS home list the round timer tips',
   assert.doesNotMatch(ios, /Skip rest on Advantage/);
   assert.doesNotMatch(ios, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
   assert.doesNotMatch(ios, /Advantage, start/);
+  assert.doesNotMatch(ios, /ScoreboardVoiceHelp|scratch that|blue three|no wake word/);
 });
 
 test('the round line does not wrap at phone widths 360 to 390', () => {

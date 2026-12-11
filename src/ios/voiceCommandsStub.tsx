@@ -6,11 +6,17 @@
  */
 export function useVoiceSession(): void {}
 
+export function useScoreboardVoice(): void {}
+
 export function VoiceListeningMark({ placement }: { placement: 'timer' | 'controller' }): null {
   void placement;
   return null;
 }
 
 export function VoiceCommandsField(): null {
+  return null;
+}
+
+export function ScoreboardVoiceFlash(): null {
   return null;
 }
