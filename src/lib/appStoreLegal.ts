@@ -61,6 +61,12 @@ export type LegalBlock =
 /** `headingKey` translates the question after the heading number. Sections without it stay English. */
 export type LegalSection = { heading: string; headingKey?: string; blocks: LegalBlock[] };
 
+export const APP_STORE_FAQ_ABOUT_QUESTION_KEY = 'ios:appStoreFaqWhatIsThisAppQ';
+export const APP_STORE_FAQ_ABOUT_ANSWER_KEY = 'ios:appStoreFaqWhatIsThisAppA';
+export const APP_STORE_FAQ_ABOUT_QUESTION = 'What is this app?';
+export const APP_STORE_FAQ_ABOUT_ANSWER =
+  "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file with the columns name, gym, weight, division, age, and rank. The app's separate full backup is a JSON file.";
+
 export const APP_STORE_FAQ_DND_QUESTION_KEY = 'ios:appStoreFaqDoNotDisturbQ';
 export const APP_STORE_FAQ_DND_ANSWER_KEY = 'ios:appStoreFaqDoNotDisturbA';
 export const APP_STORE_FAQ_DND_QUESTION = 'How do I keep calls from interrupting a round or a match?';
@@ -127,11 +133,13 @@ export const APP_STORE_FAQ: LegalDoc = {
   ],
   sections: [
     {
-      heading: "1. What is this app?",
+      heading: `1. ${APP_STORE_FAQ_ABOUT_QUESTION}`,
+      headingKey: APP_STORE_FAQ_ABOUT_QUESTION_KEY,
       blocks: [
         {
           type: 'p',
-          text: "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which lets you save competitor lists on this device and export a JSON backup.",
+          text: APP_STORE_FAQ_ABOUT_ANSWER,
+          key: APP_STORE_FAQ_ABOUT_ANSWER_KEY,
         },
       ],
     },

@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { DND_IPHONE_ANSWER, DND_LANGUAGES, DND_QUESTION, DND_WEBSITE_ANSWER } from '../lib/doNotDisturbFaq.testdata.ts';
+import { ABOUT_ANSWER, ABOUT_OLD_ANSWER_EN } from '../lib/appStoreFaqAbout.testdata.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const bundle = join(root, 'dist-ios');
@@ -32,5 +33,15 @@ test(
       assert.equal(js.includes(DND_WEBSITE_ANSWER[lang]), false, `${lang} website answer must stay off the iPhone`);
     }
     assert.equal(js.includes('faqdo-not-disturb'), false);
+  },
+);
+
+test(
+  'the built iOS White bundle carries the corrected App Store FAQ 1 in all five languages',
+  { skip: existsSync(bundle) ? false : 'dist-ios is missing; run npm run build:ios' },
+  () => {
+    const js = bundleScripts(bundle);
+    for (const lang of DND_LANGUAGES) assert.ok(js.includes(ABOUT_ANSWER[lang]), `${lang} question 1 answer`);
+    assert.equal(js.includes(ABOUT_OLD_ANSWER_EN), false, 'the old JSON roster wording is gone');
   },
 );

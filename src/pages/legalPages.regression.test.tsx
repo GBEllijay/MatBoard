@@ -15,6 +15,7 @@ import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
 import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreTermsPage } from './AppStoreLegal.tsx';
 import { APP_STORE_FAQ } from '../lib/appStoreLegal.ts';
 import { DND_IPHONE_ANSWER, DND_LANGUAGES, DND_QUESTION } from '../lib/doNotDisturbFaq.testdata.ts';
+import { ABOUT_ANSWER, ABOUT_QUESTION } from '../lib/appStoreFaqAbout.testdata.ts';
 import i18n from '../i18n/index.ts';
 import { PrivacyPage } from './Privacy.tsx';
 import { TermsPage } from './Terms.tsx';
@@ -225,23 +226,26 @@ test('an alpha tester still gets the tester footer, and the legal article stays 
   setWindowUrl('http://localhost/terms');
 });
 
-test('the App Store FAQ shows Do Not Disturb as question 18 in all five languages, and 1 to 17 stay as written', async () => {
+test('the App Store FAQ shows question 1 and Do Not Disturb (18) in all five languages, and 2 to 17 stay as written', async () => {
   setWindowUrl('https://advantagebjjtimer.com/app-store/faq');
-  const english = APP_STORE_FAQ.sections.slice(0, 17);
+  const english = APP_STORE_FAQ.sections.slice(1, 17);
   try {
     for (const lang of DND_LANGUAGES) {
       await i18n.changeLanguage(lang);
       const page = mount(<AppStoreFaqPage />);
       const shown = headings(page.host);
       assert.equal(shown.length, 18, lang);
-      assert.deepEqual(shown.slice(0, 17), english.map((section) => section.heading), lang);
+      assert.equal(shown[0], `1. ${ABOUT_QUESTION[lang]}`, lang);
+      assert.deepEqual(shown.slice(1, 17), english.map((section) => section.heading), lang);
       assert.equal(shown[17], `18. ${DND_QUESTION[lang]}`, lang);
       const sections = [...page.host.querySelectorAll('.legal section')];
       const last = sections[sections.length - 1];
       assert.deepEqual([...last.querySelectorAll('p')].map((node) => node.textContent), [DND_IPHONE_ANSWER[lang]], lang);
       assert.equal(last.querySelectorAll('a').length, 0, lang);
+      assert.deepEqual([...sections[0].querySelectorAll('p')].map((node) => node.textContent), [ABOUT_ANSWER[lang]], lang);
+      assert.match(sections[0].textContent ?? '', /CSV/, lang);
       for (const [index, section] of english.entries()) {
-        const text = [...sections[index].querySelectorAll('p, li')].map((node) => node.textContent).join('\n');
+        const text = [...sections[index + 1].querySelectorAll('p, li')].map((node) => node.textContent).join('\n');
         const expected = section.blocks.map((block) => (block.type === 'ul' ? block.items.join('\n') : block.text)).join('\n');
         assert.equal(text, expected, `${lang} ${section.heading}`);
       }

@@ -14,9 +14,15 @@ import {
   resolveDnd,
   type DndLanguage,
 } from './doNotDisturbFaq.testdata.ts';
+import { ABOUT_ANSWER, ABOUT_CSV_COLUMNS, ABOUT_OLD_ANSWER_EN, ABOUT_QUESTION } from './appStoreFaqAbout.testdata.ts';
+import { BRACKET_ROSTER_CSV_HEADERS, bracketRosterExportFilename } from './bracketRosterStore.ts';
+import { whiteDeviceBackupFileName } from './backup/whiteDeviceBackup.ts';
 import {
   APP_STORE_DOCS,
   APP_STORE_FAQ,
+  APP_STORE_FAQ_ABOUT_ANSWER,
+  APP_STORE_FAQ_ABOUT_ANSWER_KEY,
+  APP_STORE_FAQ_ABOUT_QUESTION_KEY,
   APP_STORE_FAQ_DND_ANSWER,
   APP_STORE_FAQ_DND_ANSWER_KEY,
   APP_STORE_FAQ_DND_QUESTION,
@@ -373,7 +379,7 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });
 
-const APP_STORE_FAQ_1_TO_17_FINGERPRINT = 'a2f7cc938562ae4347fdc4d57cd0a67c429cc3008dcc090f1747dec96b56358b';
+const APP_STORE_FAQ_2_TO_17_FINGERPRINT = '9a3ce0afc2be60a7fa484ccae83852e7ddebe8d2b60d53668b9b224f2f6cd828';
 const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
   '/app-store/terms': 'ac25549069ae9bfd603934c024b2f80ca2e6e83ea20f131f9d91ba7f08cbcce4',
   '/app-store/privacy': '65c3ab5035c63dde22b9ce2b427c51c38f9c3f44055664d63771e9cf12c7ed9e',
@@ -406,9 +412,9 @@ test('App Store FAQ 18 is the iPhone Do Not Disturb answer, keyed for translatio
   assert.doesNotMatch(`${dnd.heading}\n${DND_IPHONE_ANSWER.en}`, DND_BANNED);
 });
 
-test('App Store FAQ 1 to 17, Terms, Privacy, and Support are unchanged', () => {
-  assert.equal(sha(APP_STORE_FAQ.sections.slice(0, 17)), APP_STORE_FAQ_1_TO_17_FINGERPRINT);
-  assert.ok(APP_STORE_FAQ.sections.slice(0, 17).every((section) => !section.headingKey));
+test('App Store FAQ 2 to 17, Terms, Privacy, and Support are unchanged', () => {
+  assert.equal(sha(APP_STORE_FAQ.sections.slice(1, 17)), APP_STORE_FAQ_2_TO_17_FINGERPRINT);
+  assert.ok(APP_STORE_FAQ.sections.slice(1, 17).every((section) => !section.headingKey));
   for (const doc of APP_STORE_DOCS) {
     if (doc.path === APP_STORE_FAQ_PATH) continue;
     assert.equal(sha(doc), OTHER_APP_STORE_DOC_FINGERPRINTS[doc.path], doc.path);
@@ -436,5 +442,46 @@ test('the iPhone Do Not Disturb entry is in all five languages, in the web and i
   const iosCatalog = readFileSync(join(root, 'src/i18n/catalog.ios.ts'), 'utf8');
   for (const lang of DND_LANGUAGES) {
     assert.match(iosCatalog, new RegExp(`locales/ios-${lang}/ios\\.json`), lang);
+  }
+});
+
+test('App Store FAQ 1 says Bracket Roster exports a CSV and only the separate full backup is JSON', () => {
+  const about = APP_STORE_FAQ.sections[0];
+  assert.equal(about.heading, `1. ${ABOUT_QUESTION.en}`);
+  assert.equal(about.headingKey, APP_STORE_FAQ_ABOUT_QUESTION_KEY);
+  assert.deepEqual(about.blocks, [{ type: 'p', text: ABOUT_ANSWER.en, key: APP_STORE_FAQ_ABOUT_ANSWER_KEY }]);
+  assert.equal(APP_STORE_FAQ_ABOUT_ANSWER, ABOUT_ANSWER.en);
+  const text = ABOUT_ANSWER.en;
+  assert.match(text, /Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file/);
+  assert.match(text, /with the columns name, gym, weight, division, age, and rank\./);
+  assert.match(text, /The app's separate full backup is a JSON file\./);
+  assert.doesNotMatch(text, /export a JSON backup|lets you save competitor lists/);
+  assert.equal(text.split(ABOUT_OLD_ANSWER_EN.split('. It gives you')[0]).length, 2, 'the first sentence is unchanged');
+  assert.equal(BRACKET_ROSTER_CSV_HEADERS.join(', '), 'name, gym, weight, division, age, rank');
+  assert.match(bracketRosterExportFilename(new Date('2026-12-11T12:00:00Z')), /^Advantage-Bracket-Roster-.*\.csv$/);
+  assert.match(whiteDeviceBackupFileName(new Date('2026-12-11T12:00:00Z')), /\.json$/);
+  assert.doesNotMatch(text, DND_BANNED);
+});
+
+test('App Store FAQ 1 is in all five languages, in the web and iOS catalogs, with CSV for the roster and JSON for the backup', () => {
+  const q = APP_STORE_FAQ_ABOUT_QUESTION_KEY.replace(/^ios:/, '');
+  const a = APP_STORE_FAQ_ABOUT_ANSWER_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of DND_LANGUAGES) {
+      const where = `${prefix}${lang}`;
+      const answer = resolveDnd(bags, lang, a) ?? '';
+      assert.equal(resolveDnd(bags, lang, q), ABOUT_QUESTION[lang], where);
+      assert.equal(answer, ABOUT_ANSWER[lang], where);
+      assert.ok(answer.includes('Bracket Roster'), where);
+      assert.ok(answer.includes(ABOUT_CSV_COLUMNS), where);
+      assert.equal((answer.match(/CSV/g) ?? []).length, 1, `${where} CSV once`);
+      assert.equal((answer.match(/JSON/g) ?? []).length, 1, `${where} JSON once`);
+      assert.ok(answer.indexOf('CSV') < answer.indexOf('JSON'), `${where} roster CSV comes before the backup JSON`);
+      assert.ok(answer.startsWith('Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software'), where);
+      assert.doesNotMatch(answer, DND_BANNED, where);
+    }
+    assert.equal(a in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
+    assert.equal(q in bags['es-ES'], false, `${prefix}es-ES matches es-419 and stays sparse`);
   }
 });
