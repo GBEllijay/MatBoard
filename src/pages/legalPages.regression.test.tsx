@@ -12,7 +12,10 @@ import { legalPlain } from '../lib/legalMarkdown.ts';
 import { APPLE_PRIVACY_MARKDOWN, APPLE_TERMS_MARKDOWN } from '../lib/appStoreLegalCopy.ts';
 import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
 import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
-import { AppStorePrivacyPage, AppStoreTermsPage } from './AppStoreLegal.tsx';
+import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreTermsPage } from './AppStoreLegal.tsx';
+import { APP_STORE_FAQ } from '../lib/appStoreLegal.ts';
+import { DND_IPHONE_ANSWER, DND_LANGUAGES, DND_QUESTION } from '../lib/doNotDisturbFaq.testdata.ts';
+import i18n from '../i18n/index.ts';
 import { PrivacyPage } from './Privacy.tsx';
 import { TermsPage } from './Terms.tsx';
 import { WEB_PRIVACY_MARKDOWN, WEB_TERMS_MARKDOWN } from './websiteLegalCopy.tsx';
@@ -220,4 +223,35 @@ test('an alpha tester still gets the tester footer, and the legal article stays 
   setStudentEditionUnlocked(false);
   clearEntitlementToken();
   setWindowUrl('http://localhost/terms');
+});
+
+test('the App Store FAQ shows Do Not Disturb as question 18 in all five languages, and 1 to 17 stay as written', async () => {
+  setWindowUrl('https://advantagebjjtimer.com/app-store/faq');
+  const english = APP_STORE_FAQ.sections.slice(0, 17);
+  try {
+    for (const lang of DND_LANGUAGES) {
+      await i18n.changeLanguage(lang);
+      const page = mount(<AppStoreFaqPage />);
+      const shown = headings(page.host);
+      assert.equal(shown.length, 18, lang);
+      assert.deepEqual(shown.slice(0, 17), english.map((section) => section.heading), lang);
+      assert.equal(shown[17], `18. ${DND_QUESTION[lang]}`, lang);
+      const sections = [...page.host.querySelectorAll('.legal section')];
+      const last = sections[sections.length - 1];
+      assert.deepEqual([...last.querySelectorAll('p')].map((node) => node.textContent), [DND_IPHONE_ANSWER[lang]], lang);
+      assert.equal(last.querySelectorAll('a').length, 0, lang);
+      for (const [index, section] of english.entries()) {
+        const text = [...sections[index].querySelectorAll('p, li')].map((node) => node.textContent).join('\n');
+        const expected = section.blocks.map((block) => (block.type === 'ul' ? block.items.join('\n') : block.text)).join('\n');
+        assert.equal(text, expected, `${lang} ${section.heading}`);
+      }
+      assert.ok(hrefs(page.host).includes('/app-store/terms'), lang);
+      assert.ok(hrefs(page.host).includes('/app-store/privacy'), lang);
+      assert.ok(hrefs(page.host).includes('/app-store/support'), lang);
+      unmount(page);
+    }
+  } finally {
+    await i18n.changeLanguage('en');
+    setWindowUrl('http://localhost/terms');
+  }
 });

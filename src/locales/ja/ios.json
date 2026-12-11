@@ -36,5 +36,7 @@
   "runTheBoutOnThisIphoneShowThe": "このiPhoneで試合を進行します。AirPlayの画面ミラーリングで、ディスプレイをテレビに表示できます。",
   "youCanTypeACompetitorNameOnThe": "スコアボードで選手の名前を入力するか、Bracket Rosterから選べます。",
   "advantageUnlockFine": "Advantage Unlockは{{price}}の買い切りです。",
-  "advantageMonthlyFine": "Advantage Monthlyは{{price}}です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。"
+  "advantageMonthlyFine": "Advantage Monthlyは{{price}}です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。",
+  "appStoreFaqDoNotDisturbQ": "電話でラウンドや試合が中断されないようにするには？",
+  "appStoreFaqDoNotDisturbA": "クラスや大会の前に、おやすみモードをオンにしてみてください。画面の右上隅から下にスワイプし、「集中モード」をタップしてから「おやすみモード」をタップします。ほとんどの電話や通知が鳴らなくなるので、タイマーやスコアボードが邪魔されにくくなります。大事なイベントの前に、お使いのスマートフォンで一度試しておくと安心です。終わったらオフに戻してください。"
 }

@@ -36,5 +36,7 @@
   "runTheBoutOnThisIphoneShowThe": "Lleva el combate en este iPhone. Muestra la Pantalla en tu TV con duplicación de pantalla de AirPlay.",
   "youCanTypeACompetitorNameOnThe": "Puedes escribir el nombre de un atleta en el marcador o elegir uno de tu Bracket Roster.",
   "advantageUnlockFine": "Advantage Unlock cuesta {{price}} en un solo pago.",
-  "advantageMonthlyFine": "Advantage Monthly cuesta {{price}}. Un mes. La suscripción se renueva automáticamente a menos que la canceles al menos 24 horas antes del final del periodo. El cargo se hace a tu Apple ID. Puedes administrarla o cancelarla en las suscripciones de tu Apple ID."
+  "advantageMonthlyFine": "Advantage Monthly cuesta {{price}}. Un mes. La suscripción se renueva automáticamente a menos que la canceles al menos 24 horas antes del final del periodo. El cargo se hace a tu Apple ID. Puedes administrarla o cancelarla en las suscripciones de tu Apple ID.",
+  "appStoreFaqDoNotDisturbQ": "¿Cómo evito que las llamadas interrumpan un round o un combate?",
+  "appStoreFaqDoNotDisturbA": "Prueba activar No molestar antes de la clase o de un torneo. Desliza hacia abajo desde la esquina superior derecha, toca Enfoque y luego No molestar. Silencia la mayoría de las llamadas y notificaciones, lo que puede ayudar a que nada interrumpa el temporizador ni el marcador. Vale la pena hacer una prueba rápida en tu teléfono antes de un evento importante. Desactívalo cuando termines."
 }

@@ -2624,5 +2624,11 @@
   "scoreboard:openClassShort": {
     "context": "Scoreboard · open class beside the clock when the full word does not fit. English stays Open.",
     "maxLength": 4
+  },
+  "ios:appStoreFaqDoNotDisturbQ": {
+    "context": "App Store FAQ · question (iPhone)"
+  },
+  "ios:appStoreFaqDoNotDisturbA": {
+    "context": "App Store FAQ · answer (iPhone). Use Apple's localized names for Focus and Do Not Disturb. Keep it conditional."
   }
 }

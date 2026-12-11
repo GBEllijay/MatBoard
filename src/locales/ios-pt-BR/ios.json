@@ -36,5 +36,7 @@
   "runTheBoutOnThisIphoneShowThe": "Controle a luta neste iPhone. Mostre o Painel na TV com o espelhamento de tela do AirPlay.",
   "youCanTypeACompetitorNameOnThe": "Você pode digitar um nome no placar ou escolher um nome do seu Bracket Roster.",
   "advantageUnlockFine": "O Advantage Unlock custa {{price}}, pagamento único.",
-  "advantageMonthlyFine": "O Advantage Monthly custa {{price}}. Um mês. A assinatura renova sozinha, a menos que você cancele pelo menos 24 horas antes do fim do período. O pagamento é cobrado no seu ID Apple. Você pode gerenciar ou cancelar nas assinaturas do ID Apple."
+  "advantageMonthlyFine": "O Advantage Monthly custa {{price}}. Um mês. A assinatura renova sozinha, a menos que você cancele pelo menos 24 horas antes do fim do período. O pagamento é cobrado no seu ID Apple. Você pode gerenciar ou cancelar nas assinaturas do ID Apple.",
+  "appStoreFaqDoNotDisturbQ": "Como evito que ligações interrompam um round ou uma luta?",
+  "appStoreFaqDoNotDisturbA": "Experimente ativar o Não Perturbe antes da aula ou de um torneio. Deslize para baixo a partir do canto superior direito, toque em Foco e depois em Não Perturbe. Ele silencia a maioria das ligações e notificações, o que pode ajudar a manter o cronômetro e o placar sem interrupções. Vale a pena fazer um teste rápido no seu celular antes de um evento importante. Desative quando terminar."
 }

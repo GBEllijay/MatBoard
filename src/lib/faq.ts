@@ -74,6 +74,15 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     keywords: 'voice blue white points penalty timer scratch scoreboard',
   },
   {
+    id: 'do-not-disturb',
+    category: 'Scoreboard',
+    question: 'How do I keep calls from interrupting a round or a match?',
+    paragraphs: [
+      "Try turning on Do Not Disturb before class or a tournament. On iPhone, swipe down from the top-right corner and tap Focus, then Do Not Disturb. On Android, swipe down from the top and tap Do Not Disturb. It silences most calls and notifications, which can help keep the timer and scoreboard undisturbed. It's worth a quick test on your phone before a big event. Turn it off when you're done.",
+    ],
+    keywords: 'do not disturb dnd focus calls phone call notifications silence quiet interrupt',
+  },
+  {
     id: 'built-for-safari',
     category: 'Phone and browser',
     question: 'Which browser should I use on my phone?',

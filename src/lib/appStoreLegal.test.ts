@@ -1,10 +1,26 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import {
+  DND_BANNED,
+  DND_IPHONE_ANSWER,
+  DND_IPHONE_MENU_NAMES,
+  DND_LANGUAGES,
+  DND_QUESTION,
+  DND_WRONG_MENU_NAMES,
+  resolveDnd,
+  type DndLanguage,
+} from './doNotDisturbFaq.testdata.ts';
+import {
   APP_STORE_DOCS,
+  APP_STORE_FAQ,
+  APP_STORE_FAQ_DND_ANSWER,
+  APP_STORE_FAQ_DND_ANSWER_KEY,
+  APP_STORE_FAQ_DND_QUESTION,
+  APP_STORE_FAQ_DND_QUESTION_KEY,
   APP_STORE_FAQ_PATH,
   APP_STORE_LEGAL_PATHS,
   APP_STORE_NOTICE_ADDRESS,
@@ -355,4 +371,70 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   assert.doesNotMatch(fresh, /name, belt, team, note/);
   assert.doesNotMatch(fresh, /iOS Keychain/);
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
+});
+
+const APP_STORE_FAQ_1_TO_17_FINGERPRINT = 'a2f7cc938562ae4347fdc4d57cd0a67c429cc3008dcc090f1747dec96b56358b';
+const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
+  '/app-store/terms': 'ac25549069ae9bfd603934c024b2f80ca2e6e83ea20f131f9d91ba7f08cbcce4',
+  '/app-store/privacy': '65c3ab5035c63dde22b9ce2b427c51c38f9c3f44055664d63771e9cf12c7ed9e',
+  '/app-store/support': 'c950bb2ef687f5e7769bbd75c3fecb2fd20ced1acc757e4ac7086a1b62257165',
+};
+
+function sha(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+function iosBag(dir: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(join(root, 'src/locales', dir, 'ios.json'), 'utf8'));
+}
+
+test('App Store FAQ 18 is the iPhone Do Not Disturb answer, keyed for translation', () => {
+  const faq = APP_STORE_FAQ;
+  assert.equal(faq.sections.length, 18);
+  const dnd = faq.sections[17];
+  assert.equal(dnd.heading, `18. ${DND_QUESTION.en}`);
+  assert.equal(dnd.headingKey, APP_STORE_FAQ_DND_QUESTION_KEY);
+  assert.deepEqual(dnd.blocks, [{ type: 'p', text: DND_IPHONE_ANSWER.en, key: APP_STORE_FAQ_DND_ANSWER_KEY }]);
+  assert.equal(APP_STORE_FAQ_DND_QUESTION, DND_QUESTION.en);
+  assert.equal(APP_STORE_FAQ_DND_ANSWER, DND_IPHONE_ANSWER.en);
+  assert.equal(faq.sections[16]?.heading, '17. How do I skip rest, and what can I say to Siri?');
+  assert.deepEqual(
+    faq.sections.map((section) => Number(/^(\d+)\./.exec(section.heading)?.[1])),
+    faq.sections.map((_, index) => index + 1),
+  );
+  assert.doesNotMatch(legalDocPlainText(faq), /Android|browser|pages\.dev|\balpha\b|TBD|TODO|\[/i);
+  assert.doesNotMatch(`${dnd.heading}\n${DND_IPHONE_ANSWER.en}`, DND_BANNED);
+});
+
+test('App Store FAQ 1 to 17, Terms, Privacy, and Support are unchanged', () => {
+  assert.equal(sha(APP_STORE_FAQ.sections.slice(0, 17)), APP_STORE_FAQ_1_TO_17_FINGERPRINT);
+  assert.ok(APP_STORE_FAQ.sections.slice(0, 17).every((section) => !section.headingKey));
+  for (const doc of APP_STORE_DOCS) {
+    if (doc.path === APP_STORE_FAQ_PATH) continue;
+    assert.equal(sha(doc), OTHER_APP_STORE_DOC_FINGERPRINTS[doc.path], doc.path);
+  }
+  assert.deepEqual(APP_STORE_FAQ.related.map((item) => item.to), ['/app-store/terms', '/app-store/privacy', '/app-store/support']);
+});
+
+test('the iPhone Do Not Disturb entry is in all five languages, in the web and iOS catalogs', () => {
+  const q = APP_STORE_FAQ_DND_QUESTION_KEY.replace(/^ios:/, '');
+  const a = APP_STORE_FAQ_DND_ANSWER_KEY.replace(/^ios:/, '');
+  for (const prefix of ['', 'ios-']) {
+    const bags = Object.fromEntries(DND_LANGUAGES.map((lang) => [lang, iosBag(`${prefix}${lang}`)])) as Record<DndLanguage, Record<string, unknown>>;
+    for (const lang of DND_LANGUAGES) {
+      const where = `${prefix}${lang}`;
+      assert.equal(resolveDnd(bags, lang, q), DND_QUESTION[lang], where);
+      assert.equal(resolveDnd(bags, lang, a), DND_IPHONE_ANSWER[lang], where);
+      assert.doesNotMatch(`${DND_QUESTION[lang]}\n${DND_IPHONE_ANSWER[lang]}`, DND_BANNED, where);
+      assert.doesNotMatch(DND_IPHONE_ANSWER[lang], /Android|サイレント|No interrumpir/, where);
+      for (const name of DND_IPHONE_MENU_NAMES[lang]) assert.ok(DND_IPHONE_ANSWER[lang].includes(name), `${where} is missing ${name}`);
+      assert.doesNotMatch(DND_IPHONE_ANSWER[lang], DND_WRONG_MENU_NAMES, where);
+    }
+    assert.equal(a in bags['es-ES'], true, `${prefix}es-ES answer`);
+    assert.equal(q in bags['es-ES'], false, `${prefix}es-ES stays sparse`);
+  }
+  const iosCatalog = readFileSync(join(root, 'src/i18n/catalog.ios.ts'), 'utf8');
+  for (const lang of DND_LANGUAGES) {
+    assert.match(iosCatalog, new RegExp(`locales/ios-${lang}/ios\\.json`), lang);
+  }
 });

@@ -15,6 +15,7 @@ import {
   splitTrailingPunctuation,
   type LegalBlock,
   type LegalDoc,
+  type LegalSection,
 } from '../lib/appStoreLegal';
 import './appStoreLegal.css';
 import { t, tx } from '../i18n/t.ts';
@@ -94,7 +95,13 @@ function Block({ block }: { block: LegalBlock }) {
   if (block.type === 'pending') {
     return <p>{linkify(block.text)}</p>;
   }
-  return <p>{linkify(block.text)}</p>;
+  return <p>{linkify(block.key ? t(block.key) : block.text)}</p>;
+}
+
+export function legalSectionHeading(section: LegalSection): string {
+  if (!section.headingKey) return section.heading;
+  const number = /^\d+\.\s/.exec(section.heading)?.[0] ?? '';
+  return `${number}${t(section.headingKey)}`;
 }
 
 function LegalKicker({ text }: { text: string }) {
@@ -130,7 +137,7 @@ function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
           </header>
           {doc.sections.map((section) => (
             <section key={section.heading}>
-              <h3>{section.heading}</h3>
+              <h3>{legalSectionHeading(section)}</h3>
               {section.blocks.map((block, index) => (
                 <Block key={`${section.heading}-${index}`} block={block} />
               ))}
