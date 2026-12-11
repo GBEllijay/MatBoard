@@ -314,6 +314,8 @@ enum AdvantageRoundWindow {
 /// The six round-timer shortcuts are unchanged. Four bout shortcuts
 /// fill the rest of the 10. Point values are two, three, and four.
 /// Clock seconds use one, five, and ten.
+/// Penalty and disqualification are their own parameters. They are not
+/// values in the advantage list, so "white penalty" cannot bind as an advantage.
 @available(iOS 17.0, *)
 public struct AdvantageAppShortcuts: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
@@ -418,6 +420,12 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             phrases: [
                 "\(\.$mark) on \(.applicationName)",
                 "\(\.$mark) in \(.applicationName)",
+                "\(\.$foul) on \(.applicationName)",
+                "\(\.$foul) in \(.applicationName)",
+                "\(\.$dq) on \(.applicationName)",
+                "\(\.$dq) in \(.applicationName)",
+                "\(\.$win) on \(.applicationName)",
+                "\(\.$win) in \(.applicationName)",
             ],
             shortTitle: "Score mark",
             systemImageName: "flag"
@@ -490,39 +498,21 @@ public enum ScorePointsCall: String, AppEnum {
 
 @available(iOS 17.0, *)
 public enum ScoreMarkCall: String, AppEnum {
-    case blueAdvantage, blueAd, bluePenalty
-    case blueDQMedical, blueDQTechnical
-    case blueWinSubmission, blueWinPoints, blueWinDecision
-    case whiteAdvantage, whiteAd, whitePenalty
-    case whiteDQMedical, whiteDQTechnical
-    case whiteWinSubmission, whiteWinPoints, whiteWinDecision
-    case advantageForBlue, adForBlue, penaltyForBlue
-    case advantageForWhite, adForWhite, penaltyForWhite
+    case blueAdvantage, blueAd
+    case whiteAdvantage, whiteAd
+    case advantageForBlue, adForBlue
+    case advantageForWhite, adForWhite
 
     public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Mark")
     public static var caseDisplayRepresentations: [ScoreMarkCall: DisplayRepresentation] = [
         .blueAdvantage: DisplayRepresentation(title: "Blue advantage", synonyms: ["Blew advantage"]),
         .blueAd: DisplayRepresentation(title: "Blue ad", synonyms: ["Blew ad"]),
-        .bluePenalty: DisplayRepresentation(title: "Blue penalty", synonyms: ["Blue penalties", "Blew penalty", "Blew penalties"]),
-        .blueDQMedical: DisplayRepresentation(title: "Blue DQ medical", synonyms: ["Blew DQ medical"]),
-        .blueDQTechnical: DisplayRepresentation(title: "Blue DQ technical", synonyms: ["Blew DQ technical"]),
-        .blueWinSubmission: DisplayRepresentation(title: "Blue win by submission", synonyms: ["Blew win by submission"]),
-        .blueWinPoints: DisplayRepresentation(title: "Blue win by points", synonyms: ["Blew win by points"]),
-        .blueWinDecision: DisplayRepresentation(title: "Blue win by decision", synonyms: ["Blew win by decision"]),
         .whiteAdvantage: DisplayRepresentation(title: "White advantage"),
         .whiteAd: DisplayRepresentation(title: "White ad"),
-        .whitePenalty: DisplayRepresentation(title: "White penalty", synonyms: ["White penalties"]),
-        .whiteDQMedical: DisplayRepresentation(title: "White DQ medical"),
-        .whiteDQTechnical: DisplayRepresentation(title: "White DQ technical"),
-        .whiteWinSubmission: DisplayRepresentation(title: "White win by submission"),
-        .whiteWinPoints: DisplayRepresentation(title: "White win by points"),
-        .whiteWinDecision: DisplayRepresentation(title: "White win by decision"),
         .advantageForBlue: DisplayRepresentation(title: "Advantage for blue side"),
         .adForBlue: DisplayRepresentation(title: "Ad for blue side"),
-        .penaltyForBlue: DisplayRepresentation(title: "Penalty for blue side"),
         .advantageForWhite: DisplayRepresentation(title: "Advantage for white side"),
         .adForWhite: DisplayRepresentation(title: "Ad for white side"),
-        .penaltyForWhite: DisplayRepresentation(title: "Penalty for white side"),
     ]
 
     /// Fixed command per case. The spoken title is not parsed to choose the side.
@@ -530,32 +520,109 @@ public enum ScoreMarkCall: String, AppEnum {
         switch self {
         case .blueAdvantage, .blueAd, .advantageForBlue, .adForBlue:
             return "board advantage blue"
-        case .bluePenalty, .penaltyForBlue:
-            return "board penalty blue"
         case .whiteAdvantage, .whiteAd, .advantageForWhite, .adForWhite:
             return "board advantage white"
-        case .whitePenalty, .penaltyForWhite:
-            return "board penalty white"
-        case .blueDQMedical:
-            return "board dq blue medical"
-        case .blueDQTechnical:
-            return "board dq blue technical"
-        case .whiteDQMedical:
-            return "board dq white medical"
-        case .whiteDQTechnical:
-            return "board dq white technical"
-        case .blueWinSubmission:
+        }
+    }
+}
+
+/// Win phrases are not advantage values. "Wins" is the word a referee says.
+/// "White wins" and "White win" are not registered: each is the start of
+/// "White wins by submission". One phrase per method, and none starts another.
+@available(iOS 17.0, *)
+public enum WinCall: String, AppEnum {
+    case blueSubmission, whiteSubmission
+    case bluePoints, whitePoints
+    case blueDecision, whiteDecision
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Win")
+    public static var caseDisplayRepresentations: [WinCall: DisplayRepresentation] = [
+        .blueSubmission: DisplayRepresentation(title: "Blue wins by submission"),
+        .whiteSubmission: DisplayRepresentation(title: "White wins by submission"),
+        .bluePoints: DisplayRepresentation(title: "Blue wins by points"),
+        .whitePoints: DisplayRepresentation(title: "White wins by points"),
+        .blueDecision: DisplayRepresentation(title: "Blue wins by decision"),
+        .whiteDecision: DisplayRepresentation(title: "White wins by decision"),
+    ]
+
+    var command: String {
+        switch self {
+        case .blueSubmission:
             return "board win blue submission"
-        case .blueWinPoints:
-            return "board win blue points"
-        case .blueWinDecision:
-            return "board win blue decision"
-        case .whiteWinSubmission:
+        case .whiteSubmission:
             return "board win white submission"
-        case .whiteWinPoints:
+        case .bluePoints:
+            return "board win blue points"
+        case .whitePoints:
             return "board win white points"
-        case .whiteWinDecision:
+        case .blueDecision:
+            return "board win blue decision"
+        case .whiteDecision:
             return "board win white decision"
+        }
+    }
+}
+
+/// Penalty phrases are not advantage values. "Penalty white" does not share
+/// the "for white side" shape with "Advantage for white side", and the title
+/// is not a prefix of a plural synonym.
+@available(iOS 17.0, *)
+public enum FoulCall: String, AppEnum {
+    case bluePenalty, whitePenalty
+    case penaltyBlue, penaltyWhite
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Penalty")
+    public static var caseDisplayRepresentations: [FoulCall: DisplayRepresentation] = [
+        .bluePenalty: DisplayRepresentation(title: "Blue penalty", synonyms: ["Blew penalty"]),
+        .whitePenalty: DisplayRepresentation(title: "White penalty"),
+        .penaltyBlue: DisplayRepresentation(title: "Penalty blue", synonyms: ["Penalty blew"]),
+        .penaltyWhite: DisplayRepresentation(title: "Penalty white"),
+    ]
+
+    var command: String {
+        switch self {
+        case .bluePenalty, .penaltyBlue:
+            return "board penalty blue"
+        case .whitePenalty, .penaltyWhite:
+            return "board penalty white"
+        }
+    }
+}
+
+/// Plain disqualification phrases. The short DQ title is not a prefix of the
+/// medical or technical title. Medical and technical keep their own wording.
+@available(iOS 17.0, *)
+public enum DqCall: String, AppEnum {
+    case disqualifyBlue, disqualifyWhite
+    case blueDq, whiteDq
+    case blueDisqualification, whiteDisqualification
+    case blueMedical, whiteMedical
+    case blueTechnical, whiteTechnical
+
+    public static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Disqualification")
+    public static var caseDisplayRepresentations: [DqCall: DisplayRepresentation] = [
+        .disqualifyBlue: DisplayRepresentation(title: "Disqualify blue", synonyms: ["Disqualify blew"]),
+        .disqualifyWhite: DisplayRepresentation(title: "Disqualify white"),
+        .blueDq: DisplayRepresentation(title: "Blue DQ", synonyms: ["Blew DQ", "Blue D Q"]),
+        .whiteDq: DisplayRepresentation(title: "White DQ", synonyms: ["White D Q"]),
+        .blueDisqualification: DisplayRepresentation(title: "Blue disqualification", synonyms: ["Blew disqualification"]),
+        .whiteDisqualification: DisplayRepresentation(title: "White disqualification"),
+        .blueMedical: DisplayRepresentation(title: "Blue medical DQ", synonyms: ["Blew medical DQ"]),
+        .whiteMedical: DisplayRepresentation(title: "White medical DQ"),
+        .blueTechnical: DisplayRepresentation(title: "Blue technical DQ", synonyms: ["Blew technical DQ"]),
+        .whiteTechnical: DisplayRepresentation(title: "White technical DQ"),
+    ]
+
+    var command: String {
+        switch self {
+        case .disqualifyBlue, .blueDq, .blueDisqualification, .blueTechnical:
+            return "board dq blue technical"
+        case .disqualifyWhite, .whiteDq, .whiteDisqualification, .whiteTechnical:
+            return "board dq white technical"
+        case .blueMedical:
+            return "board dq blue medical"
+        case .whiteMedical:
+            return "board dq white medical"
         }
     }
 }
@@ -655,15 +722,36 @@ public struct ScoreMarkIntent: AppIntent {
     @Parameter(title: "Mark")
     public var mark: ScoreMarkCall?
 
+    @Parameter(title: "Penalty")
+    public var foul: FoulCall?
+
+    @Parameter(title: "Disqualification")
+    public var dq: DqCall?
+
+    @Parameter(title: "Win")
+    public var win: WinCall?
+
     public init() {
         self.mark = nil
+        self.foul = nil
+        self.dq = nil
+        self.win = nil
     }
 
     public func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard let mark else {
+        let command: String
+        if let foul, dq == nil, win == nil, mark == nil {
+            command = foul.command
+        } else if let dq, foul == nil, win == nil, mark == nil {
+            command = dq.command
+        } else if let win, foul == nil, dq == nil, mark == nil {
+            command = win.command
+        } else if let mark, foul == nil, dq == nil, win == nil {
+            command = mark.command
+        } else {
             return .result(dialog: AdvantageSiriDialog.missed)
         }
-        await AdvantageRoundRunner.prepare(mark.command, on: self)
+        await AdvantageRoundRunner.prepare(command, on: self)
         return .result(dialog: AdvantageSiriDialog.silent)
     }
 }
