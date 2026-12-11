@@ -14,6 +14,10 @@
   --mat-edge-yellow: #ffe34a;
   --mat-gi-white: #f3f1ea;
   --mat-gi-blue: #1a47b8;
+}
+
+/* Kids wallpaper replaces this fill. The art is declared earlier, so Podium must not paint on top of it. */
+.tournament--podium:not(.tournament--kids) {
   background-color: #06150f;
   background-image:
     repeating-linear-gradient(
@@ -31,7 +35,6 @@
 }
 
 .tournament--podium > .play-exit {
-  z-index: 22;
   opacity: 0.96;
   width: 52px;
   height: auto;
@@ -51,7 +54,7 @@
 .mat-edge {
   pointer-events: none;
   position: absolute;
-  z-index: 16;
+  z-index: 2;
   background-repeat: repeat;
 }
 
@@ -76,7 +79,12 @@
   position: relative;
   flex: 0 0 16px;
   bottom: auto;
-  z-index: 16;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tournament--kids > .mat-edge {
+  display: none;
 }
 
 .tournament--podium > .tournament__tools {
@@ -606,4 +614,36 @@
     min-height: 2.9rem;
     max-height: 2.9rem;
   }
+}
+
+/* The mat frame and the header band sit over the tree on a phone. They must not take taps.
+   Back stays above both, on every theme. */
+main.tournament.tournament--bright > .play-exit,
+main.tournament.tournament--dark > .play-exit,
+main.tournament.tournament--podium > .play-exit,
+main.tournament.tournament--kids > .play-exit,
+main.tournament.tournament--comp > .play-exit,
+main.tournament.tournament--skin > .play-exit {
+  z-index: 80;
+  pointer-events: auto;
+}
+
+main.tournament > .tournament__bar {
+  pointer-events: none;
+}
+
+main.tournament > .tournament__bar :is(input, button, a, textarea, select, label, .bracket-headline__pill) {
+  pointer-events: auto;
+}
+
+main.tournament > .tournament__board {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+.tournament--podium .t-slot,
+.tournament--podium .t-slot input,
+.tournament--podium .roster-field {
+  pointer-events: auto;
 }

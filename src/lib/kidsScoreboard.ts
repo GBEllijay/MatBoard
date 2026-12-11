@@ -78,7 +78,7 @@ function readPrefs(): KidsScoreboardPrefs {
   return snapshot;
 }
 
-function writePrefs(prefs: KidsScoreboardPrefs): void {
+function storePrefs(prefs: KidsScoreboardPrefs): void {
   const raw = JSON.stringify(prefs);
   snapshot = prefs;
   snapshotRaw = raw;
@@ -87,7 +87,24 @@ function writePrefs(prefs: KidsScoreboardPrefs): void {
   } catch {
     /* ignore quota / private mode */
   }
+}
+
+function publishPrefs(): void {
   listeners.forEach((fn) => fn());
+}
+
+function writePrefs(prefs: KidsScoreboardPrefs): void {
+  storePrefs(prefs);
+  publishPrefs();
+}
+
+/** Write kids prefs without telling listeners. Pair with publishKidsPrefs after the theme write. */
+export function stageKidsPrefs(prefs: KidsScoreboardPrefs): void {
+  storePrefs(prefs);
+}
+
+export function publishKidsPrefs(): void {
+  publishPrefs();
 }
 
 export function getKidsScoreboard(): KidsScoreboardPrefs {
@@ -107,6 +124,17 @@ export function setKidsEnabled(enabled: boolean): void {
 
 export function setKidsSkin(skin: KidsSkinId): void {
   writePrefs({ ...readPrefs(), skin });
+}
+
+/** One write: the skin and the on switch land together, so a fast tap cannot paint the old skin. */
+export function selectKidsBracketSkin(skin: KidsSkinId): void {
+  writePrefs({ ...readPrefs(), enabled: true, skin });
+}
+
+export function clearKidsBracketSkin(): void {
+  const current = readPrefs();
+  if (!current.enabled) return;
+  writePrefs({ ...current, enabled: false });
 }
 
 export function setKidsMascot(mascot: boolean): void {

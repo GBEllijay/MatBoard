@@ -18182,6 +18182,7 @@ a.plan-pick {
 }
 
 .kids-skin__thumb {
+  position: relative;
   display: grid;
   gap: 0.22rem;
   min-height: 0;
@@ -18191,11 +18192,35 @@ a.plan-pick {
   background: transparent;
   color: #f7f4ee;
   -webkit-text-fill-color: #f7f4ee;
+  appearance: none;
+  -webkit-appearance: none;
+  accent-color: transparent;
+  touch-action: manipulation;
 }
 
 .kids-skin__thumb.is-on {
   border-color: var(--logo-blue);
   background: rgba(0, 78, 186, 0.35);
+}
+
+/* One check for the applied skin. iOS otherwise paints its own checkbox on every tapped radio. */
+.kids-skin__thumb.is-on::after {
+  content: '✓';
+  position: absolute;
+  right: 0.4rem;
+  bottom: 1.35rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: var(--logo-blue);
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.05rem;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px #fff;
 }
 
 .kids-skin__thumb img {
@@ -18231,6 +18256,9 @@ a.plan-pick {
   -webkit-text-fill-color: #f7f4ee;
   font-size: 0.82rem;
   font-weight: 800;
+  appearance: none;
+  -webkit-appearance: none;
+  accent-color: transparent;
 }
 
 .kids-skin__choice.is-on {

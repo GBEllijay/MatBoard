@@ -80,13 +80,40 @@ function readTheme(): BracketTheme {
   }
 }
 
-function writeTheme(theme: BracketTheme): void {
+function storeTheme(theme: BracketTheme): void {
   try {
     localStorage.setItem(BRACKET_THEME_KEY, theme);
   } catch {
     /* ignore quota / private mode */
   }
+}
+
+function publishTheme(): void {
   listeners.forEach((fn) => fn());
+}
+
+function writeTheme(theme: BracketTheme): void {
+  storeTheme(theme);
+  publishTheme();
+}
+
+/** Write the theme without telling listeners, so a kids-skin change can land in the same paint. */
+export function stageBracketTheme(theme: BracketTheme): void {
+  storeTheme(theme);
+}
+
+export function publishBracketTheme(): void {
+  publishTheme();
+}
+
+/**
+ * Class that actually paints. A kids skin replaces Podium: Podium's background
+ * is loaded after the kids art and would cover the wallpaper, and its frame
+ * would stay on top of the tree.
+ */
+export function paintedBracketTheme(shownTheme: BracketTheme, kidsOn: boolean): BracketTheme {
+  if (kidsOn && shownTheme === WHITE_BRACKET_THEME) return ADVANTAGE_BRACKET_THEME;
+  return shownTheme;
 }
 
 export function getBracketTheme(): BracketTheme {

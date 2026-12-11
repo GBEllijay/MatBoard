@@ -1,16 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   bracketSkinMenuFrame,
   measureSafeInsets,
   placeBracketSkinMenu,
 } from '../lib/bracketSkinMenuLayout';
-import {
-  BRACKET_THEME_LABELS,
-  isBracketSkinTheme,
-  setBracketTheme,
-  type BracketTheme,
-} from '../lib/bracketTheme';
+import { BRACKET_THEME_LABELS, isBracketSkinTheme, type BracketTheme } from '../lib/bracketTheme';
+import { chooseBracketTheme, chooseKidsBracketSkin } from '../lib/bracketSurface';
 import { BRACKET_SKIN_THUMBS } from '../skins/bracket/thumbs';
 import { t, tx } from '../i18n/t.ts';
 import {
@@ -19,9 +15,8 @@ import {
   KIDS_SKINS,
   kidsSkinLabel,
   kidsWallpaperPath,
-  setKidsEnabled,
+  clearKidsBracketSkin,
   setKidsMascot,
-  setKidsSkin,
   type KidsScoreboardPrefs,
   type KidsSkinId,
 } from '../lib/kidsScoreboard';
@@ -46,6 +41,8 @@ export function KidsScoreboardSwitcher({
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const pressing = useRef(false);
+  const lastApply = useRef<{ at: number; key: string } | null>(null);
   const pickerId = useId();
   const showing = open && !suppressed;
   const kidsOn = showKids && prefs.enabled;
@@ -60,6 +57,7 @@ export function KidsScoreboardSwitcher({
     const picker = pickerRef.current;
     if (!showing || !root || !picker) return;
     const place = () => {
+      if (pressing.current) return;
       const anchor = root.getBoundingClientRect();
       const safe = measureSafeInsets();
       const viewport = { viewportWidth: window.innerWidth, viewportHeight: window.innerHeight, safe };
@@ -121,26 +119,76 @@ export function KidsScoreboardSwitcher({
     };
   }, [showing]);
 
-  const chooseKids = (skin: KidsSkinId) => {
-    setKidsSkin(skin);
-    setKidsEnabled(true);
+  const applyOnce = (key: string, commit: () => void) => {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const prev = lastApply.current;
+    if (prev && prev.key === key && now - prev.at < 350) return;
+    lastApply.current = { at: now, key };
+    commit();
     setOpen(false);
+  };
+
+  const chooseKids = (skin: KidsSkinId) => {
+    applyOnce(`kids:${skin}`, () => chooseKidsBracketSkin(skin));
   };
 
   const chooseTheme = (id: BracketTheme) => {
-    setBracketTheme(id);
-    if (showKids) setKidsEnabled(false);
-    setOpen(false);
+    applyOnce(`theme:${id}`, () => chooseBracketTheme(id));
+  };
+
+  const skinTap = (commit: () => void) => {
+    let startX = 0;
+    let startY = 0;
+    let armed = false;
+    return {
+      onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        pressing.current = true;
+        armed = true;
+        startX = event.clientX;
+        startY = event.clientY;
+      },
+      onPointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
+        pressing.current = false;
+        if (!armed) return;
+        armed = false;
+        if (Math.hypot(event.clientX - startX, event.clientY - startY) > 12) return;
+        commit();
+      },
+      onPointerCancel() {
+        pressing.current = false;
+        armed = false;
+      },
+      onClick() {
+        commit();
+      },
+    };
   };
 
   const menu = showing ? (
-        <div id={pickerId} ref={pickerRef} className="kids-skin__picker" role="dialog" aria-label={t('timer:skins')}>
+        <div
+          id={pickerId}
+          ref={pickerRef}
+          className="kids-skin__picker"
+          role="dialog"
+          aria-label={t('timer:skins')}
+          onPointerDown={() => {
+            pressing.current = true;
+          }}
+          onPointerUp={() => {
+            pressing.current = false;
+          }}
+          onPointerCancel={() => {
+            pressing.current = false;
+          }}
+        >
           {themes.length ? (
             <div className="kids-skin__section">
               {showKids ? <p className="kids-skin__heading">{t('scoreboard:themes')}</p> : null}
               <div className="kids-skin__themes" role="radiogroup" aria-label={t('scoreboard:bracketTheme')}>
                 {themes.map((id) => {
                   const selected = !kidsOn && theme === id;
+                  const tap = skinTap(() => chooseTheme(id));
                   return (
                     <button
                       key={id}
@@ -148,7 +196,10 @@ export function KidsScoreboardSwitcher({
                       role="radio"
                       aria-checked={selected}
                       className={`kids-skin__thumb${selected ? ' is-on' : ''}`}
-                      onClick={() => chooseTheme(id)}
+                      onPointerDown={tap.onPointerDown}
+                      onPointerUp={tap.onPointerUp}
+                      onPointerCancel={tap.onPointerCancel}
+                      onClick={tap.onClick}
                     >
                       {isBracketSkinTheme(id) ? (
                         <img src={BRACKET_SKIN_THUMBS[id]} alt="" />
@@ -169,6 +220,7 @@ export function KidsScoreboardSwitcher({
                 <div className="kids-skin__grid" role="radiogroup" aria-label={t('scoreboard:kidsBracketsSkinsLabelBackground', { KIDS_BRACKETS_SKINS_LABEL: KIDS_BRACKETS_SKINS_LABEL })}>
                   {KIDS_SKINS.map((skin) => {
                     const selected = kidsOn && prefs.skin === skin.id;
+                    const tap = skinTap(() => chooseKids(skin.id));
                     return (
                       <button
                         key={skin.id}
@@ -176,7 +228,10 @@ export function KidsScoreboardSwitcher({
                         role="radio"
                         aria-checked={selected}
                         className={`kids-skin__thumb${selected ? ' is-on' : ''}`}
-                        onClick={() => chooseKids(skin.id)}
+                        onPointerDown={tap.onPointerDown}
+                        onPointerUp={tap.onPointerUp}
+                        onPointerCancel={tap.onPointerCancel}
+                        onClick={tap.onClick}
                       >
                         <img src={kidsWallpaperPath(skin.id)} alt="" />
                         <span>{tx(skin.label)}</span>
@@ -191,7 +246,7 @@ export function KidsScoreboardSwitcher({
                   className={`kids-skin__choice${!prefs.enabled ? ' is-on' : ''}`}
                   aria-pressed={!prefs.enabled}
                   onClick={() => {
-                    setKidsEnabled(false);
+                    clearKidsBracketSkin();
                     setOpen(false);
                   }}
                 >
