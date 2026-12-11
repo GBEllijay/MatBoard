@@ -14,6 +14,7 @@ import {
   getBracketTheme,
   isBracketSkinTheme,
   isBracketTheme,
+  paintedBracketTheme,
   podiumThemeOpen,
   setBracketTheme,
   visibleBracketTheme,
@@ -136,6 +137,14 @@ test('A stored bracket skin persists and paints only when polished skins are ope
   assert.equal(visibleBracketTheme('mech-battle', {}), 'bright');
   assert.equal(visibleBracketTheme('mech-battle', { plainCoach: true, polishedSkins: true }), 'bright');
   setBracketTheme('bright');
+});
+
+test('A kids skin paints on Advantage instead of leaving Podium in the class list', () => {
+  assert.equal(paintedBracketTheme('podium', true), 'bright');
+  assert.equal(paintedBracketTheme('podium', false), 'podium');
+  assert.equal(paintedBracketTheme('dark', true), 'dark');
+  assert.equal(paintedBracketTheme('bright', true), 'bright');
+  assert.equal(paintedBracketTheme('comp-arena', true), 'comp-arena');
 });
 
 test('Saved keynote bracket theme maps to Stage and rewrites the stored slug', () => {

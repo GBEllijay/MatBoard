@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { BeltRail } from '../components/BeltRail';
 import { EmptyHint } from '../components/EmptyHint';
@@ -37,6 +37,7 @@ import {
   bracketThemeOptions,
   isCompetitionBracketSkin,
   isBracketSkinTheme,
+  paintedBracketTheme,
   visibleBracketTheme,
 } from '../lib/bracketTheme';
 import { bracketSkinClasses } from '../lib/bracketSkins';
@@ -206,15 +207,18 @@ export function TournamentPage() {
           competitionSkins: competitionBracketSkins,
         },
   );
-  const skinSlug = isBracketSkinTheme(shownTheme) ? shownTheme : null;
-  const compSkin = isCompetitionBracketSkin(shownTheme) ? shownTheme : null;
+  const kidsSkins = kidsBracketSkinsAllowed(from, competitionSuite, whiteProductOpen) && !plainCoach;
+  const kidsOn = kidsBracketChromeOn(kidsSkins, kids.enabled);
+  const paintTheme = paintedBracketTheme(shownTheme, kidsOn);
+  const skinSlug = isBracketSkinTheme(paintTheme) ? paintTheme : null;
+  const compSkin = isCompetitionBracketSkin(paintTheme) ? paintTheme : null;
   const bracketSkin = useBracketSkin(skinSlug);
   // Competition skins paint over the live Advantage (bright) tree, so every Advantage rule still applies underneath.
   const themeClass = skinSlug
     ? bracketSkinClasses(skinSlug)
     : compSkin
       ? `tournament--bright tournament--comp tournament--${compSkin}`
-      : `tournament--${shownTheme}`;
+      : `tournament--${paintTheme}`;
   const submenuBack = useSubmenuBack();
   const exitPath =
     IOS_WHITE_BUNDLE
@@ -229,8 +233,6 @@ export function TournamentPage() {
               : plainCoach || from === COACH_BOARD_FROM
                 ? '/coach'
                 : parent.path);
-  const kidsSkins = kidsBracketSkinsAllowed(from, competitionSuite, whiteProductOpen) && !plainCoach;
-  const kidsOn = kidsBracketChromeOn(kidsSkins, kids.enabled);
   const [menuHidden, setMenuHidden] = useState(false);
   const sawFullscreen = useRef(false);
   const [namesOpen, setNamesOpen] = useState(false);
@@ -262,7 +264,7 @@ export function TournamentPage() {
   const showMascot = kidsShowMascot(kidsOn, kids.mascot, kidsChampion, skinChromeHidden);
   const champLabel = kidsWin ? kidsChampion : champion;
   const places =
-    shownTheme === 'podium' || compSkin === 'comp-podium'
+    paintTheme === 'podium' || compSkin === 'comp-podium'
       ? podiumPlaces(tournament)
       : { first: champLabel, second: '', third: [] };
   const kidsLive =
@@ -295,10 +297,17 @@ export function TournamentPage() {
   useVisibleViewportHeight();
   useLockViewportZoom();
   usePinchZoom(boardRef, bracketRef, {
-    fitKey: `${tree}-${cleanOn ? 1 : 0}-${shownTheme}-${bracketSkin ? 1 : 0}-${threePerson ? 1 : 0}-${portrait ? 'portrait' : 'landscape'}`,
+    fitKey: `${tree}-${cleanOn ? 1 : 0}-${kidsOn ? `kids-${kids.skin}` : paintTheme}-${bracketSkin ? 1 : 0}-${threePerson ? 1 : 0}-${portrait ? 'portrait' : 'landscape'}`,
     apiRef: zoomApiRef,
     onZoomStateChange: setZoomedFromFit,
   });
+
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    board.scrollTop = 0;
+    board.scrollLeft = 0;
+  }, [paintTheme, kidsOn, kids.skin]);
 
   const prevResultsCountRef = useRef<number>(Object.keys(tournament.results).length);
   useEffect(() => {
@@ -505,7 +514,7 @@ export function TournamentPage() {
       className={`tournament ${themeClass}${fromWhite ? ' tournament--white' : ''}${cleanOn ? ' tournament--clean' : ''}${kidsOn ? ` tournament--kids tournament--kids-${kids.skin}` : ''}${menuHidden ? ' tournament--fill' : ''}${fs.className ? ` ${fs.className}` : ''}`}
       data-weigh-ins={tournament.weighIns ? 'on' : 'off'}
     >
-      {shownTheme === 'podium' ? <BracketMatEdges /> : null}
+      {paintTheme === 'podium' ? <BracketMatEdges /> : null}
       {skinSlug && bracketSkin ? <BracketSkinDeco html={bracketSkin.deco} /> : null}
       <BeltRail kind="tournament" />
       <PlayExitMark to={exitPath} onExit={exitBoard} />
@@ -550,7 +559,7 @@ export function TournamentPage() {
               nextMatchId={nextMatchId}
               champion={
                 <ChampionCard
-                  shownTheme={shownTheme}
+                  shownTheme={paintTheme}
                   champLabel={champLabel}
                   kidsWin={kidsWin}
                   kidsScore={kidsScore}
@@ -601,7 +610,7 @@ export function TournamentPage() {
           <div className="bracket__finals">
             <MatchCard matchId="final-0" liveMatchId={liveMatchId} nextMatchId={nextMatchId} />
             <ChampionCard
-              shownTheme={shownTheme}
+              shownTheme={paintTheme}
               champLabel={champLabel}
               kidsWin={kidsWin}
               kidsScore={kidsScore}
@@ -644,7 +653,7 @@ export function TournamentPage() {
         ) : null}
       </div>
 
-      {shownTheme === 'podium' ? <BracketMatEdgeBottom /> : null}
+      {paintTheme === 'podium' ? <BracketMatEdgeBottom /> : null}
       <div className="tournament__tools" role="region" aria-label={t('brackets:bracketControls')} hidden={menuHidden}>
           {fillPlaced != null ? (
             <p className="tournament__fill-note" role="status">

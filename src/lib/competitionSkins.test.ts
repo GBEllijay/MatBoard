@@ -7,8 +7,8 @@ const page = readFileSync(new URL('../pages/Tournament.tsx', import.meta.url), '
 
 test('Competition skins ride the Advantage tree and never render mat-edge frames', () => {
   assert.match(page, /tournament--bright tournament--comp tournament--\$\{compSkin\}/);
-  assert.match(page, /shownTheme === 'podium' \? <BracketMatEdges \/>/);
-  assert.match(page, /shownTheme === 'podium' \? <BracketMatEdgeBottom \/>/);
+  assert.match(page, /paintTheme === 'podium' \? <BracketMatEdges \/>/);
+  assert.match(page, /paintTheme === 'podium' \? <BracketMatEdgeBottom \/>/);
   assert.match(css, /tournament--comp > \.mat-edge/);
 });
 

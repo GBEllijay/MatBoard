@@ -34,10 +34,14 @@ import {
   withKidsSkin,
   kidsWinLines,
   kidsWinState,
+  selectKidsBracketSkin,
   setKidsEnabled,
   setKidsMascot,
   setKidsSkin,
+  subscribeKidsScoreboard,
 } from './kidsScoreboard.ts';
+import { chooseBracketTheme, chooseKidsBracketSkin } from './bracketSurface.ts';
+import { getBracketTheme, setBracketTheme } from './bracketTheme.ts';
 
 function memoryStorage() {
   const store = new Map<string, string>();
@@ -247,6 +251,26 @@ test('kids wallpaper rides on the bout url and does not remap the adult skin', (
   assert.equal(kidsBoardClass('space'), 'kids-board kids-board--space');
   assert.equal(kidsBoardClass(null), '');
   assert.equal(scoreboardSkinClass(SCOREBOARD_SKIN.KIDS), 'scoreboard-skin--mock-tournament');
+});
+
+test('A kids skin turns on in one write, and a theme clears it before either listener paints', () => {
+  storage.removeItem(KIDS_MODE_KEY);
+  setBracketTheme('podium');
+  const seen: string[] = [];
+  const stopKids = subscribeKidsScoreboard(() => {
+    const kids = getKidsScoreboard();
+    seen.push(`${kids.enabled ? kids.skin : 'off'}/${getBracketTheme()}`);
+  });
+  selectKidsBracketSkin('unicorns');
+  assert.deepEqual(getKidsScoreboard(), { enabled: true, skin: 'unicorns', mascot: true });
+  chooseKidsBracketSkin('ocean');
+  chooseBracketTheme('dark');
+  assert.deepEqual(seen, ['unicorns/podium', 'ocean/podium', 'off/dark']);
+  assert.equal(getKidsScoreboard().skin, 'ocean');
+  assert.equal(getKidsScoreboard().enabled, false);
+  stopKids();
+  setKidsEnabled(false);
+  setBracketTheme('bright');
 });
 
 test('A scoreboard win stores the points on the bracket without changing adult skins', () => {

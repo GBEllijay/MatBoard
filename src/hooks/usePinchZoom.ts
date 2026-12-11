@@ -186,7 +186,15 @@ export function usePinchZoom(
 
     const measure = () => {
       if (pinching) return;
-      if (!updateBounds()) return;
+      if (!updateBounds()) {
+        // A theme swap can measure before the tree has a size. Keep the scroll
+        // at the top so the bracket is not left on an empty part of the board.
+        if (!userZoomed) {
+          scroller.scrollLeft = 0;
+          scroller.scrollTop = 0;
+        }
+        return;
+      }
       if (!userZoomed) {
         scale = clampScale(fit, minScale);
         paint();

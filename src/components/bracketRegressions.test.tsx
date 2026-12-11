@@ -4,7 +4,7 @@ import test from 'node:test';
 import { Window } from 'happy-dom';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { KidsScoreboardSwitcher } from './KidsScoreboardSwitcher.tsx';
 import { RosterNameField } from './RosterNameField.tsx';
 import { MatchControllerPage } from '../pages/MatchController.tsx';
@@ -1650,4 +1650,244 @@ test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, a
     resetBracketRosterForTests();
     resetTournament();
   }
+});
+
+function Where() {
+  const loc = useLocation();
+  return <p data-loc={`${loc.pathname}${loc.search}`} />;
+}
+
+test('every theme switches to every kids skin and back, and Podium stays clickable', async () => {
+  localStorage.clear();
+  resetTournament();
+  setWhiteUnlocked(true);
+  setBracketTheme('bright');
+  setKidsEnabled(false);
+  setCompetitorCount(8);
+  Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null });
+  Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => false });
+
+  const themes = ['Advantage', 'Dark', 'Podium & Mat Strip'] as const;
+  const kidsLabels = ['Dinos', 'Stars & unicorns', 'Robots', 'Space', 'Ocean', 'Superheroes'] as const;
+  const kidsClass: Record<(typeof kidsLabels)[number], string> = {
+    Dinos: 'dinos',
+    'Stars & unicorns': 'unicorns',
+    Robots: 'robots',
+    Space: 'space',
+    Ocean: 'ocean',
+    Superheroes: 'superheroes',
+  };
+
+  const press = async (button: Element) => {
+    await act(async () => {
+      if (button instanceof HTMLElement) button.click();
+    });
+    await settle();
+  };
+
+  const openSkins = async (host: ParentNode) => {
+    const skins = [...host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
+    assert.ok(skins instanceof HTMLButtonElement, 'Skins');
+    assert.equal(skins.disabled, false, 'Skins stays enabled');
+    const handler = reactProps(skins)?.onClick;
+    assert.equal(typeof handler, 'function', `Skins onClick missing: ${reactProps(skins) ? Object.keys(reactProps(skins) ?? {}).join(',') : 'no props'}`);
+    await press(skins);
+    if (skins.getAttribute('aria-expanded') !== 'true' && handler) {
+      act(() => {
+        handler({ preventDefault() {}, stopPropagation() {} } as never);
+      });
+      await settle();
+    }
+    assert.equal(skins.getAttribute('aria-expanded'), 'true', 'Skins opens the picker');
+    assert.ok(document.querySelector('.kids-skin__picker'));
+  };
+
+  const thumb = (label: string) =>
+    [...document.querySelectorAll('.kids-skin__thumb')].find((button) => button.textContent?.replace('✓', '').trim() === label);
+
+  const pick = async (host: ParentNode, label: string) => {
+    await openSkins(host);
+    const button = thumb(label);
+    assert.ok(button, label);
+    await press(button);
+  };
+
+  const mounted = mount(
+    <>
+      <Where />
+      <TournamentPage />
+    </>,
+    '/white/brackets?from=white',
+  );
+  try {
+    await settle();
+    const main = () => mounted.host.querySelector('main.tournament');
+    const bracket = () => mounted.host.querySelector('.bracket, .bracket-list');
+    const tools = () => mounted.host.querySelector('.tournament__tools');
+
+    for (const theme of themes) {
+      for (const skin of kidsLabels) {
+        await pick(mounted.host, theme);
+        const painted = main();
+        assert.ok(painted);
+        assert.ok(bracket(), `${theme} keeps the bracket`);
+        assert.ok(tools(), `${theme} keeps the bottom menu`);
+        assert.ok(mounted.host.querySelector('.play-exit'), `${theme} keeps Back`);
+        assert.equal(painted.classList.contains('tournament--kids'), false, theme);
+        if (theme === 'Podium & Mat Strip') {
+          assert.equal(painted.classList.contains('tournament--podium'), true);
+          assert.equal(mounted.host.querySelectorAll('.mat-edge').length, 4);
+        }
+        if (theme === 'Dark') assert.equal(painted.classList.contains('tournament--dark'), true);
+        if (theme === 'Advantage') assert.equal(painted.classList.contains('tournament--bright'), true);
+
+        await pick(mounted.host, skin);
+        const kidsPaint = main();
+        assert.ok(kidsPaint);
+        assert.equal(kidsPaint.classList.contains('tournament--podium'), false, `${skin} leaves Podium`);
+        assert.equal(kidsPaint.classList.contains('tournament--kids'), true, skin);
+        assert.equal(kidsPaint.classList.contains(`tournament--kids-${kidsClass[skin]}`), true, skin);
+        assert.ok(bracket(), `${skin} keeps the bracket`);
+        assert.ok(tools(), `${skin} keeps the bottom menu`);
+        assert.ok(mounted.host.querySelector('.play-exit'), `${skin} keeps Back`);
+        const name = mounted.host.querySelector('.t-slot input, .bracket-list input');
+        assert.ok(name instanceof HTMLInputElement, `${skin} name field`);
+        assert.equal(name.disabled, false);
+
+        await openSkins(mounted.host);
+        const checked = [...document.querySelectorAll('.kids-skin__thumb[aria-checked="true"]')].map((button) =>
+          button.textContent?.replace('✓', '').trim(),
+        );
+        assert.deepEqual(checked, [skin], `${skin} is the only check`);
+        await press(thumb(theme)!);
+        assert.equal(main()?.classList.contains('tournament--kids'), false, `back to ${theme}`);
+      }
+    }
+
+    await pick(mounted.host, 'Podium & Mat Strip');
+    const slot = mounted.host.querySelector('.t-slot input');
+    assert.ok(slot instanceof HTMLInputElement);
+    assert.equal(slot.disabled, false);
+    setInputValue(slot, 'Ana Costa');
+    await settle();
+    assert.equal(slot.value, 'Ana Costa');
+
+    const tv = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'TV Clean');
+    assert.ok(tv);
+    await press(tv);
+    assert.equal(main()?.classList.contains('tournament--clean'), true);
+    await press(tv);
+    assert.equal(main()?.classList.contains('tournament--clean'), false);
+
+    const weigh = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Weigh-ins');
+    assert.ok(weigh);
+    await press(weigh);
+    assert.equal(main()?.getAttribute('data-weigh-ins'), 'on');
+
+    const headline = mounted.host.querySelector('[aria-label="Tournament title"]');
+    assert.ok(headline instanceof HTMLInputElement);
+    setInputValue(headline, 'Open');
+    await settle();
+    assert.equal(getTournament().headline, 'Open');
+
+    for (const label of ['Current match', '8', 'Save', 'Edit names', 'Fill from Bracket Roster', 'Undo last result', 'Reset']) {
+      const control = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === label);
+      assert.ok(control, label);
+    }
+    assert.ok(mounted.host.querySelector('.play-fs'), 'Hide menu / Fullscreen');
+
+    await openSkins(mounted.host);
+    const order = ['Dark', 'Stars & unicorns', 'Advantage', 'Dinos', 'Podium & Mat Strip', 'Robots'];
+    const taps = order.map((label) => {
+      const button = thumb(label);
+      assert.ok(button, label);
+      return reactProps(button)?.onClick;
+    });
+    await act(async () => {
+      for (const tap of taps) tap?.();
+    });
+    await settle();
+    const afterRapid = main();
+    assert.ok(afterRapid);
+    assert.equal(afterRapid.classList.contains('tournament--kids-robots'), true);
+    assert.equal(afterRapid.classList.contains('tournament--podium'), false);
+    assert.ok(bracket(), 'rapid switching keeps the bracket');
+    assert.ok(tools(), 'rapid switching keeps the menu');
+
+    await pick(mounted.host, 'Dinos');
+    const back = mounted.host.querySelector('.play-exit');
+    assert.ok(back);
+    await press(back);
+    assert.equal(document.querySelector('[data-loc]')?.getAttribute('data-loc'), '/white');
+  } finally {
+    unmount(mounted);
+    resetTournament();
+    setBracketTheme('bright');
+    setKidsEnabled(false);
+    lockWhite();
+  }
+
+  const previousWidth = window.innerWidth;
+  const previousHeight = window.innerHeight;
+  const previousMatchMedia = window.matchMedia.bind(window);
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+  window.matchMedia = (query: string) =>
+    ({
+      matches: query === '(orientation: portrait) and (max-width: 900px)',
+      media: query,
+      onchange: null,
+      addListener() {},
+      removeListener() {},
+      addEventListener() {},
+      removeEventListener() {},
+      dispatchEvent() {
+        return false;
+      },
+    }) as MediaQueryList;
+  setWhiteUnlocked(true);
+  setBracketTheme('podium');
+  setKidsEnabled(false);
+  const portrait = mount(
+    <>
+      <Where />
+      <TournamentPage />
+    </>,
+    '/white/brackets?from=white',
+  );
+  try {
+    await settle();
+    assert.ok(portrait.host.querySelector('.bracket-list'), 'portrait list');
+    assert.equal(portrait.host.querySelector('main.tournament')?.classList.contains('tournament--podium'), true);
+    const slot = portrait.host.querySelector('.bracket-list input');
+    assert.ok(slot instanceof HTMLInputElement);
+    assert.equal(slot.disabled, false);
+    await pick(portrait.host, 'Dinos');
+    const painted = portrait.host.querySelector('main.tournament');
+    assert.equal(painted?.classList.contains('tournament--kids-dinos'), true);
+    assert.equal(painted?.classList.contains('tournament--podium'), false);
+    assert.ok(portrait.host.querySelector('.bracket-list'), 'portrait kids skin keeps the list');
+    assert.ok(portrait.host.querySelector('.play-exit'), 'portrait Back');
+    await pick(portrait.host, 'Advantage');
+    assert.equal(portrait.host.querySelector('main.tournament')?.classList.contains('tournament--kids'), false);
+  } finally {
+    unmount(portrait);
+    window.matchMedia = previousMatchMedia;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: previousWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: previousHeight });
+    resetTournament();
+    setBracketTheme('bright');
+    setKidsEnabled(false);
+    lockWhite();
+  }
+
+  const podiumCss = readFileSync('src/pages/tournamentPodium.css', 'utf8');
+  const indexCss = readFileSync('src/index.css', 'utf8');
+  assert.match(podiumCss, /\.mat-edge \{[^}]*pointer-events:\s*none/s);
+  assert.match(podiumCss, /\.tournament--kids > \.mat-edge \{[^}]*display:\s*none/s);
+  assert.match(podiumCss, /\.tournament--podium:not\(\.tournament--kids\)/);
+  assert.match(podiumCss, /z-index:\s*80/);
+  assert.match(podiumCss, /main\.tournament > \.tournament__bar \{[^}]*pointer-events:\s*none/s);
+  assert.match(indexCss, /\.kids-skin__thumb \{[^}]*appearance:\s*none/s);
+  assert.match(indexCss, /\.kids-skin__thumb\.is-on::after/);
 });
