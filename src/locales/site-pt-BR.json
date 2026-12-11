@@ -155,5 +155,8 @@
   "appStoreLine1": "Baixar na",
   "appStoreLine2": "App Store",
   "playStoreLine1": "Disponível no",
-  "playStoreLine2": "Google Play"
+  "playStoreLine2": "Google Play",
+  "faqauto-penaltyQ": "O que o placar marca automaticamente?",
+  "faqauto-penaltyP0": "Pontos e vantagens são lançados na mão. A única pontuação automática é um interruptor opcional no controle, Cálculos automáticos de punição e DQ. Ele começa ligado. Desligado, a punição só é contada e mostrada. O árbitro então marca qualquer vantagem, pontos ou desqualificação na mão.",
+  "faqauto-penaltyP1": "Com o interruptor ligado, o app usa esta sequência. Adultos e juvenis, 16 anos ou mais: a 1ª punição só é marcada. A 2ª dá 1 vantagem ao adversário. A 3ª dá 2 pontos ao adversário. A 4ª é desqualificação e encerra a luta. Competidores com menos de 15 anos: a 2ª dá 1 vantagem ao adversário, a 3ª, a 4ª e a 5ª dão 2 pontos ao adversário cada uma, e a 6ª é desqualificação e encerra a luta."
 }

@@ -36,5 +36,8 @@
   "runTheBoutOnThisIphoneShowThe": "このiPhoneで試合を進行します。AirPlayの画面ミラーリングで、ディスプレイをテレビに表示できます。",
   "youCanTypeACompetitorNameOnThe": "スコアボードで選手の名前を入力するか、Bracket Rosterから選べます。",
   "advantageUnlockFine": "Advantage Unlockは{{price}}の買い切りです。",
-  "advantageMonthlyFine": "Advantage Monthlyは{{price}}です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。"
+  "advantageMonthlyFine": "Advantage Monthlyは{{price}}です。期間は1か月で、期間終了の24時間前までに解約しない限り自動更新されます。お支払いはApple IDに請求されます。Apple IDのサブスクリプション設定で管理・解約できます。",
+  "appStoreFaqAutoPenaltyQ": "18. スコアは何が自動で入りますか？",
+  "appStoreFaqAutoPenaltyA0": "ポイントとアドバンテージは手で入れます。自動で入るのは、コントローラーの任意のスイッチ「ペナルティの自動計算と失格」だけです。最初はオンです。オフにすると、ペナルティは数えて表示するだけです。アドバンテージ、ポイント、失格は審判が手で入れます。",
+  "appStoreFaqAutoPenaltyA1": "オンのとき、アプリはこの順番を使います。大人とジュブナイル（16歳以上）は、1回目は記録のみ、2回目は相手にアドバンテージ1、3回目は相手に2ポイント、4回目は失格で試合が終わります。15歳未満は、2回目は相手にアドバンテージ1、3回目・4回目・5回目はそれぞれ相手に2ポイント、6回目は失格で試合が終わります。"
 }

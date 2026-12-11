@@ -7,6 +7,7 @@ import {
   resetTournament,
   setCompetitorCount,
 } from './tournamentStore.ts';
+import { applyScoreboardCommand } from '../ios/scoreboardCommands.ts';
 import {
   applyScoreboardVoiceCommand,
   handleScoreboardTranscript,
@@ -238,4 +239,83 @@ test('a parou-like word only stops, and stopping an already stopped clock does n
   assert.equal(again.phrase, 'Parou, stop');
   assert.equal(again.verdict, 'Ignored: clock already stopped');
   assert.equal(getMatch().running, false);
+});
+
+test('auto penalty calculations stay on by default and the whole existing ladder can be switched off', () => {
+  freshBoard();
+  assert.equal(getMatch().autoPenalty, true);
+  const saved = defaultMatch();
+  delete (saved as { autoPenalty?: boolean }).autoPenalty;
+  dispatchMatch({ type: 'replace', state: saved });
+  assert.equal(getMatch().autoPenalty, true, 'a saved match with no flag stays on');
+
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Adult Blue Belt' });
+  dispatchMatch({ type: 'setAutoPenalty', value: false });
+  const stored = JSON.parse(localStorage.getItem('matboard.match.v1') ?? '{}') as { autoPenalty?: boolean };
+  assert.equal(stored.autoPenalty, false);
+
+  for (let i = 0; i < 4; i += 1) {
+    handleScoreboardTranscript('blue penalty', 0.9, 1_000 + i * 2_000);
+  }
+  assert.equal(getMatch().blue.disadvantages, 4);
+  assert.equal(getMatch().white.advantages, 0);
+  assert.equal(getMatch().white.points, 0);
+  assert.equal(getMatch().outcome, null);
+  handleScoreboardTranscript('scratch that', 0.9, 12_000);
+  assert.equal(getMatch().blue.disadvantages, 3);
+  assert.equal(getMatch().white.points, 0);
+
+  handleScoreboardTranscript('white two', 0.9, 14_000);
+  handleScoreboardTranscript('white advantage', 0.9, 16_000);
+  assert.equal(getMatch().white.points, 2);
+  assert.equal(getMatch().white.advantages, 1, 'points and advantages are still entered by hand');
+
+  dispatchMatch({ type: 'setAutoPenalty', value: true });
+  dispatchMatch({ type: 'resetScores' });
+  assert.equal(getMatch().blue.disadvantages, 0);
+  assert.equal(getMatch().white.points, 0);
+  assert.equal(getMatch().white.advantages, 0);
+  assert.equal(getMatch().outcome, null);
+
+  handleScoreboardTranscript('blue penalty', 0.9, 20_000);
+  handleScoreboardTranscript('blue penalty', 0.9, 22_000);
+  assert.equal(getMatch().white.advantages, 1);
+  handleScoreboardTranscript('scratch that', 0.9, 24_000);
+  assert.equal(getMatch().blue.disadvantages, 1);
+  assert.equal(getMatch().white.advantages, 0);
+  handleScoreboardTranscript('blue penalty', 0.9, 26_000);
+  handleScoreboardTranscript('blue penalty', 0.9, 28_000);
+  assert.equal(getMatch().white.points, 2);
+  assert.equal(getMatch().outcome, null);
+  handleScoreboardTranscript('blue penalty', 0.9, 30_000);
+  assert.equal(getMatch().outcome?.call, 'dq');
+  handleScoreboardTranscript('reset score', 0.9, 32_000);
+  assert.equal(getMatch().outcome, null);
+  assert.equal(getMatch().white.points, 0);
+  assert.equal(getMatch().blue.disadvantages, 0);
+
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Kids 2 Grey' });
+  dispatchMatch({ type: 'setAutoPenalty', value: false });
+  for (let i = 0; i < 6; i += 1) {
+    applyScoreboardCommand('board penalty white');
+  }
+  assert.equal(getMatch().white.disadvantages, 6);
+  assert.equal(getMatch().blue.advantages, 0);
+  assert.equal(getMatch().blue.points, 0);
+  assert.equal(getMatch().outcome, null);
+  assert.equal(applyScoreboardCommand('board undo')?.label, 'UNDONE');
+  assert.equal(getMatch().white.disadvantages, 5);
+  assert.equal(getMatch().blue.points, 0);
+
+  dispatchMatch({ type: 'resetMatch' });
+  dispatchMatch({ type: 'setAutoPenalty', value: true });
+  dispatchMatch({ type: 'setField', field: 'division', value: 'Adult' });
+  applyScoreboardCommand('board penalty blue');
+  applyScoreboardCommand('board penalty blue');
+  assert.equal(getMatch().white.advantages, 1);
+  assert.equal(applyScoreboardCommand('board undo')?.label, 'UNDONE');
+  assert.equal(getMatch().blue.disadvantages, 1);
+  assert.equal(getMatch().white.advantages, 0);
+  applyScoreboardCommand('board reset-score');
+  assert.equal(getMatch().blue.disadvantages, 0);
 });

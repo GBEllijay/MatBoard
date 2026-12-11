@@ -17,6 +17,7 @@ import {
   type LegalDoc,
 } from '../lib/appStoreLegal';
 import './appStoreLegal.css';
+import { useTranslation } from 'react-i18next';
 import { t, tx } from '../i18n/t.ts';
 
 
@@ -80,6 +81,11 @@ function linkify(text: string) {
   });
 }
 
+function blockCopy(block: Extract<LegalBlock, { type: 'p' | 'pending' }>): string {
+  if (block.type === 'p' && block.textKey) return t(block.textKey);
+  return block.text;
+}
+
 function Block({ block }: { block: LegalBlock }) {
   if (block.type === 'ul') {
     return (
@@ -94,7 +100,7 @@ function Block({ block }: { block: LegalBlock }) {
   if (block.type === 'pending') {
     return <p>{linkify(block.text)}</p>;
   }
-  return <p>{linkify(block.text)}</p>;
+  return <p>{linkify(blockCopy(block))}</p>;
 }
 
 function LegalKicker({ text }: { text: string }) {
@@ -109,6 +115,7 @@ function LegalKicker({ text }: { text: string }) {
 
 function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
   useAppStoreLegalMeta(doc);
+  useTranslation();
   const updated = legalDocUpdated(doc);
 
   return (
@@ -130,7 +137,7 @@ function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
           </header>
           {doc.sections.map((section) => (
             <section key={section.heading}>
-              <h3>{section.heading}</h3>
+              <h3>{section.headingKey ? t(section.headingKey) : section.heading}</h3>
               {section.blocks.map((block, index) => (
                 <Block key={`${section.heading}-${index}`} block={block} />
               ))}

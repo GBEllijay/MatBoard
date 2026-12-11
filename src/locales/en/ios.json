@@ -39,5 +39,8 @@
   "runTheBoutOnThisIphoneShowThe": "Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.",
   "youCanTypeACompetitorNameOnThe": "You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",
   "advantageUnlockFine": "Advantage Unlock is {{price}} one time.",
-  "advantageMonthlyFine": "Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions."
+  "advantageMonthlyFine": "Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.",
+  "appStoreFaqAutoPenaltyQ": "18. What does the scoreboard score automatically?",
+  "appStoreFaqAutoPenaltyA0": "Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then calls any advantage, points, or disqualification by hand.",
+  "appStoreFaqAutoPenaltyA1": "With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match."
 }

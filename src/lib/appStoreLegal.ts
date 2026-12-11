@@ -53,11 +53,11 @@ export const APP_STORE_PRODUCT_FULL =
 export const APP_STORE_PRODUCT_SHORT = 'Advantage BJJ Scoreboard';
 
 export type LegalBlock =
-  | { type: 'p'; text: string }
+  | { type: 'p'; text: string; textKey?: string }
   | { type: 'ul'; items: string[] }
   | { type: 'pending'; text: string };
 
-export type LegalSection = { heading: string; blocks: LegalBlock[] };
+export type LegalSection = { heading: string; headingKey?: string; blocks: LegalBlock[] };
 
 export type LegalDoc = {
   path: string;
@@ -296,6 +296,22 @@ export const APP_STORE_FAQ: LegalDoc = {
         {
           type: 'p',
           text: 'Next round skips rest: “Next round in Advantage”, “Next round on Advantage”, “Skip the rest in Advantage”, “Skip the rest on Advantage”, “Skip rest on Advantage”, “Next round with Advantage”. During a work round, Next round does not change the clock. During rest, it starts the next work round. Siri says “Next round.”',
+        },
+      ],
+    },
+    {
+      heading: '18. What does the scoreboard score automatically?',
+      headingKey: 'ios:appStoreFaqAutoPenaltyQ',
+      blocks: [
+        {
+          type: 'p',
+          textKey: 'ios:appStoreFaqAutoPenaltyA0',
+          text: 'Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then calls any advantage, points, or disqualification by hand.',
+        },
+        {
+          type: 'p',
+          textKey: 'ios:appStoreFaqAutoPenaltyA1',
+          text: 'With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.',
         },
       ],
     },

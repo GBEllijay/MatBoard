@@ -100,6 +100,12 @@ export type MatchState = {
    * Gym default on; persist with the match.
    */
   autoAnnounce: boolean;
+  /**
+   * When on, a penalty runs the existing ladder in ibjjfPenalties.ts.
+   * When off, the penalty is only counted. Gym default on; persist with the match.
+   * A saved match with no flag stays on, same as autoAnnounce.
+   */
+  autoPenalty: boolean;
   /** Mock-Tournament, Quick Result, or Old School. Travels with the match so Display follows the controller. */
   skin: StoredScoreboardSkin;
   /** Optional grandmaster cheer on the scoreboard. Off until the controller turns it on. */
@@ -134,6 +140,7 @@ export type MatchAction =
   | { type: 'setEndCue'; value: EndCue }
   | { type: 'setBracketMatchId'; value: string | null }
   | { type: 'setAutoAnnounce'; value: boolean }
+  | { type: 'setAutoPenalty'; value: boolean }
   | { type: 'setSkin'; value: StoredScoreboardSkin }
   | { type: 'setGrandmaster'; value: Partial<GrandmasterCelebrationPrefs> }
   | { type: 'setDqDisappointed'; value: Partial<DqDisappointedPrefs> }
@@ -231,6 +238,7 @@ export function defaultMatch(): MatchState {
     endCue: getAudioPrefs().endCue,
     bracketMatchId: null,
     autoAnnounce: true,
+    autoPenalty: true,
     skin: DEFAULT_SCOREBOARD_SKIN,
     grandmaster: { ...DEFAULT_GRANDMASTER_PREFS },
     dqDisappointed: { ...DEFAULT_DQ_DISAPPOINTED },
@@ -284,6 +292,7 @@ function loadState(): MatchState {
       endCue: parsed.endCue != null ? parseEndCue(parsed.endCue) : getAudioPrefs().endCue,
       bracketMatchId: typeof parsed.bracketMatchId === 'string' ? parsed.bracketMatchId : null,
       autoAnnounce: parsed.autoAnnounce !== false,
+      autoPenalty: parsed.autoPenalty !== false,
       skin: parseScoreboardSkin(parsed.skin),
       grandmaster: grandmasterPrefsFromStored({
         grandmaster: parsed.grandmaster,
@@ -328,6 +337,7 @@ function clone(s: MatchState): MatchState {
     dqDisappointed: dqDisappointedFromSync(state.dqDisappointed, incoming.dqDisappointed),
     // A peer with no flag keeps the local toggle; one that still carries the old DQ box ON turns it on.
     easterEggs: easterEggsFromSync(state.easterEggs, incoming),
+    autoPenalty: s.autoPenalty !== false,
   };
   delete (next as { padHeaders?: unknown }).padHeaders;
   delete (next as Record<string, unknown>)[LEGACY_GRANDMASTER_PREFS_KEY];
@@ -446,7 +456,9 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
     case 'replace':
       return clone(action.state);
     case 'bump': {
-      if (action.kind !== 'disadvantages') {
+      // Off: count the penalty and show it. No advantage, points, or DQ.
+      // On: the ladder in ibjjfPenalties.ts, unchanged, including a step back.
+      if (action.kind !== 'disadvantages' || !current.autoPenalty) {
         const competitor = { ...current[action.side] };
         const max = LIMITS[action.kind];
         competitor[action.kind] = clamp(competitor[action.kind] + action.delta, 0, max);
@@ -630,6 +642,8 @@ function applyAction(current: MatchState, action: MatchAction): MatchState {
       );
     case 'setAutoAnnounce':
       return bumpRevision({ ...current, autoAnnounce: action.value });
+    case 'setAutoPenalty':
+      return bumpRevision({ ...current, autoPenalty: action.value });
     case 'setSkin': {
       const skin = parseScoreboardSkin(action.value);
       if (skin === current.skin) return current;

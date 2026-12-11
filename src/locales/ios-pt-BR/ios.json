@@ -36,5 +36,8 @@
   "runTheBoutOnThisIphoneShowThe": "Controle a luta neste iPhone. Mostre o Painel na TV com o espelhamento de tela do AirPlay.",
   "youCanTypeACompetitorNameOnThe": "Você pode digitar um nome no placar ou escolher um nome do seu Bracket Roster.",
   "advantageUnlockFine": "O Advantage Unlock custa {{price}}, pagamento único.",
-  "advantageMonthlyFine": "O Advantage Monthly custa {{price}}. Um mês. A assinatura renova sozinha, a menos que você cancele pelo menos 24 horas antes do fim do período. O pagamento é cobrado no seu ID Apple. Você pode gerenciar ou cancelar nas assinaturas do ID Apple."
+  "advantageMonthlyFine": "O Advantage Monthly custa {{price}}. Um mês. A assinatura renova sozinha, a menos que você cancele pelo menos 24 horas antes do fim do período. O pagamento é cobrado no seu ID Apple. Você pode gerenciar ou cancelar nas assinaturas do ID Apple.",
+  "appStoreFaqAutoPenaltyQ": "18. O que o placar marca automaticamente?",
+  "appStoreFaqAutoPenaltyA0": "Pontos e vantagens são lançados na mão. A única pontuação automática é um interruptor opcional no controle, Cálculos automáticos de punição e DQ. Ele começa ligado. Desligado, a punição só é contada e mostrada. O árbitro então marca qualquer vantagem, pontos ou desqualificação na mão.",
+  "appStoreFaqAutoPenaltyA1": "Com o interruptor ligado, o app usa esta sequência. Adultos e juvenis, 16 anos ou mais: a 1ª punição só é marcada. A 2ª dá 1 vantagem ao adversário. A 3ª dá 2 pontos ao adversário. A 4ª é desqualificação e encerra a luta. Competidores com menos de 15 anos: a 2ª dá 1 vantagem ao adversário, a 3ª, a 4ª e a 5ª dão 2 pontos ao adversário cada uma, e a 6ª é desqualificação e encerra a luta."
 }

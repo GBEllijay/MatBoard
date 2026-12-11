@@ -121,6 +121,7 @@
   "matchEndSound": "試合終了の音",
   "matchEndCue": "試合終了の合図",
   "autoAnnounceWinner": "勝者を自動で発表",
+  "autoPenaltyCalculations": "ペナルティの自動計算と失格",
   "easterEgg": "隠し要素",
   "clockEndedInATiePickWinOr": "同点で時間切れです。名前の横の「勝ち」か「失格」を選んでください。",
   "instructionsSuggestions": "使い方・ヒント",

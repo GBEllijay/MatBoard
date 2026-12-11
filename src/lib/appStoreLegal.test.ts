@@ -356,3 +356,40 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   assert.doesNotMatch(fresh, /iOS Keychain/);
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });
+
+test('App Store FAQ question 18 is the optional penalty ladder, translated, and 1–17 stay put', () => {
+  const faq = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_FAQ_PATH);
+  assert.ok(faq);
+  assert.equal(faq.sections.length, 18);
+  assert.equal(faq.sections[16]?.heading, '17. How do I skip rest, and what can I say to Siri?');
+  const added = faq.sections[17];
+  assert.ok(added);
+  assert.equal(added.heading, '18. What does the scoreboard score automatically?');
+  assert.equal(added.headingKey, 'ios:appStoreFaqAutoPenaltyQ');
+  assert.equal(added.blocks[0]?.type, 'p');
+  assert.equal(added.blocks[0] && added.blocks[0].type === 'p' ? added.blocks[0].textKey : '', 'ios:appStoreFaqAutoPenaltyA0');
+  assert.match(legalDocPlainText(faq), /only automatic scoring/);
+  assert.match(legalDocPlainText(faq), /under 15/);
+  const earlier = faq.sections.slice(0, 17);
+  assert.equal(earlier.some((section) => section.headingKey), false);
+  const read = (path: string) => JSON.parse(readFileSync(join(root, path), 'utf8')) as Record<string, string>;
+  const english = read('src/locales/en/ios.json');
+  assert.equal(english.appStoreFaqAutoPenaltyQ, added.heading);
+  for (const path of [
+    'src/locales/pt-BR/ios.json',
+    'src/locales/es-419/ios.json',
+    'src/locales/ja/ios.json',
+    'src/locales/ios-pt-BR/ios.json',
+    'src/locales/ios-es-419/ios.json',
+    'src/locales/ios-ja/ios.json',
+  ]) {
+    const bag = read(path);
+    assert.notEqual(bag.appStoreFaqAutoPenaltyQ, english.appStoreFaqAutoPenaltyQ, path);
+    assert.match(bag.appStoreFaqAutoPenaltyA1 ?? '', /15/, path);
+  }
+  for (const path of ['src/locales/es-ES/ios.json', 'src/locales/ios-es-ES/ios.json', 'src/locales/es-ES/scoreboard.json']) {
+    const bag = read(path);
+    assert.equal(bag.appStoreFaqAutoPenaltyQ, undefined, path);
+    assert.equal(bag.autoPenaltyCalculations, undefined, path);
+  }
+});

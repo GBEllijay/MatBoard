@@ -233,6 +233,7 @@ scoreboard:matchSounds,Match sounds,MatchController · chip,12
 scoreboard:matchEndSound,Match end sound,MatchController · label,
 scoreboard:matchEndCue,Match end cue,MatchController · EndCueControls,
 scoreboard:autoAnnounceWinner,Auto-announce winner,MatchController · label,
+scoreboard:autoPenaltyCalculations,Auto penalty calculations and DQ,"MatchController · label, directly under Auto-announce winner",
 scoreboard:easterEgg,Easter egg,MatchController · chip,12
 scoreboard:clockEndedInATiePickWinOr,Clock ended in a tie. Pick Win or DQ next to a name.,MatchController · toast,80
 scoreboard:instructionsSuggestions,Instructions / Suggestions,MatchController · primary button,26
@@ -772,3 +773,6 @@ ios:runTheBoutOnThisIphoneShowThe,Run the bout on this iPhone. Show the Display 
 ios:youCanTypeACompetitorNameOnThe,"You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",WhiteHome · helper | glossary: keep the words Bracket Roster,
 ios:advantageUnlockFine,Advantage Unlock is {{price}} one time.,iOS buy · unlock price,
 ios:advantageMonthlyFine,Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.,iOS buy · monthly price,
+ios:appStoreFaqAutoPenaltyQ,18. What does the scoreboard score automatically?,,
+ios:appStoreFaqAutoPenaltyA0,"Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then calls any advantage, points, or disqualification by hand.",,
+ios:appStoreFaqAutoPenaltyA1,"With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.",,

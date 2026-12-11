@@ -122,6 +122,7 @@
   "matchEndSound": "Match end sound",
   "matchEndCue": "Match end cue",
   "autoAnnounceWinner": "Auto-announce winner",
+  "autoPenaltyCalculations": "Auto penalty calculations and DQ",
   "easterEgg": "Easter egg",
   "clockEndedInATiePickWinOr": "Clock ended in a tie. Pick Win or DQ next to a name.",
   "instructionsSuggestions": "Instructions / Suggestions",

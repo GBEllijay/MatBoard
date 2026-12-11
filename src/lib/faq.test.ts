@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { FAQ_ALL, FAQ_ENTRIES, FAQ_PATH, STUDENT_FAQ_PATH, faqCategories, faqHref, filterFaq } from './faq.ts';
 import { FAQ_ALPHA_ENTRIES } from './faqAlpha.ts';
@@ -91,6 +92,7 @@ test('skip rest and voice commands are separate Scoreboard questions', () => {
   const boardVoice = FAQ_ENTRIES.find((entry) => entry.id === 'scoreboard-voice');
   assert.ok(boardVoice);
   assert.equal(FAQ_ENTRIES[restAt + 2]?.id, 'scoreboard-voice');
+  assert.equal(FAQ_ENTRIES[restAt + 3]?.id, 'auto-penalty');
   assert.equal(boardVoice.category, 'Scoreboard');
   assert.equal(boardVoice.question, 'How do I use voice commands on the scoreboard?');
   assert.match(boardVoice.paragraphs.join('\n'), /do not say Advantage first/);
@@ -113,4 +115,36 @@ test('phone and browser answers: Safari on iPhone, Home Screen, private browsing
   assert.equal(/journal|profile|belt|academy|Student Edition|\balpha\b/i.test(publicText), false);
   assert.match(publicText, /Tap Install app/);
   assert.equal(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL)[0]?.id, 'private-browsing');
+});
+
+test('the automatic scoring answer is the optional penalty ladder, in every language', () => {
+  const entry = FAQ_ENTRIES.find((item) => item.id === 'auto-penalty');
+  assert.ok(entry);
+  assert.equal(entry.category, 'Scoreboard');
+  assert.equal(entry.question, 'What does the scoreboard score automatically?');
+  assert.match(entry.paragraphs[0] ?? '', /only automatic scoring/);
+  assert.match(entry.paragraphs[0] ?? '', /entered by hand/);
+  assert.match(entry.paragraphs[0] ?? '', /Auto penalty calculations and DQ/);
+  assert.match(entry.paragraphs[1] ?? '', /1st penalty is only marked/);
+  assert.match(entry.paragraphs[1] ?? '', /2nd gives the opponent 1 advantage/);
+  assert.match(entry.paragraphs[1] ?? '', /3rd gives the opponent 2 points/);
+  assert.match(entry.paragraphs[1] ?? '', /4th is a disqualification/);
+  assert.match(entry.paragraphs[1] ?? '', /under 15/);
+  assert.match(entry.paragraphs[1] ?? '', /6th is a disqualification/);
+  assert.equal(/browser|alpha|Student|Coach|Instructor/i.test([entry.question, ...entry.paragraphs].join('\n')), false);
+
+  const site = (name: string) => JSON.parse(readFileSync(new URL(`../locales/${name}.json`, import.meta.url), 'utf8')) as Record<string, string>;
+  const en = site('site-en');
+  assert.equal(en['faqauto-penaltyQ'], entry.question);
+  assert.equal(en['faqauto-penaltyP0'], entry.paragraphs[0]);
+  assert.equal(en['faqauto-penaltyP1'], entry.paragraphs[1]);
+  for (const name of ['site-pt-BR', 'site-es-419', 'site-ja']) {
+    const bag = site(name);
+    assert.notEqual(bag['faqauto-penaltyQ'], entry.question, name);
+    assert.notEqual(bag['faqauto-penaltyP0'], entry.paragraphs[0], name);
+    assert.match(bag['faqauto-penaltyP1'] ?? '', /15/, name);
+  }
+  const spain = site('site-es-ES');
+  assert.equal(spain['faqauto-penaltyQ'], undefined, 'es-ES uses the es-419 answer');
+  assert.equal(spain['faqauto-penaltyP0'], undefined);
 });

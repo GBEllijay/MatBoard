@@ -1734,6 +1734,9 @@
   "scoreboard:autoAnnounceWinner": {
     "context": "MatchController · label"
   },
+  "scoreboard:autoPenaltyCalculations": {
+    "context": "MatchController · label, directly under Auto-announce winner"
+  },
   "scoreboard:easterEgg": {
     "context": "MatchController · chip",
     "maxLength": 12
