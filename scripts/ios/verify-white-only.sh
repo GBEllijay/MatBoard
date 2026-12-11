@@ -31,6 +31,11 @@ patterns = [
     ('entitlementRefresh', re.compile(r'entitlementRefresh')),
     ('student roster', re.compile(r'student-roster|studentRosterCards|Student Roster')),
     ('gym events', re.compile(r'gymEventLog|gymEvents|matboard\.gymEvents')),
+    # The app is out, so store "coming soon" copy reads as unfinished. The website keeps its own.
+    ('coming soon', re.compile(r'coming soon', re.I)),
+    ('em breve', re.compile(r'\bem breve\b', re.I)),
+    ('muy pronto', re.compile(r'muy pronto', re.I)),
+    ('近日公開', re.compile(r'近日公開|\\u8fd1\\u65e5\\u516c\\u958b', re.I)),
 ]
 text_ext = {'.js', '.css', '.html', '.json', '.svg', '.txt', '.webmanifest', '.xml', '.map'}
 path_re = re.compile(r'coach|instructor|student-edition|clipboard|pro-plus|pro-console|(^|/)student(/|$)|/alpha', re.I)
@@ -115,6 +120,7 @@ if hits:
 print('White-only check passed.')
 print('scanned for: Student Edition, Instructor, Pro Plus Cloud, coach, roster card, clipboard, gym events, alpha')
 print('scanned for code: /api/gym/cloud, /api/gym/inbox, emailLogin, entitlementRefresh, student roster, gym events')
+print('scanned for store copy: coming soon, em breve, muy pronto, 近日公開')
 print('no edition strings, routes, or modules in the iOS web bundle.')
 PY
 node "$ROOT/scripts/verify-drive-bundle.mjs" ios "$DIR"

@@ -62,6 +62,10 @@ const FORBIDDEN = [
   /checkout\.stripe/i,
   /emailLogin/,
   /entitlementRefresh/,
+  /coming soon/i,
+  /\bem breve\b/i,
+  /muy pronto/i,
+  /近日公開/,
 ];
 
 export function forbidden(text) {
