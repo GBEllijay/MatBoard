@@ -37,7 +37,7 @@ import { formatMmSs } from '../lib/format';
 import { fullscreenElement } from '../lib/fullscreen';
 import { wantsDisplayFullscreen } from '../lib/scoreboardFullscreen';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
-import { dqDisappointedShouldPlay } from '../lib/dqDisappointed';
+import { dqDisappointedShouldPlay, dqReasonAllowsReaction } from '../lib/dqDisappointed';
 import {
   grandmasterCheerCause,
   grandmasterCheerKey,
@@ -199,7 +199,12 @@ export function MatchDisplayPage() {
     dispatchMatch({ type: 'setDqDisappointed', value: { playedAt: dqAt } });
   }, [dqReady, dqAt, dqLocalAt]);
   const finishDq = useCallback(() => setDqLocalAt(null), []);
-  const showDq = dqLocalAt != null && dqAt === dqLocalAt && dqEgg;
+  const showDq =
+    dqLocalAt != null &&
+    dqAt === dqLocalAt &&
+    dqEgg &&
+    match.outcome?.call === 'dq' &&
+    dqReasonAllowsReaction(match.outcome.reason);
 
   const clockControl = (
     <button type="button" className="clock-btn" onClick={toggleClock} aria-label={t('scoreboard:startOrPauseMatchClock')}>
