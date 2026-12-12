@@ -1910,7 +1910,7 @@ function mediaQueryList(matches: boolean, media: string): MediaQueryList {
   } as MediaQueryList;
 }
 
-test('landscape readiness uses a left rail and top-left check, and portrait keeps the name-row chip', async () => {
+test('landscape readiness is a blank/amber/green left bar with no check mark, and portrait keeps the name-row chip', async () => {
   class ResizeObserverStub {
     observe() {}
     unobserve() {}
@@ -2011,19 +2011,21 @@ test('landscape readiness uses a left rail and top-left check, and portrait keep
     assert.equal(inSlot.getAttribute('data-presence'), 'in');
     assert.equal(outSlot.getAttribute('data-presence'), 'out');
 
-    const readyChip = readySlot.querySelector('.t-slot__chip');
-    const inChip = inSlot.querySelector('.t-slot__chip');
-    assert.ok(readyChip instanceof HTMLElement);
-    assert.equal(readyChip.classList.contains('t-slot__chip--ready'), true);
-    assert.equal(readyChip.textContent, '✓');
-    assert.equal(readyChip.closest('.t-slot__end') instanceof HTMLElement, true);
-    assert.equal(readyChip.closest('.t-slot__marks'), null, 'the check is not inside the WIN/DQ row');
-    assert.ok(readySlot.querySelector('.t-slot__rail--ready'), 'ready row has the left rail');
-    assert.equal(inChip?.classList.contains('t-slot__chip--in'), true);
-    assert.equal(inChip?.textContent, '✓');
-    assert.ok(inSlot.querySelector('.t-slot__rail--in'), 'checked-in row has the muted rail');
-    assert.equal(outSlot.querySelector('.t-slot__chip'), null, 'not checked in has no check');
-    assert.equal(outSlot.querySelector('.t-slot__rail'), null, 'not checked in has no rail');
+    for (const slot of [readySlot, inSlot, outSlot, longSlot]) {
+      assert.equal(slot.querySelector('.t-slot__chip'), null, 'landscape has no check mark at all');
+      assert.doesNotMatch(slot.textContent ?? '', /✓/, 'landscape shows no check glyph');
+    }
+    const readyRail = readySlot.querySelector('.t-slot__rail--ready');
+    const inRail = inSlot.querySelector('.t-slot__rail--in');
+    assert.ok(readyRail instanceof HTMLElement, 'ready row has the green left bar');
+    assert.ok(inRail instanceof HTMLElement, 'checked-in row has the amber left bar');
+    assert.equal(readyRail.getAttribute('role'), 'img');
+    assert.match(readyRail.getAttribute('aria-label') ?? '', /Ready Rio/, 'ready bar keeps screen-reader text');
+    assert.equal(readyRail.getAttribute('title'), readyRail.getAttribute('aria-label'), 'ready bar keeps a tooltip');
+    assert.match(inRail.getAttribute('aria-label') ?? '', /In Ira/, 'checked-in bar keeps screen-reader text');
+    assert.notEqual(readyRail.getAttribute('aria-label'), inRail.getAttribute('aria-label'), 'states read differently');
+    assert.equal(outSlot.querySelector('.t-slot__rail'), null, 'not checked in is blank: no bar');
+    assert.equal(outSlot.querySelector('.t-slot__chip--out'), null, 'not checked in has no hollow chip in landscape');
     assert.equal(longSlot.querySelector('input')?.value, 'Alexandria Riverstone-Quinn');
 
     for (const slot of [readySlot, inSlot, outSlot, longSlot]) {
@@ -2061,13 +2063,13 @@ test('landscape readiness uses a left rail and top-left check, and portrait keep
     };
     await pickSkin('Dark');
     assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--dark'), true);
-    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--ready'), 'Dark keeps the left rail');
+    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--ready'), 'Dark keeps the green bar');
     await pickSkin('Podium & Mat Strip');
     assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--podium'), true);
-    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--in'), 'Podium keeps the left rail');
+    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--in'), 'Podium keeps the amber bar');
     await pickSkin('Dinos');
     assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--kids-dinos'), true);
-    assert.ok(mounted.host.querySelector('.bracket .t-slot__chip--ready'), 'Dinos keeps the top-left check');
+    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--ready'), 'Dinos keeps the left bar');
     await pickSkin('Advantage');
     assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--bright'), true);
 
@@ -2168,7 +2170,10 @@ test('landscape readiness uses a left rail and top-left check, and portrait keep
   assert.match(landscapeEnd, /pointer-events:\s*none/);
   assert.doesNotMatch(landscapeEnd, /right:\s*0\.08rem/);
   assert.match(css, /\.bracket \.t-slot__rail--ready \{[^}]*inset 4px 0 0 #16a34a/s);
-  assert.match(css, /\.bracket \.t-slot__rail--in \{[^}]*inset 4px 0 0 #9aa3b2/s);
+  assert.match(css, /\.bracket \.t-slot__rail--in \{[^}]*inset 4px 0 0 #fbbf24/s);
+  assert.doesNotMatch(css.match(/\.bracket \.t-slot__rail--in \{[^}]+\}/)?.[0] ?? '', /9aa3b2/, 'the old gray bar is gone');
+  assert.doesNotMatch(css, /\.bracket \.t-slot__chip \{/, 'no landscape check styling remains');
+  assert.doesNotMatch(css, /t-slot__rail--out/, 'not checked in never gets a bar (no red)');
   assert.match(css, /\.bracket \.t-slot__rail \{[^}]*pointer-events:\s*none/s);
   assert.match(css, /main\.tournament \.bracket \.t-slot \{[^}]*overflow:\s*visible/s);
   assert.match(

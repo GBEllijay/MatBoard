@@ -1174,14 +1174,7 @@ main.tournament .bracket .t-slot {
   transform-origin: top left;
 }
 
-.bracket .t-slot__chip {
-  width: 0.92rem;
-  height: 0.92rem;
-  font-size: 0.6rem;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.88);
-}
-
-/* Left-edge accent. Inset shadow follows the row's own radius, so pills and 12px cards stay clean.
+/* Left-edge accent: none = not checked in, amber = checked in, green = ready. No check mark in landscape. Inset shadow follows the row's own radius, so pills and 12px cards stay clean.
    The layer is transparent and ignores taps, so the name, belt dot, WIN, DQ, and SCORE stay usable. */
 .bracket .t-slot__rail {
   position: absolute;
@@ -1196,7 +1189,7 @@ main.tournament .bracket .t-slot {
 }
 
 .bracket .t-slot__rail--in {
-  box-shadow: inset 4px 0 0 #9aa3b2;
+  box-shadow: inset 4px 0 0 #fbbf24;
 }
 
 .t-slot__chip {
