@@ -49,7 +49,7 @@ test('hero scoreboard and round timer previews open the same routes as the other
       stores: top(document.querySelector('.sfh-stores')),
       board: top(document.querySelector('a.sfh-shot-link')),
       timer: top(document.querySelectorAll('a.sfh-shot-link')[1] ?? null),
-      caption: top(document.querySelector('.sfh--e .sfh-sub')),
+      caption: top(document.querySelector('.sfh--e .sfh-subcard')),
     };
   });
   expect(stack.board).toBeLessThan(stack.timer);
@@ -842,7 +842,7 @@ test('store badges stay apart and buy-page text does not sit under the account c
   }
 });
 
-test('homepage voice block shares the Points card, which stays in place, and every Coming soon text is unchanged', async ({ page }) => {
+test('homepage voice card keeps its tagline, drops the points line, and every Coming soon text is unchanged', async ({ page }) => {
   for (const viewport of [{ width: 412, height: 915 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
@@ -857,20 +857,18 @@ test('homepage voice block shares the Points card, which stays in place, and eve
       return {
         card: rect('.sfh-subcard'),
         voice: rect('.sfh-voice'),
-        points: rect('.sfh-subcard .sfh-sub'),
         lead: rect('.sfh-lead'),
         stores: rect('.sfh-stores'),
         buy: rect('a.sfh-buy'),
         barColor: card ? getComputedStyle(card).borderLeftColor : '',
         barWidth: card ? getComputedStyle(card).borderLeftWidth : '',
         barImage: card ? getComputedStyle(card).backgroundImage : '',
-        pointsText: document.querySelector('.sfh-subcard .sfh-sub')?.textContent,
+        cardText: card?.textContent ?? '',
       };
     });
-    expect(box.pointsText).toBe('Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.');
-    expect(box.voice!.bottom).toBeLessThanOrEqual(box.points!.top);
+    expect(box.cardText).not.toContain('Points, advantages and penalties');
     expect(box.voice!.top).toBeGreaterThanOrEqual(box.card!.top);
-    expect(box.points!.bottom).toBeLessThanOrEqual(box.card!.bottom);
+    expect(box.voice!.bottom).toBeLessThanOrEqual(box.card!.bottom);
     if (viewport.width > 900) {
       expect(box.card!.top).toBeGreaterThanOrEqual(box.lead!.bottom);
       expect(box.buy!.top).toBeGreaterThan(box.card!.bottom);
@@ -893,4 +891,42 @@ test('homepage voice block shares the Points card, which stays in place, and eve
     await expect(page.getByRole('link', { name: 'Buy Advantage $19.99' }).first()).toHaveAttribute('href', '/buy');
     await expect(page.getByRole('link', { name: 'Open the scoreboard' })).toHaveAttribute('href', '/white');
   }
+});
+
+test('monthly note uses the same dark pill as the one-time fine print', async ({ page }) => {
+  await page.route('**/api/config', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ whiteMonthlyAvailable: true }),
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const note = page.locator('.sfh--e .sfh-monthly-note').first();
+  const fine = page.locator('.sfh--e p.sfh-fine:not(.sfh-monthly-note)').first();
+  await expect(note).toHaveText('per month, cancel anytime');
+  await expect(fine).toHaveText('One-time purchase. Yours to keep.');
+  await expect(note).toHaveClass(/sfh-fine/);
+  const styles = await page.evaluate(() => {
+    const read = (el: Element | null) => {
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      return {
+        background: style.backgroundColor,
+        radius: style.borderRadius,
+        padding: style.padding,
+      };
+    };
+    const oneTime = document.querySelector('.sfh--e p.sfh-fine:not(.sfh-monthly-note)');
+    return {
+      note: read(document.querySelector('.sfh--e .sfh-monthly-note')),
+      fine: read(oneTime),
+    };
+  });
+  expect(styles.note).toEqual(styles.fine);
+  expect(styles.note?.radius).toBe('999px');
+  expect(styles.note?.background).toBe('rgba(0, 0, 0, 0.6)');
+  await expect(page.getByRole('link', { name: 'Buy Advantage $19.99' }).first()).toHaveAttribute('href', '/buy');
+  await expect(page.getByTestId('monthly-subscribe').first()).toBeEnabled();
 });
