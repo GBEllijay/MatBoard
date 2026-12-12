@@ -15,7 +15,7 @@ import { POLISHED_TIMER_SKINS } from '../lib/polishedSkins.ts';
 import { setProUnlocked } from '../lib/proUnlock.ts';
 import { SCOREBOARD_SKIN, SELECTABLE_SCOREBOARD_SKINS, scoreboardPickerSkins } from '../lib/scoreboardSkin.ts';
 import { getTrainingSkin, setTrainingSkin, timerPickerSkins, TRAINING_SKIN_KEY, visibleTrainingSkin, type TrainingSkin } from '../lib/trainingSkin.ts';
-import { setTimerScrim, TIMER_BACKDROP_KEY } from '../lib/timerBackdrop.ts';
+import { clearTimerBackground, patchTimerBackdrop, setTimerScrim, TIMER_BACKDROP_KEY } from '../lib/timerBackdrop.ts';
 import { setWhiteUnlocked } from '../lib/whiteUnlock.ts';
 import { MatchDisplayPage } from '../pages/MatchDisplay.tsx';
 import { TrainingPage } from '../pages/Training.tsx';
@@ -696,5 +696,107 @@ test('the round timer picker never includes scoreboard skins and starts with Cla
     setTrainingSkin('classic');
     setEntitlementConfigForTests(null);
     useCustomSkinDatabase(null);
+  }
+});
+
+/** Tiny in-memory IndexedDB: just enough for the timer background (get / put / delete one Blob). */
+function installTimerBackgroundDb(initial: Blob | null) {
+  const store = new Map<unknown, unknown>();
+  if (initial) store.set('background', initial);
+  installGlobal('indexedDB', {
+    open() {
+      const request: { result?: unknown; onsuccess?: () => void; onupgradeneeded?: () => void } = {};
+      const db = {
+        objectStoreNames: { contains: () => true },
+        createObjectStore: () => undefined,
+        close: () => undefined,
+        transaction: () => {
+          const tx: { oncomplete?: () => void; objectStore?: unknown } = {};
+          tx.objectStore = () => ({
+            get: (id: unknown) => {
+              const req: { result?: unknown; onsuccess?: () => void } = { result: store.get(id) };
+              queueMicrotask(() => req.onsuccess?.());
+              return req;
+            },
+            put: (value: unknown, id: unknown) => {
+              store.set(id, value);
+              queueMicrotask(() => tx.oncomplete?.());
+            },
+            delete: (id: unknown) => {
+              store.delete(id);
+              queueMicrotask(() => tx.oncomplete?.());
+            },
+          });
+          return tx;
+        },
+      };
+      request.result = db;
+      queueMicrotask(() => request.onsuccess?.());
+      return request;
+    },
+  });
+}
+
+test('a saved round timer background shows over a polished skin (Great Wave) and Use default brings the skin back', async () => {
+  const realIdb = (globalThis as { indexedDB?: unknown }).indexedDB;
+  installTimerBackgroundDb(new Blob(['event-photo'], { type: 'image/jpeg' }));
+  setEntitlementConfigForTests({ legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z', signing: false });
+  window.fetch = async () => new Response(JSON.stringify({ bound: false }), { status: 503 });
+  localStorage.setItem('advantage.proUnlocked', '1');
+  localStorage.setItem('advantage.coachUnlocked', '1');
+  notifyEntitlement();
+  setTrainingSkin('woodblock');
+  localStorage.removeItem(TIMER_BACKDROP_KEY);
+  const timer = mount(
+    <MemoryRouter initialEntries={['/training']}>
+      <TrainingPage />
+    </MemoryRouter>,
+  );
+  try {
+    await settle();
+    // Great Wave first: its own artwork, no saved photo.
+    await settle();
+    assert.ok(document.querySelector('.skin-root[data-skin="woodblock"]'));
+    assert.equal(document.querySelector('.training__backdrop'), null);
+
+    // The photo is saved: it shows right away, the skin artwork stops covering it, the clock stays.
+    await act(async () => {
+      patchTimerBackdrop({ backgroundStamp: Date.now() });
+    });
+    await settle();
+    const main = document.querySelector('main.training');
+    assert.ok(main);
+    assert.ok(document.querySelector('.training__backdrop .photo-fit__photo'));
+    assert.ok(document.querySelector('.training__scrim'));
+    assert.equal(document.querySelector('.skin-root'), null);
+    assert.equal(main.classList.contains('training--polished'), false);
+    assert.equal(main.classList.contains('training--custom-bg'), true);
+    assert.equal(main.classList.contains('training--scrim-light'), true);
+    assert.ok(document.querySelector('.training__clock'));
+    assert.ok(document.querySelector('.training__phase'));
+
+    // Dim levels change the live background.
+    for (const level of ['strong', 'medium', 'light'] as const) {
+      await act(async () => {
+        setTimerScrim(level);
+      });
+      assert.equal(document.querySelector('main.training')?.classList.contains(`training--scrim-${level}`), true, level);
+    }
+
+    // Use default background: the photo goes and Great Wave comes back.
+    await act(async () => {
+      await clearTimerBackground();
+    });
+    await settle();
+    assert.equal(document.querySelector('.training__backdrop'), null);
+    assert.ok(document.querySelector('.skin-root[data-skin="woodblock"]'));
+    assert.equal(document.querySelector('main.training')?.classList.contains('training--custom-bg'), false);
+  } finally {
+    unmount(timer);
+    clearDoors();
+    setTrainingSkin('classic');
+    setEntitlementConfigForTests(null);
+    localStorage.removeItem(TIMER_BACKDROP_KEY);
+    installGlobal('indexedDB', realIdb);
   }
 });

@@ -102,6 +102,47 @@ test('round timer: upload a background, it survives reload and shows in another 
   await expect(tv.locator('.training__backdrop')).toHaveCount(0);
 });
 
+test('round timer: an uploaded background shows over a themed skin (Great Wave), survives reload, and Use default restores the skin', async ({ page, context }) => {
+  await openTimerAs(page, 'pro');
+  await page.evaluate(() => localStorage.setItem('matboard.trainingSkin.v1', 'woodblock'));
+  await page.reload();
+  // Great Wave is active first and paints its own artwork.
+  await expect(page.locator('.skin-root[data-skin="woodblock"]')).toHaveCount(1);
+  await expect(page.locator('.training__backdrop')).toHaveCount(0);
+
+  await openOptions(page);
+  await page.locator('#timer-bg-library').setInputFiles(BG);
+  // The saved picture applies right away: no skin artwork on top of it, the clock still shows.
+  await expect(page.locator('.training__backdrop')).toHaveCount(1);
+  await expect(page.locator('.skin-root[data-skin="woodblock"]')).toHaveCount(0);
+  await expect(page.locator('main.training')).toHaveClass(/training--custom-bg/);
+  await expect(page.locator('.training__clock')).toBeVisible();
+
+  // Dim levels still change the live background.
+  await page.getByRole('radio', { name: 'Strong' }).click();
+  await expect(page.locator('main.training')).toHaveClass(/training--scrim-strong/);
+  await page.getByRole('radio', { name: 'Medium' }).click();
+  await expect(page.locator('main.training')).toHaveClass(/training--scrim-medium/);
+
+  // Another tab on this device (Rounds TV window) shows it too.
+  const tv = await context.newPage();
+  await tv.goto('/training');
+  await expect(tv.locator('.training__backdrop')).toHaveCount(1);
+  await expect(tv.locator('.skin-root[data-skin="woodblock"]')).toHaveCount(0);
+
+  // Survives a reload.
+  await page.reload();
+  await expect(page.locator('.training__backdrop')).toHaveCount(1);
+  await expect(page.locator('.skin-root[data-skin="woodblock"]')).toHaveCount(0);
+
+  // Use default background brings Great Wave back on both windows.
+  await openOptions(page);
+  await page.getByRole('button', { name: 'Use default background' }).click();
+  await expect(page.locator('.training__backdrop')).toHaveCount(0);
+  await expect(page.locator('.skin-root[data-skin="woodblock"]')).toHaveCount(1);
+  await expect(tv.locator('.skin-root[data-skin="woodblock"]')).toHaveCount(1);
+});
+
 test('round timer: gym logo toggle uses the Media Console logo in the top-right corner', async ({ page }) => {
   await prep(page);
   await page.goto('/training');
