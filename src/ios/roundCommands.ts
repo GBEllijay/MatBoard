@@ -2,21 +2,30 @@
 
 import { previewStartDecision } from './previewSessions.ts';
 
-export const ROUND_COMMAND_NAMES = ['start', 'pause', 'resume', 'reset', 'next'] as const;
+export const ROUND_COMMAND_NAMES = ['start', 'pause', 'resume', 'reset', 'next', 'skip_rest', 'next_round'] as const;
 
 export type RoundCommandName = (typeof ROUND_COMMAND_NAMES)[number];
 
-export type RoundCommandEffect = 'started' | 'paused' | 'resumed' | 'reset' | 'next' | 'unchanged' | 'ignored';
+export type RoundCommandEffect = 'started' | 'paused' | 'resumed' | 'reset' | 'next' | 'next_round' | 'unchanged' | 'ignored';
 
 export type RoundCommandMessage = { id: string; command: string };
 
-export type RoundClockGate = { running: boolean; phase?: 'work' | 'break' };
+export type RoundClockGate = {
+  running: boolean;
+  phase?: 'work' | 'break';
+  endless?: boolean;
+  currentRound?: number;
+  rounds?: number;
+};
 
 export type RoundCommandActions = {
   start: () => void;
   pause: () => void;
   reset: () => void;
+  /** Skip rest: start the next work round. */
   next: () => void;
+  /** Next round: jump to the next work round and leave it paused. */
+  nextRound: () => void;
 };
 
 /** The Rounds card opens this path. Siri uses it when the timer is not already on screen. */
@@ -44,17 +53,29 @@ export function applyRoundCommand(
       actions.reset();
       return 'reset';
     case 'next':
+    case 'skip_rest':
       if (clock.phase !== 'break') return 'unchanged';
       actions.next();
       return 'next';
+    case 'next_round':
+      if (!hasNextWorkRound(clock)) return 'unchanged';
+      actions.nextRound();
+      return 'next_round';
     default:
       return 'ignored';
   }
 }
 
+/** A finite session on its last round has no next work round. Endless rounds always do. */
+function hasNextWorkRound(clock: RoundClockGate): boolean {
+  if (clock.phase !== 'work' && clock.phase !== 'break') return false;
+  if (clock.endless === false && (clock.currentRound ?? 1) >= (clock.rounds ?? 1)) return false;
+  return true;
+}
+
 /**
  * A round-timer phrase while the scoreboard is already up.
- * Start and pause run the match clock. Reset and next stay on the scoreboard.
+ * Start and pause run the match clock. Reset, next round, and skip rest stay on the scoreboard.
  */
 export function scoreboardClockForRoundPhrase(command: string): 'match-start' | 'match-stop' | 'stay' | null {
   switch (command) {
@@ -65,6 +86,8 @@ export function scoreboardClockForRoundPhrase(command: string): 'match-start' | 
       return 'match-stop';
     case 'reset':
     case 'next':
+    case 'skip_rest':
+    case 'next_round':
       return 'stay';
     default:
       return null;
@@ -118,7 +141,9 @@ export function roundCommandAccess(input: RoundCommandAccessInput): RoundCommand
     input.command === 'resume' ||
     input.command === 'pause' ||
     input.command === 'reset' ||
-    input.command === 'next';
+    input.command === 'next' ||
+    input.command === 'skip_rest' ||
+    input.command === 'next_round';
   if (!known) return 'run';
   const start = previewStartDecision({
     unlocked: false,

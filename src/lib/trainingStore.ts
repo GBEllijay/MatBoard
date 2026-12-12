@@ -479,6 +479,27 @@ export function advanceTrainingPeriod(): void {
   else nextAfterBreak();
 }
 
+/**
+ * Siri "next round". Jump to the next work round and leave it paused at the full
+ * work time. Rest in between is skipped. The clock does not start, and no cue plays.
+ * On the last round of a finite session there is no next work round, so the clock stays.
+ * Endless rounds keep incrementing.
+ */
+export function jumpToNextWorkRoundPaused(): boolean {
+  if (!state.endless && state.currentRound >= state.rounds) return false;
+  ignoreExpiredCatchUp = false;
+  persist({
+    ...state,
+    phase: 'work',
+    currentRound: state.currentRound + 1,
+    remainingMs: state.workMs,
+    running: false,
+    startedAt: null,
+    warned: false,
+  });
+  return true;
+}
+
 export function tickTraining(): void {
   if (attachedScreens > 0) touchTrainingPresence();
   if (!state.running) return;

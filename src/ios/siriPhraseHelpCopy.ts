@@ -80,12 +80,18 @@ export const TIMER_SIRI_GROUPS: SiriPhraseGroup[] = [
   {
     heading: 'Next round',
     lines: [
-      `Next round in ${APP}`,
       `Next round on ${APP}`,
-      `Skip the rest in ${APP}`,
-      `Skip the rest on ${APP}`,
-      `Skip rest on ${APP}`,
+      `Next round in ${APP}`,
       `Next round with ${APP}`,
+    ],
+  },
+  {
+    heading: 'Skip rest',
+    lines: [
+      `Skip rest on ${APP}`,
+      `Skip rest in ${APP}`,
+      `Skip the rest on ${APP}`,
+      `Skip the rest in ${APP}`,
     ],
   },
 ];

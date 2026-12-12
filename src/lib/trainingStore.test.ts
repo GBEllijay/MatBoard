@@ -27,7 +27,9 @@ const {
   advanceTrainingPeriod,
   defaultTraining,
   getTraining,
+  jumpToNextWorkRoundPaused,
   normalizeStoredTraining,
+  pauseTrainingClock,
   resetTrainingSession,
   trainingClockActionLabel,
   setBreakMs,
@@ -222,10 +224,167 @@ test('skipping rest starts the next work round and keeps the round count and set
     assert.equal(next.rounds, 5);
     assert.equal(next.endless, false);
     const store = readFileSync(new URL('./trainingStore.ts', import.meta.url), 'utf8');
-    const afterBreak = store.slice(store.indexOf('function nextAfterBreak'));
+    const afterBreak = store.slice(store.indexOf('function nextAfterBreak'), store.indexOf('export function advanceTrainingPeriod'));
     assert.match(afterBreak, /playTrainStartCue\(\)/);
+    assert.match(afterBreak, /running: true/);
   } finally {
     Date.now = realNow;
+    resetTrainingSession();
+    setWorkMs(5 * 60_000);
+  }
+});
+
+test('siri next round advances endless and finite work rounds and stays paused', () => {
+  const realNow = Date.now;
+  let now = 1_700_000_000_000;
+  Date.now = () => now;
+  try {
+    localStorage.removeItem('matboard.training.transition.v1');
+    resetTrainingSession();
+    setWorkMs(60_000);
+    setBreakMs(30_000);
+    setRounds(5, false);
+    toggleTrainingClock();
+    now += 12_000;
+    tickTraining();
+    assert.equal(getTraining().phase, 'work');
+    assert.equal(getTraining().currentRound, 1);
+    assert.equal(getTraining().running, true);
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    const finite = getTraining();
+    assert.equal(finite.phase, 'work');
+    assert.equal(finite.currentRound, 2);
+    assert.equal(finite.running, false);
+    assert.equal(finite.startedAt, null);
+    assert.equal(finite.remainingMs, 60_000);
+    assert.equal(finite.workMs, 60_000);
+    assert.equal(finite.breakMs, 30_000);
+    assert.equal(finite.rounds, 5);
+    assert.equal(finite.endless, false);
+
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    assert.equal(getTraining().currentRound, 3);
+    assert.equal(getTraining().running, false);
+    assert.equal(getTraining().remainingMs, 60_000);
+
+    setRounds(5, true);
+    toggleTrainingClock();
+    now += 8_000;
+    tickTraining();
+    assert.equal(getTraining().running, true);
+    assert.equal(getTraining().endless, true);
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    const endless = getTraining();
+    assert.equal(endless.currentRound, 4);
+    assert.equal(endless.phase, 'work');
+    assert.equal(endless.running, false);
+    assert.equal(endless.remainingMs, 60_000);
+    assert.equal(endless.endless, true);
+    while (getTraining().currentRound < 5) assert.equal(jumpToNextWorkRoundPaused(), true);
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    assert.equal(getTraining().currentRound, 6);
+    assert.equal(getTraining().running, false);
+    assert.equal(getTraining().phase, 'work');
+    assert.equal(getTraining().remainingMs, 60_000);
+  } finally {
+    Date.now = realNow;
+    setRounds(5, false);
+    resetTrainingSession();
+    setWorkMs(5 * 60_000);
+  }
+});
+
+test('siri next round during rest jumps to the next work round and stays paused', () => {
+  const realNow = Date.now;
+  let now = 1_700_000_000_000;
+  Date.now = () => now;
+  try {
+    localStorage.removeItem('matboard.training.transition.v1');
+    resetTrainingSession();
+    setWorkMs(15_000);
+    setBreakMs(30_000);
+    setRounds(5, false);
+    toggleTrainingClock();
+    now += 15_000;
+    tickTraining();
+    assert.equal(getTraining().phase, 'break');
+    assert.equal(getTraining().currentRound, 1);
+    assert.equal(getTraining().running, true);
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    const next = getTraining();
+    assert.equal(next.phase, 'work');
+    assert.equal(next.currentRound, 2);
+    assert.equal(next.running, false);
+    assert.equal(next.startedAt, null);
+    assert.equal(next.remainingMs, 15_000);
+    assert.equal(next.rounds, 5);
+    assert.equal(next.endless, false);
+
+    toggleTrainingClock();
+    now += 15_000;
+    tickTraining();
+    assert.equal(getTraining().phase, 'break');
+    assert.equal(getTraining().currentRound, 2);
+    pauseTrainingClock();
+    assert.equal(getTraining().running, false);
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    assert.equal(getTraining().phase, 'work');
+    assert.equal(getTraining().currentRound, 3);
+    assert.equal(getTraining().running, false);
+    assert.equal(getTraining().remainingMs, 15_000);
+
+    setRounds(5, true);
+    toggleTrainingClock();
+    now += 15_000;
+    tickTraining();
+    assert.equal(getTraining().phase, 'break');
+    assert.equal(getTraining().endless, true);
+    assert.equal(jumpToNextWorkRoundPaused(), true);
+    assert.equal(getTraining().phase, 'work');
+    assert.equal(getTraining().currentRound, 4);
+    assert.equal(getTraining().running, false);
+    assert.equal(getTraining().remainingMs, 15_000);
+  } finally {
+    Date.now = realNow;
+    setRounds(5, false);
+    resetTrainingSession();
+    setWorkMs(5 * 60_000);
+  }
+});
+
+test('siri next round on the last finite round leaves that round as it is', () => {
+  const realNow = Date.now;
+  let now = 1_700_000_000_000;
+  Date.now = () => now;
+  try {
+    localStorage.removeItem('matboard.training.transition.v1');
+    resetTrainingSession();
+    setWorkMs(45_000);
+    setBreakMs(15_000);
+    setRounds(5, false);
+    for (let round = 1; round < 5; round += 1) {
+      assert.equal(getTraining().currentRound, round);
+      assert.equal(jumpToNextWorkRoundPaused(), true);
+    }
+    assert.equal(getTraining().currentRound, 5);
+    assert.equal(getTraining().phase, 'work');
+    assert.equal(getTraining().running, false);
+    assert.equal(getTraining().remainingMs, 45_000);
+    assert.equal(jumpToNextWorkRoundPaused(), false);
+    assert.equal(getTraining().currentRound, 5);
+    assert.equal(getTraining().running, false);
+
+    toggleTrainingClock();
+    now += 4_000;
+    tickTraining();
+    assert.equal(getTraining().running, true);
+    assert.equal(jumpToNextWorkRoundPaused(), false);
+    assert.equal(getTraining().currentRound, 5);
+    assert.equal(getTraining().phase, 'work');
+    assert.equal(getTraining().running, true);
+  } finally {
+    Date.now = realNow;
+    setRounds(5, false);
     resetTrainingSession();
     setWorkMs(5 * 60_000);
   }

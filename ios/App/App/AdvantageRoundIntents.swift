@@ -200,6 +200,8 @@ public struct ResetRoundIntent: AppIntent {
 }
 
 /// Stop is pause. The clock keeps its place. There is no separate stop command.
+/// The spoken Stop phrases are on the Pause shortcut so Next round and Skip rest
+/// can each have a shortcut inside Apple's limit of 10.
 @available(iOS 16.0, *)
 public struct StopRoundIntent: AppIntent {
     public init() {}
@@ -217,20 +219,39 @@ public struct StopRoundIntent: AppIntent {
     }
 }
 
-/// Skip rest. During a work round the page leaves the clock alone.
+/// Goes to the next work round and leaves the clock paused. Works during a work round and during rest.
 @available(iOS 16.0, *)
 public struct NextRoundIntent: AppIntent {
     public init() {}
 
     public static var title: LocalizedStringResource = "Next round"
-    public static var description = IntentDescription("Skips rest and starts the next work round.")
+    public static var description = IntentDescription("Goes to the next work round and leaves the clock paused.")
     public static var openAppWhenRun: Bool { true }
 
     @available(iOS 26.0, *)
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
     public func perform() async throws -> some IntentResult {
-        await AdvantageRoundRunner.prepare("next", on: self)
+        await AdvantageRoundRunner.prepare("next_round", on: self)
+        return .result()
+    }
+}
+
+/// Skip rest. During a work round the page leaves the clock alone.
+/// During rest it starts the next work round.
+@available(iOS 16.0, *)
+public struct SkipRestIntent: AppIntent {
+    public init() {}
+
+    public static var title: LocalizedStringResource = "Skip rest"
+    public static var description = IntentDescription("Starts the next work round during rest.")
+    public static var openAppWhenRun: Bool { true }
+
+    @available(iOS 26.0, *)
+    public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
+
+    public func perform() async throws -> some IntentResult {
+        await AdvantageRoundRunner.prepare("skip_rest", on: self)
         return .result()
     }
 }
@@ -311,8 +332,9 @@ enum AdvantageRoundWindow {
 /// The application-name token matches the Home Screen name and the three
 /// INAlternativeAppNames in Info.plist: Advantage, Advantage Timer, and
 /// Advantage Scoreboard. Apple allows 10 shortcuts and 1,000 phrases.
-/// The six round-timer shortcuts are unchanged. Four bout shortcuts
-/// fill the rest of the 10. Point values are two, three, and four.
+/// Next round and Skip rest are separate shortcuts. Stop's phrases sit on
+/// the Pause shortcut, and both pause the clock, so the list stays at 10.
+/// Four bout shortcuts fill the rest. Point values are two, three, and four.
 /// Clock seconds use one, five, and ten.
 /// Penalty and disqualification are their own parameters. They are not
 /// values in the advantage list, so "white penalty" cannot bind as an advantage.
@@ -345,6 +367,13 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
                 "Pause the round in \(.applicationName)",
                 "Pause the round on \(.applicationName)",
                 "Pause round with \(.applicationName)",
+                "Stop \(.applicationName)",
+                "Stop the round on \(.applicationName)",
+                "Stop the round in \(.applicationName)",
+                "Stop the timer on \(.applicationName)",
+                "Stop the timer in \(.applicationName)",
+                "Stop a round on \(.applicationName)",
+                "Stop the round with \(.applicationName)",
             ],
             shortTitle: "Pause round",
             systemImageName: "pause.fill"
@@ -380,31 +409,25 @@ public struct AdvantageAppShortcuts: AppShortcutsProvider {
             systemImageName: "arrow.counterclockwise"
         )
         AppShortcut(
-            intent: StopRoundIntent(),
-            phrases: [
-                "Stop \(.applicationName)",
-                "Stop the round on \(.applicationName)",
-                "Stop the round in \(.applicationName)",
-                "Stop the timer on \(.applicationName)",
-                "Stop the timer in \(.applicationName)",
-                "Stop a round on \(.applicationName)",
-                "Stop the round with \(.applicationName)",
-            ],
-            shortTitle: "Stop round",
-            systemImageName: "stop.fill"
-        )
-        AppShortcut(
             intent: NextRoundIntent(),
             phrases: [
-                "Next round in \(.applicationName)",
                 "Next round on \(.applicationName)",
-                "Skip the rest in \(.applicationName)",
-                "Skip the rest on \(.applicationName)",
-                "Skip rest on \(.applicationName)",
+                "Next round in \(.applicationName)",
                 "Next round with \(.applicationName)",
             ],
             shortTitle: "Next round",
             systemImageName: "forward.fill"
+        )
+        AppShortcut(
+            intent: SkipRestIntent(),
+            phrases: [
+                "Skip rest on \(.applicationName)",
+                "Skip rest in \(.applicationName)",
+                "Skip the rest on \(.applicationName)",
+                "Skip the rest in \(.applicationName)",
+            ],
+            shortTitle: "Skip rest",
+            systemImageName: "forward.end.fill"
         )
         AppShortcut(
             intent: ScorePointsIntent(),

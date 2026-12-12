@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unlockAudio } from '../lib/audio';
 import { getMatch } from '../lib/matchStore';
-import { advanceTrainingPeriod, getTraining, pauseTrainingClock, resetTrainingPeriod, toggleTrainingClock } from '../lib/trainingStore';
+import { advanceTrainingPeriod, getTraining, jumpToNextWorkRoundPaused, pauseTrainingClock, resetTrainingPeriod, toggleTrainingClock } from '../lib/trainingStore';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import {
   previewVisitSnapshot,
@@ -26,6 +26,9 @@ const actions: RoundCommandActions = {
   pause: () => pauseTrainingClock(),
   reset: () => resetTrainingPeriod(),
   next: () => advanceTrainingPeriod(),
+  nextRound: () => {
+    jumpToNextWorkRoundPaused();
+  },
 };
 
 /**
