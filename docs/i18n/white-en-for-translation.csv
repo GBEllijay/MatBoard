@@ -315,7 +315,7 @@ timer:roundCount,Rounds,,
 timer:trainingTimer,Training Timer,RoundsCard · span,
 timer:openRoundTimerSkins,Open round timer skins,RoundsCard · accessibility,
 timer:skins,Skins,RoundsCard · span,18
-timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.",RoundsCard · span,
+timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time and number of rounds. Siri voice activation enabled. Includes custom background skins with option to upload your own background or logo.",RoundsCard · span,
 timer:roundTimerForTheGymTvOpenIt,"Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.",RoundsCard · span,
 timer:customizableWithLogoAndSkins,Customizable with logo and skins,RoundsCard · span,
 timer:controller,Controller,RoundsCard · Link,12

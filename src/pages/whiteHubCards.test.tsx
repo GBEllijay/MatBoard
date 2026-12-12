@@ -102,8 +102,41 @@ test('the Rounds card uses the timer icon and a rest and rounds caption', () => 
   assert.equal(icon?.getAttribute('height'), '104');
   assert.match(tv?.textContent ?? '', /REST 0:30 · 5 ROUNDS/);
   assert.match(rounds.textContent ?? '', /Customizable with logo and skins/);
+  assert.doesNotMatch(rounds.textContent ?? '', /Siri voice activation/);
   assert.deepEqual(hrefs(rounds, 'a.btn'), ['/training?from=white', '/training/control?from=white']);
   assert.equal(rounds.querySelector('[data-rounds-skins="true"]')?.getAttribute('href'), '/training/control?from=white');
+  m.done();
+});
+
+test('the website Rounds card keeps computer-and-cast copy, the skins tagline, and every control', () => {
+  const m = mount();
+  const rounds = m.host.querySelector('#round-timer') as HTMLElement;
+  const paragraphs = [...rounds.children]
+    .filter((node) => node.tagName === 'SPAN' && !node.classList.contains('belt-rail'))
+    .map((node) => node.textContent);
+  assert.deepEqual(paragraphs, [
+    'Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.',
+    'Customizable with logo and skins',
+  ]);
+  assert.doesNotMatch(rounds.textContent ?? '', /Siri/);
+  assert.equal(rounds.querySelector('.rounds-card__tagline')?.textContent, 'Customizable with logo and skins');
+
+  const hit = rounds.querySelector('a.mode-card__hit');
+  assert.equal(hit?.getAttribute('href'), '/training?from=white');
+  assert.equal(hit?.getAttribute('aria-label'), 'Open Rounds');
+
+  const skins = rounds.querySelector('[data-rounds-skins="true"]');
+  assert.equal(skins?.getAttribute('href'), '/training/control?from=white');
+  assert.equal(skins?.getAttribute('aria-label'), 'Open round timer skins');
+  assert.equal(skins?.querySelector('.rounds-skins__label')?.textContent, 'Skins');
+
+  const buttons = [...rounds.querySelectorAll('a.btn')];
+  assert.equal(buttons.length, 2);
+  assert.equal(buttons[0]?.textContent?.trim(), 'Rounds');
+  assert.equal(buttons[0]?.getAttribute('href'), '/training?from=white');
+  assert.equal(buttons[1]?.textContent?.trim(), 'Controller');
+  assert.equal(buttons[1]?.getAttribute('href'), '/training/control?from=white');
+  assert.ok(rounds.querySelector('[data-rounds-tv="true"]'));
   m.done();
 });
 

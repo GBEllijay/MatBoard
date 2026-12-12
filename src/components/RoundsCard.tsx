@@ -53,7 +53,9 @@ export function RoundsCard() {
           ? t('timer:roundTimerForTheGymTvShowIt')
           : t('timer:roundTimerForTheGymTvOpenIt')}
       </span>
-      <span className="rounds-card__tagline">{t('timer:customizableWithLogoAndSkins')}</span>
+      {IOS_WHITE_BUNDLE ? null : (
+        <span className="rounds-card__tagline">{t('timer:customizableWithLogoAndSkins')}</span>
+      )}
       <div className="mode-card__actions">
         <Link className="btn" to={ROUNDS_PATH}>
           {t('timer:rounds')}</Link>

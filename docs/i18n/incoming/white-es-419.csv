@@ -292,7 +292,7 @@ timer:rounds,Rounds,Rounds,
 timer:trainingTimer,Training Timer,Temporizador de entrenamiento,
 timer:openRoundTimerSkins,Open round timer skins,Abrir temas del temporizador de rounds,
 timer:skins,Skins,Temas,
-timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.","Temporizador de rounds para la TV de la academia. Muéstralo en tu TV con duplicación de pantalla de AirPlay. Configura la duración del round, el descanso y cuántos rounds.",
+timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time and number of rounds. Siri voice activation enabled. Includes custom background skins with option to upload your own background or logo.","Temporizador de rounds para la TV de la academia. Muéstralo en tu TV con duplicación de pantalla de AirPlay. Configura la duración del round, el tiempo de descanso y el número de rounds. Activación por voz de Siri habilitada. Incluye temas de fondo personalizados con la opción de subir tu propio fondo o logo.",
 timer:roundTimerForTheGymTvOpenIt,"Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.","Temporizador de rounds para la TV de la academia. Ábrelo en una computadora conectada a la TV o transmite desde tu teléfono. Configura la duración del round, el descanso y cuántos rounds.",Web copy.
 timer:customizableWithLogoAndSkins,Customizable with logo and skins,Personalizable con logo y temas,
 timer:controller,Controller,Controlador,

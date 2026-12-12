@@ -446,7 +446,7 @@ timer:rounds,Rounds,ラウンドタイマー,"Preview fix: was ラウンド, whi
 timer:trainingTimer,Training Timer,練習用,"Sign-off fix (b): card subtitle under ラウンドタイマー. English is Training Timer. Dropped the second タイマー so the pair is ラウンドタイマー / 練習用, and so トレーニングタイマー cannot break mid-word (トレーニングタ / イマー). Alternative: スパーリング用. Previous: トレーニングタイマー"
 timer:openRoundTimerSkins,Open round timer skins,ラウンドタイマーのスキンを開く,
 timer:skins,Skins,スキン,
-timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time, and how many rounds.",道場のテレビ用ラウンドタイマー。AirPlayの画面ミラーリングでテレビに表示できます。ラウンド時間、休憩時間、ラウンド数を設定できます。,iOS copy.
+timer:roundTimerForTheGymTvShowIt,"Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time and number of rounds. Siri voice activation enabled. Includes custom background skins with option to upload your own background or logo.",道場のテレビ用ラウンドタイマー。AirPlayの画面ミラーリングでテレビに表示できます。ラウンド時間、休憩時間、ラウンド数を設定できます。Siriの音声起動が有効です。カスタム背景スキンが含まれ、自分の背景やロゴをアップロードできます。,iOS copy.
 timer:roundTimerForTheGymTvOpenIt,"Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.",道場のテレビ用ラウンドタイマー。テレビにつないだパソコンで開くか、スマートフォンからキャストします。ラウンド時間、休憩時間、ラウンド数を設定できます。,Web copy.
 timer:customizableWithLogoAndSkins,Customizable with logo and skins,ロゴやスキンでカスタマイズ可能,
 timer:controller,Controller,コントローラー,Link chip: 7 w (14 cells) vs 12 limit; glossary term kept. Short fallback: 操作. Flagged.

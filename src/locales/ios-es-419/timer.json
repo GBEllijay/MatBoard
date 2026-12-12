@@ -28,7 +28,7 @@
   "trainingTimer": "Temporizador de entrenamiento",
   "openRoundTimerSkins": "Abrir temas del temporizador de rounds",
   "skins": "Temas",
-  "roundTimerForTheGymTvShowIt": "Temporizador de rounds para la TV de la academia. Muéstralo en tu TV con duplicación de pantalla de AirPlay. Configura la duración del round, el descanso y cuántos rounds.",
+  "roundTimerForTheGymTvShowIt": "Temporizador de rounds para la TV de la academia. Muéstralo en tu TV con duplicación de pantalla de AirPlay. Configura la duración del round, el tiempo de descanso y el número de rounds. Activación por voz de Siri habilitada. Incluye temas de fondo personalizados con la opción de subir tu propio fondo o logo.",
   "roundTimerForTheGymTvOpenIt": "Temporizador de rounds para la TV de la academia. Ábrelo en una computadora conectada a la TV o transmite desde tu teléfono. Configura la duración del round, el descanso y cuántos rounds.",
   "customizableWithLogoAndSkins": "Personalizable con logo y temas",
   "controller": "Controlador",
