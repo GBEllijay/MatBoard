@@ -92,32 +92,22 @@ async function assertLandscapeSlot(slot: Locator, presence: 'ready' | 'in' | 'ou
   expect(nameBox, 'name box').toBeTruthy();
   if (!slotBox || !dqBox || !nameBox) return;
 
+  await expect(slot.locator('.t-slot__chip')).toHaveCount(0);
+  await expect(slot.locator('.t-slot__end .t-slot__chip')).toHaveCount(0);
   if (presence === 'out') {
-    await expect(slot.locator('.t-slot__chip')).toHaveCount(0);
     await expect(slot.locator('.t-slot__rail')).toHaveCount(0);
     return;
   }
 
-  const chip = slot.locator('.t-slot__chip');
-  await expect(chip).toBeVisible();
-  await expect(chip).toHaveText('✓');
-  const chipBox = await chip.boundingBox();
-  expect(chipBox, 'chip box').toBeTruthy();
-  if (!chipBox) return;
-
-  expect(chipBox.x + chipBox.width / 2).toBeLessThan(slotBox.x + slotBox.width * 0.4);
-  expect(chipBox.y).toBeLessThan(slotBox.y + slotBox.height * 0.55);
-  expect(overlaps(chipBox, dqBox), `${presence} check overlaps DQ`).toBe(false);
-  expect(overlaps(chipBox, nameBox), `${presence} check overlaps the name`).toBe(false);
-
   const rail = slot.locator('.t-slot__rail');
   await expect(rail).toHaveCount(1);
+  await expect(rail).toHaveAttribute('aria-label', /.+/);
   const shadow = await rail.evaluate((el) => getComputedStyle(el).boxShadow);
-  const expected = presence === 'ready' ? 'rgb(22, 163, 74)' : 'rgb(154, 163, 178)';
+  const expected = presence === 'ready' ? 'rgb(22, 163, 74)' : 'rgb(251, 191, 36)';
   expect(shadow).toContain(expected);
   expect(await rail.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
-  expect(await chip.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
   expect(await slot.evaluate((el) => getComputedStyle(el).overflow)).toBe('visible');
+  await expect(slot.locator('.t-mark--dq')).toBeVisible();
 }
 
 test('landscape readiness stays off DQ on every bracket skin, and portrait does not move', async ({ page }) => {

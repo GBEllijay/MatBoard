@@ -47,7 +47,7 @@ import { usePolishedSkinsUnlocked, useWhiteBaseSkins } from '../hooks/usePolishe
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { whiteProductFeaturesOpen } from '../lib/whiteSkinTier';
 import { BracketMatEdgeBottom, BracketMatEdges, BracketPodiumBanner } from '../components/BracketPodium';
-import { BeltChips, BullpenDot, MedalMark, PresenceChip, WeighInMark } from '../components/BracketBullpenMarks';
+import { BeltChips, BullpenDot, MedalMark, PresenceChip, WeighInMark, presenceLabel } from '../components/BracketBullpenMarks';
 import { setBracketClean } from '../lib/bracketCleanMode';
 import './tournamentBoard.css';
 import './tournamentPodium.css';
@@ -1467,10 +1467,11 @@ function SlotRow({
   const [sheet, setSheet] = useState<OutcomeCall | null>(null);
   const label = name.trim() || (openBye ? 'BYE' : placeholder);
   const hideMarks = bye || matchHasBye(tournament, matchId) || Boolean(advance) || !showMarks;
-  /* Landscape tree: checked-out rows stay a clean edge. Portrait keeps the hollow chip beside the name. */
-  const showPresenceChip = presence !== 'empty' && (portrait || presence !== 'out');
+  /* Landscape tree: no check mark. The left-edge bar says it (none, amber, green). Portrait keeps the chip beside the name. */
+  const showPresenceChip = presence !== 'empty' && portrait;
   const showRail = !portrait && (presence === 'ready' || presence === 'in');
   const showWeigh = showWeighMark(rosterEntry, tournament.weighIns);
+  const railLabel = showRail ? presenceLabel(presence, name.trim()) : undefined;
   const belt = beltDot
     ? slotBelt(name, {
         fromWhite: slotFromWhite,
@@ -1534,7 +1535,14 @@ function SlotRow({
           {gym ? <span className="t-slot__gym">{gym}</span> : null}
         </div>
       </div>
-      {showRail ? <span className={`t-slot__rail t-slot__rail--${presence}`} aria-hidden="true" /> : null}
+      {showRail ? (
+        <span
+          className={`t-slot__rail t-slot__rail--${presence}`}
+          role="img"
+          aria-label={railLabel}
+          title={railLabel}
+        />
+      ) : null}
       {showPresenceChip || showWeigh ? (
         <div className="t-slot__end">
           {showWeigh ? <WeighInMark made={!missed} /> : null}

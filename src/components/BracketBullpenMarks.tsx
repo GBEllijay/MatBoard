@@ -17,6 +17,11 @@ const PRESENCE_KEY: Record<Exclude<RowPresence, 'empty'>, string> = {
   ready: 'brackets:presenceReady',
 };
 
+/** Screen-reader and tooltip text for a row's check-in state, e.g. "Ira: Checked in". */
+export function presenceLabel(presence: Exclude<RowPresence, 'empty'>, name: string): string {
+  return t('brackets:nameV1', { name: name, v1: t(PRESENCE_KEY[presence]) });
+}
+
 export function BullpenDot({ mark }: { mark: HeaderMark }) {
   return (
     <span className={`t-bullpen t-bullpen--${mark}`} aria-label={t(DOT_KEY[mark])}>
@@ -27,7 +32,7 @@ export function BullpenDot({ mark }: { mark: HeaderMark }) {
 
 export function PresenceChip({ presence, name }: { presence: Exclude<RowPresence, 'empty'>; name: string }) {
   return (
-    <span className={`t-slot__chip t-slot__chip--${presence}`} aria-label={t('brackets:nameV1', { name: name, v1: t(PRESENCE_KEY[presence]) })}>
+    <span className={`t-slot__chip t-slot__chip--${presence}`} aria-label={presenceLabel(presence, name)}>
       {presence === 'out' ? '' : '✓'}
     </span>
   );
