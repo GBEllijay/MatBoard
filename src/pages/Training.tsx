@@ -60,7 +60,6 @@ export function TrainingPage() {
   const whiteSurface = whiteTimerSurfaceClass(skin);
   const customRecordId = isCustomSkinId(skin) ? customSkinRecordId(skin) : null;
   const customUrl = useCustomSkinUrl(customRecordId);
-  const polished = customRecordId || !isPolishedTrainingSkin(skin) ? null : skin;
   const splitFlap = trainingUsesSplitFlap(skin);
   const trueFlip = trainingUsesTrueFlipCards(skin);
   const ledClock = trainingUsesLedClock(skin);
@@ -85,6 +84,10 @@ export function TrainingPage() {
   const gymLogo = timerGymLogoSrc(backdrop, useGymLogo());
   const photoUrl = customUrl ?? (customRecordId ? null : backgroundUrl);
   const backdropClass = timerBackdropClasses(Boolean(photoUrl), backdrop, Boolean(gymLogo));
+  // A polished skin (Great Wave, Heavy Metal, ...) paints its own full-screen artwork over everything
+  // behind it, so it hid the saved photo. While a saved background is showing, the photo wins: the
+  // clock draws in the plain timer look over it. "Use default background" brings the skin back.
+  const polished = customRecordId || photoUrl || !isPolishedTrainingSkin(skin) ? null : skin;
 
   // Phone controller "Rounds" tap: make sure the timer is fullscreen on arrival.
   useEffect(() => {
