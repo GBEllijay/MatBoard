@@ -188,3 +188,21 @@ test('the small X is gone because it did the same thing as Hide menu, and the me
   assert.match(board, /var\(--safe-l\)/);
   assert.equal(board.includes('.tournament__menu-x'), false);
 });
+
+test('the bracket menu starts hidden and the Menu button is a big, always-on-screen target', () => {
+  const page = readFileSync(new URL('../pages/Tournament.tsx', import.meta.url), 'utf8');
+  const board = readFileSync(new URL('../pages/tournamentBoard.css', import.meta.url), 'utf8');
+  assert.match(page, /const \[menuHidden, setMenuHidden\] = useState\(true\)/);
+  // The menu does not pop back open when a fullscreen carried over from the scoreboard closes.
+  assert.match(page, /enteredFullscreenHere/);
+  // The Menu button is mounted whenever the menu is hidden, on every skin.
+  assert.match(page, /\{menuHidden \? \(\s*<button[^>]*className="chip tournament__show-menu"/s);
+  assert.match(page, /\{t\('brackets:menu'\)\}/);
+  const button = board.match(/main\.tournament > \.tournament__show-menu \{([^}]*)\}/s)?.[1] ?? '';
+  assert.match(button, /position:\s*fixed/);
+  assert.match(button, /min-height:\s*48px/);
+  assert.match(button, /min-width:\s*88px/);
+  assert.match(button, /env\(safe-area-inset-right/);
+  assert.match(button, /env\(safe-area-inset-bottom/);
+  assert.doesNotMatch(board, /tournament__show-menu[^{]*\{[^}]*display:\s*none/s);
+});

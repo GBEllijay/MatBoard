@@ -4,7 +4,7 @@ import test from 'node:test';
 import { Window } from 'happy-dom';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { KidsScoreboardSwitcher } from './KidsScoreboardSwitcher.tsx';
 import { RosterNameField } from './RosterNameField.tsx';
 import { MatchControllerPage } from '../pages/MatchController.tsx';
@@ -88,6 +88,13 @@ function mount(node: ReactNode, initialEntry = '/'): { root: Root; host: HTMLEle
   return { root, host };
 }
 
+/** Lets a test return to the bracket the way a finished bout does, by navigating the router. */
+let probeNavigate: ((to: string) => void) | null = null;
+function NavProbe() {
+  probeNavigate = useNavigate();
+  return null;
+}
+
 function unmount(mounted: { root: Root; host: HTMLElement }) {
   act(() => {
     mounted.root.unmount();
@@ -99,6 +106,18 @@ async function settle() {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
+}
+
+/** The bracket menu starts hidden. Tap the Menu button so a test can reach the controls. */
+async function openMenu() {
+  await settle();
+  const menu = document.querySelector('.tournament__show-menu');
+  if (menu instanceof HTMLElement) {
+    await act(async () => {
+      menu.click();
+    });
+    await settle();
+  }
 }
 
 function reactProps(node: Element): Record<string, (...args: never[]) => void> | null {
@@ -190,6 +209,7 @@ test('a free-typed bracket name sticks on blur, Enter, dismiss, win, and undo', 
   setCompetitorCount(4);
 
   const mounted = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     const top = document.querySelector('[aria-label="Semifinals, top competitor"]');
     assert.ok(top instanceof HTMLInputElement);
@@ -234,6 +254,7 @@ test('a free-typed bracket name sticks on blur, Enter, dismiss, win, and undo', 
     );
 
     const remounted = mount(<TournamentPage />, '/tournament?from=suite');
+    await openMenu();
     try {
       const kept = remounted.host.querySelector('[aria-label="Semifinals, top competitor"]');
       assert.ok(kept instanceof HTMLInputElement);
@@ -405,12 +426,16 @@ test('Skin stays enabled after Score and Back to bracket', { timeout: 8000 }, as
   };
 
   const mounted = mount(
-    <Routes>
-      <Route path="/tournament" element={<TournamentPage />} />
-      <Route path="/match" element={<MatchDisplayPage />} />
-    </Routes>,
+    <>
+      <NavProbe />
+      <Routes>
+        <Route path="/tournament" element={<TournamentPage />} />
+        <Route path="/match" element={<MatchDisplayPage />} />
+      </Routes>
+    </>,
     '/tournament?from=suite',
   );
+  await openMenu();
   try {
     const skin = () =>
       [...document.querySelectorAll('button')].find((el) => (el.getAttribute('aria-label') || '').startsWith('Skins'));
@@ -426,18 +451,22 @@ test('Skin stays enabled after Score and Back to bracket', { timeout: 8000 }, as
       score.click();
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
-    const back = document.querySelector('[aria-label="Back to bracket"]');
-    assert.ok(back instanceof HTMLElement, 'scoreboard shows Back to bracket');
-    assert.equal(back.classList.contains('display-back'), true);
+    assert.ok(document.querySelector('main.display'), 'SCORE opens the scoreboard');
     assert.equal(document.fullscreenElement, document.documentElement, 'scoreboard entered fullscreen');
+    // A finished bout sends the player back to the bracket.
     act(() => {
-      back.click();
+      probeNavigate?.('/tournament?from=suite');
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(document.fullscreenElement, null);
+    // Coming back, the bracket shows whole: the menu is hidden and the Menu button waits.
+    assert.ok(document.querySelector('main.tournament'), 'back on the bracket');
+    assert.equal(document.querySelector('.tournament__tools')?.hasAttribute('hidden'), true, 'menu is hidden after the match');
+    assert.equal(document.querySelector('main.tournament')?.classList.contains('tournament--fill'), true);
+    await openMenu();
     const returned = skin();
     assert.ok(returned, 'Skin is back on the bracket');
     assert.equal(returned.disabled, false, 'Skin stays enabled after Back to bracket');
-    assert.equal(document.fullscreenElement, null);
     act(() => {
       returned.click();
     });
@@ -466,12 +495,16 @@ test('Coach Unlimited Score keeps the Skin picker on Back to bracket', async () 
   }) as typeof window.setInterval;
 
   const mounted = mount(
-    <Routes>
-      <Route path="/tournament" element={<TournamentPage />} />
-      <Route path="/match" element={<MatchDisplayPage />} />
-    </Routes>,
+    <>
+      <NavProbe />
+      <Routes>
+        <Route path="/tournament" element={<TournamentPage />} />
+        <Route path="/match" element={<MatchDisplayPage />} />
+      </Routes>
+    </>,
     '/tournament?from=unlimited',
   );
+  await openMenu();
   try {
     const score = document.querySelector('button.t-score');
     assert.ok(score instanceof HTMLElement, 'semifinal Score button');
@@ -479,16 +512,14 @@ test('Coach Unlimited Score keeps the Skin picker on Back to bracket', async () 
       score.click();
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
-    const back = document.querySelector('[aria-label="Back to bracket"]');
-    assert.ok(back instanceof HTMLElement, 'scoreboard shows Back to bracket');
-    assert.equal(back.tagName, 'A');
-    assert.match(back.getAttribute('href') || '', /from=unlimited/);
-    assert.match(back.getAttribute('href') || '', /^\/tournament\?/);
+    assert.ok(document.querySelector('main.display'), 'SCORE opens the scoreboard');
     assert.equal(document.querySelector('main')?.classList.contains('kids-board--dinos'), true);
     act(() => {
-      back.click();
+      probeNavigate?.('/tournament?from=unlimited');
     });
     await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(document.querySelector('.tournament__tools')?.hasAttribute('hidden'), true, 'menu is hidden after the match');
+    await openMenu();
     const skin = [...document.querySelectorAll('button')].find((el) =>
       (el.getAttribute('aria-label') || '').startsWith('Skins'),
     );
@@ -512,6 +543,7 @@ test('empty seed slots hint TBD, Undo is logo blue, and the live match wears a L
   setKidsSkin('dinos');
 
   const mounted = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     const placeholders = [...mounted.host.querySelectorAll('.t-slot input')].map((input) =>
       input.getAttribute('placeholder'),
@@ -566,6 +598,7 @@ test('one tap sets bracket size, and kids connector pairs stay on an eight-perso
   setKidsSkin('ocean');
 
   const mounted = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     assert.equal(mounted.host.querySelector('main')?.classList.contains('tournament--kids'), true);
     const size = [...mounted.host.querySelectorAll('.tournament__actions button')].find(
@@ -601,6 +634,7 @@ test('the kids Skin picker opens on Pro, Coach Unlimited, and Instructor Edition
   setKidsSkin('dinos');
 
   const coach = mount(<TournamentPage />, '/tournament?from=coach');
+  await openMenu();
   try {
     assert.equal(coach.host.querySelector('main')?.classList.contains('tournament--kids-dinos'), true);
     assert.match(coach.host.querySelector('h1')?.textContent ?? '', /Tournament Software/);
@@ -613,6 +647,7 @@ test('the kids Skin picker opens on Pro, Coach Unlimited, and Instructor Edition
     setKidsEnabled(true);
     setKidsSkin('dinos');
     const board = mount(<TournamentPage />, entry);
+    await openMenu();
     try {
       assert.equal(board.host.querySelector('main')?.classList.contains('tournament--kids-dinos'), true);
       const skin = [...board.host.querySelectorAll('button')].find((button) =>
@@ -681,6 +716,7 @@ test('bracket controls sit under the board and each one still clicks', async () 
   Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => true });
 
   const mounted = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     await settle();
     const main = mounted.host.querySelector('main');
@@ -800,6 +836,7 @@ test('the bracket title is editable on every skin and never shows the skin name'
   const headline = (host: ParentNode) => host.querySelector('[aria-label="Tournament title"]');
 
   const kids = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     await settle();
     const first = headline(kids.host);
@@ -876,6 +913,7 @@ test('the bracket title is editable on every skin and never shows the skin name'
   }
 
   const kept = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     await settle();
     const input = headline(kept.host);
@@ -891,6 +929,7 @@ test('the bracket title is editable on every skin and never shows the skin name'
   setKidsEnabled(false);
   setBracketTheme('bright');
   const adult = mount(<TournamentPage />, '/tournament?from=suite');
+  await openMenu();
   try {
     await settle();
     const input = headline(adult.host);
@@ -908,6 +947,7 @@ test('the bracket title is editable on every skin and never shows the skin name'
 
   setKidsEnabled(true);
   const coach = mount(<TournamentPage />, '/tournament?from=coach');
+  await openMenu();
   try {
     await settle();
     const input = headline(coach.host);
@@ -960,6 +1000,7 @@ test('TV Clean toggle, Current match jump, and phone/TV CSS contracts hold', asy
   setMatchOutcome('final-0', 'a', { call: 'win', method: 'points' });
 
   const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const main = mounted.host.querySelector('main.tournament');
@@ -1016,6 +1057,7 @@ test('Podium & Mat Strip registers as a White-gated theme with mat edges, gold f
   setMatchOutcome('final-0', 'a', { call: 'win', method: 'points' });
 
   const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const skins = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
@@ -1055,6 +1097,7 @@ test('Podium & Mat Strip registers as a White-gated theme with mat edges, gold f
   lockWhite();
   setBracketTheme('podium');
   const closed = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const skins = [...closed.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
@@ -1100,6 +1143,7 @@ test('the White bar drops Seeded and keeps Advantage and Dark inside Skins', asy
   setBracketTheme('bright');
   setKidsEnabled(false);
   const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const line = mounted.host.querySelector('.tournament__roundline')?.textContent?.trim();
@@ -1129,6 +1173,7 @@ test('White size chips include 32 and 64, and the custom range goes to 64', asyn
   setCompetitorCount(16);
   setWhiteUnlocked(true);
   const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const sizeChip = [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === '16');
@@ -1166,6 +1211,7 @@ test('saved bracket warns before size change or paste overwrites and offers Make
   const savedId = getLibrary().activeId;
 
   const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const sizeChip = [...mounted.host.querySelectorAll('button')].find((b) => b.textContent?.trim() === '4');
@@ -1355,6 +1401,15 @@ test('bracket fullscreen hides the bottom menu, a pan keeps it hidden, and Show 
     assert.ok(board instanceof HTMLElement);
     assert.ok(tools instanceof HTMLElement);
     assert.equal(main.classList.contains('tournament--clean'), true);
+    // A fresh open starts with the menu hidden and the Menu button waiting.
+    assert.equal(main.classList.contains('tournament--fill'), true, 'the bracket opens with the menu hidden');
+    assert.equal(tools.hidden, true);
+    const firstMenu = mounted.host.querySelector('.tournament__show-menu');
+    assert.ok(firstMenu instanceof HTMLButtonElement, 'the Menu button is on screen while the menu is hidden');
+    await act(async () => {
+      firstMenu.click();
+    });
+    await settle();
     assert.equal(main.classList.contains('tournament--fill'), false);
     assert.equal(tools.hidden, false);
     assert.equal(mounted.host.querySelector('.tournament__show-menu'), null);
@@ -1440,6 +1495,73 @@ test('bracket fullscreen hides the bottom menu, a pan keeps it hidden, and Show 
   }
 });
 
+test('brackets default to a hidden menu; Menu opens every control and Hide menu closes it again', async () => {
+  resetTournament();
+  setBracketClean(false);
+  setCompetitorCount(4);
+  fillSeedNames(['Ada Cruz', 'Bea Ortiz', 'Cam Diaz', 'Dee Kim']);
+  setKidsEnabled(true);
+  setKidsSkin('dinos');
+  const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const main = mounted.host.querySelector('main.tournament');
+    const tools = mounted.host.querySelector('.tournament__tools');
+    assert.ok(main instanceof HTMLElement);
+    assert.ok(tools instanceof HTMLElement);
+    const menuButton = () => mounted.host.querySelector('.tournament__show-menu');
+    const names = () =>
+      [...tools.querySelectorAll('button')].map((el) => `${el.getAttribute('aria-label') ?? ''} ${el.textContent ?? ''}`);
+    const has = (pattern: RegExp) => names().some((label) => pattern.test(label));
+
+    // 1. Default: hidden, whole bracket showing, a labelled Menu button always on screen.
+    assert.equal(tools.hidden, true, 'the menu is hidden by default');
+    assert.equal(main.classList.contains('tournament--fill'), true, 'the bracket fills the screen');
+    const first = menuButton();
+    assert.ok(first instanceof HTMLButtonElement, 'the Menu button shows while the menu is hidden');
+    assert.equal(first.textContent?.trim(), 'Menu');
+    assert.equal(first.getAttribute('aria-label'), 'Show menu');
+    assert.ok(mounted.host.querySelector('button.t-score'), 'SCORE stays on the match cards');
+
+    // 2. Menu opens the full menu with Skins and every control.
+    await act(async () => {
+      first.click();
+    });
+    await settle();
+    assert.equal(tools.hidden, false, 'Menu opens the menu');
+    assert.equal(menuButton(), null, 'the Menu button steps aside while the menu is open');
+    assert.ok(has(/Skins/), 'Skins');
+    assert.ok(has(/Current match/), 'Current match');
+    assert.ok(has(/Save/), 'Save');
+    assert.ok(has(/Edit names/), 'Edit names');
+    assert.ok(has(/Undo last result/), 'Undo last result');
+    assert.ok(has(/Reset/), 'Reset');
+    assert.ok(has(/Clean/), 'Clean');
+    assert.ok(has(/Fullscreen|Hide menu/), 'Hide menu');
+
+    // 3. Hide menu hides it again and the Menu button is right back.
+    const hide = [...tools.querySelectorAll('button')].find((el) => /Fullscreen|Hide menu/.test(el.textContent ?? ''));
+    assert.ok(hide instanceof HTMLButtonElement);
+    await act(async () => {
+      hide.click();
+    });
+    await settle();
+    assert.equal(tools.hidden, true, 'Hide menu closes the menu');
+    const again = menuButton();
+    assert.ok(again instanceof HTMLButtonElement, 'the Menu button stays visible and tappable');
+    assert.equal(again.disabled, false);
+    await act(async () => {
+      again.click();
+    });
+    await settle();
+    assert.equal(tools.hidden, false, 'Menu opens it a second time');
+  } finally {
+    unmount(mounted);
+    setKidsEnabled(false);
+    resetTournament();
+  }
+});
+
 test('iOS white bracket runs a 4-person draw from the website page: Score, controller names, Win, DQ, Undo, champion', async () => {
   resetTournament();
   setBracketClean(false);
@@ -1452,13 +1574,17 @@ test('iOS white bracket runs a 4-person draw from the website page: Score, contr
   }) as typeof window.setInterval;
 
   const mounted = mount(
-    <Routes>
-      <Route path="/white/brackets" element={<TournamentPage />} />
-      <Route path="/match" element={<MatchDisplayPage />} />
-      <Route path="/match/control" element={<MatchControllerPage />} />
-    </Routes>,
+    <>
+      <NavProbe />
+      <Routes>
+        <Route path="/white/brackets" element={<TournamentPage />} />
+        <Route path="/match" element={<MatchDisplayPage />} />
+        <Route path="/match/control" element={<MatchControllerPage />} />
+      </Routes>
+    </>,
     '/white/brackets?from=white',
   );
+  await openMenu();
 
   const click = async (el: Element | null | undefined) => {
     assert.ok(el instanceof HTMLElement, 'missing control');
@@ -1496,7 +1622,11 @@ test('iOS white bracket runs a 4-person draw from the website page: Score, contr
     assert.match(document.body.textContent ?? '', /Ada Cruz/);
     assert.match(document.body.textContent ?? '', /Dee Kim/);
 
-    await click([...document.querySelectorAll('a')].find((el) => el.textContent?.trim() === 'Controller'));
+    // The scoreboard has no overlay links. The controller opens from the phone or a second screen.
+    await act(async () => {
+      probeNavigate?.('/match/control?bout=sf-0&from=white');
+    });
+    await settle();
     assert.ok(document.querySelector('main.controller'), 'the controller opens from the scoreboard');
     const blueName = document.querySelector('[aria-label="Blue name"]');
     const whiteName = document.querySelector('[aria-label="White name"]');
@@ -1511,6 +1641,8 @@ test('iOS white bracket runs a 4-person draw from the website page: Score, contr
 
     await click([...document.querySelectorAll('a')].find((el) => el.textContent?.trim() === 'Back to bracket'));
     assert.ok(document.querySelector('main.tournament'), 'Back to bracket returns to the draw');
+    assert.equal(document.querySelector('.tournament__tools')?.hasAttribute('hidden'), true, 'the draw comes back with the menu hidden');
+    await openMenu();
 
     await click(document.querySelector('[data-match-id="sf-1"] .t-mark--dq'));
     await pick('Technical');
@@ -1584,6 +1716,7 @@ test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, a
   };
 
   const mounted = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   const click = async (el: Element | null | undefined) => {
     assert.ok(el instanceof HTMLElement, 'missing control');
     await act(async () => {
@@ -1722,6 +1855,7 @@ test('every theme switches to every kids skin and back, and Podium stays clickab
     </>,
     '/white/brackets?from=white',
   );
+  await openMenu();
   try {
     await settle();
     const main = () => mounted.host.querySelector('main.tournament');
@@ -1858,6 +1992,7 @@ test('every theme switches to every kids skin and back, and Podium stays clickab
     </>,
     '/white/brackets?from=white',
   );
+  await openMenu();
   try {
     await settle();
     assert.ok(portrait.host.querySelector('.bracket-list'), 'portrait list');
@@ -1994,6 +2129,7 @@ test('landscape readiness is a blank/amber/green left bar with no check mark, an
     </>,
     '/white/brackets?from=white',
   );
+  await openMenu();
 
   try {
     await settle();
@@ -2104,6 +2240,7 @@ test('landscape readiness is a blank/amber/green left bar with no check mark, an
       </Routes>,
       '/white/brackets?from=white',
     );
+    await openMenu();
     try {
       await settle();
       await click(scored.host.querySelector('button.t-score'));
@@ -2124,6 +2261,7 @@ test('landscape readiness is a blank/amber/green left bar with no check mark, an
   setEntitlementConfigForTests({ legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
   setWhiteUnlocked(true);
   const portrait = mount(<TournamentPage />, '/white/brackets?from=white');
+  await openMenu();
   try {
     await settle();
     const list = portrait.host.querySelector('[data-testid="portrait-bracket-list"]');
