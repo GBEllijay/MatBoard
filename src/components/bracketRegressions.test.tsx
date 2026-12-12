@@ -15,6 +15,7 @@ import { portraitMatchOrder } from '../lib/portraitBracket.ts';
 import { BRACKET_CLEAN_KEY, setBracketClean } from '../lib/bracketCleanMode.ts';
 import { setBracketTheme } from '../lib/bracketTheme.ts';
 import { setWhiteUnlocked, lockWhite } from '../lib/whiteUnlock.ts';
+import { setEntitlementConfigForTests } from '../lib/entitlement.ts';
 import { KIDS_SKINS, kidsBracketScoring, kidsSkinButtonSuppressed, setKidsEnabled, setKidsSkin } from '../lib/kidsScoreboard.ts';
 import { PRO_UNLOCK_STORAGE_KEY } from '../lib/proUnlock.ts';
 import { addStudent, getRoster, resetRoster } from '../lib/rosterStore.ts';
@@ -25,6 +26,8 @@ import {
   clearBracketRoster,
   resetBracketRosterForTests,
   seedWhiteBracketFromRoster,
+  setBracketRosterCheckedIn,
+  setBracketRosterReady,
 } from '../lib/bracketRosterStore.ts';
 import {
   DEFAULT_BRACKET_HEADLINE,
@@ -1890,4 +1893,289 @@ test('every theme switches to every kids skin and back, and Podium stays clickab
   assert.match(podiumCss, /main\.tournament > \.tournament__bar \{[^}]*pointer-events:\s*none/s);
   assert.match(indexCss, /\.kids-skin__thumb \{[^}]*appearance:\s*none/s);
   assert.match(indexCss, /\.kids-skin__thumb\.is-on::after/);
+});
+
+function mediaQueryList(matches: boolean, media: string): MediaQueryList {
+  return {
+    matches,
+    media,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent() {
+      return false;
+    },
+  } as MediaQueryList;
+}
+
+test('landscape readiness uses a left rail and top-left check, and portrait keeps the name-row chip', async () => {
+  class ResizeObserverStub {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  installGlobal('ResizeObserver', ResizeObserverStub);
+  view.ResizeObserver = ResizeObserverStub;
+  localStorage.clear();
+  resetTournament();
+  resetBracketRosterForTests();
+  unlinkBracketBout();
+  setEntitlementConfigForTests({ legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
+  setWhiteUnlocked(true);
+  setBracketTheme('bright');
+  setKidsEnabled(false);
+  setBracketClean(false);
+  setCompetitorCount(4);
+  const ready = addBracketRosterEntry({
+    name: 'Ready Rio',
+    gym: 'Harbor',
+    weight: '170',
+    division: 'Adult',
+    age: '29',
+    rank: 'Purple',
+  });
+  const checkedIn = addBracketRosterEntry({
+    name: 'In Ira',
+    gym: 'Eastside',
+    weight: '160',
+    division: 'Adult',
+    age: '31',
+    rank: 'Blue',
+  });
+  addBracketRosterEntry({
+    name: 'Out Owen',
+    gym: 'Westgate',
+    weight: '155',
+    division: 'Adult',
+    age: '27',
+    rank: 'White',
+  });
+  assert.ok(ready && checkedIn);
+  setBracketRosterCheckedIn(ready.id, true);
+  setBracketRosterReady(ready.id, true);
+  setBracketRosterCheckedIn(checkedIn.id, true);
+  fillSeedNames(['Ready Rio', 'In Ira', 'Out Owen', 'Alexandria Riverstone-Quinn']);
+
+  const previousWidth = window.innerWidth;
+  const previousHeight = window.innerHeight;
+  const previousMatchMedia = window.matchMedia.bind(window);
+  const useViewport = (portrait: boolean) => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: portrait ? 390 : 844 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: portrait ? 844 : 390 });
+    window.matchMedia = (query: string) =>
+      mediaQueryList(portrait && query === '(orientation: portrait) and (max-width: 900px)', query);
+  };
+
+  const slotByName = (root: ParentNode, name: string) =>
+    [...root.querySelectorAll('.t-slot')].find((slot) =>
+      [...slot.querySelectorAll('input')].some((input) => input.value === name),
+    );
+
+  const click = async (el: Element | null | undefined) => {
+    assert.ok(el instanceof HTMLElement, 'missing control');
+    await act(async () => {
+      el.click();
+    });
+    await settle();
+  };
+
+  useViewport(false);
+  const mounted = mount(
+    <>
+      <Where />
+      <Routes>
+        <Route path="/white/brackets" element={<TournamentPage />} />
+        <Route path="/white" element={<p data-testid="white-home">White home</p>} />
+        <Route path="/match" element={<MatchDisplayPage />} />
+        <Route path="/match/control" element={<MatchControllerPage />} />
+      </Routes>
+    </>,
+    '/white/brackets?from=white',
+  );
+
+  try {
+    await settle();
+    const tree = mounted.host.querySelector('.bracket');
+    assert.ok(tree instanceof HTMLElement, 'landscape keeps the bracket tree');
+    assert.equal(mounted.host.querySelector('[data-testid="portrait-bracket-list"]'), null);
+
+    const readySlot = slotByName(tree, 'Ready Rio');
+    const inSlot = slotByName(tree, 'In Ira');
+    const outSlot = slotByName(tree, 'Out Owen');
+    const longSlot = slotByName(tree, 'Alexandria Riverstone-Quinn');
+    assert.ok(readySlot instanceof HTMLElement && inSlot instanceof HTMLElement && outSlot instanceof HTMLElement);
+    assert.ok(longSlot instanceof HTMLElement, 'a long name still fills its slot');
+    assert.equal(readySlot.getAttribute('data-presence'), 'ready');
+    assert.equal(inSlot.getAttribute('data-presence'), 'in');
+    assert.equal(outSlot.getAttribute('data-presence'), 'out');
+
+    const readyChip = readySlot.querySelector('.t-slot__chip');
+    const inChip = inSlot.querySelector('.t-slot__chip');
+    assert.ok(readyChip instanceof HTMLElement);
+    assert.equal(readyChip.classList.contains('t-slot__chip--ready'), true);
+    assert.equal(readyChip.textContent, '✓');
+    assert.equal(readyChip.closest('.t-slot__end') instanceof HTMLElement, true);
+    assert.equal(readyChip.closest('.t-slot__marks'), null, 'the check is not inside the WIN/DQ row');
+    assert.ok(readySlot.querySelector('.t-slot__rail--ready'), 'ready row has the left rail');
+    assert.equal(inChip?.classList.contains('t-slot__chip--in'), true);
+    assert.equal(inChip?.textContent, '✓');
+    assert.ok(inSlot.querySelector('.t-slot__rail--in'), 'checked-in row has the muted rail');
+    assert.equal(outSlot.querySelector('.t-slot__chip'), null, 'not checked in has no check');
+    assert.equal(outSlot.querySelector('.t-slot__rail'), null, 'not checked in has no rail');
+    assert.equal(longSlot.querySelector('input')?.value, 'Alexandria Riverstone-Quinn');
+
+    for (const slot of [readySlot, inSlot, outSlot, longSlot]) {
+      assert.ok(slot.querySelector('button.t-mark--win'), 'WIN stays on the row');
+      assert.ok(slot.querySelector('button.t-mark--dq'), 'DQ stays on the row');
+    }
+    assert.ok(tree.querySelector('button.t-score'), 'SCORE stays on the match');
+
+    const nameField = readySlot.querySelector('input');
+    assert.ok(nameField instanceof HTMLInputElement);
+    assert.equal(nameField.disabled, false);
+    nameField.focus();
+    assert.equal(document.activeElement, nameField, 'the name field still takes focus');
+
+    const skinsButton = () =>
+      [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');
+    const themeBtn = (label: string) =>
+      [...document.querySelectorAll('.kids-skin__themes button, .kids-skin__thumb')].find(
+        (button) => button.textContent?.replace('✓', '').trim() === label,
+      );
+    const pickSkin = async (label: string) => {
+      const skins = skinsButton();
+      assert.ok(skins instanceof HTMLButtonElement, 'Skins');
+      const handler = reactProps(skins)?.onClick;
+      await click(skins);
+      if (skins.getAttribute('aria-expanded') !== 'true' && handler) {
+        act(() => {
+          handler({ preventDefault() {}, stopPropagation() {} } as never);
+        });
+        await settle();
+      }
+      const button = themeBtn(label);
+      assert.ok(button instanceof HTMLElement, `skin ${label} is in the picker`);
+      await click(button);
+    };
+    await pickSkin('Dark');
+    assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--dark'), true);
+    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--ready'), 'Dark keeps the left rail');
+    await pickSkin('Podium & Mat Strip');
+    assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--podium'), true);
+    assert.ok(mounted.host.querySelector('.bracket .t-slot__rail--in'), 'Podium keeps the left rail');
+    await pickSkin('Dinos');
+    assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--kids-dinos'), true);
+    assert.ok(mounted.host.querySelector('.bracket .t-slot__chip--ready'), 'Dinos keeps the top-left check');
+    await pickSkin('Advantage');
+    assert.equal(mounted.host.querySelector('main.tournament')?.classList.contains('tournament--bright'), true);
+
+    const readyAgain = slotByName(mounted.host, 'Ready Rio');
+    await click(readyAgain?.querySelector('button.t-mark--win'));
+    const points = [...document.querySelectorAll('.outcome-pick')].find((el) => el.querySelector('strong')?.textContent === 'Points');
+    await click(points);
+    assert.equal(getTournament().results['sf-0']?.call ?? getTournament().results['sf-1']?.call, 'win');
+    await click([...mounted.host.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Undo last result'));
+    assert.equal(Object.keys(getTournament().results).length, 0, 'Undo clears the win');
+
+    const inAgain = slotByName(mounted.host, 'In Ira');
+    await click(inAgain?.querySelector('button.t-mark--dq'));
+    const technical = [...document.querySelectorAll('.outcome-pick')].find(
+      (el) => el.querySelector('strong')?.textContent === 'Technical',
+    );
+    await click(technical);
+    assert.ok(Object.values(getTournament().results).some((result) => result?.call === 'dq'));
+    await click([...mounted.host.querySelectorAll('button')].find((el) => el.textContent?.trim() === 'Undo last result'));
+
+    const back = mounted.host.querySelector('a.play-exit');
+    assert.equal(back?.tagName, 'A', 'Back mark stays on the bracket');
+    assert.match(back?.getAttribute('href') ?? '', /\/white/);
+    await click(back);
+    assert.match(mounted.host.querySelector('[data-loc]')?.getAttribute('data-loc') ?? '', /^\/white/);
+
+    const scored = mount(
+      <Routes>
+        <Route path="/white/brackets" element={<TournamentPage />} />
+        <Route path="/match" element={<MatchDisplayPage />} />
+        <Route path="/match/control" element={<MatchControllerPage />} />
+      </Routes>,
+      '/white/brackets?from=white',
+    );
+    try {
+      await settle();
+      await click(scored.host.querySelector('button.t-score'));
+      assert.ok(document.querySelector('main.display'), 'SCORE opens the scoreboard');
+      assert.ok(getMatch().bracketMatchId, 'SCORE keeps the bracket bout');
+    } finally {
+      unmount(scored);
+    }
+  } finally {
+    unmount(mounted);
+    window.matchMedia = previousMatchMedia;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: previousWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: previousHeight });
+    setEntitlementConfigForTests(null);
+  }
+
+  useViewport(true);
+  setEntitlementConfigForTests({ legacyAmnestyEndsAt: '2099-01-01T00:00:00.000Z' });
+  setWhiteUnlocked(true);
+  const portrait = mount(<TournamentPage />, '/white/brackets?from=white');
+  try {
+    await settle();
+    const list = portrait.host.querySelector('[data-testid="portrait-bracket-list"]');
+    assert.ok(list instanceof HTMLElement, 'portrait stays the scrolling list');
+    assert.equal(portrait.host.querySelector('.bracket'), null);
+    const readySlot = slotByName(list, 'Ready Rio');
+    const inSlot = slotByName(list, 'In Ira');
+    const outSlot = slotByName(list, 'Out Owen');
+    assert.ok(readySlot instanceof HTMLElement && inSlot instanceof HTMLElement && outSlot instanceof HTMLElement);
+    assert.equal(list.querySelector('.t-slot__rail'), null, 'portrait does not mount the landscape rail');
+    const readyChip = readySlot.querySelector('.t-slot__chip--ready');
+    assert.ok(readyChip instanceof HTMLElement);
+    assert.equal(readyChip.textContent, '✓');
+    assert.ok(readyChip.closest('.t-slot__end'), 'portrait check stays in the name-row end cluster');
+    assert.equal(readySlot.classList.contains('t-slot--blue') || readySlot.classList.contains('t-slot--white'), true);
+    assert.ok(inSlot.querySelector('.t-slot__chip--in'));
+    const outChip = outSlot.querySelector('.t-slot__chip--out');
+    assert.ok(outChip instanceof HTMLElement, 'portrait still shows the hollow out chip');
+    assert.equal(outChip.textContent, '');
+    assert.ok(list.querySelector('button.t-mark--win'), 'portrait WIN stays on playable rows');
+    assert.ok(list.querySelector('button.t-mark--dq'), 'portrait DQ stays on playable rows');
+    assert.ok(list.querySelector('button.t-score'));
+    assert.ok(portrait.host.querySelector('a.play-exit'), 'portrait Back is unchanged');
+    const belt = list.querySelector('.t-slot__belt--purple');
+    assert.ok(belt instanceof HTMLElement, 'portrait belt dot stays on the name row');
+  } finally {
+    unmount(portrait);
+    window.matchMedia = previousMatchMedia;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: previousWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: previousHeight });
+    setBracketClean(false);
+    setBracketTheme('bright');
+    setKidsEnabled(false);
+    resetBracketRosterForTests();
+    resetTournament();
+    lockWhite();
+    setEntitlementConfigForTests(null);
+  }
+
+  const css = readFileSync('src/pages/tournamentBoard.css', 'utf8');
+  const landscapeEnd = css.match(/\.bracket \.t-slot__end \{[^}]+\}/)?.[0] ?? '';
+  assert.match(landscapeEnd, /left:\s*0\.22rem/);
+  assert.match(landscapeEnd, /right:\s*auto/);
+  assert.match(landscapeEnd, /pointer-events:\s*none/);
+  assert.doesNotMatch(landscapeEnd, /right:\s*0\.08rem/);
+  assert.match(css, /\.bracket \.t-slot__rail--ready \{[^}]*inset 4px 0 0 #16a34a/s);
+  assert.match(css, /\.bracket \.t-slot__rail--in \{[^}]*inset 4px 0 0 #9aa3b2/s);
+  assert.match(css, /\.bracket \.t-slot__rail \{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /main\.tournament \.bracket \.t-slot \{[^}]*overflow:\s*visible/s);
+  assert.match(
+    css,
+    /main\.tournament \.bracket-list \.t-slot__end \{\s*grid-column: 2;\s*grid-row: 1;\s*align-self: center;/,
+  );
+  assert.doesNotMatch(css, /\.bracket-list \.t-slot__rail/);
+  assert.match(css, /grid-template-columns:\s*max-content auto/);
+  assert.match(css, /width:\s*20ch/);
 });

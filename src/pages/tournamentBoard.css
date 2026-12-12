@@ -1157,14 +1157,46 @@ html.ios-white .tournament.tournament--clean .t-match__play {
   position: relative;
 }
 
+/* Beats the pill's overflow:hidden (Advantage, Dark, kids-on-those themes) so the corner badge is not sliced. */
+main.tournament .bracket .t-slot {
+  overflow: visible;
+}
+
+/* Landscape tree only. The portrait list is not inside .bracket, so its chip stays in the name row. */
 .bracket .t-slot__end {
   position: absolute;
-  top: 0.04rem;
-  right: 0.08rem;
+  top: 0.05rem;
+  left: 0.22rem;
+  right: auto;
   z-index: 2;
   pointer-events: none;
   transform: none;
-  transform-origin: top right;
+  transform-origin: top left;
+}
+
+.bracket .t-slot__chip {
+  width: 0.92rem;
+  height: 0.92rem;
+  font-size: 0.6rem;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.88);
+}
+
+/* Left-edge accent. Inset shadow follows the row's own radius, so pills and 12px cards stay clean.
+   The layer is transparent and ignores taps, so the name, belt dot, WIN, DQ, and SCORE stay usable. */
+.bracket .t-slot__rail {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.bracket .t-slot__rail--ready {
+  box-shadow: inset 4px 0 0 #16a34a;
+}
+
+.bracket .t-slot__rail--in {
+  box-shadow: inset 4px 0 0 #9aa3b2;
 }
 
 .t-slot__chip {
