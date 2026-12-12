@@ -112,3 +112,55 @@ test('the iOS gym TV help sheet is three sections and the website sheet stays', 
   assert.match(help, /Use one phone as Controller and one screen as Display\. That’s the setup that works best on the mat\./);
   assert.doesNotMatch(help, /<h3>AirPlay<\/h3>|IOS_WHITE_BUNDLE \? 'AirPlay'/);
 });
+
+test('the iOS Rounds card uses the owner wording and leaves the skins tagline off that card', () => {
+  const iosCopy =
+    'Round timer for the gym TV. Show it on your TV with AirPlay screen mirroring. Set round length, rest time and number of rounds. Siri voice activation enabled. Includes custom background skins with option to upload your own background or logo.';
+  const webCopy =
+    'Round timer for the gym TV. Open it on a computer plugged into the TV, or cast from your phone. Set round length, rest time, and how many rounds.';
+  const card = read('src/components/RoundsCard.tsx');
+  const rounds = resolveEnglish(iosTrueBranches(card));
+
+  assert.match(rounds, /Show it on your TV with AirPlay screen mirroring\. Set round length, rest time and number of rounds\. Siri voice activation enabled\. Includes custom background skins with option to upload your own background or logo\./);
+  assert.doesNotMatch(rounds, /Customizable with logo and skins/);
+  assert.doesNotMatch(rounds, /how many rounds/);
+  assert.match(
+    card,
+    /IOS_WHITE_BUNDLE \? null : \(\s*<span className="rounds-card__tagline">\{t\('timer:customizableWithLogoAndSkins'\)\}<\/span>/,
+  );
+
+  const en = JSON.parse(read('src/locales/en/timer.json')) as Record<string, string>;
+  const ios = JSON.parse(read('src/locales/ios-en/timer.json')) as Record<string, string>;
+  assert.equal(en.roundTimerForTheGymTvShowIt, iosCopy);
+  assert.equal(ios.roundTimerForTheGymTvShowIt, iosCopy);
+  assert.equal(en.roundTimerForTheGymTvOpenIt, webCopy);
+  assert.equal(ios.roundTimerForTheGymTvOpenIt, webCopy);
+  assert.doesNotMatch(en.roundTimerForTheGymTvOpenIt, /Siri/);
+  assert.equal(en.customizableWithLogoAndSkins, 'Customizable with logo and skins');
+
+  const actionsAt = card.indexOf('className="mode-card__actions"');
+  assert.ok(actionsAt > 0);
+  assert.doesNotMatch(card.slice(actionsAt), /IOS_WHITE_BUNDLE/);
+  assert.match(card, /className="mode-card__hit"/);
+  assert.match(card, /to=\{ROUNDS_PATH\}/);
+  assert.match(card, /to=\{CONTROLLER_PATH\}/);
+  assert.match(card, /data-rounds-skins="true"/);
+  assert.match(card, /t\('timer:rounds'\)/);
+  assert.match(card, /t\('timer:controller'\)/);
+
+  const translated = {
+    'es-419':
+      'Temporizador de rounds para la TV de la academia. Muéstralo en tu TV con duplicación de pantalla de AirPlay. Configura la duración del round, el tiempo de descanso y el número de rounds. Activación por voz de Siri habilitada. Incluye temas de fondo personalizados con la opción de subir tu propio fondo o logo.',
+    'pt-BR':
+      'Cronômetro de rounds para a TV da academia. Mostre na TV com o espelhamento de tela do AirPlay. Defina a duração do round, o tempo de descanso e o número de rounds. Ativação por voz da Siri habilitada. Inclui temas de fundo personalizados com a opção de enviar seu próprio fundo ou logo.',
+    ja: '道場のテレビ用ラウンドタイマー。AirPlayの画面ミラーリングでテレビに表示できます。ラウンド時間、休憩時間、ラウンド数を設定できます。Siriの音声起動が有効です。カスタム背景スキンが含まれ、自分の背景やロゴをアップロードできます。',
+  };
+  for (const [locale, expected] of Object.entries(translated)) {
+    for (const prefix of ['', 'ios-']) {
+      const bag = JSON.parse(read(`src/locales/${prefix}${locale}/timer.json`)) as Record<string, string>;
+      assert.equal(bag.roundTimerForTheGymTvShowIt, expected, `${prefix}${locale}`);
+      assert.match(bag.roundTimerForTheGymTvShowIt, /Siri/);
+      assert.doesNotMatch(bag.roundTimerForTheGymTvOpenIt, /Siri/);
+    }
+  }
+});

@@ -28,7 +28,7 @@
   "trainingTimer": "練習用",
   "openRoundTimerSkins": "ラウンドタイマーのスキンを開く",
   "skins": "スキン",
-  "roundTimerForTheGymTvShowIt": "道場のテレビ用ラウンドタイマー。AirPlayの画面ミラーリングでテレビに表示できます。ラウンド時間、休憩時間、ラウンド数を設定できます。",
+  "roundTimerForTheGymTvShowIt": "道場のテレビ用ラウンドタイマー。AirPlayの画面ミラーリングでテレビに表示できます。ラウンド時間、休憩時間、ラウンド数を設定できます。Siriの音声起動が有効です。カスタム背景スキンが含まれ、自分の背景やロゴをアップロードできます。",
   "roundTimerForTheGymTvOpenIt": "道場のテレビ用ラウンドタイマー。テレビにつないだパソコンで開くか、スマートフォンからキャストします。ラウンド時間、休憩時間、ラウンド数を設定できます。",
   "customizableWithLogoAndSkins": "ロゴやスキンでカスタマイズ可能",
   "controller": "コントローラー",
