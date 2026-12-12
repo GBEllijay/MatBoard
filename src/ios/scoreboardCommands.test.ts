@@ -194,20 +194,51 @@ test('the round timer lists only timer phrases, and the match controller lists o
   const spoken = [...timer, ...board, SCOREBOARD_SIRI_NOTE].join('\n');
   assert.doesNotMatch(spoken, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
   assert.equal(timer.length, 46);
-  assert.equal(board.length, 126);
-  assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.heading, 'Scoreboard clock');
-  assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines.slice(0, 4), [
+  assert.deepEqual(
+    SCOREBOARD_SIRI_GROUPS.map((group) => group.heading),
+    ['Start the match timer', 'Pause / stop the match timer', 'Reset the match timer'],
+  );
+  assert.equal(board.length, 14);
+  assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines, [
     'Start the scoreboard clock on Advantage',
     'Start the scoreboard clock in Advantage',
+    'Start the match on Advantage',
+    'Start the match in Advantage',
+    'Resume the scoreboard clock on Advantage',
+    'Resume the scoreboard clock in Advantage',
+  ]);
+  assert.deepEqual(SCOREBOARD_SIRI_GROUPS[1]?.lines, [
     'Pause the scoreboard clock on Advantage',
     'Pause the scoreboard clock in Advantage',
+    'Stop the scoreboard clock on Advantage',
+    'Stop the scoreboard clock in Advantage',
+    'Pause the match on Advantage',
+    'Pause the match in Advantage',
   ]);
-  assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.note, 'Phrases that say timer control the round timer.');
-  assert.equal(board.includes('Start the match on Advantage'), true);
-  assert.equal(board.includes('Pause the match on Advantage'), true);
+  assert.deepEqual(SCOREBOARD_SIRI_GROUPS[2]?.lines, [
+    'Reset the scoreboard clock on Advantage',
+    'Reset the scoreboard clock in Advantage',
+  ]);
+  assert.equal(
+    SCOREBOARD_SIRI_NOTE,
+    'Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Phrases that say timer control the round timer.',
+  );
   for (const phrase of ['Start Advantage', 'Pause Advantage', 'Resume Advantage', 'Reset Advantage', 'Stop Advantage', 'Next round on Advantage', 'Next round in Advantage', 'Next round with Advantage', 'Skip rest on Advantage', 'Skip rest in Advantage', 'Skip the rest on Advantage', 'Skip the rest in Advantage']) {
     assert.equal(timer.includes(phrase), true);
     assert.equal(board.includes(phrase), false);
+  }
+  for (const phrase of [
+    'Start the scoreboard clock on Advantage',
+    'Start the match on Advantage',
+    'Resume the scoreboard clock in Advantage',
+    'Pause the scoreboard clock on Advantage',
+    'Stop the scoreboard clock on Advantage',
+    'Pause the match on Advantage',
+    'Reset the scoreboard clock on Advantage',
+    'Reset the scoreboard clock in Advantage',
+  ]) {
+    assert.equal(board.includes(phrase), true, phrase);
+    assert.equal(timer.includes(phrase), false, phrase);
   }
   for (const phrase of [
     'Blue two on Advantage',
@@ -228,40 +259,28 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'Blue wins by points on Advantage',
     'White wins by decision on Advantage',
     'Blue wins by decision on Advantage',
-    'Start the match on Advantage',
-    'Pause the match on Advantage',
+    'Scratch that on Advantage',
+    'Undo on Advantage',
     'Reset the match on Advantage',
     'Reset the score on Advantage',
     'Add ten seconds on Advantage',
     'Remove ten seconds on Advantage',
-    'Start the scoreboard clock on Advantage',
-    'Stop the scoreboard clock on Advantage',
-    'Resume the scoreboard clock in Advantage',
-    'Reset the scoreboard clock on Advantage',
-    'Reset the scoreboard clock in Advantage',
     'Two points for white on Advantage',
     'Four points for blue on Advantage',
     'White side four on Advantage',
     'Advantage for white side on Advantage',
-    'White advantage on Advantage',
     'White penalty on Advantage',
     'Blue four on Advantage',
     'White three on Advantage',
     'Add one second on Advantage',
     'Remove five seconds on Advantage',
   ]) {
-    assert.equal(board.includes(phrase), true);
-    assert.equal(timer.includes(phrase), false);
+    assert.equal(board.includes(phrase), false, phrase);
+    assert.equal(timer.includes(phrase), false, phrase);
   }
+  assert.doesNotMatch(spoken, /points|penalty|disqualif|\bDQ\b|wins by|scratch that|\bUndo\b|Add one|Add five|Add ten|Remove one|Remove five|Remove ten/i);
   assert.equal(board.some((line) => /Combate|Parou|Reset round on Advantage/.test(line)), false);
   assert.equal(timer.some((line) => line.startsWith('Blue ') || line.startsWith('White ')), false);
-  assert.equal(board.includes('Penalty for white side on Advantage'), false);
-  assert.equal(board.includes('Blue DQ medical on Advantage'), false);
-  assert.equal(board.includes('White penalties on Advantage'), false);
-  assert.equal(board.includes('White win by submission on Advantage'), false);
-  assert.equal(board.includes('White wins on Advantage'), false);
-  assert.equal(board.includes('White win on Advantage'), false);
-  assert.equal(board.includes('Blue wins on Advantage'), false);
 });
 
 test('penalty and DQ phrases do not collide with advantage phrases, and the phrase cap holds', () => {

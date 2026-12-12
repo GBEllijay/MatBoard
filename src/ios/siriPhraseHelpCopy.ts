@@ -96,61 +96,32 @@ export const TIMER_SIRI_GROUPS: SiriPhraseGroup[] = [
   },
 ];
 
-const COLORS = ['Blue', 'White'];
-const POINT_WORDS = ['two', 'three', 'four'];
-const MARKS = ['advantage', 'ad'];
-const WINS = ['wins by submission', 'wins by points', 'wins by decision'];
-
+/**
+ * In-app scoreboard help lists only the match timer: start, pause or stop, and reset.
+ * Round-timer phrases stay in TIMER_SIRI_GROUPS. Website and alpha voice help are separate.
+ */
 export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   {
-    heading: 'Scoreboard clock',
-    note: 'Phrases that say timer control the round timer.',
+    heading: 'Start the match timer',
     lines: [
       ...onIn('Start the scoreboard clock'),
+      ...onIn('Start the match'),
+      ...onIn('Resume the scoreboard clock'),
+    ],
+  },
+  {
+    heading: 'Pause / stop the match timer',
+    lines: [
       ...onIn('Pause the scoreboard clock'),
       ...onIn('Stop the scoreboard clock'),
-      ...onIn('Resume the scoreboard clock'),
-      ...onIn('Reset the scoreboard clock'),
-      ...onIn('Start the match'),
       ...onIn('Pause the match'),
     ],
   },
   {
-    heading: 'Points',
-    note: 'Two points for white names the white competitor. Blue followed immediately by two can be heard as Bluetooth.',
-    lines: [
-      ...['Two', 'Three', 'Four'].flatMap((amount) => ['blue', 'white'].flatMap((color) => onIn(`${amount} points for ${color}`))),
-      ...['two', 'three', 'four'].flatMap((amount) => ['Blue side', 'White side'].flatMap((color) => onIn(`${color} ${amount}`))),
-      ...COLORS.flatMap((color) => POINT_WORDS.flatMap((points) => onIn(`${color} ${points}`))),
-    ],
-  },
-  {
-    heading: 'Advantage, penalty, win, and DQ',
-    note: 'Advantage for white side keeps white from being dropped next to the app name. Penalty white and white penalty add a penalty. Disqualify white, white DQ, and white disqualification disqualify that side. White wins by submission, white wins by points, and white wins by decision record that win. Blue uses the same words.',
-    lines: [
-      ...['Advantage', 'Ad'].flatMap((mark) => ['blue side', 'white side'].flatMap((color) => onIn(`${mark} for ${color}`))),
-      ...COLORS.flatMap((color) => MARKS.flatMap((mark) => onIn(`${color} ${mark}`))),
-      ...COLORS.flatMap((color) => WINS.flatMap((win) => onIn(`${color} ${win}`))),
-      ...COLORS.flatMap((color) => onIn(`${color} penalty`)),
-      ...['blue', 'white'].flatMap((color) => onIn(`Penalty ${color}`)),
-      ...['blue', 'white'].flatMap((color) => onIn(`Disqualify ${color}`)),
-      ...COLORS.flatMap((color) => onIn(`${color} DQ`)),
-      ...COLORS.flatMap((color) => onIn(`${color} disqualification`)),
-      ...COLORS.flatMap((color) => onIn(`${color} medical DQ`)),
-      ...COLORS.flatMap((color) => onIn(`${color} technical DQ`)),
-    ],
-  },
-  {
-    heading: 'Undo and reset',
-    lines: ['Scratch that', 'Undo', 'Reset the match', 'Reset the score'].flatMap((call) => onIn(call)),
-  },
-  {
-    heading: 'Add or remove seconds',
-    lines: ['Add', 'Remove'].flatMap((change) =>
-      ['one second', 'five seconds', 'ten seconds'].flatMap((amount) => onIn(`${change} ${amount}`)),
-    ),
+    heading: 'Reset the match timer',
+    lines: [...onIn('Reset the scoreboard clock')],
   },
 ];
 
 export const SCOREBOARD_SIRI_NOTE =
-  'Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. Add and remove change the match clock by one, five, or ten seconds.';
+  'Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Phrases that say timer control the round timer.';
