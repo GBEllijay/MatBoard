@@ -8,9 +8,17 @@ import type { MatchOutcome } from './outcomes.ts';
 
 export const DQ_DISAPPOINTED_VIDEO = '/assets/kids/dq-disappointed-walkoff.webm';
 export const DQ_DISAPPOINTED_STILL = '/assets/kids/dq-disappointed.webp';
+/**
+ * The same full walk-off as an animated WebP (transparent, plays once, 7.73s).
+ * Safari and iOS cannot play the VP9 alpha video, so they play this instead of
+ * the single still frame.
+ */
+export const DQ_DISAPPOINTED_ANIMATED = '/assets/kids/dq-disappointed-walkoff.anim.webp';
 /** Walk-off is 7.75s. This fires if `ended` never arrives. */
 export const DQ_DISAPPOINTED_SAFETY_MS = 12_000;
-/** Still frame when motion is reduced or the browser cannot play VP9 alpha. */
+/** Length of the animated WebP (109 frames, 7,732 ms) plus a short beat so the last frame is never clipped. */
+export const DQ_DISAPPOINTED_ANIMATED_MS = 8_400;
+/** Still frame only when motion is reduced (the animation would break that preference). */
 export const DQ_DISAPPOINTED_STILL_MS = 2_400;
 
 export type DqDisappointedPrefs = {
@@ -48,12 +56,23 @@ export function dqDisappointedFromSync(current: DqDisappointedPrefs, incoming: u
   return parseDqDisappointed(incoming);
 }
 
+/**
+ * The disappointed professor is only for a technical (penalty or rules) DQ.
+ * A medical DQ (injury, bleeding that will not stop) never gets a sad coach.
+ * Only the exact word `technical` qualifies, so an unknown or missing reason
+ * stays quiet rather than risking the reaction on a medical call.
+ */
+export function dqReasonAllowsReaction(reason: unknown): boolean {
+  return reason === 'technical';
+}
+
 export function dqDisappointedShouldPlay(input: {
   prefs: DqDisappointedPrefs;
-  outcome: Pick<MatchOutcome, 'call' | 'at'> | null;
+  outcome: (Pick<MatchOutcome, 'call' | 'at'> & { reason?: unknown }) | null;
 }): boolean {
   if (!input.prefs.enabled) return false;
   if (!input.outcome || input.outcome.call !== 'dq') return false;
+  if (!dqReasonAllowsReaction(input.outcome.reason)) return false;
   return input.prefs.playedAt !== input.outcome.at;
 }
 
@@ -80,12 +99,16 @@ export function canPlayVp9Alpha(probe: Vp9AlphaProbe): boolean {
   return probe.canPlayVp9;
 }
 
-export function dqDisappointedMedia(input: { reducedMotion: boolean; canPlayAlpha: boolean }): 'still' | 'video' {
-  if (input.reducedMotion || !input.canPlayAlpha) return 'still';
+export type DqDisappointedMedia = 'still' | 'animated' | 'video';
+
+/** Reduced motion gets the still. Everyone else gets the full walk-off: video where alpha works, animated WebP elsewhere. */
+export function dqDisappointedMedia(input: { reducedMotion: boolean; canPlayAlpha: boolean }): DqDisappointedMedia {
+  if (input.reducedMotion) return 'still';
+  if (!input.canPlayAlpha) return 'animated';
   return 'video';
 }
 
-export function readDqDisappointedMedia(): 'still' | 'video' {
+export function readDqDisappointedMedia(): DqDisappointedMedia {
   let reducedMotion = false;
   try {
     reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -54,7 +54,7 @@ describe('Easter egg toggle', () => {
   });
 
   it('the DQ reaction plays once per DQ under the toggle', () => {
-    const dq = { call: 'dq' as const, at: 7 };
+    const dq = { call: 'dq' as const, reason: 'technical' as const, at: 7 };
     const on = easterEggActive(true, 'dq-reaction');
     assert.equal(dqDisappointedShouldPlay({ prefs: { enabled: on, playedAt: null }, outcome: dq }), true);
     assert.equal(dqDisappointedShouldPlay({ prefs: { enabled: on, playedAt: 7 }, outcome: dq }), false);
