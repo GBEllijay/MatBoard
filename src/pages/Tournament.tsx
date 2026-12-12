@@ -1467,6 +1467,10 @@ function SlotRow({
   const [sheet, setSheet] = useState<OutcomeCall | null>(null);
   const label = name.trim() || (openBye ? 'BYE' : placeholder);
   const hideMarks = bye || matchHasBye(tournament, matchId) || Boolean(advance) || !showMarks;
+  /* Landscape tree: checked-out rows stay a clean edge. Portrait keeps the hollow chip beside the name. */
+  const showPresenceChip = presence !== 'empty' && (portrait || presence !== 'out');
+  const showRail = !portrait && (presence === 'ready' || presence === 'in');
+  const showWeigh = showWeighMark(rosterEntry, tournament.weighIns);
   const belt = beltDot
     ? slotBelt(name, {
         fromWhite: slotFromWhite,
@@ -1530,10 +1534,11 @@ function SlotRow({
           {gym ? <span className="t-slot__gym">{gym}</span> : null}
         </div>
       </div>
-      {presence !== 'empty' || showWeighMark(rosterEntry, tournament.weighIns) ? (
+      {showRail ? <span className={`t-slot__rail t-slot__rail--${presence}`} aria-hidden="true" /> : null}
+      {showPresenceChip || showWeigh ? (
         <div className="t-slot__end">
-          {showWeighMark(rosterEntry, tournament.weighIns) ? <WeighInMark made={!missed} /> : null}
-          {presence !== 'empty' ? <PresenceChip presence={presence} name={name.trim()} /> : null}
+          {showWeigh ? <WeighInMark made={!missed} /> : null}
+          {showPresenceChip ? <PresenceChip presence={presence} name={name.trim()} /> : null}
         </div>
       ) : null}
       {hideMarks ? null : (
