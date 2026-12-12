@@ -2,7 +2,6 @@ key,english,translation,notes
 heroTitle,Win by Advantage.,Gana por Advantage.,"Transcreación del juego de palabras (ganar por ventaja / nombre del producto). Alternativas: “Gana con Advantage.” (CTA más claro) o “Victoria por ventaja.” (frase de puntuación, quita el nombre del producto)."
 heroLeadBefore,"Your Scoreboard, Round Timer and Mock Tournament Software.","Tu marcador, temporizador de rounds y software de torneo simulado.",Coincide con la primera frase de common:hubCastWeb en White.
 heroLeadAfter,Cast to your TV from your phone or PC.,Transmite a tu TV desde tu teléfono o computadora.,Coincide con common:hubCastWeb en White. “computadora” (no PC ni celular). es-ES NEW override: ordenador.
-heroSub,"Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.","Puntos, ventajas y penalizaciones lo bastante grandes para leerse desde el otro lado de la academia, en la TV o en una segunda pantalla.","“leerse” evita el género de “los/las” en una lista mixta (puntos, ventajas y penalizaciones)."
 heroFine,One-time purchase. Yours to keep.,Compra única. Tuya para siempre.,“Tuya” concuerda con “compra”. Alternativa: “Pago único. Es tuyo para siempre.”
 heroBuy,Buy Advantage,Comprar Advantage,"Botón en infinitivo. Nombre del producto sin artículo, como en la guía."
 monthlyLabel,Monthly Subscription,Suscripción mensual,

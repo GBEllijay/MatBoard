@@ -1,3 +1,4 @@
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
 import {
   COACH_HOME_DESCRIPTION,
   PRODUCTS_PATH,
@@ -61,15 +62,20 @@ export const STOREFRONT_HERO = {
   title: 'Win by Advantage.',
   leadBeforeBreak: 'Your Scoreboard, Round Timer and Mock Tournament Software.',
   leadAfterBreak: 'Cast to your TV from your phone or PC.',
-  sub: 'Points, advantages and penalties big enough to read across the gym, on the TV or a second screen.',
   fine: 'One-time purchase. Yours to keep.',
   clock: '05:00',
 } as const;
 
-/** Homepage voice block. Shares one card with the "Points, advantages and penalties" line (`STOREFRONT_HERO.sub`). */
+/**
+ * Homepage voice card. The website may name Chrome, Edge, or Siri.
+ * The iPhone app names Siri only: Chrome and Edge are not in the App Store app.
+ * Vite folds this to one string per build, so the other line is not in that bundle.
+ */
 export const STOREFRONT_VOICE = {
   headline: 'Run the round timer and the scoreboard by voice',
-  sub: 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.',
+  sub: IOS_WHITE_BUNDLE
+    ? 'Start and stop the round timer and scoreboard with Siri.'
+    : 'Turn on voice in Chrome or Edge, or ask Siri in the iPhone app.',
 } as const;
 
 /** Top nav. Opens the White hub (or a card on it). No Belt progression link. */

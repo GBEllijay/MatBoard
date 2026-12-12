@@ -25,6 +25,7 @@ import {
 } from '../lib/storefront';
 import { siteT } from '../i18n/site.ts';
 import i18n from '../i18n/index.ts';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
 import './storefrontHero.css';
@@ -86,13 +87,10 @@ function Copy({ voice = false }: { voice?: boolean }) {
         <div className="sfh-subcard">
           <div className="sfh-voice">
             <p className="sfh-voice-title">{siteT(STOREFRONT_VOICE.headline)}</p>
-            <p className="sfh-voice-sub">{siteT(STOREFRONT_VOICE.sub)}</p>
+            <p className="sfh-voice-sub">{IOS_WHITE_BUNDLE ? STOREFRONT_VOICE.sub : siteT(STOREFRONT_VOICE.sub)}</p>
           </div>
-          <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
         </div>
-      ) : (
-        <p className="sfh-sub">{siteT(STOREFRONT_HERO.sub)}</p>
-      )}
+      ) : null}
     </>
   );
 }
@@ -226,7 +224,7 @@ function MonthlyButton() {
         <span className="sfh-monthly-label">{pending ? siteT('Opening checkout…') : siteT(STOREFRONT_MONTHLY_LABEL)}</span>
         <span className="sfh-monthly-price">{soon ? siteT(STOREFRONT_MONTHLY_SOON) : STOREFRONT_MONTHLY_PRICE_LABEL}</span>
       </button>
-      {ready ? <p className="sfh-monthly-note">{siteT(STOREFRONT_MONTHLY_NOTE)}</p> : null}
+      {ready ? <p className="sfh-monthly-note sfh-fine">{siteT(STOREFRONT_MONTHLY_NOTE)}</p> : null}
       {error ? (
         <p className="sfh-monthly-error" role="alert">
           {error}
