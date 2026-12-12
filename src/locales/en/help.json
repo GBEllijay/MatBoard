@@ -19,7 +19,7 @@
   "stopAdvantage": "Stop Advantage",
   "nextRoundOnAdvantage": "Next round on Advantage",
   "skipRestOnAdvantage": "Skip rest on Advantage",
-  "stopPausesARunningRoundDuringRestNext": "Stop pauses a running round. During rest, Next round and Skip rest start the next work round. During a work round, they leave the clock.",
+  "stopPausesARunningRoundDuringRestNext": "Stop pauses a running round. Next round goes to the next work round and leaves the clock paused, during a work round or during rest. During rest, Skip rest starts the next work round. During a work round, Skip rest leaves the clock.",
   "tapTheRoundLineForFullscreen": "Tap the round line for fullscreen.",
   "voiceCommands": "Voice commands",
   "turnOnVoiceCommandsThenSay": "Tap the checkbox once. Wait for the blue Listening label, then say one of these. Say \"Combate, fight!\" to start the clock and \"Parou, stop!\" to stop it. The words are matched by how they sound, not only by spelling.",

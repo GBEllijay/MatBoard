@@ -55,6 +55,8 @@ test('a round-timer phrase on the scoreboard runs the match clock and does not l
   assert.equal(scoreboardClockForRoundPhrase('pause'), 'match-stop');
   assert.equal(scoreboardClockForRoundPhrase('reset'), 'stay');
   assert.equal(scoreboardClockForRoundPhrase('next'), 'stay');
+  assert.equal(scoreboardClockForRoundPhrase('skip_rest'), 'stay');
+  assert.equal(scoreboardClockForRoundPhrase('next_round'), 'stay');
   assert.equal(scoreboardClockForRoundPhrase('board match-start'), null);
 });
 
@@ -191,7 +193,7 @@ test('the round timer lists only timer phrases, and the match controller lists o
   const board = SCOREBOARD_SIRI_GROUPS.flatMap((group) => group.lines);
   const spoken = [...timer, ...board, SCOREBOARD_SIRI_NOTE].join('\n');
   assert.doesNotMatch(spoken, /browser|website|second iPhone|second iPad|\bStudent\b|\bCoach\b|\bPro\b|alpha/i);
-  assert.equal(timer.length, 45);
+  assert.equal(timer.length, 46);
   assert.equal(board.length, 126);
   assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.heading, 'Scoreboard clock');
   assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines.slice(0, 4), [
@@ -203,7 +205,7 @@ test('the round timer lists only timer phrases, and the match controller lists o
   assert.equal(SCOREBOARD_SIRI_GROUPS[0]?.note, 'Phrases that say timer control the round timer.');
   assert.equal(board.includes('Start the match on Advantage'), true);
   assert.equal(board.includes('Pause the match on Advantage'), true);
-  for (const phrase of ['Start Advantage', 'Pause Advantage', 'Resume Advantage', 'Reset Advantage', 'Stop Advantage', 'Next round on Advantage', 'Skip rest on Advantage']) {
+  for (const phrase of ['Start Advantage', 'Pause Advantage', 'Resume Advantage', 'Reset Advantage', 'Stop Advantage', 'Next round on Advantage', 'Next round in Advantage', 'Next round with Advantage', 'Skip rest on Advantage', 'Skip rest in Advantage', 'Skip the rest on Advantage', 'Skip the rest in Advantage']) {
     assert.equal(timer.includes(phrase), true);
     assert.equal(board.includes(phrase), false);
   }
@@ -340,6 +342,7 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
     action: 'ScoreCall',
     change: 'ClockNudge',
   };
+  const spoken: string[] = [];
   let expanded = 0;
   for (const block of intents.matchAll(/phrases: \[([\s\S]*?)\]/g)) {
     const templates = [...(block[1] ?? '').matchAll(/"([^"]+)"/g)].map((item) => item[1] ?? '');
@@ -348,8 +351,28 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
       const leads = param ? (enums.get(paramEnum[param[1] ?? ''] ?? '') ?? []) : [''];
       assert.ok(leads.length > 0, template);
       expanded += leads.length * names.size;
+      for (const lead of leads) {
+        let phrase = template;
+        if (param) phrase = phrase.replace(/\\\(\\.\$\w+\)/, lead);
+        phrase = phrase.replace(/\\\(\\.applicationName\)/g, '\u0001');
+        spoken.push(phrase.toLowerCase());
+      }
     }
   }
   assert.ok(expanded <= 1000, `expanded phrases ${expanded}`);
   assert.ok(expanded > 100);
+  const collisions: string[] = [];
+  for (let left = 0; left < spoken.length; left += 1) {
+    for (let right = left + 1; right < spoken.length; right += 1) {
+      const a = spoken[left] ?? '';
+      const b = spoken[right] ?? '';
+      if (a === b) {
+        collisions.push(`duplicate ${a}`);
+        continue;
+      }
+      const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+      if (longer.startsWith(shorter)) collisions.push(`${shorter} < ${longer}`);
+    }
+  }
+  assert.deepEqual(collisions, []);
 });

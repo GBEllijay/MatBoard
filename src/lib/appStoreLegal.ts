@@ -328,7 +328,11 @@ export const APP_STORE_FAQ: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'Next round skips rest: “Next round in Advantage”, “Next round on Advantage”, “Skip the rest in Advantage”, “Skip the rest on Advantage”, “Skip rest on Advantage”, “Next round with Advantage”. During a work round, Next round does not change the clock. During rest, it starts the next work round. Siri says “Next round.”',
+          text: 'Next round: “Next round on Advantage”, “Next round in Advantage”, “Next round with Advantage”. During a work round or a rest period, Next round goes to the next work round and leaves the clock paused at the start of that round.',
+        },
+        {
+          type: 'p',
+          text: 'Skip rest: “Skip rest on Advantage”, “Skip rest in Advantage”, “Skip the rest on Advantage”, “Skip the rest in Advantage”. During rest, Skip rest starts the next work round. During a work round, Skip rest leaves the clock.',
         },
       ],
     },

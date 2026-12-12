@@ -394,7 +394,7 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });
 
-const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = '19f463ea0b6357ab2e0871bca15cbb9557be5aea396918c6584ad1671b8d7177';
+const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = '1fe8b255269b51face578cbafd41137c6f6e9d6b9e3170da0b2db003ad3d78fd';
 const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
   '/app-store/terms': 'ac25549069ae9bfd603934c024b2f80ca2e6e83ea20f131f9d91ba7f08cbcce4',
   '/app-store/privacy': '65c3ab5035c63dde22b9ce2b427c51c38f9c3f44055664d63771e9cf12c7ed9e',
