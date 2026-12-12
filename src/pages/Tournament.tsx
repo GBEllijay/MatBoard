@@ -233,8 +233,14 @@ export function TournamentPage() {
               : plainCoach || from === COACH_BOARD_FROM
                 ? '/coach'
                 : parent.path);
-  const [menuHidden, setMenuHidden] = useState(false);
+  // The bottom menu starts hidden, on a fresh open and when a scored match brings
+  // the player back, so the whole bracket shows on a small phone screen. The
+  // always-visible Menu button (bottom right) brings the menu and Skins back.
+  const [menuHidden, setMenuHidden] = useState(true);
   const sawFullscreen = useRef(false);
+  // True only when Hide menu itself asked for fullscreen. A fullscreen carried
+  // over from the scoreboard is closed on arrival and must not pop the menu open.
+  const enteredFullscreenHere = useRef(false);
   const [namesOpen, setNamesOpen] = useState(false);
   const [sizeOpen, setSizeOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -358,7 +364,10 @@ export function TournamentPage() {
 
   const hideBracketMenu = () => {
     setMenuHidden(true);
-    if (fs.supported && !fs.active) void fs.enter();
+    if (fs.supported && !fs.active) {
+      enteredFullscreenHere.current = true;
+      void fs.enter();
+    }
   };
 
   const showBracketMenu = () => {
@@ -382,12 +391,15 @@ export function TournamentPage() {
 
   useEffect(() => {
     if (fs.active) {
-      sawFullscreen.current = true;
-      setMenuHidden(true);
+      if (enteredFullscreenHere.current) {
+        sawFullscreen.current = true;
+        setMenuHidden(true);
+      }
       return;
     }
     if (sawFullscreen.current) {
       sawFullscreen.current = false;
+      enteredFullscreenHere.current = false;
       setMenuHidden(false);
     }
   }, [fs.active]);

@@ -23,8 +23,8 @@ test('the iOS app mounts the website bracket, scoreboard, and controller', () =>
   assert.match(page, /className=\{`t-mark t-mark--win/);
   assert.match(page, /className=\{`t-mark t-mark--dq/);
   assert.match(page, /openBracketBout\(matchId\)/);
-  assert.match(page, /aria-label="Show menu"/);
-  assert.match(page, /IOS_WHITE_BUNDLE \? 'Hide menu'/);
+  assert.match(page, /aria-label=\{t\('brackets:showMenu'\)\}/);
+  assert.match(page, /IOS_WHITE_BUNDLE \? t\('brackets:hideMenu'\)/);
   assert.match(page, /\{IOS_WHITE_BUNDLE \? null : \(/);
   assert.doesNotMatch(page, /if \(!menuHidden\) return;\s*const target/);
 });
