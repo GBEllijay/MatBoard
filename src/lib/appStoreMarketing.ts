@@ -63,7 +63,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'scoreboard',
     title: 'Live Bout Scoreboard',
-    body: 'A tournament-style scoreboard with a match clock, points, advantages, and penalties. An optional switch on the controller works out penalty advantages, points, and disqualification for you. Turn it off and you call them by hand.',
+    body: 'A tournament-style scoreboard with a match clock, points, advantages, and penalties. An optional switch on the controller works out penalty advantages, points, and disqualification for you. Turn it off and you call them by hand. The scoreboard is voice-activated with Siri too: say calls like \u201cBlue two on Advantage\u201d to add points, advantages, or penalties, and start, pause, or reset the match clock.',
   },
   {
     id: 'timer',
@@ -73,7 +73,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'brackets',
     title: 'Mock tournament brackets',
-    body: 'Run a mock tournament from a bracket, with results and a champion. Build it from your Bracket Roster, which keeps each competitor\u2019s name, gym, weight, division, age, and belt, with check-in marks.',
+    body: 'Run a mock tournament from a bracket, with results and a champion. Build it from your Bracket Roster, which keeps each competitor\u2019s name, gym, weight, division, age, and belt, with check-in marks. Belts are self-reported, for organizing brackets only, and are not a rank or certification.',
   },
   {
     id: 'skins',
@@ -83,12 +83,12 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'masters',
     title: 'The Masters celebrate your winners',
-    body: 'Switch on an optional celebration and the Masters cheer when a match ends with a winner. It is off until you turn it on.',
+    body: 'An optional celebration, off by default. Turn it on and the Masters appear on the scoreboard once a match is over: when a winner is recorded (not a disqualification), or when a competitor finishes with more points than a number you choose.',
   },
   {
     id: 'siri',
-    title: 'Voice-activated round timer with Siri',
-    body: 'Go hands-free on the round timer. Ask Siri to start, pause, resume, reset, or stop it, go to the next round, or skip rest. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
+    title: 'Voice-activated with Siri: scoreboard and round timer',
+    body: 'Go hands-free with Siri on both. On the scoreboard, say calls like \u201cBlue two on Advantage\u201d or \u201cBlue advantage on Advantage\u201d to score, record a win or a DQ, undo a call, and start, pause, or reset the match clock. On the round timer, ask Siri to start, pause, resume, reset, or stop it, go to the next round, or skip rest. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
   },
   {
     id: 'tv',
@@ -148,7 +148,7 @@ export const MARKETING_SHOTS: readonly MarketingShot[] = [
     src: '/homepage/bracket-roster.jpg',
     webp: '/homepage/bracket-roster.webp',
     alt: 'The Bracket Roster with competitor cards showing name, gym, division, and belt, and a check-in button.',
-    caption: 'Bracket Roster with belts',
+    caption: 'Bracket Roster',
     width: 1280,
     height: 720,
   },
@@ -168,7 +168,7 @@ export const MARKETING_SKINS: readonly MarketingSkin[] = [
 
 export const MARKETING_ACCESS_TITLE = 'Try it free, then keep it your way';
 export const MARKETING_ACCESS_BODY = [
-  'Start with 3 free sessions of the Live Bout Scoreboard or Round Timer. To keep going, choose Advantage Unlock, a one-time purchase, or Advantage Monthly, a subscription that renews each month until you cancel. Brackets, Bracket Roster, and Backup come with either choice.',
+  'Start with 3 free sessions of the Live Bout Scoreboard or Round Timer. To keep going, choose Advantage Unlock, a one-time purchase, or Advantage Monthly, an auto-renewing subscription that renews each month until you cancel in your Apple ID settings. Brackets, Bracket Roster, and Backup come with either choice.',
   'Both are in-app purchases through Apple. Apple shows the cost in your own currency, handles billing and refunds, and lets you manage or cancel a subscription in your Apple ID settings.',
 ] as const;
 
@@ -176,7 +176,7 @@ export const MARKETING_DEVICE_TITLE = 'Made for iPhone and iPad';
 export const MARKETING_DEVICE_BODY = 'Requires an iPhone running iOS 17 or later, or an iPad running iPadOS 17 or later.';
 
 export const MARKETING_TRADEMARK_NOTE =
-  'iPhone, iPad, Siri, AirPlay, and App Store are trademarks of Apple Inc., registered in the U.S. and other countries.';
+  'Apple, the Apple logo, iPhone, iPad, iPadOS, Siri, AirPlay, and App Store are trademarks of Apple Inc., registered in the U.S. and other countries and regions.';
 
 /** The only links the footer may carry, plus the support email. */
 export const MARKETING_FOOTER_LINKS: readonly { label: string; to: string }[] = [

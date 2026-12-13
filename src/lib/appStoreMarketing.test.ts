@@ -17,6 +17,7 @@ import {
   APP_STORE_LISTING_URL,
   APP_STORE_MARKETING_PATH,
   MARKETING_ACCESS_BODY,
+  MARKETING_TRADEMARK_NOTE,
   MARKETING_HEADLINE,
   MARKETING_INTRO,
   MARKETING_PAGE_DESCRIPTION,
@@ -277,7 +278,7 @@ test('search engines may index the marketing page, and Support stays noindex', (
   assert.doesNotMatch(page, /noindex/);
 });
 
-test('the locked hero keeps its original wording, and the lower cards sell Siri for the round timer only', () => {
+test('the locked hero keeps its original wording, and the lower cards sell Siri for both the scoreboard and the round timer', () => {
   // Owner lock (Dec 13 2026): the hero matches the website home page and must not change.
   assert.equal(MARKETING_HEADLINE, 'Voice-activated BJJ scoreboard, round timer, and mock tournament software');
   assert.equal(
@@ -295,17 +296,86 @@ test('the locked hero keeps its original wording, and the lower cards sell Siri 
   for (const verb of ['start', 'pause', 'resume', 'reset', 'stop', 'next round', 'skip rest']) {
     assert.ok(timer.body.toLowerCase().includes(verb), verb);
   }
+  const board = MARKETING_FEATURES.find((f) => f.id === 'scoreboard')!;
+  assert.match(board.body, /scoreboard is voice-activated with Siri/);
+  assert.match(board.body, /Blue two on Advantage/);
   const siri = MARKETING_FEATURES.find((f) => f.id === 'siri')!;
-  assert.match(siri.title, /voice-activated round timer with Siri/i);
-  assert.match(siri.body, /round timer/);
-
-  // No lower card may tie voice or Siri to the scoreboard.
-  for (const f of MARKETING_FEATURES) {
-    for (const sentence of (f.title + '. ' + f.body).split(/(?<=[.!?])\s+/)) {
-      if (/voice|siri/i.test(sentence)) assert.doesNotMatch(sentence, /scoreboard/i, sentence);
-    }
-  }
-  const lower = MARKETING_FEATURES.flatMap((f) => [f.title, f.body]).join(' ');
-  assert.doesNotMatch(lower, /voice[- ](activated|controlled) (bjj )?scoreboard|scoreboard voice|voice control/i);
+  assert.match(siri.title, /scoreboard and round timer/i);
+  assert.match(siri.body, /On the scoreboard/);
+  assert.match(siri.body, /On the round timer/);
+  assert.match(siri.body, /Blue two on Advantage/);
 });
+
+test('scoreboard Siri shortcuts are compiled into the iPhone and iPad app, so the voice claims are true', () => {
+  const swift = read('ios/App/App/AdvantageRoundIntents.swift');
+  for (const marker of [
+    'public struct ScorePointsIntent: AppIntent',
+    'public struct ScoreMarkIntent: AppIntent',
+    'public struct ScoreCallIntent: AppIntent',
+    'public struct ScoreClockIntent: AppIntent',
+    'DisplayRepresentation(title: "Blue two"',
+    'DisplayRepresentation(title: "White advantage")',
+    'DisplayRepresentation(title: "Start the scoreboard clock")',
+    'intent: ScorePointsIntent()',
+    'intent: ScoreClockIntent()',
+  ]) {
+    assert.ok(swift.includes(marker), marker);
+  }
+  // The file is part of the app target, with no compile condition around the scoreboard intents.
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  assert.match(project, /AdvantageRoundIntents\.swift in Sources/);
+  assert.doesNotMatch(swift, /^#if/m);
+  // The in-app scoreboard Siri help ships in the iOS web bundle.
+  assert.match(read('src/pages/MatchController.tsx'), /ScoreboardSiriHelp/);
+  assert.match(read('src/ios/siriPhraseHelpCopy.ts'), /Start the scoreboard clock/);
+});
+
+test('the Masters card, roster belts, renewal line, and trademark footer say what the paralegal review asked', () => {
+  const masters = MARKETING_FEATURES.find((f) => f.id === 'masters')!;
+  assert.match(masters.title, /The Masters/);
+  assert.match(masters.body, /off by default/);
+  assert.match(masters.body, /once a match is over/);
+  assert.match(masters.body, /not a disqualification/);
+  assert.match(masters.body, /more points than a number you choose/);
+  assert.doesNotMatch(masters.body, /when a match ends with a winner/);
+  const celebration = read('src/lib/grandmasterCelebration.ts');
+  assert.match(celebration, /if \(!input\.prefs\.enabled \|\| input\.outcome\?\.call === 'dq'\) return null;/);
+  assert.match(celebration, /const ended = input\.matchComplete \|\| input\.outcome != null;/);
+
+  const brackets = MARKETING_FEATURES.find((f) => f.id === 'brackets')!;
+  assert.ok(brackets.body.includes('Belts are self-reported, for organizing brackets only, and are not a rank or certification.'));
+  assert.match(read('src/lib/appStoreLegalCopy.ts'), /Any belt you enter in Bracket Roster is self-reported/);
+  assert.equal(MARKETING_SHOTS.find((x) => x.id === 'roster')!.caption, 'Bracket Roster');
+
+  assert.match(MARKETING_ACCESS_BODY.join(' '), /Advantage Monthly, an auto-renewing subscription that renews each month until you cancel in your Apple ID settings/);
+  assert.equal(
+    MARKETING_TRADEMARK_NOTE,
+    'Apple, the Apple logo, iPhone, iPad, iPadOS, Siri, AirPlay, and App Store are trademarks of Apple Inc., registered in the U.S. and other countries and regions.',
+  );
+});
+
+test('Coming soon is plain text, not a dashed badge-like box', () => {
+  const css = withoutComments(read('src/pages/appStoreMarketing.css'));
+  const rule = /\.app-store-marketing \.mkt-badge--soon \{([^}]*)\}/.exec(css);
+  assert.ok(rule);
+  assert.match(rule![1], /border: 0;/);
+  assert.match(rule![1], /background: none;/);
+  assert.doesNotMatch(rule![1], /dashed|border-radius/);
+});
+
+test('the Cloudflare Web Analytics beacon cannot load on /app-store or any /app-store/* page', () => {
+  const headers = read('public/_headers');
+  const csp = "Content-Security-Policy: script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'";
+  for (const path of ['/app-store', '/app-store/*', '/app-store/support']) {
+    const block = new RegExp('^' + path.replace(/[*/]/g, '\\$&') + '\\n((?:  .*\\n?)+)', 'm').exec(headers);
+    assert.ok(block, path);
+    assert.ok(block![1].includes(csp), path + ' must carry the script policy');
+  }
+  // The policy does not name the beacon host, and default rules do not loosen script-src elsewhere on these paths.
+  assert.doesNotMatch(csp, /cloudflareinsights|\*/);
+  // No other header rule sets a Content-Security-Policy that these pages could inherit instead.
+  const cspLines = headers.split('\n').filter((l) => /Content-Security-Policy/.test(l));
+  assert.equal(cspLines.length, 3);
+});
+
 

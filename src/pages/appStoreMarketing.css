@@ -97,19 +97,16 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* Coming soon is a label, not a link, and not Apple's badge. */
+/* Coming soon is plain text: not a link, and not a badge. */
 .app-store-marketing .mkt-badge--soon {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.55rem 1.1rem;
-  border-radius: 12px;
-  border: 1px dashed rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.08);
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1rem;
-  letter-spacing: -0.01em;
 }
 
 .mkt-badge--live {
