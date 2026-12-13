@@ -165,8 +165,9 @@ test('PUBLIC_HOST_GATE on restores the public allowlist without noindexing legal
   }
 });
 
-test('matboard.pages.dev matches the ungated public host and ignores the preview override', async () => {
+test('matboard.pages.dev follows the public host gate (owner 2026-12-13) and ignores the preview override', async () => {
   const settings = await env();
+  // Gate off: same as advantagebjjtimer.com with the gate off, plus noindex for the bare alias.
   for (const path of ['/products', '/student/faq', '/coach', '/account', '/faq']) {
     const response = await handleHostGate(
       new Request(`https://matboard.pages.dev${path}`),
@@ -176,9 +177,10 @@ test('matboard.pages.dev matches the ungated public host and ignores the preview
     );
     assert.equal(response.status, 200, path);
     assert.equal(await response.text(), 'PAGES', path);
-    assert.equal(response.headers.get('x-robots-tag'), null, path);
+    assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/, path);
     assert.equal(response.headers.get('location'), null, path);
   }
+  // Gate on: alpha pages are gone from the alias, and the preview override cannot bring them back.
   const override = await handleHostGate(
     new Request('https://matboard.pages.dev/products?advantage-host=alpha', {
       headers: { cookie: 'adv_preview_host=alpha' },
@@ -187,11 +189,11 @@ test('matboard.pages.dev matches the ungated public host and ignores the preview
     passthrough('PAGES'),
     NOW,
   );
-  assert.equal(override.status, 200);
-  assert.equal(await override.text(), 'PAGES');
-  assert.equal(override.headers.get('x-robots-tag'), null);
+  assert.equal(override.status, 404);
+  const faq = await handleHostGate(new Request('https://matboard.pages.dev/faq'), { ...settings, PUBLIC_HOST_GATE: 'on' }, passthrough('PAGES'), NOW);
+  assert.equal(faq.status, 200);
+  assert.equal(await faq.text(), 'PAGES');
 });
-
 test('the alpha host without a session serves a bare login page, never the app shell', async () => {
   const settings = await env();
   const response = await handleHostGate(

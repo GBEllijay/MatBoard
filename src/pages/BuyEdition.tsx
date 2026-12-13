@@ -22,6 +22,7 @@ import { ALPHA_PRODUCT_STATUS, STUDENT_STORAGE_LINE } from '../lib/productPrices
 import { studentEditionEntitled } from '../lib/studentEdition';
 import { PRO_INCLUDES_ALL, tierEntry } from '../lib/tierBuyPages';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
+import { EDITION_SALES_OPEN } from '../lib/purchaseScope';
 
 export type EditionBuyTier = 'student' | 'instructor' | 'pro';
 
@@ -39,11 +40,12 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
   const coach = useCoachUnlocked();
   const white = useWhiteUnlocked();
   const student = useStudentEditionUnlocked();
-  const studentOpen = tier === 'student' && studentEditionEntitled({ pro, coach, white, student });
+  // Owner 2026-12-13: editions are never sold. The page keeps its free-code entry for alpha testers.
+  const studentOpen = EDITION_SALES_OPEN && tier === 'student' && studentEditionEntitled({ pro, coach, white, student });
   const [studentPending, setStudentPending] = useState(false);
   const [studentError, setStudentError] = useState<string | null>(null);
   const [includeCloud, setIncludeCloud] = useState(false);
-  const sellTier = tier === 'instructor';
+  const sellTier = EDITION_SALES_OPEN && tier === 'instructor';
   const owned = tier === 'student' ? student : tier === 'instructor' ? coach : pro;
 
   useEffect(() => {

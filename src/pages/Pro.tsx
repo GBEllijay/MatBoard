@@ -13,6 +13,7 @@ import { SiteFooter } from '../components/SiteFooter';
 import { useSeatDoor } from '../hooks/useSeatDoor';
 import { useProPlusCloudUnlocked } from '../hooks/useProPlusCloud';
 import { CHECKOUT_BUY_PATH } from '../lib/checkoutProducts';
+import { EDITION_SALES_OPEN } from '../lib/purchaseScope';
 import { PRO_LIST_PRICE_CENTS, PRO_MONTHLY_PRICE_CENTS } from '../lib/productPrices';
 import { entitlementNowMs, entitlementSnapshot } from '../lib/entitlement';
 import { MEDIA_CONSOLE_NAME, PRO_LADDER_DETAIL, PRODUCTS_PATH, PRO_PLUS_CLOUD_PATH, consoleHubs, grantedConsoleHubs, mediaConsoleDoorOpen } from '../lib/productNames';
@@ -103,7 +104,7 @@ export function ProPage() {
             </p>
           </InstructionsButton>
           <FaqLink />
-          {purchasePromptsHidden(seat) ? null : (
+          {!EDITION_SALES_OPEN || purchasePromptsHidden(seat) ? null : (
             <p className="home__soon">
               <Link className="home__text-btn" to={CHECKOUT_BUY_PATH.pro}>
                 {`Buy Advantage Pro — ${formatUsdFromCents(PRO_LIST_PRICE_CENTS)} + ${formatUsdFromCents(PRO_MONTHLY_PRICE_CENTS)}/month`}

@@ -103,9 +103,9 @@ test('tier paths route in App; gated /buy/* checkouts are untouched', () => {
   assert.match(app, /<Route path="\/editions\/pro" element=\{<BuyProEditionPage \/>\} \/>/);
   assert.match(app, /path="\/buy" element=\{<BuyWhitePage \/>\}|path="\/buy"[\s\S]{0,80}BuyWhitePage/);
   // The guarded checkout routes keep their guards.
-  assert.match(app, /path="\/buy\/student"\s*element=\{\s*<BuyStudentRoute>\s*<BuyStudentPage \/>\s*<\/BuyStudentRoute>/);
-  assert.match(app, /path="\/buy\/coach"\s*element=\{\s*<CoachRoute>\s*<BuyCoachPage \/>\s*<\/CoachRoute>/);
-  assert.match(app, /path="\/buy\/pro"\s*element=\{\s*<BuyProRoute>\s*<BuyProPage \/>\s*<\/BuyProRoute>/);
+  assert.match(app, /path="\/buy\/student"\s*element=\{\s*EDITION_SALES_OPEN \? \(\s*<BuyStudentRoute>\s*<BuyStudentPage \/>\s*<\/BuyStudentRoute>/);
+  assert.match(app, /path="\/buy\/coach"\s*element=\{\s*EDITION_SALES_OPEN \? \(\s*<CoachRoute>\s*<BuyCoachPage \/>\s*<\/CoachRoute>/);
+  assert.match(app, /path="\/buy\/pro"\s*element=\{\s*EDITION_SALES_OPEN \? \(\s*<BuyProRoute>\s*<BuyProPage \/>\s*<\/BuyProRoute>/);
 });
 
 test('/buy keeps White checkout, promo, restore and Student checkout; higher tiers follow', () => {
@@ -130,9 +130,9 @@ test('Media page keeps the alpha line and can start Media checkout with optional
 });
 
 test('Instructor public page sells the one-time price with optional Cloud; Pro is not for sale; Student checkout stays gated', () => {
-  assert.match(edition, /const studentOpen = tier === 'student' && studentEditionEntitled\(/);
-  assert.match(edition, /const sellTier = tier === 'instructor'/);
-  assert.doesNotMatch(edition, /const sellTier = tier === 'instructor' \|\| tier === 'pro'/);
+  assert.match(edition, /const studentOpen = EDITION_SALES_OPEN && tier === 'student' && studentEditionEntitled\(/);
+  assert.match(edition, /const sellTier = EDITION_SALES_OPEN && tier === 'instructor'/);
+  assert.doesNotMatch(edition, /const sellTier = EDITION_SALES_OPEN && tier === 'instructor' \|\| tier === 'pro'/);
   assert.match(edition, /product: tier === 'instructor' \? 'coach' : 'student'/);
   assert.match(edition, /cloud: sellTier && includeCloud/);
   assert.match(edition, /PRO_NOT_FOR_SALE_YET/);

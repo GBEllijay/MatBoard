@@ -21,6 +21,7 @@ import {
 import { purchasePromptsHidden, readCurrentSeat, seatChromeHidden, subscribeSeatSession } from '../lib/instructorSeats';
 import { requestUpgradeQuote, type UpgradeQuoteResult } from '../lib/upgradeQuoteClient';
 import { BeltRail } from './BeltRail';
+import { EDITION_SALES_OPEN } from '../lib/purchaseScope';
 import { t } from '../i18n/t.ts';
 
 
@@ -58,7 +59,9 @@ export function EditionLadder({ page, email }: { page: LadderId; email?: string 
   const seated = purchasePromptsHidden(useSeat());
   const halfOff = useHalfOffArrival();
   const known = email === undefined ? readKnownPurchaseEmail() : email;
-  const plan = planEditionLadder({ page, unlocked: unlocks, seated, email: known });
+  const fullPlan = planEditionLadder({ page, unlocked: unlocks, seated, email: known });
+  // Owner 2026-12-13: editions are not sold, so the ladder only lists what is open (no buy rungs, no prices).
+  const plan = EDITION_SALES_OPEN ? fullPlan : { ...fullPlan, rungs: fullPlan.rungs.filter((rung) => rung.role !== 'buy') };
   const buyKey = plan.rungs
     .filter((rung) => rung.quoteTier)
     .map((rung) => rung.quoteTier)
@@ -157,6 +160,7 @@ export function SignedInUpgradeBar() {
   const unlocks = useEditionUnlocks();
   const [open, setOpen] = useState(false);
   const page = highestEdition(unlocks);
+  if (!EDITION_SALES_OPEN) return null; // Owner 2026-12-13: no Upgrade pill while editions are not sold.
   if (seatChromeHidden(pathname) || purchasePromptsHidden(seat) || !page || page === 'pro-cloud') return null;
   return (
     <div className="seat-session-dock">

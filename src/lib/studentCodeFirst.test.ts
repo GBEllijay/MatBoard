@@ -30,7 +30,7 @@ test('a phone without Student Edition is told it needs a code first, with a way 
   assert.match(STUDENT_CODE_FIRST_STEPS[0] ?? '', /instructor or gym owner/);
   assert.deepEqual(
     STUDENT_CODE_FIRST_ACTIONS.map((action) => action.to),
-    ['/account?tab=invite', '/account', '/editions/student'],
+    ['/account?tab=invite', '/account'],
   );
 });
 

@@ -11,10 +11,9 @@
  * for the alpha subdomain is in place. The override is ignored on the real
  * public and alpha hosts and on the production matboard.pages.dev alias.
  *
- * TODO (owner): matboard.pages.dev is intentionally ungated. It serves the
- * full app, the same as advantagebjjtimer.com does today. Do not fold it
- * into the public allowlist or the alpha wall until the owner chooses.
- * Tradeoff is written up in docs/alpha-subdomain.md.
+ * matboard.pages.dev (the bare production alias) is the public face too
+ * (owner 2026-12-13): same allowlist and same Advantage-only buying as
+ * advantagebjjtimer.com, so the alpha pages are not reachable through it.
  */
 
 export const PUBLIC_SITE_HOST = 'advantagebjjtimer.com';
@@ -43,7 +42,7 @@ export function isPreviewPagesHost(hostname: string): boolean {
 
 export function isPublicSiteHost(hostname: string): boolean {
   const host = normalizeHost(hostname);
-  return host === PUBLIC_SITE_HOST || host === PUBLIC_SITE_WWW_HOST;
+  return host === PUBLIC_SITE_HOST || host === PUBLIC_SITE_WWW_HOST || host === PRODUCTION_PAGES_HOST;
 }
 
 export function isAlphaSiteHost(hostname: string): boolean {

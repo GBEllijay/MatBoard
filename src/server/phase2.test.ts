@@ -3,7 +3,10 @@ import test from 'node:test';
 import { LEGACY_AMNESTY_ENDS_AT } from '../lib/legacyUnlock.ts';
 import { sha256Hex, signToken, verifyToken, type PrivateJwk, type PublicJwk } from '../lib/entitlementToken.ts';
 import { expandGrants, grantsForProduct } from './grantMatrix.ts';
-import { handleCheckout, handleWebhook } from './handlers.ts';
+import { handleCheckout, handleWebhook, openEditionCheckoutForTests } from './handlers.ts';
+
+// Editions are not sold (owner 2026-12-13); these tests keep the old Stripe wiring covered.
+openEditionCheckoutForTests();
 import { memoryEmailSender } from './emailSender.ts';
 import { kvEntitlementStore, memoryEntitlementStore, purchaseRecordKey, type KvBinding } from './entitlements.ts';
 import { handlePublicConfig } from './publicConfig.ts';

@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import test from 'node:test';
 import { memoryEntitlementStore } from './entitlements.ts';
-import { handleCheckout as handleCheckoutRaw, handleEntitlement, handleWebhook } from './handlers.ts';
+import { handleCheckout as handleCheckoutRaw, handleEntitlement, handleWebhook, openEditionCheckoutForTests } from './handlers.ts';
+
+// Editions are not sold (owner 2026-12-13); these tests keep the old Stripe wiring covered.
+openEditionCheckoutForTests();
 import type { StripeRuntimeEnv } from './stripeCheckout.ts';
 import { WHITE_LAUNCH_PRICE_CENTS, WHITE_LIST_PRICE_CENTS } from '../lib/whitePurchase.ts';
 

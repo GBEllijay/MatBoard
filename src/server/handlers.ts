@@ -178,6 +178,31 @@ export function isPublicBuyerHost(request: Request): boolean {
   }
 }
 
+/**
+ * Owner 2026-12-13: only the Advantage purchases are for sale, on every host. Alpha testers
+ * never pay; they use free codes. Flip to false only if the owner reopens edition sales.
+ */
+export const ADVANTAGE_ONLY_CHECKOUT = true;
+
+/** The one catalog product /api/checkout may sell (Advantage Monthly goes through monthly: true). */
+let editionCheckoutForTests = false;
+
+/**
+ * Unit tests only: lets the old edition checkout paths run so their Stripe wiring stays covered.
+ * No route, env var or request can call this. The public-host refusal still applies.
+ */
+export function openEditionCheckoutForTests(on = true): void {
+  editionCheckoutForTests = on;
+}
+
+function advantageOnlyCheckout(request: Request): boolean {
+  return (ADVANTAGE_ONLY_CHECKOUT && !editionCheckoutForTests) || isPublicBuyerHost(request);
+}
+
+export function isAdvantageCheckoutProduct(product: string): boolean {
+  return product === 'white';
+}
+
 export async function handleCheckout(
   request: Request,
   env: StripeRuntimeEnv & PublicHostGateEnv,
@@ -200,12 +225,12 @@ export async function handleCheckout(
   const monthly = readWhiteMonthlyCheckout(body);
   if (typeof monthly !== 'string') return json(400, { error: monthly.error });
   if (monthly === 'yes') return startWhiteMonthlyCheckout(request, env, fetchImpl);
-  // The public website sells what the App Store sells: the Advantage one-time Unlock and
-  // Advantage Monthly. Nothing else, gate on or off. Alpha editions use free codes.
-  const publicBuyer = isPublicBuyerHost(request);
+  // Every host (public, alpha, matboard.pages.dev, previews) sells only what the App Store
+  // sells: the Advantage one-time Unlock and Advantage Monthly. Editions, Cloud and extra
+  // profiles are never sold. Alpha testers open editions with free codes (/api/codes/redeem).
+  const advantageOnly = advantageOnlyCheckout(request);
   if ((body as { product?: unknown }).product === 'extra-profile') {
-    // An extra Student profile is bought on the alpha host. Its return page does not exist on the public site.
-    if (publicBuyer) return json(404, { error: 'Not found' });
+    if (advantageOnly) return json(404, { error: 'Not found' });
     return startExtraProfileCheckout(request, env, fetchImpl, body);
   }
   const promoField = (body as { promotionCode?: unknown }).promotionCode;
@@ -219,12 +244,12 @@ export async function handleCheckout(
   const halfOff = isHalfOffCheckoutFlag((body as { halfOff?: unknown }).halfOff);
   const product = readCheckoutProduct((body as { product?: unknown }).product);
   if (typeof product !== 'string') return json(400, { error: product.error });
-  if (publicBuyer && product !== 'white') {
+  if (advantageOnly && !isAdvantageCheckoutProduct(product)) {
     return json(404, { error: 'Not found' });
   }
   const cloudFlag = readCloudAddon((body as { cloud?: unknown }).cloud, product);
   if (typeof cloudFlag !== 'boolean') return json(400, { error: cloudFlag.error });
-  if (publicBuyer && cloudFlag) return json(404, { error: 'Not found' });
+  if (advantageOnly && cloudFlag) return json(404, { error: 'Not found' });
 
   if (cloudFlag && !isCloudAddonProduct(product)) {
     return json(400, { error: 'Advantage Cloud is an add-on for Media, Instructor, and Pro only. No charge was made.' });

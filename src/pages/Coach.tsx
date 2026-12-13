@@ -15,6 +15,7 @@ import { coachToolVisible, purchasePromptsHidden } from '../lib/instructorSeats'
 import { INSTRUCTOR_DISPLAY_PRICE_LINE } from '../lib/productPrices';
 import { COACH_HUBS, INSTRUCTOR_HOME_TITLE, PRODUCTS_PATH } from '../lib/productNames';
 import { TIER_BUY_PATHS } from '../lib/tierBuyPages';
+import { EDITION_SALES_OPEN } from '../lib/purchaseScope';
 
 export function CoachPage() {
   const navigate = useNavigate();
@@ -65,7 +66,7 @@ export function CoachPage() {
             </p>
           </InstructionsButton>
           <FaqLink />
-          {purchasePromptsHidden(seat) ? null : (
+          {!EDITION_SALES_OPEN || purchasePromptsHidden(seat) ? null : (
             <p className="home__soon">
               <Link className="home__text-btn" to={TIER_BUY_PATHS.instructor}>
                 {`Buy ${INSTRUCTOR_HOME_TITLE} — ${INSTRUCTOR_DISPLAY_PRICE_LINE}`}

@@ -8,7 +8,10 @@ import test from 'node:test';
 import type { PrivateJwk, PublicJwk } from '../lib/entitlementToken.ts';
 import { FREE_INSTRUCTOR_SEATS, FREE_STUDENT_LICENSES } from '../lib/proBundleMath.ts';
 import { verifyToken } from '../lib/entitlementToken.ts';
-import { handleCheckout, handleWebhook } from './handlers.ts';
+import { handleCheckout, handleWebhook, openEditionCheckoutForTests } from './handlers.ts';
+
+// Editions are not sold (owner 2026-12-13); these tests keep the old Stripe wiring covered.
+openEditionCheckoutForTests();
 import { handleCheckoutConfirm } from './checkoutConfirm.ts';
 import { memoryEmailSender } from './emailSender.ts';
 import { memoryEntitlementStore } from './entitlements.ts';

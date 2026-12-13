@@ -45,8 +45,8 @@ test('the Pro public page keeps the code box and invite, and does not start Pro 
   assert.match(page, /<AlphaCodeEntry/);
   assert.match(page, /showRequestButton=\{tier !== 'pro'\}/);
   assert.match(page, /tier === 'pro' \? <AlphaTesterInvite \/>/);
-  assert.match(page, /const sellTier = tier === 'instructor'/);
-  assert.doesNotMatch(page, /const sellTier = tier === 'instructor' \|\| tier === 'pro'/);
+  assert.match(page, /const sellTier = EDITION_SALES_OPEN && tier === 'instructor'/);
+  assert.doesNotMatch(page, /const sellTier = EDITION_SALES_OPEN && tier === 'instructor' \|\| tier === 'pro'/);
   assert.match(page, /PRO_NOT_FOR_SALE_YET/);
   assert.doesNotMatch(page, /CHECKOUT_BUY_PATH|\/buy\/pro/);
   const invite = readFileSync(new URL('../components/AlphaTesterInvite.tsx', import.meta.url), 'utf8');
