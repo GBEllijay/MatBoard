@@ -47,7 +47,6 @@ const env: StripeRuntimeEnv = {
   STRIPE_WEBHOOK_SECRET: 'whsec_test',
   STRIPE_PRICE_WHITE: 'price_white',
   STRIPE_PRICE_STUDENT: 'price_student',
-  STRIPE_PRICE_COACH: 'price_coach_legacy',
   STRIPE_PRICE_INSTRUCTOR: 'price_coach',
   STRIPE_PRICE_PRO: 'price_pro',
   STRIPE_PRICE_PRO_MONTHLY: 'price_pro_monthly',

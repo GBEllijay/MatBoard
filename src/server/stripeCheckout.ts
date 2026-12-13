@@ -48,8 +48,6 @@ export type StripeRuntimeEnv = {
    */
   STRIPE_PRICE_WHITE_MONTHLY?: string;
   STRIPE_PRICE_STUDENT?: string;
-  /** Legacy $29.99 Coach price. No longer sold by Checkout; old purchases still grant coach. */
-  STRIPE_PRICE_COACH?: string;
   /**
    * Instructor Edition ($49.99 one-time). Internally tier `coach`. The only price coach
    * Checkout sells. When blank, coach Checkout returns 503 (it never falls back to $29.99).
