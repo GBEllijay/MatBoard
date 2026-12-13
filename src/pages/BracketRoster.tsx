@@ -349,7 +349,13 @@ export function BracketRosterPage() {
     if (placed < 2) {
       event.preventDefault();
       // Right under the buttons, so it is seen without scrolling (Build 25 QA: it used to sit far below).
-      setFillNote(checkedCount === 0 ? t('brackets:fillNobodyCheckedIn') : t('brackets:checkInAtLeastTwoPeopleToFill'));
+      setFillNote(
+        roster.entries.length === 0
+          ? t('brackets:fillAddCompetitorsFirst')
+          : checkedCount === 0
+            ? t('brackets:fillNobodyCheckedIn')
+            : t('brackets:checkInAtLeastTwoPeopleToFill'),
+      );
       return;
     }
     setFillNote('');

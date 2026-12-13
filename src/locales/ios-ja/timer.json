@@ -96,5 +96,14 @@
   "matchStartCue": "試合開始の合図",
   "clockHold": "{{time}}。タップで開始／一時停止、3秒長押しでこの区間をリセットします。",
   "roundsOpen": "ラウンドタイマーを開く",
-  "roundsOpenFullscreen": "ラウンドタイマーを全画面で開く"
+  "roundsOpenFullscreen": "ラウンドタイマーを全画面で開く",
+  "voiceHeard": "聞き取り: {{phrase}}",
+  "voiceHeardVerdict": "聞き取り: {{phrase}}。{{verdict}}",
+  "voiceErrorNoSpeech": "音声が聞こえませんでした。青い「聞き取り中」が出てから「Advantage, start」と言ってください。",
+  "voiceErrorNetwork": "音声サービスに接続できませんでした。接続を確認して、もう一度お試しください。",
+  "voiceErrorAudioCapture": "マイクを開けませんでした。接続と許可を確認してください。",
+  "voiceErrorLanguage": "この端末は英語の音声認識に対応していません。",
+  "voiceErrorService": "この端末の音声サービスが応答しませんでした - GoogleのChromeとSpeech Recognition and Synthesisを更新してください",
+  "voiceErrorStart": "聞き取りを開始できませんでした。チェックボックスをタップして、もう一度お試しください。",
+  "voiceErrorUnknown": "音声コマンドで問題が起きました。チェックボックスをタップして、もう一度お試しください。"
 }

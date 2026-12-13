@@ -127,7 +127,7 @@ test('Close on every skin: pointer Close eats the leftover click, Escape closes,
   const controller = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
   const picker = readFileSync(new URL('../components/SkinPicker.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
-  assert.match(sheet, /if \(event\.pointerId != null\) swallowLeftoverClick\(\);\s*onClose\(\);/);
+  assert.match(sheet, /if \(event\.pointerId != null\) \{[\s\S]*?swallowLeftoverClick\(undefined, undefined, at\);\s*\}\s*onClose\(\);/);
   assert.match(sheet, /event\.key !== 'Escape' \|\| event\.defaultPrevented/);
   assert.match(sheet, /escapeStack\[escapeStack\.length - 1\] !== token/);
   assert.match(picker, /if \(event\.key === 'Escape'\) \{[^}]*event\.preventDefault\(\);/s);

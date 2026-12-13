@@ -143,10 +143,13 @@ export function stageRing(vw: number, vh: number, p: number, rest: boolean): str
 
 /** Brasil: white ring round the globe on a navy track. */
 export function brasilRing(vw: number, vh: number, p: number): string {
-  const h = vh * 0.58 + 22;
+  // Portrait: the globe is a circle (78vw) in an 84vw square frame, so the ring is a circle too.
+  const portrait = vh > vw;
+  const h = portrait ? vw * 0.84 : vh * 0.58 + 22;
+  const w = portrait ? h : vw * 0.68 + 22;
   return ringSvg({
     cls: 'gring',
-    w: vw * 0.68 + 22,
+    w,
     h,
     r: h / 2,
     sw: 8,

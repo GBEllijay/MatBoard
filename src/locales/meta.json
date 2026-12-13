@@ -469,11 +469,11 @@
   },
   "ios:privacyPolicy": {
     "context": "IosFooter · Link",
-    "doNotTranslate": true
+    "doNotTranslate": false
   },
   "ios:termsOfUse": {
     "context": "IosFooter · Link",
-    "doNotTranslate": true
+    "doNotTranslate": false
   },
   "ios:advantageBjjScoreboard": {
     "context": "IosBuyPage · title",
@@ -527,7 +527,7 @@
   },
   "ios:termsOfUseEula": {
     "context": "IosBuyPage · Link",
-    "doNotTranslate": true
+    "doNotTranslate": false
   },
   "common:ledGymWallClock": {
     "context": "trainingSkin.ts · option label",
@@ -2122,7 +2122,7 @@
   },
   "common:termsOfService": {
     "context": "BuyWhite · Link",
-    "doNotTranslate": true
+    "doNotTranslate": false
   },
   "common:allEditions": {
     "context": "BuyWhite · Link"

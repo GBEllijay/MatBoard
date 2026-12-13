@@ -292,13 +292,14 @@
     height: 78vw;
   }
   .skin-root[data-skin='brasil'] .globe .band {
-    border-bottom-width: 3.4vh;
+    --band-w: 3.4vh;
+    border-bottom-width: var(--band-w);
   }
   .skin-root[data-skin='brasil'] .globe .band span {
     font-size: min(1.7vh, 2.65vw);
     letter-spacing: 0.14em;
     white-space: nowrap;
-    margin-bottom: -2.6vh;
+    margin: 0;
   }
   .skin-root[data-skin='brasil'] .globe .digits.tm-clock {
     font-size: min(26vh, 17vw);

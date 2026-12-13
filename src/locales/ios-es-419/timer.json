@@ -96,5 +96,14 @@
   "matchStartCue": "Aviso de inicio del combate",
   "clockHold": "{{time}}. Toca para iniciar o pausar. Mantén presionado 3 segundos para restablecer este periodo.",
   "roundsOpen": "Rounds: abrir el temporizador",
-  "roundsOpenFullscreen": "Rounds: abrir el temporizador en pantalla completa"
+  "roundsOpenFullscreen": "Rounds: abrir el temporizador en pantalla completa",
+  "voiceHeard": "Escuchó: {{phrase}}",
+  "voiceHeardVerdict": "Escuchó: {{phrase}}. {{verdict}}",
+  "voiceErrorNoSpeech": "No se escuchó ninguna voz. Espera la etiqueta azul Escuchando y luego di \"Advantage, start\".",
+  "voiceErrorNetwork": "No se pudo contactar el servicio de voz. Revisa la conexión e inténtalo de nuevo.",
+  "voiceErrorAudioCapture": "No se pudo abrir el micrófono. Revisa que esté conectado y permitido.",
+  "voiceErrorLanguage": "Este dispositivo no admite reconocimiento de voz en inglés.",
+  "voiceErrorService": "El servicio de voz de este dispositivo no respondió - actualiza Chrome y Speech Recognition and Synthesis de Google",
+  "voiceErrorStart": "La escucha no empezó. Toca la casilla para intentarlo de nuevo.",
+  "voiceErrorUnknown": "Los comandos de voz tuvieron un problema. Toca la casilla para intentarlo de nuevo."
 }

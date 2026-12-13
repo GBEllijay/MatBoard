@@ -69,7 +69,7 @@ common:appStoreComingSoon,"App Store, coming soon",BuyWhite · accessibility,
 common:appStoreComingSoon2,App Store · Coming soon,BuyWhite · a,
 common:googlePlayComingSoon,"Google Play, coming soon",BuyWhite · accessibility,
 common:googlePlayComingSoon2,Google Play · Coming soon,BuyWhite · a,
-common:termsOfService,Terms of Service,BuyWhite · Link | do-not-translate,
+common:termsOfService,Terms of Service,BuyWhite · Link,
 common:allEditions,All editions,BuyWhite · Link,
 common:features,Features,BuyWhite · title,40
 common:alreadyPurchased,Already purchased,BuyWhite · accessibility,
@@ -644,6 +644,7 @@ brackets:rosterFillCount_other,Fill bracket places {{count}} checked-in competit
 brackets:rosterFillCount_many,Fill bracket places {{count}} checked-in competitors from this list.,,
 brackets:rosterNoMatch,No one on the Bracket Roster matches these filters.,glossary: keep the words Bracket Roster,
 brackets:fillNobodyCheckedIn,"Nobody is checked in yet. Check in your competitors (or tap Check in all), then tap Fill bracket.",,
+brackets:fillAddCompetitorsFirst,"Add at least 2 competitors and check them in, then tap Fill bracket.",,
 roster:loadedCompetitors_one,Loaded {{count}} competitor.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
 roster:loadedCompetitors_other,Loaded {{count}} competitors.,Bracket Roster · toast,80
 roster:loadedCompetitors_many,Loaded {{count}} competitors.,Bracket Roster · toast. rare CLDR many,80
@@ -781,8 +782,8 @@ ios:theAdvantageAppIsThePropertyOfAdvantage,"The Advantage app is the property o
 ios:feedbackIsAppreciatedAndEncouraged,Feedback is appreciated and encouraged.,IosFooter · shared label,
 ios:helpAndLegal,Help and legal,IosFooter · accessibility,
 ios:faq,FAQ,IosFooter · Link,24
-ios:privacyPolicy,Privacy Policy,IosFooter · Link | do-not-translate,
-ios:termsOfUse,Terms of Use,IosFooter · Link | do-not-translate,
+ios:privacyPolicy,Privacy Policy,IosFooter · Link,
+ios:termsOfUse,Terms of Use,IosFooter · Link,
 ios:advantageBjjScoreboard,Advantage BJJ Scoreboard,IosBuyPage · title,40
 ios:bjjScoreboardRoundTimerAndMockTournamentSoftware,"BJJ scoreboard, round timer, and mock tournament software",IosBuyPage · shared label,
 ios:included,Included,IosBuyPage · accessibility,40
@@ -797,7 +798,7 @@ ios:advantageMonthlyIsActiveItAutoRenewsUntil,Advantage Monthly is active. It au
 ios:restorePurchases,Restore Purchases,IosBuyPage · secondary button,24
 ios:manageSubscriptions,Manage subscriptions,IosBuyPage · a,
 ios:backup,Backup,IosBuyPage · Link,40
-ios:termsOfUseEula,Terms of Use (EULA),IosBuyPage · Link | do-not-translate,
+ios:termsOfUseEula,Terms of Use (EULA),IosBuyPage · Link,
 ios:scoreboardRoundTimerBracketsAndBracketRosterOn,"Scoreboard, round timer, brackets, and bracket roster on this device.",WhiteBackupPage · helper,
 ios:exportBackup,Export backup,WhiteBackupPage · primary button,18
 ios:importBackup,Import backup ,WhiteBackupPage · label,
@@ -817,3 +818,29 @@ ios:appStoreFaqRosterStoredA,"Only on this iPhone. Your Bracket Roster entries a
 ios:appStoreFaqAutoPenaltyQ,What does the scoreboard score automatically?,App Store FAQ · question 19 (iPhone),
 ios:appStoreFaqAutoPenaltyA0,"Points and advantages are entered by hand. The only automatic scoring is an optional switch on the controller, Auto penalty calculations and DQ. It starts on. Turn it off and a penalty is only counted and shown. The referee then enters any advantage, points, or disqualification by hand.","App Store FAQ · answer 19, first paragraph (iPhone)",
 ios:appStoreFaqAutoPenaltyA1,"With the switch on, the app uses this ladder. Adults and juveniles, 16 and older: the 1st penalty is only marked. The 2nd gives the opponent 1 advantage. The 3rd gives the opponent 2 points. The 4th is a disqualification and ends the match. Competitors under 15: the 2nd gives the opponent 1 advantage, the 3rd, 4th, and 5th each give the opponent 2 points, and the 6th is a disqualification and ends the match.","App Store FAQ · answer 19, penalty ladder (iPhone)",
+ios:monthlyFallback,$1.99 per month,,
+ios:priceLineFallback,$19.99 / $1.99 per month,,
+ios:pricePerMonth,{{price}} per month,,
+ios:pricesFromAppStore,{{unlock}} / {{monthly}} from the App Store,,
+ios:buyIncludedScoreboard,Tournament Style BJJ Scoreboard,,
+ios:buyIncludedTimer,Fully Customizable Round Timer,,
+ios:buyIncludedBrackets,Mock Tournament Brackets with Bracket Roster,glossary: keep the words Bracket Roster,
+ios:buyFeatureDevice,Runs on this iPhone or iPad.,,
+ios:buyFeatureAirplay,Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring.,,
+ios:buyFeatureMusic,Keep a music app playing while you train.,,
+ios:buyTileScoreboard,Scoreboard,,
+ios:buyTileRoundTimer,Round timer,,
+ios:buyTileClockSkins,Clock skins,,
+ios:buyTileBrackets,Brackets,,
+ios:buyAltScoreboard,Woodblock of the scoreboard on the gym TV while athletes train,,
+ios:buyAltRoundTimer,"Woodblock of the round timer on the gym TV, with a phone on the mat",,
+ios:buyAltClockSkins,Woodblock clock skin with a large round timer,,
+ios:buyAltBrackets,Woodblock of a bracket on the gym TV during a mock tournament,,
+ios:buyPageTitle,Buy Advantage BJJ Scoreboard,,
+ios:purchaseCancelled,Purchase cancelled.,,
+ios:purchaseWaiting,Purchase is waiting for approval.,,
+ios:purchaseNotCompleted,The App Store did not complete the purchase.,,
+ios:restoreRunsInApp,Restore Purchases runs in the iOS app.,,
+ios:restoreDidNotFinish,Restore did not finish.,,
+ios:purchasesRestored,Purchases restored.,,
+ios:noPreviousPurchase,No previous purchase was found for this Apple ID.,,

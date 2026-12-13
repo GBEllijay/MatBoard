@@ -398,3 +398,11 @@
     padding-inline: 0.35rem;
   }
 }
+
+/* Build 26 QA: on a narrow phone the Back badge needs room beside the Advantage logo. */
+@media (max-width: 400px) {
+  .home.ios-buy .home__brand {
+    padding-inline-start: 4.4rem;
+    padding-inline-end: 0.25rem;
+  }
+}

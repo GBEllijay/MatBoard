@@ -241,5 +241,6 @@
   "rosterFillCount_other": "Fill bracket places {{count}} checked-in competitors from this list.",
   "rosterFillCount_many": "Fill bracket places {{count}} checked-in competitors from this list.",
   "rosterNoMatch": "No one on the Bracket Roster matches these filters.",
-  "fillNobodyCheckedIn": "Nobody is checked in yet. Check in your competitors (or tap Check in all), then tap Fill bracket."
+  "fillNobodyCheckedIn": "Nobody is checked in yet. Check in your competitors (or tap Check in all), then tap Fill bracket.",
+  "fillAddCompetitorsFirst": "Add at least 2 competitors and check them in, then tap Fill bracket."
 }

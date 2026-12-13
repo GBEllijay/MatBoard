@@ -48,6 +48,6 @@ test('the PAUSED badge lives on the Round Timer Display only, never on /match', 
 
 test('Fill bracket with too few people checked in shows a note under the buttons', () => {
   const src = readFileSync(new URL('../pages/BracketRoster.tsx', import.meta.url), 'utf8');
-  assert.match(src, /setFillNote\(checkedCount === 0 \? t\('brackets:fillNobodyCheckedIn'\)/);
+  assert.match(src, /checkedCount === 0\s*\? t\('brackets:fillNobodyCheckedIn'\)/);
   assert.match(src, /data-fill-note/);
 });
