@@ -32,6 +32,14 @@ import {
   removeBracketRosterEntry,
   replaceBracketRoster,
   seedWhiteBracketFromRoster,
+  sortBracketRoster,
+  filterBracketRoster,
+  bracketRosterFilterValues,
+  checkedInBracketRosterEntries,
+  NO_BRACKET_ROSTER_FILTER,
+  BRACKET_ROSTER_SORTS,
+  type BracketRosterFilter,
+  type BracketRosterSort,
   setBracketRosterCheckedIn,
   setBracketRosterMadeWeight,
   setBracketRosterReady,
@@ -53,6 +61,23 @@ function blankDraft(): Draft {
 
 function madeWeightText(on: boolean): string {
   return on ? '✓ Made weight' : 'Made weight?';
+}
+
+function sortLabel(mode: BracketRosterSort): string {
+  switch (mode) {
+    case 'last':
+      return t('brackets:rosterSortLast');
+    case 'rank':
+      return t('brackets:rosterSortRank');
+    case 'division':
+      return t('brackets:rosterSortDivision');
+    case 'weight':
+      return t('brackets:rosterSortWeight');
+    case 'age':
+      return t('brackets:rosterSortAge');
+    default:
+      return t('brackets:rosterSortFirst');
+  }
 }
 
 export function BracketRosterPage() {
@@ -255,8 +280,20 @@ export function BracketRosterPage() {
     setReadyNote(t('brackets:readyCleared'));
   };
 
-  const listed = useMemo(() => sortRoster(roster.entries, 'first'), [roster.entries]);
-  const indexLetters = useMemo(() => rosterIndex(listed, 'first'), [listed]);
+  const [rosterSort, setRosterSort] = useState<BracketRosterSort>('first');
+  const [rosterFilter, setRosterFilter] = useState<BracketRosterFilter>(NO_BRACKET_ROSTER_FILTER);
+  const [shuffleFill, setShuffleFill] = useState(false);
+  const divisionValues = useMemo(() => bracketRosterFilterValues(roster.entries, 'division'), [roster.entries]);
+  const rankValues = useMemo(() => bracketRosterFilterValues(roster.entries, 'rank'), [roster.entries]);
+  // Name sorts keep the A–Z index. Belt, division, weight, and age list in that order with no letter jump.
+  const nameSort = rosterSort === 'first' || rosterSort === 'last' ? rosterSort : null;
+  const listed = useMemo(() => {
+    const shown = filterBracketRoster(roster.entries, rosterFilter);
+    return nameSort ? sortRoster(shown, nameSort) : sortBracketRoster(shown, rosterSort);
+  }, [roster.entries, rosterFilter, rosterSort, nameSort]);
+  const indexLetters = useMemo(() => rosterIndex(listed, nameSort ?? 'first'), [listed, nameSort]);
+  const fillCount = checkedInBracketRosterEntries(listed).length;
+  const filtersOn = Boolean(rosterFilter.division || rosterFilter.rank || rosterFilter.checkedInOnly);
   const listRef = useRef<HTMLUListElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [sheetMore, setSheetMore] = useState(false);
@@ -297,7 +334,9 @@ export function BracketRosterPage() {
   const readyCount = roster.entries.filter((entry) => entry.ready).length;
 
   const fillBracket = (event: MouseEvent<HTMLAnchorElement>) => {
-    const placed = seedWhiteBracketFromRoster();
+    // Only the checked-in people this sort and filter show, in this order (or shuffled).
+    // The bracket sizes to fit them: 16 for up to 16 people, then 32, then 64.
+    const placed = seedWhiteBracketFromRoster(undefined, { entries: listed, shuffle: shuffleFill });
     if (placed < 2) {
       event.preventDefault();
       setFileNote(t('brackets:checkInAtLeastTwoPeopleToFill'));
@@ -307,7 +346,7 @@ export function BracketRosterPage() {
   };
 
   return (
-    <main className={`white-roster bracket-roster${listed.length ? ' bracket-roster--indexed' : ''}`}>
+    <main className={`white-roster bracket-roster${listed.length && nameSort ? ' bracket-roster--indexed' : ''}`}>
       <SubmenuMarks to="/white" />
       <header className="white-roster__head">
         <p className="white-roster__eyebrow">{t('ios:advantageBjjScoreboard')}</p>
@@ -410,10 +449,88 @@ export function BracketRosterPage() {
         }}
       />
 
+      {roster.entries.length ? (
+        <fieldset className="bracket-roster__sortfilter" aria-label={t('brackets:rosterSortFilter')}>
+          <legend>{t('brackets:rosterSortFilter')}</legend>
+          <label className="bracket-roster__pick">
+            <span>{t('brackets:rosterSortBy')}</span>
+            <select
+              value={rosterSort}
+              aria-label={t('brackets:rosterSortBy')}
+              onChange={(event) => setRosterSort(event.target.value as BracketRosterSort)}
+            >
+              {BRACKET_ROSTER_SORTS.map((mode) => (
+                <option key={mode} value={mode}>
+                  {sortLabel(mode)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="bracket-roster__pick">
+            <span>{t('brackets:rosterSortDivision')}</span>
+            <select
+              value={rosterFilter.division}
+              aria-label={t('brackets:rosterFilterDivision')}
+              onChange={(event) => setRosterFilter((current) => ({ ...current, division: event.target.value }))}
+            >
+              <option value="">{t('brackets:rosterFilterAll')}</option>
+              {divisionValues.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="bracket-roster__pick">
+            <span>{t('brackets:rosterSortRank')}</span>
+            <select
+              value={rosterFilter.rank}
+              aria-label={t('brackets:rosterFilterRank')}
+              onChange={(event) => setRosterFilter((current) => ({ ...current, rank: event.target.value }))}
+            >
+              <option value="">{t('brackets:rosterFilterAll')}</option>
+              {rankValues.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="toggle bracket-roster__toggle">
+            <input
+              type="checkbox"
+              checked={rosterFilter.checkedInOnly}
+              onChange={(event) => setRosterFilter((current) => ({ ...current, checkedInOnly: event.target.checked }))}
+            />
+            {t('brackets:rosterFilterCheckedIn')}
+          </label>
+          <label className="toggle bracket-roster__toggle">
+            <input
+              type="checkbox"
+              checked={shuffleFill}
+              onChange={(event) => setShuffleFill(event.target.checked)}
+            />
+            {t('brackets:rosterFillShuffle')}
+          </label>
+          {filtersOn ? (
+            <button
+              type="button"
+              className="btn btn--ghost bracket-roster__clear-filters"
+              onClick={() => setRosterFilter(NO_BRACKET_ROSTER_FILTER)}
+            >
+              {t('brackets:rosterClearFilters')}
+            </button>
+          ) : null}
+          <p className="bracket-roster__fill-count" role="status">
+            {t('brackets:rosterFillCount', { count: fillCount })}
+          </p>
+        </fieldset>
+      ) : null}
+
       <div className="bracket-roster__files">
         <button type="button" className="btn btn--ghost" onClick={() => void loadSample()}>
           {t('brackets:loadSampleList')}</button>
-        <Link className="btn" to={WHITE_BRACKETS_PATH} onClick={fillBracket}>
+        <Link className="btn" to={WHITE_BRACKETS_PATH} onClick={fillBracket} data-fill-count={fillCount}>
           {t('brackets:fillBracket')}</Link>
         <button
           type="button"
@@ -551,14 +668,14 @@ export function BracketRosterPage() {
 
       {listed.length ? (
         <>
-        <RosterIndex letters={indexLetters} onJump={jumpToLetter} emptyDetail="no names" />
+        {nameSort ? <RosterIndex letters={indexLetters} onJump={jumpToLetter} emptyDetail="no names" /> : null}
         <ul className="white-roster__list" ref={listRef}>
           {listed.map((entry) => (
             <li
               key={entry.id}
               className="bracket-roster__card"
               data-testid="bracket-roster-card"
-              data-roster-letter={rosterIndexLetter(entry.name, 'first')}
+              data-roster-letter={rosterIndexLetter(entry.name, nameSort ?? 'first')}
               data-belt={entry.rank.trim() ? beltChipKey(entry.rank) : 'none'}
             >
               {editingId === entry.id ? (
@@ -714,7 +831,9 @@ export function BracketRosterPage() {
         </>
       ) : (
         <p className="white-roster__empty">
-          {IOS_WHITE_BUNDLE
+          {roster.entries.length
+            ? t('brackets:rosterNoMatch')
+            : IOS_WHITE_BUNDLE
             ? t('brackets:noCompetitorsYetAddANameOrImport')
             : t('brackets:noCompetitorsYetAddANameOrUpload')}
         </p>
