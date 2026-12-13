@@ -24,7 +24,6 @@ const env: StripeRuntimeEnv = {
   STRIPE_PRICE_WHITE: 'price_white',
   STRIPE_PRICE_STUDENT: 'price_student',
   STRIPE_PRICE_MEDIA: 'price_media',
-  STRIPE_PRICE_COACH: 'price_coach_old_2999',
   STRIPE_PRICE_INSTRUCTOR: 'price_instructor_4999',
   STRIPE_PRICE_PRO: 'price_pro_once',
   STRIPE_PRICE_PRO_MONTHLY: 'price_pro_monthly',
