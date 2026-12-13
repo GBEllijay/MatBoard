@@ -174,7 +174,7 @@ export function InstructorFullPage() {
           <h2>{who.name}</h2>
           <p>{beltLabel(who.belt)}</p>
           <p data-testid="full-instructor-line">{OWNER_LINE}</p>
-          <p className="ancestry-quiet">Professor Fabio Acosta founded his gym under Master Carlos Gracie Junior. That step is not a black belt promotion. Helio Gracie awarded Junior his black belt. Carlos Gracie Senior’s link is teaching, not a promotion.</p>
+          <p className="ancestry-quiet">Professor Fabio Acosta founded his gym under Carlos Gracie Junior. That step is not a black belt promotion. Helio Gracie awarded Junior his black belt. Carlos Gracie Senior’s link is teaching, not a promotion.</p>
         </section>
         <section className="profile-card" aria-label="Stats sheet">
           <h2>Stats sheet</h2>

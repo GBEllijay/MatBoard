@@ -152,7 +152,7 @@ const PEOPLE: readonly Person[] = [
   { id: 'rae', name: 'Rae Pell', belt: 'blue' },
   { id: 'you', name: 'You', belt: 'black' },
   { id: 'fabio', name: 'Professor Fabio Acosta', belt: 'black' },
-  { id: 'carlos', name: 'Master Carlos Gracie Junior', belt: 'black' },
+  { id: 'carlos', name: 'Carlos Gracie Junior', belt: 'black' },
   { id: 'helio', name: 'Helio Gracie', belt: 'black' },
   { id: 'carlos-sr', name: 'Carlos Gracie Senior', belt: 'black' },
 ];
@@ -568,7 +568,7 @@ export function countKinds(rows: readonly Promotion[]): { belts: number; stripes
 export const FEATURED_INSTRUCTOR_ID = 'you';
 
 export const OWNER_LINE =
-  'You → Professor Fabio Acosta → Master Carlos Gracie Junior → Helio Gracie → Carlos Gracie Senior';
+  'You → Professor Fabio Acosta → Carlos Gracie Junior → Helio Gracie → Carlos Gracie Senior';
 
 export type InstructorSummary = {
   professorId: string;

@@ -10,6 +10,16 @@ Set `PUBLIC_HOST_GATE` to `on` and the public host also switches to the shorter 
 
 Set `PUBLIC_HOST_GATE` to `on` later if the public host should serve only the scoreboard / App Store allowlist. Edition routes then return 404, and `/c/*`, `/join/student`, and `/account` redirect to the same path on the alpha host. `off`, `false`, `0`, and a blank value are the same as unset.
 
+## Before PUBLIC_HOST_GATE is turned on
+
+What the public host keeps with the gate on: the home page, `/buy` (one-time and monthly Stripe Checkout, returning to `/buy`), `/restore`, `/faq`, `/terms`, `/privacy`, `/half-off`, `/white*`, `/match*`, `/training*`, `/app-store/*`, and these calls: `/api/checkout`, `/api/checkout-confirm`, `/api/stripe/webhook` (always open), `/api/billing/portal` (Manage or cancel), `/api/restore/*`, `/api/devices/revoke-others`, `/api/profile-backup`, `/api/codes/redeem` (Advantage unlock codes only; a code for anything else is refused on the public host), `/api/login/*`, `/api/config`, `/api/entitlement`, `/api/token/refresh`.
+
+The page list lives in `src/lib/publicHostPaths.ts`. The edge uses it for direct loads and the app uses it for in-app taps, so an edition page cannot open on the public host either way. Run `npx vite build && npm run test:public-gate` to check it in a real browser.
+
+On the alpha host, a signed-out device can load only the sign-in form and `/q/<token>` (the instructor sign-in QR page). The sign-in form also accepts an invite (email, invite code, new password), and it is pre-filled when the visitor arrived from an invite link (`/account?invite=` or `/i/<code>`). A first password or a forgotten one is set at `advantagebjjtimer.com/restore` (that page stays on the public host), then the person signs in on alpha.
+
+Console entries that matter for alpha: the Cloudflare Turnstile widget used by `/restore` must list `alpha.advantagebjjtimer.com` if restore will ever be used there. Google Drive and OneDrive sign-in only work on origins registered with Google and Microsoft; they are not needed while data lives in Advantage Cloud.
+
 ## `matboard.pages.dev` (owner TODO)
 
 The bare production address `https://matboard.pages.dev` is not gated. It serves the full app, the same way `advantagebjjtimer.com` does today. `?advantage-host=` is ignored there. `PUBLIC_HOST_GATE` does not apply to it.

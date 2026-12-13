@@ -18,7 +18,7 @@ export const PREVIEW_SYNC_LABEL = 'Advantage Cloud';
 
 /** Root-at-the-top example teaching line. Professor is fictional. */
 export const PREVIEW_SHORT_LINEAGE =
-  'Grand Master Carlos Gracie Sr.,\nGrand Master Helio Gracie,\nMaster Carlos Gracie Jr.,\nProfessor Daniel Souza';
+  'Grand Master Carlos Gracie Sr.,\nGrand Master Helio Gracie,\nCarlos Gracie Jr.,\nProfessor Daniel Souza';
 
 /** 17 fictional teachers so the middle collapses to +14 more. */
 export const PREVIEW_LONG_TEACHERS = [

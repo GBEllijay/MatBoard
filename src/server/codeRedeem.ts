@@ -9,6 +9,7 @@ import { API_PRODUCT_COACH, API_PRODUCT_ID, API_PRODUCT_MEDIA, API_PRODUCT_PRO, 
 import { appVersionOf } from '../lib/appCapability.ts';
 import { issueToken } from './tokenIssue.ts';
 import { siteFaceFromRequest } from '../lib/siteHosts.ts';
+import { isPublicHostGateEnabled } from './alphaGate.ts';
 import { ALPHA_CODE_UNAVAILABLE } from './alphaLoginPage.ts';
 import { alphaSessionCookieFor, grantsOpenAlpha } from './alphaSession.ts';
 import {
@@ -25,6 +26,7 @@ import {
 } from './redemptionLedger.ts';
 
 export type CodeRedeemEnv = {
+  PUBLIC_HOST_GATE?: string;
   CODE_HASH_PEPPER?: string;
   CODE_CATALOG?: string;
   CODE_REDEMPTIONS?: DoNamespace;
@@ -124,6 +126,16 @@ export async function handleCodeRedeem(
   const record = findCode(catalog, codeHash);
   if (!record || record.retired) return genericFailure();
   if (record.expiresAt && Date.parse(record.expiresAt) <= now().getTime()) return genericFailure();
+  // With PUBLIC_HOST_GATE on, the public site only opens the Advantage scoreboard.
+  // A code for anything else is refused here, before it is counted or recorded,
+  // and is used on the tester site instead. Same answer as a wrong code.
+  if (
+    isPublicHostGateEnabled(env) &&
+    siteFaceFromRequest(request) === 'public' &&
+    expandGrants(record.grants.filter((door) => door !== 'seat')).some((door) => door !== 'white')
+  ) {
+    return genericFailure();
+  }
 
   const needsLedger = catalogHasCaps(record);
   const activeLedger = ledgerFor(env, kv, ledger);

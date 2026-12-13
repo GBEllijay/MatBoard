@@ -23,7 +23,7 @@ export const HALF_OFF_HOME_HREF = `/?${HALF_OFF_QUERY_KEY}=${HALF_OFF_CODE}`;
 export const HALF_OFF_TITLE = 'Advantage - half off';
 
 export const HALF_OFF_DESCRIPTION =
-  'Jiu-jitsu round timer, scoreboard, and journal for students, and gym management software for pros. Half off with code MEIA.';
+  'Advantage: the BJJ scoreboard, round timer, and mock tournament software. Half off with code MEIA.';
 
 export const HALF_OFF_PAGE_URL = 'https://advantagebjjtimer.com/half-off';
 
