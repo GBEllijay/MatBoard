@@ -1,7 +1,18 @@
 /*
- * Layout B buy page. Paper, indigo, and seal red follow the woodblock prints.
- * Loaded only with the iOS buy page.
+ * Buy page, same look as the homepage: floating dark-navy cards over the blue mat,
+ * a yellow Unlock button and a blue Monthly button. The mat shows around and between
+ * the cards. Loaded only with the iOS buy page.
  */
+
+.home.ios-buy {
+  --buy-card: rgba(14, 23, 38, 0.9);
+  --buy-card-line: rgba(255, 255, 255, 0.1);
+  --buy-text: #eef2f8;
+  --buy-muted: rgba(238, 242, 248, 0.86);
+  --buy-link: #f0c24b;
+  --buy-yellow: #f6c000;
+  --buy-blue: #0056d2;
+}
 
 .home.ios-buy .home__inner {
   display: block;
@@ -10,12 +21,12 @@
   grid-template-columns: none;
   grid-template-rows: none;
   grid-template-areas: none;
-  padding: calc(0.55rem + var(--safe-t)) calc(0.75rem + var(--safe-r)) calc(1.1rem + var(--safe-b))
-    calc(0.75rem + var(--safe-l));
+  padding: calc(0.55rem + var(--safe-t)) calc(1rem + var(--safe-r)) calc(1.1rem + var(--safe-b))
+    calc(1rem + var(--safe-l));
 }
 
 .home.ios-buy .home__mark {
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.6rem;
 }
 
 .home.ios-buy .home__brand {
@@ -45,38 +56,54 @@
   display: none;
 }
 
+/* No slab: the sheet is only a spacer, so the mat shows between the cards. */
 .home.ios-buy .ios-buy__sheet {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.9rem;
   min-width: 0;
-  padding: 0.5rem 0.5rem 0.9rem;
-  background: #efe4c8;
-  color: #14243b;
-  border: 3px solid #0b1626;
-  border-radius: 16px;
-  box-shadow: 6px 6px 0 #0b1626;
+  padding: 0;
+  background: none;
+  color: var(--buy-text);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .home.ios-buy .ios-buy__layout {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.9rem;
   min-width: 0;
 }
 
 .home.ios-buy .ios-buy__stage,
 .home.ios-buy .ios-buy__purchase {
   display: grid;
-  gap: 0.7rem;
+  gap: 0.9rem;
   min-width: 0;
   align-content: start;
+}
+
+.home.ios-buy .ios-buy__stage,
+.home.ios-buy .ios-buy__offer,
+.home.ios-buy .ios-buy__details {
+  background: var(--buy-card);
+  border: 1px solid var(--buy-card-line);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  color: var(--buy-text);
+}
+
+.home.ios-buy .ios-buy__stage {
+  gap: 0.7rem;
+  padding: 0.7rem;
 }
 
 .home.ios-buy .ios-buy__hero {
   margin: 0;
   overflow: hidden;
-  border: 2px solid #0b1626;
-  border-radius: 10px;
-  background: #1f3a5f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #0b1626;
 }
 
 .home.ios-buy .ios-buy__hero img {
@@ -97,9 +124,9 @@
 
 .home.ios-buy .ios-buy__headline h2 {
   margin: 0;
-  color: #14243b;
+  color: #fff;
   font-size: clamp(1.35rem, 5.2vw, 1.9rem);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.12;
 }
@@ -111,7 +138,7 @@
   height: 3px;
   margin-top: 0.4rem;
   border-radius: 99px;
-  background: #b8352b;
+  background: var(--buy-yellow);
 }
 
 .home.ios-buy .ios-buy__sub,
@@ -122,24 +149,24 @@
 .home.ios-buy .ios-buy__links,
 .home.ios-buy .ios-buy__restore {
   margin: 0;
-  color: #14243b;
+  color: var(--buy-text);
 }
 
 .home.ios-buy .ios-buy__sub,
 .home.ios-buy .ios-buy__price-line {
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.35;
 }
 
 .home.ios-buy .ios-buy__price-line {
-  color: #1f3a5f;
+  color: var(--buy-muted);
 }
 
 .home.ios-buy .ios-buy__tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.35rem;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -161,7 +188,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #14243b;
+  color: var(--buy-text);
   text-align: center;
   cursor: pointer;
 }
@@ -172,20 +199,20 @@
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: center 35%;
-  border: 2px solid #0b1626;
-  border-radius: 7px;
-  background: #1f3a5f;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: #0b1626;
 }
 
 .home.ios-buy .ios-buy__tile[aria-pressed='true'] img {
-  border-color: #b8352b;
-  box-shadow: 0 0 0 2px #b8352b;
+  border-color: var(--buy-yellow);
+  box-shadow: 0 0 0 2px var(--buy-yellow);
 }
 
 .home.ios-buy .ios-buy__caption {
   display: block;
   min-height: 2.3em;
-  color: #14243b;
+  color: var(--buy-text);
   font-size: clamp(0.62rem, 2.5vw, 0.78rem);
   font-weight: 700;
   line-height: 1.15;
@@ -194,43 +221,40 @@
 .home.ios-buy .ios-buy__offers {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.65rem;
+  gap: 0.9rem;
   align-items: stretch;
 }
 
 .home.ios-buy .ios-buy__offer {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.45rem;
   min-width: 0;
   margin: 0;
-  padding: 0.75rem 0.75rem 0.8rem;
-  background: #f6f0de;
-  border: 2px solid #1f3a5f;
-  border-radius: 12px;
-  box-shadow: 3px 3px 0 #0b1626;
+  padding: 0.95rem 0.9rem 0.95rem;
 }
 
 .home.ios-buy .ios-buy__offer h3 {
   margin: 0;
-  color: #14243b;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: #e0b04a;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   line-height: 1.2;
   text-transform: uppercase;
 }
 
 .home.ios-buy .ios-buy__offer-price {
   margin: 0;
-  color: #14243b;
-  font-size: clamp(1.25rem, 4.4vw, 1.65rem);
-  font-weight: 700;
+  color: #fff;
+  font-size: clamp(1.5rem, 5.4vw, 1.9rem);
+  font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
 
 .home.ios-buy .ios-buy__fine {
+  color: var(--buy-muted);
   font-size: 0.82rem;
   font-weight: 400;
   line-height: 1.45;
@@ -241,26 +265,29 @@
   z-index: auto;
   width: 100%;
   max-width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   margin-top: auto;
   padding: 0.7rem 0.85rem;
+  border: 0;
+  border-radius: 14px;
   white-space: normal;
   overflow-wrap: break-word;
   word-break: normal;
   text-align: center;
+  font-weight: 800;
   line-height: 1.25;
   transform: none;
 }
 
 .home.ios-buy .ios-buy__offer--unlock .btn {
-  background: #b8352b;
-  color: #f6f0de;
+  background: var(--buy-yellow);
+  color: #0e1726;
   box-shadow: none;
 }
 
 .home.ios-buy .ios-buy__offer--month .btn {
-  background: #1f3a5f;
-  color: #f6f0de;
+  background: var(--buy-blue);
+  color: #fff;
   box-shadow: none;
 }
 
@@ -268,9 +295,15 @@
   opacity: 0.55;
 }
 
+.home.ios-buy .ios-buy__details {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem 0.9rem 1rem;
+}
+
 .home.ios-buy .ios-buy__points {
   display: grid;
-  gap: 0.2rem;
+  gap: 0.25rem;
   margin: 0;
   padding: 0 0.35rem 0 1.15rem;
 }
@@ -282,7 +315,7 @@
 }
 
 .home.ios-buy .ios-buy__note {
-  padding: 0 0.3rem;
+  padding: 0 0.2rem;
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.4;
@@ -293,8 +326,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.75rem;
-  padding: 0 0.3rem;
+  gap: 0.45rem 0.9rem;
+  padding: 0 0.2rem;
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.35;
@@ -302,7 +335,7 @@
 
 .home.ios-buy .ios-buy__sheet a,
 .home.ios-buy .home__text-btn {
-  color: #1f3a5f;
+  color: var(--buy-link);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.16em;
@@ -313,8 +346,8 @@
   width: auto;
   max-width: 100%;
   background: transparent;
-  color: #14243b;
-  border: 2px solid #1f3a5f;
+  color: var(--buy-text);
+  border: 2px solid rgba(255, 255, 255, 0.45);
   box-shadow: none;
   white-space: normal;
 }
@@ -323,14 +356,14 @@
 .home.ios-buy .ios-buy__offer .btn:focus-visible,
 .home.ios-buy .btn--ghost:focus-visible,
 .home.ios-buy .ios-buy__sheet a:focus-visible {
-  outline: 3px solid #b8352b;
+  outline: 3px solid var(--buy-yellow);
   outline-offset: 2px;
 }
 
 .home.ios-buy .ios-buy__alert {
   margin: 0;
-  padding: 0 0.3rem;
-  color: #7e1f18;
+  padding: 0 0.2rem;
+  color: #ffb4b0;
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.4;
@@ -362,7 +395,7 @@
   }
 
   .home.ios-buy .home__mark {
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.4rem;
   }
 
   .home.ios-buy .home__inner {
@@ -394,12 +427,12 @@
     font-size: 0.6rem;
   }
 
-  .home.ios-buy .ios-buy__sheet {
-    padding-inline: 0.35rem;
+  .home.ios-buy .home__inner {
+    padding-inline: calc(0.6rem + var(--safe-l)) calc(0.6rem + var(--safe-r));
   }
 }
 
-/* Build 26 QA: on a narrow phone the Back badge needs room beside the Advantage logo. */
+/* On a narrow phone the Back badge needs room beside the Advantage logo. */
 @media (max-width: 400px) {
   .home.ios-buy .home__brand {
     padding-inline-start: 4.4rem;

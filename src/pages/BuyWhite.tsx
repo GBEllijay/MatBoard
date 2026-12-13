@@ -335,46 +335,6 @@ export function BuyWhitePage() {
             </p>
             <h2 className="bv2-title">{t('ios:advantageBjjScoreboard')}</h2>
             <p className="buy__subtitle bv2-sub">{tx(WHITE_BUY_SUBTITLE)}</p>
-            <p className="bv2-lead">
-              {siteT(STOREFRONT_PLAN_ONE_TIME)} {formatUsdFromCents(whitePricing.listPriceCents)}
-              {'. '}
-              {siteT(STOREFRONT_HERO.fine)}
-              {' '}
-              {siteT(STOREFRONT_OR)}
-              {' '}
-              {siteT(STOREFRONT_PLAN_MONTHLY)} {STOREFRONT_MONTHLY_PRICE_LABEL}
-              {', '}
-              {siteT(STOREFRONT_MONTHLY_NOTE)}
-              {'.'}
-            </p>
-            <div className="bv2-shots">
-              <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label={siteT('Open the scoreboard')}>
-                <div className="sfh-block">
-                  <figure className="sfh-frame sfh-frame--block">
-                    <img
-                      src={SCOREBOARD.src}
-                      alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')}
-                      width={SCOREBOARD.width}
-                      height={SCOREBOARD.height}
-                      draggable={false}
-                    />
-                  </figure>
-                </div>
-              </Link>
-              <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label={siteT('Open the round timer')}>
-                <div className="sfh-block">
-                  <figure className="sfh-frame sfh-frame--block">
-                    <img
-                      src={ROUND_TIMER.src}
-                      alt={siteT('Advantage round timer showing round 1 of 5 at 05:00')}
-                      width={ROUND_TIMER.width}
-                      height={ROUND_TIMER.height}
-                      draggable={false}
-                    />
-                  </figure>
-                </div>
-              </Link>
-            </div>
           </header>
 
           {onMonthlyPlan ? (
@@ -440,6 +400,23 @@ export function BuyWhitePage() {
                   {error}
                 </p>
               ) : null}
+              {!unlocked || onMonthlyPlan || promoInput.trim() ? (
+                <button
+                  className="sfh-buy"
+                  type="button"
+                  data-testid="buy-onetime"
+                  onClick={() => void onCheckoutClick()}
+                  disabled={pending}
+                  aria-label={
+                    showOneTimePrice
+                      ? t('common:continueToCheckoutCheckoutpricelabel', { checkoutPriceLabel })
+                      : undefined
+                  }
+                >
+                  <span className="sfh-buy-label">{oneTimeLabel}</span>
+                  {showOneTimePrice ? <span className="sfh-buy-price">{checkoutPriceLabel}</span> : null}
+                </button>
+              ) : null}
               <AlphaCodeEntry
                 tier="white"
                 showRequestButton={false}
@@ -458,23 +435,6 @@ export function BuyWhitePage() {
                 <Link className="btn btn--white bv2-open" to="/white">
                   {t('common:openAdvantageBjjScoreboard')}
                 </Link>
-              ) : null}
-              {!unlocked || onMonthlyPlan || promoInput.trim() ? (
-                <button
-                  className="sfh-buy"
-                  type="button"
-                  data-testid="buy-onetime"
-                  onClick={() => void onCheckoutClick()}
-                  disabled={pending}
-                  aria-label={
-                    showOneTimePrice
-                      ? t('common:continueToCheckoutCheckoutpricelabel', { checkoutPriceLabel })
-                      : undefined
-                  }
-                >
-                  <span className="sfh-buy-label">{oneTimeLabel}</span>
-                  {showOneTimePrice ? <span className="sfh-buy-price">{checkoutPriceLabel}</span> : null}
-                </button>
               ) : null}
             </section>
 
@@ -535,6 +495,35 @@ export function BuyWhitePage() {
               {portalError}
             </p>
           ) : null}
+
+          <div className="bv2-shots">
+            <Link className="sfh-shot-link" to={STOREFRONT_SCOREBOARD_HREF} aria-label={siteT('Open the scoreboard')}>
+              <div className="sfh-block">
+                <figure className="sfh-frame sfh-frame--block">
+                  <img
+                    src={SCOREBOARD.src}
+                    alt={siteT('Advantage scoreboard with two competitors and a 05:00 match clock')}
+                    width={SCOREBOARD.width}
+                    height={SCOREBOARD.height}
+                    draggable={false}
+                  />
+                </figure>
+              </div>
+            </Link>
+            <Link className="sfh-shot-link" to={STOREFRONT_ROUND_TIMER_HREF} aria-label={siteT('Open the round timer')}>
+              <div className="sfh-block">
+                <figure className="sfh-frame sfh-frame--block">
+                  <img
+                    src={ROUND_TIMER.src}
+                    alt={siteT('Advantage round timer showing round 1 of 5 at 05:00')}
+                    width={ROUND_TIMER.width}
+                    height={ROUND_TIMER.height}
+                    draggable={false}
+                  />
+                </figure>
+              </div>
+            </Link>
+          </div>
 
           <section className="bv2-card">
             <div className="buy__block">
