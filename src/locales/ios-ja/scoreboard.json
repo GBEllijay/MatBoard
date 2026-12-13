@@ -170,5 +170,10 @@
   "cleanMatBroadcast": "クリーンマット中継",
   "splitFlapPro": "スプリットフラップPro",
   "highContrastDaylight": "日中用ハイコントラスト",
-  "uploadRights": "ご自身が権利を持っているか、使用の許可を得た画像のみをアップロードしてください。ヌード、嫌がらせ、違法なコンテンツ、および権利のないロゴやアートワークはアップロードしないでください。"
+  "uploadRights": "ご自身が権利を持っているか、使用の許可を得た画像のみをアップロードしてください。ヌード、嫌がらせ、違法なコンテンツ、および権利のないロゴやアートワークはアップロードしないでください。",
+  "trailingPointsTitle": "スコアで負けていますか？",
+  "trailingPointsBody": "{{v0}} は現在スコアで負けています。それでもポイント勝利にしますか？",
+  "trailingPointsConfirm": "それでも確定",
+  "trailingPointsScore": "{{v0}} {{v1}} · {{v2}} {{v3}}",
+  "trailingPointsAdvPen": "アドバンテージ {{v0}}–{{v1}} · ペナルティ {{v2}}–{{v3}}"
 }

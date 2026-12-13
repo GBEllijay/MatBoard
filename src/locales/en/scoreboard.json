@@ -173,5 +173,10 @@
   "scoreAriaPoints": "Points: {{value}}",
   "scoreAriaAdvantages": "Advantages: {{value}}",
   "scoreAriaPenalties": "Penalties: {{value}}",
-  "openClassShort": "Open"
+  "openClassShort": "Open",
+  "trailingPointsTitle": "Behind on the scoreboard?",
+  "trailingPointsBody": "{{v0}} is currently behind on the scoreboard. Award Winner by Points anyway?",
+  "trailingPointsConfirm": "Award anyway",
+  "trailingPointsScore": "{{v0}} {{v1}} · {{v2}} {{v3}}",
+  "trailingPointsAdvPen": "Advantages {{v0}}–{{v1}} · Penalties {{v2}}–{{v3}}"
 }

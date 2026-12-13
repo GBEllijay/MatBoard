@@ -285,6 +285,11 @@ scoreboard:scoreAriaPoints,Points: {{value}},Controller · score box accessible 
 scoreboard:scoreAriaAdvantages,Advantages: {{value}},Controller · score box accessible name,
 scoreboard:scoreAriaPenalties,Penalties: {{value}},Controller · score box accessible name,
 scoreboard:openClassShort,Open,Scoreboard · open class beside the clock when the full word does not fit. English stays Open.,4
+scoreboard:trailingPointsTitle,Behind on the scoreboard?,,
+scoreboard:trailingPointsBody,{{v0}} is currently behind on the scoreboard. Award Winner by Points anyway?,,
+scoreboard:trailingPointsConfirm,Award anyway,,
+scoreboard:trailingPointsScore,{{v0}} {{v1}} · {{v2}} {{v3}},,
+scoreboard:trailingPointsAdvPen,Advantages {{v0}}–{{v1}} · Penalties {{v2}}–{{v3}},,
 timer:nextRest,NEXT · REST {{time}},Round timer · TV next line,34
 timer:nextWork,NEXT · WORK {{time}} · ROUND {{round}},Round timer · TV next line,34
 timer:reggaeRest,Rest Easy,Reggae timer skin title,16

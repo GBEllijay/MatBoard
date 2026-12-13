@@ -87,3 +87,36 @@ test('sessionComplete is localized in every web and iOS timer locale', () => {
     assert.ok(typeof j.sessionComplete === 'string' && j.sessionComplete.length > 0, loc);
   }
 });
+
+test('trailing on the scoreboard uses points, then advantages, then fewer penalties', async () => {
+  const o = await import('./outcomes.ts');
+  const L = (points = 0, advantages = 0, disadvantages = 0) => ({ points, advantages, disadvantages });
+  // Points
+  assert.equal(o.isTrailingOnScoreboard('white', L(4), L(0)), true);
+  assert.equal(o.isTrailingOnScoreboard('blue', L(4), L(0)), false);
+  // Advantages break a points tie
+  assert.equal(o.isTrailingOnScoreboard('blue', L(2, 0), L(2, 1)), true);
+  assert.equal(o.isTrailingOnScoreboard('white', L(2, 0), L(2, 1)), false);
+  // Fewer penalties breaks a points + advantages tie
+  assert.equal(o.isTrailingOnScoreboard('blue', L(2, 1, 2), L(2, 1, 0)), true);
+  assert.equal(o.isTrailingOnScoreboard('white', L(2, 1, 2), L(2, 1, 0)), false);
+  // Ties, including 0-0: nobody is trailing
+  for (const side of ['blue', 'white'] as const) {
+    assert.equal(o.isTrailingOnScoreboard(side, L(), L()), false);
+    assert.equal(o.isTrailingOnScoreboard(side, L(3, 1, 1), L(3, 1, 1)), false);
+  }
+});
+
+test('trailing-points warning text is translated in every web and iOS scoreboard locale', () => {
+  for (const loc of ['en', 'es-419', 'es-ES', 'pt-BR', 'ja', 'ios-en', 'ios-es-419', 'ios-es-ES', 'ios-pt-BR', 'ios-ja']) {
+    const j = JSON.parse(readFileSync(new URL('../locales/' + loc + '/scoreboard.json', import.meta.url), 'utf8'));
+    for (const k of ['trailingPointsTitle', 'trailingPointsBody', 'trailingPointsConfirm', 'trailingPointsScore', 'trailingPointsAdvPen']) {
+      assert.ok(typeof j[k] === 'string' && j[k].length > 0, loc + ' ' + k);
+    }
+    assert.match(j.trailingPointsBody, /\{\{v0\}\}/, loc);
+  }
+  const src = readFileSync(new URL('../../src/pages/MatchController.tsx', import.meta.url), 'utf8');
+  assert.match(src, /method === 'points' && !match\.outcome && isTrailingOnScoreboard/);
+  const disp = readFileSync(new URL('../../src/pages/MatchDisplay.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(disp, /TrailingPointsWarning/);
+});

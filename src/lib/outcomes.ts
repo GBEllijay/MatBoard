@@ -289,6 +289,16 @@ export function needsRefDecision(match: {
   return decideClockEnd(match.blue, match.white).kind === 'ref';
 }
 
+/**
+ * Awarding Win by Points to a competitor who is behind on the board is usually a mis-tap.
+ * Uses the same order as the clock-end verdict: points, then advantages, then fewer penalties.
+ * True only when the other side is ahead; ahead or tied (including a full tie) is false.
+ */
+export function isTrailingOnScoreboard(side: Side, blue: ScoreLine, white: ScoreLine): boolean {
+  const verdict = decideClockEnd(blue, white);
+  return verdict.kind === 'winner' && verdict.side !== side;
+}
+
 export function inferScoreReason(side: Side, blue: ScoreLine, white: ScoreLine): ScoreDecisionReason | undefined {
   const verdict = decideClockEnd(blue, white);
   if (verdict.kind === 'winner' && verdict.side === side) return verdict.reason;

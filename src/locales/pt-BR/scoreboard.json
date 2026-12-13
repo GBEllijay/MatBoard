@@ -172,5 +172,10 @@
   "splitFlapPro": "Placas Pro",
   "highContrastDaylight": "Alto contraste diurno",
   "uploadRights": "Envie só imagens que são suas ou que você tem permissão para usar. Nada de nudez, assédio ou conteúdo ilegal, e nada de logos ou artes sem os direitos de uso.",
-  "openClassShort": "ABS"
+  "openClassShort": "ABS",
+  "trailingPointsTitle": "Está atrás no placar?",
+  "trailingPointsBody": "{{v0}} está atrás no placar no momento. Declarar vencedor por pontos mesmo assim?",
+  "trailingPointsConfirm": "Declarar mesmo assim",
+  "trailingPointsScore": "{{v0}} {{v1}} · {{v2}} {{v3}}",
+  "trailingPointsAdvPen": "Vantagens {{v0}}–{{v1}} · Punições {{v2}}–{{v3}}"
 }
