@@ -31,6 +31,23 @@ export function isBracketSkinTheme(value: unknown): value is BracketSkinTheme {
   return isPolishedTimerSlug(value);
 }
 
+/**
+ * Bracket art skins open on White (owner, 12 Dec 2026): the public White pages and the White iPhone app.
+ * They are bracket-only looks. Every other polished skin stays Media Edition and above.
+ */
+export const WHITE_BRACKET_ART_SKINS = ['brasil', 'calcadao', 'woodblock', 'reggae', 'visionary', 'mech-battle'] as const;
+
+export type WhiteBracketArtSkin = (typeof WHITE_BRACKET_ART_SKINS)[number];
+
+/** The White art skins in the round timer's picker order. */
+export const WHITE_BRACKET_SKIN_THEMES: readonly BracketSkinTheme[] = BRACKET_SKIN_THEMES.filter((slug) =>
+  (WHITE_BRACKET_ART_SKINS as readonly string[]).includes(slug),
+);
+
+export function isWhiteBracketArtSkin(value: unknown): value is WhiteBracketArtSkin {
+  return typeof value === 'string' && (WHITE_BRACKET_ART_SKINS as readonly string[]).includes(value);
+}
+
 export const BRACKET_THEME_KEY = 'matboard.bracketTheme.v1';
 /** What a browser with nothing saved paints: Arena. */
 export const DEFAULT_BRACKET_THEME: BracketTheme = 'comp-arena';
@@ -149,8 +166,14 @@ export function bracketThemeOptions(
   return [
     ...base,
     ...(competitionSkins ? COMPETITION_BRACKET_SKINS : []),
-    ...(polishedSkins ? BRACKET_SKIN_THEMES : []),
+    ...(polishedSkins ? BRACKET_SKIN_THEMES : podiumThemeOpen(whiteBaseSkins) ? WHITE_BRACKET_SKIN_THEMES : []),
   ];
+}
+
+/** A polished skin paints with Media Edition and above, or when it is one of the White art skins and White skins are open. */
+function bracketSkinAllowed(theme: BracketSkinTheme, options: { whiteBaseSkins?: boolean; polishedSkins?: boolean }): boolean {
+  if (options.polishedSkins) return true;
+  return isWhiteBracketArtSkin(theme) && podiumThemeOpen(options.whiteBaseSkins ?? false);
 }
 
 /**
@@ -165,7 +188,7 @@ export function visibleBracketTheme(
     if (theme === WHITE_BRACKET_THEME && !podiumThemeOpen(options.whiteBaseSkins ?? false)) {
       return ADVANTAGE_BRACKET_THEME;
     }
-    if (isBracketSkinTheme(theme) && !options.polishedSkins) return ADVANTAGE_BRACKET_THEME;
+    if (isBracketSkinTheme(theme) && !bracketSkinAllowed(theme, options)) return ADVANTAGE_BRACKET_THEME;
     if (isCompetitionBracketSkin(theme) && !(options.competitionSkins ?? true)) return ADVANTAGE_BRACKET_THEME;
     return theme;
   }
@@ -173,7 +196,7 @@ export function visibleBracketTheme(
   if (theme === WHITE_BRACKET_THEME && !podiumThemeOpen(options.whiteBaseSkins ?? false)) {
     return ADVANTAGE_BRACKET_THEME;
   }
-  if (isBracketSkinTheme(theme) && !options.polishedSkins) return ADVANTAGE_BRACKET_THEME;
+  if (isBracketSkinTheme(theme) && !bracketSkinAllowed(theme, options)) return ADVANTAGE_BRACKET_THEME;
   if (isCompetitionBracketSkin(theme) && !(options.competitionSkins ?? true)) return ADVANTAGE_BRACKET_THEME;
   return theme;
 }

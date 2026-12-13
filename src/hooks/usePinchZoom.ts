@@ -4,6 +4,8 @@ import {
   TOURNAMENT_VIEWPORT,
   autoFitScale,
   clampScale,
+  createFitFlipGuard,
+  innerViewBox,
   focalScroll,
   minScaleForView,
   pinchScale,
@@ -19,6 +21,11 @@ export type PinchZoomApi = {
 
 export type PinchZoomOptions = {
   fitKey?: string | number;
+  /**
+   * Zoom that survives a refit. When fitKey changes but keepZoomKey does not (for example a skin
+   * switch on the same tree), a person's own pinch or Ctrl/Cmd+wheel zoom is kept instead of snapping back to fit.
+   */
+  keepZoomKey?: string | number;
   apiRef?: RefObject<PinchZoomApi | null>;
   onZoomStateChange?: (zoomedFromFit: boolean) => void;
 };
@@ -31,22 +38,6 @@ function touchDistance(a: Touch, b: Touch): number {
 
 function viewportMeta(): HTMLMetaElement | null {
   return document.querySelector('meta[name="viewport"]');
-}
-
-function innerViewBox(scroller: HTMLElement): { w: number; h: number } {
-  let padX = 0;
-  let padY = 0;
-  try {
-    const cs = getComputedStyle(scroller);
-    padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-    padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-  } catch {
-    /* ignore */
-  }
-  return {
-    w: Math.max(0, scroller.clientWidth - padX),
-    h: Math.max(0, scroller.clientHeight - padY),
-  };
 }
 
 function pageViewportScale(): number {
@@ -133,6 +124,10 @@ export function usePinchZoom(
   const onZoomStateChangeRef = useRef(options?.onZoomStateChange);
   onZoomStateChangeRef.current = options?.onZoomStateChange;
   const apiRef = options?.apiRef;
+  const keepZoomKey = options?.keepZoomKey;
+  const keepZoomKeyRef = useRef(keepZoomKey);
+  keepZoomKeyRef.current = keepZoomKey;
+  const zoomMemory = useRef<{ key: string | number | undefined; scale: number; userZoomed: boolean } | null>(null);
 
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -148,6 +143,12 @@ export function usePinchZoom(
     let startScale = 1;
     let startDistance = 0;
     let lastZoomedFlag = false;
+    const flipGuard = createFitFlipGuard();
+    const remembered = zoomMemory.current;
+    if (remembered && remembered.userZoomed && remembered.key !== undefined && remembered.key === keepZoomKeyRef.current) {
+      userZoomed = true;
+      scale = remembered.scale;
+    }
 
     const notifyZoomFlag = () => {
       const nextFlag = userZoomed && Math.abs(scale - fit) > 0.04;
@@ -196,17 +197,28 @@ export function usePinchZoom(
         return;
       }
       if (!userZoomed) {
-        scale = clampScale(fit, minScale);
+        const next = flipGuard.next(clampScale(fit, minScale), performance.now());
+        const changed = Math.abs(next - scale) >= 0.0005;
+        scale = next;
         paint();
-        scroller.scrollLeft = 0;
-        scroller.scrollTop = 0;
+        if (changed) {
+          scroller.scrollLeft = 0;
+          scroller.scrollTop = 0;
+        }
       } else {
         applyScale(scale);
       }
     };
 
+    /** Window resize or rotation: a real change, so the flip guard starts over. */
+    const onWindowChange = () => {
+      flipGuard.reset();
+      measure();
+    };
+
     const fitToBoard = () => {
       userZoomed = false;
+      flipGuard.reset();
       if (!updateBounds()) return;
       scale = clampScale(fit, minScale);
       paint();
@@ -299,8 +311,8 @@ export function usePinchZoom(
     const ro = new ResizeObserver(measure);
     ro.observe(scroller);
     ro.observe(content);
-    window.addEventListener('resize', measure);
-    window.addEventListener('orientationchange', measure);
+    window.addEventListener('resize', onWindowChange);
+    window.addEventListener('orientationchange', onWindowChange);
     scroller.addEventListener('touchstart', onTouchStart, { passive: true });
     scroller.addEventListener('touchmove', onTouchMove, { passive: false, capture: true });
     scroller.addEventListener('touchend', onTouchEnd);
@@ -312,8 +324,9 @@ export function usePinchZoom(
     return () => {
       if (apiRef) apiRef.current = null;
       ro.disconnect();
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('orientationchange', measure);
+      window.removeEventListener('resize', onWindowChange);
+      window.removeEventListener('orientationchange', onWindowChange);
+      zoomMemory.current = { key: keepZoomKeyRef.current, scale, userZoomed };
       scroller.removeEventListener('touchstart', onTouchStart);
       scroller.removeEventListener('touchmove', onTouchMove, true);
       scroller.removeEventListener('touchend', onTouchEnd);

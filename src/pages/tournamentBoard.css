@@ -312,20 +312,39 @@ main.tournament > .tournament__tools .tournament__actions {
   }
 }
 
-/* Fill the screen: the bottom menu, header, and back mark leave so the bracket uses the safe area. */
+/* Fill the screen: the bottom menu and header leave so the bracket uses the safe area.
+   Back stays at the top left, a little dimmed, so leaving never needs the Menu button first (owner, 12 Dec 2026). */
 main.tournament.tournament--fill > .tournament__bar,
 main.tournament.tournament--fill > .tournament__hint,
 main.tournament.tournament--fill > .belt-rail,
-main.tournament.tournament--fill > .play-exit,
 main.tournament.tournament--fill > .tournament__tools {
   display: none;
 }
+
+main.tournament.tournament--fill > .play-exit {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+
+main.tournament.tournament--fill > .play-exit:hover,
+main.tournament.tournament--fill > .play-exit:focus-visible,
+main.tournament.tournament--fill > .play-exit.is-armed {
+  opacity: 1;
+}
+
 
 main.tournament.tournament--fill > .tournament__board {
   flex: 1 1 auto;
   min-height: 0;
   padding-top: calc(0.35rem + var(--safe-t, 0px));
   padding-bottom: calc(0.35rem + var(--safe-b, 0px));
+}
+
+/* Upright phone list: start the matches below the top-left Back so it never covers the first card. */
+@media (orientation: portrait) and (max-width: 900px) {
+  main.tournament.tournament--fill > .tournament__board {
+    padding-top: calc(3.4rem + var(--safe-t, 0px));
+  }
 }
 
 main.tournament.tournament--fill .bracket,

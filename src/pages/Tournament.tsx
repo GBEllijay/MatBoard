@@ -307,6 +307,8 @@ export function TournamentPage() {
   useLockViewportZoom();
   usePinchZoom(boardRef, bracketRef, {
     fitKey: `${tree}-${cleanOn ? 1 : 0}-${kidsOn ? `kids-${kids.skin}` : paintTheme}-${bracketSkin ? 1 : 0}-${threePerson ? 1 : 0}-${portrait ? 'portrait' : 'landscape'}`,
+    // A skin switch refits the tree but keeps a person's own pinch or Ctrl/Cmd+wheel zoom.
+    keepZoomKey: `${tree}-${cleanOn ? 1 : 0}-${threePerson ? 1 : 0}-${portrait ? 'portrait' : 'landscape'}`,
     apiRef: zoomApiRef,
     onZoomStateChange: setZoomedFromFit,
   });
@@ -795,6 +797,19 @@ export function TournamentPage() {
               onClick={() => setConfirmReset(true)}
             >
               {t('brackets:reset')}</button>
+            {IOS_WHITE_BUNDLE ? null : (
+              // Same Hide menu as the iPhone app: tuck the bottom bar away without fullscreen. ☰ Menu brings it back.
+              <button
+                type="button"
+                className="chip tournament__hide-menu"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setMenuHidden(true);
+                }}
+              >
+                {t('brackets:hideMenu')}
+              </button>
+            )}
             <button
               type="button"
               className={`chip play-fs${fs.showFallback && !menuHidden ? ' chip--gold play-fs--nudge' : ''}`}

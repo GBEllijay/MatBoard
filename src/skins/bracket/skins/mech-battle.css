@@ -27,3 +27,7 @@ main.tournament.tournament--skin.bskin-mech-battle .bracket__champ::after {conte
 @media (max-aspect-ratio: 3/4) {
   main.tournament.tournament--skin.bskin-mech-battle .bracket__champ::after {bottom:5px;height:4px}
 }
+
+/* Bracket art v2 (Design Critic Coach, 12 Dec 2026): full-bleed 1920x1080 art behind the tree. The bracket cards, lines and names keep this skin's own card styling on top. */
+main.tournament.tournament--skin.bskin-mech-battle .bskin-deco .bg {inset:0;background:var(--base,#000) url(../art/mech-battle.webp) center/cover no-repeat}
+main.tournament.tournament--skin.bskin-mech-battle .bskin-deco :is(.xdeco) {display:none}
