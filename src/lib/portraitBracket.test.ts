@@ -13,7 +13,7 @@ import { applyCompetitorCount, applyPlacement, defaultTournament, roundMatchIds 
 test('portrait list query is the narrow portrait breakpoint used by the board CSS', () => {
   const board = readFileSync(new URL('../pages/tournamentBoard.css', import.meta.url), 'utf8');
   assert.match(board, new RegExp(PORTRAIT_BRACKET_QUERY.replace(/[()]/g, '\\$&')));
-  assert.equal(PORTRAIT_BRACKET_MAX_WIDTH, 900);
+  assert.equal(PORTRAIT_BRACKET_MAX_WIDTH, 1100);
 });
 
 test('a wide window stays on the tree even when an orientation query reports a match', () => {

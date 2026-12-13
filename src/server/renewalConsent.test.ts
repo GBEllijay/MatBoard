@@ -1,3 +1,4 @@
+import { checkoutTestUrl } from './checkoutTestHost.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handleCheckout } from './handlers.ts';
@@ -40,7 +41,7 @@ const PRICE_CENTS: Record<string, number> = {
 };
 
 function jsonRequest(body: unknown, path = '/api/checkout'): Request {
-  return new Request(`https://advantagebjjtimer.com${path}`, {
+  return new Request(path === '/api/checkout' ? checkoutTestUrl(`https://advantagebjjtimer.com${path}`, body) : `https://advantagebjjtimer.com${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

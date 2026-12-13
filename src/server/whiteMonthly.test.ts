@@ -1,3 +1,4 @@
+import { checkoutTestUrl } from './checkoutTestHost.ts';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import test from 'node:test';
@@ -28,7 +29,7 @@ const env: StripeRuntimeEnv = {
 };
 
 function jsonRequest(body: unknown, url = 'https://advantagebjjtimer.com/api/checkout'): Request {
-  return new Request(url, {
+  return new Request(url.endsWith('/api/checkout') ? checkoutTestUrl(url, body) : url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
