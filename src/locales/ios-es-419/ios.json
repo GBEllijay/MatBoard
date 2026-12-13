@@ -74,10 +74,13 @@
   "buyAltBrackets": "Grabado de una llave en la TV de la academia durante un torneo de práctica",
   "buyPageTitle": "Comprar Advantage BJJ Scoreboard",
   "purchaseCancelled": "Compra cancelada.",
-  "purchaseWaiting": "La compra está esperando aprobación.",
+  "purchaseWaiting": "Esperando aprobación. Advantage se desbloqueará automáticamente cuando se apruebe.",
   "purchaseNotCompleted": "El App Store no completó la compra.",
   "restoreRunsInApp": "Restaurar compras funciona en la app de iOS.",
   "restoreDidNotFinish": "La restauración no terminó.",
   "purchasesRestored": "Compras restauradas.",
-  "noPreviousPurchase": "No se encontró ninguna compra anterior para este Apple ID."
+  "noPreviousPurchase": "No se encontró ninguna compra anterior para este Apple ID.",
+  "waitingForApple": "Esperando a Apple…",
+  "couldntReachApple": "No se pudo conectar con Apple. Inténtalo de nuevo.",
+  "restoreStillChecking": "Todavía consultando con Apple…"
 }

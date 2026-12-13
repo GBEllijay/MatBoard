@@ -346,6 +346,23 @@
   opacity: 0.55;
 }
 
+/* While Apple's sheet is open the tapped button reads "Waiting for Apple…" in place of its label and price. */
+.home.ios-buy .ios-buy__offer .btn[aria-busy='true'] {
+  opacity: 0.9;
+}
+
+.home.ios-buy .ios-buy__offer .btn[aria-busy='true'] .ios-buy__btn-label,
+.home.ios-buy .ios-buy__offer .btn[aria-busy='true'] .ios-buy__btn-price {
+  display: none;
+}
+
+.home.ios-buy .ios-buy__btn-waiting {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 0;
+  text-align: left;
+}
+
 .home.ios-buy .ios-buy__details {
   display: grid;
   gap: 0.7rem;

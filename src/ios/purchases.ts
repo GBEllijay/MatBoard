@@ -29,12 +29,17 @@ export type IosPurchaseResult = {
   pending: boolean;
   productId: string;
   displayPrice: string;
+  /** success, cancelled, pending, unverified, failed or busy. Added in build 27. */
+  status?: string;
   error?: string;
 };
 
 export type IosRestoreResult = {
   ok: boolean;
   entitled: boolean;
+  /** The person dismissed Apple's sign-in. A quiet return, not an error. */
+  cancelled?: boolean;
+  productId?: string;
   skippedStoreKit: boolean;
   error?: string;
 };
