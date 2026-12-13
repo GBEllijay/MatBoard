@@ -1,4 +1,5 @@
 import '../index.css';
+import '../linkChips.css';
 import '../i18n/locale.css';
 import '../skins/whiteSkins.css';
 import './fonts.css';

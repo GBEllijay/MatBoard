@@ -35,7 +35,7 @@ test('web /buy: previews moved out of the hero, checkout right under the price, 
   const hero = tsx.slice(tsx.indexOf('<header className="buy__card--belt bv2-hero">'), tsx.indexOf('</header>', tsx.indexOf('bv2-hero')));
   assert.doesNotMatch(hero, /bv2-shots/);
   assert.ok(tsx.indexOf('data-testid="buy-onetime"') < tsx.indexOf('<AlphaCodeEntry'));
-  for (const needle of ['data-testid="buy-onetime"', 'data-testid="buy-monthly"', 'manage-or-cancel', "to=\"/terms\"", "to=\"/privacy\"", "navigate(restoreHref(accessEmail))", "checkout === 'cancel'"]) {
+  for (const needle of ['data-testid="buy-onetime"', 'data-testid="buy-monthly"', 'manage-or-cancel', '<SiteFooter />', "navigate(restoreHref(accessEmail))", "checkout === 'cancel'"]) {
     assert.ok(tsx.includes(needle) , needle);
   }
   const css = read('src/pages/buyWhiteV2.css');

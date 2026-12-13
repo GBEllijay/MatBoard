@@ -46,7 +46,6 @@ export function WhiteHome() {
               {t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')}{' '}
               <Link className="home__text-btn" to="/white/backup">
                 {t('ios:backup')}</Link>
-              {' · '}
               <Link className="home__text-btn" to="/buy">
                 {t('ios:restorePurchases')}</Link>
             </p>
