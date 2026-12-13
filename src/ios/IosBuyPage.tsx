@@ -44,7 +44,7 @@ export function IosBuyPage() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'Buy Advantage BJJ Scoreboard';
+    document.title = tx('Buy Advantage BJJ Scoreboard');
     return () => {
       document.title = previous;
     };
@@ -80,14 +80,14 @@ export function IosBuyPage() {
       return;
     }
     if (result.cancelled) {
-      setNote('Purchase cancelled.');
+      setNote(tx('Purchase cancelled.'));
       return;
     }
     if (result.pending) {
-      setNote('Purchase is waiting for approval.');
+      setNote(tx('Purchase is waiting for approval.'));
       return;
     }
-    setError(result.error || 'The App Store did not complete the purchase.');
+    setError(result.error || tx('The App Store did not complete the purchase.'));
   }
 
   async function onPurchaseUnlock() {
@@ -111,15 +111,15 @@ export function IosBuyPage() {
     const result = await AdvantagePurchases.restorePurchases();
     setPending(false);
     if (result.skippedStoreKit) {
-      setError(result.error || 'Restore Purchases runs in the iOS app.');
+      setError(result.error || tx('Restore Purchases runs in the iOS app.'));
       return;
     }
     if (!result.ok) {
-      setError(result.error || 'Restore did not finish.');
+      setError(result.error || tx('Restore did not finish.'));
       return;
     }
     setIosWhiteStoreUnlock(result.entitled);
-    setNote(result.entitled ? 'Purchases restored.' : 'No previous purchase was found for this Apple ID.');
+    setNote(result.entitled ? tx('Purchases restored.') : tx('No previous purchase was found for this Apple ID.'));
     if (result.entitled) {
       const entitlement = await AdvantagePurchases.getEntitlement();
       if (entitlement.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
@@ -128,8 +128,8 @@ export function IosBuyPage() {
   }
 
   const unlockShown = price || UNLOCK_FALLBACK;
-  const monthlyShown = monthlyPrice ? `${monthlyPrice} per month` : MONTHLY_FALLBACK;
-  const priceLine = price || monthlyPrice ? `${unlockShown} / ${monthlyShown} from the App Store` : FALLBACK_PRICE_LINE;
+  const monthlyShown = monthlyPrice ? t('ios:pricePerMonth', { price: monthlyPrice }) : tx(MONTHLY_FALLBACK);
+  const priceLine = price || monthlyPrice ? t('ios:pricesFromAppStore', { unlock: unlockShown, monthly: monthlyShown }) : tx(FALLBACK_PRICE_LINE);
   const showMonthly = !ownsUnlock && !unlocked;
   // Already unlocked on this device: no purchase button, unless a monthly subscriber may move to the one-time unlock.
   const showUnlockOffer = !ownsUnlock && (!unlocked || monthlyActive);
@@ -145,7 +145,7 @@ export function IosBuyPage() {
           <div className="ios-buy__layout">
             <div className="ios-buy__stage">
               <figure className="ios-buy__hero">
-                <img src={hero.src} alt={hero.alt} width={1280} height={720} data-buy-hero="true" />
+                <img src={hero.src} alt={tx(hero.alt)} width={1280} height={720} data-buy-hero="true" />
               </figure>
               <header className="ios-buy__headline">
                 <h2>{t('ios:advantageBjjScoreboard')}</h2>
@@ -162,7 +162,7 @@ export function IosBuyPage() {
                       onClick={() => setHeroId(tile.id)}
                     >
                       <img src={tile.src} alt="" />
-                      <span className="ios-buy__caption">{tile.caption}</span>
+                      <span className="ios-buy__caption">{tx(tile.caption)}</span>
                     </button>
                   </li>
                 ))}
@@ -219,12 +219,12 @@ export function IosBuyPage() {
               ) : null}
               <ul className="ios-buy__points">
                 {INCLUDED.map((line) => (
-                  <li key={line}>{line}</li>
+                  <li key={line}>{tx(line)}</li>
                 ))}
               </ul>
               <ul className="ios-buy__points">
                 {FEATURES.map((line) => (
-                  <li key={line}>{line}</li>
+                  <li key={line}>{tx(line)}</li>
                 ))}
               </ul>
               <p className="ios-buy__restore">

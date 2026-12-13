@@ -52,5 +52,7 @@
   "byesLine_one": " · 不戦勝{{byes}}",
   "byesLine_other": " · 不戦勝{{byes}}",
   "replacesNames": "開いているトーナメント表の名前を置き換えます。ほかの保存済みトーナメント表はそのままです。",
-  "replacesNamesClears": "開いているトーナメント表の名前を置き換えます。このボードの結果は消去されます。ほかの保存済みトーナメント表はそのままです。"
+  "replacesNamesClears": "開いているトーナメント表の名前を置き換えます。このボードの結果は消去されます。ほかの保存済みトーナメント表はそのままです。",
+  "siriVoiceCommands": "Siriの音声コマンド",
+  "siriPhrasesAreOnEachController": "ラウンドタイマー用のSiriフレーズはタイマーのオプションにあります。スコアボード用のSiriフレーズは試合コントローラーにあります。"
 }

@@ -185,9 +185,9 @@ for (const [w, h] of [[390, 844], [375, 667]]) {
 
 // 5. Translations render.
 const LOC = {
-  'es-419': { paused: 'EN PAUSA', fill: 'Todavía nadie tiene check-in' },
-  'pt-BR': { paused: 'PAUSADO', fill: 'Ninguém fez check-in ainda' },
-  ja: { paused: '一時停止中', fill: 'まだ誰もチェックインしていません' },
+  'es-419': { paused: 'EN PAUSA', fill: 'Agrega al menos 2 competidores' },
+  'pt-BR': { paused: 'PAUSADO', fill: 'Adicione pelo menos 2 competidores' },
+  ja: { paused: '一時停止中', fill: '2人以上の選手を追加' },
 };
 const RAW = /\b(timer|brackets|scoreboard|common):[a-zA-Z0-9]+\b|\{\{|fillNobodyCheckedIn|clockPaused/;
 for (const [loc, exp] of Object.entries(LOC)) {

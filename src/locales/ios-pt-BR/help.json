@@ -52,5 +52,7 @@
   "byesLine_one": " · {{byes}} Bye",
   "byesLine_other": " · {{byes}} Byes",
   "replacesNames": "Isso troca os nomes da chave aberta. As outras chaves salvas não mudam.",
-  "replacesNamesClears": "Isso troca os nomes da chave aberta. Os resultados desta chave são apagados. As outras chaves salvas não mudam."
+  "replacesNamesClears": "Isso troca os nomes da chave aberta. Os resultados desta chave são apagados. As outras chaves salvas não mudam.",
+  "siriVoiceCommands": "Comandos de voz da Siri",
+  "siriPhrasesAreOnEachController": "As frases da Siri para o cronômetro de rounds ficam nas opções do cronômetro. As frases da Siri para o placar ficam no controle da luta."
 }

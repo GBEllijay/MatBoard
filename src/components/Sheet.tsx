@@ -22,6 +22,8 @@ type Props = {
    * so Close never scrolls out of reach on a short phone or in landscape.
    */
   pinClose?: boolean;
+  /** No Close button in the title row (Escape and the sheet's own buttons still close it). */
+  hideClose?: boolean;
 };
 
 /** Open sheets, oldest first. Escape closes only the newest one. */
@@ -37,6 +39,7 @@ export function Sheet({
   footer,
   portal = false,
   pinClose = false,
+  hideClose = false,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -91,7 +94,7 @@ export function Sheet({
     };
   }, [open]);
 
-  const closeFromPointer = (event: { button?: number; pointerId?: number; currentTarget: EventTarget | null }) => {
+  const closeFromPointer = (event: { button?: number; pointerId?: number; clientX?: number; clientY?: number; currentTarget: EventTarget | null }) => {
     if (event.button != null && event.button !== 0) return;
     armOptionsCloseGuard();
     const node = event.currentTarget;
@@ -105,7 +108,15 @@ export function Sheet({
     }
     // Close shuts on pointerup, so the phone's click lands on the page behind
     // a moment later (the timer reopens Options, a board opens the Controller).
-    if (event.pointerId != null) swallowLeftoverClick();
+    // Only a click at the same spot as Close is the leftover. A real tap somewhere
+    // else (SCORE on a bracket card) goes through (Build 26 QA).
+    if (event.pointerId != null) {
+      const at =
+        typeof event.clientX === 'number' && typeof event.clientY === 'number' && (event.clientX !== 0 || event.clientY !== 0)
+          ? { x: event.clientX, y: event.clientY }
+          : undefined;
+      swallowLeftoverClick(undefined, undefined, at);
+    }
     onClose();
   };
 
@@ -122,7 +133,7 @@ export function Sheet({
       <div className="sheet__panel" onClick={(event) => event.stopPropagation()}>
         <div className="sheet__head">
           <h2 id={titleId}>{title}</h2>
-          <button
+          {hideClose ? null : <button
             type="button"
             className="btn btn--ghost sheet__close"
             onPointerUp={(event) => {
@@ -133,7 +144,7 @@ export function Sheet({
               closeFromPointer(event);
             }}
           >
-            {t('help:close')}</button>
+            {t('help:close')}</button>}
         </div>
         <div className="sheet__body">{children}</div>
         {footer ? <div className="sheet__footer">{footer}</div> : null}

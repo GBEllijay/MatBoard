@@ -80,15 +80,39 @@ type ClickTarget = {
 
 let dropLeftover: (() => void) | undefined;
 
-/** Eat the next click anywhere on the page (capture phase), once, within `windowMs`. */
+/** How far (px) from the Close tap a click can land and still count as the leftover. */
+export const LEFTOVER_CLICK_RADIUS = 48;
+
+/** True when a click at (x, y) is the leftover of a Close tap at `at` (no point known: always). */
+export function isLeftoverClick(
+  at: { x: number; y: number } | undefined,
+  x: number | undefined,
+  y: number | undefined,
+  radius = LEFTOVER_CLICK_RADIUS,
+): boolean {
+  if (!at || typeof x !== 'number' || typeof y !== 'number') return true;
+  if (x === 0 && y === 0) return true;
+  return Math.hypot(x - at.x, y - at.y) <= radius;
+}
+
+/**
+ * Eat the next click (capture phase), once, within `windowMs`. With `at`, only a click
+ * near that point is eaten; a tap elsewhere is a real tap, goes through, and ends the window.
+ */
 export function swallowLeftoverClick(
   windowMs = LEFTOVER_CLICK_MS,
   target: ClickTarget | null = typeof window !== 'undefined' ? window : null,
+  at?: { x: number; y: number },
 ): void {
   if (!target) return;
   dropLeftover?.();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const onClick = (event: Event) => {
+    const point = event as Event & { clientX?: number; clientY?: number };
+    if (!isLeftoverClick(at, point.clientX, point.clientY)) {
+      done();
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation?.();
