@@ -29,6 +29,7 @@ export function safeNextPath(value: string | null | undefined): string {
 export function alphaLoginPageHtml(input: { next?: string; message?: string } = {}): string {
   const next = safeNextPath(input.next);
   const message = input.message?.trim() ?? '';
+  const invitePresent = /[?&]invite=/.test(next) || /^\/i\/[^/?#]+/.test(next);
   const messageHtml = message
     ? `<p class="msg" role="alert">${message.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</p>`
     : '';
@@ -50,6 +51,9 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
     button.secondary { background: transparent; color: #eee; border: 1px solid #777; margin-top: 0.6rem; }
     .msg { color: #f3c6c6; }
     .hint { margin-top: 1.5rem; color: #bbb; font-size: 0.85rem; }
+    .hint a { color: #ddd; }
+    details { margin-top: 1.25rem; }
+    summary { cursor: pointer; font-size: 0.9rem; color: #ddd; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
   </style>
 </head>
@@ -70,6 +74,19 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
       <input id="code" name="code" type="text" autocomplete="one-time-code" spellcheck="false">
       <button type="submit" class="secondary">Use access code</button>
     </form>
+    <details id="inviteBox"${invitePresent ? ' open' : ''}>
+      <summary>I have an invite</summary>
+      <form id="inviteform" autocomplete="on">
+        <label for="invite-email">Email the invite was sent to</label>
+        <input id="invite-email" name="email" type="email" autocomplete="username" required>
+        <label for="invite-code">Invite code</label>
+        <input id="invite-code" name="code" type="text" spellcheck="false" autocapitalize="off" required>
+        <label for="invite-password">Choose a password</label>
+        <input id="invite-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <button type="submit" class="secondary">Accept invite and sign in</button>
+      </form>
+    </details>
+    <p class="hint">First time after buying, or forgot your password? Set it up at <a href="https://advantagebjjtimer.com/restore">advantagebjjtimer.com/restore</a>, then sign in here.</p>
     <p class="hint">If you already used this site at another address, export a backup there first, then import it here after you sign in. Data on the other address does not move by itself.</p>
   </main>
   <script>
@@ -131,7 +148,47 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
         show(${JSON.stringify(ALPHA_SIGNIN_UNAVAILABLE)});
         return;
       }
-      location.assign(next);
+      afterSignIn();
+    });
+    (function prefillInvite() {
+      try {
+        var parsed = new URL(next, location.origin);
+        var q = parsed.searchParams;
+        var short = /^\/i\/([^/?#]+)/.exec(parsed.pathname);
+        if (short) document.getElementById('invite-code').value = decodeURIComponent(short[1]);
+        if (q.get('invite')) document.getElementById('invite-code').value = q.get('invite');
+        if (q.get('email')) document.getElementById('invite-email').value = q.get('email');
+      } catch (err) {}
+    })();
+    function afterSignIn() {
+      var target = next;
+      try {
+        var u = new URL(next, location.origin);
+        if ((u.pathname === '/account' && u.searchParams.has('invite')) || /^\/i\//.test(u.pathname)) target = '/products';
+      } catch (err) {}
+      location.assign(target);
+    }
+    document.getElementById('inviteform').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const email = document.getElementById('invite-email').value.trim();
+      const code = document.getElementById('invite-code').value.trim();
+      const password = document.getElementById('invite-password').value;
+      if (!email || !code || !password) { show('Enter the email, the invite code, and a password.'); return; }
+      const result = await post('/api/login/invite', { email: email, code: code, password: password, deviceId: deviceId() });
+      if (!result.response.ok) {
+        if (result.response.status === 409) {
+          show('This invite was already used. Sign in above with your email and password.');
+        } else {
+          show((result.data && result.data.error) || "That email and invite code don't match an open invite.");
+        }
+        return;
+      }
+      storePass(result.data);
+      if (!result.data || result.data.alphaSession !== true) {
+        show(${JSON.stringify(ALPHA_SIGNIN_UNAVAILABLE)});
+        return;
+      }
+      afterSignIn();
     });
     document.getElementById('codeform').addEventListener('submit', async function (event) {
       event.preventDefault();
@@ -150,7 +207,7 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
         show(${JSON.stringify(ALPHA_CODE_UNAVAILABLE)});
         return;
       }
-      location.assign(next);
+      afterSignIn();
     });
   </script>
 </body>

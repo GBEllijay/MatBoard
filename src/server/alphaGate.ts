@@ -26,6 +26,7 @@ import {
   siteFaceFromRequest,
   type SiteFace,
 } from '../lib/siteHosts.ts';
+import { PUBLIC_PAGE_PATHS, isPublicInviteRedirectPath } from '../lib/publicHostPaths.ts';
 import { alphaLoginPageResponse, safeNextPath } from './alphaLoginPage.ts';
 import { verifyAlphaSession, type AlphaSessionEnv } from './alphaSession.ts';
 
@@ -63,6 +64,7 @@ const ALPHA_OPEN_API = new Set([
   '/api/login/signin',
   '/api/login/code',
   '/api/login/invite',
+  '/api/login/qr',
   '/api/codes/redeem',
   '/api/restore/request',
   '/api/restore/verify',
@@ -86,28 +88,8 @@ export function isPublicAllowedPath(pathname: string): boolean {
   const path = normalizePath(pathname);
   if (path === '/') return true;
 
-  const exact = new Set([
-    '/white',
-    '/white/roster',
-    '/white/bracket-roster',
-    '/white/brackets',
-    '/buy',
-    '/match',
-    '/match/control',
-    '/training',
-    '/training/control',
-    '/lite',
-    '/restore',
-    '/terms',
-    '/privacy',
-    '/faq',
-    '/half-off',
-    '/editions/white',
-    '/app-store',
-    '/app-store/terms',
-    '/app-store/privacy',
-    '/app-store/faq',
-    '/app-store/support',
+  const exact = new Set<string>([
+    ...PUBLIC_PAGE_PATHS,
     '/robots.txt',
     '/sitemap.xml',
     '/version.json',
@@ -141,6 +123,10 @@ export function isPublicAllowedPath(pathname: string): boolean {
     '/api/checkout',
     '/api/checkout-confirm',
     '/api/restore/',
+    '/api/billing/portal',
+    '/api/devices/revoke-others',
+    '/api/profile-backup',
+    '/api/codes/redeem',
     '/api/config',
     '/api/token/refresh',
     '/api/entitlement',
@@ -150,14 +136,8 @@ export function isPublicAllowedPath(pathname: string): boolean {
   return prefixes.some((prefix) => path === prefix.replace(/\/$/, '') || path.startsWith(prefix));
 }
 
-/** Existing short links and invites already printed or emailed on the public host. */
-export function isPublicInviteRedirectPath(pathname: string): boolean {
-  const path = normalizePath(pathname);
-  if (path === '/c' || path.startsWith('/c/')) return true;
-  if (path === '/join/student') return true;
-  if (path === '/account' ) return true; // seat invite and code entry live here historically
-  return false;
-}
+/** Existing short links, QR codes and invites already printed or emailed on the public host. */
+export { isPublicInviteRedirectPath };
 
 export function publicBlockedRedirectLocation(request: Request): string {
   const url = new URL(request.url);
@@ -167,6 +147,16 @@ export function publicBlockedRedirectLocation(request: Request): string {
   }
   const origin = editionSiteOrigin(request.url) || ALPHA_SITE_ORIGIN;
   return `${origin}${url.pathname}${url.search}`;
+}
+
+/**
+ * The one page an unsigned device may load on the alpha host: the sign-in QR page,
+ * /q/<token>. The token is a 2-minute, one-use link. The page only talks to
+ * /api/login/qr, which signs the phone in and sets the alpha cookie. Every other
+ * address still gets the bare sign-in form.
+ */
+export function isAlphaSignInQrPath(pathname: string): boolean {
+  return /^\/q\/[A-Za-z0-9_-]{32,80}\/?$/.test(pathname);
 }
 
 function isAlphaOpenApi(method: string, pathname: string): boolean {
@@ -289,6 +279,10 @@ export async function handleHostGate(
     if (isAlphaOpenApi(request.method, path)) {
       const response = await next();
       return withNoindex(response);
+    }
+
+    if ((request.method === 'GET' || request.method === 'HEAD') && isAlphaSignInQrPath(path)) {
+      return withNoindex(await next());
     }
 
     if (request.method === 'GET' || request.method === 'HEAD') {

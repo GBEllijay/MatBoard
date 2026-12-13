@@ -127,6 +127,8 @@ import { bootEntitlement, entitlementNowMs, entitlementReady, entitlementSnapsho
 import { paidChunkMenuAgrees, type PaidChunkId } from './lib/paidChunkAccess';
 import { proPlusCloudStripePro } from './lib/proPlusCloud';
 import { ACCOUNT_PATH, accountInvitePath } from './lib/emailLogin';
+import { ALPHA_SITE_ORIGIN, isPublicHostGateInBrowser } from './lib/siteHosts';
+import { isPublicInviteRedirectPath, isPublicPagePath } from './lib/publicHostPaths';
 import { studentJoinRedirectPath } from './lib/studentLicensePool';
 import { isSignedSeatInvite } from './lib/seatSunset';
 import { shortInviteCodeFromPath } from './lib/seatShortInvite';
@@ -479,6 +481,27 @@ function EditionsRedirect() {
   return <Navigate to={search ? `${PRODUCTS_PATH}?${search}` : PRODUCTS_PATH} replace />;
 }
 
+/**
+ * With PUBLIC_HOST_GATE on, the public site (advantagebjjtimer.com) only keeps the
+ * scoreboard, timer, bracket, buy, restore, legal and App Store pages. The edge
+ * already answers a direct load of any other address with a 404 or a redirect;
+ * this does the same for a tap on an in-app link or a page the browser reopens
+ * from its saved copy, so edition pages never open on the public address.
+ * Off (the default), the cookie is absent and nothing here changes.
+ */
+function PublicHostGate({ children }: { children: ReactNode }) {
+  const { pathname, search, hash } = useLocation();
+  const gated = isPublicHostGateInBrowser();
+  const allowed = !gated || isPublicPagePath(pathname);
+  const toAlpha = gated && !allowed && isPublicInviteRedirectPath(pathname);
+  useEffect(() => {
+    if (toAlpha) window.location.replace(`${ALPHA_SITE_ORIGIN}${pathname}${search}${hash}`);
+  }, [toAlpha, pathname, search, hash]);
+  if (allowed) return children;
+  if (toAlpha) return null;
+  return <Navigate to="/" replace />;
+}
+
 export default function App() {
   useKeepFocusedFieldVisible();
   useProUnlocked();
@@ -504,6 +527,7 @@ export default function App() {
       </>
     )}
     <InviteDoor>
+    <PublicHostGate>
     <Routes>
       <Route path="/" element={<PublicHomeRoute />} />
       <Route path="/products" element={<HomePage />} />
@@ -916,6 +940,7 @@ export default function App() {
       <Route path="/app-store/support" element={<AppStoreSupportPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </PublicHostGate>
     {appStoreLegal ? null : <OneDriveConnectResume />}
     </InviteDoor>
     </IndexCardProvider>

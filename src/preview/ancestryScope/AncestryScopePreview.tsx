@@ -261,7 +261,7 @@ export function AncestryInstructorPreview() {
             <h1 className="ancestry-id__name">{who.name}</h1>
             <p className="ancestry-quiet">{beltLabel(who.belt)}</p>
             <p className="ancestry-line" data-testid="instructor-line">{OWNER_LINE}</p>
-            <p className="ancestry-quiet">Professor Fabio Acosta founded his gym under Master Carlos Gracie Junior. That step is not a black belt promotion. Helio Gracie awarded Junior his black belt. Carlos Gracie Senior’s link is teaching, not a promotion. Junior and Senior are two people.</p>
+            <p className="ancestry-quiet">Professor Fabio Acosta founded his gym under Carlos Gracie Junior. That step is not a black belt promotion. Helio Gracie awarded Junior his black belt. Carlos Gracie Senior’s link is teaching, not a promotion. Junior and Senior are two people.</p>
             <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
               {open ? 'Close the full line' : 'Open the full line'}
             </button>
