@@ -1590,3 +1590,34 @@
     linear-gradient(180deg, rgba(16, 130, 78, 0.45), rgba(7, 46, 30, 0.72)),
     var(--mat-image);
 }
+
+/* Build 25 QA: LED Gym Wall Clock (and its sister clocks) on a sideways phone.
+   The bezel used to run past the bottom of the screen and into the red progress bar.
+   Trim the page padding and size the LED digits by height so the whole bezel fits with a gap above the bar. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .training.training--wt-broadcast,
+  .training.training--wt-split-flap,
+  .training.training--wt-daylight,
+  .training.training--wt-led,
+  .training.training--wt-true-flip,
+  .training.training--wt-tatami {
+    min-height: 100dvh;
+    height: 100dvh;
+    box-sizing: border-box;
+    gap: clamp(0.4rem, 2vh, 0.9rem);
+    padding: 0.6rem 1.25rem calc(1.6rem + var(--safe-b, 0px));
+  }
+
+  .training.training--wt-led .training__phase {
+    padding: 0.35rem 1.4rem;
+    font-size: clamp(1.1rem, 4.4vh, 1.7rem);
+  }
+
+  .training.training--wt-led .training__clock {
+    padding: clamp(0.5rem, 3vh, 1.1rem) clamp(1rem, 3vw, 2rem);
+  }
+
+  .wt-led-digit {
+    width: min(clamp(3.6rem, 14vw, 13.5rem), 24vh);
+  }
+}

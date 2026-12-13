@@ -22,5 +22,6 @@
   "checkInAtLeastTwoPeopleToFill": "Haz check-in de al menos dos personas para rellenar la llave.",
   "emptyBody": "Toca Editar nombres para rellenar esta llave y luego Marcador en un combate.",
   "fillOverwrite_one": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombre, se sobrescribirá.",
-  "fillOverwrite_other": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombres, se sobrescribirá."
+  "fillOverwrite_other": "Estás editando la llave guardada &ldquo;{{board}}&rdquo;. Si la rellenas con {{count}} nombres, se sobrescribirá.",
+  "fillNobodyCheckedIn": "Todavía nadie ha hecho check-in. Haz check-in de tus competidores (o toca Check-in de todos) y luego toca Rellenar llave."
 }

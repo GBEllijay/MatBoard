@@ -643,6 +643,7 @@ brackets:rosterFillCount_one,Fill bracket places {{count}} checked-in competitor
 brackets:rosterFillCount_other,Fill bracket places {{count}} checked-in competitors from this list.,,
 brackets:rosterFillCount_many,Fill bracket places {{count}} checked-in competitors from this list.,,
 brackets:rosterNoMatch,No one on the Bracket Roster matches these filters.,glossary: keep the words Bracket Roster,
+brackets:fillNobodyCheckedIn,"Nobody is checked in yet. Check in your competitors (or tap Check in all), then tap Fill bracket.",,
 roster:loadedCompetitors_one,Loaded {{count}} competitor.,Bracket Roster · toast. pt-BR: 0 and 1 use one,80
 roster:loadedCompetitors_other,Loaded {{count}} competitors.,Bracket Roster · toast,80
 roster:loadedCompetitors_many,Loaded {{count}} competitors.,Bracket Roster · toast. rare CLDR many,80

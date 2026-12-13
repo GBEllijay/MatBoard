@@ -240,5 +240,6 @@
   "rosterFillCount_one": "Llenar llave coloca {{count}} atleta registrado de esta lista.",
   "rosterFillCount_other": "Llenar llave coloca {{count}} atletas registrados de esta lista.",
   "rosterFillCount_many": "Llenar llave coloca {{count}} atletas registrados de esta lista.",
-  "rosterNoMatch": "Nadie en el Bracket Roster coincide con estos filtros."
+  "rosterNoMatch": "Nadie en el Bracket Roster coincide con estos filtros.",
+  "fillNobodyCheckedIn": "Todavía nadie tiene check-in. Haz check-in de tus competidores (o toca Check-in de todos) y luego toca Llenar llave."
 }

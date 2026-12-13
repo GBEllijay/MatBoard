@@ -240,5 +240,6 @@
   "rosterFillCount_one": "トーナメント表に、この一覧のチェックイン済み選手{{count}}人を配置します。",
   "rosterFillCount_other": "トーナメント表に、この一覧のチェックイン済み選手{{count}}人を配置します。",
   "rosterFillCount_many": "トーナメント表に、この一覧のチェックイン済み選手{{count}}人を配置します。",
-  "rosterNoMatch": "条件に合う選手がBracket Rosterにいません。"
+  "rosterNoMatch": "条件に合う選手がBracket Rosterにいません。",
+  "fillNobodyCheckedIn": "まだ誰もチェックインしていません。選手をチェックインする（または「全員チェックイン」をタップ）してから、「表を埋める」をタップしてください。"
 }
