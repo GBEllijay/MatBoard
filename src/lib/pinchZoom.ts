@@ -142,3 +142,64 @@ export function resetPageViewportScale(meta: ViewportMetaTarget): void {
   const locked = viewportIsPageLocked(meta.getAttribute('content'));
   writeViewportContent(meta, locked ? TOURNAMENT_VIEWPORT : DEFAULT_VIEWPORT);
 }
+
+/**
+ * The board's inner box with no scrollbars. Auto-fit measures this, not clientWidth/clientHeight:
+ * a scrollbar that appears because the fitted tree overflows by a pixel would otherwise shrink the
+ * box, shrink the fit, remove the scrollbar, grow the fit, and loop (the desktop zoom flicker,
+ * Dec 2026). offsetWidth/offsetHeight include any scrollbar, so the fit no longer depends on it.
+ */
+export function innerViewBox(scroller: HTMLElement): { w: number; h: number } {
+  let padX = 0;
+  let padY = 0;
+  let borderX = 0;
+  let borderY = 0;
+  try {
+    const cs = getComputedStyle(scroller);
+    padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    borderX = (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+    borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  } catch {
+    /* ignore */
+  }
+  const outerW = scroller.offsetWidth || scroller.clientWidth;
+  const outerH = scroller.offsetHeight || scroller.clientHeight;
+  return {
+    w: Math.max(0, outerW - borderX - padX),
+    h: Math.max(0, outerH - borderY - padY),
+  };
+}
+
+/**
+ * Last-resort guard against a resize feedback loop. Remembers the auto-fit scales applied in the
+ * last second. If a new fit goes back to a scale that was applied a moment ago (A, B, A), the
+ * board is bouncing between two layouts: hold the smaller scale until the window really changes.
+ */
+export function createFitFlipGuard(windowMs = 1000) {
+  let recent: { scale: number; at: number }[] = [];
+  let held: number | null = null;
+  return {
+    next(scale: number, now: number): number {
+      if (held != null) return held;
+      recent = recent.filter((entry) => now - entry.at < windowMs);
+      const last = recent[recent.length - 1];
+      if (last && Math.abs(last.scale - scale) < 0.0005) return scale;
+      const bounced = recent.slice(0, -1).some((entry) => Math.abs(entry.scale - scale) < 0.0005);
+      if (bounced && last) {
+        held = Math.min(last.scale, scale);
+        return held;
+      }
+      recent.push({ scale, at: now });
+      return scale;
+    },
+    /** A real window change (resize, orientation, new tree) starts over. */
+    reset(): void {
+      recent = [];
+      held = null;
+    },
+    get held(): number | null {
+      return held;
+    },
+  };
+}
