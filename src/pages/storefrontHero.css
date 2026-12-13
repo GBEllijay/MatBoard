@@ -1443,3 +1443,18 @@
     border-radius: 14px;
   }
 }
+
+/* Bottom "Win. Buy Advantage." buy block on a phone: its two caption lines get the same
+   dark pill as the top hero's captions (owner, Dec 13 2026). */
+@media (max-width: 900px) {
+  .home.home--store .sf-offer--close .sfh-fine,
+  .home.home--store .sf-offer--close .sfh-monthly-note {
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+}

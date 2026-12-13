@@ -318,6 +318,8 @@ test('the monthly note uses the same dark pill class as the one-time fine print'
     for (const selector of [
       '.home.home--store .sfh--e .sfh-fine',
       '.home.home--store .sfh--c .sfh-fine',
+      // Bottom "Win. Buy Advantage." block: same pill as the top (owner, Dec 13 2026).
+      '.home.home--store .sf-offer--close .sfh-fine',
     ]) {
       const start = css.indexOf(`${selector},`);
       assert.ok(start >= 0, selector);
