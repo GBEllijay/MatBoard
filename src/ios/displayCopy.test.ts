@@ -98,7 +98,7 @@ test('the iOS gym TV help sheet is three sections and the website sheet stays', 
 
   assert.match(ios, /Turn on AirPlay screen mirroring to your TV, then open Display\./);
   assert.match(ios, /Use <strong>Controller<\/strong> on this iPhone or iPad to run the clock and scores\./);
-  assert.match(ios, /Run the bout on this iPhone while the TV shows the Display\./);
+  assert.match(ios, /Run the bout on this iPhone or iPad while the TV shows the Display\./);
   assert.doesNotMatch(ios, /Show the Display on your TV with AirPlay screen mirroring/);
   assert.doesNotMatch(ios, /['"]AirPlay['"]/);
   assert.doesNotMatch(ios, /browser|website|second iPhone|second iPad/i);

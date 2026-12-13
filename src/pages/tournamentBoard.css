@@ -341,7 +341,7 @@ main.tournament.tournament--fill > .tournament__board {
 }
 
 /* Upright phone list: start the matches below the top-left Back so it never covers the first card. */
-@media (orientation: portrait) and (max-width: 900px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   main.tournament.tournament--fill > .tournament__board {
     padding-top: calc(3.4rem + var(--safe-t, 0px));
   }
@@ -777,7 +777,7 @@ html.ios-white .tournament.tournament--clean .t-match__play {
 /* Portrait phone and a narrow portrait web view: one scrolling list in play order.
    The two-sided tree is not mounted here (see Tournament.tsx). Landscape is unchanged.
    Query matches PORTRAIT_BRACKET_QUERY in src/lib/portraitBracket.ts. */
-@media (orientation: portrait) and (max-width: 900px) {
+@media (orientation: portrait) and (max-width: 1100px) {
   main.tournament .bracket-viewport:has(> .bracket-list) {
     width: 100%;
     max-width: 100%;
@@ -1285,4 +1285,13 @@ main.tournament .tournament__roundline::before,
 main.tournament .tournament__roundline::after {
   content: none;
   margin: 0;
+}
+
+/* iPad portrait (700 to 1100px wide): the phone list stays a readable centered column
+   instead of stretching edge to edge. Phones (under 700px) are unchanged. */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1100px) {
+  main.tournament .bracket-viewport:has(> .bracket-list) {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
 }

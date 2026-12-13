@@ -1678,3 +1678,22 @@
 .play--fs.training {
   padding-top: calc(2.2rem + max(0px, var(--safe-t, 0px) - 2.2rem));
 }
+
+/* iPad portrait (821px and wider, taller than wide): the Old School and Split Flap
+   cards are narrow in a tall row, so the digits are capped by the card width as well as
+   its height and the split-flap slots may shrink below the digit width. Phones are
+   under 821px and keep their own rules above. */
+@media (min-width: 821px) and (orientation: portrait) {
+  .scoreboard-skin--old-school.display .flap__face {
+    font-size: min(76cqh, 112cqw);
+  }
+
+  .scoreboard-skin--split-flap-pro .flap__slot {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .scoreboard-skin--split-flap-pro .flap__face {
+    font-size: min(68cqh, 112cqw);
+  }
+}

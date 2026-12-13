@@ -16,8 +16,8 @@ import {
 } from './tournamentStore.ts';
 
 /** Same cutoff as the portrait list rules in tournamentBoard.css. */
-export const PORTRAIT_BRACKET_QUERY = '(orientation: portrait) and (max-width: 900px)';
-export const PORTRAIT_BRACKET_MAX_WIDTH = 900;
+export const PORTRAIT_BRACKET_QUERY = '(orientation: portrait) and (max-width: 1100px)';
+export const PORTRAIT_BRACKET_MAX_WIDTH = 1100;
 
 export type PortraitMatch = {
   id: BracketMatchId;
