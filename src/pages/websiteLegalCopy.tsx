@@ -354,3 +354,55 @@ export function WebsiteTermsBody() {
 export function WebsitePrivacyBody() {
   return <LegalBody markdown={WEB_PRIVACY_MARKDOWN} />;
 }
+
+/**
+ * Website Support page (/support). Web buyer version of /app-store/support:
+ * Stripe billing, Manage or cancel on /buy, Restore by email code, refunds by email.
+ */
+export const WEB_SUPPORT_MARKDOWN = `# Support
+
+Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software
+
+Website at https://advantagebjjtimer.com. Advantage App, LLC.
+
+## Contact
+
+For help with Advantage on the website, email advantageappllc@gmail.com. We typically respond within a few business days.
+
+Notice address: Advantage App, LLC, 81 Ward Lane, STE 7, Ellijay, GA 30540
+
+## What you can buy
+
+Paid access on the website is sold in two ways, billed by card through Stripe:
+
+- Advantage Unlock: a one-time purchase of US $19.99, yours to keep; or
+- Advantage Monthly: US $1.99 per month, which renews automatically each month until you cancel.
+
+Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Buy on the purchase page at https://advantagebjjtimer.com/buy. Card details are entered on Stripe, not on our pages.
+
+## Manage or cancel Advantage Monthly
+
+Open the purchase page at https://advantagebjjtimer.com/buy and choose Manage or cancel. That opens Stripe's billing page for the monthly subscription on this device. Canceling stops future charges. You keep access through the end of the period you already paid for. If the button does not find your subscription, email advantageappllc@gmail.com from the address you used to buy.
+
+If you buy the one-time Unlock on the website while a monthly subscription is active, the monthly subscription is set to cancel at the end of the current billing period.
+
+## Restore a purchase
+
+On a new device or browser, open https://advantagebjjtimer.com/restore and enter the email from checkout. If it matches the purchase, we email a one-time code. The code expires after 15 minutes and works once. If it does not arrive in a few minutes, check your spam or junk folder.
+
+## Refunds
+
+Email advantageappllc@gmail.com from the address you used to buy and tell us what happened. We review each request and may grant a refund at our discretion, and we always honor any refund right that applicable consumer law gives you.
+
+## Your data
+
+Your competitor lists, brackets, and timer settings stay in this browser on this device. If you clear your browser's site data, they are deleted. You can export your Bracket Roster as a CSV file.
+
+## Help with the app
+
+More answers, including voice commands, skipping rest, and installing Advantage on your phone, are in the FAQ at https://advantagebjjtimer.com/faq. The Terms of Use at https://advantagebjjtimer.com/terms and the Privacy Policy at https://advantagebjjtimer.com/privacy apply to the website.
+`;
+
+export function WebsiteSupportBody() {
+  return <LegalBody markdown={WEB_SUPPORT_MARKDOWN} />;
+}

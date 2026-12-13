@@ -164,7 +164,7 @@ test('Do Not Disturb is the last Scoreboard question, right after scoreboard voi
 });
 
 test('the other public FAQ entries, their links, and their search results are unchanged', () => {
-  const others = FAQ_ENTRIES.filter((entry) => entry.id !== 'do-not-disturb' && entry.id !== 'auto-penalty');
+  const others = FAQ_ENTRIES.filter((entry) => entry.id !== 'do-not-disturb' && entry.id !== 'auto-penalty' && !WEB_BUYER_FAQ_IDS.includes(entry.id));
   assert.equal(createHash('sha256').update(JSON.stringify(others)).digest('hex'), EXISTING_PUBLIC_FAQ_FINGERPRINT);
   assert.deepEqual(
     others.map((entry) => [entry.id, (entry.links ?? []).map((link) => link.to)]),
@@ -237,4 +237,22 @@ test('the automatic scoring answer follows Do Not Disturb and is translated', ()
   const spain = site('site-es-ES');
   assert.equal(spain['faqauto-penaltyQ'], undefined);
   assert.equal(spain['faqauto-penaltyP0'], undefined);
+});
+
+const WEB_BUYER_FAQ_IDS = ['cost', 'cancel-monthly', 'refund', 'get-help'];
+
+test('the public FAQ answers what a web buyer needs: price, Manage or cancel, refunds, Support', () => {
+  for (const id of WEB_BUYER_FAQ_IDS) assert.ok(FAQ_ENTRIES.some((entry) => entry.id === id), id);
+  const text = (id: string) => {
+    const entry = FAQ_ENTRIES.find((e) => e.id === id)!;
+    return [entry.question, ...entry.paragraphs].join(' ');
+  };
+  assert.match(text('cost'), /US \$19\.99/);
+  assert.match(text('cost'), /US \$1\.99 per month/);
+  assert.match(text('cancel-monthly'), /Manage or cancel/);
+  assert.match(text('refund'), /advantageappllc@gmail\.com/);
+  assert.deepEqual(FAQ_ENTRIES.find((e) => e.id === 'get-help')?.links?.map((l) => l.to), ['/support']);
+  const all = FAQ_ENTRIES.map((e) => [e.question, ...e.paragraphs, ...(e.steps ?? [])].join(' ')).join(' ');
+  assert.doesNotMatch(all, /\b(edition|editions|Advantage Cloud|Gallery|Members Market|alpha|lesson plan|Google Drive|OneDrive|Gracie|Master Carlos)\b/i);
+  assert.doesNotMatch(all, /\bWhite edition\b/i);
 });

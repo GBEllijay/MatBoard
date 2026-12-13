@@ -21,8 +21,8 @@ import { EXTRA_PROFILE_LIST_PRICE_CENTS } from '../lib/productPrices.ts';
 import { WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS } from '../lib/whitePurchase.ts';
 import { scheduleWhiteMonthlyCancel } from './whiteMonthlyCancel.ts';
 import { HALF_OFF_MAX_USES, INSTRUCTOR_HALF_OFF_MAX_USES } from '../lib/proBundleMath.ts';
-import { siteFaceFromRequest } from '../lib/siteHosts.ts';
-import { isPublicHostGateEnabled, type PublicHostGateEnv } from './alphaGate.ts';
+import { normalizeHost, PRODUCTION_PAGES_HOST, siteFaceFromRequest } from '../lib/siteHosts.ts';
+import { type PublicHostGateEnv } from './alphaGate.ts';
 import {
   createUpgradeCoupon,
   creditBeatsHalfOff,
@@ -164,6 +164,20 @@ async function startWhiteMonthlyCheckout(
   }
 }
 
+/**
+ * Hosts a paying web buyer reaches: advantagebjjtimer.com, www, and the bare
+ * matboard.pages.dev production alias. Only the Advantage products are sold there.
+ * The alpha host, Pages previews, and localhost keep the full checkout for testing.
+ */
+export function isPublicBuyerHost(request: Request): boolean {
+  if (siteFaceFromRequest(request) === 'public') return true;
+  try {
+    return normalizeHost(new URL(request.url).hostname) === PRODUCTION_PAGES_HOST;
+  } catch {
+    return false;
+  }
+}
+
 export async function handleCheckout(
   request: Request,
   env: StripeRuntimeEnv & PublicHostGateEnv,
@@ -186,9 +200,12 @@ export async function handleCheckout(
   const monthly = readWhiteMonthlyCheckout(body);
   if (typeof monthly !== 'string') return json(400, { error: monthly.error });
   if (monthly === 'yes') return startWhiteMonthlyCheckout(request, env, fetchImpl);
+  // The public website sells what the App Store sells: the Advantage one-time Unlock and
+  // Advantage Monthly. Nothing else, gate on or off. Alpha editions use free codes.
+  const publicBuyer = isPublicBuyerHost(request);
   if ((body as { product?: unknown }).product === 'extra-profile') {
     // An extra Student profile is bought on the alpha host. Its return page does not exist on the public site.
-    if (isPublicHostGateEnabled(env) && siteFaceFromRequest(request) === 'public') return json(404, { error: 'Not found' });
+    if (publicBuyer) return json(404, { error: 'Not found' });
     return startExtraProfileCheckout(request, env, fetchImpl, body);
   }
   const promoField = (body as { promotionCode?: unknown }).promotionCode;
@@ -202,11 +219,12 @@ export async function handleCheckout(
   const halfOff = isHalfOffCheckoutFlag((body as { halfOff?: unknown }).halfOff);
   const product = readCheckoutProduct((body as { product?: unknown }).product);
   if (typeof product !== 'string') return json(400, { error: product.error });
-  if (isPublicHostGateEnabled(env) && siteFaceFromRequest(request) === 'public' && product !== 'white') {
+  if (publicBuyer && product !== 'white') {
     return json(404, { error: 'Not found' });
   }
   const cloudFlag = readCloudAddon((body as { cloud?: unknown }).cloud, product);
   if (typeof cloudFlag !== 'boolean') return json(400, { error: cloudFlag.error });
+  if (publicBuyer && cloudFlag) return json(404, { error: 'Not found' });
 
   if (cloudFlag && !isCloudAddonProduct(product)) {
     return json(400, { error: 'Advantage Cloud is an add-on for Media, Instructor, and Pro only. No charge was made.' });

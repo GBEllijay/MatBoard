@@ -1,3 +1,4 @@
+import { checkoutTestUrl } from './checkoutTestHost.ts';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import test from 'node:test';
@@ -146,7 +147,7 @@ async function buy(
 }
 
 function checkoutRequest(body: Record<string, unknown>): Request {
-  return new Request(SITE, {
+  return new Request(checkoutTestUrl(SITE, body), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -282,7 +283,7 @@ test('Media checkout is a one-time hosted session that grants Media', async () =
   assert.equal(session.get('line_items[1][price]'), null);
   assert.equal(session.get('metadata[product]'), 'advantage-media');
   assert.equal(session.get('allow_promotion_codes'), 'true');
-  assert.equal(session.get('success_url'), 'https://advantagebjjtimer.com/buy/media?checkout=success&session_id={CHECKOUT_SESSION_ID}');
+  assert.equal(session.get('success_url'), 'https://alpha.advantagebjjtimer.com/buy/media?checkout=success&session_id={CHECKOUT_SESSION_ID}');
 });
 
 test('webhook records Media with amount_total and mirrors an active D1 grant', async () => {

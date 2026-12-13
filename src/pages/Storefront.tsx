@@ -185,6 +185,7 @@ export function StorefrontPage() {
               <Link to="/faq">{t('ios:faq')}</Link>
               <Link to="/privacy">{siteT('Privacy Policy')}</Link>
               <Link to="/terms">{siteT('Terms of Use')}</Link>
+              <Link to="/support">{siteT('Support')}</Link>
             </nav>
           </div>
         </div>
