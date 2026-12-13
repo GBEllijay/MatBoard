@@ -74,10 +74,13 @@
   "buyAltBrackets": "模擬大会中にジムのテレビに映るトーナメント表の木版画",
   "buyPageTitle": "Advantage BJJ Scoreboardを購入",
   "purchaseCancelled": "購入をキャンセルしました。",
-  "purchaseWaiting": "購入は承認待ちです。",
+  "purchaseWaiting": "承認待ちです。承認されるとAdvantageが自動的に利用可能になります。",
   "purchaseNotCompleted": "App Storeで購入が完了しませんでした。",
   "restoreRunsInApp": "購入の復元はiOSアプリで行います。",
   "restoreDidNotFinish": "復元が完了しませんでした。",
   "purchasesRestored": "購入を復元しました。",
-  "noPreviousPurchase": "このApple IDでの過去の購入は見つかりませんでした。"
+  "noPreviousPurchase": "このApple IDでの過去の購入は見つかりませんでした。",
+  "waitingForApple": "Appleの応答を待っています…",
+  "couldntReachApple": "Appleに接続できませんでした。もう一度お試しください。",
+  "restoreStillChecking": "Appleに確認中です…"
 }

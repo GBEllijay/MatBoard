@@ -8,5 +8,9 @@
   "buyFeatureSiri": "Funciona con comandos de voz de Siri.",
   "buyAdvantage": "Comprar Advantage",
   "monthlySubscription": "Suscripción mensual",
-  "3FreeSessionsOfTheLiveBoutScoreboard": "La app permite 3 sesiones gratis de Combate en vivo o del temporizador de asaltos antes de requerir el pago. Llaves, Bracket Roster y Copia de seguridad requieren una compra."
+  "3FreeSessionsOfTheLiveBoutScoreboard": "La app permite 3 sesiones gratis de Combate en vivo o del temporizador de asaltos antes de requerir el pago. Llaves, Bracket Roster y Copia de seguridad requieren una compra.",
+  "purchaseWaiting": "Esperando aprobación. Advantage se desbloqueará automáticamente en cuanto se apruebe.",
+  "waitingForApple": "Esperando a Apple…",
+  "couldntReachApple": "No se ha podido conectar con Apple. Inténtalo de nuevo.",
+  "restoreStillChecking": "Seguimos consultando con Apple…"
 }

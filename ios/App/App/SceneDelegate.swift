@@ -51,10 +51,6 @@ private enum PreviewKeychain {
     }
 }
 
-private enum StoreTimeout: Error {
-    case timedOut
-}
-
 /// Launch arguments for screenshots. A screenshot launch never calls StoreKit.
 private enum AdvantageLaunch {
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
@@ -106,7 +102,9 @@ private final class AdvantageStore {
     static let shared = AdvantageStore()
 
     private var updatesTask: Task<Void, Never>?
+    private var foregroundObserver: NSObjectProtocol?
     private var pendingEntitlement: [String: Any]?
+    private var purchaseInFlight = false
     var onEntitlementChange: (([String: Any]) -> Void)? {
         didSet {
             guard let pendingEntitlement, let onEntitlementChange else { return }
@@ -115,7 +113,11 @@ private final class AdvantageStore {
         }
     }
 
-    /// Ask-to-Buy approvals, refunds, and revocations. Started at launch.
+    /// Started once at launch and kept for the life of the app. It hears every transaction
+    /// that does not come back through purchase(): an Ask to Buy approval, a purchase that
+    /// finished late, an offer code, one made on another device, refunds and revocations.
+    /// It also re-checks what this Apple ID owns at launch and each time the app comes forward.
+    /// There is no time limit anywhere in the purchase or restore path.
     func startTransactionUpdates() {
         guard updatesTask == nil else { return }
         updatesTask = Task { @MainActor in
@@ -123,12 +125,33 @@ private final class AdvantageStore {
                 await self.apply(update: result)
             }
         }
+        foregroundObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                await self?.announceEntitlement(onlyWhenOwned: true)
+            }
+        }
+        Task { @MainActor in
+            await self.announceEntitlement(onlyWhenOwned: true)
+        }
     }
 
     private func apply(update: VerificationResult<Transaction>) async {
         guard case .verified(let transaction) = update else { return }
         await transaction.finish()
+        await announceEntitlement(onlyWhenOwned: false)
+    }
+
+    /// Tells the web layer what this Apple ID owns now. On launch and on foreground it only
+    /// ever grants (a refund or revocation arrives through Transaction.updates), so a quiet
+    /// moment on the network can never take an unlock away.
+    private func announceEntitlement(onlyWhenOwned: Bool) async {
+        if AdvantageLaunch.screenshot { return }
         let (entitled, productId) = await currentEntitlement()
+        if onlyWhenOwned && !entitled { return }
         let payload: [String: Any] = [
             "entitled": entitled,
             "productId": productId,
@@ -143,10 +166,10 @@ private final class AdvantageStore {
         }
     }
 
-    func entitlement() async throws -> [String: Any] {
-        async let found = withinEightSeconds { await self.currentEntitlement() }
+    func entitlement() async -> [String: Any] {
+        async let found = self.currentEntitlement()
         async let prices = self.pricesOrEmpty()
-        let (entitled, productId) = try await found
+        let (entitled, productId) = await found
         let pricePair = await prices
         return [
             "entitled": entitled,
@@ -157,98 +180,121 @@ private final class AdvantageStore {
         ]
     }
 
+    /// Prices are cosmetic. If Apple will not give them after a few tries the page keeps
+    /// its built-in $19.99 and $1.99 and asks again later. Never an error.
     private func pricesOrEmpty() async -> (unlock: String, monthly: String) {
-        do {
-            return try await withinEightSeconds { await self.productPrices() }
-        } catch {
-            return ("", "")
-        }
+        let products = await loadProducts([AdvantageProductIDs.unlock, AdvantageProductIDs.monthly])
+        let unlock = products.first { $0.id == AdvantageProductIDs.unlock }?.displayPrice ?? ""
+        let monthly = products.first { $0.id == AdvantageProductIDs.monthly }?.displayPrice ?? ""
+        return (unlock, monthly)
     }
 
-    func purchase(productId: String) async throws -> [String: Any] {
-        let product = try await withinEightSeconds { try await Product.products(for: [productId]) }.first
-        guard let product else {
-            return [
-                "ok": false,
-                "entitled": false,
-                "cancelled": false,
-                "pending": false,
-                "productId": productId,
-                "displayPrice": "",
-                "error": "The App Store did not return \(productId).",
-            ]
-        }
-        let result = try await withinEightSeconds { try await product.purchase() }
-        switch result {
-        case .success(let verification):
-            switch verification {
-            case .verified(let transaction):
-                await transaction.finish()
-                return [
-                    "ok": true,
-                    "entitled": true,
-                    "cancelled": false,
-                    "pending": false,
-                    "productId": transaction.productID,
-                    "displayPrice": product.displayPrice,
-                ]
-            case .unverified:
-                return [
-                    "ok": false,
-                    "entitled": false,
-                    "cancelled": false,
-                    "pending": false,
-                    "productId": productId,
-                    "displayPrice": product.displayPrice,
-                    "error": "The App Store could not verify the purchase.",
-                ]
+    /// Product.products, tried a few times with a short pause. A failure here is not shown to anyone.
+    private func loadProducts(_ ids: [String]) async -> [Product] {
+        let pauses: [UInt64] = [0, 600_000_000, 1_500_000_000]
+        for pause in pauses {
+            if pause > 0 { try? await Task.sleep(nanoseconds: pause) }
+            if let products = try? await Product.products(for: ids), !products.isEmpty {
+                return products
             }
-        case .userCancelled:
-            return [
-                "ok": false,
-                "entitled": false,
-                "cancelled": true,
-                "pending": false,
-                "productId": productId,
-                "displayPrice": product.displayPrice,
-            ]
-        case .pending:
-            return [
-                "ok": false,
-                "entitled": false,
-                "cancelled": false,
-                "pending": true,
-                "productId": productId,
-                "displayPrice": product.displayPrice,
-            ]
-        @unknown default:
-            return [
-                "ok": false,
-                "entitled": false,
-                "cancelled": false,
-                "pending": false,
-                "productId": productId,
-                "displayPrice": product.displayPrice,
-                "error": "The App Store returned an unknown result.",
-            ]
+        }
+        return []
+    }
+
+    private func purchaseResult(
+        _ status: String,
+        productId: String,
+        displayPrice: String = "",
+        error: String? = nil
+    ) -> [String: Any] {
+        var result: [String: Any] = [
+            "ok": status == "success",
+            "entitled": status == "success",
+            "cancelled": status == "cancelled",
+            "pending": status == "pending",
+            "status": status,
+            "productId": productId,
+            "displayPrice": displayPrice,
+        ]
+        if let error { result["error"] = error }
+        return result
+    }
+
+    /// Waits for as long as the person and Apple take. Face ID, a password, a slow sandbox
+    /// and a parent's approval are all normal. Nothing here gives up on its own.
+    func purchase(productId: String) async -> [String: Any] {
+        if purchaseInFlight { return purchaseResult("busy", productId: productId) }
+        purchaseInFlight = true
+        defer { purchaseInFlight = false }
+        guard let product = await loadProducts([productId]).first(where: { $0.id == productId }) else {
+            return purchaseResult("failed", productId: productId, error: "The App Store did not return \(productId).")
+        }
+        do {
+            let result = try await product.purchase()
+            switch result {
+            case .success(let verification):
+                switch verification {
+                case .verified(let transaction):
+                    await transaction.finish()
+                    return purchaseResult("success", productId: transaction.productID, displayPrice: product.displayPrice)
+                case .unverified:
+                    return purchaseResult(
+                        "unverified",
+                        productId: productId,
+                        displayPrice: product.displayPrice,
+                        error: "The App Store could not verify the purchase."
+                    )
+                }
+            case .userCancelled:
+                return purchaseResult("cancelled", productId: productId, displayPrice: product.displayPrice)
+            case .pending:
+                // Ask to Buy. Transaction.updates unlocks it later, even after a relaunch.
+                return purchaseResult("pending", productId: productId, displayPrice: product.displayPrice)
+            @unknown default:
+                return purchaseResult(
+                    "failed",
+                    productId: productId,
+                    displayPrice: product.displayPrice,
+                    error: "The App Store returned an unknown result."
+                )
+            }
+        } catch StoreKitError.userCancelled {
+            return purchaseResult("cancelled", productId: productId, displayPrice: product.displayPrice)
+        } catch {
+            return purchaseResult(
+                "failed",
+                productId: productId,
+                displayPrice: product.displayPrice,
+                error: error.localizedDescription
+            )
         }
     }
 
-    func restore() async throws -> [String: Any] {
-        try await withinEightSeconds { try await AppStore.sync() }
-        let (entitled, _) = try await withinEightSeconds { await self.currentEntitlement() }
+    /// AppStore.sync and then what this Apple ID owns. No time limit: the web layer shows a
+    /// soft "Still checking with Apple" notice and keeps waiting.
+    func restore() async -> [String: Any] {
+        do {
+            try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            return ["ok": false, "entitled": false, "cancelled": true, "skippedStoreKit": false]
+        } catch {
+            return [
+                "ok": false,
+                "entitled": false,
+                "cancelled": false,
+                "skippedStoreKit": false,
+                "error": error.localizedDescription,
+            ]
+        }
+        let (entitled, productId) = await currentEntitlement()
+        if entitled { await announceEntitlement(onlyWhenOwned: true) }
         return [
             "ok": true,
             "entitled": entitled,
+            "cancelled": false,
+            "productId": productId,
             "skippedStoreKit": false,
         ]
-    }
-
-    private func productPrices() async -> (unlock: String, monthly: String) {
-        let products = try? await Product.products(for: [AdvantageProductIDs.unlock, AdvantageProductIDs.monthly])
-        let unlock = products?.first { $0.id == AdvantageProductIDs.unlock }?.displayPrice ?? ""
-        let monthly = products?.first { $0.id == AdvantageProductIDs.monthly }?.displayPrice ?? ""
-        return (unlock, monthly)
     }
 
     private func currentEntitlement() async -> (Bool, String) {
@@ -265,19 +311,6 @@ private final class AdvantageStore {
             }
         }
         return (monthly.isEmpty ? false : true, monthly)
-    }
-}
-
-private func withinEightSeconds<T>(_ work: @escaping () async throws -> T) async throws -> T {
-    try await withThrowingTaskGroup(of: T.self) { group in
-        group.addTask { try await work() }
-        group.addTask {
-            try await Task.sleep(nanoseconds: 8_000_000_000)
-            throw StoreTimeout.timedOut
-        }
-        guard let first = try await group.next() else { throw StoreTimeout.timedOut }
-        group.cancelAll()
-        return first
     }
 }
 
@@ -324,18 +357,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         Task { @MainActor in
-            do {
-                call.resolve(try await AdvantageStore.shared.entitlement())
-            } catch {
-                call.resolve([
-                    "entitled": false,
-                    "productId": "",
-                    "displayPrice": "",
-                    "monthlyDisplayPrice": "",
-                    "skippedStoreKit": false,
-                    "error": error is StoreTimeout ? "StoreKit timed out." : error.localizedDescription,
-                ])
-            }
+            call.resolve(await AdvantageStore.shared.entitlement())
         }
     }
 
@@ -353,19 +375,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         Task { @MainActor in
-            do {
-                call.resolve(try await AdvantageStore.shared.purchase(productId: AdvantageProductIDs.unlock))
-            } catch {
-                call.resolve([
-                    "ok": false,
-                    "entitled": false,
-                    "cancelled": false,
-                    "pending": false,
-                    "productId": AdvantageProductIDs.unlock,
-                    "displayPrice": "",
-                    "error": error is StoreTimeout ? "StoreKit timed out." : error.localizedDescription,
-                ])
-            }
+            call.resolve(await AdvantageStore.shared.purchase(productId: AdvantageProductIDs.unlock))
         }
     }
 
@@ -383,19 +393,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         Task { @MainActor in
-            do {
-                call.resolve(try await AdvantageStore.shared.purchase(productId: AdvantageProductIDs.monthly))
-            } catch {
-                call.resolve([
-                    "ok": false,
-                    "entitled": false,
-                    "cancelled": false,
-                    "pending": false,
-                    "productId": AdvantageProductIDs.monthly,
-                    "displayPrice": "",
-                    "error": error is StoreTimeout ? "StoreKit timed out." : error.localizedDescription,
-                ])
-            }
+            call.resolve(await AdvantageStore.shared.purchase(productId: AdvantageProductIDs.monthly))
         }
     }
 
@@ -419,16 +417,7 @@ public class AdvantagePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         Task { @MainActor in
-            do {
-                call.resolve(try await AdvantageStore.shared.restore())
-            } catch {
-                call.resolve([
-                    "ok": false,
-                    "entitled": false,
-                    "skippedStoreKit": false,
-                    "error": error is StoreTimeout ? "StoreKit timed out." : error.localizedDescription,
-                ])
-            }
+            call.resolve(await AdvantageStore.shared.restore())
         }
     }
 }

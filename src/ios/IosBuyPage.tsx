@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { PlayExitMark } from '../components/PlayExitMark';
@@ -9,6 +9,7 @@ import './buyPage.css';
 import { applyStoreEntitlement } from './launch';
 import { IosFooter } from './IosFooter';
 import { t, tx } from '../i18n/t.ts';
+import { INITIAL_BUY_UI, loadEntitlementWithPriceRetry, reduceBuy, runPurchase, runRestore, type BuyNotice } from './purchaseFlow';
 import {
 
   AdvantagePurchases,
@@ -33,15 +34,25 @@ const MONTHLY_FALLBACK = '$1.99 per month';
 const MONTHLY_PILL_FALLBACK = '$1.99';
 const FALLBACK_PRICE_LINE = '$19.99 / $1.99 per month';
 
+const NOTICE_KEYS: Record<Exclude<BuyNotice, 'none'>, { key: string; alert: boolean }> = {
+  waitingForApproval: { key: 'ios:purchaseWaiting', alert: false },
+  stillChecking: { key: 'ios:restoreStillChecking', alert: false },
+  restored: { key: 'ios:purchasesRestored', alert: false },
+  noPurchases: { key: 'ios:noPreviousPurchase', alert: false },
+  unavailable: { key: 'ios:restoreRunsInApp', alert: true },
+  couldntReachApple: { key: 'ios:couldntReachApple', alert: true },
+};
+
 export function IosBuyPage() {
   const unlocked = useWhiteUnlocked();
-  const [pending, setPending] = useState(false);
+  const [buy, dispatchBuy] = useReducer(reduceBuy, INITIAL_BUY_UI);
+  // A ref as well as state, so a fast double tap cannot start two purchases before React repaints.
+  const busyRef = useRef(false);
+  const pending = buy.busy !== 'none';
   const [price, setPrice] = useState('');
   const [monthlyPrice, setMonthlyPrice] = useState('');
   const [ownsUnlock, setOwnsUnlock] = useState(false);
   const [monthlyActive, setMonthlyActive] = useState(false);
-  const [error, setError] = useState('');
-  const [note, setNote] = useState('');
   const [heroId, setHeroId] = useState<IosBuyTileId>(IOS_BUY_HERO_ID);
 
   useEffect(() => {
@@ -54,80 +65,82 @@ export function IosBuyPage() {
 
   useEffect(() => {
     let live = true;
-    void AdvantagePurchases.getEntitlement().then((result) => {
-      if (!live) return;
-      if (result.displayPrice) setPrice(result.displayPrice);
-      if (result.monthlyDisplayPrice) setMonthlyPrice(result.monthlyDisplayPrice);
-      const lifetime = result.entitled && result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID;
-      const monthly = result.entitled && result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID;
-      if (lifetime) setOwnsUnlock(true);
-      if (monthly) setMonthlyActive(true);
-      applyStoreEntitlement(result);
-    });
+    // Prices are cosmetic. If Apple's list is empty the built-in prices stay and we ask again quietly.
+    void loadEntitlementWithPriceRetry(
+      () => AdvantagePurchases.getEntitlement(),
+      (result) => {
+        if (result.displayPrice) setPrice(result.displayPrice);
+        if (result.monthlyDisplayPrice) setMonthlyPrice(result.monthlyDisplayPrice);
+        const lifetime = result.entitled && result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID;
+        const monthly = result.entitled && result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID;
+        if (lifetime) setOwnsUnlock(true);
+        if (monthly) setMonthlyActive(true);
+        applyStoreEntitlement(result);
+      },
+      { isLive: () => live },
+    );
+    // Apple unlocked it on its own: Ask to Buy approved, a late purchase, or an offer code.
+    let handle: { remove: () => Promise<void> } | undefined;
+    void AdvantagePurchases.addListener('entitlementChanged', (status) => {
+      if (!live || !status.entitled) return;
+      if (status.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
+      if (status.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
+      dispatchBuy({ type: 'entitled' });
+    })
+      .then((h) => {
+        if (live) handle = h;
+        else void h.remove();
+      })
+      .catch(() => undefined);
     return () => {
       live = false;
+      void handle?.remove();
     };
   }, []);
 
-  async function finishPurchase(result: Awaited<ReturnType<typeof AdvantagePurchases.purchaseUnlock>>) {
-    setPending(false);
+  function applyPurchaseResult(result: Awaited<ReturnType<typeof AdvantagePurchases.purchaseUnlock>> | null) {
+    if (!result) return;
     if (result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID && result.displayPrice) setPrice(result.displayPrice);
-    if (result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID && result.displayPrice) {
-      setMonthlyPrice(result.displayPrice);
-    }
-    if (result.entitled) {
-      setIosWhiteStoreUnlock(true);
-      if (result.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
-      if (result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
-      return;
-    }
-    if (result.cancelled) {
-      setNote(tx('Purchase cancelled.'));
-      return;
-    }
-    if (result.pending) {
-      setNote(tx('Purchase is waiting for approval.'));
-      return;
-    }
-    setError(result.error || tx('The App Store did not complete the purchase.'));
+    if (result.productId === IOS_WHITE_MONTHLY_PRODUCT_ID && result.displayPrice) setMonthlyPrice(result.displayPrice);
   }
 
-  async function onPurchaseUnlock() {
-    setPending(true);
-    setError('');
-    setNote('');
-    await finishPurchase(await AdvantagePurchases.purchaseUnlock());
+  async function purchase(productId: string, call: () => ReturnType<typeof AdvantagePurchases.purchaseUnlock>) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      const { outcome, result } = await runPurchase(productId, call, dispatchBuy);
+      applyPurchaseResult(result);
+      if (outcome === 'success') {
+        setIosWhiteStoreUnlock(true);
+        if (result?.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
+        if (result?.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
+      }
+    } finally {
+      busyRef.current = false;
+    }
   }
 
-  async function onPurchaseMonthly() {
-    setPending(true);
-    setError('');
-    setNote('');
-    await finishPurchase(await AdvantagePurchases.purchaseMonthly());
-  }
+  const onPurchaseUnlock = () => purchase(IOS_WHITE_UNLOCK_PRODUCT_ID, () => AdvantagePurchases.purchaseUnlock());
+  const onPurchaseMonthly = () => purchase(IOS_WHITE_MONTHLY_PRODUCT_ID, () => AdvantagePurchases.purchaseMonthly());
 
   async function onRestore() {
-    setPending(true);
-    setError('');
-    setNote('');
-    const result = await AdvantagePurchases.restorePurchases();
-    setPending(false);
-    if (result.skippedStoreKit) {
-      setError(result.error || tx('Restore Purchases runs in the iOS app.'));
-      return;
-    }
-    if (!result.ok) {
-      setError(result.error || tx('Restore did not finish.'));
-      return;
-    }
-    setIosWhiteStoreUnlock(result.entitled);
-    setNote(result.entitled ? tx('Purchases restored.') : tx('No previous purchase was found for this Apple ID.'));
-    if (result.entitled) {
-      const entitlement = await AdvantagePurchases.getEntitlement();
-      if (entitlement.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
-      if (entitlement.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      const { outcome, result } = await runRestore(() => AdvantagePurchases.restorePurchases(), dispatchBuy);
+      if (outcome === 'restored' || outcome === 'none') setIosWhiteStoreUnlock(Boolean(result?.entitled));
+      if (outcome === 'restored') {
+        const entitlement = await AdvantagePurchases.getEntitlement().catch(() => null);
+        if (entitlement?.productId === IOS_WHITE_UNLOCK_PRODUCT_ID) setOwnsUnlock(true);
+        if (entitlement?.productId === IOS_WHITE_MONTHLY_PRODUCT_ID) setMonthlyActive(true);
+      }
+    } finally {
+      busyRef.current = false;
     }
   }
+
+  const noticeInfo = buy.notice === 'none' ? null : NOTICE_KEYS[buy.notice];
+  const waitingLabel = t('ios:waitingForApple');
 
   const unlockShown = price || UNLOCK_FALLBACK;
   const monthlyShown = monthlyPrice ? t('ios:pricePerMonth', { price: monthlyPrice }) : tx(MONTHLY_FALLBACK);
@@ -185,8 +198,12 @@ export function IosBuyPage() {
                       data-buy-unlock="true"
                       aria-label={t('ios:unlockAdvantageBjjScoreboardUnlockshown', { unlockShown: unlockShown })}
                       disabled={pending}
+                      aria-busy={buy.waitingProductId === IOS_WHITE_UNLOCK_PRODUCT_ID}
                       onClick={() => void onPurchaseUnlock()}
                     >
+                      {buy.waitingProductId === IOS_WHITE_UNLOCK_PRODUCT_ID ? (
+                        <span className="ios-buy__btn-waiting" role="status">{waitingLabel}</span>
+                      ) : null}
                       <span className="ios-buy__btn-label">{t('ios:buyAdvantage')}</span>
                       <span className="ios-buy__btn-price" data-buy-price-pill="unlock">{unlockShown}</span>
                     </button>
@@ -204,8 +221,12 @@ export function IosBuyPage() {
                       data-buy-monthly="true"
                       aria-label={t('ios:advantageMonthlyMonthlyshown', { monthlyShown: monthlyShown })}
                       disabled={pending}
+                      aria-busy={buy.waitingProductId === IOS_WHITE_MONTHLY_PRODUCT_ID}
                       onClick={() => void onPurchaseMonthly()}
                     >
+                      {buy.waitingProductId === IOS_WHITE_MONTHLY_PRODUCT_ID ? (
+                        <span className="ios-buy__btn-waiting" role="status">{waitingLabel}</span>
+                      ) : null}
                       <span className="ios-buy__btn-label">{t('ios:monthlySubscription')}</span>
                       <span className="ios-buy__btn-price" data-buy-price-pill="monthly">{monthlyPill}</span>
                     </button>
@@ -241,8 +262,8 @@ export function IosBuyPage() {
                   {t('ios:restorePurchases')}</button>
                 <a href="https://apps.apple.com/account/subscriptions">{t('ios:manageSubscriptions')}</a>
               </p>
-              {note ? <p className="ios-buy__note" role="status">{note}</p> : null}
-              {error ? <p className="ios-buy__alert" role="alert">{error}</p> : null}
+              {noticeInfo && !noticeInfo.alert ? <p className="ios-buy__note" role="status">{t(noticeInfo.key)}</p> : null}
+              {noticeInfo && noticeInfo.alert ? <p className="ios-buy__alert" role="alert">{t(noticeInfo.key)}</p> : null}
               <p className="ios-buy__links">
                 <Link to="/white/backup">{t('ios:backup')}</Link>
                 <Link to="/app-store/terms">{t('ios:termsOfUseEula')}</Link>
