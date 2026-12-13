@@ -29,7 +29,7 @@ These match `src/server/paywallDecisions.ts`.
 - `?student=1` is a labeled demo with sample journal data. It does not set an entitlement, and its writes do not replace the real journal keys.
 - Unlock codes are checked only on `POST /api/codes/redeem`. Storage is a peppered HMAC. Comparison is constant time. The endpoint is rate limited. A wrong code, a retired code, and an expired code return the same sentence.
 - Each code is its own record (env catalog and/or a KV key `code:<hash>`), not one shared blob.
-- The free White campaign caps are 300 total, 25 per day, 1 per email, 2 per IP per day, and 90 days after redemption. Email may be omitted. Cap misses return a plain sentence.
+- The free White campaign caps are 100 total, 25 per day, 1 per email, 2 per IP per day, and 90 days after redemption. Email may be omitted. Cap misses return a plain sentence.
 - `GET /api/entitlement` no longer says whether an email or session has a purchase.
 - A checkout return unlocks only after `POST /api/checkout-confirm` reads the Stripe session.
 - The owner test unlock is `POST /api/owner-test`. The secret lives only in Cloudflare.
@@ -46,7 +46,7 @@ Do this in Cloudflare Pages for Production and Preview, and in `.env` for `npm r
 [{"id":"owner","hash":"<64 hex chars>","kind":"owner"}]
 ```
 
-Kinds: `owner`, `alpha-coach`, `alpha-pro`, `alpha-student`, `free-white`. Omit caps on `free-white` to use 300 / 25 / 1 / 2 and a 90-day grant. A code with any cap needs step 4.
+Kinds: `owner`, `alpha-coach`, `alpha-pro`, `alpha-student`, `free-white`. Omit caps on `free-white` to use 100 / 25 / 1 / 2 and a 90-day grant. A code with any cap needs step 4.
 4. **`WHITE_ENTITLEMENTS`** — Existing KV binding. Webhooks still use it. Capped codes use separate keys (`cap:<id>:total`, and so on) in that same namespace when the Durable Object below is not bound.
 5. **`CODE_REDEMPTIONS`** — Optional Durable Object binding, class `CodeRedemptionDo` in `functions/codeRedemptionDo.ts`. Bind this before the free White campaign if you want the caps to be strictly atomic. Without it, two redemptions of the same code at the same moment can both pass a cap. Different codes do not collide. The old single-key purchase index had a wider version of that race; purchases are unchanged in this phase.
 6. Stripe keys and price ids stay as they are. Webhook signature checking is unchanged.

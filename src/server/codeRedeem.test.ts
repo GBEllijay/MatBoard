@@ -107,7 +107,7 @@ test('free white caps are enforced and email is optional', async () => {
   assert.equal(again.status, 409);
   assert.match(((await again.json()) as { error: string }).error, /email/i);
 
-  assert.equal(FREE_WHITE_TOTAL_CAP, 300);
+  assert.equal(FREE_WHITE_TOTAL_CAP, 100);
   assert.equal(FREE_WHITE_DAILY_CAP, 25);
   assert.equal(FREE_WHITE_PER_IP_PER_DAY, 2);
 });
