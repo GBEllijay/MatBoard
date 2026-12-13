@@ -13,9 +13,15 @@ import { clearRestoreChallenge, readRestoreChallenge, saveRestoreChallenge } fro
 import { fetchRestoreCheckConfig, loadTurnstile, type RestoreCheckConfig, type TurnstileApi } from '../lib/turnstile';
 import { writeExtraProfileSlots } from '../lib/studentProfiles';
 import { useRestoreSession } from '../hooks/useRestoreSession';
+import { setPasswordWithEmailCode } from '../lib/emailLogin';
 import { requestRestoreCode, readSessionToken, sessionEmailHint } from '../lib/restorePurchase';
 import { readRestoreSessionEmail, rememberRestoreSessionEmail } from '../lib/restoreSessionEmail';
 import { isWhiteRestoreEmail } from '../lib/whiteUnlock';
+
+/** Same minimum as the Account page. */
+const RESTORE_MIN_PASSWORD = 8;
+/** Where the password from this page is used. */
+const ALPHA_SIGN_IN_URL = 'https://alpha.advantagebjjtimer.com/';
 
 type PersonCheck = 'loading' | 'waiting' | 'ready' | 'error' | 'off';
 
@@ -42,6 +48,10 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
   // The code matched an instructor seat, not a purchase: point to Account, which opens seats.
   const [seatOnly, setSeatOnly] = useState(false);
   const [pending, setPending] = useState(false);
+  // Optional: the same emailed code can also set the password used to sign in on the alpha site.
+  const [newPassword, setNewPassword] = useState('');
+  const [newPasswordAgain, setNewPasswordAgain] = useState('');
+  const [passwordSaved, setPasswordSaved] = useState(false);
   const [check, setCheck] = useState<PersonCheck>('loading');
   const [turnstileToken, setTurnstileToken] = useState('');
   const widgetHost = useRef<HTMLDivElement | null>(null);
@@ -251,6 +261,45 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
     setPending(false);
   }
 
+  async function onSetPassword() {
+    if (pending) return;
+    setError(null);
+    setNote(null);
+    setPasswordSaved(false);
+    const address = (email || readRestoreSessionEmail() || '').trim();
+    if (!isWhiteRestoreEmail(address)) {
+      setError('Enter the email from your purchase.');
+      return;
+    }
+    if (!challengeId || !code.trim()) {
+      setError('Type the code from the email first.');
+      return;
+    }
+    if (newPassword.length < RESTORE_MIN_PASSWORD) {
+      setError(`Use at least ${RESTORE_MIN_PASSWORD} characters.`);
+      return;
+    }
+    if (newPassword !== newPasswordAgain) {
+      setError("Those passwords don't match.");
+      return;
+    }
+    setPending(true);
+    const result = await setPasswordWithEmailCode({ email: address, challengeId, code: code.trim(), password: newPassword });
+    setPending(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    rememberRestoreSessionEmail(address);
+    clearRestoreChallenge();
+    setChallengeId('');
+    setCode('');
+    setNewPassword('');
+    setNewPasswordAgain('');
+    setPasswordSaved(true);
+    setNote('Your password is saved.');
+  }
+
   async function onSignOutOthers() {
     setError(null);
     let token = '';
@@ -341,6 +390,27 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               <button className="btn btn--white" type="submit" disabled={pending}>
                 Confirm
               </button>
+              <h3>Signing in to the alpha site?</h3>
+              <p>
+                Use this same code to choose a password. Type the code above, choose a password here, then press Set password.
+              </p>
+              <SecretField
+                label="New password (8 or more characters)"
+                name="new-password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={setNewPassword}
+              />
+              <SecretField
+                label="New password again"
+                name="confirm-password"
+                autoComplete="new-password"
+                value={newPasswordAgain}
+                onChange={setNewPasswordAgain}
+              />
+              <button className="btn btn--white" type="button" disabled={pending} onClick={() => void onSetPassword()}>
+                Set password
+              </button>
             </form>
           ) : null}
           {error ? (
@@ -358,6 +428,13 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
           {note ? (
             <p className="buy__status buy__status--ok" role="status">
               {note}
+            </p>
+          ) : null}
+          {passwordSaved ? (
+            <p>
+              <a className="btn btn--white" href={ALPHA_SIGN_IN_URL}>
+                Go to the alpha sign-in
+              </a>
             </p>
           ) : null}
           <AccountReference id={accountReference} />
