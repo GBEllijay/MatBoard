@@ -1,0 +1,172 @@
+/*
+ * Link chips (2036 polish). The stray plain / underlined text links become
+ * frosted 44px chips on the dark navy mat, and the footer legal links become
+ * one glass segmented bar plus a mail chip. Buy buttons (price pills, Restore
+ * Purchases) are NOT part of this file. No cream: every surface here is
+ * translucent white over the navy mat.
+ */
+:root {
+  --chip-fill: rgba(255, 255, 255, 0.06);
+  --chip-fill-press: rgba(255, 255, 255, 0.1);
+  --chip-line: rgba(255, 255, 255, 0.14);
+  --chip-ink: #ffffff;
+  --chip-seg-ink: #dfe9f8;
+  --chip-icon: #7cb3ff;
+}
+
+.controller .controller__suggest,
+.controller .controller__help .text-link,
+.controller .training-control__open .text-link,
+.home--white .home__soon .home__text-btn,
+.instructions .instructions__btn,
+.ios-preview-note:not(.ios-preview-note--overlay) .home__text-btn,
+.site-footer a[href^='mailto:'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.95rem;
+  border: 1px solid var(--chip-line);
+  border-radius: 13px;
+  background: var(--chip-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--chip-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.controller .controller__help {
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.controller .controller__suggest,
+.controller .controller__help .text-link,
+.controller .training-control__open .text-link {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.controller .controller__suggest::after,
+.controller .controller__help .text-link::after,
+.controller .training-control__open .text-link::after {
+  content: '\203A' / '';
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.controller .training-control__open {
+  display: block;
+}
+
+.controller .controller__suggest:active,
+.controller .text-link:active,
+.home--white .home__soon .home__text-btn:active,
+.site-footer a[href^='mailto:']:active {
+  background: var(--chip-fill-press);
+}
+
+.controller .controller__suggest:focus-visible,
+.controller .text-link:focus-visible,
+.home--white .home__soon .home__text-btn:focus-visible,
+.ios-preview-note .home__text-btn:focus-visible,
+.site-footer a:focus-visible {
+  outline: 3px solid var(--chip-icon);
+  outline-offset: 2px;
+}
+
+/* Unlocked home line: Backup and Restore Purchases links become chips. */
+.home--white .home__soon .home__text-btn {
+  margin: 0.25rem 0.25rem 0;
+}
+
+.instructions .instructions__btn {
+  color: var(--chip-ink);
+  font-weight: 600;
+}
+
+.instructions--stretch .instructions__btn {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Footer: owner line, mail chip, then ONE glass segmented bar. */
+.site-footer {
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.site-footer a[href^='mailto:'] {
+  display: inline-flex;
+  margin-top: 0.25rem;
+}
+
+.site-footer .site-footer__legal {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 4px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.site-footer .site-footer__legal a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  color: var(--chip-seg-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-footer .site-footer__legal a + a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  bottom: 13px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.site-footer .site-footer__legal a:active {
+  background: var(--chip-fill-press);
+}
+
+/* Inline "Unlock" chip on the locked home line (not the overlay pill). */
+.ios-preview-note:not(.ios-preview-note--overlay) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.65rem;
+}
+
+.ios-preview-note:not(.ios-preview-note--overlay) .home__text-btn {
+  min-height: 44px;
+  border-color: rgba(124, 179, 255, 0.55);
+  background: rgba(0, 86, 210, 0.35);
+}

@@ -18,6 +18,7 @@ import { armAudioUnlockOnFirstGesture } from './lib/audio';
 import { installPickerZoomReset } from './lib/pageScale';
 import { setPlaybackAudioSession, watchInstalledPersistence } from './lib/offlineShell';
 import './index.css';
+import './linkChips.css';
 import './i18n/locale.css';
 import './skins/whiteSkins.css';
 

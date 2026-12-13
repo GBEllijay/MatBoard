@@ -488,7 +488,6 @@ export function BuyWhitePage() {
           </div>
 
           <p className="bv2-stripe">{siteT(STOREFRONT_PLAN_BILLING)}</p>
-          <p className="bv2-manage-row">{manageBilling()}</p>
           <p className="bv2-trouble">{siteT(STOREFRONT_BILLING_TROUBLE)}</p>
           {portalError ? (
             <p className="buy__status buy__status--bad" role="alert">
@@ -575,10 +574,6 @@ export function BuyWhitePage() {
           {/* TODO: Replace these placeholder store actions with the real App Store and Google Play listing URLs when those pages exist. */}
           <StoreBadges />
           <p className="bv2-links">
-            <Link to="/terms">{t('common:termsOfService')}</Link>
-            <span aria-hidden="true">·</span>
-            <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
-            <span aria-hidden="true">·</span>
             <Link to={PRODUCTS_PATH}>{t('common:allEditions')}</Link>
           </p>
 

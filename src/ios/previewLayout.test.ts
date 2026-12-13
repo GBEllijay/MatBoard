@@ -36,7 +36,7 @@ test('the preview pill clears the live bout top bar and hides in fullscreen', ()
   assert.match(css, /top: calc\(0\.4rem \+ env\(safe-area-inset-top, 0px\)\)/);
   assert.match(
     css,
-    /\.display \.ios-preview-note--overlay,\s*\.controller \.ios-preview-note--overlay \{\s*top: auto;\s*bottom: calc\(0\.4rem \+ env\(safe-area-inset-bottom, 0px\)\);/s,
+    /\.display \.ios-preview-note--overlay \{\s*top: auto;\s*bottom: calc\(0\.4rem \+ env\(safe-area-inset-bottom, 0px\)\);/s,
   );
   assert.match(css, /\.training \.ios-preview-note--overlay \{\s*max-width:/s);
   assert.doesNotMatch(css, /\.training \.ios-preview-note--overlay \{[^}]*bottom:/s);
@@ -46,7 +46,9 @@ test('the preview pill clears the live bout top bar and hides in fullscreen', ()
     css,
     /html\.ios-white \.display--polished:not\(\.play--fs\):has\(\.ios-preview-note--overlay\) > \.skin-root\[data-skin\] \{\s*bottom:/s,
   );
-  assert.match(css, /\.controller:has\(\.ios-preview-note--overlay\) \{\s*padding-bottom:/s);
+  // Controllers: the page scrolls ABOVE a docked chip band, so the chip never sits on a control.
+  assert.match(css, /\.controller:has\(\.ios-preview-note--overlay\) \{\s*--preview-band: calc\(3\.9rem \+ var\(--safe-b, 0px\)\);\s*position: fixed;\s*inset: 0 0 var\(--preview-band\) 0;/s);
+  assert.match(css, /\.controller \.ios-preview-note--overlay \{[^}]*bottom: 0;[^}]*height: var\(--preview-band\);[^}]*var\(--safe-b, 0px\)/s);
 
   for (const source of [match, matchControl, rounds, roundsControl]) {
     assert.match(source, /<IosPreviewNote overlay \/>/);
