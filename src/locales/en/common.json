@@ -108,6 +108,7 @@
   "featureInstall": "Installs on Phone or Desktop from your browser — Add to Home Screen or Install.",
   "featureCast": "Easily cast the scoreboard or timer to a TV or monitor.",
   "featureMusic": "Keep a music app playing while you train.",
+  "featureVoiceActivated": "Voice-activated round timer control.",
   "none": "None",
   "tournament": "Tournament"
 }

@@ -97,6 +97,7 @@
   "featureMockBrackets": "模擬トーナメントのトーナメント表とBracket Roster",
   "featureCast": "スコアボードやタイマーをテレビやモニターにかんたんにキャスト。",
   "featureMusic": "練習中も音楽アプリを流したまま使えます。",
+  "featureVoiceActivated": "ラウンドタイマーを音声で操作できます。",
   "none": "なし",
   "tournament": "トーナメント",
   "termsOfService": "サービス利用規約"

@@ -38,7 +38,7 @@ export const WHITE_STRIPE_NOTE =
   'Payments processed through Stripe. Card details are entered on Stripe, not on this page.';
 
 /** Owner 2026-11-23: subtitle under the Advantage White heading on /buy, above the price. */
-export const WHITE_BUY_SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software';
+export const WHITE_BUY_SUBTITLE = 'Voice-activated BJJ scoreboard, round timer, and mock tournament software';
 
 export const WHITE_INCLUDED = [
   'Tournament Style BJJ Scoreboard',
@@ -50,6 +50,7 @@ export const WHITE_FEATURES = [
   'Installs on Phone or Desktop from your browser — Add to Home Screen or Install.',
   'Easily cast the scoreboard or timer to a TV or monitor.',
   'Keep a music app playing while you train.',
+  'Voice-activated round timer control.',
 ] as const;
 
 /** Footer line on /buy. Coach and Pro are not part of this checkout. */

@@ -73,7 +73,7 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Win by Advantage.', exact: true })).toBeVisible();
-  await expect(page.getByText('Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.')).toBeVisible();
+  await expect(page.getByText('Your Voice-activated Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.')).toBeVisible();
   await expect(page.getByText('05:00', { exact: true }).first()).toBeVisible();
   const buyButtons = page.getByRole('link', { name: 'Buy Advantage $19.99' });
   await expect(buyButtons).toHaveCount(2);

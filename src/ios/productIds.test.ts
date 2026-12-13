@@ -41,7 +41,8 @@ test('the iOS hub and buy copy match the website White copy', () => {
   assert.doesNotMatch(WHITE_HUB_CAST_LINE, /PC|computer|laptop/);
   for (const line of WHITE_INCLUDED) assert.match(buy, new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(buy, new RegExp(WHITE_BUY_SUBTITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.equal(WHITE_FEATURES.length, 3);
+  assert.equal(WHITE_FEATURES.length, 4);
+  assert.equal(WHITE_FEATURES[3], 'Voice-activated round timer control.');
   assert.match(WHITE_FEATURES[0], /from your browser/);
   assert.match(buy, /Runs on this iPhone or iPad\./);
   assert.doesNotMatch(buy, /for this browser|from your browser|Add to Home Screen/);

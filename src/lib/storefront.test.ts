@@ -61,11 +61,11 @@ test('storefront sells White once and sends Buy Now to the existing checkout', (
   assert.equal(STOREFRONT_WIN_BUY_LABEL, 'Win. Buy Advantage.');
   assert.equal(STOREFRONT_HERO.title, 'Win by Advantage.');
   assert.equal(STOREFRONT_HERO.clock, '05:00');
-  assert.equal(STOREFRONT_HERO.leadBeforeBreak, 'Your Scoreboard, Round Timer and Mock Tournament Software.');
+  assert.equal(STOREFRONT_HERO.leadBeforeBreak, 'Your Voice-activated Scoreboard, Round Timer and Mock Tournament Software.');
   assert.equal(STOREFRONT_HERO.leadAfterBreak, 'Cast to your TV from your phone or PC.');
   assert.equal(
     `${STOREFRONT_HERO.leadBeforeBreak} ${STOREFRONT_HERO.leadAfterBreak}`,
-    'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.',
+    'Your Voice-activated Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.',
   );
 });
 

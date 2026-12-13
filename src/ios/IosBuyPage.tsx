@@ -16,7 +16,7 @@ import {
   IOS_WHITE_UNLOCK_PRODUCT_ID,
 } from './purchases';
 
-const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software';
+const SUBTITLE = 'Voice-activated BJJ scoreboard, round timer, and mock tournament software';
 const INCLUDED = [
   'Tournament Style BJJ Scoreboard',
   'Fully Customizable Round Timer',
@@ -26,9 +26,11 @@ const FEATURES = [
   'Runs on this iPhone or iPad.',
   'Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring.',
   'Keep a music app playing while you train.',
+  'Works with Siri voice commands.',
 ] as const;
 const UNLOCK_FALLBACK = '$19.99';
 const MONTHLY_FALLBACK = '$1.99 per month';
+const MONTHLY_PILL_FALLBACK = '$1.99';
 const FALLBACK_PRICE_LINE = '$19.99 / $1.99 per month';
 
 export function IosBuyPage() {
@@ -129,6 +131,8 @@ export function IosBuyPage() {
 
   const unlockShown = price || UNLOCK_FALLBACK;
   const monthlyShown = monthlyPrice ? t('ios:pricePerMonth', { price: monthlyPrice }) : tx(MONTHLY_FALLBACK);
+  // Homepage-style white price pill: the live StoreKit localized monthly price, without the "per month" suffix.
+  const monthlyPill = monthlyPrice || MONTHLY_PILL_FALLBACK;
   const priceLine = price || monthlyPrice ? t('ios:pricesFromAppStore', { unlock: unlockShown, monthly: monthlyShown }) : tx(FALLBACK_PRICE_LINE);
   const showMonthly = !ownsUnlock && !unlocked;
   // Already unlocked on this device: no purchase button, unless a monthly subscriber may move to the one-time unlock.
@@ -179,10 +183,12 @@ export function IosBuyPage() {
                       type="button"
                       className="btn"
                       data-buy-unlock="true"
+                      aria-label={t('ios:unlockAdvantageBjjScoreboardUnlockshown', { unlockShown: unlockShown })}
                       disabled={pending}
                       onClick={() => void onPurchaseUnlock()}
                     >
-                      {t('ios:unlockAdvantageBjjScoreboardUnlockshown', { unlockShown: unlockShown })}
+                      <span className="ios-buy__btn-label">{t('ios:buyAdvantage')}</span>
+                      <span className="ios-buy__btn-price" data-buy-price-pill="unlock">{unlockShown}</span>
                     </button>
                   </section>
                 ) : null}
@@ -196,10 +202,12 @@ export function IosBuyPage() {
                       type="button"
                       className="btn"
                       data-buy-monthly="true"
+                      aria-label={t('ios:advantageMonthlyMonthlyshown', { monthlyShown: monthlyShown })}
                       disabled={pending}
                       onClick={() => void onPurchaseMonthly()}
                     >
-                      {t('ios:advantageMonthlyMonthlyshown', { monthlyShown: monthlyShown })}
+                      <span className="ios-buy__btn-label">{t('ios:monthlySubscription')}</span>
+                      <span className="ios-buy__btn-price" data-buy-price-pill="monthly">{monthlyPill}</span>
                     </button>
                   </section>
                 ) : null}
