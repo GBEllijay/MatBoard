@@ -88,6 +88,7 @@ import { HomePage } from './pages/Home';
 import { ProPlusCloudPage } from './pages/ProPlusCloud';
 import { StorefrontPage } from './pages/Storefront';
 import { FaqPage } from './pages/Faq';
+import { SupportPage } from './pages/Support';
 import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreSupportPage, AppStoreTermsPage } from './pages/AppStoreLegal';
 import { CompactLineageCard, ExpandedLineageLine } from './preview/ownerLineage/OwnerLineageViews';
 import { ACADEMY_IDENTITY_PATH, AcademyIdentityPreview } from './preview/academyIdentity/AcademyIdentityPreview';
@@ -932,6 +933,7 @@ export default function App() {
       <Route path="/card" element={<Navigate to="/" replace />} />
       <Route path="/half-off" element={<HalfOffPage />} />
       <Route path="/faq" element={<FaqPage />} />
+      <Route path="/support" element={<SupportPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/app-store/terms" element={<AppStoreTermsPage />} />

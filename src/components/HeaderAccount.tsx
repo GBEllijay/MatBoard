@@ -6,6 +6,7 @@ import { accountButtonBlocked } from '../lib/optionsReopenGuard';
 import { isSheetLayerOpen, subscribeSheetLayer } from '../lib/sheetLayer';
 import { isAppStoreLegalPath } from '../lib/appStoreLegal';
 import { t } from '../i18n/t.ts';
+import { isPublicHostGateInBrowser } from '../lib/siteHosts';
 
 /**
  * Paths that already have a top-right Sign in / Account control, or are a TV display.
@@ -63,7 +64,7 @@ export function HeaderAccount() {
   }, []);
   // Any open sheet owns the top-right corner (its Close). Do not rely on CSS :has() alone.
   const sheetOpen = useSyncExternalStore(subscribeSheetLayer, isSheetLayerOpen, () => false);
-  if (HIDDEN_PATHS.has(pathname) || pathname.startsWith('/white/') || isAppStoreLegalPath(pathname) || whiteController || sheetOpen) return null;
+  if (isPublicHostGateInBrowser() || HIDDEN_PATHS.has(pathname) || pathname.startsWith('/white/') || isAppStoreLegalPath(pathname) || whiteController || sheetOpen) return null;
   return (
     <Link
       className="header-account"

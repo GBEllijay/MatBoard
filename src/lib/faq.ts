@@ -46,6 +46,44 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     keywords: 'restore code email entitlement license',
   },
   {
+    id: 'cost',
+    category: 'Purchases and access',
+    question: 'How much does it cost?',
+    paragraphs: [
+      'There are two choices on the purchase page, both billed by card through Stripe: Advantage Unlock, a one-time purchase of US $19.99 that is yours to keep, or Advantage Monthly, US $1.99 per month, which renews automatically each month until you cancel. Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Tax may be added at checkout where the law requires it.',
+    ],
+    links: [{ label: 'Buy Advantage', to: '/buy' }],
+    keywords: 'price cost buy monthly subscription one-time unlock stripe',
+  },
+  {
+    id: 'cancel-monthly',
+    category: 'Purchases and access',
+    question: 'How do I manage or cancel Advantage Monthly?',
+    paragraphs: [
+      'Open the purchase page and choose Manage or cancel. That opens Stripe\'s billing page for the monthly subscription on this device. Canceling stops future charges. You keep access through the end of the period you already paid for. If the button does not find your subscription, email advantageappllc@gmail.com from the address you used to buy.',
+      'If you buy the one-time Unlock while a monthly subscription is active, the monthly subscription is set to cancel at the end of the current billing period. Months already paid are not a credit toward the one-time purchase.',
+    ],
+    links: [{ label: 'Manage or cancel', to: '/buy' }],
+    keywords: 'cancel subscription manage billing stripe stop renew monthly',
+  },
+  {
+    id: 'refund',
+    category: 'Purchases and access',
+    question: 'How do I request a refund?',
+    paragraphs: [
+      'Email advantageappllc@gmail.com from the address you used to buy and tell us what happened. We review each request and may grant a refund at our discretion, and we always honor any refund right that applicable consumer law gives you.',
+    ],
+    keywords: 'refund money back charge',
+  },
+  {
+    id: 'get-help',
+    category: 'Purchases and access',
+    question: 'How do I get help?',
+    paragraphs: ['Visit the Support page or email advantageappllc@gmail.com.'],
+    links: [{ label: 'Support', to: '/support' }],
+    keywords: 'help support contact email',
+  },
+  {
     id: 'round-timer-rest',
     category: 'Scoreboard',
     question: 'How do I skip rest on the round timer?',

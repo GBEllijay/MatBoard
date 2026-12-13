@@ -1,3 +1,4 @@
+import { checkoutTestUrl } from './checkoutTestHost.ts';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import test from 'node:test';
@@ -66,7 +67,7 @@ function withInstructorPrice(fetchImpl: typeof fetch): typeof fetch {
 }
 
 function jsonRequest(url: string, body: unknown): Request {
-  return new Request(url, {
+  return new Request(url.endsWith('/api/checkout') ? checkoutTestUrl(url, body) : url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
@@ -143,32 +144,53 @@ test('omitted product still checks out Advantage White', async () => {
   assert.equal(response.status, 200);
 });
 
-test('PUBLIC_HOST_GATE off still starts non-white checkout on the public host', async () => {
-  const response = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach' }),
-    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white' },
-  );
-  assert.equal(response.status, 503);
-  const body = (await response.json()) as { error: string };
-  assert.match(body.error, /STRIPE_PRICE_INSTRUCTOR/);
+function rawCheckout(url: string, body: unknown): Request {
+  return new Request(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+}
+
+test('the public host never sells edition, Cloud, or extra-profile checkout, gate on or off', async () => {
+  const env = { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', STRIPE_PRICE_INSTRUCTOR: 'price_coach' };
+  for (const gate of [undefined, 'on']) {
+    for (const host of ['advantagebjjtimer.com', 'www.advantagebjjtimer.com', 'matboard.pages.dev']) {
+      for (const body of [
+        { product: 'student' },
+        { product: 'coach' },
+        { product: 'media' },
+        { product: 'pro' },
+        { product: 'pro', cloud: true },
+        { product: 'media', cloud: true },
+        { product: 'extra-profile' },
+      ]) {
+        const response = await handleCheckout(rawCheckout(`https://${host}/api/checkout`, body), { ...env, PUBLIC_HOST_GATE: gate });
+        assert.equal(response.status, 404, `${host} gate=${gate} ${JSON.stringify(body)}`);
+      }
+    }
+  }
 });
 
-test('PUBLIC_HOST_GATE on hides non-white checkout on the public host and still sells White', async () => {
-  const hidden = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'coach' }),
-    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_INSTRUCTOR: 'price_coach', PUBLIC_HOST_GATE: 'on' },
-  );
-  assert.equal(hidden.status, 404);
+test('edition checkout still reaches Stripe config on the alpha host', async () => {
   const alpha = await handleCheckout(
-    jsonRequest('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach' }),
+    rawCheckout('https://alpha.advantagebjjtimer.com/api/checkout', { product: 'coach' }),
     { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', PUBLIC_HOST_GATE: 'on' },
   );
   assert.equal(alpha.status, 503);
-  const white = await handleCheckout(
-    jsonRequest('https://advantagebjjtimer.com/api/checkout', { product: 'white' }),
-    { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', PUBLIC_HOST_GATE: 'on' },
-  );
-  assert.notEqual(white.status, 404);
+  const body = (await alpha.json()) as { error: string };
+  assert.match(body.error, /STRIPE_PRICE_INSTRUCTOR/);
+});
+
+test('the public host still sells the Advantage one-time Unlock and Advantage Monthly, gate on or off', async () => {
+  for (const gate of [undefined, 'on']) {
+    const white = await handleCheckout(
+      rawCheckout('https://advantagebjjtimer.com/api/checkout', { product: 'white' }),
+      { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', PUBLIC_HOST_GATE: gate },
+    );
+    assert.notEqual(white.status, 404);
+    const monthly = await handleCheckout(
+      rawCheckout('https://advantagebjjtimer.com/api/checkout', { product: 'white-monthly' }),
+      { STRIPE_SECRET_KEY: 'sk_test_123', STRIPE_PRICE_WHITE: 'price_white', PUBLIC_HOST_GATE: gate },
+    );
+    assert.notEqual(monthly.status, 404);
+  }
 });
 
 test('Coach checkout is a one-time hosted session', async () => {
@@ -181,9 +203,9 @@ test('Coach checkout is a one-time hosted session', async () => {
     assert.equal(fields.get('allow_promotion_codes'), 'true');
     assert.equal(
       fields.get('success_url'),
-      'https://advantagebjjtimer.com/buy/coach?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      'https://alpha.advantagebjjtimer.com/buy/coach?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     );
-    assert.equal(fields.get('cancel_url'), 'https://advantagebjjtimer.com/buy/coach?checkout=cancel');
+    assert.equal(fields.get('cancel_url'), 'https://alpha.advantagebjjtimer.com/buy/coach?checkout=cancel');
     return new Response(
       JSON.stringify({ id: 'cs_test_coach', url: 'https://checkout.stripe.com/c/pay/cs_test_coach' }),
       { status: 200 },
@@ -221,9 +243,9 @@ test('Pro checkout is the one-time price only until Advantage Cloud is checked',
     assert.equal(fields.get('subscription_data[metadata][product]'), null);
     assert.equal(
       fields.get('success_url'),
-      'https://advantagebjjtimer.com/buy/pro?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      'https://alpha.advantagebjjtimer.com/buy/pro?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     );
-    assert.equal(fields.get('cancel_url'), 'https://advantagebjjtimer.com/buy/pro?checkout=cancel');
+    assert.equal(fields.get('cancel_url'), 'https://alpha.advantagebjjtimer.com/buy/pro?checkout=cancel');
     return new Response(
       JSON.stringify({ id: 'cs_test_pro', url: 'https://checkout.stripe.com/c/pay/cs_test_pro' }),
       { status: 200 },
@@ -708,9 +730,9 @@ test('Student checkout is a one-time hosted session', async () => {
     assert.equal(fields.get('allow_promotion_codes'), 'true');
     assert.equal(
       fields.get('success_url'),
-      'https://advantagebjjtimer.com/buy/student?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+      'https://alpha.advantagebjjtimer.com/buy/student?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     );
-    assert.equal(fields.get('cancel_url'), 'https://advantagebjjtimer.com/buy/student?checkout=cancel');
+    assert.equal(fields.get('cancel_url'), 'https://alpha.advantagebjjtimer.com/buy/student?checkout=cancel');
     return new Response(
       JSON.stringify({ id: 'cs_test_student', url: 'https://checkout.stripe.com/c/pay/cs_test_student' }),
       { status: 200 },
