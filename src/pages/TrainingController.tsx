@@ -20,7 +20,7 @@ import { formatMmSs } from '../lib/format';
 import { fullscreenSupported, requestPageFullscreen } from '../lib/fullscreen';
 import { ROUNDS_FULLSCREEN_STATE, readRoundsDeviceEnv, roundsChipAction, roundsDisplayPath } from '../lib/roundsFullscreen';
 import { trainingUsesAdvantageSkin, visibleTrainingSkin, whiteTimerControllerClass } from '../lib/trainingSkin';
-import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockActionLabel } from '../lib/trainingStore';
+import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockActionLabel, trainingSessionComplete } from '../lib/trainingStore';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { t, tx } from '../i18n/t.ts';
 
@@ -98,9 +98,11 @@ export function TrainingControllerPage() {
           })}
           onComplete={() => resetTrainingSession()}
         >
-          {training.phase === 'work' ? t('timer:work') : t('timer:break')} · {roundLabel}
+          {trainingSessionComplete(training)
+            ? t('timer:sessionComplete')
+            : (training.phase === 'work' ? t('timer:work') : t('timer:break')) + ' · ' + roundLabel}
         </HoldButton>
-        <p className="clock-field-label">{t('timer:roundTime2')}</p>
+        <p className="clock-field-label">{training.phase === 'break' ? t('timer:break') : t('timer:roundTime2')}</p>
         <HoldButton
           className="clock-btn clock-btn--control"
           dataHold="timer"

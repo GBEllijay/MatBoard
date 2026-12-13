@@ -62,6 +62,7 @@
   "increaseLabel": "Aumentar {{label}}",
   "labelSnapPoints": "Pontos de ajuste de {{label}}",
   "done": "Concluir",
+  "sessionComplete": "Sessão concluída",
   "timerSkins": "Temas do cronômetro",
   "backgroundLogo": "Fundo e logo",
   "currentCustomBackground": "Fundo personalizado atual",

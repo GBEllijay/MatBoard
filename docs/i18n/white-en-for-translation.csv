@@ -360,6 +360,7 @@ timer:labelV1,"{{label}}, {{v1}}",WheelPicker · accessibility,
 timer:increaseLabel,Increase {{label}},WheelPicker · accessibility,
 timer:labelSnapPoints,{{label}} snap points,WheelPicker · accessibility,
 timer:done,Done,WheelPicker · primary button,18
+timer:sessionComplete,Session complete,,
 timer:timerSkins,Timer skins,TimerSkinPicker · SkinPicker,
 timer:backgroundLogo,Background & logo,TimerBackdropOptions · chip,17
 timer:currentCustomBackground,Current custom background,TimerBackdropOptions · accessibility,

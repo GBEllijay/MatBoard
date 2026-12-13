@@ -60,3 +60,33 @@
 .ios-round-alert-settings .btn {
   justify-self: start;
 }
+
+/* Sideways phone (Build 24 QA): one slim row along the bottom, below the clock digits,
+   instead of a tall card over the bottom ~40% of the live time. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .ios-round-alert {
+    bottom: calc(0.35rem + var(--safe-b, 0px));
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 2.9rem 0.35rem 0.8rem;
+    border-radius: 14px;
+  }
+
+  .ios-round-alert p {
+    font-size: 0.82rem;
+    line-height: 1.2;
+  }
+
+  .ios-round-alert__actions .btn {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .ios-round-alert__dismiss {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}

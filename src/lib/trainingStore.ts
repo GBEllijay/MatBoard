@@ -76,7 +76,10 @@ export function defaultTraining(): TrainingState {
 }
 
 /** Older saves omit the start and warning switches. Those stay on. */
-export function normalizeStoredTraining(parsed: Partial<TrainingState> | null | undefined): TrainingState {
+export function normalizeStoredTraining(
+  parsed: Partial<TrainingState> | null | undefined,
+  options?: { keepFinished?: boolean },
+): TrainingState {
   const base = defaultTraining();
   if (!parsed) return base;
   const phase: TrainingPhase = parsed.phase === 'break' ? 'break' : 'work';
@@ -89,7 +92,9 @@ export function normalizeStoredTraining(parsed: Partial<TrainingState> | null | 
     typeof parsed.remainingMs === 'number' && Number.isFinite(parsed.remainingMs) ? parsed.remainingMs : period;
   // A finished, stopped clock must not be the next visit's opening state.
   // A running save keeps startedAt so another screen can keep counting.
-  if (!running && remainingMs <= 0) remainingMs = period;
+  // A live snapshot from the other rounds screen keeps its 0:00, so the Display and the
+  // Controller agree that the session finished (Build 24 QA desync).
+  if (!running && remainingMs <= 0 && !options?.keepFinished) remainingMs = period;
   return {
     ...base,
     ...parsed,
@@ -195,7 +200,7 @@ function claimTransition(id: string): boolean {
 /** Apply a clock snapshot from another tab. Ignores an older revision. Does not replay cues. */
 export function applyRemoteTraining(incoming: TrainingState): void {
   if (!incoming || typeof incoming !== 'object') return;
-  const next = normalizeStoredTraining(incoming);
+  const next = normalizeStoredTraining(incoming, { keepFinished: true });
   if (incoming.running === true && typeof incoming.startedAt === 'number') {
     next.running = true;
     next.startedAt = incoming.startedAt;
@@ -224,6 +229,11 @@ export function initTrainingSync(): void {
       /* ignore */
     }
   });
+}
+
+/** Every counted round has run: last work round, stopped at 0:00. Endless sessions never finish. */
+export function trainingSessionComplete(s: TrainingState, now = Date.now()): boolean {
+  return !s.endless && !s.running && s.phase === 'work' && s.currentRound >= s.rounds && remainingTraining(s, now) <= 0;
 }
 
 export function remainingTraining(s: TrainingState, now = Date.now()): number {
@@ -333,6 +343,20 @@ export function toggleTrainingClock(): void {
     return;
   }
   if (!allowIosPreviewStart('training')) return;
+  if (trainingSessionComplete(state)) {
+    // Restart after the last round starts a fresh session from round 1.
+    persist({
+      ...state,
+      phase: 'work',
+      currentRound: 1,
+      running: true,
+      remainingMs: state.workMs,
+      startedAt: Date.now(),
+      warned: false,
+    });
+    playTrainManualStartCue(true);
+    return;
+  }
   const remaining = remainingTraining(state);
   const restarting = remaining <= 0;
   const durationMs = state.phase === 'break' ? state.breakMs : state.workMs;

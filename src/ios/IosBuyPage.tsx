@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { PlayExitMark } from '../components/PlayExitMark';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { setIosWhiteStoreUnlock } from '../lib/entitlement';
 import { IOS_BUY_HERO_ID, IOS_BUY_TILES, type IosBuyTileId } from './buyArt';
@@ -136,8 +137,10 @@ export function IosBuyPage() {
 
   return (
     <main className="home home--white ios-buy" data-layout="b">
+      {/* Never a dead end: locked or unlocked, Back and the logo both go Home (App Review, Build 24 QA). */}
+      <PlayExitMark to="/white" />
       <div className="home__inner">
-        <HomeMark to={unlocked ? '/white' : '/buy'} />
+        <HomeMark to="/white" />
         <article className="ios-buy__sheet">
           <div className="ios-buy__layout">
             <div className="ios-buy__stage">

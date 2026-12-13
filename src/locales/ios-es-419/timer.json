@@ -62,6 +62,7 @@
   "increaseLabel": "Subir {{label}}",
   "labelSnapPoints": "Valores de {{label}}",
   "done": "Listo",
+  "sessionComplete": "Sesión completa",
   "timerSkins": "Temas del temporizador",
   "backgroundLogo": "Fondo y logo",
   "currentCustomBackground": "Fondo personalizado actual",

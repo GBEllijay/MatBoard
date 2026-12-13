@@ -68,3 +68,22 @@ test('no user-facing "Master Carlos" in any locale file', () => {
     d.isDirectory() ? walk(new URL(d.name + '/', u)) : d.name.endsWith('.json') ? [new URL(d.name, u).pathname] : []);
   for (const file of walk(dir)) assert.doesNotMatch(readFileSync(file, 'utf8'), /(Master|Mestre|Maestro)\s+Carlos/i, file);
 });
+
+test('session end: a finished snapshot from the other screen keeps 0:00 (Build 24 QA desync)', async () => {
+  const ts = await import('./trainingStore.ts');
+  const finished = { ...ts.defaultTraining(), rounds: 2, currentRound: 2, phase: 'work' as const, running: false, startedAt: null, remainingMs: 0, endless: false };
+  assert.equal(ts.normalizeStoredTraining(finished, { keepFinished: true }).remainingMs, 0);
+  assert.equal(ts.trainingSessionComplete(ts.normalizeStoredTraining(finished, { keepFinished: true })), true);
+  // A fresh visit still opens on a full clock.
+  assert.ok(ts.normalizeStoredTraining(finished).remainingMs > 0);
+  assert.equal(ts.trainingSessionComplete({ ...finished, endless: true }), false);
+  assert.equal(ts.trainingSessionComplete({ ...finished, currentRound: 1 }), false);
+  assert.equal(ts.trainingSessionComplete({ ...finished, phase: 'break' }), false);
+});
+
+test('sessionComplete is localized in every web and iOS timer locale', () => {
+  for (const loc of ['en', 'es-419', 'pt-BR', 'ja', 'ios-en', 'ios-es-419', 'ios-pt-BR', 'ios-ja']) {
+    const j = JSON.parse(readFileSync(new URL('../locales/' + loc + '/timer.json', import.meta.url), 'utf8'));
+    assert.ok(typeof j.sessionComplete === 'string' && j.sessionComplete.length > 0, loc);
+  }
+});

@@ -47,7 +47,7 @@ import {
 import { timerProgress } from '../skins/polished/timerText';
 import { timerBackdropClasses, timerGymLogoSrc } from '../lib/timerBackdrop';
 import { SkipRestButton } from '../components/SkipRestButton';
-import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock } from '../lib/trainingStore';
+import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingSessionComplete } from '../lib/trainingStore';
 
 export function TrainingPage() {
   const training = useTrainingState();
@@ -103,13 +103,16 @@ export function TrainingPage() {
   const roundLabel = training.endless
     ? t('timer:roundEndless', { current: training.currentRound })
     : t('timer:roundCounted', { current: training.currentRound, rounds: training.rounds });
+  const sessionDone = trainingSessionComplete(training);
   const phaseWord = training.phase === 'work' ? t('timer:work') : t('timer:break');
-  const phaseLine = localeUpper(
-    t('timer:phaseJoin', {
-      phase: training.phase === 'work' ? t('timer:phaseWork') : t('timer:phaseRest'),
-      round: roundLabel,
-    }),
-  );
+  const phaseLine = sessionDone
+    ? localeUpper(t('timer:sessionComplete'))
+    : localeUpper(
+        t('timer:phaseJoin', {
+          phase: training.phase === 'work' ? t('timer:phaseWork') : t('timer:phaseRest'),
+          round: roundLabel,
+        }),
+      );
 
   const onClock = (event: { stopPropagation: () => void }) => {
     event.stopPropagation();
@@ -212,10 +215,12 @@ export function TrainingPage() {
             onTap={onRoundLabel}
             onComplete={() => resetTrainingSession()}
           >
-            {phaseWord} · {roundLabel}
+            {sessionDone ? t('timer:sessionComplete') : phaseWord + ' · ' + roundLabel}
           </HoldButton>
           <div className="training__clock-block">
-          <p className="clock-field-label clock-field-label--display">{t('timer:roundTime2')}</p>
+          <p className="clock-field-label clock-field-label--display">
+            {training.phase === 'break' ? t('timer:break') : t('timer:roundTime2')}
+          </p>
           <HoldButton
             className="training__clock"
             dataHold="timer"
