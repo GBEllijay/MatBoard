@@ -56,3 +56,7 @@ main.tournament.tournament--skin.bskin-calcadao .tournament__actions .chip--on {
 @media (max-aspect-ratio: 3/4) {
   main.tournament.tournament--skin.bskin-calcadao .bracket__champ {box-shadow:0 0 0 4px var(--cream),0 10px 20px rgba(0,0,0,.5)}
 }
+
+/* Bracket art v2 (Design Critic Coach, 12 Dec 2026): full-bleed 1920x1080 art behind the tree. The bracket cards, lines and names keep this skin's own card styling on top. */
+main.tournament.tournament--skin.bskin-calcadao .bskin-deco .bg {inset:0;background:var(--base,#000) url(../art/calcadao.webp) center/cover no-repeat}
+main.tournament.tournament--skin.bskin-calcadao .bskin-deco :is(.xdeco) {display:none}

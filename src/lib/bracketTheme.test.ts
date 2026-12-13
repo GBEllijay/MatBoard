@@ -9,7 +9,10 @@ import {
   BRACKET_THEME_LABELS,
   BRACKET_THEMES,
   DEFAULT_BRACKET_THEME,
+  WHITE_BRACKET_ART_SKINS,
+  WHITE_BRACKET_SKIN_THEMES,
   WHITE_BRACKET_THEME,
+  isWhiteBracketArtSkin,
   bracketThemeOptions,
   getBracketTheme,
   isBracketSkinTheme,
@@ -59,8 +62,9 @@ test('Three Competition skins are registered, labelled, saved, and listed after 
   assert.equal(isCompetitionBracketSkin('podium'), false);
   assert.deepEqual(bracketThemeOptions(false, false, true), ['bright', 'dark', ...COMPETITION_BRACKET_SKINS]);
   assert.deepEqual(bracketThemeOptions(true, true, true), ['bright', 'dark', 'podium', ...COMPETITION_BRACKET_SKINS, ...BRACKET_SKIN_THEMES]);
+  assert.deepEqual(bracketThemeOptions(false, false, true), ['bright', 'dark', ...COMPETITION_BRACKET_SKINS]);
   // Existing skins stay selectable.
-  assert.deepEqual(bracketThemeOptions(true, false), ['bright', 'dark', 'podium']);
+  assert.deepEqual(bracketThemeOptions(true, false), ['bright', 'dark', 'podium', ...WHITE_BRACKET_SKIN_THEMES]);
   setBracketTheme('bright');
 });
 
@@ -102,7 +106,7 @@ test('Podium is listed only when White base skins are open', () => {
   assert.equal(podiumThemeOpen(false), false);
   assert.deepEqual(bracketThemeOptions(false), ['bright', 'dark']);
   assert.equal(podiumThemeOpen(true), true);
-  assert.deepEqual(bracketThemeOptions(true), ['bright', 'dark', 'podium']);
+  assert.deepEqual(bracketThemeOptions(true), ['bright', 'dark', 'podium', ...WHITE_BRACKET_SKIN_THEMES]);
 });
 
 test('visibleBracketTheme falls back when Podium is not allowed or Coach demo is plain', () => {
@@ -115,7 +119,7 @@ test('visibleBracketTheme falls back when Podium is not allowed or Coach demo is
 
 test('Polished bracket skins are listed after the base themes only when polished skins are open', () => {
   assert.equal(BRACKET_SKIN_THEMES.length, 16);
-  assert.deepEqual(bracketThemeOptions(true, false), ['bright', 'dark', 'podium']);
+  assert.deepEqual(bracketThemeOptions(true, false), ['bright', 'dark', 'podium', ...WHITE_BRACKET_SKIN_THEMES]);
   assert.deepEqual(bracketThemeOptions(false, true), ['bright', 'dark', ...BRACKET_SKIN_THEMES]);
   assert.deepEqual(bracketThemeOptions(true, true), ['bright', 'dark', 'podium', ...BRACKET_SKIN_THEMES]);
   for (const slug of BRACKET_SKIN_THEMES) {
@@ -151,4 +155,35 @@ test('Saved keynote bracket theme maps to Stage and rewrites the stored slug', (
   localStorage.setItem(BRACKET_THEME_KEY, 'keynote');
   assert.equal(getBracketTheme(), 'stage');
   assert.equal(localStorage.getItem(BRACKET_THEME_KEY), 'stage');
+});
+
+test('Six bracket art skins are open on White: Brasil, Calçadão, Woodblock, Reggae, Visionary, Mech Battle', () => {
+  assert.deepEqual([...WHITE_BRACKET_ART_SKINS].sort(), ['brasil', 'calcadao', 'mech-battle', 'reggae', 'visionary', 'woodblock']);
+  assert.deepEqual([...WHITE_BRACKET_SKIN_THEMES], ['brasil', 'calcadao', 'woodblock', 'reggae', 'visionary', 'mech-battle']);
+  for (const slug of WHITE_BRACKET_ART_SKINS) {
+    assert.equal(isWhiteBracketArtSkin(slug), true, slug);
+    assert.equal(isBracketSkinTheme(slug), true, slug);
+    // White base skins open: the picker lists the skin and it paints, with no Media Edition door.
+    assert.ok(bracketThemeOptions(true, false, false).includes(slug), slug + ': listed on White');
+    assert.equal(visibleBracketTheme(slug, { whiteBaseSkins: true, polishedSkins: false, competitionSkins: false }), slug, slug + ': paints on White');
+    // White skins closed: falls back to Advantage.
+    assert.equal(visibleBracketTheme(slug, { whiteBaseSkins: false, polishedSkins: false }), 'bright', slug + ': closed');
+    assert.ok(!bracketThemeOptions(false, false, false).includes(slug), slug + ': not listed when White is closed');
+    // Switch to the skin and back to an existing theme.
+    setBracketTheme(slug);
+    assert.equal(getBracketTheme(), slug);
+    setBracketTheme('podium');
+    assert.equal(getBracketTheme(), 'podium');
+  }
+  setBracketTheme('bright');
+});
+
+test('Every other polished bracket skin stays Media Edition and above', () => {
+  const others = BRACKET_SKIN_THEMES.filter((slug) => !isWhiteBracketArtSkin(slug));
+  assert.equal(others.length, 10);
+  for (const slug of others) {
+    assert.ok(!bracketThemeOptions(true, false, false).includes(slug), slug + ': not listed on White');
+    assert.equal(visibleBracketTheme(slug, { whiteBaseSkins: true, polishedSkins: false }), 'bright', slug + ': does not paint on White');
+    assert.equal(visibleBracketTheme(slug, { whiteBaseSkins: true, polishedSkins: true }), slug, slug + ': paints with Media');
+  }
 });

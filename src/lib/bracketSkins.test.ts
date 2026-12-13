@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import test from 'node:test';
 import { BRACKET_SKIN_DECO } from '../skins/bracket/deco.generated.ts';
 import {
@@ -44,13 +44,17 @@ test('all 16 owner-approved bracket skins are registered', () => {
   assert.deepEqual([...BRACKET_SKIN_THEMES], POLISHED_TIMER_SKINS.map((s) => s.slug));
 });
 
+/** The six White art skins ship WebP thumbnails and a full-bleed WebP background. */
+const WHITE_ART = ['brasil', 'calcadao', 'woodblock', 'reggae', 'visionary', 'mech-battle'];
+
 test('every registered skin has bracket styling, art, a thumbnail, a loader and a label', () => {
   for (const { slug, label } of POLISHED_TIMER_SKINS) {
     assert.ok(existsSync(new URL(`skins/${slug}.css`, root)), `${slug}: skins/${slug}.css`);
     assert.match(skinCss(slug), new RegExp(`bskin-${slug}`), `${slug}: css scoped to the skin`);
     assert.ok(BRACKET_SKIN_DECO[slug]?.length > 0, `${slug}: deco art`);
-    assert.ok(existsSync(new URL(`thumbs/${slug}.jpg`, root)), `${slug}: thumbnail`);
-    assert.ok(thumbs.includes(`${slug}.jpg`), `${slug}: thumbnail import`);
+    const ext = WHITE_ART.includes(slug) ? 'webp' : 'jpg';
+    assert.ok(existsSync(new URL(`thumbs/${slug}.${ext}`, root)), `${slug}: thumbnail`);
+    assert.ok(thumbs.includes(`${slug}.${ext}`), `${slug}: thumbnail import`);
     assert.ok(loader.includes(`./skins/${slug}.css`), `${slug}: lazy loader entry`);
     assert.equal(BRACKET_THEME_LABELS[slug], label, `${slug}: picker label matches the timer`);
     assert.ok(BRACKET_SKIN_FLAVOR[slug], `${slug}: flavor`);
@@ -260,4 +264,23 @@ test('the shared bracket toolbar stays Inter at a fixed size on every skin', () 
 test('the preview page does not reuse the scoreboard data-skin hook, so timer CSS cannot restyle the dock', () => {
   assert.doesNotMatch(previewTsx, /data-skin=\{/);
   assert.match(previewTsx, /data-bracket-skin=\{slug\}/);
+});
+
+test('the six White art skins ship a 1920x1080-class WebP background and a 320x180 WebP thumbnail, wired in their skin CSS', () => {
+  for (const slug of WHITE_ART) {
+    const art = new URL(`art/${slug}.webp`, root);
+    assert.ok(existsSync(art), `${slug}: art/${slug}.webp`);
+    assert.ok(statSync(art).size > 20_000 && statSync(art).size < 1_000_000, `${slug}: art size is sensible`);
+    assert.ok(statSync(new URL(`thumbs/${slug}.webp`, root)).size > 2_000, `${slug}: thumbnail`);
+    assert.match(skinCss(slug), new RegExp(`bskin-${slug} \\.bskin-deco \\.bg \\{[^}]*url\\(\\.\\./art/${slug}\\.webp\\)`), `${slug}: css paints the art`);
+    assert.match(skinCss(slug), /center\/cover/, `${slug}: cover, centred`);
+  }
+});
+
+test('the Skins picker check badge sits on the thumbnail corner, clear of the skin name', () => {
+  const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('.kids-skin__thumb.is-on::after'));
+  const rule = block.slice(0, block.indexOf('}'));
+  assert.match(rule, /top:\s*0\.4rem/);
+  assert.doesNotMatch(rule, /bottom:/);
 });
