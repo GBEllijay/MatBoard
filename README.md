@@ -95,7 +95,7 @@ Advantage White is a **one-time $19.99 USD** purchase. An optional two-month lau
 
 The stored purchase record is the buyer email, the session id, the amount, the currency, and the time. Card numbers are not stored. A Stripe session id is recorded once. `GET /api/entitlement` does not reveal that record. A success page unlocks only after `POST /api/checkout-confirm` reads the Stripe session and sees a paid status.
 
-**Free White campaign.** Generate a fresh code with `node --experimental-strip-types scripts/generate-unlock-codes.ts --kind free-white`. Put the printed hash in `CODE_CATALOG` or a per-code KV key. Do not commit the code. The server allows 300 redemptions, 25 per day, 1 per email, and 2 per IP per day. Each redemption lasts 90 days. Email is optional. See `docs/paywall-phase-plan.md`.
+**Free White campaign.** Generate a fresh code with `node --experimental-strip-types scripts/generate-unlock-codes.ts --kind free-white`. Put the printed hash in `CODE_CATALOG` or a per-code KV key. Do not commit the code. The server allows 100 redemptions, 25 per day, 1 per email, and 2 per IP per day. Each redemption lasts 90 days. Email is optional. See `docs/paywall-phase-plan.md`.
 
 ### Dashboard setup (test mode)
 

@@ -47,7 +47,7 @@ export const LEGACY_UNLOCK_AMNESTY_DAYS = 45;
 export const RESTORE_FROM_ADDRESS = 'contact@advantagebjjtimer.com';
 
 /** Free White campaign. Email is optional; IP and total caps still apply. */
-export const FREE_WHITE_TOTAL_CAP = 300;
+export const FREE_WHITE_TOTAL_CAP = 100;
 export const FREE_WHITE_DAILY_CAP = 25;
 export const FREE_WHITE_PER_EMAIL = 1;
 export const FREE_WHITE_PER_IP_PER_DAY = 2;
