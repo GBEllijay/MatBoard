@@ -63,7 +63,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'scoreboard',
     title: 'Live Bout Scoreboard',
-    body: 'A tournament-style scoreboard with a match clock, points, advantages, and penalties. An optional switch on the controller works out penalty advantages, points, and disqualification for you. Turn it off and you call them by hand. The scoreboard is voice-activated with Siri too: say calls like \u201cBlue two on Advantage\u201d to add points, advantages, or penalties, and start, pause, or reset the match clock.',
+    body: 'A tournament-style scoreboard with a match clock, points, advantages, and penalties. An optional switch on the controller works out penalty advantages, points, and disqualification for you. Turn it off and you call them by hand.',
   },
   {
     id: 'timer',
@@ -87,8 +87,8 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   },
   {
     id: 'siri',
-    title: 'Voice-activated with Siri: scoreboard and round timer',
-    body: 'Go hands-free with Siri on both. On the scoreboard, say calls like \u201cBlue two on Advantage\u201d or \u201cBlue advantage on Advantage\u201d to score, record a win or a DQ, undo a call, and start, pause, or reset the match clock. On the round timer, ask Siri to start, pause, resume, reset, or stop it, go to the next round, or skip rest. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
+    title: 'Voice-activated round timer with Siri',
+    body: 'Go hands-free on the round timer. Ask Siri to start, pause, resume, reset, or stop it, go to the next round, or skip rest. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
   },
   {
     id: 'tv',

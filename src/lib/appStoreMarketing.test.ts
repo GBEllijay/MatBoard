@@ -278,7 +278,7 @@ test('search engines may index the marketing page, and Support stays noindex', (
   assert.doesNotMatch(page, /noindex/);
 });
 
-test('the locked hero keeps its original wording, and the lower cards sell Siri for both the scoreboard and the round timer', () => {
+test('the locked hero keeps its original wording, and the lower cards sell Siri for the round timer only', () => {
   // Owner lock (Dec 13 2026): the hero matches the website home page and must not change.
   assert.equal(MARKETING_HEADLINE, 'Voice-activated BJJ scoreboard, round timer, and mock tournament software');
   assert.equal(
@@ -296,39 +296,43 @@ test('the locked hero keeps its original wording, and the lower cards sell Siri 
   for (const verb of ['start', 'pause', 'resume', 'reset', 'stop', 'next round', 'skip rest']) {
     assert.ok(timer.body.toLowerCase().includes(verb), verb);
   }
-  const board = MARKETING_FEATURES.find((f) => f.id === 'scoreboard')!;
-  assert.match(board.body, /scoreboard is voice-activated with Siri/);
-  assert.match(board.body, /Blue two on Advantage/);
   const siri = MARKETING_FEATURES.find((f) => f.id === 'siri')!;
-  assert.match(siri.title, /scoreboard and round timer/i);
-  assert.match(siri.body, /On the scoreboard/);
-  assert.match(siri.body, /On the round timer/);
-  assert.match(siri.body, /Blue two on Advantage/);
+  assert.equal(siri.title, 'Voice-activated round timer with Siri');
+  assert.match(siri.body, /round timer/);
 });
 
-test('scoreboard Siri shortcuts are compiled into the iPhone and iPad app, so the voice claims are true', () => {
-  const swift = read('ios/App/App/AdvantageRoundIntents.swift');
-  for (const marker of [
-    'public struct ScorePointsIntent: AppIntent',
-    'public struct ScoreMarkIntent: AppIntent',
-    'public struct ScoreCallIntent: AppIntent',
-    'public struct ScoreClockIntent: AppIntent',
-    'DisplayRepresentation(title: "Blue two"',
-    'DisplayRepresentation(title: "White advantage")',
-    'DisplayRepresentation(title: "Start the scoreboard clock")',
-    'intent: ScorePointsIntent()',
-    'intent: ScoreClockIntent()',
+test('no lower card claims Siri or voice scores or controls the scoreboard', () => {
+  // Owner correction (Dec 13 2026): Siri in the App Store app runs only the round timer and the rounds.
+  const board = MARKETING_FEATURES.find((f) => f.id === 'scoreboard')!;
+  assert.doesNotMatch(board.title + ' ' + board.body, /siri|voice/i);
+  const lower = [
+    ...MARKETING_FEATURES.flatMap((f) => [f.title, f.body]),
+    ...MARKETING_SHOTS.flatMap((x) => [x.alt, x.caption]),
+    ...MARKETING_ACCESS_BODY,
+  ].join('\n');
+  for (const banned of [
+    /blue two/i,
+    /white two/i,
+    /advantage on advantage/i,
+    /score with siri/i,
+    /scoreboard is voice/i,
+    /scoreboard and round timer/i,
+    /scoreboard clock/i,
+    /match clock\b.*siri|siri.*match clock/i,
+    /on the scoreboard,? say/i,
   ]) {
-    assert.ok(swift.includes(marker), marker);
+    assert.doesNotMatch(lower, banned, String(banned));
   }
-  // The file is part of the app target, with no compile condition around the scoreboard intents.
-  const project = read('ios/App/App.xcodeproj/project.pbxproj');
-  assert.match(project, /AdvantageRoundIntents\.swift in Sources/);
-  assert.doesNotMatch(swift, /^#if/m);
-  // The in-app scoreboard Siri help ships in the iOS web bundle.
-  assert.match(read('src/pages/MatchController.tsx'), /ScoreboardSiriHelp/);
-  assert.match(read('src/ios/siriPhraseHelpCopy.ts'), /Start the scoreboard clock/);
+  // Any lower-card sentence that mentions Siri or voice must be about the round timer or rounds, not scoring.
+  for (const sentence of lower.split(/(?<=[.!?])\s+/)) {
+    if (/\b(siri|voice)\b/i.test(sentence)) {
+      assert.doesNotMatch(sentence, /\b(points?|advantages|penalt(y|ies)|wins?|dq|scor(e|es|ing))\b/i, sentence);
+    }
+  }
+  const page = read('src/pages/AppStoreMarketing.tsx');
+  assert.doesNotMatch(page, /blue two|score with siri/i);
 });
+
 
 test('the Masters card, roster belts, renewal line, and trademark footer say what the paralegal review asked', () => {
   const masters = MARKETING_FEATURES.find((f) => f.id === 'masters')!;
