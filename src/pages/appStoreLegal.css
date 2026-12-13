@@ -26,3 +26,17 @@
     font-size: 1rem;
   }
 }
+
+/* iPad and other large screens (700px wide and 700px tall or more): the legal, FAQ and support text sits on a
+   dark navy panel so it never competes with the mat tiles behind it. Phones are unchanged. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .app-store-legal .home__inner {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 1.4rem 1.8rem 1.8rem;
+    border-radius: 22px;
+    background: rgba(7, 20, 34, 0.9);
+    border: 1px solid rgba(120, 176, 255, 0.22);
+    box-shadow: 0 18px 40px rgba(2, 8, 18, 0.45);
+  }
+}

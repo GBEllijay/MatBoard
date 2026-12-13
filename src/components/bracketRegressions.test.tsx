@@ -1700,7 +1700,7 @@ test('portrait list orders a 16-person bracket and keeps WIN, DQ, SCORE, byes, a
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
   Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
   window.matchMedia = (query: string) => {
-    const matches = query === '(orientation: portrait) and (max-width: 900px)';
+    const matches = query === '(orientation: portrait) and (max-width: 1100px)';
     return {
       matches,
       media: query,
@@ -1971,7 +1971,7 @@ test('every theme switches to every kids skin and back, and Podium stays clickab
   Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
   window.matchMedia = (query: string) =>
     ({
-      matches: query === '(orientation: portrait) and (max-width: 900px)',
+      matches: query === '(orientation: portrait) and (max-width: 1100px)',
       media: query,
       onchange: null,
       addListener() {},
@@ -2100,7 +2100,7 @@ test('landscape readiness is a blank/amber/green left bar with no check mark, an
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: portrait ? 390 : 844 });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: portrait ? 844 : 390 });
     window.matchMedia = (query: string) =>
-      mediaQueryList(portrait && query === '(orientation: portrait) and (max-width: 900px)', query);
+      mediaQueryList(portrait && query === '(orientation: portrait) and (max-width: 1100px)', query);
   };
 
   const slotByName = (root: ParentNode, name: string) =>

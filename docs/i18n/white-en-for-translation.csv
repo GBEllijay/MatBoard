@@ -248,7 +248,7 @@ scoreboard:onYourPhone,On your phone,MatchController · title,40
 scoreboard:casting,Casting,MatchController · title,40
 scoreboard:youCanAlsoCastFromYourPhoneTo,"You can also cast from your phone to the TV with AirPlay or Chromecast when your TV supports it. If the cast looks small, open Display on the TV-side browser and fullscreen there for the clearest board.",MatchController · helper,
 scoreboard:tip,Tip,MatchController · title,40
-scoreboard:runTheBoutOnThisIphoneWhileThe,Run the bout on this iPhone while the TV shows the Display.,MatchController · helper,
+scoreboard:runTheBoutOnThisIphoneWhileThe,Run the bout on this iPhone or iPad while the TV shows the Display.,MatchController · helper,
 scoreboard:useOnePhoneAsControllerAndOneScreen,Use one phone as Controller and one screen as Display. That’s the setup that works best on the mat.,MatchController · helper,
 scoreboard:showOnTheScoreboard,Show on the scoreboard,MatchController · label,
 scoreboard:slidesInAfterAWinOrWhenThe,"Slides in after a win, or when the score passes the total.",MatchController · toast,80
@@ -809,7 +809,7 @@ ios:importBackup,Import backup ,WhiteBackupPage · label,
 ios:back,Back,WhiteBackupPage · Link,
 ios:advantageIsTheAppOnThisIphoneOr,Advantage is the app on this iPhone or iPad.,WhiteHome · helper,
 ios:showTheDisplayOrRoundsOnYourTv,Show the Display or Rounds on your TV with AirPlay screen mirroring.,WhiteHome · helper,
-ios:runTheBoutOnThisIphoneShowThe,Run the bout on this iPhone. Show the Display on your TV with AirPlay screen mirroring.,WhiteHome · helper,
+ios:runTheBoutOnThisIphoneShowThe,Run the bout on this iPhone or iPad. Show the Display on your TV with AirPlay screen mirroring.,WhiteHome · helper,
 ios:youCanTypeACompetitorNameOnThe,"You can type a competitor name on the scoreboard, or pick one from your Bracket Roster.",WhiteHome · helper | glossary: keep the words Bracket Roster,
 ios:advantageUnlockFine,Advantage Unlock is {{price}} one time.,iOS buy · unlock price,
 ios:advantageMonthlyFine,Advantage Monthly is {{price}}. One month. The subscription auto-renews unless you cancel at least 24 hours before the end of the period. Payment is charged to your Apple ID. You can manage or cancel it in Apple ID subscriptions.,iOS buy · monthly price,
