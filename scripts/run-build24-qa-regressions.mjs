@@ -134,6 +134,82 @@ for (const [w, h] of [[844, 390], [390, 844], [375, 667]]) {
   ok((await p.locator('.play-exit, .tier-home').count()) === 0, '/match has no Back or Home overlay');
   await p.context().close();
 }
+
+// ---- Design Critic Coach Build 24 pass ----
+const SKINS = ['Brasil', 'Calçadão', 'Woodblock', 'Reggae', 'Visionary', 'Mech Battle'];
+async function setSkin(p, s) {
+  const m = p.getByRole('button', { name: /Menu/i }); if (await m.count() && await m.first().isVisible()) { await m.first().click(); await p.waitForTimeout(300); }
+  await p.getByRole('button', { name: /^Skins/ }).first().click(); await p.waitForTimeout(400);
+  await p.getByRole('radio', { name: s, exact: true }).click({ force: true }); await p.waitForTimeout(300);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  const hm = p.getByRole('button', { name: /hide menu/i }); if (await hm.count() && await hm.first().isVisible()) { await hm.first().click(); await p.waitForTimeout(300); }
+}
+const overflow = (p) => p.evaluate(() => { const W = innerWidth; let worst = 0; for (const e of document.querySelectorAll('main.tournament *')) { const r = e.getBoundingClientRect(); if (r.width > 0 && getComputedStyle(e).position !== 'fixed' && !e.closest('.bskin-deco') && !e.closest('.bracket-viewport:not(:has(.bracket-list))')) worst = Math.max(worst, r.right - W); } return Math.round(worst); });
+for (const [w, h] of [[390, 844], [375, 667]]) {
+  const p = await page(w, h);
+  await fill(p, 9);
+  for (const s of SKINS) {
+    await setSkin(p, s); await p.waitForTimeout(400);
+    const over = await overflow(p);
+    ok(over <= 1, w + 'x' + h + ' ' + s + ': no card past the right edge (overflow ' + over + 'px)');
+    const head = await p.locator('.bracket-list__head').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    ok(head !== 'rgba(0, 0, 0, 0)' && head !== 'transparent', w + 'x' + h + ' ' + s + ': "Match N" header sits on a readable pill (' + head + ')');
+    if (s === 'Mech Battle' || s === 'Woodblock') await shot(p, 'after-dcc-skin-' + s.replace(/[^A-Za-z]/g, '') + '-' + w + 'x' + h);
+  }
+  await p.context().close();
+}
+{
+  const p = await page(844, 390);
+  await fill(p, 9);
+  // Fresh device: Advantage is the default skin.
+  const adv = await p.locator('.t-match').first().evaluate((e) => e.getBoundingClientRect().width);
+  for (const s of ['Brasil', 'Calçadão']) {
+    await setSkin(p, s); await p.waitForTimeout(400);
+    const wv = await p.locator('.t-match').first().evaluate((e) => e.getBoundingClientRect().width);
+    ok(wv < adv * 1.6, '844x390 ' + s + ': compact tree card ' + Math.round(wv) + 'px (Advantage ' + Math.round(adv) + 'px)');
+    await shot(p, 'after-dcc-landscape-' + s.replace(/[^A-Za-z]/g, '') + '-844x390');
+  }
+  await p.context().close();
+}
+for (const [w, h] of [[844, 390], [375, 667], [390, 844]]) {
+  const p = await page(w, h);
+  await go(p, '/white/brackets?from=white');
+  const m = p.getByRole('button', { name: /Menu/i }); if (await m.count() && await m.first().isVisible()) { await m.first().click(); await p.waitForTimeout(300); }
+  await p.getByRole('button', { name: /^Skins/ }).first().click(); await p.waitForTimeout(600);
+  const back = await rect(p.locator('.play-exit'));
+  const menu = p.locator('.kids-skin__picker');
+  const box = await rect(menu);
+  const title = await rect(p.locator('.kids-skin__heading'));
+  ok(!inter(back, title) && box.y >= back.b - 1, w + 'x' + h + ' Skins menu: THEMES title clear of Back (menu top ' + Math.round(box.y) + ', Back bottom ' + Math.round(back.b) + ')');
+  ok(box.b <= h + 1, w + 'x' + h + ' Skins menu fits on screen (bottom ' + Math.round(box.b) + ')');
+  await shot(p, 'after-dcc-skins-menu-' + w + 'x' + h);
+  await menu.evaluate((e) => { e.scrollTop = e.scrollHeight; }); await p.waitForTimeout(300);
+  const last = await menu.evaluate((e) => { const kids = e.querySelectorAll('button, input, [role=radio]'); const l = kids[kids.length - 1]; const r = l.getBoundingClientRect(); const mr = e.getBoundingClientRect(); return { inside: r.bottom <= mr.bottom + 1 && r.top >= mr.top - 1, txt: (l.innerText || l.getAttribute('aria-label') || '').slice(0, 30) }; });
+  ok(last.inside, w + 'x' + h + ' Skins menu: last control "' + last.txt + '" reachable by scrolling');
+  await p.context().close();
+}
+{
+  const p = await page(390, 844);
+  await go(p, '/buy');
+  const unlockBtn = await p.getByRole('button', { name: /Unlock .*\$|Unlock —|Unlock -/ }).count();
+  ok(unlockBtn === 0, '/buy when already unlocked: no purchase button (' + unlockBtn + ')');
+  await shot(p, 'after-dcc-buy-unlocked-390x844');
+  await p.context().close();
+}
+{
+  const p = await page(390, 844);
+  await go(p, '/training/control');
+  const label = p.getByText(/Start sound/i).first();
+  if (await label.count()) {
+    await label.evaluate((e) => { const r = e.getBoundingClientRect(); window.scrollBy(0, r.top - 12); document.querySelectorAll('*').forEach((n) => { if (n.scrollHeight > n.clientHeight + 4 && getComputedStyle(n).overflowY !== 'visible' && n.contains(e)) n.scrollTop += e.getBoundingClientRect().top - 12; }); });
+    await p.waitForTimeout(300);
+    const back = await rect(p.locator('.play-exit'));
+    const lab = await rect(label);
+    ok(!inter(back, lab), '/training/control scrolled: Back clear of "Start sound"');
+    await shot(p, 'after-dcc-training-control-scrolled-390x844');
+  } else ok(false, '/training/control: "Start sound" not found');
+  await p.context().close();
+}
 await b.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

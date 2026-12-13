@@ -23225,3 +23225,9 @@ body:has(main.home--buy) .header-account {
 main.white-roster.bracket-roster > .play-exit {
   position: absolute;
 }
+
+/* Rounds Controller is a long page: Back rides at the top and scrolls away instead of
+   floating over "Start sound" (Build 24 QA, 390x844). */
+main.controller.training-control > .play-exit {
+  position: absolute;
+}

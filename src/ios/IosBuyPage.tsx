@@ -130,7 +130,8 @@ export function IosBuyPage() {
   const monthlyShown = monthlyPrice ? `${monthlyPrice} per month` : MONTHLY_FALLBACK;
   const priceLine = price || monthlyPrice ? `${unlockShown} / ${monthlyShown} from the App Store` : FALLBACK_PRICE_LINE;
   const showMonthly = !ownsUnlock && !unlocked;
-  const showUnlockOffer = !ownsUnlock;
+  // Already unlocked on this device: no purchase button, unless a monthly subscriber may move to the one-time unlock.
+  const showUnlockOffer = !ownsUnlock && (!unlocked || monthlyActive);
   const hero = IOS_BUY_TILES.find((tile) => tile.id === heroId) ?? IOS_BUY_TILES[1];
 
   return (
