@@ -29,7 +29,8 @@ export function createAppShellNavigation(): (ctx: { request: { mode?: string }; 
 
 /**
  * Network first. A failed, slow (4s), or non-OK response uses the precached
- * index.html from this deploy. Nothing is written to a page cache, so an old
+ * index.html from this deploy. The one exception is the site's own "Page not
+ * found" 404 (marked with x-advantage-not-found), which is shown as-is. Nothing is written to a page cache, so an old
  * HTML file cannot point at chunks a newer deploy removed.
  *
  * The navigation request is fetched as-is, with no RequestInit. Chrome throws
@@ -50,6 +51,8 @@ export const APP_SHELL_HANDLER_SOURCE = `async function appShellHandler({ reques
       }),
     ]);
     if (response && response.ok && !response.redirected) return response;
+    // The site's own "Page not found" answer is a real answer, not a failure.
+    if (response && response.status === 404 && response.headers.get("x-advantage-not-found") === "1") return response;
   } catch {
     /* offline, slow, or the server is gone */
   } finally {
