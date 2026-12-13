@@ -84,11 +84,11 @@ const PRODUCTS = [
 test('the nine polished families in picker order; Calçadão is a timer-only option after Brasil', () => {
   assert.deepEqual(
     POLISHED_SKINS.map((s) => s.label),
-    ['Kids Arcade', 'Kids Sticker', 'Stage', 'Heavy Metal', 'Brasil', 'Woodblock', 'Reggae', 'Psychedelic', 'Visionary', 'Creature Anime', 'Idol Hunters', 'Shinobi Anime', 'Dungeon Quest', 'Mech Battle', 'Arcade Fighter'],
+    ['Kids Arcade', 'Kids Sticker', 'Stage', 'Heavy Metal', 'Brasil', 'Woodblock', 'Reggae', 'Psychedelic', 'Visionary', 'Creature Anime', 'Monster Trackers', 'Shinobi Anime', 'Dungeon Quest', 'Mech Battle', 'Arcade Fighter'],
   );
   assert.deepEqual(
     POLISHED_TIMER_SKINS.map((s) => s.label),
-    ['Kids Arcade', 'Kids Sticker', 'Stage', 'Heavy Metal', 'Brasil', 'Calçadão', 'Woodblock', 'Reggae', 'Psychedelic', 'Visionary', 'Creature Anime', 'Idol Hunters', 'Shinobi Anime', 'Dungeon Quest', 'Mech Battle', 'Arcade Fighter'],
+    ['Kids Arcade', 'Kids Sticker', 'Stage', 'Heavy Metal', 'Brasil', 'Calçadão', 'Woodblock', 'Reggae', 'Psychedelic', 'Visionary', 'Creature Anime', 'Monster Trackers', 'Shinobi Anime', 'Dungeon Quest', 'Mech Battle', 'Arcade Fighter'],
   );
   assert.equal(parseScoreboardSkin('calcadao'), DEFAULT_SCOREBOARD_SKIN, 'no Calçadão scoreboard');
   assert.equal(parseScoreboardSkin('CALCADAO'), DEFAULT_SCOREBOARD_SKIN, 'no Calçadão scoreboard');
@@ -301,7 +301,7 @@ test('Visionary motion runs only when the device allows motion', async () => {
 
 const POSTER = [
   ['creature-anime', 'CREATURE_ANIME', 'Creature Anime'],
-  ['idol-hunters', 'IDOL_HUNTERS', 'Idol Hunters'],
+  ['idol-hunters', 'IDOL_HUNTERS', 'Monster Trackers'],
   ['shinobi-anime', 'SHINOBI_ANIME', 'Shinobi Anime'],
   ['dungeon-quest', 'DUNGEON_QUEST', 'Dungeon Quest'],
   ['mech-battle', 'MECH_BATTLE', 'Mech Battle'],
@@ -359,7 +359,7 @@ test('long names shrink on one line, then wrap, and stop at the floor', () => {
   assert.ok(shinobi.size <= 51);
 });
 
-test('Idol Hunters ships the heart-mic crest and not the rejected crescent', async () => {
+test('Monster Trackers ships the heart-mic crest and not the rejected crescent', async () => {
   const root = new URL('../skins/polished/', import.meta.url);
   const names: string[] = [];
   const walk = async (dir: URL) => {

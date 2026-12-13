@@ -229,7 +229,7 @@ export const STOREFRONT_TIMER_SKINS = [
   { id: 'psychedelic', label: 'Psychedelic', file: 'psychedelic', alt: 'Psychedelic round timer skin at 03:42' },
   { id: 'visionary', label: 'Visionary', file: 'visionary', alt: 'Visionary round timer skin at 03:42' },
   { id: 'creature-anime', label: 'Creature Anime', file: 'creature-anime', alt: 'Creature Anime round timer skin at 03:42' },
-  { id: 'idol-hunters', label: 'Idol Hunters', file: 'idol-hunters', alt: 'Idol Hunters round timer skin at 03:42' },
+  { id: 'idol-hunters', label: 'Monster Trackers', file: 'idol-hunters', alt: 'Monster Trackers round timer skin at 03:42' },
   { id: 'shinobi-anime', label: 'Shinobi Anime', file: 'shinobi-anime', alt: 'Shinobi Anime round timer skin at 03:42' },
   { id: 'dungeon-quest', label: 'Dungeon Quest', file: 'dungeon-quest', alt: 'Dungeon Quest round timer skin at 03:42' },
   { id: 'mech-battle', label: 'Mech Battle', file: 'mech-battle', alt: 'Mech Battle round timer skin at 03:42' },
