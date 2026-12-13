@@ -411,7 +411,17 @@ export function MatchDisplayPage() {
         />
       ) : null}
 
-      {splash ? <OutcomeSplash outcome={splash} name={splashName} /> : null}
+      {splash ? (
+        <OutcomeSplash
+          outcome={splash}
+          name={splashName}
+          board={{
+            easterEggsOn: easterEggActive(match.easterEggs, 'advantage-win', board.showGrandmaster),
+            blue: match.blue,
+            white: match.white,
+          }}
+        />
+      ) : null}
       {cheerStep.show && masterId ? (
         <GrandmasterCheer lines={grandmaster.lines} masterId={forcedMaster ?? masterId} board />
       ) : null}

@@ -1,13 +1,15 @@
-import { outcomeSplashLine, type MatchOutcome } from '../lib/outcomes';
+import { outcomeSplashLine, type MatchOutcome, type SplashBoardContext } from '../lib/outcomes';
 
 type Props = {
   outcome: MatchOutcome;
   name: string;
+  /** Board + Easter egg state, so a 0–0 points, 1–0 advantage win can read "Winner by Advantage". */
+  board?: SplashBoardContext;
 };
 
 /** Fullscreen Match Display splash — gym-TV sized, centered, then the board returns. */
-export function OutcomeSplash({ outcome, name }: Props) {
-  const line = outcomeSplashLine(outcome);
+export function OutcomeSplash({ outcome, name, board }: Props) {
+  const line = outcomeSplashLine(outcome, board);
   if (!line) return null;
 
   return (
