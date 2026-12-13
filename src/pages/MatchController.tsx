@@ -6,6 +6,8 @@ import { ScoreboardSkinPicker } from '../components/ScoreboardSkinPicker';
 import { ScoreboardSkinSwitcher } from '../components/ScoreboardSkinSwitcher';
 import { Sheet } from '../components/Sheet';
 import { OutcomeCalls, OutcomePickSheet, useOutcomeSheet } from '../components/OutcomeCalls';
+import { TrailingPointsWarning } from '../components/TrailingPointsWarning';
+
 import { LinkedBoutBanner } from '../components/LinkedBoutBanner';
 import { PlayExitMark } from '../components/PlayExitMark';
 import { RankChip } from '../components/RankChip';
@@ -47,7 +49,7 @@ import {
   type ScoreKind,
   type Side,
 } from '../lib/matchStore';
-import { needsRefDecision, outcomeSubtitle } from '../lib/outcomes';
+import { needsRefDecision, outcomeSubtitle, isTrailingOnScoreboard } from '../lib/outcomes';
 
 const MATCH_LENGTH_OPTIONS = durationOptions(MATCH_LENGTH_RANGE);
 import { scoreboardSkinClass } from '../lib/scoreboardSkin';
@@ -76,6 +78,7 @@ export function MatchControllerPage() {
   const banner = visibleOutcomeBanner(match);
   const refNeeded = needsRefDecision({ ...match, remainingMs: remaining });
   const outcomeSheet = useOutcomeSheet();
+  const [trailingWarn, setTrailingWarn] = useState<{ side: 'blue' | 'white'; label: string } | null>(null);
 
   useBoutQuerySync();
   useBracketOutcomeReturn();
@@ -355,13 +358,49 @@ export function MatchControllerPage() {
         onClose={outcomeSheet.close}
         onPickWin={(method) => {
           if (!outcomeSheet.sheet) return;
-          declareMatchOutcome(outcomeSheet.sheet.side, { call: 'win', method });
+          const side = outcomeSheet.sheet.side;
+          if (method === 'points' && !match.outcome && isTrailingOnScoreboard(side, match.blue, match.white)) {
+            // Behind on the board: confirm before declaring Winner by Points (accidental tap guard).
+            setTrailingWarn({ side, label: outcomeSheet.sheet.label });
+            outcomeSheet.close();
+            return;
+          }
+          declareMatchOutcome(side, { call: 'win', method });
           outcomeSheet.close();
         }}
         onPickDq={(reason) => {
           if (!outcomeSheet.sheet) return;
           declareMatchOutcome(outcomeSheet.sheet.side, { call: 'dq', reason });
           outcomeSheet.close();
+        }}
+      />
+
+      <TrailingPointsWarning
+        open={Boolean(trailingWarn)}
+        label={trailingWarn?.label ?? ''}
+        scoreLine={
+          trailingWarn
+            ? t('scoreboard:trailingPointsScore', {
+                v0: t('scoreboard:blue'),
+                v1: match.blue.points,
+                v2: t('scoreboard:whiteSide'),
+                v3: match.white.points,
+              }) +
+              (match.blue.advantages || match.white.advantages || match.blue.disadvantages || match.white.disadvantages
+                ? ' · ' +
+                  t('scoreboard:trailingPointsAdvPen', {
+                    v0: match.blue.advantages,
+                    v1: match.white.advantages,
+                    v2: match.blue.disadvantages,
+                    v3: match.white.disadvantages,
+                  })
+                : '')
+            : ''
+        }
+        onCancel={() => setTrailingWarn(null)}
+        onConfirm={() => {
+          if (trailingWarn) declareMatchOutcome(trailingWarn.side, { call: 'win', method: 'points' });
+          setTrailingWarn(null);
         }}
       />
 

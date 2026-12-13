@@ -170,5 +170,10 @@
   "cleanMatBroadcast": "Transmisión limpia",
   "splitFlapPro": "Split-Flap Pro",
   "highContrastDaylight": "Alto contraste de día",
-  "uploadRights": "Sube solo imágenes que sean tuyas o que tengas permiso para usar. Nada de desnudos, acoso ni contenido ilegal, y nada de logos o ilustraciones sobre los que no tengas derechos."
+  "uploadRights": "Sube solo imágenes que sean tuyas o que tengas permiso para usar. Nada de desnudos, acoso ni contenido ilegal, y nada de logos o ilustraciones sobre los que no tengas derechos.",
+  "trailingPointsTitle": "¿Va perdiendo en el marcador?",
+  "trailingPointsBody": "{{v0}} va perdiendo en el marcador en este momento. ¿Declarar ganador por puntos de todos modos?",
+  "trailingPointsConfirm": "Declarar de todos modos",
+  "trailingPointsScore": "{{v0}} {{v1}} · {{v2}} {{v3}}",
+  "trailingPointsAdvPen": "Ventajas {{v0}}–{{v1}} · Penalizaciones {{v2}}–{{v3}}"
 }

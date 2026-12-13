@@ -3,5 +3,10 @@
   "runATournamentStyleMatchOpenScoreboardOn": "Haz un combate estilo torneo. Abre el marcador en un ordenador conectado a la TV, o controla desde tu teléfono y transmite.",
   "scoreboardOpenedInANewWindowOnThis": "El marcador se abrió en una ventana nueva en este ordenador. Presiona F ahí para pantalla completa.",
   "resetScores": "Restablecer puntuaciones",
-  "slidesInAfterAWinOrWhenThe": "Aparece tras una victoria o cuando la puntuación pasa el total."
+  "slidesInAfterAWinOrWhenThe": "Aparece tras una victoria o cuando la puntuación pasa el total.",
+  "trailingPointsTitle": "¿Va perdiendo en el marcador?",
+  "trailingPointsBody": "{{v0}} va perdiendo en el marcador en este momento. ¿Declarar ganador por puntos de todos modos?",
+  "trailingPointsConfirm": "Declarar de todos modos",
+  "trailingPointsScore": "{{v0}} {{v1}} · {{v2}} {{v3}}",
+  "trailingPointsAdvPen": "Ventajas {{v0}}–{{v1}} · Penalizaciones {{v2}}–{{v3}}"
 }

@@ -4,5 +4,10 @@
   "scoreboardOpenedInANewWindowOnThis": "El marcador se abrió en una ventana nueva en este ordenador. Presiona F ahí para pantalla completa.",
   "resetScores": "Restablecer puntuaciones",
   "slidesInAfterAWinOrWhenThe": "Aparece tras una victoria o cuando la puntuación pasa el total.",
-  "gymTvHelp": "Conecta un ordenador o un stick a la TV (o usa el navegador de la TV si tiene). Abre Advantage y ve a <display>Pantalla</display> / la pantalla del marcador. Presiona <fkey>F</fkey> (o usa el control de pantalla completa) para que el marcador llene la TV."
+  "gymTvHelp": "Conecta un ordenador o un stick a la TV (o usa el navegador de la TV si tiene). Abre Advantage y ve a <display>Pantalla</display> / la pantalla del marcador. Presiona <fkey>F</fkey> (o usa el control de pantalla completa) para que el marcador llene la TV.",
+  "trailingPointsTitle": "¿Va perdiendo en el marcador?",
+  "trailingPointsBody": "{{v0}} va perdiendo en el marcador en este momento. ¿Declarar ganador por puntos de todos modos?",
+  "trailingPointsConfirm": "Declarar de todos modos",
+  "trailingPointsScore": "{{v0}} {{v1}} · {{v2}} {{v3}}",
+  "trailingPointsAdvPen": "Ventajas {{v0}}–{{v1}} · Penalizaciones {{v2}}–{{v3}}"
 }
