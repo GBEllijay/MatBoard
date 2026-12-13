@@ -236,6 +236,14 @@ export function trainingSessionComplete(s: TrainingState, now = Date.now()): boo
   return !s.endless && !s.running && s.phase === 'work' && s.currentRound >= s.rounds && remainingTraining(s, now) <= 0;
 }
 
+/** Stopped part-way through a round or break: not a fresh clock, not a finished session. */
+export function trainingClockPaused(s: TrainingState, now = Date.now()): boolean {
+  if (s.running || trainingSessionComplete(s, now)) return false;
+  const remaining = remainingTraining(s, now);
+  const period = s.phase === 'break' ? s.breakMs : s.workMs;
+  return remaining > 0 && remaining < period;
+}
+
 export function remainingTraining(s: TrainingState, now = Date.now()): number {
   if (!s.running || s.startedAt == null) return s.remainingMs;
   return Math.max(0, s.remainingMs - (now - s.startedAt));

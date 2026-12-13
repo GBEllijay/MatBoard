@@ -102,6 +102,14 @@ export function RoundEndAlertHost() {
     };
   }, []);
 
+  // While the card is up, controller pages get room under their last control (Build 25 QA).
+  useEffect(() => {
+    if (!card) return;
+    const root = document.documentElement;
+    root.classList.add('round-alert-open');
+    return () => root.classList.remove('round-alert-open');
+  }, [card]);
+
   if (!card) return null;
 
   const close = () => {

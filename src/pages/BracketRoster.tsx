@@ -87,6 +87,8 @@ export function BracketRosterPage() {
   const [draft, setDraft] = useState<Draft>(blankDraft);
   const [addError, setAddError] = useState('');
   const [fileNote, setFileNote] = useState('');
+  const [fillNote, setFillNote] = useState('');
+  const fillNoteRef = useRef<HTMLParagraphElement>(null);
   const [readyNote, setReadyNote] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(blankDraft);
@@ -317,6 +319,10 @@ export function BracketRosterPage() {
     };
   }, [roster.entries.length]);
 
+  useEffect(() => {
+    if (fillNote) fillNoteRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [fillNote]);
+
   const jumpToLetter = (letter: string) => {
     const target = listRef.current?.querySelector<HTMLElement>(`[data-roster-letter="${letter}"]`);
     if (!target) return;
@@ -331,6 +337,9 @@ export function BracketRosterPage() {
   };
 
   const checkedCount = roster.entries.filter((entry) => entry.checkedIn).length;
+  useEffect(() => {
+    if (checkedCount >= 2) setFillNote('');
+  }, [checkedCount]);
   const readyCount = roster.entries.filter((entry) => entry.ready).length;
 
   const fillBracket = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -339,9 +348,11 @@ export function BracketRosterPage() {
     const placed = seedWhiteBracketFromRoster(undefined, { entries: listed, shuffle: shuffleFill });
     if (placed < 2) {
       event.preventDefault();
-      setFileNote(t('brackets:checkInAtLeastTwoPeopleToFill'));
+      // Right under the buttons, so it is seen without scrolling (Build 25 QA: it used to sit far below).
+      setFillNote(checkedCount === 0 ? t('brackets:fillNobodyCheckedIn') : t('brackets:checkInAtLeastTwoPeopleToFill'));
       return;
     }
+    setFillNote('');
     setFileNote(t('roster:placedOnBracket', { count: placed }));
   };
 
@@ -568,6 +579,11 @@ export function BracketRosterPage() {
         >
           {t('brackets:weighIns')}</button>
         <p className="bracket-roster__checked" role="status">{checkedCount} {t('brackets:checkedIn')} · {readyCount} {t('brackets:readyNow')}</p>
+        {fillNote ? (
+          <p ref={fillNoteRef} className="bracket-roster__fill-note" role="alert" data-fill-note>
+            {fillNote}
+          </p>
+        ) : null}
         {readyNote ? (
           <p className="bracket-roster__ready-note" role="status">
             {readyNote}

@@ -47,7 +47,7 @@ import {
 import { timerProgress } from '../skins/polished/timerText';
 import { timerBackdropClasses, timerGymLogoSrc } from '../lib/timerBackdrop';
 import { SkipRestButton } from '../components/SkipRestButton';
-import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingSessionComplete } from '../lib/trainingStore';
+import { remainingTraining, resetTrainingPeriod, resetTrainingSession, toggleTrainingClock, trainingClockPaused, trainingSessionComplete } from '../lib/trainingStore';
 
 export function TrainingPage() {
   const training = useTrainingState();
@@ -104,6 +104,9 @@ export function TrainingPage() {
     ? t('timer:roundEndless', { current: training.currentRound })
     : t('timer:roundCounted', { current: training.currentRound, rounds: training.rounds });
   const sessionDone = trainingSessionComplete(training);
+  // Paused mid-round (not a fresh clock, not finished): same convention as the Match Display.
+  // Heavy Metal draws its own PAUSED tag on the meter, so it does not get a second one.
+  const clockPaused = trainingClockPaused(training) && polished !== 'heavy-metal';
   const phaseWord = training.phase === 'work' ? t('timer:work') : t('timer:break');
   const phaseLine = sessionDone
     ? localeUpper(t('timer:sessionComplete'))
@@ -179,6 +182,11 @@ export function TrainingPage() {
           onToggle={() => void fs.toggle()}
         />
       </div>
+      {clockPaused ? (
+        <button type="button" className="training__paused" onClick={onClock}>
+          {localeUpper(t('scoreboard:clockPaused'))}
+        </button>
+      ) : null}
       {polished ? (
         <PolishedTimer
           slug={polished}

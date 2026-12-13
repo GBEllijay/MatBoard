@@ -240,5 +240,6 @@
   "rosterFillCount_one": "Preencher chave coloca {{count}} atleta com check-in desta lista.",
   "rosterFillCount_other": "Preencher chave coloca {{count}} atletas com check-in desta lista.",
   "rosterFillCount_many": "Preencher chave coloca {{count}} atletas com check-in desta lista.",
-  "rosterNoMatch": "Ninguém no Bracket Roster corresponde a esses filtros."
+  "rosterNoMatch": "Ninguém no Bracket Roster corresponde a esses filtros.",
+  "fillNobodyCheckedIn": "Ninguém fez check-in ainda. Faça check-in dos competidores (ou toque em Check-in geral) e depois toque em Montar chave."
 }
