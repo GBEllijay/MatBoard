@@ -135,6 +135,7 @@ import { isSignedSeatInvite } from './lib/seatSunset';
 import { shortInviteCodeFromPath } from './lib/seatShortInvite';
 import { ProLockedPage } from './pages/ProLocked';
 import { BuyCoachPage, BuyMediaPage, BuyProPage, BuyStudentPage } from './pages/BuyTier';
+import { EDITION_SALES_OPEN } from './lib/purchaseScope';
 import { BuyWhitePage } from './pages/BuyWhite';
 import { BackupPage } from './pages/Backup';
 import { BuyInstructorEditionPage, BuyProEditionPage, BuyStudentEditionPage } from './pages/BuyEdition';
@@ -570,33 +571,49 @@ export default function App() {
       <Route
         path="/buy/student"
         element={
-          <BuyStudentRoute>
-            <BuyStudentPage />
-          </BuyStudentRoute>
+          EDITION_SALES_OPEN ? (
+            <BuyStudentRoute>
+              <BuyStudentPage />
+            </BuyStudentRoute>
+          ) : (
+            <Navigate to="/editions/student" replace />
+          )
         }
       />
       <Route
         path="/buy/coach"
         element={
-          <CoachRoute>
-            <BuyCoachPage />
-          </CoachRoute>
+          EDITION_SALES_OPEN ? (
+            <CoachRoute>
+              <BuyCoachPage />
+            </CoachRoute>
+          ) : (
+            <Navigate to="/editions/instructor" replace />
+          )
         }
       />
       <Route
         path="/buy/media"
         element={
-          <BuyMediaRoute>
-            <BuyMediaPage />
-          </BuyMediaRoute>
+          EDITION_SALES_OPEN ? (
+            <BuyMediaRoute>
+              <BuyMediaPage />
+            </BuyMediaRoute>
+          ) : (
+            <Navigate to="/editions/media" replace />
+          )
         }
       />
       <Route
         path="/buy/pro"
         element={
-          <BuyProRoute>
-            <BuyProPage />
-          </BuyProRoute>
+          EDITION_SALES_OPEN ? (
+            <BuyProRoute>
+              <BuyProPage />
+            </BuyProRoute>
+          ) : (
+            <Navigate to="/editions/pro" replace />
+          )
         }
       />
       <Route

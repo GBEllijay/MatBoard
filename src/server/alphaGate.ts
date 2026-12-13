@@ -10,9 +10,8 @@
  * Off is the default, so every page and API the live site serves today still
  * gets through. On limits that host to the scoreboard allowlist.
  *
- * matboard.pages.dev is not this gate. It stays a full public site, matching
- * the live host today. Gating that address is an owner TODO (see
- * docs/alpha-subdomain.md).
+ * matboard.pages.dev (the bare production alias) gets the same public gate as
+ * advantagebjjtimer.com, plus noindex so search engines keep only the real domain.
  */
 import {
   ALPHA_SITE_ORIGIN,
@@ -20,7 +19,9 @@ import {
   editionSiteOrigin,
   hasPublicHostGateCookie,
   isPreviewPagesHost,
+  normalizeHost,
   parsePreviewHostOverride,
+  PRODUCTION_PAGES_HOST,
   previewHostCookie,
   publicHostGateCookie,
   siteFaceFromRequest,
@@ -325,7 +326,10 @@ export async function handleHostGate(
     } else {
       response = notFoundPageResponse();
     }
-    return withPublicGateCookie(response, request, enabled);
+    response = withPublicGateCookie(response, request, enabled);
+    // The bare Pages alias is a public face, but only the real domain belongs in search.
+    if (normalizeHost(url.hostname) === PRODUCTION_PAGES_HOST) return withNoindex(response);
+    return response;
   }
 
   // Previews without an override, localhost, and other hosts: no gate yet.
