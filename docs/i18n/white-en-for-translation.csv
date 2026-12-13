@@ -108,6 +108,7 @@ common:featureMockBrackets,Mock Tournament Brackets with Bracket Roster,Buy page
 common:featureInstall,Installs on Phone or Desktop from your browser — Add to Home Screen or Install.,Buy page · feature. Website only.,120
 common:featureCast,Easily cast the scoreboard or timer to a TV or monitor.,Buy page · feature,80
 common:featureMusic,Keep a music app playing while you train.,Buy page · feature,80
+common:featureVoiceActivated,Voice-activated round timer control.,,
 common:none,None,Match controller · start-signal chip,
 common:tournament,Tournament,Bracket · headline pill default,
 scoreboard:winMethod_submission,Submission,Scoreboard · outcome button,18
@@ -786,10 +787,13 @@ ios:privacyPolicy,Privacy Policy,IosFooter · Link,
 ios:termsOfUse,Terms of Use,IosFooter · Link,
 ios:advantageBjjScoreboard,Advantage BJJ Scoreboard,IosBuyPage · title,40
 ios:bjjScoreboardRoundTimerAndMockTournamentSoftware,"BJJ scoreboard, round timer, and mock tournament software",IosBuyPage · shared label,
+ios:voiceActivatedBjjScoreboardRoundTimerAndMock,"Voice-activated BJJ scoreboard, round timer, and mock tournament software",,
 ios:included,Included,IosBuyPage · accessibility,40
 ios:advantageUnlock,Advantage Unlock,IosBuyPage · title,40
+ios:buyAdvantage,Buy Advantage,,
 ios:unlockAdvantageBjjScoreboardUnlockshown,Unlock Advantage BJJ Scoreboard — {{unlockShown}},IosBuyPage · primary button,34
 ios:advantageMonthly,Advantage Monthly,IosBuyPage · title,40
+ios:monthlySubscription,Monthly Subscription,,
 ios:advantageMonthlyMonthlyshown,Advantage Monthly — {{monthlyShown}},IosBuyPage · primary button,36
 ios:advantageBjjScoreboardIsUnlockedOnThisDevice,Advantage BJJ Scoreboard is unlocked on this device.,IosBuyPage · helper,
 ios:open,Open,IosBuyPage · Link,
@@ -826,6 +830,8 @@ ios:buyIncludedScoreboard,Tournament Style BJJ Scoreboard,,
 ios:buyIncludedTimer,Fully Customizable Round Timer,,
 ios:buyIncludedBrackets,Mock Tournament Brackets with Bracket Roster,glossary: keep the words Bracket Roster,
 ios:buyFeatureDevice,Runs on this iPhone or iPad.,,
+ios:buyFeatureVoice,Voice-activated round timer control.,,
+ios:buyFeatureSiri,Works with Siri voice commands.,,
 ios:buyFeatureAirplay,Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring.,,
 ios:buyFeatureMusic,Keep a music app playing while you train.,,
 ios:buyTileScoreboard,Scoreboard,,

@@ -106,6 +106,7 @@
   "featureInstall": "Se instala en el teléfono o la computadora desde tu navegador: Agregar a pantalla de inicio o Instalar.",
   "featureCast": "Transmite fácilmente el marcador o el temporizador a una TV o monitor.",
   "featureMusic": "Deja tu app de música sonando mientras entrenas.",
+  "featureVoiceActivated": "Control del temporizador de rounds por activación por voz.",
   "none": "Ninguno",
   "tournament": "Torneo",
   "termsOfService": "Términos del servicio"

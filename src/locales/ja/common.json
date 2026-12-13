@@ -106,6 +106,7 @@
   "featureInstall": "ブラウザからスマートフォンやパソコンにインストール。「ホーム画面に追加」または「インストール」を選ぶだけです。",
   "featureCast": "スコアボードやタイマーをテレビやモニターにかんたんにキャスト。",
   "featureMusic": "練習中も音楽アプリを流したまま使えます。",
+  "featureVoiceActivated": "ラウンドタイマーを音声で操作できます。",
   "none": "なし",
   "tournament": "トーナメント",
   "termsOfService": "サービス利用規約"

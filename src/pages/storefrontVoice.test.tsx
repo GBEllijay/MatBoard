@@ -127,7 +127,7 @@ test('the rest of the hero card is unchanged', () => {
   assert.equal(text.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
   assert.equal(
     text.querySelector('.sfh-lead')?.textContent,
-    'Your Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.',
+    'Your Voice-activated Scoreboard, Round Timer and Mock Tournament Software. Cast to your TV from your phone or PC.',
   );
   assert.equal(text.querySelector('.sfh-fine')?.textContent, 'One-time purchase. Yours to keep.');
   assert.equal(text.querySelector('.sfh-or')?.textContent, 'or');
@@ -170,7 +170,7 @@ test('every existing homepage control still renders and points where it did', ()
   const page = mount(<StorefrontPage />);
   const host = page.host;
   assert.equal(host.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
-  assert.match(host.querySelector('.sfh-lead')?.textContent ?? '', /Your Scoreboard, Round Timer and Mock Tournament Software\. Cast to your TV from your phone or PC\./);
+  assert.match(host.querySelector('.sfh-lead')?.textContent ?? '', /Your Voice-activated Scoreboard, Round Timer and Mock Tournament Software\. Cast to your TV from your phone or PC\./);
   assert.equal(host.querySelector('.sfh-voice-title')?.textContent, HEADLINE);
   assert.equal(host.querySelector('.sfh-voice-sub')?.textContent, SUB);
   assert.equal(host.querySelector('.sfh-sub'), null);

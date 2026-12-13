@@ -60,7 +60,7 @@ export const STOREFRONT_PLAY_STORE_LABEL = 'Get it on Google Play';
 
 export const STOREFRONT_HERO = {
   title: 'Win by Advantage.',
-  leadBeforeBreak: 'Your Scoreboard, Round Timer and Mock Tournament Software.',
+  leadBeforeBreak: 'Your Voice-activated Scoreboard, Round Timer and Mock Tournament Software.',
   leadAfterBreak: 'Cast to your TV from your phone or PC.',
   fine: 'One-time purchase. Yours to keep.',
   clock: '05:00',

@@ -69,7 +69,7 @@ test('/buy: White checkout stays; other products are hidden until they are for s
   assert.deepEqual(higher(m.host), []);
   assert.equal(m.host.querySelector('[data-higher-tiers]'), null);
   const head = m.host.querySelector('.buy__card--belt');
-  assert.equal(head?.querySelector('.buy__subtitle')?.textContent, 'BJJ scoreboard, round timer, and mock tournament software');
+  assert.equal(head?.querySelector('.buy__subtitle')?.textContent, 'Voice-activated BJJ scoreboard, round timer, and mock tournament software');
   assert.match(head?.textContent ?? '', /Advantage BJJ Scoreboard[\s\S]*mock tournament software[\s\S]*\$19\.99/);
   assert.doesNotMatch(head?.textContent ?? '', /Bracket Roster/);
   assert.equal(m.host.querySelector('[data-tier="pro-cloud"]'), null);
