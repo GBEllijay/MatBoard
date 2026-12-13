@@ -109,3 +109,21 @@ test('new and edited voice strings are translated in pt-BR, es-419, es-ES and ja
     assert.match(json(p)[sub], /asaltos/, p);
   }
 });
+
+test('iPhone /buy explains the 3 shared free sessions before payment is required (owner, Dec 13 2026)', () => {
+  const line = 'The app allows 3 free sessions of the Live Bout Scoreboard or Round Timer before payment is required. Brackets, Bracket Roster, and Backup need a purchase.';
+  assert.equal(json('src/locales/en/ios.json')['3FreeSessionsOfTheLiveBoutScoreboard'], line);
+  assert.equal(json('src/locales/ios-en/ios.json')['3FreeSessionsOfTheLiveBoutScoreboard'], line);
+  assert.match(read('src/ios/IosBuyPage.tsx'), /t\('ios:3FreeSessionsOfTheLiveBoutScoreboard'\)/);
+  // One shared counter for both screens, so "or" is accurate.
+  assert.match(read('src/ios/previewSessions.ts'), /IOS_PREVIEW_SESSION_LIMIT = 3/);
+  for (const pre of ['', 'ios-']) {
+    for (const loc of ['pt-BR', 'es-419', 'ja']) {
+      const v = json(`src/locales/${pre}${loc}/ios.json`)['3FreeSessionsOfTheLiveBoutScoreboard'];
+      assert.ok(v && /Bracket Roster/.test(v) && !/free sessions/.test(v), `${pre}${loc} translated`);
+    }
+  }
+  for (const p of ['src/locales/es-ES/ios.json', 'src/locales/ios-es-ES/ios.json']) {
+    assert.match(json(p)['3FreeSessionsOfTheLiveBoutScoreboard'], /temporizador de asaltos/, p);
+  }
+});

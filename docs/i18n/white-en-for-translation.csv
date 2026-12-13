@@ -797,7 +797,7 @@ ios:monthlySubscription,Monthly Subscription,,
 ios:advantageMonthlyMonthlyshown,Advantage Monthly — {{monthlyShown}},IosBuyPage · primary button,36
 ios:advantageBjjScoreboardIsUnlockedOnThisDevice,Advantage BJJ Scoreboard is unlocked on this device.,IosBuyPage · helper,
 ios:open,Open,IosBuyPage · Link,
-ios:3FreeSessionsOfTheLiveBoutScoreboard,"3 free sessions of the Live Bout scoreboard and Rounds timer. Brackets, Bracket Roster, and Backup need a purchase.",IosBuyPage · helper | glossary: keep the words Bracket Roster,
+ios:3FreeSessionsOfTheLiveBoutScoreboard,"The app allows 3 free sessions of the Live Bout Scoreboard or Round Timer before payment is required. Brackets, Bracket Roster, and Backup need a purchase.",IosBuyPage · helper | glossary: keep the words Bracket Roster,
 ios:advantageMonthlyIsActiveItAutoRenewsUntil,Advantage Monthly is active. It auto-renews until you cancel in Apple ID settings.,IosBuyPage · helper,
 ios:restorePurchases,Restore Purchases,IosBuyPage · secondary button,24
 ios:manageSubscriptions,Manage subscriptions,IosBuyPage · a,
