@@ -47,7 +47,24 @@ const NON_KEYBOARD_INPUT_TYPES = new Set([
   'submit',
 ]);
 
-const FOCUS_RETRY_MS = [70, 220, 420, 700];
+/**
+ * Follow-up passes while the keyboard animates open. Fewer, later passes than
+ * before: on iOS WKWebView each scroll during the slide-up can steal the tap
+ * that is focusing a bracket slot, so the first tap looked dead.
+ */
+export const FOCUS_RETRY_MS = [180, 520] as const;
+
+/**
+ * A follow-up pass runs only while the same field still has focus, the person
+ * has not scrolled away, and no finger is down (a tap in progress must land first).
+ */
+export function shouldRetryFocusReveal(input: {
+  stillFocused: boolean;
+  userScrolled: boolean;
+  pointerDown: boolean;
+}): boolean {
+  return input.stillFocused && !input.userScrolled && !input.pointerDown;
+}
 
 export type RevealMode = 'focus' | 'viewport';
 export type RevealMove = 'center' | 'into-band' | 'none';
@@ -507,7 +524,15 @@ export function installKeepFocusedFieldVisible(): () => void {
     for (const delay of FOCUS_RETRY_MS) {
       const id = window.setTimeout(() => {
         timers.delete(id);
-        if (userScrolled) return;
+        if (
+          !shouldRetryFocusReveal({
+            stillFocused: Boolean(active) && document.activeElement === active,
+            userScrolled,
+            pointerDown: gesture !== null,
+          })
+        ) {
+          return;
+        }
         run('focus');
       }, delay);
       timers.add(id);

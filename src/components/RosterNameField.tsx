@@ -24,6 +24,12 @@ import { t, tx } from '../i18n/t.ts';
 
 type NameList = 'competitor' | 'white' | 'student';
 
+/** What a picker close writes back when nothing was picked: the typed text, trimmed of stray spaces at the ends. */
+export function keepTypedOnClose(query: string, current: string): string {
+  if (query === current) return current;
+  return query.trim() ? query.trim() : '';
+}
+
 type Props = {
   id?: string;
   value: string;
@@ -95,8 +101,11 @@ export function RosterNameField({
         // the previous name. White previously skipped onChange on close, so
         // deleting the name and hitting Close put the old name back.
         applyDefaultName();
-      } else if (!whiteNames) {
-        onChange(query);
+      } else {
+        // A name typed in the picker and left without tapping a suggestion or
+        // Use this name (backdrop, Escape, Close) still lands in the field.
+        // White bracket slots and the White scoreboard keep it too.
+        onChange(keepTypedOnClose(query, value));
       }
     }
     // The sheet blurs its field as it closes. Swallow that blur so a cleared

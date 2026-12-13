@@ -16,6 +16,7 @@ import { inputTypeUsesKeyboard } from '../lib/keepFieldVisible';
 import { useCurrentSeat } from '../components/SeatSessionBar';
 import { useCoachUnlocked } from '../hooks/useCoachUnlocked';
 import { usePlayFullscreen } from '../hooks/usePlayFullscreen';
+import { bracketMenuAfterFullscreen } from '../lib/bracketMenuReturn';
 import { useProUnlocked } from '../hooks/useProUnlocked';
 import { useToolboxParent } from '../hooks/useToolboxParent';
 import { useVisibleViewportHeight } from '../hooks/useVisibleViewportHeight';
@@ -241,6 +242,8 @@ export function TournamentPage() {
   // True only when Hide menu itself asked for fullscreen. A fullscreen carried
   // over from the scoreboard is closed on arrival and must not pop the menu open.
   const enteredFullscreenHere = useRef(false);
+  // True while this page closes fullscreen itself (arrival, Exit). That close is not a request for the menu.
+  const closingFullscreen = useRef(false);
   const [namesOpen, setNamesOpen] = useState(false);
   const [sizeOpen, setSizeOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -359,6 +362,10 @@ export function TournamentPage() {
   // The scoreboard enters fullscreen from the Score tap. Coming back must not
   // keep that fullscreen, or Skin stays disabled until a reload.
   useEffect(() => {
+    closingFullscreen.current = true;
+    enteredFullscreenHere.current = false;
+    sawFullscreen.current = false;
+    setMenuHidden(true);
     void fs.exit();
   }, [fs.exit]);
 
@@ -366,11 +373,14 @@ export function TournamentPage() {
     setMenuHidden(true);
     if (fs.supported && !fs.active) {
       enteredFullscreenHere.current = true;
-      void fs.enter();
+      void fs.enter().then((on) => {
+        if (!on) enteredFullscreenHere.current = false;
+      });
     }
   };
 
   const showBracketMenu = () => {
+    closingFullscreen.current = true;
     setMenuHidden(false);
     void fs.exit();
   };
@@ -389,19 +399,20 @@ export function TournamentPage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Leaving fullscreen brings the menu back only when this visit's own Hide menu
+  // asked for that fullscreen and the person left it (Escape). A fullscreen carried
+  // over from the scoreboard, or one this page closes itself, never reopens it.
   useEffect(() => {
-    if (fs.active) {
-      if (enteredFullscreenHere.current) {
-        sawFullscreen.current = true;
-        setMenuHidden(true);
-      }
-      return;
-    }
-    if (sawFullscreen.current) {
-      sawFullscreen.current = false;
-      enteredFullscreenHere.current = false;
-      setMenuHidden(false);
-    }
+    const next = bracketMenuAfterFullscreen({
+      active: fs.active,
+      enteredHere: enteredFullscreenHere.current,
+      sawFullscreen: sawFullscreen.current,
+      closingOnPurpose: closingFullscreen.current,
+    });
+    sawFullscreen.current = next.sawFullscreen;
+    enteredFullscreenHere.current = next.enteredHere;
+    if (!fs.active) closingFullscreen.current = false;
+    if (next.showMenu) setMenuHidden(false);
   }, [fs.active]);
 
   const onBoardPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
@@ -409,6 +420,7 @@ export function TournamentPage() {
   };
 
   const exitBoard = () => {
+    closingFullscreen.current = true;
     void fs.exit().finally(() => {
       navigate(exitPath);
     });
@@ -1477,7 +1489,7 @@ function SlotRow({
   const otherName = slotName(tournament, slotId(matchId, side === 'a' ? 'b' : 'a'));
   const sent = result && linked?.linkedStudentId ? studentBout(side, result) : null;
   const [sheet, setSheet] = useState<OutcomeCall | null>(null);
-  const label = name.trim() || (openBye ? 'BYE' : placeholder);
+  const label = name.trim() || (openBye || bye ? 'BYE' : placeholder);
   const hideMarks = bye || matchHasBye(tournament, matchId) || Boolean(advance) || !showMarks;
   /* Landscape tree: no check mark. The left-edge bar says it (none, amber, green). Portrait keeps the chip beside the name. */
   const showPresenceChip = presence !== 'empty' && portrait;
@@ -1493,13 +1505,10 @@ function SlotRow({
       })
     : '';
 
-  if (bye) {
-    return (
-      <div className="t-slot t-slot--bye">
-        <span className="t-slot__bye">{t('brackets:bye')}</span>
-      </div>
-    );
-  }
+  // A structural BYE stays a real seat: tap it to type or pick a late competitor.
+  // The BYE label shows only while the slot is empty, and the bye walk puts the
+  // automatic advance back when the name is cleared.
+  const byeLabel = (bye || openBye) && !name.trim();
 
   return (
     <div
@@ -1512,8 +1521,8 @@ function SlotRow({
       }${mark === 'win' || mark === 'advanced' || advancedHere ? ' t-slot--won' : ''}${
         mark === 'dq' ? ' t-slot--dq' : ''
       }${mark === 'lost' ? ' t-slot--lost' : ''}${seedIndex >= 0 ? ' t-slot--seed' : ''}${
-        openBye ? ' t-slot--bye-open' : ''
-      }`}
+        openBye || bye ? ' t-slot--bye-open' : ''
+      }${bye ? ' t-slot--bye' : ''}`}
     >
       <div className="t-slot__who">
         {seedIndex >= 0 ? <span className="t-slot__seed">{seedIndex + 1}.</span> : null}
@@ -1525,12 +1534,12 @@ function SlotRow({
           />
         ) : null}
         <div className="t-slot__name">
-          {openBye && !name.trim() ? <span className="t-slot__bye">{t('brackets:bye')}</span> : null}
+          {byeLabel ? <span className="t-slot__bye">{t('brackets:bye')}</span> : null}
           <RosterNameField
             value={name}
             onChange={(value) => setSlotName(id, value)}
             onPrefill={(prefill) => setSlotName(id, prefill.name)}
-            placeholder={openBye ? '' : placeholder}
+            placeholder={openBye || bye ? '' : placeholder}
             ariaLabel={
               plainCoach && !IOS_WHITE_BUNDLE
                 ? `${roundLabel(matchId)}, ${side === 'a' ? 'top' : 'bottom'} student${
@@ -1541,7 +1550,7 @@ function SlotRow({
                     edge: side === 'a' ? t('brackets:edgeTop') : t('brackets:edgeBottom'),
                   })
             }
-            names={plainCoach && !IOS_WHITE_BUNDLE ? 'student' : 'competitor'}
+            names={slotFromWhite || IOS_WHITE_BUNDLE ? 'white' : plainCoach ? 'student' : 'competitor'}
             compact
           />
           {gym ? <span className="t-slot__gym">{gym}</span> : null}

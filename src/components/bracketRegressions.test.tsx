@@ -2175,6 +2175,15 @@ test('landscape readiness is a blank/amber/green left bar with no check mark, an
     assert.equal(nameField.disabled, false);
     nameField.focus();
     assert.equal(document.activeElement, nameField, 'the name field still takes focus');
+    // White bracket slots open the Bracket Roster picker on focus. Close it so the
+    // skin checks below are not blocked by an open sheet.
+    await settle();
+    const pickerClose = document.querySelector('.sheet--roster .sheet__close');
+    if (pickerClose instanceof HTMLElement) {
+      await click(pickerClose);
+      await settle();
+    }
+    assert.equal(document.querySelector('.sheet--roster'), null, 'the roster picker closes again');
 
     const skinsButton = () =>
       [...mounted.host.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Skins');

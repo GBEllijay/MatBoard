@@ -387,8 +387,25 @@ export function byeSlotIds(count: number, placement: PlacementStyle = 'ibjjf'): 
   return slots.filter((_, index) => seeds[index] > n);
 }
 
-export function isByeSlot(current: TournamentState, id: SlotId | string): boolean {
+/** A first-round slot the competitor count leaves empty, named or not. */
+export function isStructuralByeSlot(current: TournamentState, id: SlotId | string): boolean {
   return byeSlotIds(current.size, placementOf(current)).includes(id as SlotId);
+}
+
+/**
+ * A structural bye slot that is still empty. Typing a late competitor into a
+ * BYE slot turns it into a real seat, so the match becomes a live bout; clearing
+ * the name puts the bye back.
+ */
+export function isByeSlot(current: TournamentState, id: SlotId | string): boolean {
+  return isStructuralByeSlot(current, id) && !slotName(current, id).trim();
+}
+
+/** Names typed into structural BYE slots, in first-round order. */
+export function filledByeNames(current: TournamentState): string[] {
+  return byeSlotIds(current.size, placementOf(current))
+    .map((id) => slotName(current, id).trim())
+    .filter(Boolean);
 }
 
 export function matchHasBye(current: TournamentState, matchId: BracketMatchId): boolean {
@@ -398,7 +415,7 @@ export function matchHasBye(current: TournamentState, matchId: BracketMatchId): 
 export function seedSlots(current: TournamentState = getTournament()): SlotId[] {
   if (isThreePersonBracket(current)) return [...THREE_PERSON_SEED_SLOTS];
   const slots = firstRoundSlots(treeSizeFor(current.size));
-  if (placementOf(current) === 'lineup') return slots.filter((id) => !isByeSlot(current, id));
+  if (placementOf(current) === 'lineup') return slots.filter((id) => !isStructuralByeSlot(current, id));
   const seeds = ibjjfSeedOrder(treeSizeFor(current.size));
   return slots
     .map((id, index) => ({ id, seed: seeds[index] }))
@@ -637,10 +654,6 @@ export function initTournamentSync(): void {
 }
 
 function writeSlot(next: TournamentState, id: SlotId, name: string): void {
-  if (isByeSlot(next, id)) {
-    delete next.entries[id];
-    return;
-  }
   const trimmed = name.trim();
   if (trimmed) next.entries[id] = name;
   else delete next.entries[id];
@@ -974,7 +987,7 @@ export function applyCompetitorCount(
 ): TournamentState {
   const nextSize = clampCompetitorCount(size, max);
   if (nextSize === clampCompetitorCount(current.size, max) && nextSize === current.size) return current;
-  const names = seedSlots(current).map((id) => slotName(current, id));
+  const names = [...seedSlots(current).map((id) => slotName(current, id)), ...filledByeNames(current)];
   const next = defaultTournament(nextSize);
   next.placement = placementOf(current);
   next.title = current.title;
@@ -990,7 +1003,7 @@ export function applyCompetitorCount(
 export function applyPlacement(current: TournamentState, placement: PlacementStyle): TournamentState {
   const nextStyle: PlacementStyle = placement === 'lineup' ? 'lineup' : 'ibjjf';
   if (nextStyle === placementOf(current)) return current;
-  const names = seedSlots(current).map((id) => slotName(current, id));
+  const names = [...seedSlots(current).map((id) => slotName(current, id)), ...filledByeNames(current)];
   const next = defaultTournament(current.size);
   next.placement = nextStyle;
   next.title = current.title;
@@ -1263,7 +1276,7 @@ export function rememberEmptyBoutNames(
 }
 
 export function bracketHasCompetitors(current: TournamentState): boolean {
-  return seedSlots(current).some((id) => slotName(current, id).trim());
+  return seedSlots(current).some((id) => slotName(current, id).trim()) || filledByeNames(current).length > 0;
 }
 
 export function bracketHasContent(current: TournamentState): boolean {

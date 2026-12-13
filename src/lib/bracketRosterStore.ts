@@ -524,23 +524,175 @@ export function parseBracketRosterCsv(raw: string): BracketRosterCsvResult {
  * started when this fill would overwrite a bracket that already has names.
  */
 export function seedWhiteBracketFromRoster(
-  max = WHITE_MAX_COMPETITORS,
-  options?: { newBoard?: boolean },
+  max?: number,
+  options?: {
+    newBoard?: boolean;
+    /** Only these people, in this order (the Bracket Roster's sorted and filtered list). Checked-in only. */
+    entries?: readonly BracketRosterEntry[];
+    /** Randomize the draw order instead of using the list order. */
+    shuffle?: boolean;
+    random?: () => number;
+  },
 ): number {
-  const present = checkedInBracketRosterEntries();
+  const source = options?.entries ?? state.entries;
+  const present = checkedInBracketRosterEntries(source);
   if (present.length < 2) return 0;
   const adultRoster =
     present.some((entry) => /\badult\b/i.test(entry.division)) &&
     !present.some((entry) => /\b(kid|kids|youth|junior|teen)\b/i.test(entry.division));
   if (options?.newBoard !== false && adultRoster) setKidsEnabled(false);
   if (options?.newBoard !== false && bracketHasContent(getTournament())) newBracket();
-  // The roster can hold many names. A White bracket still tops out at WHITE_MAX_COMPETITORS.
-  const cap = Math.min(WHITE_MAX_COMPETITORS, Math.max(2, Math.round(max) || WHITE_MAX_COMPETITORS));
-  return fillCheckedInBracket(
-    present.map((entry) => entry.name),
-    cap,
-    cap,
-  );
+  // No size asked for: fit the people being placed on a standard 16, 32, or 64 bracket,
+  // never jumping to 64 for a small group. A White bracket still tops out at WHITE_MAX_COMPETITORS.
+  const cap =
+    max == null
+      ? whiteFillSize(present.length)
+      : Math.min(WHITE_MAX_COMPETITORS, Math.max(2, Math.round(max) || WHITE_MAX_COMPETITORS));
+  const names = present.map((entry) => entry.name);
+  return fillCheckedInBracket(options?.shuffle ? shuffleNames(names, options.random) : names, cap, cap);
+}
+
+/** Standard White bracket for a fill: 16 for up to 16 people, then 32, then 64. */
+export function whiteFillSize(count: number): number {
+  if (count <= 16) return 16;
+  if (count <= 32) return 32;
+  return WHITE_MAX_COMPETITORS;
+}
+
+/** Fisher–Yates. A copy; the list itself is not changed. */
+export function shuffleNames<T>(rows: readonly T[], random: () => number = Math.random): T[] {
+  const out = [...rows];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export type BracketRosterSort = 'first' | 'last' | 'rank' | 'division' | 'weight' | 'age';
+export const BRACKET_ROSTER_SORTS: readonly BracketRosterSort[] = ['first', 'last', 'rank', 'division', 'weight', 'age'];
+
+export type BracketRosterFilter = {
+  /** Exact division text, or '' for every division. */
+  division: string;
+  /** Exact rank text, or '' for every rank. */
+  rank: string;
+  checkedInOnly: boolean;
+};
+
+export const NO_BRACKET_ROSTER_FILTER: BracketRosterFilter = { division: '', rank: '', checkedInOnly: false };
+
+const RANK_ORDER: readonly string[] = ['white', 'grey', 'gray', 'yellow', 'orange', 'green', 'blue', 'purple', 'brown', 'black'];
+
+function rankIndex(rank: string): number {
+  const text = rank.trim().toLowerCase();
+  if (!text) return Number.POSITIVE_INFINITY;
+  // Kids belts (grey, yellow, orange, green) sit between white and blue.
+  const hit = RANK_ORDER.findIndex((name) => text.startsWith(name) || text.includes(name));
+  return hit < 0 ? RANK_ORDER.length : hit;
+}
+
+function numberOf(value: string): number {
+  const match = value.replace(',', '.').match(/-?\d+(\.\d+)?/);
+  return match ? Number(match[0]) : Number.POSITIVE_INFINITY;
+}
+
+function nameParts(name: string): { first: string; last: string } {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return { first: parts[0] ?? '', last: parts.length > 1 ? parts[parts.length - 1] : parts[0] ?? '' };
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+
+function textCompare(a: string, b: string): number {
+  const ax = a.trim();
+  const bx = b.trim();
+  if (!ax && bx) return 1;
+  if (ax && !bx) return -1;
+  return collator.compare(ax, bx);
+}
+
+function byFirst(a: BracketRosterEntry, b: BracketRosterEntry): number {
+  return collator.compare(a.name.trim(), b.name.trim());
+}
+
+function byLast(a: BracketRosterEntry, b: BracketRosterEntry): number {
+  const pa = nameParts(a.name);
+  const pb = nameParts(b.name);
+  return collator.compare(pa.last, pb.last) || collator.compare(pa.first, pb.first) || byFirst(a, b);
+}
+
+/** Sorted copy. Blank values go last; ties fall back to first name. */
+export function sortBracketRoster(
+  entries: readonly BracketRosterEntry[],
+  sort: BracketRosterSort,
+): BracketRosterEntry[] {
+  const rows = [...entries];
+  const compare = (a: BracketRosterEntry, b: BracketRosterEntry): number => {
+    switch (sort) {
+      case 'last':
+        return byLast(a, b);
+      case 'rank': {
+        const diff = rankIndex(a.rank) - rankIndex(b.rank);
+        if (diff !== 0 && Number.isFinite(diff)) return diff;
+        if (diff !== 0) return rankIndex(a.rank) === Number.POSITIVE_INFINITY ? 1 : -1;
+        return textCompare(a.rank, b.rank) || byFirst(a, b);
+      }
+      case 'division':
+        return textCompare(a.division, b.division) || byFirst(a, b);
+      case 'weight':
+      case 'age': {
+        const av = numberOf(sort === 'weight' ? a.weight : a.age);
+        const bv = numberOf(sort === 'weight' ? b.weight : b.age);
+        if (av === bv) return byFirst(a, b);
+        if (av === Number.POSITIVE_INFINITY) return 1;
+        if (bv === Number.POSITIVE_INFINITY) return -1;
+        return av - bv;
+      }
+      default:
+        return byFirst(a, b);
+    }
+  };
+  return rows.sort(compare);
+}
+
+export function filterBracketRoster(
+  entries: readonly BracketRosterEntry[],
+  filter: BracketRosterFilter,
+): BracketRosterEntry[] {
+  const division = filter.division.trim().toLowerCase();
+  const rank = filter.rank.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (filter.checkedInOnly && !entry.checkedIn) return false;
+    if (division && entry.division.trim().toLowerCase() !== division) return false;
+    if (rank && entry.rank.trim().toLowerCase() !== rank) return false;
+    return true;
+  });
+}
+
+/** Distinct division or rank values on the roster, for the filter menus. */
+export function bracketRosterFilterValues(
+  entries: readonly BracketRosterEntry[],
+  field: 'division' | 'rank',
+): string[] {
+  const seen = new Map<string, string>();
+  for (const entry of entries) {
+    const value = entry[field].trim();
+    if (value && !seen.has(value.toLowerCase())) seen.set(value.toLowerCase(), value);
+  }
+  const values = [...seen.values()];
+  return field === 'rank'
+    ? values.sort((a, b) => rankIndex(a) - rankIndex(b) || collator.compare(a, b))
+    : values.sort((a, b) => collator.compare(a, b));
+}
+
+/** Checked-in people the current filter would place, in list order. */
+export function fillableBracketRoster(
+  entries: readonly BracketRosterEntry[],
+  filter: BracketRosterFilter,
+  sort: BracketRosterSort,
+): BracketRosterEntry[] {
+  return checkedInBracketRosterEntries(sortBracketRoster(filterBracketRoster(entries, filter), sort));
 }
 
 export function findBracketRosterName(entries: readonly BracketRosterEntry[], name: string): BracketRosterEntry | undefined {

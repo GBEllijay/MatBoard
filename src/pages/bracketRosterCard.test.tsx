@@ -406,7 +406,7 @@ test('Ready all and Clear ready sit with the other roster controls and skip a mi
   assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/brackets?from=white');
   assert.deepEqual(
     seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean),
-    ['Mat Burns', 'Kip E. Skape'],
+    ['Kip E. Skape', 'Mat Burns'],
   );
   unmount(page);
   resetBracketRosterForTests();
