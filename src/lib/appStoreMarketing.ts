@@ -47,7 +47,7 @@ export const MARKETING_PAGE_TITLE = `${APP_STORE_PRODUCT_SHORT} for iPhone and i
 export const MARKETING_PAGE_DESCRIPTION =
   'Voice-activated BJJ scoreboard, round timer, and mock tournament software for iPhone and iPad.';
 
-/** Same subtitle the app shows on its own screen. */
+/** Same subtitle the app shows on its own screen. Locked by the owner (Dec 13 2026): do not change the hero wording or layout. */
 export const MARKETING_HEADLINE = 'Voice-activated BJJ scoreboard, round timer, and mock tournament software';
 export const MARKETING_INTRO =
   'Advantage is a Brazilian jiu-jitsu scoreboard, round timer, and mock tournament app for coaches, referees, academies, and competitors. It runs on your iPhone or iPad.';
@@ -68,7 +68,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'timer',
     title: 'Round Timer',
-    body: 'A fully customizable round timer: round length, rest, number of rounds, a get-ready countdown, and a warning time. Skip rest during a break. Keep a music app playing while you train.',
+    body: 'A fully customizable round timer: round length, rest, number of rounds, a get-ready countdown, and a warning time. The round timer is voice-activated with Siri: start, pause, resume, reset, stop, next round, and skip rest. Keep a music app playing while you train.',
   },
   {
     id: 'brackets',
@@ -87,8 +87,8 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   },
   {
     id: 'siri',
-    title: 'Voice control with Siri',
-    body: 'Start, pause, resume, reset, or stop a round, go to the next round, or skip rest by voice with Siri. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
+    title: 'Voice-activated round timer with Siri',
+    body: 'Go hands-free on the round timer. Ask Siri to start, pause, resume, reset, or stop it, go to the next round, or skip rest. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
   },
   {
     id: 'tv',

@@ -17,6 +17,10 @@ import {
   APP_STORE_LISTING_URL,
   APP_STORE_MARKETING_PATH,
   MARKETING_ACCESS_BODY,
+  MARKETING_HEADLINE,
+  MARKETING_INTRO,
+  MARKETING_PAGE_DESCRIPTION,
+  MARKETING_TRY_LINE,
   MARKETING_FEATURES,
   MARKETING_FOOTER_LINKS,
   MARKETING_SHOTS,
@@ -264,7 +268,44 @@ test('the page never reaches the iPhone bundle and nothing on the buyer side lin
   assert.deepEqual(hits, []);
 });
 
-test('the headers keep the marketing page out of search until it is cleared', () => {
+test('search engines may index the marketing page, and Support stays noindex', () => {
   const headers = read('public/_headers');
-  assert.match(headers, /^\/app-store\n  X-Robots-Tag: noindex, nofollow$/m);
+  assert.doesNotMatch(headers, /^\/app-store\n  X-Robots-Tag:/m);
+  assert.match(headers, /^\/app-store\n  Cache-Control:/m);
+  assert.match(headers, /^\/app-store\/support\n  X-Robots-Tag: noindex, nofollow$/m);
+  const page = read('src/pages/AppStoreMarketing.tsx');
+  assert.doesNotMatch(page, /noindex/);
 });
+
+test('the locked hero keeps its original wording, and the lower cards sell Siri for the round timer only', () => {
+  // Owner lock (Dec 13 2026): the hero matches the website home page and must not change.
+  assert.equal(MARKETING_HEADLINE, 'Voice-activated BJJ scoreboard, round timer, and mock tournament software');
+  assert.equal(
+    MARKETING_PAGE_DESCRIPTION,
+    'Voice-activated BJJ scoreboard, round timer, and mock tournament software for iPhone and iPad.',
+  );
+  assert.equal(
+    MARKETING_INTRO,
+    'Advantage is a Brazilian jiu-jitsu scoreboard, round timer, and mock tournament app for coaches, referees, academies, and competitors. It runs on your iPhone or iPad.',
+  );
+  assert.equal(MARKETING_TRY_LINE, 'Free to download. Every new user gets 3 free sessions of the Live Bout Scoreboard or Round Timer.');
+
+  const timer = MARKETING_FEATURES.find((f) => f.id === 'timer')!;
+  assert.match(timer.body, /voice-activated with Siri/);
+  for (const verb of ['start', 'pause', 'resume', 'reset', 'stop', 'next round', 'skip rest']) {
+    assert.ok(timer.body.toLowerCase().includes(verb), verb);
+  }
+  const siri = MARKETING_FEATURES.find((f) => f.id === 'siri')!;
+  assert.match(siri.title, /voice-activated round timer with Siri/i);
+  assert.match(siri.body, /round timer/);
+
+  // No lower card may tie voice or Siri to the scoreboard.
+  for (const f of MARKETING_FEATURES) {
+    for (const sentence of (f.title + '. ' + f.body).split(/(?<=[.!?])\s+/)) {
+      if (/voice|siri/i.test(sentence)) assert.doesNotMatch(sentence, /scoreboard/i, sentence);
+    }
+  }
+  const lower = MARKETING_FEATURES.flatMap((f) => [f.title, f.body]).join(' ');
+  assert.doesNotMatch(lower, /voice[- ](activated|controlled) (bjj )?scoreboard|scoreboard voice|voice control/i);
+});
+

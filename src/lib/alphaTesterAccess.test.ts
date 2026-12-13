@@ -83,9 +83,9 @@ test('/terms, /privacy and /faq do not send a public noindex header and are not 
   for (const path of ['/terms', '/terms/', '/privacy', '/privacy/', '/faq', '/faq/']) {
     assert.doesNotMatch(headers, new RegExp(`^${path}\\n  X-Robots-Tag:`, 'm'), path);
   }
-  // /app-store/* stays indexable. Only support and the /app-store index are noindex.
+  // /app-store/* stays indexable, and so does the /app-store marketing page. Only support is noindex.
   assert.match(headers, /^\/app-store\/support\n  X-Robots-Tag: noindex, nofollow$/m);
-  assert.match(headers, /^\/app-store\n  X-Robots-Tag: noindex, nofollow$/m);
+  assert.doesNotMatch(headers, /^\/app-store\n  X-Robots-Tag:/m);
   assert.match(headers, /^\/app-store\/\*\n  Cache-Control: no-cache, no-store, must-revalidate\n$/m);
 
   const robots = readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8');

@@ -232,7 +232,8 @@ test('published App Store legal pages are indexable; Support stays noindex', () 
   assert.equal(byPath['/app-store/privacy']?.['X-Robots-Tag'], undefined);
   assert.equal(byPath['/app-store/faq']?.['X-Robots-Tag'], undefined);
   assert.equal(byPath['/app-store/support']?.['X-Robots-Tag'], 'noindex, nofollow');
-  assert.equal(byPath['/app-store']?.['X-Robots-Tag'], 'noindex, nofollow');
+  // The /app-store marketing page is open to search engines.
+  assert.equal(byPath['/app-store']?.['X-Robots-Tag'], undefined);
   assert.ok(byPath['/app-store/*']?.['Cache-Control']);
 });
 
