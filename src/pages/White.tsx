@@ -51,6 +51,11 @@ export function WhitePage() {
               {t('ios:youCanTypeACompetitorNameOnThe')}</p>
             <RoundTimerInstructions />
           </InstructionsButton>
+          <p className="home__soon white-hub-backup">
+            <Link className="home__text-btn" to="/backup">
+              Backup
+            </Link>
+          </p>
           {isPreviewWhiteUnlocked() ? (
             <p className="home__soon">
               {t('common:advantageBjjScoreboardIsOnForThisPreview')}{' '}

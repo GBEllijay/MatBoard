@@ -136,6 +136,7 @@ import { shortInviteCodeFromPath } from './lib/seatShortInvite';
 import { ProLockedPage } from './pages/ProLocked';
 import { BuyCoachPage, BuyMediaPage, BuyProPage, BuyStudentPage } from './pages/BuyTier';
 import { BuyWhitePage } from './pages/BuyWhite';
+import { BackupPage } from './pages/Backup';
 import { BuyInstructorEditionPage, BuyProEditionPage, BuyStudentEditionPage } from './pages/BuyEdition';
 import { MediaEditionPage } from './pages/MediaEdition';
 import { ProPlusCloudInfoPage } from './pages/ProPlusCloudInfo';
@@ -543,6 +544,15 @@ export default function App() {
         }
       />
       <Route path="/buy" element={<BuyWhitePage />} />
+      {/* Website Backup for buyers: the web version of the iPhone app's /white/backup screen. */}
+      <Route
+        path="/backup"
+        element={
+          <WhiteHubRoute>
+            <BackupPage />
+          </WhiteHubRoute>
+        }
+      />
       <Route path={MEDIA_EDITION_PATH} element={<MediaEditionRoute />} />
       <Route path={MEDIA_EDITION_OLD_PATH} element={<Navigate to={MEDIA_EDITION_PATH} replace />} />
       <Route path="/restore" element={<RestoreAccessPage />} />

@@ -437,6 +437,9 @@ export function BuyWhitePage() {
                   {t('common:openAdvantageBjjScoreboard')}
                 </Link>
               ) : null}
+              <p className="buy__hint bv2-backup-link">
+                <Link to="/backup">Backup</Link>
+              </p>
             </section>
 
             {ownsOneTime ? null : (
