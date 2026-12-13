@@ -11,6 +11,10 @@
     "context": "Match display · TV result splash",
     "maxLength": 34
   },
+  "scoreboard:splashAdvantage": {
+    "context": "Match display · TV result splash",
+    "maxLength": 34
+  },
   "scoreboard:splashDqTechnical": {
     "context": "Match display · TV result splash",
     "maxLength": 34

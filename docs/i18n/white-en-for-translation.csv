@@ -126,6 +126,7 @@ scoreboard:scoreReason_penalties,By penalties,Scoreboard · outcome hint,24
 scoreboard:splashSubmission,Winner by submission,Match display · TV result splash,34
 scoreboard:splashDecision,Winner by decision,Match display · TV result splash,34
 scoreboard:splashPoints,Winner by points,Match display · TV result splash,34
+scoreboard:splashAdvantage,Winner by Advantage,Match display · TV result splash,34
 scoreboard:splashDqTechnical,Disqualified — Technical,Match display · TV result splash,34
 scoreboard:splashDqMedical,Disqualified — Medical,Match display · TV result splash,34
 scoreboard:bannerWinner,Winner,Scoreboard · result chip,12

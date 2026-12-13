@@ -238,12 +238,40 @@ export function outcomeSubtitle(outcome: MatchOutcome | null): string | null {
   return DQ_REASON_LABELS[outcome.reason];
 }
 
+export type SplashBoardContext = {
+  /** The controller's single Easter egg toggle is ON (resolved through easterEggActive). */
+  easterEggsOn: boolean;
+  blue: ScoreLine;
+  white: ScoreLine;
+};
+
+/**
+ * Easter egg wording: strictly 0–0 on points and 1–0 on advantages, won by points on the advantage,
+ * with Easter eggs ON. Any other tied-points advantage win (2–2 points, 2–0 or 2–1 advantages, …)
+ * keeps "Winner by points", as does every win with Easter eggs OFF.
+ */
+export function isStrictAdvantageSplash(
+  outcome: Pick<MatchOutcome, 'call' | 'side'> & { method?: string },
+  board: SplashBoardContext,
+): boolean {
+  if (board.easterEggsOn !== true) return false;
+  if (outcome.call !== 'win' || outcome.method !== 'points') return false;
+  const winner = outcome.side === 'blue' ? board.blue : board.white;
+  const loser = outcome.side === 'blue' ? board.white : board.blue;
+  return winner.points === 0 && loser.points === 0 && winner.advantages === 1 && loser.advantages === 0;
+}
+
 /** Gym-TV splash line. Win names the method; DQ names the penalty — never “loser”. */
-export function outcomeSplashLine(outcome: MatchOutcome | null): string | null {
+export function outcomeSplashLine(
+  outcome: MatchOutcome | null,
+  /** Optional board + Easter egg state. Only used for the "Winner by Advantage" wording. */
+  board?: SplashBoardContext,
+): string | null {
   if (!outcome) return null;
   if (outcome.call === 'win') {
     if (outcome.method === 'submission') return t('scoreboard:splashSubmission');
     if (outcome.method === 'decision') return t('scoreboard:splashDecision');
+    if (board && isStrictAdvantageSplash(outcome, board)) return t('scoreboard:splashAdvantage');
     return t('scoreboard:splashPoints');
   }
   return outcome.reason === 'medical' ? t('scoreboard:splashDqMedical') : t('scoreboard:splashDqTechnical');
