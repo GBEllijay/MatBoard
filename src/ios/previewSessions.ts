@@ -1,6 +1,6 @@
 /**
  * Usage-limited free preview for the iOS app.
- * Three sessions of the Live Bout scoreboard and the Rounds timer.
+ * Three sessions in total, shared by the Live Bout Scoreboard and the Round Timer.
  * A session counts the first time that clock starts during a screen visit.
  * The website build never counts or gates.
  */

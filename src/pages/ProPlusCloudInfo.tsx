@@ -52,7 +52,7 @@ export function ProPlusCloudInfoPage() {
             <AlphaCodeEntry tier="pro-cloud" />
             <AlphaAccessNote note={EDITION_ALPHA_NOTE} display={EDITION_EMAIL_DISPLAY} />
             <p>
-              <Link to="/terms">Terms of Service</Link>
+              <Link to="/terms">Terms of Use</Link>
               {' · '}
               <Link to="/privacy">Privacy Policy</Link>
               {' · '}

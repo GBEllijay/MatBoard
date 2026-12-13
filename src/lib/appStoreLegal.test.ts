@@ -306,13 +306,13 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.match(copy, /How do I use a promotional or offer code\?/);
 
   assert.match(copy, /the purchase screen does not offer Advantage Monthly/);
-  assert.match(copy, /three free sessions of the Live Bout scoreboard and the Rounds timer/);
+  assert.match(copy, /three free sessions of the Live Bout Scoreboard or Round Timer/);
   assert.match(copy, /Restore Purchases covers both/);
   assert.match(copy, /iOS Keychain/);
   assert.match(copy, /Prices may vary by region and are shown in the App Store currency/);
   assert.doesNotMatch(copy, /free trial|system browser|restore-only|day trial/i);
   assert.match(copy, /on-device storage/);
-  assert.match(copy, /kept on this iPhone only/);
+  assert.match(copy, /kept on this device only/);
   assert.doesNotMatch(copy, /kept on the device only/);
   assert.doesNotMatch(copy, /Application Support/);
   assert.match(
@@ -387,18 +387,18 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   const fresh = `${legalDocPlainText(terms)}\n${legalDocPlainText(privacy)}`;
   assert.match(fresh, /Any belt you enter in Bracket Roster is self-reported/);
   assert.match(fresh, /name, gym, weight, division, age, and rank/);
-  assert.match(fresh, /three free sessions of the Live Bout scoreboard and the Rounds timer/);
+  assert.match(fresh, /three free sessions of the Live Bout Scoreboard or Round Timer/);
   assert.doesNotMatch(fresh, /no free trial/i);
   assert.doesNotMatch(fresh, /name, belt, team, note/);
   assert.doesNotMatch(fresh, /iOS Keychain/);
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });
 
-const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = '1fe8b255269b51face578cbafd41137c6f6e9d6b9e3170da0b2db003ad3d78fd';
+const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = 'df825fc1dd481e36cbce3ca0e5e29d2ff98e5b16222e1f00736a1c96a8b53bee';
 const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
-  '/app-store/terms': 'ac25549069ae9bfd603934c024b2f80ca2e6e83ea20f131f9d91ba7f08cbcce4',
-  '/app-store/privacy': '65c3ab5035c63dde22b9ce2b427c51c38f9c3f44055664d63771e9cf12c7ed9e',
-  '/app-store/support': 'c950bb2ef687f5e7769bbd75c3fecb2fd20ced1acc757e4ac7086a1b62257165',
+  '/app-store/terms': '0da9f2a4e889db12a89132d1fb6fdd11e37c7aa1bc673deaa4a6763ec90b461c',
+  '/app-store/privacy': '5178e5829c073cc9cfd3d33e732225de9140630821b3cb71c5b1558bf48a30cb',
+  '/app-store/support': '2485c923a9cde2d6d44e1be38c630ffd1bae5aaa33a6eb3bbe4f351e5d44988f',
 };
 
 function sha(value: unknown): string {
