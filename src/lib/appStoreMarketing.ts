@@ -63,7 +63,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'scoreboard',
     title: 'Live Bout Scoreboard',
-    body: 'A tournament-style scoreboard with a match clock, points, advantages, and penalties. An optional switch on the controller works out penalty advantages, points, and disqualification for you. Turn it off and you call them by hand.',
+    body: 'A tournament-style scoreboard with a match clock, points, advantages, and penalties. An optional switch on the controller works out penalty advantages, points, and disqualification for you. Turn it off and you call them by hand. Siri can run the match clock: start, pause, resume, or reset it, and add or remove time.',
   },
   {
     id: 'timer',
@@ -87,8 +87,8 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   },
   {
     id: 'siri',
-    title: 'Voice-activated round timer with Siri',
-    body: 'Go hands-free on the round timer. Ask Siri to start, pause, resume, reset, or stop it, go to the next round, or skip rest. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
+    title: 'Voice-activated timers with Siri',
+    body: 'Go hands-free on both timers. Ask Siri to start, pause, resume, reset, or stop the round timer, go to the next round, or skip rest. Ask Siri to start, pause, resume, or reset the scoreboard match clock, or to add or remove one, five, or ten seconds. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
   },
   {
     id: 'tv',

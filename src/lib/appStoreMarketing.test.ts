@@ -297,14 +297,17 @@ test('the locked hero keeps its original wording, and the lower cards sell Siri 
     assert.ok(timer.body.toLowerCase().includes(verb), verb);
   }
   const siri = MARKETING_FEATURES.find((f) => f.id === 'siri')!;
-  assert.equal(siri.title, 'Voice-activated round timer with Siri');
+  assert.equal(siri.title, 'Voice-activated timers with Siri');
+  assert.match(siri.body, /match clock/);
   assert.match(siri.body, /round timer/);
 });
 
-test('no lower card claims Siri or voice scores or controls the scoreboard', () => {
-  // Owner correction (Dec 13 2026): Siri in the App Store app runs only the round timer and the rounds.
+test('no lower card claims Siri or voice scores; Siri may run the timers, including the match clock', () => {
+  // Owner correction (Dec 13 2026): Siri controls the timers (round timer and the scoreboard match clock), never scoring.
   const board = MARKETING_FEATURES.find((f) => f.id === 'scoreboard')!;
-  assert.doesNotMatch(board.title + ' ' + board.body, /siri|voice/i);
+  for (const sentence of board.body.split(/(?<=[.!?])\s+/)) {
+    if (/siri|voice/i.test(sentence)) assert.match(sentence, /match clock/i, sentence);
+  }
   const lower = [
     ...MARKETING_FEATURES.flatMap((f) => [f.title, f.body]),
     ...MARKETING_SHOTS.flatMap((x) => [x.alt, x.caption]),
@@ -316,9 +319,6 @@ test('no lower card claims Siri or voice scores or controls the scoreboard', () 
     /advantage on advantage/i,
     /score with siri/i,
     /scoreboard is voice/i,
-    /scoreboard and round timer/i,
-    /scoreboard clock/i,
-    /match clock\b.*siri|siri.*match clock/i,
     /on the scoreboard,? say/i,
   ]) {
     assert.doesNotMatch(lower, banned, String(banned));
@@ -383,3 +383,16 @@ test('the Cloudflare Web Analytics beacon cannot load on /app-store or any /app-
 });
 
 
+
+test('the match clock actions named on the page are the ones the Siri intents support', () => {
+  const swift = read('ios/App/App/AdvantageRoundIntents.swift');
+  const clock = swift.slice(swift.indexOf('public struct ScoreClockIntent'), swift.indexOf('public struct ScoreClockIntent') + 1600);
+  assert.match(clock, /Adds or removes one, five, or ten seconds on the match clock/);
+  const call = swift.slice(swift.indexOf('public enum ScoreCall:'), swift.indexOf('public struct ScoreCallIntent'));
+  for (const title of ['Start the scoreboard clock', 'Pause the scoreboard clock', 'Resume the scoreboard clock', 'Reset the scoreboard clock']) {
+    assert.ok(call.includes('DisplayRepresentation(title: "' + title + '")'), title);
+  }
+  const siri = MARKETING_FEATURES.find((f) => f.id === 'siri')!;
+  assert.match(siri.body, /start, pause, resume, or reset the scoreboard match clock/);
+  assert.match(siri.body, /add or remove one, five, or ten seconds/);
+});
