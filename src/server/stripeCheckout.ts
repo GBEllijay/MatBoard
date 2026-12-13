@@ -80,6 +80,13 @@ export type StripeRuntimeEnv = {
   STRIPE_COUPON_ACADEMY_HALF_OFF?: string;
   STRIPE_SUCCESS_URL?: string;
   STRIPE_CANCEL_URL?: string;
+  /**
+   * California auto-renewal consent checkbox on subscription Checkout.
+   * Unset or `on`: subscription sessions ask for the checkbox, and fall back to a
+   * session without it only if Stripe rejects the checkbox because the account has
+   * no Terms of service URL. `off`: never ask (emergency switch only).
+   */
+  STRIPE_RENEWAL_CONSENT?: string;
 };
 
 export type CheckoutPurchase = {
@@ -279,6 +286,40 @@ export function readCheckoutProduct(raw: unknown): CheckoutProduct | { error: st
   return { error: 'Product must be white, student, coach, media, or pro.' };
 }
 
+
+/** Website Terms of Use (page title "Terms of Use"). Linked from the renewal consent checkbox. */
+export const WEBSITE_TERMS_OF_USE_URL = 'https://advantagebjjtimer.com/terms';
+
+const CONSENT_TERMS_LINK = `[Terms of Use](${WEBSITE_TERMS_OF_USE_URL})`;
+
+/** Advantage Monthly ($1.99/month). "Manage or cancel" is the button on /buy. */
+export const RENEWAL_CONSENT_MONTHLY =
+  `I agree to the ${CONSENT_TERMS_LINK}. Advantage Monthly renews automatically at $1.99 each month until I cancel. ` +
+  'I can cancel anytime by choosing "Manage or cancel" on the purchase page at advantagebjjtimer.com/buy.';
+
+/**
+ * Advantage Cloud add-on carts (one-time edition price plus a monthly Cloud price).
+ * /buy "Manage or cancel" only opens billing for Advantage Monthly and Pro, so Cloud
+ * buyers are pointed to email, which always works.
+ */
+export function renewalConsentCloud(monthlyCents: number): string {
+  const price = `$${(monthlyCents / 100).toFixed(2)}`;
+  return (
+    `I agree to the ${CONSENT_TERMS_LINK}. The one-time edition price is charged once. Advantage Cloud then renews automatically at ${price} each month until I cancel. ` +
+    'I can cancel anytime by emailing advantageappllc@gmail.com.'
+  );
+}
+
+/** Monthly Cloud price for a Checkout product id. Media Cloud is $2.99; Instructor and Pro Cloud are $5.99. */
+function cloudMonthlyCentsForProductId(productId: string): number {
+  return productId === API_PRODUCT_MEDIA ? MEDIA_CLOUD_MONTHLY_PRICE_CENTS : PRO_MONTHLY_PRICE_CENTS;
+}
+
+/** False only when STRIPE_RENEWAL_CONSENT is `off`. */
+export function renewalConsentEnabled(env: Pick<StripeRuntimeEnv, 'STRIPE_RENEWAL_CONSENT'>): boolean {
+  return (env.STRIPE_RENEWAL_CONSENT ?? '').trim().toLowerCase() !== 'off';
+}
+
 export function checkoutFormFields(input: {
   priceIds: readonly string[];
   mode: 'payment' | 'subscription';
@@ -296,6 +337,11 @@ export function checkoutFormFields(input: {
   cloud?: boolean;
   /** Set for the monthly Advantage unlock (`white-monthly`). Omitted on one-time checkout. */
   edition?: string;
+  /**
+   * California auto-renewal consent. Subscription sessions only; ignored for one-time payments.
+   * Omitted or true adds the required checkbox. False leaves the session as before.
+   */
+  renewalConsent?: boolean;
 }): URLSearchParams {
   const params = new URLSearchParams();
   params.set('mode', input.mode);
@@ -325,6 +371,13 @@ export function checkoutFormFields(input: {
   } else if (input.promotionCodeId) params.set('discounts[0][promotion_code]', input.promotionCodeId);
   else params.set('allow_promotion_codes', 'true');
   if (input.customerEmail) params.set('customer_email', input.customerEmail);
+  if (input.mode === 'subscription' && input.renewalConsent !== false) {
+    params.set('consent_collection[terms_of_service]', 'required');
+    const message = input.cloud
+      ? renewalConsentCloud(cloudMonthlyCentsForProductId(input.productId))
+      : RENEWAL_CONSENT_MONTHLY;
+    params.set('custom_text[terms_of_service_acceptance][message]', message);
+  }
   return params;
 }
 
@@ -565,17 +618,45 @@ export async function createAcademyPromotionCode(
   return { id: created.id, code: created.code, percentOff, couponId: typeof coupon.id === 'string' ? coupon.id : input.couponId };
 }
 
+/** True for Stripe's 400 when consent_collection needs a Terms of service URL on the account. */
+export function isMissingTermsUrlError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const status = (error as Error & { status?: number }).status;
+  if (status !== 400) return false;
+  return /terms[ _]of[ _]service/i.test(error.message) && /(url|consent)/i.test(error.message);
+}
+
 export async function createCheckoutSession(
   secret: string,
   fields: URLSearchParams,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ id: string; url: string }> {
-  const body = (await stripeRequest(
-    secret,
-    '/v1/checkout/sessions',
-    { method: 'POST', body: fields.toString() },
-    fetchImpl,
-  )) as { id?: string; url?: string };
+  let body: { id?: string; url?: string };
+  try {
+    body = (await stripeRequest(
+      secret,
+      '/v1/checkout/sessions',
+      { method: 'POST', body: fields.toString() },
+      fetchImpl,
+    )) as { id?: string; url?: string };
+  } catch (error) {
+    // Stripe refuses the consent checkbox until the account has a Terms of service URL
+    // in Settings > Public details. Retry once without the checkbox so buyers can still pay.
+    if (!fields.has('consent_collection[terms_of_service]') || !isMissingTermsUrlError(error)) throw error;
+    console.warn(
+      'Stripe rejected the renewal consent checkbox (no Terms of service URL in Stripe public details). ' +
+        'Opened Checkout without it. Set the Terms of service URL in the Stripe dashboard.',
+    );
+    const plain = new URLSearchParams(fields);
+    plain.delete('consent_collection[terms_of_service]');
+    plain.delete('custom_text[terms_of_service_acceptance][message]');
+    body = (await stripeRequest(
+      secret,
+      '/v1/checkout/sessions',
+      { method: 'POST', body: plain.toString() },
+      fetchImpl,
+    )) as { id?: string; url?: string };
+  }
   if (!body.url || !isStripeCheckoutUrl(body.url) || typeof body.id !== 'string') {
     throw new Error('Stripe did not return a Checkout URL.');
   }
