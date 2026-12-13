@@ -491,3 +491,42 @@
     font-size: min(40vh, 22vw);
   }
 }
+
+/* iPhone safe-area for every polished skin, scoreboard and round timer (Build 27).
+   The root stays full-bleed so each skin's background still reaches the screen edges,
+   and its padding keeps the skin's content below the status bar / Dynamic Island
+   (--safe-t) and out of the landscape side Dynamic Island zones (--safe-l / --safe-r).
+   Every skin's .sb / .tm is width/height 100%, which is the padded content box. */
+.skin-root.skin-root[data-skin] {
+  box-sizing: border-box;
+  padding: 0 var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px);
+}
+
+/* Phone portrait: the polished scoreboards start their header at their own small top
+   padding (the poster skins put the logo and crest on that first line), so the top
+   padding becomes the status bar / Dynamic Island inset plus a small gap. The rule is
+   stronger than the poster skins' own padding rules. Desktop and TV (--safe-t: 0) keep
+   each skin's own padding. */
+@media (orientation: portrait) {
+  .skin-root.skin-root.skin-root[data-skin] .sb {
+    padding-top: max(1.8vh, calc(var(--safe-t, 0px) + 0.4rem));
+  }
+}
+
+/* Phone portrait round timers: some polished timers put a header item near the top
+   (Brasil's phase label, Shinobi Anime's seal). Every direct child of the timer except
+   its decoration layer moves down by the status bar / Dynamic Island inset, while the
+   backgrounds stay full-bleed. Desktop and TV (--safe-t: 0) are unchanged. */
+@media (orientation: portrait) {
+  .skin-root.skin-root.skin-root[data-skin] .tm > :not(.skin-deco) {
+    translate: 0 var(--safe-t, 0px);
+  }
+}
+
+/* Poster-style timers keep their crest / seal inside the decoration layer, near the top
+   centre. Move those down by the same inset; the background layers stay put. */
+@media (orientation: portrait) {
+  .skin-root.skin-root.skin-root[data-skin] .tm > .skin-deco > :is(.crest, .tseal) {
+    translate: 0 var(--safe-t, 0px);
+  }
+}

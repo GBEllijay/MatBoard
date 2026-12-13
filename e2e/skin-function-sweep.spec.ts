@@ -248,15 +248,13 @@ for (const [vpName, viewport] of VIEWPORTS) {
       const sheet = page.getByRole('dialog', { name: 'Training options' });
       await expect(sheet, 'empty tap opens Options').toBeVisible();
 
-      // 4. Sound: end cue buttons, Extra loud, End preview.
+      // 4. Sound: end cue buttons, End preview. No Extra loud toggle (removed, Build 27).
       const cues = sheet.getByRole('radiogroup', { name: 'Training end cue' });
       for (const cue of ['Bell', 'PAROU! ("STOP!")', 'Buzzer']) {
         await cues.getByRole('radio', { name: cue }).click();
         await expect(cues.getByRole('radio', { name: cue })).toHaveAttribute('aria-checked', 'true');
       }
-      const loud = sheet.getByRole('checkbox', { name: 'Extra loud (for rooms with music)' });
-      await loud.click();
-      await expect(loud).toBeChecked();
+      await expect(sheet.getByRole('checkbox', { name: 'Extra loud (for rooms with music)' })).toHaveCount(0);
       await sheet.getByRole('checkbox', { name: 'Training end sound' }).click();
       await sheet.getByRole('group', { name: 'Preview cues' }).getByRole('button', { name: 'End' }).click();
 
@@ -428,9 +426,7 @@ for (const [vpName, viewport] of VIEWPORTS) {
         await tap(page, cues.getByRole('radio', { name: cue }), `${cue} cue`);
         await expect.poll(async () => (await match()).endCue).toBe(id);
       }
-      const loud = page.getByRole('checkbox', { name: 'Extra loud (for rooms with music)' });
-      await loud.click();
-      await expect(loud).toBeChecked();
+      await expect(page.getByRole('checkbox', { name: 'Extra loud (for rooms with music)' })).toHaveCount(0);
       await page.context().close();
     });
   }

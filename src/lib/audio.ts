@@ -136,7 +136,10 @@ function loadPrefs(): AudioPrefs {
       vibrate: parsed.vibrate !== false,
       endCue: migrateEndCue(parsed.endCue, parsed.buzzerSound),
       startCue: parseStartCue(parsed.startCue),
-      extraLoud: parsed.extraLoud === true,
+      // The Extra loud toggle was removed (Build 27). A saved extraLoud: true from
+      // before is read without error but ignored, so every device plays at the
+      // current loud normal level.
+      extraLoud: false,
       startSoundWhen: parseStartSoundWhen(parsed.startSoundWhen),
     };
   } catch {
@@ -191,7 +194,8 @@ export function patchAudioPrefs(partial: Partial<AudioPrefs>): void {
     volume: clampVolume(partial.volume ?? prefs.volume),
     endCue: parseEndCue(partial.endCue ?? prefs.endCue),
     startCue: parseStartCue(partial.startCue ?? prefs.startCue),
-    extraLoud: partial.extraLoud ?? prefs.extraLoud,
+    // Extra loud can no longer be switched on (its toggle was removed).
+    extraLoud: false,
     startSoundWhen: parseStartSoundWhen(partial.startSoundWhen ?? prefs.startSoundWhen),
   };
   persist();

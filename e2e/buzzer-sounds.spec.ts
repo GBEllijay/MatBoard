@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * End cue (Buzzer / Bell / Parou) + Extra loud on the Timer and Scoreboard.
+ * End cue (Buzzer / Bell / Parou) on the Timer and Scoreboard. The Extra loud toggle
+ * was removed (Build 27) and must not render; a saved extraLoud: true is ignored.
  * AudioContext is swapped for an OfflineAudioContext so a preview tap can be
  * rendered and its loudness measured.
  */
@@ -53,6 +54,7 @@ async function renderedLevels(page: Page) {
 
 const CUES = ['Buzzer', 'Bell', 'PAROU! ("STOP!")'];
 const EXTRA = 'Extra loud (for rooms with music)';
+const noExtraLoud = (page: Page) => expect(page.getByRole('checkbox', { name: EXTRA })).toHaveCount(0);
 
 const timerCues = (page: Page) => page.getByRole('radiogroup', { name: 'Training end cue' });
 const boardCues = (page: Page) => page.getByRole('radiogroup', { name: 'Match end cue' });
@@ -60,23 +62,23 @@ const timerEnd = (page: Page) => page.getByRole('group', { name: 'Preview cues' 
 const boardEnd = (page: Page) => page.getByRole('group', { name: 'Preview match cues' }).getByRole('button', { name: 'End' });
 const oscCount = (page: Page) => page.evaluate(() => (window as unknown as { __osc: () => number }).__osc());
 
-test('Timer: three end cue buttons + Extra loud; old Buzzer sound list is gone; choice is remembered', async ({ page }) => {
+test('Timer: three end cue buttons, no Extra loud; old Buzzer sound list is gone; choice is remembered', async ({ page }) => {
   await prep(page);
   await page.goto('/training/control');
   await expect(timerCues(page).getByRole('radio')).toHaveText(CUES);
   await expect(timerCues(page).getByRole('radio', { name: 'Buzzer', exact: true })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radiogroup', { name: 'Buzzer sound' })).toHaveCount(0);
   await expect(page.getByText(/Arena horn|Air horn|Triple beep/)).toHaveCount(0);
-  await expect(page.getByLabel(EXTRA)).not.toBeChecked();
+  await noExtraLoud(page);
 
   await timerCues(page).getByRole('radio', { name: 'Bell' }).click();
-  await page.getByLabel(EXTRA).check();
   await page.reload();
   await expect(timerCues(page).getByRole('radio', { name: 'Bell' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByLabel(EXTRA)).toBeChecked();
+  await noExtraLoud(page);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('matboard.audio.v1') ?? '{}'));
   expect(saved.endCue).toBe('bell');
-  expect(saved.extraLoud).toBe(true);
+  // A choice saved before the toggle was removed loads without error and is ignored.
+  expect(saved.extraLoud ?? false).toBe(false);
   // Existing sound controls are still there.
   for (const label of ['Mute', 'Vibrate']) await expect(page.getByLabel(label, { exact: true })).toBeVisible();
   await expect(page.getByRole('slider')).toBeVisible();
@@ -86,18 +88,16 @@ test('Scoreboard has the same control, in sync with the Timer on this device', a
   await prep(page);
   await page.goto('/training/control');
   await timerCues(page).getByRole('radio', { name: 'Bell' }).click();
-  await page.getByLabel(EXTRA).check();
 
   await page.goto('/match/control');
   await expect(boardCues(page).getByRole('radio')).toHaveText(CUES);
   await expect(boardCues(page).getByRole('radio', { name: 'Bell' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByLabel(EXTRA)).toBeChecked();
+  await noExtraLoud(page);
 
   await boardCues(page).getByRole('radio', { name: /PAROU/ }).click();
-  await page.getByLabel(EXTRA).uncheck();
   await page.goto('/training/control');
   await expect(timerCues(page).getByRole('radio', { name: /PAROU/ })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByLabel(EXTRA)).not.toBeChecked();
+  await noExtraLoud(page);
 });
 
 test('Picking a cue does not play it; the End preview plays the Bell loud but unclipped', async ({ page }) => {

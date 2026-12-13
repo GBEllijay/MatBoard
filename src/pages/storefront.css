@@ -1564,3 +1564,10 @@
     font-size: 14px;
   }
 }
+
+/* iPhone safe-area (Build 27): the storefront and Buy top bar (Scoreboard / Round timer /
+   Brackets / Sign in) starts below the status bar / Dynamic Island, and stays out of the
+   landscape side Dynamic Island zones. */
+.home.home--store .sf-pin {
+  padding: var(--safe-t, 0px) var(--safe-r, 0px) 0 var(--safe-l, 0px);
+}

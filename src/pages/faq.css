@@ -280,3 +280,17 @@
     scroll-margin-top: calc(var(--mark-home-clear, 4.5rem) + 7.5rem);
   }
 }
+
+/* iPhone safe-area (Build 27): the FAQ center Home logo starts below the status bar /
+   Dynamic Island and stays out of the landscape side Dynamic Island zones. */
+.faq-page {
+  padding: var(--safe-t, 0px) var(--safe-r, 0px) 0 var(--safe-l, 0px);
+}
+
+/* Landscape: the centered Home logo starts at the side inset; keep a small gap past it. */
+@media (orientation: landscape) {
+  .faq-page {
+    padding-left: calc(var(--safe-l, 0px) + 0.25rem);
+    padding-right: calc(var(--safe-r, 0px) + 0.25rem);
+  }
+}
