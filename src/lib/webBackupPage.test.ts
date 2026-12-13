@@ -37,8 +37,8 @@ test('the iPhone app keeps its own /white/backup screen unchanged', () => {
 });
 
 test('/buy and the hub link to Backup, like the iPhone app', () => {
-  assert.match(buy, /<Link to="\/backup">Backup<\/Link>/);
-  assert.match(hub, /<Link className="home__text-btn" to="\/backup">\s*Backup\s*<\/Link>/);
+  assert.match(buy, /<Link to="\/backup">\{t\('ios:backup'\)\}<\/Link>/);
+  assert.match(hub, /<Link className="home__text-btn" to="\/backup">\s*\{t\('ios:backup'\)\}\s*<\/Link>/);
 });
 
 test('the website Backup page uses the website footer, not the iPhone footer', () => {
@@ -50,7 +50,7 @@ test('the website Backup page has no banned wording', () => {
   const BANNED = /\b(White|editions?|alpha|Advantage Cloud|profile backup|Cloud backup|Gallery|Members Market|Google Drive|OneDrive|Gracie|Master Carlos|Siri|Apple|App Store|iPhone|iPad|Files app|AirDrop|Terms of Service)\b/i;
   assert.doesNotMatch(visible, BANNED);
   assert.doesNotMatch(page, /profileBackup|profile-backup/);
-  assert.match(page, /<h2>Backup<\/h2>/);
+  assert.match(page, /<h2>\{t\('ios:backup'\)\}<\/h2>/);
 });
 
 test('the page says importing overwrites only the saved settings that are in the file', () => {

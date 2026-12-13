@@ -438,7 +438,7 @@ export function BuyWhitePage() {
                 </Link>
               ) : null}
               <p className="buy__hint bv2-backup-link">
-                <Link to="/backup">Backup</Link>
+                <Link to="/backup">{t('ios:backup')}</Link>
               </p>
             </section>
 

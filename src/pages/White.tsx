@@ -53,7 +53,7 @@ export function WhitePage() {
           </InstructionsButton>
           <p className="home__soon white-hub-backup">
             <Link className="home__text-btn" to="/backup">
-              Backup
+              {t('ios:backup')}
             </Link>
           </p>
           {isPreviewWhiteUnlocked() ? (

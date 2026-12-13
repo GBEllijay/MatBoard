@@ -9,6 +9,7 @@ import {
   whiteDeviceBackupFileName,
 } from '../lib/backup/whiteDeviceBackup';
 import { saveTextFile } from '../lib/textFile';
+import { t } from '../i18n/t.ts';
 
 /**
  * Website Backup for buyers (/backup). The web version of the iPhone app's Backup
@@ -46,8 +47,8 @@ export function BackupPage() {
         <HomeMark to="/white" />
         <article className="legal">
           <header className="legal__header">
-            <h2>Backup</h2>
-            <p>Scoreboard, round timer, brackets, and Bracket Roster saved in this browser.</p>
+            <h2>{t('ios:backup')}</h2>
+            <p>{t('ios:scoreboardRoundTimerBracketsAndBracketRosterOn')}</p>
           </header>
           <p>
             Export saves these settings as a backup file you can keep. Import reads a backup file
@@ -56,12 +57,12 @@ export function BackupPage() {
           </p>
           <p>
             <button type="button" className="btn" onClick={onExport}>
-              Export backup
+              {t('ios:exportBackup')}
             </button>
           </p>
           <p>
             <label className="btn btn--ghost">
-              Import backup
+              {t('ios:importBackup')}
               <input
                 type="file"
                 accept="application/json,.json"
@@ -78,7 +79,7 @@ export function BackupPage() {
           {error ? <p role="alert">{error}</p> : null}
           <p>
             <Link className="home__text-btn" to="/white">
-              Back
+              {t('ios:back')}
             </Link>
           </p>
         </article>
