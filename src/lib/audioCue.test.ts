@@ -262,7 +262,9 @@ test('Combate and Parou connect through the safety limiter, not the synth clippe
   await flush();
   const loud = ctx!.plays.at(-1)!;
   const loudPath = downstream(loud);
-  assert.equal(loud.connections[0].gain.value, audio.VOICE_EXTRA_BOOST);
+  // Build 27: Extra loud can no longer be switched on, so the cue stays at the normal level.
+  assert.equal(audio.getAudioPrefs().extraLoud, false);
+  assert.equal(loud.connections[0].gain.value, 1);
   assert.equal(loudPath.some((node) => node.kind === 'waveshaper'), false);
   assert.equal(loudPath.at(-1)?.kind, 'destination');
 

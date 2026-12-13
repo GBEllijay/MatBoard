@@ -45,21 +45,34 @@ test('saved prefs on the old 80% default move to 100% once; other volumes are ke
   assert.equal((await freshAudio({ volume: 0, muted: true })).getAudioPrefs().muted, true);
 });
 
-test('end cue and extra loud are remembered per device', async () => {
+test('end cue is remembered per device; the removed Extra loud toggle stays off', async () => {
   const audio = await freshAudio();
   audio.patchAudioPrefs({ endCue: 'bell', extraLoud: true });
   const saved = JSON.parse(store.get(KEY)!);
   assert.equal(saved.endCue, 'bell');
-  assert.equal(saved.extraLoud, true);
+  assert.equal(saved.extraLoud, false);
   assert.equal(saved.loudV2, true);
   assert.equal('buzzerSound' in saved, false);
   const again = (await import(`./audio.ts?reload=${n}`)) as typeof import('./audio.ts');
   assert.equal(again.getAudioPrefs().endCue, 'bell');
-  assert.equal(again.getAudioPrefs().extraLoud, true);
-  // Changing volume keeps the cue and extra loud.
+  assert.equal(again.getAudioPrefs().extraLoud, false);
+  // Changing volume keeps the cue, and extra loud stays off.
   audio.patchAudioPrefs({ volume: 0.5 });
   assert.equal(audio.getAudioPrefs().endCue, 'bell');
-  assert.equal(audio.getAudioPrefs().extraLoud, true);
+  assert.equal(audio.getAudioPrefs().extraLoud, false);
+});
+
+test('a device that saved extraLoud: true before the toggle was removed loads fine and plays at normal', async () => {
+  const audio = await freshAudio({ endCue: 'parou', volume: 0.6, loudV2: true, extraLoud: true, startCue: 'beep' });
+  const prefs = audio.getAudioPrefs();
+  assert.equal(prefs.extraLoud, false);
+  assert.equal(prefs.endCue, 'parou');
+  assert.equal(prefs.volume, 0.6);
+  assert.equal(prefs.startCue, 'beep');
+  // Saved junk in that field is harmless too.
+  assert.equal((await freshAudio({ extraLoud: 'yes' })).getAudioPrefs().extraLoud, false);
+  assert.equal(audio.loudnessMode(audio.getAudioPrefs().extraLoud), 'normal');
+  assert.equal(audio.recordedCueGain(1, 1, false, audio.getAudioPrefs().extraLoud), 1);
 });
 
 test('migration: draft buzzer sounds map to Buzzer, Boxing bell to Bell, Parou kept', async () => {
@@ -88,7 +101,7 @@ test('a missing start sound becomes Combate, and a saved Beep stays Beep', async
   const saved = audio.getAudioPrefs();
   assert.equal(saved.startCue, 'combate');
   assert.equal(saved.muted, true);
-  assert.equal(saved.extraLoud, true);
+  assert.equal(saved.extraLoud, false);
   assert.equal(saved.volume, 0.4);
   const src = readFileSync(new URL('./audio.ts', import.meta.url), 'utf8');
   assert.match(src, /export function playTrainingStart\(\): void \{\s*if \(prefs\.startCue === 'beep'\) playStartCue\(\);\s*else playBeginCue\(\);/s);
@@ -311,30 +324,32 @@ test('loudness chain: compressor + makeup + soft limiter, volume after the limit
   assert.doesNotMatch(src, /new Audio\(/);
 });
 
-test('one shared end cue + Extra loud control on the Timer and the Scoreboard', () => {
+test('one shared end cue control on the Timer and the Scoreboard, with no Extra loud toggle', () => {
   const shared = readFileSync(new URL('../components/EndCueControls.tsx', import.meta.url), 'utf8');
   assert.match(shared, /END_CUE_OPTIONS\.map/);
   assert.match(shared, /role="radiogroup" aria-label=\{label\}/);
   assert.match(shared, /patchAudioPrefs\(\{ endCue: cue \}\);\s*dispatchMatch\(\{ type: 'setEndCue', value: cue \}\);/);
-  assert.match(shared, /patchAudioPrefs\(\{ extraLoud: e\.target\.checked \}\)/);
+  // Build 27: the Extra loud toggle is gone from the shared control.
+  assert.doesNotMatch(shared, /extraLoud|Extra loud|checkbox|type="checkbox"/);
+  assert.doesNotMatch(shared, /extraLoudForRoomsWithMusic/);
   // No edition / entitlement gating in the shared control.
   assert.doesNotMatch(shared, /import .*(entitle|edition|unlock|tier)|useEdition|whiteBoard|isPro/i);
 
   const timer = readFileSync(new URL('../components/TrainingOptions.tsx', import.meta.url), 'utf8');
-  assert.match(timer, /<EndCueControls label="Training end cue" value=\{audio\.endCue\} \/>/);
+  assert.match(timer, /<EndCueControls label={(?:"Training end cue"|t\('timer:trainingEndCue'\))} value=\{audio\.endCue\} \/>/);
   assert.doesNotMatch(timer, /begin |Buzzer sound|BUZZER_SOUND_OPTIONS|Preview cues/);
   assert.match(timer, /START_CUE_OPTIONS\.map/);
   assert.match(timer, /<RoundStartOnlyToggle \/>/);
-  for (const needle of ['aria-label="Training start sound"', 'Mute', 'Volume', 'Vibrate', '10-second warning']) {
+  for (const needle of ['trainingStartSound', 'timer:mute', 'timer:volume', 'timer:vibrate', 'timer:10SecondWarning']) {
     assert.ok(timer.includes(needle), needle);
   }
 
   const board = readFileSync(new URL('../pages/MatchController.tsx', import.meta.url), 'utf8');
-  assert.match(board, /<EndCueControls label="Match end cue" value=\{match\.endCue\} \/>/);
+  assert.match(board, /<EndCueControls label={(?:"Match end cue"|t\('scoreboard:matchEndCue'\))} value=\{match\.endCue\} \/>/);
   assert.match(board, /<StartCueControls startBeep=\{match\.startBeep\} \/>/);
   assert.match(board, /<RoundStartOnlyToggle \/>/);
   assert.doesNotMatch(board, /Preview match cues|playBeginCue/);
-  for (const needle of ['Match end sound', '10-second warning']) {
+  for (const needle of ['matchEndSound', '10SecondWarning']) {
     assert.ok(board.includes(needle), needle);
   }
   assert.doesNotMatch(board, /Start beep|When to play Combate|First start only/);

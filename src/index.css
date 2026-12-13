@@ -4088,7 +4088,19 @@ main.schedule:has(> .tier-home) > .schedule__bar {
 
 /* Document pages scroll with the window. Home and back are in that flow,
    so this box must not be a nested scroller and must not reserve a fixed band. */
-main.home:has(.home__logo),
+main.home:has(.home__logo) {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Roster pages scroll with the window too, but unlike Home they have no inner
+   wrapper that pads for the notch, so they keep the top safe-area inset.
+   Otherwise the centered Advantage mark sits under the iPhone Dynamic Island. */
 main.roster:has(> .tier-home),
 main.white-roster:has(> .tier-home) {
   box-sizing: border-box;
@@ -4096,7 +4108,7 @@ main.white-roster:has(> .tier-home) {
   height: auto;
   max-height: none;
   overflow: visible;
-  padding-top: 0;
+  padding-top: calc(0.85rem + var(--safe-t));
   border-top: 0;
 }
 
@@ -23391,4 +23403,28 @@ main.controller > .play-exit {
 .trailing-points__actions .trailing-points__confirm:hover,
 .trailing-points__actions .trailing-points__confirm:focus-visible {
   background: #d62a2a;
+}
+
+/* iPhone landscape side safe-area for the app screens (Build 27). In landscape the
+   Dynamic Island sits on the left or right edge, so the home, Buy, backup, legal and
+   controller screens keep their content out of the side insets. Desktop and TV
+   (--safe-l / --safe-r: 0) are unchanged. */
+@media (orientation: landscape) {
+  main.home {
+    padding-left: var(--safe-l, 0px);
+    padding-right: var(--safe-r, 0px);
+  }
+
+  main.controller {
+    padding-right: var(--safe-r, 0px);
+  }
+
+  main.controller .chrome {
+    padding-right: calc(1rem + var(--safe-r, 0px));
+  }
+
+  main.tournament {
+    padding-left: var(--safe-l, 0px);
+    padding-right: var(--safe-r, 0px);
+  }
 }

@@ -1621,3 +1621,60 @@
     width: min(clamp(3.6rem, 14vw, 13.5rem), 24vh);
   }
 }
+
+
+/* ---------------------------------------------------------------------------
+   iPhone safe-area for the scoreboard and round-timer displays, every skin
+   (Build 27). These shared rules sit at the end of whiteSkins.css, which is imported after
+   index.css and every other app stylesheet, so a skin that resets `padding` on the page
+   (Broadcast, High-Contrast Daylight) cannot drop the safe-area inset.
+   They restate the base safe-area padding (same values as index.css), so skins
+   that were already correct keep exactly their spacing, and they add the
+   landscape side insets (--safe-l / --safe-r) for the Dynamic Island zones.
+   Polished skins draw on their own layer; see .skin-root in skin-root.css.
+   --------------------------------------------------------------------------- */
+.display {
+  padding-top: calc(clamp(0.45rem, 1.4vh, 0.9rem) + var(--safe-t, 0px));
+  padding-bottom: calc(clamp(0.45rem, 1.4vh, 0.9rem) + var(--safe-b, 0px));
+}
+
+/* Skins with their own page padding: keep that padding, add the missing safe area. */
+.scoreboard-skin--clean-mat-broadcast.display,
+.scoreboard-skin--high-contrast-daylight.display {
+  padding-top: calc(clamp(0.5rem, 1.4vh, 0.9rem) + max(0px, var(--safe-t, 0px) - clamp(0.5rem, 1.4vh, 0.9rem)));
+  padding-bottom: calc(clamp(0.5rem, 1.4vh, 0.9rem) + max(0px, var(--safe-b, 0px) - clamp(0.5rem, 1.4vh, 0.9rem)));
+}
+
+@media (orientation: landscape), (max-height: 520px) {
+  .display,
+  .scoreboard-skin--clean-mat-broadcast.display,
+  .scoreboard-skin--high-contrast-daylight.display {
+    padding-left: calc(0.4rem + var(--safe-l, 0px));
+    padding-right: calc(0.4rem + var(--safe-r, 0px));
+  }
+
+  .display {
+    padding-top: calc(0.22rem + var(--safe-t, 0px));
+    padding-bottom: calc(0.22rem + var(--safe-b, 0px));
+  }
+}
+
+/* Fullscreen scoreboard has no corner control: the notch inset alone. */
+.display.play--fs {
+  padding-top: var(--safe-t, 0px);
+}
+
+/* Round timer display: the base 5rem / 2.2rem top padding already clears a 59px
+   status bar; add the safe area only when it is taller than that. Sides clear
+   the landscape Dynamic Island. */
+.training {
+  padding-top: calc(5rem + max(0px, var(--safe-t, 0px) - 5rem));
+  padding-left: max(1rem, var(--safe-l, 0px));
+  padding-right: max(1rem, var(--safe-r, 0px));
+  padding-bottom: calc(2rem + max(0px, var(--safe-b, 0px) - 2rem));
+}
+
+.play--landscape.training,
+.play--fs.training {
+  padding-top: calc(2.2rem + max(0px, var(--safe-t, 0px) - 2.2rem));
+}
