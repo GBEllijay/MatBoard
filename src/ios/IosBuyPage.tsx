@@ -204,6 +204,7 @@ export function IosBuyPage() {
                   </section>
                 ) : null}
               </div>
+              <div className="ios-buy__details">
               {unlocked ? (
                 <p className="ios-buy__note">
                   {t('ios:advantageBjjScoreboardIsUnlockedOnThisDevice')}{' '}
@@ -239,6 +240,7 @@ export function IosBuyPage() {
                 <Link to="/app-store/terms">{t('ios:termsOfUseEula')}</Link>
                 <Link to="/app-store/privacy">{t('ios:privacyPolicy')}</Link>
               </p>
+              </div>
             </div>
           </div>
         </article>
