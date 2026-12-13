@@ -390,3 +390,52 @@ test('signed-in /restore sends the session token without an email field or Turns
   assert.match(host.textContent ?? '', /b\*\*\*@gym\.test/);
   unmount(mounted);
 });
+
+test('Set password uses the same emailed code on /restore and points to the alpha sign-in', async () => {
+  saveRestoreChallenge('pw-challenge');
+  respond = (url) =>
+    url.includes('/api/login/code')
+      ? { ok: true, signedIn: true, email: 'j***@yahoo.com', editions: [], tier: null, license: null, cloud: null, invites: [] }
+      : {};
+  const mounted = await mount(
+    <RestoreAccessPage
+      deps={{
+        fetchConfig: async () => ({ ok: true, siteKey: null, restoreAvailable: false }),
+        loadTurnstile: async () => null,
+      }}
+    />,
+    '/restore',
+  );
+  const { host } = mounted;
+  // The existing Confirm button is still there and still restores the device.
+  assert.ok(button(host, 'Confirm'));
+  await setInput(host.querySelector('input[name="email"]') as HTMLInputElement, 'owner@yahoo.com');
+  await setInput(host.querySelector('input[name="code"]') as HTMLInputElement, 'ABCD1234');
+  await setInput(host.querySelector('input[name="new-password"]') as HTMLInputElement, 'short');
+  await setInput(host.querySelector('input[name="confirm-password"]') as HTMLInputElement, 'short');
+  await act(async () => button(host, 'Set password').click());
+  assert.equal(calls.some((call) => call.url.includes('/api/login/code')), false, 'too short: nothing sent');
+  assert.ok(host.textContent?.includes('Use at least 8 characters.'));
+
+  await setInput(host.querySelector('input[name="new-password"]') as HTMLInputElement, 'longenough1');
+  await setInput(host.querySelector('input[name="confirm-password"]') as HTMLInputElement, 'different1');
+  await act(async () => button(host, 'Set password').click());
+  assert.equal(calls.some((call) => call.url.includes('/api/login/code')), false, 'mismatch: nothing sent');
+  assert.ok(host.textContent?.includes("Those passwords don't match."));
+
+  await setInput(host.querySelector('input[name="confirm-password"]') as HTMLInputElement, 'longenough1');
+  await act(async () => button(host, 'Set password').click());
+  await flush();
+  const sent = calls.find((call) => call.url.includes('/api/login/code'));
+  assert.ok(sent);
+  assert.equal(sent.body?.email, 'owner@yahoo.com');
+  assert.equal(sent.body?.challengeId, 'pw-challenge');
+  assert.equal(sent.body?.code, 'ABCD1234');
+  assert.equal(sent.body?.password, 'longenough1');
+  assert.ok(host.textContent?.includes('Your password is saved.'));
+  const link = [...host.querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Go to the alpha sign-in');
+  assert.ok(link);
+  assert.equal(link.getAttribute('href'), 'https://alpha.advantagebjjtimer.com/');
+  unmount(mounted);
+});
+
