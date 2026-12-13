@@ -13,7 +13,18 @@
   padding-left: max(1.1rem, var(--safe-l, 0px));
   padding-right: max(1.1rem, var(--safe-r, 0px));
   display: grid;
-  gap: 1.25rem;
+  /* The shared wide-screen rule makes .home__inner a two column grid. This page is one column. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  min-height: 0;
+  align-items: start;
+  column-gap: 0;
+  row-gap: 1.25rem;
+}
+
+.app-store-marketing.home--legal .home__inner > * {
+  grid-area: auto;
 }
 
 .app-store-marketing.home--legal .home__mark {
