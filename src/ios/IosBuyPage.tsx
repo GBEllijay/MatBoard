@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { PlayExitMark } from '../components/PlayExitMark';
 import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { setIosWhiteStoreUnlock } from '../lib/entitlement';
 import { IOS_BUY_HERO_ID, IOS_BUY_TILES, type IosBuyTileId } from './buyArt';
@@ -130,13 +131,16 @@ export function IosBuyPage() {
   const monthlyShown = monthlyPrice ? `${monthlyPrice} per month` : MONTHLY_FALLBACK;
   const priceLine = price || monthlyPrice ? `${unlockShown} / ${monthlyShown} from the App Store` : FALLBACK_PRICE_LINE;
   const showMonthly = !ownsUnlock && !unlocked;
-  const showUnlockOffer = !ownsUnlock;
+  // Already unlocked on this device: no purchase button, unless a monthly subscriber may move to the one-time unlock.
+  const showUnlockOffer = !ownsUnlock && (!unlocked || monthlyActive);
   const hero = IOS_BUY_TILES.find((tile) => tile.id === heroId) ?? IOS_BUY_TILES[1];
 
   return (
     <main className="home home--white ios-buy" data-layout="b">
+      {/* Never a dead end: locked or unlocked, Back and the logo both go Home (App Review, Build 24 QA). */}
+      <PlayExitMark to="/white" />
       <div className="home__inner">
-        <HomeMark to={unlocked ? '/white' : '/buy'} />
+        <HomeMark to="/white" />
         <article className="ios-buy__sheet">
           <div className="ios-buy__layout">
             <div className="ios-buy__stage">

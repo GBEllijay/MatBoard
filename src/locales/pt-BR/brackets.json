@@ -83,6 +83,7 @@
   "openV0OnScoreboard": "Abrir {{v0}} no placar",
   "undoV0Result": "Desfazer resultado de {{v0}}",
   "bye": "BYE",
+  "restoreBye": "Restaurar BYE",
   "v0Belt": "Faixa {{v0}}",
   "boutResult": "Resultado da luta",
   "labelDq": "DQ: {{label}}",

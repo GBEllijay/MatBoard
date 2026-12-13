@@ -23219,3 +23219,15 @@ body:has(main.home--buy) .header-account {
   margin: 0;
   font-weight: 700;
 }
+
+/* Bracket Roster is a long document page: Back rides at the top of the page and scrolls away
+   with the header, instead of floating over "Sort by" and the first dropdown (Build 24 QA, 390x844). */
+main.white-roster.bracket-roster > .play-exit {
+  position: absolute;
+}
+
+/* Rounds Controller is a long page: Back rides at the top and scrolls away instead of
+   floating over "Start sound" (Build 24 QA, 390x844). */
+main.controller.training-control > .play-exit {
+  position: absolute;
+}

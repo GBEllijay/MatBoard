@@ -3,6 +3,7 @@
   "phaseAriaWebExit": "{{phase}} · {{round}}. Toca para salir de pantalla completa. Mantén pulsado 3 segundos para restablecer la sesión.",
   "phaseAriaWebEnter": "{{phase}} · {{round}}. Toca para pantalla completa. Mantén pulsado 3 segundos para restablecer la sesión.",
   "done": "Hecho",
+  "sessionComplete": "Sesión completa",
   "addGymLogo": "Añadir logo",
   "holdProgress": "Progreso al mantener pulsado",
   "clockHold": "{{time}}. Toca para iniciar o pausar. Mantén pulsado 3 segundos para restablecer este periodo.",

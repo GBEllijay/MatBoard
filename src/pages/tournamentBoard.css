@@ -347,6 +347,14 @@ main.tournament.tournament--fill > .tournament__board {
   }
 }
 
+/* Sideways phone tree: the Back mark sits in the top-left corner, so start the tree to its right.
+   Without this, Match 1 and its "1." seed slid under Back at 844x390 (Build 24 QA). */
+@media (orientation: landscape) {
+  main.tournament.tournament--fill > .tournament__board {
+    padding-left: calc(4.4rem + var(--safe-l, 0px));
+  }
+}
+
 main.tournament.tournament--fill .bracket,
 main.tournament.tournament--fill .bracket--tree-8,
 main.tournament.tournament--fill .bracket--tree-4 {

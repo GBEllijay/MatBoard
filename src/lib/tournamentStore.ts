@@ -172,7 +172,14 @@ const ROUND_LABEL: Record<RoundPrefix, string> = {
 const ROUND_ORDER: readonly RoundPrefix[] = ['r64', 'r32', 'r16', 'qf', 'sf', 'final'];
 
 const listeners = new Set<() => void>();
-let library: TournamentLibrary = loadLibrary();
+/**
+ * Assigned at the very bottom of this module. Loading here ran the saved-board
+ * walk (normalizeBoard -> advanceByes -> FEEDER_MATCH) before that table existed;
+ * loadLibrary swallowed the ReferenceError, so every cold start (reload, a fresh
+ * /match/control, an app relaunch) began on an empty board and the next result
+ * write erased every bracket name.
+ */
+let library: TournamentLibrary;
 let bracketSeq = 0;
 
 /**
@@ -406,6 +413,25 @@ export function filledByeNames(current: TournamentState): string[] {
   return byeSlotIds(current.size, placementOf(current))
     .map((id) => slotName(current, id).trim())
     .filter(Boolean);
+}
+
+/**
+ * A first-round seat that holds a typed or picked name where clearing it puts a BYE
+ * back: a structural BYE slot, or an open seat whose opponent would then advance
+ * automatically. The slot picker offers "Restore BYE" for these.
+ */
+export function canRestoreBye(current: TournamentState, matchId: BracketMatchId, side: MatchSide): boolean {
+  const id = slotId(matchId, side);
+  if (!slotName(current, id).trim()) return false;
+  if (current.results[matchId]) return false;
+  if (isStructuralByeSlot(current, id)) return true;
+  if (isThreePersonBracket(current)) return false;
+  const inTree = matchIdsForSize(current.size);
+  if (!inTree.includes(matchId)) return false;
+  const feeder = FEEDER_MATCH[id];
+  if (feeder && inTree.includes(feeder)) return false;
+  const advance = byeAdvance(applySlotName(current, id, ''), matchId);
+  return Boolean(advance && advance.side !== side);
 }
 
 export function matchHasBye(current: TournamentState, matchId: BracketMatchId): boolean {
@@ -1339,3 +1365,5 @@ export function nextUnplayedMatchId(
   return null;
 }
 
+// Keep last: every table the saved-board walk reads is defined above this line.
+library = loadLibrary();

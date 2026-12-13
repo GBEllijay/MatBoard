@@ -107,6 +107,7 @@ import {
   deleteBracket,
   displayBracketName,
   isByeSlot,
+  canRestoreBye,
   isThreePersonBracket,
   leftRoundIds,
   placementLabel,
@@ -1467,6 +1468,7 @@ function SlotRow({
   const slotFromWhite = isWhiteBoardOrigin(slotPath, slotParams.get('from'));
   const id = slotId(matchId, side);
   const bye = isByeSlot(tournament, id);
+  const restorableBye = canRestoreBye(tournament, matchId, side);
   const advance = byeAdvance(tournament, matchId);
   const advancedHere = advance?.side === side && advance.name.trim().length > 0;
   const openBye = Boolean(advance) && advance?.side !== side && !bye;
@@ -1566,6 +1568,7 @@ function SlotRow({
                   })
             }
             names={slotFromWhite || IOS_WHITE_BUNDLE ? 'white' : plainCoach ? 'student' : 'competitor'}
+            onRestoreBye={restorableBye ? () => setSlotName(id, '') : undefined}
             compact
           />
           {gym ? <span className="t-slot__gym">{gym}</span> : null}

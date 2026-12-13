@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
+import { PlayExitMark } from '../components/PlayExitMark';
+import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import {
   APP_STORE_DOCS,
   APP_STORE_FAQ,
@@ -56,6 +58,12 @@ function useAppStoreLegalMeta(doc: LegalDoc) {
   }, [doc.path, pageTitle, published]);
 }
 
+/** In-app route for one of our own App Store pages, or null for any other link. */
+export function inAppLegalPath(href: string): string | null {
+  const match = /^https:\/\/(?:www\.)?advantagebjjtimer\.com(\/app-store\/(?:terms|privacy|support|faq))\/?$/.exec(href);
+  return match ? match[1] : null;
+}
+
 function linkify(text: string) {
   const parts = text.split(/(https:\/\/[^\s)]+|advantageappllc@gmail\.com)/g);
   return parts.map((part, index) => {
@@ -68,6 +76,16 @@ function linkify(text: string) {
     }
     if (part.startsWith('https://')) {
       const { href, tail } = splitTrailingPunctuation(part);
+      const inApp = IOS_WHITE_BUNDLE ? inAppLegalPath(href) : null;
+      if (inApp) {
+        // iPhone app: Terms, Privacy, Support and FAQ open inside the app, not in Safari.
+        return (
+          <span key={index}>
+            <Link to={inApp}>{href}</Link>
+            {tail}
+          </span>
+        );
+      }
       return (
         <span key={index}>
           <a href={href} rel="noopener noreferrer">
@@ -120,8 +138,9 @@ function AppStoreLegalPage({ doc }: { doc: LegalDoc }) {
 
   return (
     <main className="home home--legal app-store-legal">
+      {IOS_WHITE_BUNDLE ? <PlayExitMark to="/white" /> : null}
       <div className="home__inner">
-        <HomeMark tagline={<LegalKicker text={doc.kicker} />} />
+        <HomeMark tagline={<LegalKicker text={doc.kicker} />} to={IOS_WHITE_BUNDLE ? '/white' : undefined} />
         <article className="legal">
           <header className="legal__header">
             <h2>{doc.title}</h2>

@@ -27,6 +27,8 @@ type Props = {
   onPick: (prefill: { name: string; belt: string; gym: string; division: string }) => void;
   defaultName?: string;
   onClear?: () => void;
+  /** Slot was a structural BYE before a name was typed in: put the BYE back. */
+  onRestoreBye?: () => void;
 };
 
 /**
@@ -43,6 +45,7 @@ export function WhiteNamePicker({
   onPick,
   defaultName,
   onClear,
+  onRestoreBye,
 }: Props) {
   importWhiteMatchNamesOnce();
   const roster = useBracketRosterState();
@@ -94,7 +97,13 @@ export function WhiteNamePicker({
             autoComplete="off"
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return;
-              if (!canUseTyped) return;
+              if (!canUseTyped) {
+                if (onRestoreBye) {
+                  event.preventDefault();
+                  onRestoreBye();
+                }
+                return;
+              }
               if (saveOnPhone && !canSave) return;
               event.preventDefault();
               useTypedName();
@@ -120,6 +129,10 @@ export function WhiteNamePicker({
         {defaultName && onClear ? (
           <button type="button" className="btn btn--ghost roster-pick__clear" onClick={onClear}>
             {t('roster:clearName')}</button>
+        ) : null}
+        {onRestoreBye ? (
+          <button type="button" className="btn btn--ghost roster-pick__restore-bye" onClick={onRestoreBye}>
+            {t('brackets:restoreBye')}</button>
         ) : null}
         {saveOnPhone && canUseTyped && rosterFull ? (
           <p className="roster-edit__error">{t('roster:theBracketRosterIsFull')}</p>

@@ -60,6 +60,12 @@ export function KidsScoreboardSwitcher({
       if (pressing.current) return;
       const anchor = root.getBoundingClientRect();
       const safe = measureSafeInsets();
+      // Keep the menu (and its THEMES title) below the top-left Back mark (Build 24 QA).
+      const back = document.querySelector('main > .play-exit');
+      const backBox = back instanceof HTMLElement ? back.getBoundingClientRect() : null;
+      if (backBox && backBox.height > 0 && backBox.bottom > 0 && getComputedStyle(back as HTMLElement).position === 'fixed') {
+        safe.top = Math.max(safe.top, backBox.bottom - 4);
+      }
       const viewport = { viewportWidth: window.innerWidth, viewportHeight: window.innerHeight, safe };
       const frame = bracketSkinMenuFrame(viewport);
       picker.style.setProperty('--skin-menu-cols', String(frame.columns));

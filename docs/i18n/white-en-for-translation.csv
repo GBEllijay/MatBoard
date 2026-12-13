@@ -360,6 +360,7 @@ timer:labelV1,"{{label}}, {{v1}}",WheelPicker · accessibility,
 timer:increaseLabel,Increase {{label}},WheelPicker · accessibility,
 timer:labelSnapPoints,{{label}} snap points,WheelPicker · accessibility,
 timer:done,Done,WheelPicker · primary button,18
+timer:sessionComplete,Session complete,,
 timer:timerSkins,Timer skins,TimerSkinPicker · SkinPicker,
 timer:backgroundLogo,Background & logo,TimerBackdropOptions · chip,17
 timer:currentCustomBackground,Current custom background,TimerBackdropOptions · accessibility,
@@ -479,6 +480,7 @@ brackets:advances,Advances,Tournament · helper,120
 brackets:openV0OnScoreboard,Open {{v0}} on scoreboard,Tournament · accessibility,
 brackets:undoV0Result,Undo {{v0}} result,Tournament · accessibility,
 brackets:bye,BYE,Tournament · span,
+brackets:restoreBye,Restore BYE,,
 brackets:v0Belt,{{v0}} belt,Tournament · accessibility,
 brackets:boutResult,Bout result,Tournament · accessibility,
 brackets:labelDq,{{label}} DQ,Tournament · OutcomePickSheet,

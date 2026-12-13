@@ -83,6 +83,7 @@
   "openV0OnScoreboard": "{{v0}}をスコアボードで開く",
   "undoV0Result": "{{v0}}の結果を取り消す",
   "bye": "不戦",
+  "restoreBye": "不戦に戻す",
   "v0Belt": "{{v0}}帯",
   "boutResult": "試合結果",
   "labelDq": "{{label}}の失格",

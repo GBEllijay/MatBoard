@@ -154,3 +154,91 @@ main.tournament.tournament--skin.bskin-creature-anime .bracket__champ {
     flex: none;
   }
 }
+
+/* ---------- Build 24 QA (Dec 13 2026): phone fit and readable labels on every bracket skin ---------- */
+
+/* Upright phone list: a live card (WIN / DQ / SCORE) must fit the screen. The TV tree's
+   max-content slot floor pushed it 8-105px past the right edge on Brasil, Calçadão, Woodblock,
+   Reggae, Visionary and Mech Battle. Long names now shrink inside the slot like Advantage. */
+main.tournament.tournament--skin .bracket-list .t-match,
+main.tournament.tournament--skin .bracket-list .t-match__bouts,
+main.tournament.tournament--skin .bracket-list .t-match__play,
+main.tournament.tournament--skin .bracket-list .bracket-list__head {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+main.tournament.tournament--skin .bracket-list .t-match {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main.tournament.tournament--skin .bracket-list .t-match:not(.t-match--final) .t-slot {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+main.tournament.tournament--skin .bracket-list .t-match:not(.t-match--final) .t-slot__who,
+main.tournament.tournament--skin .bracket-list .t-match:not(.t-match--final) .t-slot__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+main.tournament.tournament--skin .bracket-list .t-slot__marks,
+main.tournament.tournament--skin .bracket-list .t-slot__end {
+  flex: 0 0 auto;
+}
+
+/* Round titles, "R16 · Match N" and "Advances" sit on a dark pill so they read on any art
+   (Mech Battle's dark-on-dark, Woodblock's sand and waves, Brasil's palms). */
+main.tournament.tournament--skin .bracket-list__round {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(8, 10, 16, 0.78);
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  text-shadow: none;
+}
+
+main.tournament.tournament--skin .bracket-list__head {
+  width: fit-content;
+  justify-self: start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  background: rgba(8, 10, 16, 0.78);
+}
+
+main.tournament.tournament--skin .bracket-list__head :is(.bracket-list__label, .bracket-list__meta, .bracket-list__round-bit, .bracket-list__match-bit, strong, span) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  opacity: 1;
+  text-shadow: none;
+}
+
+main.tournament.tournament--skin .t-bye-note {
+  justify-self: center;
+  width: fit-content;
+  min-height: 0;
+  margin: 0.25rem auto;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(8, 10, 16, 0.78);
+  color: #fff !important;
+  -webkit-text-fill-color: #fff;
+  text-shadow: none;
+}
+
+/* Sideways phones: Brasil and Calçadão sized names in fixed TV pixels (4.1 x 10.8px = 44px),
+   so the tree grew to ~5,800px wide. 4.1vh is the same 44px on a 1080p TV and matches the
+   other art skins on a phone. */
+@media not all and (max-aspect-ratio: 3/4) {
+  main.tournament.tournament--skin:is(.bskin-brasil, .bskin-calcadao) .t-match:not(.t-match--final) .t-slot {
+    font-size: 4.1vh;
+  }
+}

@@ -71,6 +71,7 @@
   "increaseLabel": "Increase {{label}}",
   "labelSnapPoints": "{{label}} snap points",
   "done": "Done",
+  "sessionComplete": "Session complete",
   "timerSkins": "Timer skins",
   "backgroundLogo": "Background & logo",
   "currentCustomBackground": "Current custom background",
