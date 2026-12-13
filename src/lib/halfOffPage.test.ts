@@ -30,8 +30,8 @@ test('the half-off document is a share card with preview tags', () => {
   assert.equal(HALF_OFF_PAGE_URL, 'https://advantagebjjtimer.com/half-off');
   assert.doesNotMatch(html, /property="og:image" content="\/half-off-card\.png"/);
   assert.match(html, /ADVANTAGE/);
-  assert.match(html, /Jiu-Jitsu Round Timer, Scoreboard &amp; Journal for Students,/);
-  assert.match(html, /Gym Management Software for Pros/);
+  assert.match(html, /Jiu-Jitsu Scoreboard, Round Timer &amp;/);
+  assert.match(html, /Mock Tournament Software/);
   assert.match(html, /BLUE/);
   assert.match(html, /WHITE/);
   assert.match(html, /ROUND 1/);
@@ -67,4 +67,22 @@ test('the share image is the half-off card', () => {
   assert.equal(png.width, HALF_OFF_OG_IMAGE_WIDTH);
   assert.equal(png.height, HALF_OFF_OG_IMAGE_HEIGHT);
   assert.ok(png.data.length > 1000);
+});
+
+test('the half-off page, its meta and its share-card script never mention the edition products', () => {
+  const css = readFileSync(resolve(root, 'src/pages/halfOff.css'), 'utf8');
+  const html = renderHalfOffDocument(css).replace(/<style>[\s\S]*?<\/style>/, '');
+  const card = readFileSync(resolve(root, 'scripts/render-half-off-card.mjs'), 'utf8');
+  const banned = /journal for students|gym management|for pros|\bstudents?\b|\bpros?\b|instructor|alpha|master carlos|gracie/i;
+  assert.doesNotMatch(html, banned);
+  assert.doesNotMatch(HALF_OFF_DESCRIPTION, banned);
+  assert.doesNotMatch(HALF_OFF_TITLE, banned);
+  assert.doesNotMatch(card, banned);
+  assert.match(HALF_OFF_DESCRIPTION, /scoreboard, round timer, and mock tournament software/i);
+  assert.match(card, /Mock Tournament Software/);
+  for (const tag of ['description', 'og:description', 'twitter:description']) {
+    const found = html.match(new RegExp('(?:name|property)="' + tag + '" content="([^"]*)"'));
+    assert.ok(found, tag);
+    assert.match(found[1], /mock tournament software/i, tag);
+  }
 });

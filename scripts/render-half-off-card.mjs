@@ -106,8 +106,8 @@ const html = `<!doctype html>
     <div class="copy">
       <div class="word">ADVANTAGE</div>
       <p class="sub">
-        <span>Jiu-Jitsu Round Timer, Scoreboard &amp; Journal for Students,</span>
-        <span>Gym Management Software for Pros</span>
+        <span>Jiu-Jitsu Scoreboard, Round Timer &amp;</span>
+        <span>Mock Tournament Software</span>
       </p>
       <div class="board">
         <div class="lane"><span class="label">BLUE</span><span class="score">0</span></div>

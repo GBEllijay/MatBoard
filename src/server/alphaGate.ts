@@ -27,7 +27,9 @@ import {
   type SiteFace,
 } from '../lib/siteHosts.ts';
 import { PUBLIC_PAGE_PATHS, isPublicInviteRedirectPath } from '../lib/publicHostPaths.ts';
+import { isKnownAppRoute } from './knownRoutes.ts';
 import { alphaLoginPageResponse, safeNextPath } from './alphaLoginPage.ts';
+import { notFoundPageResponse } from './notFoundPage.ts';
 import { verifyAlphaSession, type AlphaSessionEnv } from './alphaSession.ts';
 
 export const ROBOTS_NOINDEX = 'noindex, nofollow';
@@ -199,6 +201,20 @@ async function fetchStaticOrNotFound(request: Request, env: HostGateEnv, next: H
   return plainNotFound();
 }
 
+/**
+ * The site's catch-all rule (public/_redirects) answers every unknown address
+ * with the app shell and a 200, so a mistyped link looked like the homepage.
+ * When the shell comes back for an address the app does not have, answer with
+ * the real "Page not found" page and a 404 instead. Real files, API answers and
+ * every address in KNOWN_ROUTE_PATHS pass through untouched.
+ */
+async function withUnknownPath404(request: Request, response: Response): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return response;
+  if (response.status !== 200 || !isHtmlResponse(response)) return response;
+  if (isKnownAppRoute(new URL(request.url).pathname)) return response;
+  return notFoundPageResponse();
+}
+
 function withPublicGateCookie(response: Response, request: Request, enabled: boolean): Response {
   const present = hasPublicHostGateCookie(request.headers.get('cookie') ?? '');
   if (!enabled && !present) return response;
@@ -272,7 +288,7 @@ export async function handleHostGate(
       return withNoindex(await fetchStaticOrNotFound(request, env, next));
     }
     if (session) {
-      const response = await next();
+      const response = await withUnknownPath404(request, await next());
       return withNoindex(response);
     }
 
@@ -298,16 +314,16 @@ export async function handleHostGate(
     if (isStaticAssetPath(path)) {
       response = await fetchStaticOrNotFound(request, env, next);
     } else if (!enabled) {
-      response = await next();
+      response = await withUnknownPath404(request, await next());
     } else if (isPublicAllowedPath(path)) {
-      response = await next();
+      response = await withUnknownPath404(request, await next());
     } else if (isPublicInviteRedirectPath(path)) {
       response = new Response(null, {
         status: 302,
         headers: { location: publicBlockedRedirectLocation(request), 'cache-control': 'no-store' },
       });
     } else {
-      response = new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+      response = notFoundPageResponse();
     }
     return withPublicGateCookie(response, request, enabled);
   }
@@ -315,8 +331,8 @@ export async function handleHostGate(
   // Previews without an override, localhost, and other hosts: no gate yet.
   // Pages previews still send noindex so the temporary URL is not indexed.
   if (isPreviewPagesHost(url.hostname)) {
-    const response = await next();
+    const response = await withUnknownPath404(request, await next());
     return withNoindex(response);
   }
-  return next();
+  return withUnknownPath404(request, await next());
 }
