@@ -63,7 +63,7 @@ test('student, instructor, and academy screens stay on their own facts', () => {
   const instructor = mount(<AncestryInstructorPreview />, '/preview/ancestry-instructor');
   assert.equal(
     instructor.host.querySelector('[data-testid="instructor-line"]')?.textContent,
-    'You → Professor Fabio Acosta → Master Carlos Gracie Junior → Helio Gracie → Carlos Gracie Senior',
+    'You → Professor Fabio Acosta → Carlos Gracie Junior → Helio Gracie → Carlos Gracie Senior',
   );
   assert.match(instructor.host.textContent ?? '', /not a black belt promotion/i);
   assert.match(instructor.host.textContent ?? '', /Example portrait\. Not a photo of you\./);

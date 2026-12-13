@@ -89,11 +89,11 @@ test('academy people and promotions are unique, and past is not active', () => {
   assert.equal('medals' in ellis, false);
 });
 
-test('the owner line stops at Master Carlos and personal hours are not the example roster', () => {
+test('the owner line stops at Carlos Gracie Junior and personal hours are not the example roster', () => {
   const line = ancestorsOf(fixture, 'you');
   assert.deepEqual(line.ids, ['you', 'fabio', 'carlos', 'helio', 'carlos-sr']);
   assert.equal(line.cycle, false);
-  assert.equal(OWNER_LINE, 'You → Professor Fabio Acosta → Master Carlos Gracie Junior → Helio Gracie → Carlos Gracie Senior');
+  assert.equal(OWNER_LINE, 'You → Professor Fabio Acosta → Carlos Gracie Junior → Helio Gracie → Carlos Gracie Senior');
   const fabio = fixture.ancestry.find((row) => row.id === 'edge-carlos-fabio');
   const helio = fixture.ancestry.find((row) => row.id === 'edge-helio-carlos');
   const senior = fixture.ancestry.find((row) => row.id === 'edge-sr-helio');

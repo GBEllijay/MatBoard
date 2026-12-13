@@ -8,6 +8,7 @@ import { BracketsCard } from '../components/BracketsCard';
 import { BracketRosterCard } from '../components/BracketRosterCard';
 import { SiteFooter } from '../components/SiteFooter';
 import { PRODUCTS_PATH } from '../lib/productNames';
+import { isPublicHostGateInBrowser } from '../lib/siteHosts';
 import { isPreviewWhiteUnlocked } from '../lib/previewWhiteBypass';
 import { lockWhite } from '../lib/whiteUnlock';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
@@ -23,10 +24,12 @@ export function WhitePage() {
   useTranslation();
   const navigate = useNavigate();
   const whitePricing = useWhitePublicPricing();
+  // With the public gate on there is no edition picker here. Home is the Advantage home page.
+  const homeTo = isPublicHostGateInBrowser() ? '/' : PRODUCTS_PATH;
   return (
     <main className="home home--white">
       <div className="home__inner">
-        <HomeMark to={PRODUCTS_PATH} />
+        <HomeMark to={homeTo} />
 
         <nav className="home__modes" aria-label={t('ios:advantageBjjScoreboard')}>
           <h2 className="home__tools-line">{tx(WHITE_HUB_TOOLS_LINE)}</h2>
@@ -51,7 +54,7 @@ export function WhitePage() {
           {isPreviewWhiteUnlocked() ? (
             <p className="home__soon">
               {t('common:advantageBjjScoreboardIsOnForThisPreview')}{' '}
-              <Link className="home__text-btn" to={PRODUCTS_PATH}>
+              <Link className="home__text-btn" to={homeTo}>
                 {t('common:allProducts')}</Link>
             </p>
           ) : (
@@ -63,7 +66,7 @@ export function WhitePage() {
               </p>
               <p className="home__soon">
                 {t('common:advantageBjjScoreboardIsOnForThisBrowser')}{' '}
-                <Link className="home__text-btn" to={PRODUCTS_PATH}>
+                <Link className="home__text-btn" to={homeTo}>
                   {t('common:allProducts')}</Link>
                 {' · '}
                 <button
@@ -71,7 +74,7 @@ export function WhitePage() {
                   className="home__text-btn"
                   onClick={() => {
                     lockWhite();
-                    navigate(PRODUCTS_PATH);
+                    navigate(homeTo);
                   }}
                 >
                   {t('common:lockAdvantageBjjScoreboard')}</button>

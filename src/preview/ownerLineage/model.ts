@@ -33,7 +33,7 @@ export const PROPOSED_LINE: readonly ProposedStep[] = [
     name: 'Carlos Gracie Jr.',
     linkBelow: 'awarded black belt',
     detail:
-      'A 2024 interview page says Professor Fabio Costa was promoted to black belt by Master Carlos Gracie Jr.',
+      'A 2024 interview page says Professor Fabio Costa was promoted to black belt by Carlos Gracie Jr.',
   },
   {
     name: 'Professor Fabio Costa',

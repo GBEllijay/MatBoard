@@ -185,6 +185,8 @@ export async function handleCheckout(
   if (typeof monthly !== 'string') return json(400, { error: monthly.error });
   if (monthly === 'yes') return startWhiteMonthlyCheckout(request, env, fetchImpl);
   if ((body as { product?: unknown }).product === 'extra-profile') {
+    // An extra Student profile is bought on the alpha host. Its return page does not exist on the public site.
+    if (isPublicHostGateEnabled(env) && siteFaceFromRequest(request) === 'public') return json(404, { error: 'Not found' });
     return startExtraProfileCheckout(request, env, fetchImpl, body);
   }
   const promoField = (body as { promotionCode?: unknown }).promotionCode;

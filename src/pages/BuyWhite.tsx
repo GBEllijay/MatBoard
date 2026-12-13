@@ -22,6 +22,7 @@ import { confirmCheckoutSession, withCheckoutNonce } from '../lib/codeRedeemClie
 import type { WhiteEntitlementStatus } from '../lib/whiteEntitlementClient';
 import { STUDENT_LIST_PRICE_CENTS } from '../lib/productPrices';
 import { PRODUCTS_PATH } from '../lib/productNames';
+import { isPublicSiteInBrowser } from '../lib/siteHosts';
 import { studentEditionEntitled } from '../lib/studentEdition';
 import { buyCheckoutBody } from '../lib/halfOff';
 import {
@@ -573,9 +574,11 @@ export function BuyWhitePage() {
 
           {/* TODO: Replace these placeholder store actions with the real App Store and Google Play listing URLs when those pages exist. */}
           <StoreBadges />
-          <p className="bv2-links">
-            <Link to={PRODUCTS_PATH}>{t('common:allEditions')}</Link>
-          </p>
+          {isPublicSiteInBrowser() ? null : (
+            <p className="bv2-links">
+              <Link to={PRODUCTS_PATH}>{t('common:allEditions')}</Link>
+            </p>
+          )}
 
           {/* Owner 2026-11-23: White is the only product for sale, so the other products stay hidden. */}
           {SHOW_OTHER_PRODUCTS ? (
