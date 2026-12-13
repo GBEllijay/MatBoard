@@ -89,6 +89,7 @@ import { ProPlusCloudPage } from './pages/ProPlusCloud';
 import { StorefrontPage } from './pages/Storefront';
 import { FaqPage } from './pages/Faq';
 import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreSupportPage, AppStoreTermsPage } from './pages/AppStoreLegal';
+import { AppStoreMarketingPage } from './pages/AppStoreMarketing';
 import { CompactLineageCard, ExpandedLineageLine } from './preview/ownerLineage/OwnerLineageViews';
 import { ACADEMY_IDENTITY_PATH, AcademyIdentityPreview } from './preview/academyIdentity/AcademyIdentityPreview';
 import { PrivacyPage } from './pages/Privacy';
@@ -934,6 +935,7 @@ export default function App() {
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
+      <Route path="/app-store" element={<AppStoreMarketingPage />} />
       <Route path="/app-store/terms" element={<AppStoreTermsPage />} />
       <Route path="/app-store/privacy" element={<AppStorePrivacyPage />} />
       <Route path="/app-store/faq" element={<AppStoreFaqPage />} />

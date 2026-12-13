@@ -124,6 +124,7 @@ export const KNOWN_ROUTE_PATHS: readonly string[] = [
   '/faq',
   '/privacy',
   '/terms',
+  '/app-store',
   '/app-store/terms',
   '/app-store/privacy',
   '/app-store/faq',

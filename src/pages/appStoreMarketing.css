@@ -1,0 +1,257 @@
+/*
+ * App Store marketing page (/app-store).
+ * Dark navy cards over the shared mat-tile page background. No cream or parchment.
+ * Top and bottom safe areas come from the shared .home__inner rule in index.css.
+ * The sides are added here so a landscape iPhone notch never covers a card.
+ */
+.app-store-marketing {
+  padding-bottom: 1rem;
+}
+
+.app-store-marketing.home--legal .home__inner {
+  max-width: 68rem;
+  padding-left: max(1.1rem, var(--safe-l, 0px));
+  padding-right: max(1.1rem, var(--safe-r, 0px));
+  display: grid;
+  gap: 1.25rem;
+}
+
+.app-store-marketing.home--legal .home__mark {
+  margin-bottom: 0;
+}
+
+.mkt-card {
+  background: linear-gradient(180deg, rgba(12, 28, 58, 0.96), rgba(7, 17, 38, 0.97));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius, 22px);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  color: var(--ink);
+}
+
+.app-store-marketing h2 {
+  margin: 0;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-size: clamp(1.35rem, 4.4vw, 1.9rem);
+}
+
+.app-store-marketing h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.app-store-marketing p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+.app-store-marketing ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mkt-hero {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.mkt-hero__text {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.mkt-hero__text h2 {
+  font-size: clamp(1.6rem, 5.4vw, 2.4rem);
+}
+
+.app-store-marketing .mkt-hero__try {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.mkt-hero__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Coming soon is a label, not a link, and not Apple's badge. */
+.app-store-marketing .mkt-badge--soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.mkt-badge--live {
+  display: inline-block;
+  line-height: 0;
+}
+
+.mkt-badge--live img {
+  display: block;
+  height: 48px;
+  width: auto;
+}
+
+.mkt-section {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.mkt-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr;
+}
+
+.mkt-feature {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.mkt-feature h3 {
+  color: var(--gold-2);
+}
+
+.mkt-shots {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: 1fr;
+}
+
+.mkt-shot {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+}
+
+.mkt-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.app-store-marketing .mkt-shot p {
+  font-weight: 700;
+  text-align: center;
+  font-size: 0.98rem;
+}
+
+.mkt-skins {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.mkt-skins__row {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mkt-skins__row li {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.mkt-skins__row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mkt-skins__row span {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.mkt-access,
+.mkt-device {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+
+.mkt-footer {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  text-align: center;
+  padding: 0.5rem 0 calc(0.5rem + var(--safe-b, 0px));
+}
+
+.mkt-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+}
+
+.mkt-footer a {
+  color: var(--gold-2);
+  font-weight: 700;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 0.16em;
+  overflow-wrap: anywhere;
+}
+
+.app-store-marketing .mkt-footer p {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.app-store-marketing .mkt-footer__note {
+  font-size: 0.8rem;
+  max-width: 48rem;
+}
+
+@media (min-width: 640px) {
+  .mkt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mkt-shots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mkt-skins__row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .mkt-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    padding: 1.75rem;
+  }
+  .mkt-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mkt-skins__row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

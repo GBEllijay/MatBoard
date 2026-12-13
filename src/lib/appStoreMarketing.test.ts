@@ -1,0 +1,270 @@
+/**
+ * The App Store marketing page (/app-store): routing, claims, and the rules that keep it
+ * clean for Apple. The rendered-page checks are in src/pages/appStoreMarketing.page.test.tsx.
+ */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import type { PrivateJwk } from './entitlementToken.ts';
+import { handleHostGate } from '../server/alphaGate.ts';
+import { KNOWN_ROUTE_PATHS, isKnownAppRoute } from '../server/knownRoutes.ts';
+import { PUBLIC_PAGE_PATHS, isPublicPagePath } from './publicHostPaths.ts';
+import { APP_STORE_PRIVACY_PATH, APP_STORE_SUPPORT_EMAIL, APP_STORE_SUPPORT_PATH, APP_STORE_TERMS_PATH } from './appStoreLegal.ts';
+import { BANNED, withoutComments } from './appStoreMarketing.banned.testdata.ts';
+import {
+  APP_STORE_COMING_SOON_LABEL,
+  APP_STORE_LISTING_URL,
+  APP_STORE_MARKETING_PATH,
+  MARKETING_ACCESS_BODY,
+  MARKETING_FEATURES,
+  MARKETING_FOOTER_LINKS,
+  MARKETING_SHOTS,
+  MARKETING_SKINS,
+  appStoreBadgeState,
+} from './appStoreMarketing.ts';
+
+const root = join(new URL('.', import.meta.url).pathname, '../..');
+const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const NOW = new Date('2026-12-13T20:00:00.000Z');
+
+async function gateEnv(): Promise<{ ENTITLEMENT_SIGNING_KEY: string; ENTITLEMENT_KEY_ID: string }> {
+  const key = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const privateJwk = (await crypto.subtle.exportKey('jwk', key.privateKey)) as PrivateJwk;
+  return { ENTITLEMENT_SIGNING_KEY: JSON.stringify(privateJwk), ENTITLEMENT_KEY_ID: 'k1' };
+}
+
+const shell = (body: string) => async () => new Response(body, { status: 200, headers: { 'content-type': 'text/html' } });
+
+/** Where each feature claim is true. Every path must exist, and the marker must be in it. */
+const PROOF: Record<string, { file: string; marker: string | RegExp }[]> = {
+  scoreboard: [
+    { file: 'src/ios/IosBuyPage.tsx', marker: 'Tournament Style BJJ Scoreboard' },
+    { file: 'src/lib/appStoreLegal.ts', marker: 'Auto penalty calculations and DQ' },
+  ],
+  timer: [
+    { file: 'src/ios/IosBuyPage.tsx', marker: 'Fully Customizable Round Timer' },
+    { file: 'src/ios/IosBuyPage.tsx', marker: 'Keep a music app playing while you train.' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'a get-ready countdown, and a warning time' },
+    { file: 'src/lib/appStoreLegal.ts', marker: 'Skip rest appears on the round timer' },
+  ],
+  brackets: [
+    { file: 'src/ios/IosBuyPage.tsx', marker: 'Mock Tournament Brackets with Bracket Roster' },
+    { file: 'src/ios/App.tsx', marker: 'path="/white/brackets"' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'name, gym, weight, division, age, and rank' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'Check-in and weigh-in marks' },
+  ],
+  skins: [
+    { file: 'src/lib/scoreboardSkin.ts', marker: 'SPLIT_FLAP_PRO' },
+    { file: 'src/skins/bracket/load.ts', marker: 'heavy-metal' },
+  ],
+  masters: [
+    { file: 'src/lib/grandmasterCelebration.ts', marker: /DEFAULT_GRANDMASTER_PREFS[\s\S]{0,40}enabled: false/ },
+    { file: 'src/hooks/useMatchBoard.ts', marker: 'readIosWhiteBuild()' },
+    { file: 'src/lib/grandmasters.ts', marker: '/assets/kids/grandmaster-classic.webp' },
+  ],
+  siri: [
+    { file: 'ios/App/App/AdvantageRoundIntents.swift', marker: 'public struct SkipRestIntent: AppIntent' },
+    { file: 'ios/App/App/AdvantageRoundIntents.swift', marker: 'public struct NextRoundIntent: AppIntent' },
+    { file: 'src/ios/IosBuyPage.tsx', marker: 'Works with Siri voice commands.' },
+    { file: 'src/lib/appStoreLegal.ts', marker: 'Start a round in Advantage' },
+  ],
+  tv: [{ file: 'src/ios/IosBuyPage.tsx', marker: 'AirPlay Screen Mirroring' }],
+  backup: [
+    { file: 'src/ios/App.tsx', marker: 'path="/white/backup"' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'export a backup of your scoreboard, round timer, bracket, and roster settings as a JSON file' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'your Bracket Roster as a CSV file' },
+  ],
+  private: [
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'We do not run user accounts for the scoreboard' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'we do not use advertising, tracking, or analytics software' },
+  ],
+};
+
+test('the marketing page is a public route with the gate off and with the gate on', async () => {
+  assert.equal(APP_STORE_MARKETING_PATH, '/app-store');
+  assert.ok(PUBLIC_PAGE_PATHS.includes('/app-store'));
+  assert.equal(isPublicPagePath('/app-store'), true);
+  assert.equal(isPublicPagePath('/app-store/'), true);
+  assert.ok(KNOWN_ROUTE_PATHS.includes('/app-store'));
+  assert.equal(isKnownAppRoute('/app-store'), true);
+  assert.match(read('src/App.tsx'), /<Route path="\/app-store" element=\{<AppStoreMarketingPage \/>\} \/>/);
+
+  const settings = await gateEnv();
+  for (const host of ['advantagebjjtimer.com', 'www.advantagebjjtimer.com']) {
+    for (const gate of ['off', 'on']) {
+      const response = await handleHostGate(
+        new Request(`https://${host}/app-store`),
+        { ...settings, PUBLIC_HOST_GATE: gate },
+        shell('MARKETING'),
+        NOW,
+      );
+      assert.equal(response.status, 200, `${host} gate ${gate}`);
+      assert.equal(await response.text(), 'MARKETING');
+      assert.equal(response.headers.get('location'), null);
+    }
+  }
+  // The gate really is on in the check above: an edition page is a 404 there.
+  const blocked = await handleHostGate(
+    new Request('https://advantagebjjtimer.com/products'),
+    { ...settings, PUBLIC_HOST_GATE: 'on' },
+    shell('SHOULD_NOT_SERVE'),
+    NOW,
+  );
+  assert.equal(blocked.status, 404);
+});
+
+test('the pictures on the page are existing public files, and every one is reachable with the gate on', () => {
+  const files = [...MARKETING_SHOTS.flatMap((s) => [s.src, s.webp].filter(Boolean) as string[]), ...MARKETING_SKINS.map((s) => s.src)];
+  assert.ok(files.length >= 10);
+  for (const src of files) {
+    assert.ok(existsSync(join(root, 'public', src)), src);
+    assert.match(src, /^\/(storefront|homepage)\//, `${src} must sit under a folder the public host serves`);
+  }
+});
+
+test('every feature claim is backed by code in the iPhone and iPad app', () => {
+  const ids = MARKETING_FEATURES.map((f) => f.id).sort();
+  assert.deepEqual(ids, Object.keys(PROOF).sort(), 'each feature has proof, and each proof has a feature');
+  for (const [id, checks] of Object.entries(PROOF)) {
+    for (const { file, marker } of checks) {
+      assert.ok(existsSync(join(root, file)), `${id}: ${file}`);
+      const text = read(file);
+      const found = typeof marker === 'string' ? text.includes(marker) : marker.test(text);
+      assert.ok(found, `${id}: ${file} should contain ${String(marker)}`);
+    }
+  }
+});
+
+test('skin names on the page are skins that exist in the app', () => {
+  const sources = ['src/lib/polishedSkins.ts', 'src/lib/storefront.ts', 'src/skins/LedClock.tsx', 'src/skins/polished/heavy-metal.ts', 'src/skins/polished/calcadao.ts', 'src/skins/polished/ring.ts', 'src/lib/mediaEdition.ts']
+    .map(read)
+    .join('\n');
+  for (const skin of MARKETING_SKINS) assert.ok(sources.includes(skin.name), skin.name);
+  // The App Store build ships these names too (checked against the real bundle by the build:ios run in CI notes).
+  assert.equal(MARKETING_SKINS.length, 6);
+});
+
+test('device and OS claims match the Xcode project', () => {
+  const project = read('ios/App/App.xcodeproj/project.pbxproj');
+  assert.match(project, /TARGETED_DEVICE_FAMILY = "1,2";/);
+  assert.match(project, /IPHONEOS_DEPLOYMENT_TARGET = 17\.0;/);
+  const copy = MARKETING_FEATURES.map((f) => f.body).join(' ');
+  assert.doesNotMatch(copy, /android|mac\b|apple watch/i);
+  assert.match(read('src/lib/appStoreLegal.ts'), /iPhone running iOS 17 or later, or an iPad running iPadOS 17 or later/);
+});
+
+test('free sessions and the two purchase choices match the App Store copy', () => {
+  const legal = read('src/lib/appStoreLegal.ts');
+  assert.match(legal, /Every new user gets three free sessions of the Live Bout Scoreboard or Round Timer/);
+  assert.match(legal, /Advantage Monthly/);
+  assert.match(legal, /Advantage Unlock/);
+  assert.match(legal, /Brackets, Bracket Roster, and Backup need a purchase/);
+  const access = MARKETING_ACCESS_BODY.join(' ');
+  assert.match(access, /3 free sessions of the Live Bout Scoreboard or Round Timer/);
+  assert.match(access, /Advantage Unlock/);
+  assert.match(access, /Advantage Monthly/);
+  assert.match(access, /renews each month until you cancel/);
+  assert.match(access, /in-app purchases through Apple/);
+});
+
+test('the App Store button is in the Coming soon state until a real Apple link is set', () => {
+  assert.equal(APP_STORE_LISTING_URL, null, 'do not invent an App Store address');
+  assert.equal(appStoreBadgeState(), 'coming-soon');
+  assert.equal(appStoreBadgeState(null), 'coming-soon');
+  assert.equal(appStoreBadgeState(''), 'coming-soon');
+  assert.equal(appStoreBadgeState('https://advantagebjjtimer.com/buy'), 'coming-soon');
+  assert.equal(appStoreBadgeState('https://example.com/app'), 'coming-soon');
+  assert.equal(appStoreBadgeState('http://apps.apple.com/us/app/x/id1'), 'coming-soon');
+  assert.equal(appStoreBadgeState('https://apps.apple.com/us/app/advantage/id0000000000'), 'live');
+  assert.equal(APP_STORE_COMING_SOON_LABEL, 'Coming soon to the App Store');
+});
+
+test('the footer links only to the Apple-side Support, Terms, and Privacy pages and the support email', () => {
+  assert.deepEqual(
+    MARKETING_FOOTER_LINKS.map((l) => l.to),
+    [APP_STORE_SUPPORT_PATH, APP_STORE_TERMS_PATH, APP_STORE_PRIVACY_PATH],
+  );
+  assert.equal(APP_STORE_SUPPORT_EMAIL, 'advantageappllc@gmail.com');
+  for (const path of [APP_STORE_SUPPORT_PATH, APP_STORE_TERMS_PATH, APP_STORE_PRIVACY_PATH]) {
+    assert.match(read('src/App.tsx'), new RegExp(`path="${path}"`));
+  }
+});
+
+test('the page copy, data, and styles carry no banned word', () => {
+  const files = ['src/lib/appStoreMarketing.ts', 'src/pages/AppStoreMarketing.tsx', 'src/pages/appStoreMarketing.css'];
+  for (const file of files) {
+    // Template-literal syntax is code, not copy.
+    // "@media" is CSS syntax, not the Media edition.
+    const text = withoutComments(read(file)).replaceAll('${', '{').replaceAll('@media', '@');
+    for (const [label, pattern] of BANNED) {
+      // The Terms and Privacy file names are allowed. The support email is the one allowed address.
+      assert.doesNotMatch(text, pattern, `${file}: ${label}`);
+    }
+  }
+});
+
+test('no cream or parchment, and the cards are dark navy', () => {
+  const css = withoutComments(read('src/pages/appStoreMarketing.css'));
+  assert.doesNotMatch(css, /cream|parchment|paper|beige|ivory|linen/i);
+  const card = /\.mkt-card \{[^}]*background: linear-gradient\(180deg, rgba\((\d+), (\d+), (\d+), [\d.]+\), rgba\((\d+), (\d+), (\d+), [\d.]+\)\)/.exec(css);
+  assert.ok(card, 'card background is a navy gradient');
+  for (const channel of card!.slice(1).map(Number)) assert.ok(channel <= 70, `channel ${channel} is dark`);
+  assert.doesNotMatch(css, /background(-color)?:\s*(#f|#e|#d|white|rgb\(2)/i);
+});
+
+test('iPhone and iPad safe areas stay on the shared layout, with sides added for landscape', () => {
+  const index = read('src/index.css');
+  assert.match(index, /\.home__inner \{[^}]*padding: calc\(1\.5rem \+ var\(--safe-t\)\) 1\.25rem calc\(2rem \+ var\(--safe-b\)\);/);
+  const css = read('src/pages/appStoreMarketing.css');
+  assert.match(css, /padding-left: max\(1\.1rem, var\(--safe-l, 0px\)\);/);
+  assert.match(css, /padding-right: max\(1\.1rem, var\(--safe-r, 0px\)\);/);
+  assert.match(css, /var\(--safe-b, 0px\)/);
+  const inner = /\.app-store-marketing\.home--legal \.home__inner \{([^}]*)\}/.exec(css);
+  assert.ok(inner, 'inner rule exists');
+  assert.doesNotMatch(inner![1], /padding:|padding-top|padding-bottom/, 'the shared top and bottom padding is not replaced');
+});
+
+test('the page never reaches the iPhone bundle and nothing on the buyer side links to it', () => {
+  for (const file of readdirSync(join(root, 'src/ios'))) {
+    if (!/\.(ts|tsx)$/.test(file)) continue;
+    const text = read(`src/ios/${file}`);
+    assert.doesNotMatch(text, /appStoreMarketing|AppStoreMarketing/i, `src/ios/${file}`);
+  }
+  assert.match(read('scripts/ios/finish-ios-bundle.mjs'), /'badges'/);
+  assert.match(read('scripts/ios/banned-terms.mjs'), /app-store-\(en\|es\|ja\|pt\)/);
+
+  // The earlier rule: the rest of the site does not link to the App Store pages. The marketing
+  // page is part of the Apple side, so only Apple-side and routing files may name it.
+  const allowed = new Set([
+    'src/App.tsx',
+    'src/lib/appStoreLegal.ts',
+    'src/lib/appStoreMarketing.ts',
+    'src/lib/publicHostPaths.ts',
+    'src/server/knownRoutes.ts',
+    'src/server/alphaGate.ts',
+    'src/components/HeaderAccount.tsx',
+  ]);
+  const hits: string[] = [];
+  const walk = (dir: string, rel: string) => {
+    for (const entry of readdirSync(dir)) {
+      if (entry === 'node_modules' || entry === 'dist') continue;
+      const full = join(dir, entry);
+      const next = `${rel}/${entry}`;
+      if (statSync(full).isDirectory()) {
+        walk(full, next);
+        continue;
+      }
+      if (!/\.(tsx?|css|html|md)$/.test(entry) || /\.test\.tsx?$/.test(entry)) continue;
+      if (next.startsWith('src/ios/') || allowed.has(next) || next === 'src/pages/AppStoreMarketing.tsx') continue;
+      if (/['"`]\/app-store['"`]|APP_STORE_MARKETING_PATH/.test(readFileSync(full, 'utf8'))) hits.push(next);
+    }
+  };
+  walk(join(root, 'src'), 'src');
+  assert.deepEqual(hits, []);
+});
+
+test('the headers keep the marketing page out of search until it is cleared', () => {
+  const headers = read('public/_headers');
+  assert.match(headers, /^\/app-store\n  X-Robots-Tag: noindex, nofollow$/m);
+});
