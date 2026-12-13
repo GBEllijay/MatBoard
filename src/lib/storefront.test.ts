@@ -225,7 +225,7 @@ test('the homepage footer mounts the alpha login link behind the alpha-tester ch
   const terms = page.indexOf('to="/terms"');
   assert.ok(faq > -1 && faq < privacy && privacy < terms, 'FAQ sits with the other footer links, before Privacy and Terms');
   assert.match(page, /to="\/privacy">\{siteT\('Privacy Policy'\)\}</);
-  assert.match(page, /to="\/terms">\{siteT\('Terms of Service'\)\}</);
+  assert.match(page, /to="\/terms">\{siteT\('Terms of Use'\)\}</);
   const css = readFileSync(new URL('../pages/storefront.css', import.meta.url), 'utf8');
   assert.match(css, /\.home\.home--store \.sf-footer-links a \{[^}]*min-height:\s*44px/s);
 });

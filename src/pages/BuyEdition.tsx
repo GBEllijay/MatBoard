@@ -149,7 +149,7 @@ export function BuyEditionPage({ tier }: { tier: EditionBuyTier }) {
               </Link>
             ) : null}
             <p>
-              <Link to="/terms">Terms of Service</Link>
+              <Link to="/terms">Terms of Use</Link>
               {' · '}
               <Link to="/privacy">Privacy Policy</Link>
               {' · '}

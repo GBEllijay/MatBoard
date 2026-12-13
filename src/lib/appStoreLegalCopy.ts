@@ -7,7 +7,7 @@ export const APPLE_TERMS_MARKDOWN = `# Terms of Use
 
 Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software
 
-Apple App Store iPhone app, listed as Advantage BJJ Scoreboard. Advantage App, LLC.
+Apple App Store iPhone and iPad app, listed as Advantage BJJ Scoreboard. Advantage App, LLC.
 
 Last updated: December 8, 2026
 
@@ -15,7 +15,7 @@ Last updated: December 8, 2026
 
 These Terms of Use (“Terms”) are a binding agreement between you and Advantage App, LLC (“Advantage,” “we,” “us,” or “our”). They govern your use of the App, Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, which is listed under the name Advantage BJJ Scoreboard (the “App”).
 
-The App is the iPhone application offered on the Apple App Store.
+The App is the iPhone and iPad application offered on the Apple App Store.
 
 By using the App, or by completing a purchase, you agree to these Terms. If you do not agree, do not use the App.
 
@@ -31,7 +31,7 @@ You are responsible for activity on devices you use with the App and for keeping
 
 ## 3. What the App is, and what it is not
 
-The App provides a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster tools for saving competitor lists on this iPhone. The information you enter stays on this iPhone.
+The App provides a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster tools for saving competitor lists on this iPhone or iPad. The information you enter stays on this iPhone or iPad.
 
 You can export your Bracket Roster as a CSV file. You can also export a backup of your scoreboard, round timer, bracket, and roster settings as a JSON file and import a backup file on another device. Importing a backup overwrites only the saved settings that are in the file. Pictures you add for a timer or scoreboard background are stored separately and are not part of the backup file.
 
@@ -58,7 +58,7 @@ Paid access to the App is sold only as Apple in-app purchases, in two ways:
 
 The Advantage Monthly subscription is offered in the subscription group “Advantage Monthly Access.”
 
-The App is a free download. Every new user gets three free sessions of the Live Bout scoreboard and the Rounds timer. A session counts the first time that clock is started during a visit to that screen. The free session count is stored on the device. Brackets, Bracket Roster, and Backup require a purchase. After the three free sessions, the purchase screen offers the two choices above. Restore Purchases covers both. There is no separate account.
+The App is a free download. Every new user gets three free sessions of the Live Bout Scoreboard or Round Timer. A session counts the first time that clock is started during a visit to that screen. The free session count is stored on the device. Brackets, Bracket Roster, and Backup require a purchase. After the three free sessions, the purchase screen offers the two choices above. Restore Purchases covers both. There is no separate account.
 
 Prices in this section are U.S. dollar list prices. The price actually charged is the price Apple shows you in your local App Store territory at the time of purchase, which may include or exclude tax depending on the territory. We may change future prices, but a change does not alter a one-time purchase you have already completed. A change to the subscription price is handled under Apple’s then-current price-change rules, which may require notice or your consent.
 
@@ -77,7 +77,7 @@ Terms of Use: https://advantagebjjtimer.com/app-store/terms. Privacy Policy: htt
 
 Payment will be charged to your Apple ID at confirmation of purchase. The subscription automatically renews unless you turn off auto-renewal at least 24 hours before the end of the current period. Your Apple ID will be charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
 
-You can manage and cancel your subscription in your Apple ID settings after purchase. On an iPhone, this is typically Settings, your name, Subscriptions. You may also use Apple’s subscription-management page at https://apps.apple.com/account/subscriptions. Canceling stops future charges. You keep access through the end of the period you have already paid for.
+You can manage and cancel your subscription in your Apple ID settings after purchase. On an iPhone or iPad, this is typically Settings, your name, Subscriptions. You may also use Apple’s subscription-management page at https://apps.apple.com/account/subscriptions. Canceling stops future charges. You keep access through the end of the period you have already paid for.
 
 ## 7. No credit from the subscription toward the one-time purchase
 
@@ -123,7 +123,7 @@ You are responsible for competitor names and other information you enter in Brac
 
 Advantage App, LLC owns the App and its content. The App, including its software, design, text, graphics, and documentation, is owned by Advantage App, LLC and is protected by copyright and other laws. We license the App to you; we do not sell it to you. These Terms do not transfer ownership to you.
 
-Apple does not acquire ownership of the App from you or from us by distributing it. Apple, the Apple logo, App Store, Apple ID, Family Sharing, and iPhone are trademarks of Apple Inc.
+Apple does not acquire ownership of the App from you or from us by distributing it. Apple, the Apple logo, App Store, Apple ID, Family Sharing, iPhone, and iPad are trademarks of Apple Inc.
 
 ## 13. Privacy
 
@@ -196,7 +196,7 @@ export const APPLE_PRIVACY_MARKDOWN = `# Privacy Policy
 
 Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software
 
-Apple App Store iPhone app, listed as Advantage BJJ Scoreboard. Advantage App, LLC.
+Apple App Store iPhone and iPad app, listed as Advantage BJJ Scoreboard. Advantage App, LLC.
 
 Last updated: December 8, 2026
 
@@ -204,20 +204,20 @@ Last updated: December 8, 2026
 
 This Privacy Policy describes how information is handled in the App, Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed as Advantage BJJ Scoreboard (the “App”), offered by Advantage App, LLC (“Advantage,” “we,” “us,” or “our”).
 
-The App is the iPhone application offered on the Apple App Store. This Policy applies only to the App. It does not govern any other product Advantage App, LLC may offer, unless that product says so.
+The App is the iPhone and iPad application offered on the Apple App Store. This Policy applies only to the App. It does not govern any other product Advantage App, LLC may offer, unless that product says so.
 
-In short: the information you enter stays on this iPhone. We do not run user accounts for the scoreboard, round timer, brackets, or Bracket Roster, and we do not use advertising, tracking, or analytics software.
+In short: the information you enter stays on this iPhone or iPad. We do not run user accounts for the scoreboard, round timer, brackets, or Bracket Roster, and we do not use advertising, tracking, or analytics software.
 
 ## 2. Information that stays on your device
 
-The App is built so that your data stays on the iPhone where you use it. It keeps that data in the app’s on-device storage, which can include:
+The App is built so that your data stays on the iPhone or iPad where you use it. It keeps that data in the app’s on-device storage, which can include:
 
-- Bracket Roster entries you type: name, gym, weight, division, age, and rank. Age and weight can be a minor’s, entered by you and kept on this iPhone only;
+- Bracket Roster entries you type: name, gym, weight, division, age, and rank. Age and weight can be a minor’s, entered by you and kept on this device only;
 - Check-in and weigh-in marks you set on roster entries;
 - Mock tournament brackets and bout results you run;
 - Scoreboard names, scores, and the match-clock length;
 - Round-timer settings (including round length, rest, number of rounds, a get-ready countdown, and a warning time), sound choices, and screen choices; and
-- Pictures you choose to use as a timer or scoreboard background. These pictures are saved on this iPhone only.
+- Pictures you choose to use as a timer or scoreboard background. These pictures are saved on this device only.
 
 Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.
 
@@ -231,7 +231,7 @@ If you share a file with someone else, or copy it off the device, that share is 
 
 ## 4. Purchases, Restore Purchases, and promotional codes
 
-The App is a free download. After three free sessions of the Live Bout scoreboard and the Rounds timer, paid access is sold as Apple in-app purchases: Advantage Monthly, a US $1.99 monthly auto-renewing subscription, or Advantage Unlock, a US $19.99 one-time purchase. Apple processes the payment, manages the subscription, and handles refunds. The App uses Apple’s StoreKit to load the prices Apple shows in your App Store currency, complete a purchase, listen for Apple’s transaction updates, and check which purchases are currently entitled to the Apple ID signed in on the device. Prices may vary by region.
+The App is a free download. After three free sessions of the Live Bout Scoreboard or Round Timer, paid access is sold as Apple in-app purchases: Advantage Monthly, a US $1.99 monthly auto-renewing subscription, or Advantage Unlock, a US $19.99 one-time purchase. Apple processes the payment, manages the subscription, and handles refunds. The App uses Apple’s StoreKit to load the prices Apple shows in your App Store currency, complete a purchase, listen for Apple’s transaction updates, and check which purchases are currently entitled to the Apple ID signed in on the device. Prices may vary by region.
 
 Restore Purchases asks Apple to sync purchases for that Apple ID and then unlocks the App if Apple reports the one-time Unlock or an active Advantage Monthly subscription. The App keeps a free session count on your device. It is not an account, and it is not sent to Advantage App, LLC. Reinstalling the App does not reset that count.
 
@@ -257,15 +257,15 @@ We do not receive your roster, brackets, timer settings, or backup files, so we 
 
 ## 9. Names of other people, including children
 
-You can type names of other people, including children, into Bracket Roster, and you can enter age and weight, including a minor’s. That information stays on this iPhone unless you export a file and share it. You are responsible for having any permission the law requires before you store or share another person’s information.
+You can type names of other people, including children, into Bracket Roster, and you can enter age and weight, including a minor’s. That information stays on this iPhone or iPad unless you export a file and share it. You are responsible for having any permission the law requires before you store or share another person’s information.
 
 The App is rated 4+ on the App Store. We do not create accounts or collect personal information on our servers, including from children. A parent or guardian should supervise use of the App by a child, including any names entered in Bracket Roster, and, if the user is under 18 (or the age of majority where they live), should agree to the Terms and this Privacy Policy on that user’s behalf.
 
 ## 10. Keeping and deleting information
 
-Information on your iPhone stays until you delete it in the App or delete the App. Deleting the App removes its on-device data, but not files you exported. Purchase records are kept by Apple under Apple’s policies.
+Information on your device stays until you delete it in the App or delete the App. Deleting the App removes its on-device data, but not files you exported. Purchase records are kept by Apple under Apple’s policies.
 
-Depending on where you live, you may have rights over personal information we hold, such as the right to ask what we hold, to correct it, or to delete it. Because the App does not send your roster to us, most of what you enter is only on this iPhone and under your control. To make a request about anything we do hold, email advantageappllc@gmail.com.
+Depending on where you live, you may have rights over personal information we hold, such as the right to ask what we hold, to correct it, or to delete it. Because the App does not send your roster to us, most of what you enter is only on this device and under your control. To make a request about anything we do hold, email advantageappllc@gmail.com.
 
 ## 11. Security
 

@@ -123,4 +123,5 @@ print('scanned for code: /api/gym/cloud, /api/gym/inbox, emailLogin, entitlement
 print('scanned for store copy: coming soon, em breve, muy pronto, 近日公開')
 print('no edition strings, routes, or modules in the iOS web bundle.')
 PY
+node "$ROOT/scripts/ios/verify-banned-terms.mjs" "$DIR"
 node "$ROOT/scripts/verify-drive-bundle.mjs" ios "$DIR"

@@ -184,7 +184,7 @@ export function StorefrontPage() {
               <AlphaTesterLink />
               <Link to="/faq">{t('ios:faq')}</Link>
               <Link to="/privacy">{siteT('Privacy Policy')}</Link>
-              <Link to="/terms">{siteT('Terms of Service')}</Link>
+              <Link to="/terms">{siteT('Terms of Use')}</Link>
             </nav>
           </div>
         </div>

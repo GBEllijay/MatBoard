@@ -4,14 +4,21 @@
  * A count cap is not a substitute: the only hard stop is the quota itself.
  */
 
-export const DEVICE_STORAGE_FULL_NOTE =
-  'Storage for Advantage on this device is full. Remove a Gallery item, Pro Shop card, Events photo, or training clip, or clear unused media, then try again.';
+/** Set by Vite. This file is also read by the server config, which has no vite-env types. */
+declare const __IOS_WHITE_BUNDLE__: boolean | undefined;
+const IOS_WHITE_BUNDLE = typeof __IOS_WHITE_BUNDLE__ !== 'undefined' && __IOS_WHITE_BUNDLE__ === true;
+
+/** The iPhone app has no Gallery, Pro Shop or Events, so its copy leaves them out. */
+export const DEVICE_STORAGE_FULL_NOTE = IOS_WHITE_BUNDLE
+  ? 'Storage for Advantage on this device is full. Remove a training clip or clear unused media, then try again.'
+  : 'Storage for Advantage on this device is full. Remove a Gallery item, Pro Shop card, Events photo, or training clip, or clear unused media, then try again.';
 
 /** A clip this large is worth a note even when the write succeeds. */
 export const LARGE_MEDIA_BYTES = 40 * 1024 * 1024;
 
-export const LARGE_MEDIA_NOTE =
-  'That clip is very large. It stays on this device. If Advantage storage fills up, remove an unused Gallery video or training clip.';
+export const LARGE_MEDIA_NOTE = IOS_WHITE_BUNDLE
+  ? 'That clip is very large. It stays on this device. If Advantage storage fills up, remove an unused training clip.'
+  : 'That clip is very large. It stays on this device. If Advantage storage fills up, remove an unused Gallery video or training clip.';
 
 export class StorageQuotaError extends Error {
   /** Files in this attempt stored before the quota stop. */

@@ -2,7 +2,7 @@
 
 Draft for the App Review Notes field. Advantage BJJ Scoreboard, bundle `com.advantagebjjtimer.white`. The app is the White edition of advantagebjjtimer.com, stored on the device. It does not load the website.
 
-The app is a free download. On first launch the user gets 3 free preview sessions of the Live Bout scoreboard and Rounds timer. A session counts the first time that clock is started during a visit to that screen. The count is stored on the device and in the Keychain. Brackets, Bracket Roster, and Backup open the purchase screen. When the 3 sessions are used, the next visit opens the purchase screen. A running clock is not interrupted.
+The app is a free download. On first launch the user gets 3 free preview sessions of the Live Bout Scoreboard or Round Timer (one shared count of 3). A session counts the first time that clock is started during a visit to that screen. The count is stored on the device and in the Keychain. Brackets, Bracket Roster, and Backup open the purchase screen. When the 3 sessions are used, the next visit opens the purchase screen. A running clock is not interrupted.
 
 On the home screen, tap Unlock to open the purchase screen without using a session. Sandbox StoreKit 2 sells both products: Advantage Monthly, `com.advantagebjjtimer.monthly`, US $1.99 per month, which auto-renews unless cancelled at least 24 hours before the end of the period, and the one-time Unlock, `com.advantagebjjtimer.unlock`, US $19.99. Payment is charged to the Apple ID. Manage subscriptions links to Apple’s subscription page. Restore Purchases covers both. An Apple ID that already owns the Unlock does not see the monthly offer. After purchase, Open goes to the home screen: scoreboard, round timer, brackets, and bracket roster.
 
