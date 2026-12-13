@@ -83,6 +83,7 @@
   "openV0OnScoreboard": "Abrir {{v0}} en el marcador",
   "undoV0Result": "Deshacer el resultado de {{v0}}",
   "bye": "BYE",
+  "restoreBye": "Restaurar BYE",
   "v0Belt": "Cinturón {{v0}}",
   "boutResult": "Resultado del combate",
   "labelDq": "DQ de {{label}}",

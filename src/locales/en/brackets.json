@@ -83,6 +83,7 @@
   "openV0OnScoreboard": "Open {{v0}} on scoreboard",
   "undoV0Result": "Undo {{v0}} result",
   "bye": "BYE",
+  "restoreBye": "Restore BYE",
   "v0Belt": "{{v0}} belt",
   "boutResult": "Bout result",
   "labelDq": "{{label}} DQ",

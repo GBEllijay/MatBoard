@@ -49,6 +49,11 @@ type Props = {
    * Omit this on bracket slots so an empty close does not write "Competitor 1".
    */
   defaultName?: string;
+  /**
+   * Bracket slot that started as a structural BYE and now holds a name.
+   * Shows a "Restore BYE" button in the picker, and an empty Enter restores it too.
+   */
+  onRestoreBye?: () => void;
 };
 
 export function RosterNameField({
@@ -61,6 +66,7 @@ export function RosterNameField({
   compact = false,
   names = 'competitor',
   defaultName,
+  onRestoreBye,
 }: Props) {
   const proUnlocked = useProUnlocked();
   const coachUnlocked = useCoachUnlocked();
@@ -122,6 +128,13 @@ export function RosterNameField({
     if (!defaultName) return;
     pickedRef.current = true;
     applyDefaultName();
+    closePicker();
+  };
+
+  const restoreBye = () => {
+    if (!onRestoreBye) return;
+    pickedRef.current = true;
+    onRestoreBye();
     closePicker();
   };
 
@@ -189,6 +202,7 @@ export function RosterNameField({
             onPick={pick}
             defaultName={defaultName}
             onClear={clearToDefault}
+            onRestoreBye={onRestoreBye ? restoreBye : undefined}
           />
         ) : (
           <RosterPicker
@@ -202,6 +216,7 @@ export function RosterNameField({
             onPick={pick}
             defaultName={defaultName}
             onClear={clearToDefault}
+            onRestoreBye={onRestoreBye ? restoreBye : undefined}
             onCommitTyped={commitTyped}
             onKeepTyped={(name) => {
               if (pickedRef.current || pickingRef.current) return;
@@ -233,6 +248,7 @@ function RosterPicker({
   holdCommit,
   defaultName,
   onClear,
+  onRestoreBye,
 }: {
   studentList: boolean;
   query: string;
@@ -248,6 +264,7 @@ function RosterPicker({
   holdCommit: () => boolean;
   defaultName?: string;
   onClear?: () => void;
+  onRestoreBye?: () => void;
 }) {
   const roster = useRosterState();
   const listed = studentList ? studentRosterCards(roster.students) : competitorCards(roster.students);
@@ -325,7 +342,13 @@ function RosterPicker({
             autoComplete="off"
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return;
-              if (!canUseTyped) return;
+              if (!canUseTyped) {
+                if (onRestoreBye) {
+                  event.preventDefault();
+                  onRestoreBye();
+                }
+                return;
+              }
               if (addToRoster && !canAdd) return;
               event.preventDefault();
               useTypedName();
@@ -385,6 +408,10 @@ function RosterPicker({
         {defaultName && onClear ? (
           <button type="button" className="btn btn--ghost roster-pick__clear" onClick={onClear}>
             {t('roster:clearName')}</button>
+        ) : null}
+        {onRestoreBye ? (
+          <button type="button" className="btn btn--ghost roster-pick__restore-bye" onClick={onRestoreBye}>
+            {t('brackets:restoreBye')}</button>
         ) : null}
         {addToRoster && canUseTyped && !canAdd ? (
           <p className="roster-edit__error">

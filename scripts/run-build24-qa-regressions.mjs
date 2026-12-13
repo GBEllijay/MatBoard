@@ -1,0 +1,139 @@
+/**
+ * Build 24 QA regressions (Dec 2026). Run against a served iOS White bundle:
+ *   npm run build:ios && npx vite preview --outDir dist-ios --port 4185
+ *   BASE=http://127.0.0.1:4185 node scripts/run-build24-qa-regressions.mjs [shotDir]
+ * 1. Bracket Roster -> Fill -> SCORE -> Controller (cold load) -> Blue Win -> back: names intact, winner advances, menu hidden.
+ * 2. BYE seat overridden -> Restore BYE (button and empty Enter) -> automatic advance returns.
+ * 3. 844x390 bracket: Back never intersects Match 1 / its seed.  4. 390x844 Bracket Roster scrolled: Back never covers Sort by.
+ */
+import { chromium } from 'playwright';
+const BASE = process.env.BASE || 'http://127.0.0.1:4185';
+const OUT = process.argv[2] || '';
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+const b = await chromium.launch();
+let fails = 0;
+const ok = (cond, msg) => { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) fails++; };
+async function page(w, h) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, userAgent: UA });
+  await ctx.addInitScript(() => localStorage.setItem('advantage.iosWhiteStoreUnlock', '1'));
+  return ctx.newPage();
+}
+const go = async (p, path) => { await p.goto(BASE + path + (path.includes('?') ? '&' : '?') + 'unlocked=1'); await p.waitForTimeout(1200); };
+const shot = async (p, n) => { if (OUT) await p.screenshot({ path: OUT + '/' + n + '.png' }); };
+const board = (p) => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('matboard.tournament.v1') || '{}'); const row = (l.saved || []).find((r) => r.id === l.activeId) || (l.saved || [])[0]; return row ? row.board : null; });
+const rect = (loc) => loc.first().evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; });
+const inter = (a, c) => !(a.r <= c.x || c.r <= a.x || a.b <= c.y || c.b <= a.y);
+async function fill(p, n) {
+  await go(p, '/white/bracket-roster');
+  for (let i = 0; i < n; i++) {
+    await p.getByRole('textbox', { name: 'Competitor name' }).fill('Athlete ' + String(i + 1).padStart(2, '0'));
+    await p.locator('button.preset', { hasText: 'Blue' }).first().click();
+    await p.getByRole('button', { name: 'Add to Bracket Roster' }).click();
+  }
+  await p.getByRole('button', { name: 'Check in all' }).click();
+  await p.getByRole('button', { name: 'Fill bracket' }).or(p.getByRole('link', { name: 'Fill bracket' })).first().click();
+  await p.waitForTimeout(1500);
+}
+
+// 1. Controller win keeps the bracket.
+for (const [w, h, method] of [[390, 844, 'Submission'], [844, 390, 'Submission']]) {
+  const p = await page(w, h);
+  await fill(p, 4);
+  const before = await board(p);
+  const n0 = Object.keys(before.entries).length;
+  await p.getByRole('button', { name: /scoreboard/i }).first().click();
+  await p.waitForTimeout(1000);
+  const bout = new URL(p.url()).searchParams.get('bout');
+  await p.goto(p.url().replace('/match?', '/match/control?')); // cold load: the Build 24 wipe path
+  await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: 'Blue Win' }).click();
+  await p.locator('[role=dialog] button', { hasText: method }).first().click();
+  await p.waitForTimeout(1500);
+  await p.getByRole('button', { name: 'Back to bracket' }).or(p.getByRole('link', { name: 'Back to bracket' })).first().click();
+  await p.waitForTimeout(1800);
+  const after = await board(p);
+  const winner = after.results[bout];
+  ok(Object.keys(after.entries).length >= n0 && n0 >= 12, w + 'x' + h + ' ' + method + ': names kept (' + n0 + ' -> ' + Object.keys(after.entries).length + ')');
+  const advanced = Object.entries(after.entries).some(([k, v]) => !k.startsWith(bout + '-') && !before.entries[k] && v === before.entries[bout + '-a']);
+  if (before.entries[bout + '-a']) ok(winner && winner.winnerSide === 'a' && advanced, w + 'x' + h + ': ' + bout + ' winner ' + before.entries[bout + '-a'] + ' advanced to the next round');
+  const shown = await p.locator('input[aria-label*=ompetitor]').evaluateAll((n) => n.map((i) => i.value).filter(Boolean).length);
+  ok(shown >= 12, w + 'x' + h + ': bracket shows ' + shown + ' names after return');
+  ok(!(await p.getByText(/Hide menu/i).last().isVisible().catch(() => false)), w + 'x' + h + ': bottom menu stays hidden on return');
+  await shot(p, 'after-bug1-controller-win-' + w + 'x' + h);
+  await p.reload(); await p.waitForTimeout(1500);
+  ok(Object.keys((await board(p)).entries).length >= n0, w + 'x' + h + ': names survive a reload');
+  await p.context().close();
+}
+
+// 2. Restore BYE.
+{
+  const p = await page(390, 844);
+  await fill(p, 4);
+  const b0 = await board(p);
+  const seat = p.locator('input[aria-label*=ompetitor]').nth(1); // Round of 16 Match 1 bottom (BYE)
+  const auto = b0.entries['qf-0-a'];
+  await seat.click(); await p.waitForTimeout(500);
+  ok(!(await p.getByRole('button', { name: 'Restore BYE' }).isVisible().catch(() => false)), 'empty BYE seat: no Restore BYE button yet');
+  await p.getByRole('textbox', { name: 'Competitor name' }).last().fill('Walk In');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(600);
+  let bb = await board(p);
+  ok(bb.entries['r16-0-b'] === 'Walk In' && !bb.entries['qf-0-a'], 'typed walk-in over BYE clears the automatic advance');
+  await seat.click(); await p.waitForTimeout(500);
+  await shot(p, 'after-bug2-restore-bye-button-390x844');
+  await p.getByRole('button', { name: 'Restore BYE' }).click(); await p.waitForTimeout(600);
+  bb = await board(p);
+  ok(!bb.entries['r16-0-b'] && bb.entries['qf-0-a'] === auto, 'Restore BYE puts the BYE and Round 2 advance back (' + bb.entries['qf-0-a'] + ')');
+  await seat.click(); await p.waitForTimeout(400);
+  await p.getByRole('textbox', { name: 'Competitor name' }).last().fill('Walk In 2');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+  await seat.click(); await p.waitForTimeout(400);
+  await p.getByRole('textbox', { name: 'Competitor name' }).last().fill('');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(600);
+  bb = await board(p);
+  ok(!bb.entries['r16-0-b'] && bb.entries['qf-0-a'] === auto, 'submitting an empty name restores the BYE too');
+  await shot(p, 'after-bug2-bye-restored-390x844');
+  await p.context().close();
+}
+
+// 3. Back vs Match 1 on the bracket.
+for (const [w, h] of [[844, 390], [390, 844], [375, 667]]) {
+  const p = await page(w, h);
+  await go(p, '/white/brackets?from=white');
+  const back = await rect(p.locator('.play-exit'));
+  const card = await rect(p.locator('.t-match'));
+  const seed = await rect(p.locator('.t-slot__seed'));
+  ok(!inter(back, card) && !inter(back, seed), w + 'x' + h + ' bracket: Back ' + JSON.stringify(back) + ' clear of Match 1 ' + JSON.stringify(card));
+  await shot(p, 'after-bug3-bracket-' + w + 'x' + h);
+  await p.context().close();
+}
+
+// 4. Back vs Sort by on Bracket Roster, scrolled.
+{
+  const p = await page(390, 844);
+  await fill(p, 4);
+  await go(p, '/white/bracket-roster');
+  const sortLabel = p.getByText('Sort by', { exact: true }).first();
+  for (const y of [0, 0.5]) {
+    await sortLabel.evaluate((e, frac) => { const r = e.getBoundingClientRect(); window.scrollBy(0, r.top - 10 - frac * 40); }, y);
+    await p.waitForTimeout(400);
+    const back = await rect(p.locator('.play-exit'));
+    const lab = await rect(sortLabel);
+    const sel = await rect(p.locator('select').first());
+    ok(!inter(back, lab) && !inter(back, sel), 'roster scrolled: Back ' + JSON.stringify(back) + ' clear of Sort by ' + JSON.stringify(lab));
+  }
+  await shot(p, 'after-bug4-roster-scrolled-390x844');
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
+  ok(await p.locator('.play-exit').isVisible(), 'roster top: Back still visible at the top of the page');
+  await p.context().close();
+}
+
+// /match stays zero-overlay.
+{
+  const p = await page(390, 844);
+  await go(p, '/match?from=white');
+  ok((await p.locator('.play-exit, .tier-home').count()) === 0, '/match has no Back or Home overlay');
+  await p.context().close();
+}
+await b.close();
+console.log(fails ? fails + ' FAILED' : 'ALL PASS');
+process.exit(fails ? 1 : 0);
