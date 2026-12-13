@@ -396,3 +396,23 @@ test('the match clock actions named on the page are the ones the Siri intents su
   assert.match(siri.body, /start, pause, resume, or reset the scoreboard match clock/);
   assert.match(siri.body, /add or remove one, five, or ten seconds/);
 });
+
+test('Siri example phrases on the page use the app display name "Advantage BJJ Scoreboard"', () => {
+  const plist = read('ios/App/App/Info.plist');
+  assert.match(plist, /<key>CFBundleDisplayName<\/key>\s*<string>Advantage BJJ Scoreboard<\/string>/);
+  const text = [
+    MARKETING_HEADLINE,
+    MARKETING_PAGE_DESCRIPTION,
+    MARKETING_INTRO,
+    ...MARKETING_FEATURES.flatMap((f) => [f.title, f.body]),
+    read('src/pages/AppStoreMarketing.tsx'),
+  ].join('\n');
+  // Every quoted example phrase.
+  const phrases = [...text.matchAll(/\u201c([^\u201d]+)\u201d|“([^”]+)”/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(phrases.length >= 1, 'the page has a Siri example phrase');
+  for (const phrase of phrases) {
+    assert.match(phrase, /Advantage BJJ Scoreboard/, phrase);
+    assert.doesNotMatch(phrase, /Advantage(?! BJJ Scoreboard)/, phrase);
+  }
+  assert.ok(phrases.includes('Start a round in Advantage BJJ Scoreboard.'), phrases.join(' | '));
+});

@@ -88,7 +88,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'siri',
     title: 'Voice-activated timers with Siri',
-    body: 'Go hands-free on both timers. Ask Siri to start, pause, resume, reset, or stop the round timer, go to the next round, or skip rest. Ask Siri to start, pause, resume, or reset the scoreboard match clock, or to add or remove one, five, or ten seconds. Say a phrase like \u201cStart a round in Advantage.\u201d Siri phrases register after you open the app once.',
+    body: 'Go hands-free on both timers. Ask Siri to start, pause, resume, reset, or stop the round timer, go to the next round, or skip rest. Ask Siri to start, pause, resume, or reset the scoreboard match clock, or to add or remove one, five, or ten seconds. Say a phrase like \u201cStart a round in Advantage BJJ Scoreboard.\u201d Siri phrases register after you open the app once.',
   },
   {
     id: 'tv',
