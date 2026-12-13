@@ -27,10 +27,18 @@ const dropPaths = [
   'student',
   'sw.js',
   'manifest.webmanifest',
+  // Store badges (App Store, Google Play) and website screenshots. No iPhone screen loads them.
+  'badges',
+  'storefront/404.html',
+  'storefront/brackets-live.png',
+  'storefront/journal-live.png',
+  'storefront/round-timer-live.png',
+  'storefront/round-timer.png',
+  'storefront/scoreboard.png',
 ];
 
 const selectorForbidden =
-  /coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-access|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder|drive-connect|drive-handoff|drive-pick|drive-session|drive-videos|open-drive/i;
+  /buy__checkout|coach|student|instructor|clipboard|license-share|pro-plus|pro-hub|alpha-access|alpha-tester|soon-ad|home--pro\b|mode-card--pro\b|belt-rail--pro\b|role-plan--|home--ladder|drive-connect|drive-handoff|drive-pick|drive-session|drive-videos|open-drive/i;
 
 const declarationForbidden =
   /student edition|instructor|pro plus cloud|gym events|roster card|clipboard|\balpha\b|\/student\/|\/coach|pro-plus-cloud/i;

@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bannedTerms } from '../ios/banned-terms.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const enDir = path.join(root, 'src/locales/en');
@@ -62,6 +63,8 @@ const FORBIDDEN = [
   /\bem breve\b/i,
   /muy pronto/i,
   /近日公開/,
+  // Website-only copy: Stripe checkout, other editions, other stores. See scripts/ios/banned-terms.mjs.
+  ...bannedTerms.map(([, pattern]) => pattern),
 ];
 
 export function forbidden(text) {

@@ -59,7 +59,7 @@ Paid access to the Website is sold on the Website, in two ways:
 - Advantage Unlock: a one-time purchase of US $19.99, which unlocks the Website without a recurring charge; or
 - Advantage Monthly: an auto-renewing monthly subscription of US $1.99 per month, which unlocks the Website for each paid monthly period.
 
-A limited launch price of US $15.99 for the one-time purchase may apply for a short period, as shown on the purchase page. The price shown on the purchase page when you pay is the price you pay.
+The price shown on the purchase page when you pay is the price you pay.
 
 The purchase page shows what is included before you pay. There is no account to create to use the scoreboard, round timer, brackets, or Bracket Roster.
 
@@ -203,7 +203,7 @@ This Privacy Policy describes how information is handled in the Website, Advanta
 
 The Website is the site at https://advantagebjjtimer.com, including the scoreboard, round timer, mock tournament, and bracket roster pages. This Policy applies only to the Website. It does not govern any other product Advantage App, LLC may offer, unless that product says so.
 
-In short: the information you enter stays in this browser on this device. We do not run user accounts for the scoreboard, round timer, brackets, or Bracket Roster, and we do not use advertising, tracking, or analytics software.
+In short: the information you enter stays in this browser on this device. We do not run user accounts for the scoreboard, round timer, brackets, or Bracket Roster, and we do not use advertising or tracking software. We count page visits on our Website with Cloudflare Web Analytics, which uses no cookies and collects no personal information.
 
 ## 2. Information that stays on your device
 
@@ -234,7 +234,7 @@ A one-time purchase does not set a cookie.
 
 ## 5. What the Website does not do
 
-The Website does not create an Advantage user account for the scoreboard, round timer, brackets, or Bracket Roster. It does not include advertising or tracking software, and it does not include analytics or crash-reporting software of our own. It does not send your roster, brackets, timer settings, or pictures to our servers. It does not use a sync service to copy that information to other devices; a CSV roster file is something you export yourself.
+The Website does not create an Advantage user account for the scoreboard, round timer, brackets, or Bracket Roster. It does not include advertising or tracking software, and it does not include crash-reporting software of our own. We count page visits on the Website with Cloudflare Web Analytics, which uses no cookies and collects no personal information. It does not send your roster, brackets, timer settings, or pictures to our servers. It does not use a sync service to copy that information to other devices; a CSV roster file is something you export yourself.
 
 If you open the display on a second screen, cast, or mirror the scoreboard or timer, that display is handled by your browser, your device, and the tools you choose. The Website does not send that picture to Advantage App, LLC.
 
@@ -247,6 +247,7 @@ Your browser asks for a permission only when you use the feature that needs it. 
 Our Website is hosted by Cloudflare. Cloudflare hosting may process technical data, such as your IP address, for security and delivery. The Website uses these services:
 
 - Cloudflare: hosting, security, and the human check on the restore page (Cloudflare Turnstile).
+- Cloudflare Web Analytics: counts page visits to the Website. It uses no cookies and collects no personal information.
 - Stripe: payments on the Website. Stripe Checkout is hosted by Stripe, so any cookies Stripe uses are on Stripe’s site, not ours.
 - Resend: the email delivery service for the Advantage restore and invite code emails. When you ask to restore a purchase, Resend delivers the one-time code email to the address you entered. Resend processes that email address and the message to deliver it. A restore code expires after 15 minutes.
 

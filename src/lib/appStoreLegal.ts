@@ -38,7 +38,7 @@ export function isAppStoreLegalPath(pathname: string): boolean {
   return pathname === '/app-store' || pathname.startsWith('/app-store/');
 }
 
-/** Current website support inbox for the iPhone app. */
+/** Current website support inbox for the iPhone and iPad app. */
 export const APP_STORE_SUPPORT_EMAIL = 'advantageappllc@gmail.com';
 
 export const APP_STORE_SUPPORT_URL = 'https://advantagebjjtimer.com/app-store/support';
@@ -65,13 +65,13 @@ export const APP_STORE_FAQ_ABOUT_QUESTION_KEY = 'ios:appStoreFaqWhatIsThisAppQ';
 export const APP_STORE_FAQ_ABOUT_ANSWER_KEY = 'ios:appStoreFaqWhatIsThisAppA';
 export const APP_STORE_FAQ_ABOUT_QUESTION = 'What is this app?';
 export const APP_STORE_FAQ_ABOUT_ANSWER =
-  "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file.";
+  "Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software, listed on the App Store as Advantage BJJ Scoreboard, is an iPhone and iPad app from Advantage App, LLC. It gives you a Brazilian jiu-jitsu scoreboard, a round timer, mock tournament brackets, and Bracket Roster, which saves competitor lists on this device and exports them as a CSV spreadsheet file.";
 
 export const APP_STORE_FAQ_ROSTER_QUESTION_KEY = 'ios:appStoreFaqRosterStoredQ';
 export const APP_STORE_FAQ_ROSTER_ANSWER_KEY = 'ios:appStoreFaqRosterStoredA';
 export const APP_STORE_FAQ_ROSTER_QUESTION = 'Where is my bracket roster stored?';
 export const APP_STORE_FAQ_ROSTER_ANSWER =
-  "Only on this iPhone. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. To export your Bracket Roster entries, choose the CSV spreadsheet file.";
+  "Only on this iPhone or iPad. Your Bracket Roster entries are kept in the app's on-device storage, and nothing in that storage is sent to Advantage App, LLC. To export your Bracket Roster entries, choose the CSV spreadsheet file.";
 
 export const APP_STORE_FAQ_DND_QUESTION_KEY = 'ios:appStoreFaqDoNotDisturbQ';
 export const APP_STORE_FAQ_DND_ANSWER_KEY = 'ios:appStoreFaqDoNotDisturbA';
@@ -140,7 +140,7 @@ export const APP_STORE_PRIVACY: LegalDoc = appleLegalDoc(
 export const APP_STORE_FAQ: LegalDoc = {
   path: APP_STORE_FAQ_PATH,
   title: 'FAQ',
-  kicker: `${APP_STORE_PRODUCT_FULL}. Apple App Store iPhone app, listed as ${APP_STORE_PRODUCT_SHORT}. Advantage App, LLC.`,
+  kicker: `${APP_STORE_PRODUCT_FULL}. Apple App Store iPhone and iPad app, listed as ${APP_STORE_PRODUCT_SHORT}. Advantage App, LLC.`,
   related: [
     { to: APP_STORE_TERMS_PATH, label: 'Terms of Use' },
     { to: APP_STORE_PRIVACY_PATH, label: 'Privacy Policy' },
@@ -172,7 +172,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "Advantage BJJ Scoreboard is a free download. Every new user gets three free sessions of the Live Bout scoreboard and the Rounds timer. After that, the purchase screen offers two choices: Advantage Monthly, US $1.99 per month, which auto-renews monthly until cancelled in Apple ID settings, or Advantage Unlock, a one-time purchase of US $19.99. Apple manages and refunds both. Restore Purchases covers both. Prices may vary by region and are shown in the App Store currency.",
+          text: "Advantage BJJ Scoreboard is a free download. Every new user gets three free sessions of the Live Bout Scoreboard or Round Timer. After that, the purchase screen offers two choices: Advantage Monthly, US $1.99 per month, which auto-renews monthly until cancelled in Apple ID settings, or Advantage Unlock, a one-time purchase of US $19.99. Apple manages and refunds both. Restore Purchases covers both. Prices may vary by region and are shown in the App Store currency.",
         },
       ],
     },
@@ -199,7 +199,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "No. Buying the one-time purchase does not cancel an active monthly subscription, so the subscription keeps renewing until you cancel it in your Apple ID settings. Open Settings on your iPhone, tap your name, then tap Subscriptions. If you already own the one-time Unlock, you do not need the subscription, and the purchase screen does not offer Advantage Monthly.",
+          text: "No. Buying the one-time purchase does not cancel an active monthly subscription, so the subscription keeps renewing until you cancel it in your Apple ID settings. Open Settings on your iPhone or iPad, tap your name, then tap Subscriptions. If you already own the one-time Unlock, you do not need the subscription, and the purchase screen does not offer Advantage Monthly.",
         },
       ],
     },
@@ -208,7 +208,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "If you subscribe, payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Your Apple ID is charged for renewal within 24 hours prior to the end of that period. To manage or cancel, open Settings on your iPhone, tap your name, then tap Subscriptions, or visit https://apps.apple.com/account/subscriptions. After you cancel, you keep access until the end of the period you already paid for.",
+          text: "If you subscribe, payment is charged to your Apple ID at confirmation of purchase. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Your Apple ID is charged for renewal within 24 hours prior to the end of that period. To manage or cancel, open Settings on your iPhone or iPad, tap your name, then tap Subscriptions, or visit https://apps.apple.com/account/subscriptions. After you cancel, you keep access until the end of the period you already paid for.",
         },
       ],
     },
@@ -235,7 +235,7 @@ export const APP_STORE_FAQ: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: "Three free sessions of the Live Bout scoreboard and the Rounds timer. A session counts the first time that clock is started during a visit to that screen. The count is stored on the device and in the iOS Keychain, so reinstalling does not reset it. Brackets, Bracket Roster, and Backup need a purchase. After the three sessions, the purchase screen offers Advantage Monthly or the one-time Unlock.",
+          text: "Three free sessions of the Live Bout Scoreboard or Round Timer. A session counts the first time that clock is started during a visit to that screen. The count is stored on the device and in the iOS Keychain, so reinstalling does not reset it. Brackets, Bracket Roster, and Backup need a purchase. After the three sessions, the purchase screen offers Advantage Monthly or the one-time Unlock.",
         },
       ],
     },
@@ -381,7 +381,7 @@ export const APP_STORE_SUPPORT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: `Advantage App, LLC provides support for the iPhone app listed on the Apple App Store as ${APP_STORE_PRODUCT_SHORT}.`,
+          text: `Advantage App, LLC provides support for the iPhone and iPad app listed on the Apple App Store as ${APP_STORE_PRODUCT_SHORT}.`,
         },
         {
           type: 'p',
@@ -402,19 +402,19 @@ export const APP_STORE_SUPPORT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: `This page is for the iPhone app only. More answers are in the FAQ at https://advantagebjjtimer.com${APP_STORE_FAQ_PATH}. The Terms of Use at https://advantagebjjtimer.com${APP_STORE_TERMS_PATH} and the Privacy Policy at https://advantagebjjtimer.com${APP_STORE_PRIVACY_PATH} also apply to this App Store app only.`,
+          text: `This page is for the iPhone and iPad app only. More answers are in the FAQ at https://advantagebjjtimer.com${APP_STORE_FAQ_PATH}. The Terms of Use at https://advantagebjjtimer.com${APP_STORE_TERMS_PATH} and the Privacy Policy at https://advantagebjjtimer.com${APP_STORE_PRIVACY_PATH} also apply to this App Store app only.`,
         },
         {
           type: 'p',
-          text: 'The App requires an iPhone running iOS 17 or later. During a rest period, Skip rest on the round timer and on the controller starts the next work round. Siri phrases for Start, Pause, Resume, Reset, Stop, and Next round are in the FAQ. They register after the app is opened once following install or an update.',
+          text: 'The App requires an iPhone running iOS 17 or later, or an iPad running iPadOS 17 or later. During a rest period, Skip rest on the round timer and on the controller starts the next work round. Siri phrases for Start, Pause, Resume, Reset, Stop, and Next round are in the FAQ. They register after the app is opened once following install or an update.',
         },
         {
           type: 'p',
-          text: 'The App is a free download. Every new user gets three free sessions of the Live Bout scoreboard and the Rounds timer. After that, the purchase screen offers Advantage Monthly at US $1.99 per month, which auto-renews monthly until cancelled in Apple ID settings, or the one-time US $19.99 Unlock. Apple manages and refunds both. Prices may vary by region and are shown in the App Store currency.',
+          text: 'The App is a free download. Every new user gets three free sessions of the Live Bout Scoreboard or Round Timer. After that, the purchase screen offers Advantage Monthly at US $1.99 per month, which auto-renews monthly until cancelled in Apple ID settings, or the one-time US $19.99 Unlock. Apple manages and refunds both. Prices may vary by region and are shown in the App Store currency.',
         },
         {
           type: 'p',
-          text: 'Restore Purchases covers both the monthly subscription and the one-time Unlock. On the home screen, tap Unlock, or open the purchase screen and tap Restore Purchases. Apple syncs purchases for the Apple ID signed in on the device. To manage or cancel Advantage Monthly, open Settings on your iPhone, tap your name, then tap Subscriptions, or use https://apps.apple.com/account/subscriptions. Cancelling stops future renewals. You keep access until the end of the period you already paid for. Family Sharing is off, so purchases are for the Apple ID that bought them.',
+          text: 'Restore Purchases covers both the monthly subscription and the one-time Unlock. On the home screen, tap Unlock, or open the purchase screen and tap Restore Purchases. Apple syncs purchases for the Apple ID signed in on the device. To manage or cancel Advantage Monthly, open Settings on your iPhone or iPad, tap your name, then tap Subscriptions, or use https://apps.apple.com/account/subscriptions. Cancelling stops future renewals. You keep access until the end of the period you already paid for. Family Sharing is off, so purchases are for the Apple ID that bought them.',
         },
         {
           type: 'p',
@@ -426,7 +426,7 @@ export const APP_STORE_SUPPORT: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'Backup and restore. Your competitor lists, brackets, and timer settings stay on this iPhone. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup replaces the data already on the device you import into.',
+          text: 'Backup and restore. Your competitor lists, brackets, and timer settings stay on this iPhone or iPad. You can export a JSON backup to the Files app or AirDrop it, and import it on another device. Importing a backup overwrites only the saved settings that are in the file. Anything the file does not contain stays as it is.',
         },
       ],
     },
@@ -435,7 +435,7 @@ export const APP_STORE_SUPPORT: LegalDoc = {
       blocks: [
         {
           type: 'p',
-          text: 'Support for the iPhone app is offered by Advantage App, LLC. It is not offered by Apple. Apple is not responsible for the App or for this support, as required by Apple’s Standard End User License Agreement.',
+          text: 'Support for the iPhone and iPad app is offered by Advantage App, LLC. It is not offered by Apple. Apple is not responsible for the App or for this support, as required by Apple’s Standard End User License Agreement.',
         },
         {
           type: 'p',

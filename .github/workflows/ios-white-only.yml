@@ -48,5 +48,11 @@ jobs:
       - name: Grep the bundle for other editions
         run: bash scripts/ios/verify-white-only.sh
 
+      - name: No website-only text or files in the iPhone bundle
+        run: node scripts/ios/verify-banned-terms.mjs dist-ios
+
+      - name: Banned-term scan, catalogs and legal wording tests
+        run: node --experimental-strip-types --test src/ios/noWebOnlyBundle.test.ts src/lib/appleLegalWording.test.ts src/lib/legalLabelsAndPrivacy.test.ts
+
       - name: iPhone Do Not Disturb FAQ is in the bundle
         run: node --experimental-strip-types --test src/ios/doNotDisturbFaqBundle.test.ts

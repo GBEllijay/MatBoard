@@ -1430,7 +1430,7 @@ test('saved lists show flat cards with only name, note and Mark benchmark met, a
     assert.equal(document.querySelector('.belt-disclaimer[role="note"]')?.getAttribute('aria-label'), 'Benchmark guidelines');
     // Practical Benchmarks terms are alpha-tester only, so the demo has no link to them.
     assert.equal(
-      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Service'),
+      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Use'),
       undefined,
     );
     assert.equal([...document.querySelectorAll('button')].some((b) => b.textContent?.includes('Restore')), false);
@@ -1463,13 +1463,13 @@ function openAlphaDoor(): () => void {
   };
 }
 
-test('a signed-in alpha tester gets the Terms of Service link under the benchmark disclaimer', () => {
+test('a signed-in alpha tester gets the Terms of Use link under the benchmark disclaimer', () => {
   const close = openAlphaDoor();
   saveStudentReport(localStorage, withStarterRubric(withLegacySavedRubric(blankStudentReport(200)), 200));
   const page = mount(<BeltPage />);
   try {
     assert.equal(
-      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Service')?.getAttribute('href'),
+      [...document.querySelectorAll('a')].find((link) => link.textContent?.trim() === 'Terms of Use')?.getAttribute('href'),
       '/terms?student=1#practical-benchmarks',
     );
   } finally {

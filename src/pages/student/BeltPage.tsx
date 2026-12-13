@@ -458,7 +458,7 @@ function BenchmarkDisclaimer() {
     <aside className="belt-disclaimer" role="note" aria-label="Benchmark guidelines">
       <p>
         {BENCHMARK_DISCLAIMER_MEDIUM}
-        {hideTermsLink ? null : <> <Link to={to('/terms#practical-benchmarks')}>Terms of Service</Link></>}
+        {hideTermsLink ? null : <> <Link to={to('/terms#practical-benchmarks')}>Terms of Use</Link></>}
       </p>
     </aside>
   );

@@ -307,7 +307,7 @@ function BuyTierPage({ tier }: { tier: TierCopy }) {
               </button>
             ) : null}
             <p>
-              <Link to="/terms">Terms of Service</Link>
+              <Link to="/terms">Terms of Use</Link>
               {' · '}
               <Link to="/privacy">Privacy Policy</Link>
               {' · '}
