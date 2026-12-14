@@ -97,18 +97,6 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-/* Coming soon is plain text: not a link, and not a badge. */
-.app-store-marketing .mkt-badge--soon {
-  display: inline-block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1rem;
-}
-
 .mkt-badge--live {
   display: inline-block;
   line-height: 0;

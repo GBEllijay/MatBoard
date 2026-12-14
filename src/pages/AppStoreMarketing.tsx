@@ -4,7 +4,6 @@ import { HomeMark } from '../components/HomeMark';
 import {
   APP_STORE_BADGE_ALT,
   APP_STORE_BADGE_SRC,
-  APP_STORE_COMING_SOON_LABEL,
   APP_STORE_LISTING_URL,
   MARKETING_ACCESS_BODY,
   MARKETING_ACCESS_TITLE,
@@ -27,9 +26,10 @@ import {
 import './appStoreMarketing.css';
 
 /**
- * The App Store button. Until Apple approves the app it is a plain label, not a link.
- * Set APP_STORE_LISTING_URL in src/lib/appStoreMarketing.ts to turn it into the
- * official Download on the App Store badge.
+ * The App Store badge. Until Apple approves the app there is no App Store link, so
+ * nothing is shown: no button and no placeholder label. Set APP_STORE_LISTING_URL in
+ * src/lib/appStoreMarketing.ts to a real listing link and the official
+ * Download on the App Store badge appears here, linked to it.
  */
 export function AppStoreButton({ url = APP_STORE_LISTING_URL }: { url?: string | null }) {
   const state = appStoreBadgeState(url);
@@ -40,11 +40,7 @@ export function AppStoreButton({ url = APP_STORE_LISTING_URL }: { url?: string |
       </a>
     );
   }
-  return (
-    <p className="mkt-badge mkt-badge--soon" data-badge-state="coming-soon" role="status">
-      {APP_STORE_COMING_SOON_LABEL}
-    </p>
-  );
+  return null;
 }
 
 function useMarketingMeta() {

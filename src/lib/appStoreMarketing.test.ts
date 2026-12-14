@@ -13,7 +13,6 @@ import { PUBLIC_PAGE_PATHS, isPublicPagePath } from './publicHostPaths.ts';
 import { APP_STORE_PRIVACY_PATH, APP_STORE_SUPPORT_EMAIL, APP_STORE_SUPPORT_PATH, APP_STORE_TERMS_PATH } from './appStoreLegal.ts';
 import { BANNED, withoutComments } from './appStoreMarketing.banned.testdata.ts';
 import {
-  APP_STORE_COMING_SOON_LABEL,
   APP_STORE_LISTING_URL,
   APP_STORE_MARKETING_PATH,
   MARKETING_ACCESS_BODY,
@@ -173,16 +172,15 @@ test('free sessions and the two purchase choices match the App Store copy', () =
   assert.match(access, /in-app purchases through Apple/);
 });
 
-test('the App Store button is in the Coming soon state until a real Apple link is set', () => {
+test('the App Store badge stays hidden until a real Apple link is set', () => {
   assert.equal(APP_STORE_LISTING_URL, null, 'do not invent an App Store address');
-  assert.equal(appStoreBadgeState(), 'coming-soon');
-  assert.equal(appStoreBadgeState(null), 'coming-soon');
-  assert.equal(appStoreBadgeState(''), 'coming-soon');
-  assert.equal(appStoreBadgeState('https://advantagebjjtimer.com/buy'), 'coming-soon');
-  assert.equal(appStoreBadgeState('https://example.com/app'), 'coming-soon');
-  assert.equal(appStoreBadgeState('http://apps.apple.com/us/app/x/id1'), 'coming-soon');
+  assert.equal(appStoreBadgeState(), 'hidden');
+  assert.equal(appStoreBadgeState(null), 'hidden');
+  assert.equal(appStoreBadgeState(''), 'hidden');
+  assert.equal(appStoreBadgeState('https://advantagebjjtimer.com/buy'), 'hidden');
+  assert.equal(appStoreBadgeState('https://example.com/app'), 'hidden');
+  assert.equal(appStoreBadgeState('http://apps.apple.com/us/app/x/id1'), 'hidden');
   assert.equal(appStoreBadgeState('https://apps.apple.com/us/app/advantage/id0000000000'), 'live');
-  assert.equal(APP_STORE_COMING_SOON_LABEL, 'Coming soon to the App Store');
 });
 
 test('the footer links only to the Apple-side Support, Terms, and Privacy pages and the support email', () => {
@@ -358,13 +356,10 @@ test('the Masters card, roster belts, renewal line, and trademark footer say wha
   );
 });
 
-test('Coming soon is plain text, not a dashed badge-like box', () => {
-  const css = withoutComments(read('src/pages/appStoreMarketing.css'));
-  const rule = /\.app-store-marketing \.mkt-badge--soon \{([^}]*)\}/.exec(css);
-  assert.ok(rule);
-  assert.match(rule![1], /border: 0;/);
-  assert.match(rule![1], /background: none;/);
-  assert.doesNotMatch(rule![1], /dashed|border-radius/);
+test('no "Coming soon" label or store button styling is left on the marketing page', () => {
+  for (const file of ['src/lib/appStoreMarketing.ts', 'src/pages/AppStoreMarketing.tsx', 'src/pages/appStoreMarketing.css']) {
+    assert.doesNotMatch(withoutComments(read(file)), /coming soon|coming-soon|mkt-badge--soon/i, file);
+  }
 });
 
 test('the Cloudflare Web Analytics beacon cannot load on /app-store or any /app-store/* page', () => {

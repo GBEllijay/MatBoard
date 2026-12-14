@@ -25,13 +25,14 @@ function plainText(markup: string): string {
   return markup.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 }
 
-test('the page renders the Advantage name, iPhone and iPad, and the Coming soon state', () => {
+test('the page renders the Advantage name and iPhone and iPad, with no store button and no Coming soon while there is no App Store link', () => {
   const markup = html();
   const text = plainText(markup);
   assert.match(text, /Advantage/);
   assert.match(text, /iPhone and iPad/);
-  assert.match(text, /Coming soon to the App Store/);
-  assert.match(markup, /data-badge-state="coming-soon"/);
+  assert.doesNotMatch(text, /coming soon/i);
+  assert.doesNotMatch(markup, /mkt-badge/);
+  assert.equal((markup.match(/<AppStoreButton/g) ?? []).length, 0);
   assert.doesNotMatch(markup, /data-badge-state="live"/);
   assert.doesNotMatch(markup, /apps\.apple\.com/);
   assert.doesNotMatch(markup, /badges\/app-store/, 'the Apple badge picture only appears once there is a real link');
@@ -69,12 +70,10 @@ test('every picture has alt text and a size', () => {
   }
 });
 
-test('the button turns into the official badge only for a real Apple link', () => {
-  const soon = renderToStaticMarkup(<AppStoreButton url={null} />);
-  assert.match(soon, /Coming soon to the App Store/);
-  assert.doesNotMatch(soon, /<a /);
-  const bad = renderToStaticMarkup(<AppStoreButton url="https://advantagebjjtimer.com/buy" />);
-  assert.match(bad, /Coming soon to the App Store/);
+test('no badge at all until a real Apple link is set; then the official badge', () => {
+  assert.equal(renderToStaticMarkup(<AppStoreButton url={null} />), '');
+  assert.equal(renderToStaticMarkup(<AppStoreButton url="https://advantagebjjtimer.com/buy" />), '');
+  assert.equal(renderToStaticMarkup(<AppStoreButton url="" />), '');
   const live = renderToStaticMarkup(<AppStoreButton url="https://apps.apple.com/us/app/advantage/id1234567890" />);
   assert.match(live, /data-badge-state="live"/);
   assert.match(live, /href="https:\/\/apps\.apple\.com\/us\/app\/advantage\/id1234567890"/);

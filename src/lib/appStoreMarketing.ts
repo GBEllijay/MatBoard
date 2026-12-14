@@ -23,24 +23,24 @@ export const APP_STORE_MARKETING_PATH = '/app-store';
 
 /**
  * ONE CONSTANT TO FLIP. Leave it null until Apple approves the app. Then paste the
- * real App Store link (https://apps.apple.com/...) here and the "Coming soon" button
- * becomes the official Download on the App Store badge. Never invent this address.
+ * real App Store link (https://apps.apple.com/...) here and the official Download on
+ * the App Store badge appears. Until then the page shows no store button or link at
+ * all. Never invent this address.
  */
 export const APP_STORE_LISTING_URL: string | null = null;
 
 /** Official Apple badge file, already in public/badges and never shipped inside the iPhone app. */
 export const APP_STORE_BADGE_SRC = '/badges/app-store-en.svg';
 
-export type AppStoreBadgeState = 'coming-soon' | 'live';
+export type AppStoreBadgeState = 'hidden' | 'live';
 
-/** Live only for a real Apple link. Anything else keeps the Coming soon button. */
+/** Live only for a real Apple link. Anything else shows no store button. */
 export function appStoreBadgeState(url: string | null = APP_STORE_LISTING_URL): AppStoreBadgeState {
   return typeof url === 'string' && url.startsWith('https://apps.apple.com/') && url.length > 'https://apps.apple.com/'.length && !/\s/.test(url)
     ? 'live'
-    : 'coming-soon';
+    : 'hidden';
 }
 
-export const APP_STORE_COMING_SOON_LABEL = 'Coming soon to the App Store';
 export const APP_STORE_BADGE_ALT = 'Download on the App Store';
 
 export const MARKETING_PAGE_TITLE = `${APP_STORE_PRODUCT_SHORT} for iPhone and iPad`;
