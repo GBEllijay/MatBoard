@@ -17,7 +17,8 @@ import {
   IOS_WHITE_UNLOCK_PRODUCT_ID,
 } from './purchases';
 
-const SUBTITLE = 'Voice-activated BJJ scoreboard, round timer, and mock tournament software';
+// Owner (Dec 13 2026): the purchase subtitle leads with the scoreboard; voice covers only the timers.
+const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software, with voice-activated timers.';
 const INCLUDED = [
   'Tournament Style BJJ Scoreboard',
   'Fully Customizable Round Timer',
