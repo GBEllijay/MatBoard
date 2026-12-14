@@ -13,13 +13,15 @@
 /app-store/support
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache, no-store, must-revalidate
+  Content-Security-Policy: script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'
 
 /app-store
-  X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache, no-store, must-revalidate
+  Content-Security-Policy: script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'
 
 /app-store/*
   Cache-Control: no-cache, no-store, must-revalidate
+  Content-Security-Policy: script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; object-src 'none'
 
 # Do not put X-Robots-Tag on /faq, /terms, or /privacy. Those headers apply on
 # every host, including the live public site. Alpha noindex comes from the
