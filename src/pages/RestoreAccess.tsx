@@ -64,6 +64,9 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
   const fetchConfig = deps.fetchConfig ?? fetchRestoreCheckConfig;
   const loader = deps.loadTurnstile ?? loadTurnstile;
   const showEmailField = !signedIn || needsEmail;
+  // Signed-in session with no stored purchase email: the top field is hidden, so the
+  // password step gets its own Purchase email box. Shown right away once a code is out.
+  const showPasswordEmailField = !showEmailField;
   const skipPersonCheck = signedIn;
 
   useEffect(() => {
@@ -268,7 +271,11 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
     setPasswordSaved(false);
     const address = (email || readRestoreSessionEmail() || '').trim();
     if (!isWhiteRestoreEmail(address)) {
-      setError('Enter the email from your purchase.');
+      setError(
+        showEmailField
+          ? 'Enter the email from your purchase.'
+          : 'Type the email from your purchase in the box above Set password.',
+      );
       return;
     }
     if (!challengeId || !code.trim()) {
@@ -394,6 +401,19 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               <p>
                 Use this same code to choose a password. Type the code above, choose a password here, then press Set password.
               </p>
+              {showPasswordEmailField ? (
+                <label className="buy__field">
+                  <span>Purchase email</span>
+                  <input
+                    type="email"
+                    name="password-email"
+                    autoComplete="email"
+                    inputMode="email"
+                    value={email || readRestoreSessionEmail()}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </label>
+              ) : null}
               <SecretField
                 label="New password (8 or more characters)"
                 name="new-password"
