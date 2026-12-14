@@ -788,6 +788,7 @@ ios:termsOfUse,Terms of Use,IosFooter · Link,
 ios:advantageBjjScoreboard,Advantage BJJ Scoreboard,IosBuyPage · title,40
 ios:bjjScoreboardRoundTimerAndMockTournamentSoftware,"BJJ scoreboard, round timer, and mock tournament software",IosBuyPage · shared label,
 ios:voiceActivatedBjjScoreboardRoundTimerAndMock,"Voice-activated BJJ scoreboard, round timer, and mock tournament software",,
+ios:bjjScoreboardRoundTimerMockSoftwareVoiceActivatedTimers,"BJJ scoreboard, round timer, and mock tournament software, with voice-activated timers.",,
 ios:included,Included,IosBuyPage · accessibility,40
 ios:advantageUnlock,Advantage Unlock,IosBuyPage · title,40
 ios:buyAdvantage,Buy Advantage,,

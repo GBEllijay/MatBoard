@@ -65,7 +65,8 @@ test('"Voice-activated" copy on the homepage and both /buy pages', () => {
   assert.equal(WHITE_BUY_SUBTITLE, 'Voice-activated BJJ scoreboard, round timer, and mock tournament software');
   assert.ok(WHITE_FEATURES.includes('Voice-activated round timer control.'));
   const ios = read('src/ios/IosBuyPage.tsx');
-  assert.match(ios, /const SUBTITLE = 'Voice-activated BJJ scoreboard, round timer, and mock tournament software';/);
+  // Owner (Dec 13 2026): the iPhone purchase subtitle now leads with the scoreboard; voice covers only the timers.
+  assert.match(ios, /const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software, with voice-activated timers\.';/);
   assert.match(ios, /'Works with Siri for the timers\.'/);
   assert.equal(json('src/locales/site-en.json').heroLeadBefore, STOREFRONT_HERO.leadBeforeBreak);
 });

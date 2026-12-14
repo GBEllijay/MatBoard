@@ -40,7 +40,9 @@ test('the iOS hub and buy copy match the website White copy', () => {
   assert.match(WHITE_HUB_CAST_LINE, /AirPlay/);
   assert.doesNotMatch(WHITE_HUB_CAST_LINE, /PC|computer|laptop/);
   for (const line of WHITE_INCLUDED) assert.match(buy, new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(buy, new RegExp(WHITE_BUY_SUBTITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  // Owner (Dec 13 2026): the iPhone purchase subtitle leads with the scoreboard; voice covers only the timers.
+  assert.match(buy, /const SUBTITLE = 'BJJ scoreboard, round timer, and mock tournament software, with voice-activated timers\.';/);
+  assert.doesNotMatch(buy, new RegExp(WHITE_BUY_SUBTITLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.equal(WHITE_FEATURES.length, 4);
   assert.equal(WHITE_FEATURES[3], 'Voice-activated round timer control.');
   assert.match(WHITE_FEATURES[0], /from your browser/);
