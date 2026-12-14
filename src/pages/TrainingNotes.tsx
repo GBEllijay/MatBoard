@@ -16,6 +16,7 @@ import { CollaborationGate, useCurrentSeat } from '../components/SeatSessionBar'
 import { AdvantageCloudPanel } from '../components/AdvantageCloudMedia';
 import { ClassTimeField } from '../components/ClassTimeField';
 import { LessonGlossaryCard, LessonGlossaryLink } from '../components/LessonGlossaryCard';
+import { LessonGlossaryTags } from '../components/LessonGlossaryTags';
 import { lessonGlossaryHref } from '../lib/lessonGlossary';
 import { ExpectedDurationField } from '../components/ExpectedDurationField';
 import { LessonSectionVideo } from '../components/LessonSectionVideo';
@@ -1308,6 +1309,12 @@ export function TrainingNotesPage() {
                   </button>
                 ) : null}
                 {reviewNote ? <p role="status">{reviewNote}</p> : null}
+                <LessonGlossaryTags
+                  plan={plan}
+                  readOnly={!editingToday}
+                  hrefFor={glossaryHref}
+                  onChange={(fields) => commit({ ...plan, ...fields })}
+                />
                 <LessonVersionHistory versions={listPlanVersions(viewKey, plan.id)} />
                 {editingToday ? <CoachPlanExport dateKey={todayKey} plan={plan} /> : null}
                 {canRemoveClass ? (
@@ -2197,6 +2204,12 @@ export function TrainingNotesPage() {
             />
           </aside>
         ) : null}
+        <LessonGlossaryTags
+          plan={plan}
+          readOnly={!editingToday}
+          hrefFor={glossaryHref}
+          onChange={(fields) => commit({ ...plan, ...fields })}
+        />
         <LessonVersionHistory versions={listPlanVersions(viewKey, plan.id)} />
         {!unlimitedPlan && editingToday ? <CoachPlanExport dateKey={todayKey} plan={plan} /> : null}
         {showDistribute && editingToday ? (

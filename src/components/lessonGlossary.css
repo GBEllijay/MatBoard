@@ -140,3 +140,145 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+/* Glossary tags under a drill title: dark navy chips, same palette as the glossary card. */
+.lesson-tags {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lesson-tags__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-tags__item {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 192, 0, 0.35);
+  background: rgba(0, 78, 186, 0.22);
+  overflow: hidden;
+}
+
+.lesson-tags__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.lesson-tags__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lesson-tags__remove {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid rgba(252, 192, 0, 0.25);
+  background: rgba(8, 10, 16, 0.4);
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lesson-tags__open {
+  justify-self: start;
+}
+
+.lesson-tags__panel {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 192, 0, 0.35);
+  background: rgba(8, 10, 16, 0.55);
+  color: var(--ink);
+}
+
+.lesson-tags__help {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.lesson-tags__words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.lesson-tags__word {
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(8, 10, 16, 0.78);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.lesson-tags__word.is-tagged {
+  border-color: rgba(252, 192, 0, 0.45);
+}
+
+.lesson-tags__word.is-picked {
+  border-color: var(--logo-yellow);
+  background: rgba(0, 78, 186, 0.45);
+}
+
+.lesson-tags__field {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--gold-2);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lesson-tags__field input,
+.lesson-tags__field select,
+.lesson-tags__field textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(8, 10, 16, 0.78);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  padding: 0.6rem 0.8rem;
+}
+
+.lesson-tags__new {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.lesson-tags__pick {
+  justify-self: start;
+  max-width: 100%;
+  text-align: left;
+}
+
+.lesson-tags__heading {
+  margin: 0;
+  font-size: 1rem;
+}

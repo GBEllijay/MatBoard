@@ -47,6 +47,26 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
+/** The glossary as it is right now (not a render-time snapshot). */
+export function readLessonGlossaryCatalog(): GlossaryBaseCatalog {
+  return readCatalog();
+}
+
+/**
+ * Save a glossary that gained a card and tell every drill on the page.
+ * Returns a plain-English problem to show, or null when it saved.
+ */
+export function commitLessonGlossaryCatalog(catalog: GlossaryBaseCatalog): string | null {
+  const saved = saveGlossaryBaseCatalog(catalog);
+  if (!saved.saved) {
+    return saved.quota ? 'This device is out of storage, so the card was not saved.' : 'Could not save the card on this device.';
+  }
+  noteLocalTreeChange();
+  cached = null;
+  window.dispatchEvent(new Event(LESSON_GLOSSARY_EVENT));
+  return null;
+}
+
 /** The coach's glossary cards (built-in plus any they added), live across every drill on the page. */
 export function useLessonGlossaryCatalog(): GlossaryBaseCatalog {
   return useSyncExternalStore(subscribe, readCatalog, readCatalog);

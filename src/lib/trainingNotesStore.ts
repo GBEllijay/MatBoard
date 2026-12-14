@@ -139,6 +139,17 @@ export type TrainingNotesPlan = {
   games?: GameBlock[];
   /** Video replay analysis cards. Text and a clip reference only; clip bytes stay on the device. */
   replays?: ReplayBlock[];
+  /**
+   * Glossary terms the instructor tagged by hand for this whole lesson (card
+   * ids). Terms found in the lesson's text are not stored; they are found
+   * again each time. The text itself is never changed. Absent means none.
+   */
+  glossaryTags?: string[];
+  /**
+   * Glossary terms found in the lesson's text that the instructor removed
+   * (card ids), so they stay removed. Absent means none.
+   */
+  glossaryTagsOff?: string[];
   /** Legacy Record for Review on Intro. Still loaded and saved; the UI ignores it. */
   introReview?: ReviewSlot;
   /** Legacy Record for Review on Specific Training. Still loaded and saved; the UI ignores it. */
@@ -342,6 +353,7 @@ export function planHasContent(plan: TrainingNotesPlan): boolean {
     return true;
   }
   if (plan.replays?.some(replayHasContent)) return true;
+  if (plan.glossaryTags?.length || plan.glossaryTagsOff?.length) return true;
   return plan.techniques.some(
     (tech) =>
       tech.title.trim() ||
@@ -524,10 +536,35 @@ export function sanitizePlan(input: unknown): { plan: TrainingNotesPlan; repaire
   if (introSlot.repaired || closingSlot.repaired) repaired = true;
   const specificSlot = cleanReviewSlot(raw?.specificReview);
   if (specificSlot.repaired) repaired = true;
+  const tagsRead = sanitizeTagIds(raw, 'glossaryTags');
+  const tagsOffRead = sanitizeTagIds(raw, 'glossaryTagsOff');
+  if (tagsRead.repaired || tagsOffRead.repaired) repaired = true;
+  if (tagsRead.ids.length) plan.glossaryTags = tagsRead.ids;
+  if (tagsOffRead.ids.length) plan.glossaryTagsOff = tagsOffRead.ids;
   if (specificSlot.slot) plan.specificReview = specificSlot.slot;
   if (introSlot.slot) plan.introReview = introSlot.slot;
   if (closingSlot.slot) plan.closingReview = closingSlot.slot;
   return { repaired, plan };
+}
+
+const TAG_ID_PATTERN = /^gbase\.[a-z0-9-]{1,100}$/;
+const TAG_IDS_MAX = 12;
+
+/** A list of glossary card ids on a plan. Anything that is not a card id, and repeats, are dropped. */
+function sanitizeTagIds(raw: Record<string, unknown> | null, key: 'glossaryTags' | 'glossaryTagsOff'): { ids: string[]; repaired: boolean } {
+  if (!raw || !Object.prototype.hasOwnProperty.call(raw, key)) return { ids: [], repaired: false };
+  const value = raw[key];
+  if (!Array.isArray(value)) return { ids: [], repaired: true };
+  const ids: string[] = [];
+  let repaired = false;
+  for (const row of value) {
+    const id = typeof row === 'string' ? row.trim() : '';
+    if (TAG_ID_PATTERN.test(id) && !ids.includes(id) && ids.length < TAG_IDS_MAX) {
+      ids.push(id);
+      if (row !== id) repaired = true;
+    } else repaired = true;
+  }
+  return { ids, repaired };
 }
 
 /** Fresh technique ids so a copied day does not share a later video slot with the source. */
