@@ -66,7 +66,7 @@ test('"Voice-activated" copy on the homepage and both /buy pages', () => {
   assert.ok(WHITE_FEATURES.includes('Voice-activated round timer control.'));
   const ios = read('src/ios/IosBuyPage.tsx');
   assert.match(ios, /const SUBTITLE = 'Voice-activated BJJ scoreboard, round timer, and mock tournament software';/);
-  assert.match(ios, /'Works with Siri voice commands\.'/);
+  assert.match(ios, /'Works with Siri for the timers\.'/);
   assert.equal(json('src/locales/site-en.json').heroLeadBefore, STOREFRONT_HERO.leadBeforeBreak);
 });
 
@@ -75,7 +75,7 @@ test('voice selling copy never claims voice-called points or Siri Combate / Paro
     STOREFRONT_HERO.leadBeforeBreak,
     WHITE_BUY_SUBTITLE,
     ...WHITE_FEATURES,
-    'Works with Siri voice commands.',
+    'Works with Siri for the timers.',
   ];
   for (const line of lines) {
     assert.doesNotMatch(line, /points|pontos|puntos/i, line);

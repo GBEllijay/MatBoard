@@ -7,7 +7,6 @@ import {
   resetTournament,
   setCompetitorCount,
 } from './tournamentStore.ts';
-import { applyScoreboardCommand } from '../ios/scoreboardCommands.ts';
 import {
   applyScoreboardVoiceCommand,
   handleScoreboardTranscript,
@@ -28,6 +27,28 @@ function memoryStorage() {
       store.clear();
     },
   };
+}
+
+// Website browser voice. These cover the penalty ladder, DQ, win, undo and reset by voice.
+// The iPhone Siri shortcuts never score, so they are not used here.
+let voiceTick = 1_000_000;
+const SPOKEN: Array<[RegExp, (m: RegExpExecArray) => string]> = [
+  [/^board penalty (blue|white)$/, (m) => m[1] + ' penalty'],
+  [/^board dq (blue|white) (medical|technical)$/, (m) => m[1] + ' dq ' + m[2]],
+  [/^board dq (blue|white)$/, (m) => m[1] + ' dq technical'],
+  [/^board win (blue|white) (submission|points|decision)$/, (m) => m[1] + ' wins by ' + m[2]],
+  [/^board undo$/, () => 'scratch that'],
+  [/^board reset-score$/, () => 'reset score'],
+];
+function voiceBoard(command: string): string {
+  for (const [pattern, spoken] of SPOKEN) {
+    const m = pattern.exec(command);
+    if (m) {
+      voiceTick += 2_000;
+      return handleScoreboardTranscript(spoken(m), 0.9, voiceTick).verdict;
+    }
+  }
+  throw new Error('no spoken form for ' + command);
 }
 
 function freshBoard(): void {
@@ -297,50 +318,50 @@ test('auto penalty calculations stay on by default and the whole existing ladder
   dispatchMatch({ type: 'setField', field: 'division', value: 'Kids 2 Grey' });
   dispatchMatch({ type: 'setAutoPenalty', value: false });
   for (let i = 0; i < 6; i += 1) {
-    applyScoreboardCommand('board penalty white');
+    voiceBoard('board penalty white');
   }
   assert.equal(getMatch().white.disadvantages, 6);
   assert.equal(getMatch().blue.advantages, 0);
   assert.equal(getMatch().blue.points, 0);
   assert.equal(getMatch().outcome, null);
-  assert.equal(applyScoreboardCommand('board undo')?.label, 'UNDONE');
+  assert.equal(voiceBoard('board undo'), 'Accepted');
   assert.equal(getMatch().white.disadvantages, 5);
   assert.equal(getMatch().blue.points, 0);
 
   dispatchMatch({ type: 'resetMatch' });
   dispatchMatch({ type: 'setAutoPenalty', value: true });
   dispatchMatch({ type: 'setField', field: 'division', value: 'Adult' });
-  applyScoreboardCommand('board penalty blue');
-  applyScoreboardCommand('board penalty blue');
+  voiceBoard('board penalty blue');
+  voiceBoard('board penalty blue');
   assert.equal(getMatch().white.advantages, 1);
-  assert.equal(applyScoreboardCommand('board undo')?.label, 'UNDONE');
+  assert.equal(voiceBoard('board undo'), 'Accepted');
   assert.equal(getMatch().blue.disadvantages, 1);
   assert.equal(getMatch().white.advantages, 0);
-  applyScoreboardCommand('board reset-score');
+  voiceBoard('board reset-score');
   assert.equal(getMatch().blue.disadvantages, 0);
 });
 
-test('a Siri penalty and a Siri DQ for each side reach the store with the ladder on and off', () => {
+test('a voice penalty and a voice DQ for each side reach the store with the ladder on and off', () => {
   freshBoard();
   dispatchMatch({ type: 'setField', field: 'division', value: 'Adult' });
   dispatchMatch({ type: 'setAutoPenalty', value: false });
 
-  assert.equal(applyScoreboardCommand('board penalty blue')?.label, 'BLUE PENALTY');
+  assert.equal(voiceBoard('board penalty blue'), 'Accepted');
   assert.equal(getMatch().blue.disadvantages, 1);
   assert.equal(getMatch().white.advantages, 0);
   assert.equal(getMatch().white.points, 0);
   assert.equal(getMatch().outcome, null);
-  assert.equal(applyScoreboardCommand('board penalty white')?.label, 'WHITE PENALTY');
+  assert.equal(voiceBoard('board penalty white'), 'Accepted');
   assert.equal(getMatch().white.disadvantages, 1);
   assert.equal(getMatch().blue.advantages, 0);
   assert.equal(getMatch().blue.points, 0);
-  for (let i = 0; i < 3; i += 1) applyScoreboardCommand('board penalty blue');
+  for (let i = 0; i < 3; i += 1) voiceBoard('board penalty blue');
   assert.equal(getMatch().blue.disadvantages, 4);
   assert.equal(getMatch().white.advantages, 0);
   assert.equal(getMatch().white.points, 0);
   assert.equal(getMatch().outcome, null, 'the ladder stays off, so the fourth penalty is only a count');
 
-  assert.equal(applyScoreboardCommand('board dq white')?.label, 'WHITE DQ TECHNICAL');
+  assert.equal(voiceBoard('board dq white'), 'Accepted');
   const dqWhite = getMatch().outcome;
   assert.equal(dqWhite?.call, 'dq');
   assert.equal(dqWhite?.side, 'white');
@@ -348,7 +369,7 @@ test('a Siri penalty and a Siri DQ for each side reach the store with the ladder
   assert.equal(getMatch().white.disadvantages, 1, 'a DQ does not erase the penalty count');
 
   dispatchMatch({ type: 'resetScores' });
-  assert.equal(applyScoreboardCommand('board dq blue medical')?.label, 'BLUE DQ MEDICAL');
+  assert.equal(voiceBoard('board dq blue medical'), 'Accepted');
   const dqBlue = getMatch().outcome;
   assert.equal(dqBlue?.side, 'blue');
   assert.equal(dqBlue?.call === 'dq' ? dqBlue.reason : '', 'medical');
@@ -357,25 +378,25 @@ test('a Siri penalty and a Siri DQ for each side reach the store with the ladder
   dispatchMatch({ type: 'resetMatch' });
   dispatchMatch({ type: 'setAutoPenalty', value: true });
   dispatchMatch({ type: 'setField', field: 'division', value: 'Adult' });
-  applyScoreboardCommand('board penalty white');
+  voiceBoard('board penalty white');
   assert.equal(getMatch().white.disadvantages, 1);
   assert.equal(getMatch().blue.advantages, 0);
-  applyScoreboardCommand('board penalty white');
+  voiceBoard('board penalty white');
   assert.equal(getMatch().white.disadvantages, 2);
   assert.equal(getMatch().blue.advantages, 1);
-  applyScoreboardCommand('board penalty blue');
+  voiceBoard('board penalty blue');
   assert.equal(getMatch().blue.disadvantages, 1);
   assert.equal(getMatch().white.points, 0);
-  applyScoreboardCommand('board penalty white');
+  voiceBoard('board penalty white');
   assert.equal(getMatch().blue.points, 2);
   assert.equal(getMatch().outcome, null);
-  applyScoreboardCommand('board penalty white');
+  voiceBoard('board penalty white');
   assert.equal(getMatch().white.disadvantages, 4);
   assert.equal(getMatch().outcome?.call, 'dq');
   assert.equal(getMatch().outcome?.side, 'white');
 
   dispatchMatch({ type: 'resetScores' });
-  assert.equal(applyScoreboardCommand('board dq blue technical')?.label, 'BLUE DQ TECHNICAL');
+  assert.equal(voiceBoard('board dq blue technical'), 'Accepted');
   const dqBlueOn = getMatch().outcome;
   assert.equal(dqBlueOn?.side, 'blue');
   assert.equal(dqBlueOn?.call === 'dq' ? dqBlueOn.reason : '', 'technical');
@@ -384,24 +405,24 @@ test('a Siri penalty and a Siri DQ for each side reach the store with the ladder
   dispatchMatch({ type: 'resetMatch' });
   dispatchMatch({ type: 'setAutoPenalty', value: false });
   dispatchMatch({ type: 'setField', field: 'division', value: 'Kids 2 Grey' });
-  for (let i = 0; i < 6; i += 1) applyScoreboardCommand('board penalty blue');
+  for (let i = 0; i < 6; i += 1) voiceBoard('board penalty blue');
   assert.equal(getMatch().blue.disadvantages, 6);
   assert.equal(getMatch().white.advantages, 0);
   assert.equal(getMatch().white.points, 0);
   assert.equal(getMatch().outcome, null);
   dispatchMatch({ type: 'setAutoPenalty', value: true });
   dispatchMatch({ type: 'resetScores' });
-  for (let i = 0; i < 5; i += 1) applyScoreboardCommand('board penalty white');
+  for (let i = 0; i < 5; i += 1) voiceBoard('board penalty white');
   assert.equal(getMatch().white.disadvantages, 5);
   assert.equal(getMatch().blue.advantages, 1);
   assert.equal(getMatch().blue.points, 6);
   assert.equal(getMatch().outcome, null);
-  applyScoreboardCommand('board penalty white');
+  voiceBoard('board penalty white');
   assert.equal(getMatch().outcome?.call, 'dq');
   assert.equal(getMatch().outcome?.side, 'white');
 });
 
-test('a Siri win for each side and each method reaches the store', () => {
+test('a voice win for each side and each method reaches the store', () => {
   freshBoard();
   const calls = [
     ['board win blue submission', 'blue', 'submission', 'BLUE WIN SUBMISSION'],
@@ -413,7 +434,7 @@ test('a Siri win for each side and each method reaches the store', () => {
   ] as const;
   for (const [command, side, method, label] of calls) {
     dispatchMatch({ type: 'resetScores' });
-    assert.equal(applyScoreboardCommand(command)?.label, label, command);
+    assert.equal(voiceBoard(command), 'Accepted', label);
     const outcome = getMatch().outcome;
     assert.equal(outcome?.call, 'win', command);
     assert.equal(outcome?.side, side, command);

@@ -99,22 +99,8 @@ Each one opens the app. Siri says “Round started.”, “Round paused.”, “
 
 ## Scoreboard Siri
 
-These are separate from the round-timer phrases above. Each one opens the match scoreboard. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard. The same phrase with “in” works wherever “on” is written. Siri may also hear Blew for Blue, to or too for two, and for or fore for four.
+Siri controls only the timers: the round timer above and the scoreboard match clock here. It never scores points, advantages or penalties. These are separate from the round-timer phrases above. Each one opens the match scoreboard. The name can be Advantage, Advantage Timer, Advantage Scoreboard, or Advantage BJJ Scoreboard. The same phrase with “in” works wherever “on” is written.
 
-- “Blue two on Advantage”
-- “Blue three on Advantage”
-- “Blue four on Advantage”
-- “White two on Advantage”
-- “White three on Advantage”
-- “White four on Advantage”
-- “Blue advantage on Advantage”
-- “White advantage on Advantage”
-- “Blue ad on Advantage”
-- “White ad on Advantage”
-- “Blue penalty on Advantage”
-- “White penalty on Advantage”
-- “Scratch that on Advantage”
-- “Undo on Advantage”
 - “Start the scoreboard clock on Advantage”
 - “Pause the scoreboard clock on Advantage”
 - “Stop the scoreboard clock on Advantage”
@@ -122,18 +108,6 @@ These are separate from the round-timer phrases above. Each one opens the match 
 - “Reset the scoreboard clock on Advantage”
 - “Start the match on Advantage”
 - “Pause the match on Advantage”
-- “Reset the match on Advantage”
-- “Reset the score on Advantage”
-- “Blue DQ medical on Advantage”
-- “Blue DQ technical on Advantage”
-- “White DQ medical on Advantage”
-- “White DQ technical on Advantage”
-- “Blue win by submission on Advantage”
-- “Blue win by points on Advantage”
-- “Blue win by decision on Advantage”
-- “White win by submission on Advantage”
-- “White win by points on Advantage”
-- “White win by decision on Advantage”
 - “Add one second on Advantage”
 - “Add five seconds on Advantage”
 - “Add ten seconds on Advantage”
@@ -141,4 +115,4 @@ These are separate from the round-timer phrases above. Each one opens the match 
 - “Remove five seconds on Advantage”
 - “Remove ten seconds on Advantage”
 
-A points call shows a large BLUE +3 (or the color and number said) and Siri says “Blue plus three.” Scratch that undoes the last Siri points, advantage, or penalty. It does not undo a tap. Reset the match clears the score and the match clock. Reset the score clears the score and leaves the clock. There is no “Reset round on Advantage” phrase, because that collides with the round timer’s “Reset the round on Advantage.” “Start the timer on Advantage” stays on the round timer. The scoreboard clock uses “Start the scoreboard clock,” “Pause the scoreboard clock,” “Stop the scoreboard clock” (pause), “Resume the scoreboard clock,” and “Reset the scoreboard clock.” Reset the scoreboard clock sets the clock back to the set match time and leaves the score. Reset the match still clears the score and the clock. Reset the score still clears the score and leaves the clock. Add and remove change the match clock by one, five, or ten seconds and the board shows TIMER +10s or TIMER -10s. The same phrase with “in” works wherever “on” is written.
+Reset the scoreboard clock sets the clock back to the set match time and leaves the score. Add and remove change the match clock by one, five, or ten seconds and the board shows TIMER +10s or TIMER -10s. “Start the timer on Advantage” stays on the round timer. There is no “Reset round on Advantage” phrase, because that collides with the round timer’s “Reset the round on Advantage.”

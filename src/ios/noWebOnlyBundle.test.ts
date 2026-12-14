@@ -41,7 +41,7 @@ test('the iPhone catalogs keep the strings the iPhone buy page uses', () => {
   assert.equal(ios.buyAdvantage, 'Buy Advantage');
   assert.equal(ios.monthlySubscription, 'Monthly Subscription');
   assert.equal(ios.restorePurchases, 'Restore Purchases');
-  assert.equal(ios.buyFeatureSiri, 'Works with Siri voice commands.');
+  assert.equal(ios.buyFeatureSiri, 'Works with Siri for the timers.');
   assert.ok(Object.keys(common).length > 40);
 });
 
