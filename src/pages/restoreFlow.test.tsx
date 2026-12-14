@@ -439,3 +439,99 @@ test('Set password uses the same emailed code on /restore and points to the alph
   unmount(mounted);
 });
 
+
+test('signed-in /restore with no stored email shows a Purchase email box in the password step, and Set password works with the same code', async () => {
+  const token = await sessionPass();
+  assert.equal(localStorage.getItem('advantage.restore.sessionEmail.v1'), null, 'no stored purchase email');
+  respond = (url) => {
+    if (url.includes('/api/restore/request')) {
+      return { ok: true, message: 'Check your email.', challengeId: 'challenge-session-pw', emailHint: 'h***@yahoo.com' };
+    }
+    if (url.includes('/api/login/code')) {
+      return { ok: true, signedIn: true, email: 'h***@yahoo.com', editions: [], tier: null, license: null, cloud: null, invites: [] };
+    }
+    return {};
+  };
+  const mounted = await mount(
+    <RestoreAccessPage
+      deps={{
+        fetchConfig: async () => ({ ok: true, siteKey: 'site-key-1', restoreAvailable: true }),
+        loadTurnstile: async () => null,
+      }}
+    />,
+    '/restore',
+  );
+  const { host } = mounted;
+  await flush();
+  assert.equal(host.querySelector('input[name="email"]'), null, 'top field stays hidden for a signed-in session');
+  await submit(button(host, 'Email me a code').closest('form') as HTMLFormElement);
+  const request = calls.find((call) => call.url.includes('/api/restore/request'));
+  assert.equal(request?.body?.sessionToken, token);
+  assert.equal(request?.body?.email, undefined);
+
+  // The password step shows its own Purchase email box right away, above the New password boxes.
+  const pwEmail = host.querySelector('input[name="password-email"]') as HTMLInputElement;
+  assert.ok(pwEmail, 'Purchase email box in the password step');
+  assert.equal(pwEmail.value, '');
+  const newPassword = host.querySelector('input[name="new-password"]') as HTMLInputElement;
+  assert.ok(pwEmail.compareDocumentPosition(newPassword) & 4, 'email box comes before New password');
+  assert.ok(button(host, 'Confirm'), 'Confirm still there');
+
+  await setInput(host.querySelector('input[name="code"]') as HTMLInputElement, 'CODE5678');
+  await setInput(newPassword, 'longenough1');
+  await setInput(host.querySelector('input[name="confirm-password"]') as HTMLInputElement, 'longenough1');
+
+  // Empty email: clear message pointing at the box, nothing sent, code and challenge kept.
+  await act(async () => button(host, 'Set password').click());
+  await flush();
+  assert.equal(calls.some((call) => call.url.includes('/api/login/code')), false);
+  assert.ok(host.textContent?.includes('Type the email from your purchase in the box above Set password.'));
+  assert.equal(readRestoreChallenge(), 'challenge-session-pw');
+  assert.equal((host.querySelector('input[name="code"]') as HTMLInputElement).value, 'CODE5678');
+
+  // Fill the box and press Set password with the same code.
+  await setInput(host.querySelector('input[name="password-email"]') as HTMLInputElement, 'owner@yahoo.com');
+  await act(async () => button(host, 'Set password').click());
+  await flush();
+  const sent = calls.find((call) => call.url.includes('/api/login/code'));
+  assert.ok(sent);
+  assert.equal(sent.body?.email, 'owner@yahoo.com');
+  assert.equal(sent.body?.challengeId, 'challenge-session-pw');
+  assert.equal(sent.body?.code, 'CODE5678');
+  assert.equal(sent.body?.password, 'longenough1');
+  assert.ok(host.textContent?.includes('Your password is saved.'));
+  assert.equal(localStorage.getItem('advantage.restore.sessionEmail.v1'), 'owner@yahoo.com', 'email remembered for next time');
+  unmount(mounted);
+});
+
+test('signed-in /restore with a stored purchase email prefills the password-step email box', async () => {
+  await sessionPass();
+  localStorage.setItem('advantage.restore.sessionEmail.v1', 'stored@yahoo.com');
+  saveRestoreChallenge('stored-email-challenge');
+  respond = (url) =>
+    url.includes('/api/login/code')
+      ? { ok: true, signedIn: true, email: 's***@yahoo.com', editions: [], tier: null, license: null, cloud: null, invites: [] }
+      : {};
+  const mounted = await mount(
+    <RestoreAccessPage
+      deps={{
+        fetchConfig: async () => ({ ok: true, siteKey: 'site-key-1', restoreAvailable: true }),
+        loadTurnstile: async () => null,
+      }}
+    />,
+    '/restore',
+  );
+  const { host } = mounted;
+  await flush();
+  const pwEmail = host.querySelector('input[name="password-email"]') as HTMLInputElement;
+  assert.ok(pwEmail);
+  assert.equal(pwEmail.value, 'stored@yahoo.com');
+  await setInput(host.querySelector('input[name="code"]') as HTMLInputElement, 'ABCD1234');
+  await setInput(host.querySelector('input[name="new-password"]') as HTMLInputElement, 'longenough1');
+  await setInput(host.querySelector('input[name="confirm-password"]') as HTMLInputElement, 'longenough1');
+  await act(async () => button(host, 'Set password').click());
+  await flush();
+  assert.equal(calls.find((call) => call.url.includes('/api/login/code'))?.body?.email, 'stored@yahoo.com');
+  assert.ok(host.textContent?.includes('Your password is saved.'));
+  unmount(mounted);
+});
