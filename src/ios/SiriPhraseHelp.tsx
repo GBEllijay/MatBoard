@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Sheet } from '../components/Sheet';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
-import { t } from '../i18n/t.ts';
+import { t, tx } from '../i18n/t.ts';
 import {
   SCOREBOARD_SIRI_GROUPS,
   SCOREBOARD_SIRI_NOTE,
@@ -9,14 +9,18 @@ import {
   type SiriPhraseGroup,
 } from './siriPhraseHelpCopy.ts';
 
+/**
+ * Headings and notes follow the app language. The spoken phrases stay English,
+ * because that is what Siri hears; the translations leave those keys empty on purpose.
+ */
 function SiriPhraseList({ groups, note }: { groups: SiriPhraseGroup[]; note: string }) {
   return (
     <div className="siri-help">
       <p className="cue-preview-hint">{t('help:askSiriThePhrasesRegisterAfterTheApp')}</p>
       {groups.map((group) => (
         <div key={group.heading}>
-          <h4>{group.heading}</h4>
-          {group.note ? <p className="cue-preview-hint">{group.note}</p> : null}
+          <h4>{tx(group.heading)}</h4>
+          {group.note ? <p className="cue-preview-hint">{tx(group.note)}</p> : null}
           <ul>
             {group.lines.map((line) => (
               <li key={line}>{line}</li>
@@ -24,7 +28,7 @@ function SiriPhraseList({ groups, note }: { groups: SiriPhraseGroup[]; note: str
           </ul>
         </div>
       ))}
-      <p className="cue-preview-hint">{note}</p>
+      <p className="cue-preview-hint">{tx(note)}</p>
     </div>
   );
 }

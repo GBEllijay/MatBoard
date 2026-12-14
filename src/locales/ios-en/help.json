@@ -54,5 +54,12 @@
   "byesLine_one": " · {{byes}} bye",
   "byesLine_other": " · {{byes}} byes",
   "replacesNames": "This replaces names on the open bracket.  Other saved brackets stay put.",
-  "replacesNamesClears": "This replaces names on the open bracket.  Results on this board clear. Other saved brackets stay put."
+  "replacesNamesClears": "This replaces names on the open bracket.  Results on this board clear. Other saved brackets stay put.",
+  "siriHeadingStop": "Stop",
+  "siriHeadingNextRound": "Next round",
+  "siriHeadingStartTheMatchTimer": "Start the match timer",
+  "siriHeadingPauseStopTheMatchTimer": "Pause / stop the match timer",
+  "siriHeadingResetTheMatchTimer": "Reset the match timer",
+  "siriHeadingAddOrRemoveSeconds": "Add or remove seconds",
+  "siriScoreboardNote": "Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Add or remove one, five, or ten seconds changes the match clock by that amount and leaves the score. Phrases that say timer control the round timer."
 }

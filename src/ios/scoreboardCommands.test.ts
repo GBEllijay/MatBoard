@@ -126,9 +126,9 @@ test('the round timer lists only timer phrases, and the match controller lists o
   assert.equal(timer.length, 46);
   assert.deepEqual(
     SCOREBOARD_SIRI_GROUPS.map((group) => group.heading),
-    ['Start the match timer', 'Pause / stop the match timer', 'Reset the match timer'],
+    ['Start the match timer', 'Pause / stop the match timer', 'Reset the match timer', 'Add or remove seconds'],
   );
-  assert.equal(board.length, 14);
+  assert.equal(board.length, 38);
   assert.deepEqual(SCOREBOARD_SIRI_GROUPS[0]?.lines, [
     'Start the scoreboard clock on Advantage',
     'Start the scoreboard clock in Advantage',
@@ -151,7 +151,7 @@ test('the round timer lists only timer phrases, and the match controller lists o
   ]);
   assert.equal(
     SCOREBOARD_SIRI_NOTE,
-    'Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Phrases that say timer control the round timer.',
+    'Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Add or remove one, five, or ten seconds changes the match clock by that amount and leaves the score. Phrases that say timer control the round timer.',
   );
   for (const phrase of ['Start Advantage', 'Pause Advantage', 'Resume Advantage', 'Reset Advantage', 'Stop Advantage', 'Next round on Advantage', 'Next round in Advantage', 'Next round with Advantage', 'Skip rest on Advantage', 'Skip rest in Advantage', 'Skip the rest on Advantage', 'Skip the rest in Advantage']) {
     assert.equal(timer.includes(phrase), true);
@@ -193,8 +193,6 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'Undo on Advantage',
     'Reset the match on Advantage',
     'Reset the score on Advantage',
-    'Add ten seconds on Advantage',
-    'Remove ten seconds on Advantage',
     'Two points for white on Advantage',
     'Four points for blue on Advantage',
     'White side four on Advantage',
@@ -202,13 +200,27 @@ test('the round timer lists only timer phrases, and the match controller lists o
     'White penalty on Advantage',
     'Blue four on Advantage',
     'White three on Advantage',
-    'Add one second on Advantage',
-    'Remove five seconds on Advantage',
   ]) {
     assert.equal(board.includes(phrase), false, phrase);
     assert.equal(timer.includes(phrase), false, phrase);
   }
-  assert.doesNotMatch(spoken, /points|penalty|disqualif|\bDQ\b|wins by|scratch that|\bUndo\b|Add one|Add five|Add ten|Remove one|Remove five|Remove ten/i);
+  assert.doesNotMatch(spoken, /points|penalty|disqualif|\bDQ\b|wins by|scratch that|\bUndo\b/i);
+  // Add/remove seconds are match-clock commands (kept in #809). They belong on the scoreboard list only.
+  assert.doesNotMatch(timer.join('\n'), /Add one|Add five|Add ten|Remove one|Remove five|Remove ten/i);
+  assert.deepEqual(SCOREBOARD_SIRI_GROUPS[3]?.lines, [
+    'Add one second on Advantage', 'Add one second in Advantage',
+    'Add one on Advantage', 'Add one in Advantage',
+    'Add five seconds on Advantage', 'Add five seconds in Advantage',
+    'Add five on Advantage', 'Add five in Advantage',
+    'Add ten seconds on Advantage', 'Add ten seconds in Advantage',
+    'Add ten on Advantage', 'Add ten in Advantage',
+    'Remove one second on Advantage', 'Remove one second in Advantage',
+    'Remove one on Advantage', 'Remove one in Advantage',
+    'Remove five seconds on Advantage', 'Remove five seconds in Advantage',
+    'Remove five on Advantage', 'Remove five in Advantage',
+    'Remove ten seconds on Advantage', 'Remove ten seconds in Advantage',
+    'Remove ten on Advantage', 'Remove ten in Advantage',
+  ]);
   assert.equal(board.some((line) => /Combate|Parou|Reset round on Advantage/.test(line)), false);
   assert.equal(timer.some((line) => line.startsWith('Blue ') || line.startsWith('White ')), false);
 });

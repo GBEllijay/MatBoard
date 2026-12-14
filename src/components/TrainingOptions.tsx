@@ -187,7 +187,7 @@ export function TrainingOptions({ onReset }: { onReset?: () => void }) {
 
       <button
         type="button"
-        className="btn"
+        className="btn training-reset-session"
         onClick={() => {
           resetTrainingSession();
           onReset?.();

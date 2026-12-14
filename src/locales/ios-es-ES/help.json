@@ -2,5 +2,12 @@
   "holdTheClockFor3SecondsToReset": "Mantén pulsado el reloj 3 segundos para restablecer este periodo.",
   "holdTheRoundLineFor3SecondsTo": "Mantén pulsada la línea del round 3 segundos para restablecer la sesión.",
   "plugThisComputerIntoTheTvPressF": "Conecta este ordenador a la TV · Presiona F para pantalla completa",
-  "nobodyCheckedIn": "Nadie tiene check-in. En el {{studentRoster}} o en el {{competitorRoster}}, toca Check-in en cada persona que vino hoy. El check-in es la única selección para este relleno. No cambia la lista."
+  "nobodyCheckedIn": "Nadie tiene check-in. En el {{studentRoster}} o en el {{competitorRoster}}, toca Check-in en cada persona que vino hoy. El check-in es la única selección para este relleno. No cambia la lista.",
+  "siriHeadingStop": "Detener",
+  "siriHeadingNextRound": "Siguiente asalto",
+  "siriHeadingStartTheMatchTimer": "Iniciar el temporizador del combate",
+  "siriHeadingPauseStopTheMatchTimer": "Pausar / detener el temporizador del combate",
+  "siriHeadingResetTheMatchTimer": "Reiniciar el temporizador del combate",
+  "siriHeadingAddOrRemoveSeconds": "Añadir o quitar segundos",
+  "siriScoreboardNote": "Iniciar y reanudar inician el temporizador del combate. Detener y pausar lo pausan. Reiniciar el reloj del marcador devuelve el reloj del combate al tiempo establecido y deja el marcador como está. Añadir o quitar uno, cinco o diez segundos cambia el reloj del combate en esa cantidad y deja el marcador como está. Las frases que dicen \"timer\" controlan el temporizador de asaltos."
 }

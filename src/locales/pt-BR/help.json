@@ -55,5 +55,12 @@
   "byesLine_one": " · {{byes}} Bye",
   "byesLine_other": " · {{byes}} Byes",
   "replacesNames": "Isso troca os nomes da chave aberta. As outras chaves salvas não mudam.",
-  "replacesNamesClears": "Isso troca os nomes da chave aberta. Os resultados desta chave são apagados. As outras chaves salvas não mudam."
+  "replacesNamesClears": "Isso troca os nomes da chave aberta. Os resultados desta chave são apagados. As outras chaves salvas não mudam.",
+  "siriHeadingStop": "Parar",
+  "siriHeadingNextRound": "Próximo round",
+  "siriHeadingStartTheMatchTimer": "Iniciar o cronômetro da luta",
+  "siriHeadingPauseStopTheMatchTimer": "Pausar / parar o cronômetro da luta",
+  "siriHeadingResetTheMatchTimer": "Zerar o cronômetro da luta",
+  "siriHeadingAddOrRemoveSeconds": "Adicionar ou remover segundos",
+  "siriScoreboardNote": "Iniciar e continuar iniciam o cronômetro da luta. Parar e pausar o pausam. Zerar o cronômetro do placar volta o cronômetro da luta ao tempo definido e mantém o placar. Adicionar ou remover um, cinco ou dez segundos altera o cronômetro da luta nessa quantidade e mantém o placar. As frases que dizem \"timer\" controlam o cronômetro de rounds."
 }
