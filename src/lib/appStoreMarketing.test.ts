@@ -70,7 +70,7 @@ const PROOF: Record<string, { file: string; marker: string | RegExp }[]> = {
   siri: [
     { file: 'ios/App/App/AdvantageRoundIntents.swift', marker: 'public struct SkipRestIntent: AppIntent' },
     { file: 'ios/App/App/AdvantageRoundIntents.swift', marker: 'public struct NextRoundIntent: AppIntent' },
-    { file: 'src/ios/IosBuyPage.tsx', marker: 'Works with Siri voice commands.' },
+    { file: 'src/ios/IosBuyPage.tsx', marker: 'Works with Siri for the timers.' },
     { file: 'src/lib/appStoreLegal.ts', marker: 'Start a round in Advantage' },
   ],
   tv: [{ file: 'src/ios/IosBuyPage.tsx', marker: 'AirPlay Screen Mirroring' }],

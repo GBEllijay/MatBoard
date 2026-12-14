@@ -27,7 +27,7 @@ const FEATURES = [
   'Runs on this iPhone or iPad.',
   'Show the scoreboard or timer on your gym TV with AirPlay Screen Mirroring.',
   'Keep a music app playing while you train.',
-  'Works with Siri voice commands.',
+  'Works with Siri for the timers.',
 ] as const;
 const UNLOCK_FALLBACK = '$19.99';
 const MONTHLY_FALLBACK = '$1.99 per month';

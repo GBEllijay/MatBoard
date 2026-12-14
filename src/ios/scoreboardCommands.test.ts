@@ -9,44 +9,39 @@ import {
 import { SCOREBOARD_SIRI_GROUPS, SCOREBOARD_SIRI_NOTE, TIMER_SIRI_GROUPS } from './siriPhraseHelpCopy.ts';
 import { scoreboardClockForRoundPhrase } from './roundCommands.ts';
 
-test('scoreboard phrases map to points, advantage, penalty, undo, the clock, and a result', () => {
-  assert.deepEqual(parseBoardCommand('board points blue 3'), { kind: 'points', side: 'blue', delta: 3 });
-  assert.deepEqual(parseBoardCommand('board points white 2'), { kind: 'points', side: 'white', delta: 2 });
-  assert.deepEqual(parseBoardCommand('board points blue 4'), { kind: 'points', side: 'blue', delta: 4 });
-  assert.deepEqual(parseBoardCommand('board points blue -3'), { kind: 'points', side: 'blue', delta: -3 });
-  assert.equal(parseBoardCommand('board points blue 0'), null);
+test('scoreboard phrases map to the match clock only', () => {
   assert.equal(parseBoardCommand('start'), null);
-  assert.deepEqual(parseBoardCommand('board advantage white'), { kind: 'advantage', side: 'white' });
-  assert.deepEqual(parseBoardCommand('board penalty blue'), { kind: 'penalty', side: 'blue' });
-  assert.deepEqual(parseBoardCommand('board undo'), { kind: 'undo' });
   assert.deepEqual(parseBoardCommand('board match-start'), { kind: 'match-start' });
   assert.deepEqual(parseBoardCommand('board match-stop'), { kind: 'match-stop' });
-  assert.deepEqual(parseBoardCommand('board dq blue medical'), { kind: 'dq', side: 'blue', reason: 'medical' });
-  assert.deepEqual(parseBoardCommand('board dq white technical'), { kind: 'dq', side: 'white', reason: 'technical' });
-  assert.deepEqual(parseBoardCommand('board dq blue'), { kind: 'dq', side: 'blue', reason: 'technical' });
-  assert.deepEqual(parseBoardCommand('board dq white'), { kind: 'dq', side: 'white', reason: 'technical' });
-  assert.equal(parseBoardCommand('board dq blue other'), null);
-  assert.deepEqual(parseBoardCommand('board win white submission'), {
-    kind: 'win',
-    side: 'white',
-    method: 'submission',
-  });
   assert.deepEqual(parseBoardCommand('board clock 10'), { kind: 'clock', deltaSec: 10 });
   assert.deepEqual(parseBoardCommand('board clock -10'), { kind: 'clock', deltaSec: -10 });
   assert.deepEqual(parseBoardCommand('board clock 5'), { kind: 'clock', deltaSec: 5 });
   assert.deepEqual(parseBoardCommand('board clock -1'), { kind: 'clock', deltaSec: -1 });
   assert.equal(parseBoardCommand('board clock 7'), null);
-  assert.deepEqual(parseBoardCommand('board reset-score'), { kind: 'reset-score' });
-  assert.deepEqual(parseBoardCommand('board reset-match'), { kind: 'reset-match' });
   assert.deepEqual(parseBoardCommand('board reset-clock'), { kind: 'reset-clock' });
-  assert.equal(boardFlashLabel({ kind: 'points', side: 'blue', delta: 3 }), 'BLUE +3');
-  assert.equal(boardFlashLabel({ kind: 'advantage', side: 'white' }), 'WHITE ADVANTAGE');
-  assert.equal(boardFlashLabel({ kind: 'undo' }), 'UNDONE');
+  assert.equal(boardFlashLabel({ kind: 'match-start' }), 'TIMER START');
+  assert.equal(boardFlashLabel({ kind: 'match-stop' }), 'TIMER STOP');
   assert.equal(boardFlashLabel({ kind: 'clock', deltaSec: 10 }), 'TIMER +10s');
   assert.equal(boardFlashLabel({ kind: 'clock', deltaSec: -10 }), 'TIMER -10s');
-  assert.equal(boardFlashLabel({ kind: 'reset-score' }), 'RESET SCORE');
-  assert.equal(boardFlashLabel({ kind: 'reset-match' }), 'RESET MATCH');
   assert.equal(boardFlashLabel({ kind: 'reset-clock' }), 'RESET CLOCK');
+});
+
+test('Siri never scores: no scoring command parses from the Siri queue', () => {
+  for (const command of [
+    'board points blue 3',
+    'board points white 2',
+    'board points blue -3',
+    'board advantage white',
+    'board penalty blue',
+    'board undo',
+    'board dq blue medical',
+    'board dq white',
+    'board win white submission',
+    'board reset-score',
+    'board reset-match',
+  ]) {
+    assert.equal(parseBoardCommand(command), null, command);
+  }
 });
 
 test('a round-timer phrase on the scoreboard runs the match clock and does not leave', () => {
@@ -76,20 +71,10 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(host, /applyScoreboardCommand/);
   assert.match(host, /MATCH_SCOREBOARD_PATH/);
   assert.match(app, /<ScoreboardSiriFlash \/>/);
-  assert.match(apply, /dispatchMatch\(\{ type: 'bump', side: parsed\.side, kind: 'points'/);
-  assert.match(apply, /kind: 'advantages'/);
-  assert.match(apply, /kind: 'disadvantages'/);
-  assert.match(apply, /declareMatchOutcome/);
   assert.match(apply, /type: 'toggleClock'/);
   assert.match(apply, /type: 'adjustClock'/);
-  assert.match(apply, /type: 'resetScores'/);
   assert.match(apply, /type: 'resetClock'/);
-  const clockReset = apply.slice(apply.indexOf("parsed.kind === 'reset-clock'"), apply.indexOf("parsed.kind === 'reset-match'"));
-  assert.match(clockReset, /type: 'resetClock'/);
-  assert.doesNotMatch(clockReset, /resetScores/);
-  const matchReset = apply.slice(apply.indexOf("parsed.kind === 'reset-match'"), apply.indexOf("parsed.kind === 'points'"));
-  assert.match(matchReset, /type: 'resetScores'/);
-  assert.match(matchReset, /type: 'resetClock'/);
+  assert.doesNotMatch(apply, /type: 'bump'|resetScores|declareMatchOutcome|lastBump|undo/);
   assert.match(intents, /"Start \\\(\.applicationName\)"/);
   assert.match(intents, /"Pause \\\(\.applicationName\)"/);
   assert.match(intents, /"Next round in \\\(\.applicationName\)"/);
@@ -103,75 +88,20 @@ test('the iPhone host applies scoreboard calls through the match buttons, and th
   assert.match(intents, /case \.scoreboardReset:\s*command = "board reset-clock"/);
   assert.match(intents, /case \.matchStart, \.scoreboardStart, \.scoreboardResume:\s*command = "board match-start"/);
   assert.match(intents, /case \.matchPause, \.scoreboardPause, \.scoreboardStop:\s*command = "board match-stop"/);
-  assert.match(intents, /title: "Reset the match"/);
-  assert.match(intents, /title: "Reset the score"/);
-  assert.match(intents, /\$points\) on/);
-  assert.match(intents, /\$mark\) on/);
   assert.match(intents, /\$action\) on/);
   assert.match(intents, /\$change\) on/);
-  assert.match(intents, /return "board points white 2"/);
-  assert.match(intents, /return "board points white 3"/);
-  assert.match(intents, /return "board points white 4"/);
-  assert.match(intents, /return "board points blue 3"/);
-  assert.match(intents, /return "board points blue 4"/);
-  assert.match(intents, /title: "Two points for white"/);
-  assert.match(intents, /title: "Four points for blue"/);
-  assert.match(intents, /title: "White side four"/);
-  assert.match(intents, /title: "Advantage for white side"/);
-  assert.match(intents, /title: "Penalty white"/);
-  assert.match(intents, /title: "Penalty blue"/);
-  assert.match(intents, /title: "Disqualify white"/);
-  assert.match(intents, /title: "Disqualify blue"/);
-  assert.match(intents, /title: "White DQ"/);
-  assert.match(intents, /title: "Blue DQ"/);
-  assert.match(intents, /title: "White disqualification"/);
-  assert.match(intents, /title: "Blue disqualification"/);
-  assert.match(intents, /title: "White medical DQ"/);
-  assert.match(intents, /title: "Blue technical DQ"/);
-  assert.equal(intents.includes('$penalty'), false);
-  assert.equal(intents.includes('Penalty for white side'), false);
-  assert.equal(intents.includes('Penalty for blue side'), false);
-  assert.equal(intents.includes('White penalties'), false);
-  assert.equal(intents.includes('Blue penalties'), false);
-  assert.equal(intents.includes('DQ medical'), false);
-  assert.equal(intents.includes('self.mark = .blueAdvantage'), false);
-  assert.equal(intents.includes('self.points = .blueTwo'), false);
   assert.equal(intents.includes('self.change = .addTen'), false);
-  assert.equal(intents.includes('self.action = .scratch'), false);
-  assert.match(intents, /guard let points else/);
+  assert.equal(intents.includes('self.action = .scoreboardStart'), false);
   assert.match(intents, /guard let change else/);
   assert.match(intents, /guard let action else/);
   assert.match(intents, /Missed\./);
-  const markAction = intents.slice(intents.indexOf('var command: String'), intents.indexOf('public enum ScoreCall'));
-  assert.equal(markAction.includes('\\('), false);
-  assert.match(markAction, /case \.whitePenalty, \.penaltyWhite:\s*return "board penalty white"/);
-  assert.match(markAction, /case \.bluePenalty, \.penaltyBlue:\s*return "board penalty blue"/);
-  assert.match(markAction, /case \.disqualifyWhite, \.whiteDq, \.whiteDisqualification, \.whiteTechnical:\s*return "board dq white technical"/);
-  assert.match(markAction, /case \.disqualifyBlue, \.blueDq, \.blueDisqualification, \.blueTechnical:\s*return "board dq blue technical"/);
-  assert.match(markAction, /case \.whiteMedical:\s*return "board dq white medical"/);
-  assert.match(markAction, /case \.blueMedical:\s*return "board dq blue medical"/);
-  assert.match(markAction, /case \.whiteSubmission:\s*return "board win white submission"/);
-  assert.match(markAction, /case \.blueSubmission:\s*return "board win blue submission"/);
-  assert.match(markAction, /case \.whitePoints:\s*return "board win white points"/);
-  assert.match(markAction, /case \.bluePoints:\s*return "board win blue points"/);
-  assert.match(markAction, /case \.whiteDecision:\s*return "board win white decision"/);
-  assert.match(markAction, /case \.blueDecision:\s*return "board win blue decision"/);
-  assert.match(markAction, /case \.whiteAdvantage, \.whiteAd, \.advantageForWhite, \.adForWhite:\s*return "board advantage white"/);
-  assert.match(markAction, /case \.blueAdvantage, \.blueAd, \.advantageForBlue, \.adForBlue:\s*return "board advantage blue"/);
-  assert.equal(markAction.includes('default:'), false);
-  assert.equal(markAction.includes('penaltyForWhite'), false);
-  assert.equal(markAction.includes('penaltyForBlue'), false);
   assert.match(intents, /AdvantageSiriDialog\.silent/);
-  assert.equal((intents.match(/return \.result\(dialog: AdvantageSiriDialog\.silent\)/g) ?? []).length, 4);
-  assert.match(intents, /return "board penalty white"/);
-  assert.match(intents, /return "board penalty blue"/);
-  const pointsSwitch = intents.slice(intents.indexOf('var queued: String'), intents.indexOf('public enum ScoreMarkCall'));
-  assert.equal(pointsSwitch.includes('default:'), false);
+  assert.equal((intents.match(/return \.result\(dialog: AdvantageSiriDialog\.silent\)/g) ?? []).length, 2);
   assert.doesNotMatch(intents, /Combate fight/);
   assert.doesNotMatch(intents, /Parou stop/);
   assert.doesNotMatch(intents, /"Reset round on/);
   const shortcuts = intents.match(/AppShortcut\(/g) ?? [];
-  assert.equal(shortcuts.length, 10);
+  assert.equal(shortcuts.length, 8);
 });
 
 test('the round timer lists only timer phrases, and the match controller lists only scoreboard phrases', () => {
@@ -283,7 +213,7 @@ test('the round timer lists only timer phrases, and the match controller lists o
   assert.equal(timer.some((line) => line.startsWith('Blue ') || line.startsWith('White ')), false);
 });
 
-test('penalty and DQ phrases do not collide with advantage phrases, and the phrase cap holds', () => {
+test('the timer shortcut phrases do not collide, and the phrase cap holds', () => {
   const intents = readFileSync(new URL('../../ios/App/App/AdvantageRoundIntents.swift', import.meta.url), 'utf8');
   const plist = readFileSync(new URL('../../ios/App/App/Info.plist', import.meta.url), 'utf8');
   const enums = new Map<string, string[]>();
@@ -297,53 +227,7 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
     }
     enums.set(match[1] ?? '', leads);
   }
-  const foul = enums.get('FoulCall') ?? [];
-  const dq = enums.get('DqCall') ?? [];
-  const win = enums.get('WinCall') ?? [];
-  const mark = enums.get('ScoreMarkCall') ?? [];
-  const points = enums.get('ScorePointsCall') ?? [];
-  assert.ok(foul.length >= 4);
-  assert.ok(dq.length >= 10);
-  assert.deepEqual(
-    win,
-    [
-      'Blue wins by submission',
-      'White wins by submission',
-      'Blue wins by points',
-      'White wins by points',
-      'Blue wins by decision',
-      'White wins by decision',
-    ],
-  );
-  assert.equal(mark.some((lead) => /penalty|win/i.test(lead)), false);
-  assert.equal(foul.some((lead) => /advantage|for (blue|white) side/i.test(lead)), false);
-  assert.equal(dq.some((lead) => /advantage|penalty|win/i.test(lead)), false);
-  assert.equal(win.some((lead) => /^(blue|white) wins?$/i.test(lead)), false);
-
-  function prefixPairs(left: string[], right: string[]): string[] {
-    const hits: string[] = [];
-    for (const a of left) {
-      for (const b of right) {
-        if (a === b) {
-          if (left !== right) hits.push(`${a} == ${b}`);
-          continue;
-        }
-        const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
-        if (longer.toLowerCase().startsWith(shorter.toLowerCase())) hits.push(`${shorter} < ${longer}`);
-      }
-    }
-    return hits;
-  }
-  assert.deepEqual(prefixPairs(foul, foul), []);
-  assert.deepEqual(prefixPairs(dq, dq), []);
-  assert.deepEqual(prefixPairs(win, win), []);
-  assert.deepEqual(prefixPairs(foul, mark), []);
-  assert.deepEqual(prefixPairs(dq, mark), []);
-  assert.deepEqual(prefixPairs(win, mark), []);
-  assert.deepEqual(prefixPairs(foul, dq), []);
-  assert.deepEqual(prefixPairs(win, foul), []);
-  assert.deepEqual(prefixPairs(win, dq), []);
-  assert.deepEqual(prefixPairs(win, points), []);
+  assert.deepEqual([...enums.keys()].sort(), ['ClockNudge', 'ScoreCall']);
 
   const names = new Set<string>();
   const display = plist.match(/<key>CFBundleDisplayName<\/key>\s*<string>([^<]+)<\/string>/);
@@ -353,11 +237,6 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
   }
   assert.ok(names.size >= 3);
   const paramEnum: Record<string, string> = {
-    points: 'ScorePointsCall',
-    mark: 'ScoreMarkCall',
-    foul: 'FoulCall',
-    dq: 'DqCall',
-    win: 'WinCall',
     action: 'ScoreCall',
     change: 'ClockNudge',
   };
@@ -373,7 +252,7 @@ test('penalty and DQ phrases do not collide with advantage phrases, and the phra
       for (const lead of leads) {
         let phrase = template;
         if (param) phrase = phrase.replace(/\\\(\\.\$\w+\)/, lead);
-        phrase = phrase.replace(/\\\(\\.applicationName\)/g, '\u0001');
+        phrase = phrase.replace(/\\\(\.applicationName\)/g, '\u0001');
         spoken.push(phrase.toLowerCase());
       }
     }
