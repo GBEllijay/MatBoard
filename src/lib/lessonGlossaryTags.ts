@@ -28,8 +28,9 @@ import {
   type GlossaryBaseFaceId,
 } from './glossaryBaseCards.ts';
 import { glossaryCardIdForTerm, singularKey } from './moveIdentity.ts';
-import { addLessonTechniqueToGlossary, cardById, type AddLessonGlossaryResult } from './lessonGlossary.ts';
+import { addLessonTechniqueToGlossary, cardById, lessonGlossaryMatch, type AddLessonGlossaryResult } from './lessonGlossary.ts';
 import type { TrainingNotesPlan } from './trainingNotesStore.ts';
+import { GLOSSARY_BASE_STORAGE_KEY } from './glossaryBaseCards.ts';
 
 /** Most hand-picked tags, and most removed found tags, kept on one lesson. */
 export const LESSON_TAGS_MAX = 12;
@@ -355,3 +356,74 @@ export function addWordsAsTagTerm(
   if (!result.card) return { ...result, fields: null };
   return { ...result, fields: addLessonTag(plan, result.catalog, result.card.id) };
 }
+
+export type HighlightSegment = { text: string; /** The glossary card this piece of text is, or null for plain text. */ cardId: string | null };
+
+/**
+ * The text split into plain pieces and glossary-term pieces, for highlighting
+ * the words in place. Terms the coach removed from this lesson are left plain.
+ */
+export function highlightSegments(text: string, catalog: GlossaryBaseCatalog, off: readonly string[] = []): HighlightSegment[] {
+  if (!text) return [];
+  const removed = new Set(off);
+  const hits = detectTextTags(text, catalog).filter((hit) => !removed.has(hit.cardId));
+  const out: HighlightSegment[] = [];
+  let at = 0;
+  for (const hit of hits) {
+    if (hit.start > at) out.push({ text: text.slice(at, hit.start), cardId: null });
+    out.push({ text: text.slice(hit.start, hit.end), cardId: hit.cardId });
+    at = hit.end;
+  }
+  if (at < text.length) out.push({ text: text.slice(at), cardId: null });
+  return out;
+}
+
+/**
+ * Glossary terms one technique shows: found in its name or its notes, plus the
+ * card its whole name is (or was connected to by hand), minus removed ones.
+ */
+export function techniqueGlossaryTerms(
+  tech: { title: string; notes: string; glossaryCardId?: string },
+  catalog: GlossaryBaseCatalog,
+  off: readonly string[] = [],
+): GlossaryBaseCard[] {
+  const removed = new Set(off);
+  const out: GlossaryBaseCard[] = [];
+  const add = (card: GlossaryBaseCard | null) => {
+    if (card && !removed.has(card.id) && !out.some((row) => row.id === card.id)) out.push(card);
+  };
+  for (const hit of detectTextTags(tech.title, catalog)) add(cardById(catalog, hit.cardId));
+  add(lessonGlossaryMatch(tech, catalog).card);
+  for (const hit of detectTextTags(tech.notes, catalog)) add(cardById(catalog, hit.cardId));
+  return out;
+}
+
+/** Most taught-term ids stored on one lesson plan. */
+export const LESSON_TAUGHT_MAX = 200;
+
+/**
+ * The resolved list of glossary card ids taught in this lesson: found anywhere
+ * in the text, plus the card each whole technique name is or was connected to,
+ * plus hand-picked tags, minus removed ones. Saved on the plan as glossaryTaught.
+ */
+export function lessonGlossaryTaught(
+  plan: LessonTagPlan & { techniques: readonly { title: string; notes: string; glossaryCardId?: string }[] },
+  catalog: GlossaryBaseCatalog,
+): string[] {
+  const removed = new Set(cleanIds(plan.glossaryTagsOff));
+  const ids: string[] = [];
+  const add = (id: string | undefined | null) => {
+    if (id && !removed.has(id) && !ids.includes(id)) ids.push(id);
+  };
+  for (const tag of lessonGlossaryTags(plan, catalog)) add(tag.card.id);
+  for (const tech of plan.techniques) add(lessonGlossaryMatch(tech, catalog).card?.id);
+  return ids.slice(0, LESSON_TAUGHT_MAX);
+}
+
+/** The saved "terms taught this lesson" list, for other features and exports. Empty when none. */
+export function lessonTermsTaught(plan: { glossaryTaught?: readonly string[] }): string[] {
+  return [...(plan.glossaryTaught ?? [])];
+}
+
+/** The glossary storage key, so a save can notice glossary changes. */
+export const LESSON_GLOSSARY_CATALOG_EVENT_KEY = GLOSSARY_BASE_STORAGE_KEY;

@@ -8,6 +8,14 @@
 
 import { migrateExpectedDuration } from './expectedDuration.ts';
 import {
+  buildGlossaryBaseCards,
+  GLOSSARY_BASE_STORAGE_KEY,
+  loadGlossaryBaseCatalog,
+  sanitizeGlossaryBaseCatalog,
+  type GlossaryBaseCatalog,
+} from './glossaryBaseCards.ts';
+import { lessonGlossaryTaught } from './lessonGlossaryTags.ts';
+import {
   planStructureStored,
   remapTechniqueVideos,
   sanitizeLessonStructure,
@@ -150,6 +158,13 @@ export type TrainingNotesPlan = {
    * (card ids), so they stay removed. Absent means none.
    */
   glossaryTagsOff?: string[];
+  /**
+   * Glossary card ids taught in this lesson (found in the text, whole-name
+   * cards, hand-picked tags, minus removed ones), worked out again on every
+   * save. Other features and exports read this instead of re-reading the text.
+   * Absent when there are none.
+   */
+  glossaryTaught?: string[];
   /** Legacy Record for Review on Intro. Still loaded and saved; the UI ignores it. */
   introReview?: ReviewSlot;
   /** Legacy Record for Review on Specific Training. Still loaded and saved; the UI ignores it. */
@@ -541,10 +556,26 @@ export function sanitizePlan(input: unknown): { plan: TrainingNotesPlan; repaire
   if (tagsRead.repaired || tagsOffRead.repaired) repaired = true;
   if (tagsRead.ids.length) plan.glossaryTags = tagsRead.ids;
   if (tagsOffRead.ids.length) plan.glossaryTagsOff = tagsOffRead.ids;
+  const taughtRead = sanitizeTaughtIds(raw);
+  if (taughtRead.length) plan.glossaryTaught = taughtRead;
   if (specificSlot.slot) plan.specificReview = specificSlot.slot;
   if (introSlot.slot) plan.introReview = introSlot.slot;
   if (closingSlot.slot) plan.closingReview = closingSlot.slot;
   return { repaired, plan };
+}
+
+const TAUGHT_IDS_MAX = 200;
+
+/** The stored taught-terms list. Junk, repeats and anything past the limit are dropped. Never marks the plan as damaged. */
+function sanitizeTaughtIds(raw: Record<string, unknown> | null): string[] {
+  const value = raw?.glossaryTaught;
+  if (!Array.isArray(value)) return [];
+  const ids: string[] = [];
+  for (const row of value) {
+    const id = typeof row === 'string' ? row.trim() : '';
+    if (/^gbase\.[a-z0-9-]{1,100}$/.test(id) && !ids.includes(id) && ids.length < TAUGHT_IDS_MAX) ids.push(id);
+  }
+  return ids;
 }
 
 const TAG_ID_PATTERN = /^gbase\.[a-z0-9-]{1,100}$/;
@@ -973,7 +1004,8 @@ export function saveDay(
       previous && clean.videos === undefined && previous.videos !== undefined
         ? { ...clean, videos: previous.videos.map((row) => ({ ...row })) }
         : clean;
-    const plans = index >= 0 ? existing.map((item, i) => (i === index ? stored : item)) : [...existing, stored];
+    const withTaught = stampGlossaryTaught(stored);
+    const plans = index >= 0 ? existing.map((item, i) => (i === index ? withTaught : item)) : [...existing, withTaught];
     days[dateKey] = { plans };
   } else {
     const plans = existing.filter((item) => item.id !== clean.id);
@@ -981,7 +1013,49 @@ export function saveDay(
     else delete days[dateKey];
   }
   const archive: TrainingNotesArchive = { version: 3, days: pruneDays(days, today) };
-  return { archive: writeArchive(archive) ?? archive, plan: clean };
+  const written = writeArchive(archive) ?? archive;
+  const savedPlan = written.days[dateKey]?.plans.find((item) => item.id === clean.id);
+  return { archive: written, plan: savedPlan ?? clean };
+}
+
+/**
+ * Work out the glossary terms taught in this lesson and store them on the plan.
+ * If anything goes wrong the plan is saved exactly as before, without the list.
+ */
+let catalogCache: { raw: string | null; catalog: GlossaryBaseCatalog } | null = null;
+
+/** The glossary as the page sees it, built in memory only. Never writes the glossary. */
+function readOnlyGlossaryCatalog(): GlossaryBaseCatalog {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(GLOSSARY_BASE_STORAGE_KEY);
+  } catch {
+    raw = null;
+  }
+  if (catalogCache && catalogCache.raw === raw) return catalogCache.catalog;
+  const previous = loadGlossaryBaseCatalog();
+  const catalog = sanitizeGlossaryBaseCatalog({
+    version: 1,
+    cards: previous.cards,
+    links: previous.links,
+    collisions: [],
+    skipped: buildGlossaryBaseCards().skipped,
+  });
+  catalogCache = { raw, catalog };
+  return catalog;
+}
+
+export function stampGlossaryTaught(plan: TrainingNotesPlan): TrainingNotesPlan {
+  try {
+    const catalog = readOnlyGlossaryCatalog();
+    const taught = lessonGlossaryTaught(plan, catalog);
+    const next = { ...plan };
+    if (taught.length) next.glossaryTaught = taught;
+    else delete next.glossaryTaught;
+    return next;
+  } catch {
+    return plan;
+  }
 }
 
 /** Drop one class plan. Other plans on that date stay. */

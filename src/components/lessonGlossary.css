@@ -282,3 +282,84 @@
   margin: 0;
   font-size: 1rem;
 }
+
+/* In-place glossary highlight: a mirror behind the field marks glossary words in gold. */
+.lesson-hl {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.lesson-hl__mirror {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  color: transparent;
+  white-space: pre;
+  z-index: 0;
+}
+
+.lesson-hl__mirror--multi {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.lesson-hl__mark {
+  color: transparent;
+  background: rgba(252, 192, 0, 0.34);
+  border-radius: 4px;
+  box-shadow: inset 0 -2px 0 rgba(252, 192, 0, 0.85);
+  padding: 0;
+  margin: 0;
+}
+
+.lesson-hl__field {
+  display: block;
+}
+
+.notes__field .lesson-hl__field,
+.notes__field .lesson-hl input.lesson-hl__field,
+.notes__field .lesson-hl textarea.lesson-hl__field {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* "Glossary terms here: ..." under a technique whose name or notes contain glossary terms. */
+.lesson-glossary--inside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.lesson-glossary__here {
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.lesson-glossary__here-link {
+  color: var(--logo-yellow);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lesson-glossary__add-whole {
+  border: 0;
+  background: none;
+  padding: 0.4rem 0;
+  min-height: 44px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-align: left;
+}

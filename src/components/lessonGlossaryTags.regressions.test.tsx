@@ -14,6 +14,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ensureGlossaryBaseCards, GLOSSARY_BASE_STORAGE_KEY } from '../lib/glossaryBaseCards.ts';
 import { emptyPlan, type TrainingNotesPlan } from '../lib/trainingNotesStore.ts';
 import { LessonGlossaryCard } from './LessonGlossaryCard.tsx';
+import { LessonHighlightInput, LessonHighlightTextarea } from './LessonGlossaryHighlight.tsx';
 import { LessonGlossaryTags } from './LessonGlossaryTags.tsx';
 
 const dom = new Window({ url: 'http://localhost/notes' });
@@ -55,11 +56,13 @@ function Harness({ start, readOnly = false }: { start: TrainingNotesPlan; readOn
   const tech = plan.techniques[0];
   return (
     <MemoryRouter>
-      <input aria-label="Title" data-testid="title" value={tech.title} onChange={(event) => setTech({ title: event.target.value })} />
-      <textarea aria-label="Notes" data-testid="notes" value={tech.notes} onChange={(event) => setTech({ notes: event.target.value })} />
+      <LessonHighlightInput aria-label="Title" data-testid="title" text={tech.title} off={plan.glossaryTagsOff} onChange={(event) => setTech({ title: event.target.value })} />
+      <LessonHighlightTextarea aria-label="Notes" data-testid="notes" text={tech.notes} off={plan.glossaryTagsOff} onChange={(event) => setTech({ notes: event.target.value })} />
       <LessonGlossaryCard
         techId="t1"
         title={tech.title}
+        notes={tech.notes}
+        off={plan.glossaryTagsOff}
         glossaryCardId={tech.glossaryCardId}
         readOnly={readOnly}
         onConnect={(glossaryCardId) => setTech({ glossaryCardId })}
@@ -230,28 +233,68 @@ test('the older whole-title controls still work: exact match card, Add to glossa
   assert.equal(latest.techniques[0].glossaryCardId, undefined);
   act(() => linked.root.unmount());
 
+  // A title with a glossary word in it now says which terms it found; the whole title is still one tap away.
   const missing = mount(<Harness start={startPlan('Mount control drills')} />);
-  const prompt = q(missing.host, 'lesson-glossary-missing')!;
-  assert.ok(prompt, 'the whole-title add prompt is still offered');
-  const addWhole = [...prompt.querySelectorAll('button')].find((button) => /Add “Mount control drills” to the glossary/.test(button.textContent ?? ''));
-  assert.ok(addWhole);
-  act(() => addWhole!.click());
+  const inside = q(missing.host, 'lesson-glossary-inside')!;
+  assert.ok(inside, 'the "Glossary terms here" line shows');
+  assert.match(inside.textContent ?? '', /Glossary terms here: Mount/);
+  assert.equal(q(missing.host, 'lesson-glossary-missing'), null);
+  const addWholeLink = q(missing.host, 'lesson-glossary-add-whole')!;
+  assert.ok(addWholeLink, 'the whole-title add link is still offered');
+  assert.match(addWholeLink.textContent ?? '', /Mount control drills/);
+  act(() => addWholeLink.click());
   assert.ok(q(missing.host, 'lesson-glossary-add-form'));
   act(() => missing.root.unmount());
+
+  // A title with no glossary words keeps the original prompt exactly.
+  const none = mount(<Harness start={startPlan('Warrior circuit')} />);
+  const prompt = q(none.host, 'lesson-glossary-missing')!;
+  assert.ok(prompt, 'the whole-title add prompt is still offered');
+  assert.equal(q(none.host, 'lesson-glossary-inside'), null);
+  const addWhole = [...prompt.querySelectorAll('button')].find((button) => /Add “Warrior circuit” to the glossary/.test(button.textContent ?? ''));
+  assert.ok(addWhole);
+  act(() => addWhole!.click());
+  assert.ok(q(none.host, 'lesson-glossary-add-form'));
+  act(() => none.root.unmount());
 });
 
-test('page wiring: the list sits at the bottom of the plan view and the focus view; no iPhone or public page imports it', () => {
+test('page wiring: the list is the last thing after Closing in the plan view and the focus view; no iPhone or public page imports it', () => {
   const page = readFileSync('src/pages/TrainingNotes.tsx', 'utf8');
   assert.match(page, /import \{ LessonGlossaryTags \}/);
   assert.equal((page.match(/<LessonGlossaryTags/g) ?? []).length, 2);
-  for (const match of page.matchAll(/<LessonGlossaryTags[\s\S]*?\/>\s*(<LessonVersionHistory)/g)) assert.ok(match[1], 'sits just before the version history, at the bottom');
-  assert.equal((page.match(/<LessonGlossaryTags[\s\S]*?\/>\s*<LessonVersionHistory/g) ?? []).length, 2);
+  // Focus view: right after the block outline, whose last row is Closing.
+  assert.match(page, /<\/ol>\s*<LessonGlossaryTags/);
+  // Plan view: the version history is the only thing below it.
+  assert.equal((page.match(/<LessonGlossaryTags[\s\S]*?\/>\s*<LessonVersionHistory/g) ?? []).length, 1);
   assert.match(page, /readOnly=\{!editingToday\}/);
   for (const file of ['src/ios/WhiteHome.tsx', 'src/pages/StorefrontHome.tsx']) {
     try {
-      assert.doesNotMatch(readFileSync(file, 'utf8'), /LessonGlossaryTags|lessonGlossaryTags/);
+      assert.doesNotMatch(readFileSync(file, 'utf8'), /LessonGlossaryTags|lessonGlossaryTags|LessonGlossaryHighlight/);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
   }
+});
+
+test('words in the name and the notes are highlighted in place, the field still types, and removals clear the highlight', () => {
+  seed();
+  const view1 = mount(<Harness start={startPlan('Armbar from the mount', 'Then double leg to side control.')} />);
+  const marks = (host: HTMLElement) => [...host.querySelectorAll('mark.lesson-hl__mark')].map((mark) => mark.textContent);
+  assert.deepEqual(marks(view1.host), ['Armbar', 'mount', 'double leg', 'side control']);
+  const titleField = q(view1.host, 'title') as HTMLInputElement;
+  const notesField = q(view1.host, 'notes') as HTMLTextAreaElement;
+  assert.equal(titleField.value, 'Armbar from the mount', 'the field keeps the exact words');
+  assert.equal(notesField.value, 'Then double leg to side control.');
+  assert.ok(titleField.closest('.lesson-hl')?.querySelector('[data-testid="lesson-glossary-highlight"]'));
+  assert.equal(titleField.closest('.lesson-hl')?.querySelector('[data-testid="lesson-glossary-highlight"]')?.getAttribute('aria-hidden'), 'true');
+  typeInto(notesField, 'Then a triangle.');
+  assert.equal(notesField.value, 'Then a triangle.');
+  assert.deepEqual(marks(view1.host), ['Armbar', 'mount', 'triangle']);
+  assert.equal(latest.techniques[0].notes, 'Then a triangle.');
+  assert.equal(latest.techniques[0].title, 'Armbar from the mount', 'the title text is never changed');
+  const removeMount = all(view1.host, 'lesson-glossary-tag-remove').find((button) => /Mount/i.test(button.getAttribute('aria-label') ?? button.textContent ?? ''))!;
+  assert.ok(removeMount);
+  act(() => removeMount.click());
+  assert.deepEqual(marks(view1.host), ['Armbar', 'triangle'], 'a removed term is no longer highlighted anywhere');
+  act(() => view1.root.unmount());
 });

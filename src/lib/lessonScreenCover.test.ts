@@ -144,7 +144,7 @@ test('Hide screen is absent at the top of the lesson plan and stays on technique
 
   const reading = page.slice(page.indexOf('function NoteSection'), page.indexOf('function TechniqueBlockView'));
   assert.match(reading, /<CardHideScreen label=\{title\} \/>/);
-  assert.match(reading, /<textarea/);
+  assert.match(reading, /<(LessonHighlight)?[Tt]extarea/);
   assert.match(page, /<CardHideScreen label="Intro" \/>/);
   assert.match(page, /id="notes-intro"/);
   assert.match(page, /<CardHideScreen label="Closing" \/>/);

@@ -181,6 +181,7 @@ export function lessonPlanForDrive(plan: TrainingNotesPlan): TrainingNotesPlan {
     ...(plan.replays ? { replays: plan.replays.map(replayForDrive) } : {}),
     ...(plan.glossaryTags?.length ? { glossaryTags: [...plan.glossaryTags] } : {}),
     ...(plan.glossaryTagsOff?.length ? { glossaryTagsOff: [...plan.glossaryTagsOff] } : {}),
+    ...(plan.glossaryTaught?.length ? { glossaryTaught: [...plan.glossaryTaught] } : {}),
   };
 }
 
