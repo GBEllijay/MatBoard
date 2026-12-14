@@ -121,9 +121,10 @@ test('the rest of the hero card is unchanged', () => {
   assert.ok(text);
   assert.deepEqual(
     [...text.children].map((el) => el.className.split(' ')[0]),
-    ['sfh-brand', 'sfh-appstore', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
+    ['sfh-brand', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
   );
-  assert.equal(text.querySelector('.sfh-appstore')?.textContent, 'Coming soon to the App Store');
+  // Owner (Dec 13 2026): the Coming soon App Store line is off until Apple approves.
+  assert.equal(text.querySelector('.sfh-appstore'), null);
   assert.equal(text.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
   assert.equal(
     text.querySelector('.sfh-lead')?.textContent,
@@ -131,10 +132,10 @@ test('the rest of the hero card is unchanged', () => {
   );
   assert.equal(text.querySelector('.sfh-fine')?.textContent, 'One-time purchase. Yours to keep.');
   assert.equal(text.querySelector('.sfh-or')?.textContent, 'or');
-  assert.equal(text.querySelector('.sfh-stores-lead')?.textContent, 'Prefer an app store?');
+  assert.equal(text.querySelector('.sfh-stores-lead'), null);
   assert.equal(text.querySelector('.sfh-brand')?.textContent, 'Advantage');
   assert.match(text.querySelector('a.sfh-buy')?.textContent ?? '', /^Buy Advantage\$19\.99$/);
-  assert.equal(text.querySelectorAll('.sfh-store-soon').length, 2);
+  assert.equal(text.querySelectorAll('.sfh-store-soon').length, 0);
   const hero = readFileSync('src/pages/StorefrontHero.tsx', 'utf8');
   assert.match(hero, /variant === 'e'[\s\S]{0,260}<Copy voice \/>/);
   assert.equal(hero.match(/<Copy voice \/>/g)?.length, 1);
@@ -148,9 +149,9 @@ test('every Coming soon text on the homepage is unchanged', async () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
   assert.equal(STOREFRONT_MONTHLY_SOON, 'Coming soon');
-  assert.equal(page.host.querySelector('.sfh-appstore')?.textContent, 'Coming soon to the App Store');
+  assert.equal(page.host.querySelector('.sfh-appstore'), null);
   const soon = [...page.host.querySelectorAll('.sfh-store-soon')];
-  assert.equal(soon.length, 4);
+  assert.equal(soon.length, 0);
   for (const el of soon) assert.equal(el.textContent, 'Coming soon');
   const monthly = [...page.host.querySelectorAll('[data-testid="monthly-subscribe"]')];
   assert.equal(monthly.length, 2);
@@ -182,12 +183,10 @@ test('every existing homepage control still renders and points where it did', ()
     assert.match(link.textContent ?? '', /Buy Advantage/);
   }
   assert.ok(host.querySelector('[data-testid="monthly-subscribe"]'));
+  // Store badges are off until APP_STORE_LISTING_URL is set; the buy buttons stay.
   const stores = [...host.querySelectorAll('a.sfh-store')];
-  assert.equal(stores.length, 4);
-  for (const store of stores) {
-    assert.equal(store.getAttribute('href'), '#');
-    assert.equal(store.getAttribute('aria-disabled'), 'true');
-  }
+  assert.equal(stores.length, 0);
+  assert.equal(host.querySelectorAll('.sfh-stores').length, 0);
 
   const nav = [...host.querySelectorAll('.sf-nav-links a')];
   assert.deepEqual(

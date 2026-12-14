@@ -69,7 +69,8 @@ test('website catalogs and storefront keep their "Coming soon" copy', () => {
     assert.equal(bag.comingSoon, soon, `site-${locale} comingSoon`);
     assert.equal(bag.appStoreComingSoon, appStore, `site-${locale} appStoreComingSoon`);
   }
-  assert.match(read('src/pages/StorefrontHero.tsx'), /siteT\('Coming soon to the App Store'\)/);
+  // Owner (Dec 13 2026): the line is off the main site; the catalog key stays for later.
+  assert.doesNotMatch(read('src/pages/StorefrontHero.tsx'), /siteT\('Coming soon to the App Store'\)/);
   assert.match(read('src/lib/storefront.ts'), /export const STOREFRONT_MONTHLY_SOON = 'Coming soon';/);
 });
 
