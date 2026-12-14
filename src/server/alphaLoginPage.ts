@@ -154,7 +154,7 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
       try {
         var parsed = new URL(next, location.origin);
         var q = parsed.searchParams;
-        var short = /^\/i\/([^/?#]+)/.exec(parsed.pathname);
+        var short = /^\\/i\\/([^/?#]+)/.exec(parsed.pathname);
         if (short) document.getElementById('invite-code').value = decodeURIComponent(short[1]);
         if (q.get('invite')) document.getElementById('invite-code').value = q.get('invite');
         if (q.get('email')) document.getElementById('invite-email').value = q.get('email');
@@ -164,7 +164,7 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
       var target = next;
       try {
         var u = new URL(next, location.origin);
-        if ((u.pathname === '/account' && u.searchParams.has('invite')) || /^\/i\//.test(u.pathname)) target = '/products';
+        if ((u.pathname === '/account' && u.searchParams.has('invite')) || /^\\/i\\//.test(u.pathname)) target = '/products';
       } catch (err) {}
       location.assign(target);
     }
