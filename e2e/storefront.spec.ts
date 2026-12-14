@@ -53,7 +53,8 @@ test('hero scoreboard and round timer previews open the same routes as the other
     };
   });
   expect(stack.board).toBeLessThan(stack.timer);
-  expect(stack.timer).toBeLessThan(stack.stores);
+  // Store badges are off while APP_STORE_LISTING_URL is unset (owner, Dec 13 2026).
+  expect(stack.stores).toBe(-1);
   expect(stack.stores).toBeLessThan(stack.caption);
 
   await boardPreview.click();
@@ -137,8 +138,8 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(page.getByRole('region', { name: 'Start with White. Grow into Pro.' })).toHaveCount(0);
   await expect(page.locator('.sf-step')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Request to join alpha' })).toHaveCount(0);
-  await expect(page.getByText('Coming soon to the App Store', { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Coming soon to the App Store' })).toHaveCount(0);
+  await expect(page.getByText('Coming soon to the App Store', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.sfh-appstore')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Open my apps' })).toHaveCount(0);
   const testers = page.getByRole('contentinfo').getByRole('link', { name: 'Alpha test login' });
   await expect(testers).toHaveAttribute('href', '/account');
@@ -395,12 +396,10 @@ test('buy page shows an unlock or promo code field without printing launch codes
   await expect(page.getByRole('button', { name: 'Continue to checkout — $19.99' })).toBeVisible();
   const appStore = page.getByRole('link', { name: 'App Store, coming soon' });
   const play = page.getByRole('link', { name: 'Google Play, coming soon' });
-  await expect(appStore).toHaveAttribute('href', '#');
-  await expect(appStore).toHaveAttribute('aria-disabled', 'true');
-  await expect(appStore).toContainText('Coming soon');
-  await expect(play).toHaveAttribute('href', '#');
-  await expect(play).toHaveAttribute('aria-disabled', 'true');
-  await expect(play).toContainText('Coming soon');
+  // Coming soon store badges are off /buy until Apple approves (owner, Dec 13 2026).
+  await expect(appStore).toHaveCount(0);
+  await expect(play).toHaveCount(0);
+  await expect(page.locator('.sfh-stores')).toHaveCount(0);
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(/WHITE499|WHITE099/i);
   expect(body).not.toMatch(/apps\.apple\.com|play\.google\.com/i);
@@ -796,7 +795,7 @@ test('store badges stay apart and buy-page text does not sit under the account c
         };
       });
       expect(home.overflow, `${lang} home ${viewport.width}`).toBeLessThanOrEqual(1);
-      expect(home.rows.length).toBeGreaterThan(0);
+      expect(home.rows.length).toBe(0);
       for (const row of home.rows) {
         expect(row.gap, `${lang} home gap ${viewport.width}`).toBeGreaterThanOrEqual(12);
         expect(row.captionsOverlap, `${lang} home captions ${viewport.width}`).toBe(false);
@@ -875,15 +874,16 @@ test('homepage voice card keeps its tagline, drops the points line, and every Co
       expect(box.barWidth).toBe('3px');
       expect(box.barColor).toBe('rgb(246, 192, 0)');
     } else {
-      expect(box.card!.top).toBeGreaterThanOrEqual(box.stores!.bottom);
+      expect(box.stores).toBeNull();
+      expect(box.card!.top).toBeGreaterThanOrEqual(box.buy!.bottom);
       expect(box.barImage).toContain('rgb(246, 192, 0)');
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
 
-    await expect(page.locator('.sfh-appstore')).toHaveText('Coming soon to the App Store');
+    await expect(page.locator('.sfh-appstore')).toHaveCount(0);
     const soon = page.locator('.sfh-store-soon');
-    await expect(soon).toHaveCount(4);
+    await expect(soon).toHaveCount(0);
     for (const text of await soon.allTextContents()) expect(text).toBe('Coming soon');
     const monthly = page.getByTestId('monthly-subscribe').first();
     await expect(monthly).toBeVisible();

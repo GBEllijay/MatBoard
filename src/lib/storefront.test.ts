@@ -230,9 +230,10 @@ test('the homepage footer mounts the alpha login link behind the alpha-tester ch
   assert.match(css, /\.home\.home--store \.sf-footer-links a \{[^}]*min-height:\s*44px/s);
 });
 
-test('the homepage hero has a plain Coming soon to the App Store line, not a badge or link', () => {
+test('the homepage hero has no Coming soon to the App Store line while the App Store link is unset', () => {
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
-  assert.match(hero, /<p className="sfh-appstore">\{siteT\('Coming soon to the App Store'\)\}<\/p>/);
+  assert.doesNotMatch(hero, /Coming soon to the App Store'\)\}/);
+  assert.match(hero, /<HeroAppStoreSpot \/>/);
   assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
   const around = hero.slice(hero.indexOf('sfh-appstore') - 80, hero.indexOf('sfh-appstore') + 120);
   assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
@@ -275,16 +276,18 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   assert.match(buy, /onMonthlyPlan/);
   assert.match(buy, /STOREFRONT_MONTHLY_CANCEL_NOTE/);
   assert.match(hero, /WHITE_CHECKOUT_API/);
-  assert.match(hero, /aria-disabled="true"/);
-  assert.match(hero, /href="#"/);
-  assert.match(hero, /event\.preventDefault\(\)/);
+  // No dead "#" placeholder store links remain (owner, Dec 13 2026).
+  assert.doesNotMatch(hero, /aria-disabled="true"/);
+  assert.doesNotMatch(hero, /href="#"/);
+  assert.match(hero, /appStoreBadgeState\(url\) !== 'live'/);
   assert.match(hero, /STOREFRONT_MONTHLY_SOON/);
   assert.match(page, /<StorefrontOffer placement="close" \/>/);
   assert.match(hero, /<StorefrontOffer placement="hero" \/>/);
   assert.match(css, /\.sfh-monthly \{[^}]*background:\s*var\(--logo-blue, #004eba\)/s);
   assert.match(css, /\.sfh-monthly-price \{[^}]*background:\s*#fff/s);
   assert.match(hero, /\/badges\/app-store-/);
-  assert.match(hero, /\/badges\/google-play-/);
+  // Google Play coming-soon badge removed with the App Store one (owner, Dec 13 2026).
+  assert.doesNotMatch(hero, /\/badges\/google-play-/);
   assert.match(css, /\.sfh-badge--apple \{\s*height:\s*40px/s);
   assert.match(css, /\.sfh-badge-pad \{[^}]*padding:\s*10px/s);
   assert.doesNotMatch(css, /\.sfh-store \{[^}]*background:\s*#000/s);
@@ -546,9 +549,10 @@ test('the White buy page has clearly marked App Store and Google Play placeholde
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   assert.match(page, /TODO: Replace these placeholder store actions/);
   assert.match(page, /<StoreBadges \/>/);
-  assert.match(hero, /aria-disabled="true"/);
-  assert.match(hero, /href="#"/);
-  assert.match(hero, /event\.preventDefault\(\)/);
+  // No dead "#" placeholder store links remain (owner, Dec 13 2026).
+  assert.doesNotMatch(hero, /aria-disabled="true"/);
+  assert.doesNotMatch(hero, /href="#"/);
+  assert.match(hero, /appStoreBadgeState\(url\) !== 'live'/);
   assert.match(hero, /STOREFRONT_MONTHLY_SOON/);
   assert.doesNotMatch(page, /apps\.apple\.com|play\.google\.com/i);
   assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);

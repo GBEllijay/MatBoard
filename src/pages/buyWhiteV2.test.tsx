@@ -275,11 +275,8 @@ test('every homepage card links to a route that opens the tool or sends a locked
     assert.notEqual(href, '');
   }
   const stores = [...page.host.querySelectorAll('a.sfh-store')];
-  assert.ok(stores.length >= 2);
-  for (const store of stores) {
-    assert.equal(store.getAttribute('href'), '#');
-    assert.equal(store.getAttribute('aria-disabled'), 'true');
-  }
+  // Owner (Dec 13 2026): the Coming soon store badges are off /buy until Apple approves.
+  assert.equal(stores.length, 0);
   page.done();
 
   assert.equal(whiteHubAllowed(false), false);

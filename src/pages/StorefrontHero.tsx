@@ -5,7 +5,6 @@ import { useWhiteBilling } from '../hooks/useWhiteBilling';
 import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
 import { withCheckoutNonce } from '../lib/codeRedeemClient';
 import {
-  STOREFRONT_APP_STORE_LABEL,
   STOREFRONT_BUY_PATH,
   STOREFRONT_HERO,
   STOREFRONT_HERO_BUY_TEXT,
@@ -16,11 +15,9 @@ import {
   STOREFRONT_MONTHLY_PRICE_LABEL,
   STOREFRONT_MONTHLY_SOON,
   STOREFRONT_OR,
-  STOREFRONT_PLAY_STORE_LABEL,
   STOREFRONT_PRICE_LABEL,
   STOREFRONT_ROUND_TIMER_HREF,
   STOREFRONT_SCOREBOARD_HREF,
-  STOREFRONT_STORES_LEAD,
   STOREFRONT_VOICE,
 } from '../lib/storefront';
 import { siteT } from '../i18n/site.ts';
@@ -28,6 +25,11 @@ import i18n from '../i18n/index.ts';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
+import {
+  APP_STORE_BADGE_ALT,
+  APP_STORE_LISTING_URL,
+  appStoreBadgeState,
+} from '../lib/appStoreMarketing';
 import './storefrontHero.css';
 
 const SCOREBOARD = { src: '/storefront/scoreboard.png', width: 1280, height: 720 };
@@ -48,6 +50,24 @@ function Card({ shot, className }: { shot: typeof SCOREBOARD; className: string 
   );
 }
 
+/**
+ * Top spot under the wordmark. Owner (Dec 13 2026): the "Coming soon to the App Store"
+ * line is off the main site until Apple approves. Nothing renders while
+ * APP_STORE_LISTING_URL (src/lib/appStoreMarketing.ts) is unset, so there is no gap.
+ * Once that constant holds the real App Store link, the official Apple badge shows
+ * here and links to it. The rest of the hero card is unchanged.
+ */
+function HeroAppStoreSpot({ url = APP_STORE_LISTING_URL }: { url?: string | null }) {
+  useTranslation();
+  if (appStoreBadgeState(url) !== 'live' || !url) return null;
+  const code = badgeCode();
+  return (
+    <a className="sfh-appstore sfh-appstore--live" data-appstore-spot="live" href={url} rel="noopener noreferrer">
+      <img className="sfh-badge sfh-badge--apple" data-badge={code} src={APP_STORE_BADGE[code]} alt={APP_STORE_BADGE_ALT} draggable={false} />
+    </a>
+  );
+}
+
 function Brand() {
   return (
     <>
@@ -55,7 +75,7 @@ function Brand() {
         <img src="/advantage-icon.png" alt="" width={120} height={120} draggable={false} />
         <span>Advantage</span>
       </Link>
-      <p className="sfh-appstore">{siteT('Coming soon to the App Store')}</p>
+      <HeroAppStoreSpot />
     </>
   );
 }
@@ -122,59 +142,25 @@ const APP_STORE_BADGE: Record<BadgeCode, string> = {
   ja: '/badges/app-store-ja.svg',
 };
 
-const PLAY_STORE_BADGE: Record<BadgeCode, string> = {
-  en: '/badges/google-play-en.png',
-  pt: '/badges/google-play-pt-BR.png',
-  es: '/badges/google-play-es.png',
-  ja: '/badges/google-play-ja.png',
-};
-
-function StoreBadge({
-  src,
-  kind,
-  code,
-  label,
-}: {
-  src: string;
-  kind: 'apple' | 'play';
-  code: BadgeCode;
-  label: string;
-}) {
-  return (
-    <a
-      className="sfh-store"
-      href="#"
-      aria-disabled="true"
-      aria-label={`${label}, ${siteT(STOREFRONT_MONTHLY_SOON)}`}
-      onClick={(event) => event.preventDefault()}
-    >
-      <span className="sfh-badge-pad">
-        <img className={`sfh-badge sfh-badge--${kind}`} data-badge={code} src={src} alt="" draggable={false} />
-      </span>
-      <span className="sfh-store-soon">{siteT(STOREFRONT_MONTHLY_SOON)}</span>
-    </a>
-  );
-}
-
-export function StoreBadges() {
+/**
+ * Store badge block under the hero buy buttons, under the bottom buy buttons, and on /buy.
+ * Owner (Dec 13 2026): the App Store and Google Play "Coming soon" badges are off the
+ * public site until Apple approves. Nothing renders while APP_STORE_LISTING_URL is unset.
+ * Once it holds the real App Store link, the official Apple badge shows here, linked to it.
+ * The Google Play badge stays off until there is a Google Play listing.
+ */
+export function StoreBadges({ url = APP_STORE_LISTING_URL }: { url?: string | null } = {}) {
   useTranslation();
+  if (appStoreBadgeState(url) !== 'live' || !url) return null;
   const code = badgeCode();
   return (
-    <div className="sfh-stores">
-      <p className="sfh-stores-lead">{siteT(STOREFRONT_STORES_LEAD)}</p>
+    <div className="sfh-stores" data-stores="live">
       <div className="sfh-store-row">
-        <StoreBadge
-          src={APP_STORE_BADGE[code]}
-          kind="apple"
-          code={code}
-          label={siteT(STOREFRONT_APP_STORE_LABEL)}
-        />
-        <StoreBadge
-          src={PLAY_STORE_BADGE[code]}
-          kind="play"
-          code={code}
-          label={siteT(STOREFRONT_PLAY_STORE_LABEL)}
-        />
+        <a className="sfh-store sfh-store--live" href={url} rel="noopener noreferrer" aria-label={APP_STORE_BADGE_ALT}>
+          <span className="sfh-badge-pad">
+            <img className="sfh-badge sfh-badge--apple" data-badge={code} src={APP_STORE_BADGE[code]} alt="" draggable={false} />
+          </span>
+        </a>
       </div>
     </div>
   );

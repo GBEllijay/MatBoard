@@ -104,6 +104,20 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
+/* After Apple approves: the top spot shows the official App Store badge as a link. */
+.home.home--store a.sfh-appstore--live {
+  /* Block so the badge sits under the wordmark, where the old line was, not beside it. */
+  display: flex;
+  width: fit-content;
+  align-self: flex-start;
+  margin-top: 10px;
+  text-decoration: none;
+}
+
+.home.home--store .sfh-store--live {
+  cursor: pointer;
+}
+
 /* The one call to action. Option E: brand yellow #f6c000 with a white price chip
    in logo blue (var(--logo-blue), #004eba). Visual paint lives on .sfh-buy.
    .sf-buy in storefront.css is a locator class only. */
