@@ -31,7 +31,7 @@ jobs:
         run: node --experimental-strip-types --test src/ios/sourceCase.test.ts
 
       - name: Siri penalty and DQ phrases stay distinct
-        run: node --experimental-strip-types --test src/ios/scoreboardCommands.test.ts src/ios/siriTimersOnly.test.ts
+        run: node --experimental-strip-types --test src/ios/scoreboardCommands.test.ts src/ios/siriTimersOnly.test.ts src/ios/siriListMatchesSwift.test.ts src/lib/controllerLinks2036.test.ts
 
       - name: Install
         run: npm ci

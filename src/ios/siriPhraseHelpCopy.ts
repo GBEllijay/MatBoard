@@ -97,8 +97,10 @@ export const TIMER_SIRI_GROUPS: SiriPhraseGroup[] = [
 ];
 
 /**
- * In-app scoreboard help lists only the match timer: start, pause or stop, and reset.
- * Round-timer phrases stay in TIMER_SIRI_GROUPS. Website and alpha voice help are separate.
+ * In-app scoreboard help lists only the match clock: start, pause or stop, reset, and
+ * add or remove one, five or ten seconds (ClockNudge, which still works and was left out
+ * of this sheet by #772). Nothing here scores: Siri controls only the timers.
+ * Round-timer phrases stay in TIMER_SIRI_GROUPS. Website voice help is separate.
  */
 export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
   {
@@ -121,7 +123,25 @@ export const SCOREBOARD_SIRI_GROUPS: SiriPhraseGroup[] = [
     heading: 'Reset the match timer',
     lines: [...onIn('Reset the scoreboard clock')],
   },
+  {
+    // ClockNudge titles, then their synonyms, each with "on" and "in", as registered in Swift.
+    heading: 'Add or remove seconds',
+    lines: [
+      'Add one second',
+      'Add one',
+      'Add five seconds',
+      'Add five',
+      'Add ten seconds',
+      'Add ten',
+      'Remove one second',
+      'Remove one',
+      'Remove five seconds',
+      'Remove five',
+      'Remove ten seconds',
+      'Remove ten',
+    ].flatMap((lead) => onIn(lead)),
+  },
 ];
 
 export const SCOREBOARD_SIRI_NOTE =
-  'Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Phrases that say timer control the round timer.';
+  'Start and resume start the match timer. Stop and pause pause it. Reset the scoreboard clock sets the match clock back to the set time and leaves the score. Add or remove one, five, or ten seconds changes the match clock by that amount and leaves the score. Phrases that say timer control the round timer.';

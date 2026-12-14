@@ -2690,5 +2690,26 @@
   },
   "ios:appStoreFaqAutoPenaltyA1": {
     "context": "App Store FAQ · answer 19, penalty ladder (iPhone)"
+  },
+  "help:siriHeadingStop": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
+  },
+  "help:siriHeadingNextRound": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
+  },
+  "help:siriHeadingStartTheMatchTimer": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
+  },
+  "help:siriHeadingPauseStopTheMatchTimer": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
+  },
+  "help:siriHeadingResetTheMatchTimer": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
+  },
+  "help:siriHeadingAddOrRemoveSeconds": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
+  },
+  "help:siriScoreboardNote": {
+    "context": "SiriPhraseHelp · Siri voice commands sheet"
   }
 }

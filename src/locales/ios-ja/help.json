@@ -54,5 +54,12 @@
   "replacesNames": "開いているトーナメント表の名前を置き換えます。ほかの保存済みトーナメント表はそのままです。",
   "replacesNamesClears": "開いているトーナメント表の名前を置き換えます。このボードの結果は消去されます。ほかの保存済みトーナメント表はそのままです。",
   "siriVoiceCommands": "Siriの音声コマンド",
-  "siriPhrasesAreOnEachController": "ラウンドタイマー用のSiriフレーズはタイマーのオプションにあります。スコアボード用のSiriフレーズは試合コントローラーにあります。"
+  "siriPhrasesAreOnEachController": "ラウンドタイマー用のSiriフレーズはタイマーのオプションにあります。スコアボード用のSiriフレーズは試合コントローラーにあります。",
+  "siriHeadingStop": "停止",
+  "siriHeadingNextRound": "次のラウンド",
+  "siriHeadingStartTheMatchTimer": "試合タイマーを開始",
+  "siriHeadingPauseStopTheMatchTimer": "試合タイマーを一時停止／停止",
+  "siriHeadingResetTheMatchTimer": "試合タイマーをリセット",
+  "siriHeadingAddOrRemoveSeconds": "秒数を追加または減らす",
+  "siriScoreboardNote": "「Start」と「Resume」で試合タイマーが始まります。「Stop」と「Pause」で一時停止します。「Reset the scoreboard clock」は試合の時計を設定した時間に戻し、得点はそのままにします。「Add」または「Remove」で1秒、5秒、10秒を足したり引いたりすると、試合の時計がその分だけ変わり、得点はそのままです。「timer」を含むフレーズはラウンドタイマーを操作します。"
 }

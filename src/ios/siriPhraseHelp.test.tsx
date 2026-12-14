@@ -98,6 +98,11 @@ test('the scoreboard link opens only the match-timer phrases, and Close puts the
   assert.match(text, /Stop the scoreboard clock on Advantage/);
   assert.match(text, /Pause the match on Advantage/);
   assert.match(text, /Reset the scoreboard clock on Advantage/);
+  assert.match(text, /Add or remove seconds/);
+  assert.match(text, /Add five seconds on Advantage/);
+  assert.match(text, /Add five on Advantage/);
+  assert.match(text, /Remove one second in Advantage/);
+  assert.match(text, /Remove ten on Advantage/);
   assert.match(text, /Start and resume start the match timer/);
   assert.match(text, /Phrases that say timer control the round timer/);
   assert.match(text, /The phrases register after the app is opened once/);
@@ -113,8 +118,6 @@ test('the scoreboard link opens only the match-timer phrases, and Close puts the
     'Undo on Advantage',
     'Reset the match on Advantage',
     'Reset the score on Advantage',
-    'Add ten seconds on Advantage',
-    'Remove five seconds on Advantage',
     'Start Advantage',
     'Skip rest on Advantage',
   ]) {

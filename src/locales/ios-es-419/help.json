@@ -54,5 +54,12 @@
   "replacesNames": "Esto reemplaza los nombres de la llave abierta. Las otras llaves guardadas no cambian.",
   "replacesNamesClears": "Esto reemplaza los nombres de la llave abierta. Los resultados de este tablero se borran. Las otras llaves guardadas no cambian.",
   "siriVoiceCommands": "Comandos de voz de Siri",
-  "siriPhrasesAreOnEachController": "Las frases de Siri para el temporizador de rounds están en las opciones del temporizador. Las frases de Siri para el marcador están en el control del combate."
+  "siriPhrasesAreOnEachController": "Las frases de Siri para el temporizador de rounds están en las opciones del temporizador. Las frases de Siri para el marcador están en el control del combate.",
+  "siriHeadingStop": "Detener",
+  "siriHeadingNextRound": "Siguiente round",
+  "siriHeadingStartTheMatchTimer": "Iniciar el temporizador del combate",
+  "siriHeadingPauseStopTheMatchTimer": "Pausar / detener el temporizador del combate",
+  "siriHeadingResetTheMatchTimer": "Reiniciar el temporizador del combate",
+  "siriHeadingAddOrRemoveSeconds": "Agregar o quitar segundos",
+  "siriScoreboardNote": "Iniciar y reanudar inician el temporizador del combate. Detener y pausar lo pausan. Reiniciar el reloj del marcador devuelve el reloj del combate al tiempo establecido y deja el marcador como está. Agregar o quitar uno, cinco o diez segundos cambia el reloj del combate en esa cantidad y deja el marcador como está. Las frases que dicen \"timer\" controlan el temporizador de rounds."
 }
