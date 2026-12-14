@@ -833,3 +833,41 @@ test('remove detaches a video only from this plan, and a copied plan stays indep
   );
   assert.equal(lessonPlansReferencingClip('clip-sweep', TODAY), true);
 });
+
+test('every save stamps the glossary terms taught, keeps them current, and never writes the glossary', () => {
+  storage.clear();
+  const plan = emptyPlan();
+  plan.techniques[0].title = 'Armbar from the mount';
+  plan.techniques[1].notes = 'Double leg to side control.';
+  const first = saveDay(TODAY, plan, TODAY);
+  assert.deepEqual(first.plan.glossaryTaught, ['gbase.armbar', 'gbase.mount', 'gbase.double-leg', 'gbase.side-control']);
+  const raw = JSON.parse(localStorage.getItem(TRAINING_NOTES_STORAGE_KEY) ?? '');
+  assert.deepEqual(raw.days[TODAY].plans[0].glossaryTaught, first.plan.glossaryTaught, 'the list is stored on the plan record');
+  assert.equal(first.plan.techniques[0].title, 'Armbar from the mount', 'the title text is never changed');
+  assert.equal(localStorage.getItem('matboard.coach.techniqueTree.glossaryBase.v1'), null, 'saving a lesson never writes the glossary');
+  // A removed term drops out on the next save and stays out.
+  const removed = saveDay(TODAY, { ...first.plan, glossaryTagsOff: ['gbase.mount'] }, TODAY);
+  assert.deepEqual(removed.plan.glossaryTaught, ['gbase.armbar', 'gbase.double-leg', 'gbase.side-control']);
+  // Editing the words changes the list; a lesson with no terms stores an empty list.
+  const edited = saveDay(TODAY, { ...removed.plan, glossaryTagsOff: [], techniques: removed.plan.techniques.map((tech) => ({ ...tech, title: 'Warm circuit', notes: '' })) }, TODAY);
+  assert.deepEqual(edited.plan.glossaryTaught ?? [], []);
+});
+
+test('a plan saved before glossary terms existed loads unchanged and saves cleanly', () => {
+  storage.clear();
+  const old = emptyPlan();
+  old.intro = 'Old class.';
+  old.coachName = 'Coach Bell';
+  const legacyPlan: Record<string, unknown> = { ...old };
+  delete legacyPlan.glossaryTaught;
+  delete legacyPlan.glossaryTags;
+  delete legacyPlan.glossaryTagsOff;
+  localStorage.setItem(TRAINING_NOTES_STORAGE_KEY, JSON.stringify({ version: 3, days: { [TODAY]: { plans: [legacyPlan] } } }));
+  const loaded = loadTrainingNotes(TODAY);
+  assert.equal(loaded.intro, 'Old class.');
+  assert.equal(loaded.coachName, 'Coach Bell');
+  assert.equal(loaded.glossaryTaught, undefined, 'loading does not invent a list');
+  const saved = saveDay(TODAY, loaded, TODAY);
+  assert.equal(saved.plan.intro, 'Old class.');
+  assert.deepEqual(saved.plan.glossaryTaught ?? [], []);
+});
