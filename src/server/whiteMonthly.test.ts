@@ -6,7 +6,10 @@ import { WHITE_MONTHLY_EDITION, WHITE_MONTHLY_PRICE_CENTS } from '../lib/whitePu
 import { handlePublicConfig } from './publicConfig.ts';
 import { doorsFromStored, grantsForLicense, recordPurchase } from './purchaseRecords.ts';
 import { memoryEntitlementStore } from './entitlements.ts';
-import { handleCheckout, handleWebhook } from './handlers.ts';
+import { handleCheckout, handleWebhook, openEditionCheckoutForTests } from './handlers.ts';
+
+// Editions are not sold (owner 2026-12-13); these tests keep the old Stripe wiring covered.
+openEditionCheckoutForTests();
 import { sqliteD1 } from './sqliteD1.ts';
 import {
   checkoutFormFields,

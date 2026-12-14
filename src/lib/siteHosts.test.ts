@@ -28,7 +28,9 @@ test('classifies the public, www, and alpha hosts, and rejects look-alikes', () 
   assert.equal(siteFaceForHost('feat-alpha.matboard.pages.dev'), 'other');
   assert.equal(siteFaceForHost('feat-alpha.matboard.pages.dev', 'alpha'), 'alpha');
   assert.equal(siteFaceForHost('feat-alpha.matboard.pages.dev', 'public'), 'public');
-  assert.equal(siteFaceForHost('matboard.pages.dev', 'alpha'), 'other');
+  // Owner 2026-12-13: the bare Pages alias is the public face (same gate as advantagebjjtimer.com).
+  assert.equal(siteFaceForHost('matboard.pages.dev'), 'public');
+  assert.equal(siteFaceForHost('matboard.pages.dev', 'alpha'), 'public');
 });
 
 test('production hosts ignore a preview host override in the query or cookie', () => {

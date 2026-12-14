@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { readAccountReference, rememberAccountReference } from '../../lib/accountReference';
 import { notifyStudentJournal } from '../../lib/studentDemo';
 import { EXTRA_PROFILE_PRICE_LABEL } from '../../lib/productPrices';
+import { EDITION_SALES_OPEN } from '../../lib/purchaseScope';
 import { forgetProfilePortraitMirror, portraitFromFile } from '../../lib/profilePortrait';
 import { clearFilmBlobs } from '../../lib/studentFilm';
 import {
@@ -41,6 +42,9 @@ function fixtureActive(): boolean {
     return false;
   }
 }
+
+/** Shown when every free profile slot on this device is used and extra profiles are not sold. */
+export const NO_MORE_PROFILES = 'This device has no free profile slots left. Rename or delete a profile to make room.';
 
 function needsPurchase(registry: StudentProfileRegistry): boolean {
   return extraProfileNeedsPurchase(registry.profiles.length, readExtraProfileSlots(localStorage), fixtureActive());
@@ -251,10 +255,22 @@ export function StudentProfileSwitcher({
     <>
       {panel === 'closed' ? (
         <button type="button" className="s-profiles__add" data-testid="student-profile-add" onClick={openAdd}>
-          {needsPurchase(registry) ? `Add a profile — ${EXTRA_PROFILE_PRICE_LABEL}` : ADD_PROFILE_LABEL}
+          {needsPurchase(registry) && EDITION_SALES_OPEN ? `Add a profile — ${EXTRA_PROFILE_PRICE_LABEL}` : ADD_PROFILE_LABEL}
         </button>
       ) : null}
-      {panel === 'pay' ? (
+      {panel === 'pay' && !EDITION_SALES_OPEN ? (
+        // Owner 2026-12-13: extra profiles are not sold. No checkout, just the reason.
+        <div className="s-profiles__panel" role="region" aria-label={ADD_PROFILE_LABEL} data-profile-full>
+          <h3>{ADD_PROFILE_LABEL}</h3>
+          <p>{NO_MORE_PROFILES}</p>
+          <div className="s-profiles__actions">
+            <button type="button" onClick={() => setPanel('closed')}>
+              Close
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {panel === 'pay' && EDITION_SALES_OPEN ? (
         <div className="s-profiles__panel" role="region" aria-label="Buy an extra profile">
           <h3>Extra profile — {EXTRA_PROFILE_PRICE_LABEL}</h3>
           <p>The first profile is free. Each extra profile is {EXTRA_PROFILE_PRICE_LABEL} once. Switching profiles stays free.</p>

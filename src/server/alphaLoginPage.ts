@@ -86,7 +86,7 @@ export function alphaLoginPageHtml(input: { next?: string; message?: string } = 
         <button type="submit" class="secondary">Accept invite and sign in</button>
       </form>
     </details>
-    <p class="hint">First time after buying, or forgot your password? Set it up at <a href="https://advantagebjjtimer.com/restore">advantagebjjtimer.com/restore</a>, then sign in here.</p>
+    <p class="hint">First time after buying, or forgot your password? Open <a href="https://advantagebjjtimer.com/restore">advantagebjjtimer.com/restore</a>, get an email code, then use <strong>Set password</strong> there. Then sign in here.</p>
     <p class="hint">If you already used this site at another address, export a backup there first, then import it here after you sign in. Data on the other address does not move by itself.</p>
   </main>
   <script>

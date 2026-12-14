@@ -34,5 +34,4 @@ export type StudentCodeFirstAction = { label: string; to: string };
 export const STUDENT_CODE_FIRST_ACTIONS: readonly StudentCodeFirstAction[] = [
   { label: 'I have a code', to: '/account?tab=invite' },
   { label: 'I already have a password: sign in', to: '/account' },
-  { label: 'Buy Student Edition', to: '/editions/student' },
 ];

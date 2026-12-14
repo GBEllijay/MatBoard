@@ -9,6 +9,7 @@ import { buyCheckoutBody } from '../lib/halfOff';
 import { withCheckoutNonce } from '../lib/codeRedeemClient';
 import { ALPHA_PRODUCT_STATUS } from '../lib/productPrices';
 import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
+import { EDITION_SALES_OPEN } from '../lib/purchaseScope';
 import { HomeMark } from '../components/HomeMark';
 import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { SiteFooter } from '../components/SiteFooter';
@@ -91,7 +92,7 @@ export function MediaEditionPage() {
             <p className="buy__price">
               {formatUsdFromCents(MEDIA_EDITION_LIST_PRICE_CENTS)} <span>{MEDIA_EDITION_PRICE_DETAIL}</span>
             </p>
-            <CloudAddonLine />
+            {EDITION_SALES_OPEN ? <CloudAddonLine /> : null}
           </header>
 
           <section className="buy__card media-edition__cta" aria-label="Alpha access">
@@ -101,13 +102,17 @@ export function MediaEditionPage() {
                 {error}
               </p>
             ) : null}
-            <form onSubmit={(event) => void onSubmit(event)}>
-              <HalfOffCheckoutNote active={halfOff} />
-              <CloudAddonChoice checked={includeCloud} onChange={setIncludeCloud} />
-              <button className="btn btn--white" type="submit" disabled={pending}>
-                {pending ? 'Opening checkout…' : `Continue to checkout — ${formatUsdFromCents(MEDIA_EDITION_LIST_PRICE_CENTS)}`}
-              </button>
-            </form>
+            {EDITION_SALES_OPEN ? (
+              <form onSubmit={(event) => void onSubmit(event)}>
+                <HalfOffCheckoutNote active={halfOff} />
+                <CloudAddonChoice checked={includeCloud} onChange={setIncludeCloud} />
+                <button className="btn btn--white" type="submit" disabled={pending}>
+                  {pending ? 'Opening checkout…' : `Continue to checkout — ${formatUsdFromCents(MEDIA_EDITION_LIST_PRICE_CENTS)}`}
+                </button>
+              </form>
+            ) : (
+              <p className="buy__not-for-sale">Not for sale on this page.</p>
+            )}
             <AlphaAccessNote note={EDITION_ALPHA_NOTE} display={EDITION_EMAIL_DISPLAY} />
           </section>
         </article>

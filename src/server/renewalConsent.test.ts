@@ -1,7 +1,10 @@
 import { checkoutTestUrl } from './checkoutTestHost.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handleCheckout } from './handlers.ts';
+import { handleCheckout, openEditionCheckoutForTests } from './handlers.ts';
+
+// Editions are not sold (owner 2026-12-13); these tests keep the old Stripe wiring covered.
+openEditionCheckoutForTests();
 import {
   RENEWAL_CONSENT_MONTHLY,
   WEBSITE_TERMS_OF_USE_URL,
