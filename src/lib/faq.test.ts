@@ -256,3 +256,15 @@ test('the public FAQ answers what a web buyer needs: price, Manage or cancel, re
   assert.doesNotMatch(all, /\b(edition|editions|Advantage Cloud|Gallery|Members Market|alpha|lesson plan|Google Drive|OneDrive|Gracie|Master Carlos)\b/i);
   assert.doesNotMatch(all, /\bWhite edition\b/i);
 });
+
+test('the FAQ price answer says both choices are sold through Link (Stripe), not billed by card through Stripe', () => {
+  const cost = FAQ_ENTRIES.find((entry) => entry.id === 'cost');
+  assert.equal(cost?.question, 'How much does it cost?');
+  assert.equal(
+    cost?.paragraphs[0],
+    'There are two choices on the purchase page, both sold through Link (Stripe): Advantage Unlock, a one-time purchase of US $19.99 that is yours to keep, or Advantage Monthly, US $1.99 per month, which renews automatically each month until you cancel. Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Tax may be added at checkout where the law requires it.',
+  );
+  const all = FAQ_ENTRIES.map((entry) => [entry.question, ...entry.paragraphs, ...(entry.steps ?? [])].join(' ')).join(' ');
+  assert.doesNotMatch(all, /billed by card through Stripe/i);
+  assert.doesNotMatch(readFileSync(new URL('./faq.ts', import.meta.url), 'utf8'), /billed by card through Stripe/i);
+});

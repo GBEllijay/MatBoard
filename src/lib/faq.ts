@@ -50,7 +50,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Purchases and access',
     question: 'How much does it cost?',
     paragraphs: [
-      'There are two choices on the purchase page, both billed by card through Stripe: Advantage Unlock, a one-time purchase of US $19.99 that is yours to keep, or Advantage Monthly, US $1.99 per month, which renews automatically each month until you cancel. Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Tax may be added at checkout where the law requires it.',
+      'There are two choices on the purchase page, both sold through Link (Stripe): Advantage Unlock, a one-time purchase of US $19.99 that is yours to keep, or Advantage Monthly, US $1.99 per month, which renews automatically each month until you cancel. Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Tax may be added at checkout where the law requires it.',
     ],
     links: [{ label: 'Buy Advantage', to: '/buy' }],
     keywords: 'price cost buy monthly subscription one-time unlock stripe',
