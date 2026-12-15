@@ -140,3 +140,179 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+/* ---- Opt-in glossary terms in the Daily Lesson Plan ---- */
+
+/* Highlight: a see-through copy of the text sits behind the real field and paints only the terms the coach chose. */
+.lesson-hl {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.lesson-hl__mirror {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  color: transparent;
+  white-space: pre;
+  z-index: 0;
+}
+
+.lesson-hl__mirror--multi {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.lesson-hl__mark {
+  color: transparent;
+  background: rgba(252, 192, 0, 0.34);
+  border-radius: 4px;
+  box-shadow: inset 0 -2px 0 rgba(252, 192, 0, 0.85);
+  padding: 0;
+  margin: 0;
+}
+
+.lesson-hl__field {
+  display: block;
+}
+
+.notes__field .lesson-hl__field,
+.notes__field .lesson-hl input.lesson-hl__field,
+.notes__field .lesson-hl textarea.lesson-hl__field {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* The prompt offered while typing: small, dark navy, 44px taps. */
+.lesson-optin {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 192, 0, 0.35);
+  background: rgba(8, 10, 16, 0.55);
+  color: var(--ink);
+}
+
+.lesson-optin__lead {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.lesson-optin__kicker {
+  color: rgb(252, 192, 0);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lesson-optin__list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-optin__term {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lesson-optin__name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.lesson-optin__yes,
+.lesson-optin__skip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.35rem 0.8rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 192, 0, 0.4);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.lesson-optin__yes {
+  background: rgba(0, 78, 186, 0.45);
+}
+
+.lesson-optin__skip {
+  background: rgba(8, 10, 16, 0.4);
+  border-color: rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+}
+
+.lesson-optin__more {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+
+/* The list after Closing. */
+.lesson-optin-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lesson-optin-list__heading {
+  margin: 0;
+}
+
+.lesson-optin-list__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-optin-list__item {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 192, 0, 0.35);
+  background: rgba(0, 78, 186, 0.22);
+  overflow: hidden;
+}
+
+.lesson-optin-list__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lesson-optin-list__remove {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid rgba(252, 192, 0, 0.25);
+  background: rgba(8, 10, 16, 0.4);
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+}

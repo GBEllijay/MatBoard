@@ -16,6 +16,13 @@ import { CollaborationGate, useCurrentSeat } from '../components/SeatSessionBar'
 import { AdvantageCloudPanel } from '../components/AdvantageCloudMedia';
 import { ClassTimeField } from '../components/ClassTimeField';
 import { LessonGlossaryCard, LessonGlossaryLink } from '../components/LessonGlossaryCard';
+import {
+  LessonGlossaryList,
+  LessonGlossaryOptInProvider,
+  LessonGlossaryPrompt,
+  OptInInput,
+  OptInTextarea,
+} from '../components/LessonGlossaryOptIn';
 import { lessonGlossaryHref } from '../lib/lessonGlossary';
 import { ExpectedDurationField } from '../components/ExpectedDurationField';
 import { LessonSectionVideo } from '../components/LessonSectionVideo';
@@ -1947,6 +1954,12 @@ export function TrainingNotesPage() {
           />
         </section>
 
+        <LessonGlossaryOptInProvider
+          fields={{ glossaryTaught: plan.glossaryTaught, glossaryDismissed: plan.glossaryDismissed }}
+          readOnly={!editingToday}
+          hrefFor={glossaryHref}
+          onChange={(fields) => commit({ ...plan, glossaryTaught: fields.glossaryTaught, glossaryDismissed: fields.glossaryDismissed })}
+        >
         {orderedBlocks.map((block, index) => {
           const key = blockKey(block, index);
           const techniqueOrdinal = orderedBlocks.slice(0, index + 1).filter((item) => item.kind === 'technique').length;
@@ -1977,7 +1990,7 @@ export function TrainingNotesPage() {
                         </div>
                       </div>
                     </div>
-                    <textarea
+                    <OptInTextarea
                       id="notes-intro"
                       value={plan.intro}
                       rows={4}
@@ -1986,6 +1999,7 @@ export function TrainingNotesPage() {
                       onChange={(event) => commit({ ...plan, intro: event.target.value })}
                     />
                   </div>
+                  <LessonGlossaryPrompt texts={[plan.intro]} />
                 </section>
               ) : null}
               {block.kind === 'warmup' ? (
@@ -2073,7 +2087,7 @@ export function TrainingNotesPage() {
                         </div>
                       </div>
                     </div>
-                    <textarea
+                    <OptInTextarea
                       id="notes-closing"
                       value={plan.closing}
                       rows={4}
@@ -2082,6 +2096,7 @@ export function TrainingNotesPage() {
                       onChange={(event) => commit({ ...plan, closing: event.target.value })}
                     />
                   </div>
+                  <LessonGlossaryPrompt texts={[plan.closing]} />
                 </section>
               ) : null}
               {editingToday ? (
@@ -2105,6 +2120,8 @@ export function TrainingNotesPage() {
             </div>
           );
         })}
+          <LessonGlossaryList />
+        </LessonGlossaryOptInProvider>
 
         {editingToday ? (
           <div className="notes__add-row">
@@ -2288,7 +2305,7 @@ function NoteSection({
           onChange={onExpected}
         />
       </div>
-      <textarea
+      <OptInTextarea
         id={id}
         className="notes__area"
         value={value}
@@ -2297,6 +2314,7 @@ function NoteSection({
         readOnly={readOnly}
         onChange={(event) => onChange(event.target.value)}
       />
+      <LessonGlossaryPrompt texts={[value]} />
     </section>
   );
 }
@@ -2339,7 +2357,7 @@ function TechniqueBlockView({
         </div>
         <label className="notes__field" htmlFor={titleId}>
           Title
-          <input
+          <OptInInput
             id={titleId}
             value={tech.title}
             maxLength={TECHNIQUE_TITLE_MAX}
@@ -2366,7 +2384,7 @@ function TechniqueBlockView({
               onChange={(expected) => onChange({ expected })}
             />
           </div>
-          <textarea
+          <OptInTextarea
             id={notesId}
             value={tech.notes}
             rows={4}
@@ -2375,6 +2393,7 @@ function TechniqueBlockView({
             onChange={(event) => onChange({ notes: event.target.value })}
           />
         </div>
+        <LessonGlossaryPrompt texts={[tech.title, tech.notes]} />
       </section>
       <button
         type="button"
@@ -2427,7 +2446,7 @@ function GameBlockView({
         </div>
         <label className="notes__field" htmlFor={titleId}>
           Title
-          <input
+          <OptInInput
             id={titleId}
             value={game.title}
             maxLength={TECHNIQUE_TITLE_MAX}
@@ -2446,7 +2465,7 @@ function GameBlockView({
               onChange={(expected) => onChange({ expected })}
             />
           </div>
-          <textarea
+          <OptInTextarea
             id={notesId}
             value={game.notes}
             rows={4}
@@ -2455,6 +2474,7 @@ function GameBlockView({
             onChange={(event) => onChange({ notes: event.target.value })}
           />
         </div>
+        <LessonGlossaryPrompt texts={[game.title, game.notes]} />
       </section>
       <button
         type="button"

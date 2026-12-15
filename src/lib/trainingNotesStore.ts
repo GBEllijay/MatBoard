@@ -7,6 +7,7 @@
  */
 
 import { migrateExpectedDuration } from './expectedDuration.ts';
+import { cleanOptInIds } from './lessonOptInIds.ts';
 import {
   planStructureStored,
   remapTechniqueVideos,
@@ -139,6 +140,13 @@ export type TrainingNotesPlan = {
   games?: GameBlock[];
   /** Video replay analysis cards. Text and a clip reference only; clip bytes stay on the device. */
   replays?: ReplayBlock[];
+  /**
+   * Glossary card ids the instructor chose to highlight for this lesson (offered while typing,
+   * never added automatically). Listed once after Closing. Absent means none.
+   */
+  glossaryTaught?: string[];
+  /** Glossary card ids the instructor skipped, so they are not offered again for this lesson. Absent means none. */
+  glossaryDismissed?: string[];
   /** Legacy Record for Review on Intro. Still loaded and saved; the UI ignores it. */
   introReview?: ReviewSlot;
   /** Legacy Record for Review on Specific Training. Still loaded and saved; the UI ignores it. */
@@ -524,6 +532,11 @@ export function sanitizePlan(input: unknown): { plan: TrainingNotesPlan; repaire
   if (introSlot.repaired || closingSlot.repaired) repaired = true;
   const specificSlot = cleanReviewSlot(raw?.specificReview);
   if (specificSlot.repaired) repaired = true;
+  // Chosen and skipped glossary terms. Junk and repeats are dropped; this never marks a plan as damaged.
+  const taughtIds = cleanOptInIds(Array.isArray(raw?.glossaryTaught) ? raw.glossaryTaught : undefined);
+  const dismissedIds = cleanOptInIds(Array.isArray(raw?.glossaryDismissed) ? raw.glossaryDismissed : undefined);
+  if (taughtIds.length) plan.glossaryTaught = taughtIds;
+  if (dismissedIds.length) plan.glossaryDismissed = dismissedIds;
   if (specificSlot.slot) plan.specificReview = specificSlot.slot;
   if (introSlot.slot) plan.introReview = introSlot.slot;
   if (closingSlot.slot) plan.closingReview = closingSlot.slot;

@@ -179,6 +179,8 @@ export function lessonPlanForDrive(plan: TrainingNotesPlan): TrainingNotesPlan {
         }
       : {}),
     ...(plan.replays ? { replays: plan.replays.map(replayForDrive) } : {}),
+    ...(plan.glossaryTaught?.length ? { glossaryTaught: [...plan.glossaryTaught] } : {}),
+    ...(plan.glossaryDismissed?.length ? { glossaryDismissed: [...plan.glossaryDismissed] } : {}),
   };
 }
 
