@@ -48,8 +48,24 @@ export const STOREFRONT_PLAN_CONTINUE = 'Continue to checkout';
  * for the White monthly subscription stored on this device. Email is the fallback.
  */
 export const STOREFRONT_PLAN_BILLING =
-  'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are billed by card through Stripe. Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
+  'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are Sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
 export const STOREFRONT_MANAGE_OR_CANCEL = 'Manage or cancel';
+/**
+ * Auto-renewal consent for the website Monthly button (Dec 14 2026). Stripe Managed Payments
+ * rejects custom checkout text, so the renewal terms and the required tick box live on /buy,
+ * directly above the Monthly button. Website only. The iPhone app buys through StoreKit.
+ */
+export const STOREFRONT_MONTHLY_DISCLOSURE =
+  '$1.99 every month, renews automatically until you cancel. Cancel anytime online with Manage or cancel on this page. Sold through Link (Stripe).';
+export const STOREFRONT_MONTHLY_AGREE = 'I agree to the Terms of Use and the automatic monthly renewal';
+/** Words inside STOREFRONT_MONTHLY_AGREE that link to the Terms. */
+export const STOREFRONT_MONTHLY_AGREE_LINK_TEXT = 'Terms of Use';
+/** Terms of Use, section 6 (Auto-renewing subscription). The heading carries this id. */
+export const TERMS_AUTO_RENEWAL_ID = 'auto-renewal';
+export const TERMS_AUTO_RENEWAL_PATH = `/terms#${TERMS_AUTO_RENEWAL_ID}`;
+/** The Buy page Monthly card. The homepage Monthly pill sends buyers here so they pass the tick box. */
+export const STOREFRONT_MONTHLY_CARD_ID = 'monthly-plan';
+export const STOREFRONT_MONTHLY_BUY_PATH = `/buy#${STOREFRONT_MONTHLY_CARD_ID}`;
 export const STOREFRONT_BILLING_TROUBLE = `Trouble? Email ${SITE_FEEDBACK_EMAIL}`;
 export const STOREFRONT_BILLING_CLOSED = 'This device needs to restore the purchase before billing can be opened.';
 export const STOREFRONT_BILLING_FAILED = 'Billing could not be opened.';

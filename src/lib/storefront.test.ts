@@ -268,14 +268,17 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
     STOREFRONT_MONTHLY_SOON,
   ].join('\n');
   assert.doesNotMatch(copy, /\b(alpha|student|coach|pro)\b/i);
-  assert.match(hero, /edition: STOREFRONT_MONTHLY_EDITION/);
+  // Dec 14 2026: the homepage pill sends buyers to the Buy page Monthly card (agree box); the Buy page posts the edition.
+  assert.match(hero, /navigate\(STOREFRONT_MONTHLY_BUY_PATH\)/);
+  assert.doesNotMatch(hero, /edition: STOREFRONT_MONTHLY_EDITION/);
+  assert.match(readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8'), /edition: STOREFRONT_MONTHLY_EDITION/);
   assert.match(hero, /billing === 'monthly'/);
   assert.match(hero, /STOREFRONT_MONTHLY_CANCEL_NOTE/);
   assert.match(hero, /data-testid="monthly-switch-note"/);
   const buy = readFileSync(new URL('../pages/BuyWhite.tsx', import.meta.url), 'utf8');
   assert.match(buy, /onMonthlyPlan/);
   assert.match(buy, /STOREFRONT_MONTHLY_CANCEL_NOTE/);
-  assert.match(hero, /WHITE_CHECKOUT_API/);
+  assert.doesNotMatch(hero, /WHITE_CHECKOUT_API/); // the pill no longer posts; BuyWhite does
   // No dead "#" placeholder store links remain (owner, Dec 13 2026).
   assert.doesNotMatch(hero, /aria-disabled="true"/);
   assert.doesNotMatch(hero, /href="#"/);

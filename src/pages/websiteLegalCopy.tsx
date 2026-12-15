@@ -330,6 +330,14 @@ function Flow({ blocks }: { blocks: LegalFlowBlock[] }) {
   });
 }
 
+/**
+ * Anchor ids for sections other pages link to. /terms#auto-renewal is the "I agree to the Terms
+ * of Use" link on the Buy page Monthly card (TERMS_AUTO_RENEWAL_PATH in src/lib/storefront.ts).
+ */
+const SECTION_ANCHORS: Record<string, string | undefined> = {
+  '6. Auto-renewing subscription': 'auto-renewal',
+};
+
 function LegalBody({ markdown }: { markdown: string }) {
   const doc = parseLegalDocument(markdown);
   return (
@@ -339,7 +347,7 @@ function LegalBody({ markdown }: { markdown: string }) {
       ))}
       {doc.sections.map((section) => (
         <section key={section.heading}>
-          <h3>{section.heading}</h3>
+          <h3 id={SECTION_ANCHORS[section.heading]}>{section.heading}</h3>
           <Flow blocks={section.blocks} />
         </section>
       ))}

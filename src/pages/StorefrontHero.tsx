@@ -1,15 +1,13 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useWhiteBilling } from '../hooks/useWhiteBilling';
 import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
-import { withCheckoutNonce } from '../lib/codeRedeemClient';
 import {
   STOREFRONT_BUY_PATH,
   STOREFRONT_HERO,
   STOREFRONT_HERO_BUY_TEXT,
   STOREFRONT_MONTHLY_CANCEL_NOTE,
-  STOREFRONT_MONTHLY_EDITION,
+  STOREFRONT_MONTHLY_BUY_PATH,
   STOREFRONT_MONTHLY_LABEL,
   STOREFRONT_MONTHLY_NOTE,
   STOREFRONT_MONTHLY_PRICE_LABEL,
@@ -23,7 +21,6 @@ import {
 import { siteT } from '../i18n/site.ts';
 import i18n from '../i18n/index.ts';
 import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
-import { WHITE_CHECKOUT_API } from '../lib/whitePurchase';
 import { heroVariantOf } from '../lib/storefrontHero';
 import {
   APP_STORE_BADGE_ALT,
@@ -166,35 +163,16 @@ export function StoreBadges({ url = APP_STORE_LISTING_URL }: { url?: string | nu
   );
 }
 
+/**
+ * Homepage Monthly pill. It no longer opens Checkout itself. The auto-renewal terms and the
+ * required agree box live on the Buy page Monthly card, so this sends buyers there. Look and
+ * wording are unchanged. (Dec 14 2026: Stripe Managed Payments rejects custom checkout text.)
+ */
 function MonthlyButton() {
   const offer = useWhiteMonthlyAvailable();
   const ready = offer === 'ready';
   const soon = offer === 'soon';
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function startMonthly() {
-    if (!ready || pending) return;
-    setError(null);
-    setPending(true);
-    try {
-      const response = await fetch(WHITE_CHECKOUT_API, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(await withCheckoutNonce({ edition: STOREFRONT_MONTHLY_EDITION })),
-      });
-      const body = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !body.url) {
-        setError(body.error || siteT('Checkout could not start.'));
-        setPending(false);
-        return;
-      }
-      window.location.assign(body.url);
-    } catch {
-      setError(siteT('Checkout could not start. Check your connection and try again.'));
-      setPending(false);
-    }
-  }
+  const navigate = useNavigate();
 
   return (
     <>
@@ -203,19 +181,14 @@ function MonthlyButton() {
         type="button"
         data-testid="monthly-subscribe"
         data-monthly={ready ? 'ready' : soon ? 'soon' : 'loading'}
-        disabled={!ready || pending}
-        aria-busy={offer === 'loading' || pending ? true : undefined}
-        onClick={() => void startMonthly()}
+        disabled={!ready}
+        aria-busy={offer === 'loading' ? true : undefined}
+        onClick={() => navigate(STOREFRONT_MONTHLY_BUY_PATH)}
       >
-        <span className="sfh-monthly-label">{pending ? siteT('Opening checkout…') : siteT(STOREFRONT_MONTHLY_LABEL)}</span>
+        <span className="sfh-monthly-label">{siteT(STOREFRONT_MONTHLY_LABEL)}</span>
         <span className="sfh-monthly-price">{soon ? siteT(STOREFRONT_MONTHLY_SOON) : STOREFRONT_MONTHLY_PRICE_LABEL}</span>
       </button>
       {ready ? <p className="sfh-monthly-note sfh-fine">{siteT(STOREFRONT_MONTHLY_NOTE)}</p> : null}
-      {error ? (
-        <p className="sfh-monthly-error" role="alert">
-          {error}
-        </p>
-      ) : null}
     </>
   );
 }
