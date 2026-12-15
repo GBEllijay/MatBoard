@@ -15,7 +15,6 @@ import {
   lessonGlossaryHref,
   lessonGlossaryMatch,
 } from '../lib/lessonGlossary';
-import { techniqueGlossaryTerms } from '../lib/lessonGlossaryTags';
 import { noteLocalTreeChange } from '../lib/syncTrigger';
 import { TREE_CLOUD_EVENT } from '../lib/techniqueTreeCloud';
 import './lessonGlossary.css';
@@ -48,26 +47,6 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-/** The glossary as it is right now (not a render-time snapshot). */
-export function readLessonGlossaryCatalog(): GlossaryBaseCatalog {
-  return readCatalog();
-}
-
-/**
- * Save a glossary that gained a card and tell every drill on the page.
- * Returns a plain-English problem to show, or null when it saved.
- */
-export function commitLessonGlossaryCatalog(catalog: GlossaryBaseCatalog): string | null {
-  const saved = saveGlossaryBaseCatalog(catalog);
-  if (!saved.saved) {
-    return saved.quota ? 'This device is out of storage, so the card was not saved.' : 'Could not save the card on this device.';
-  }
-  noteLocalTreeChange();
-  cached = null;
-  window.dispatchEvent(new Event(LESSON_GLOSSARY_EVENT));
-  return null;
-}
-
 /** The coach's glossary cards (built-in plus any they added), live across every drill on the page. */
 export function useLessonGlossaryCatalog(): GlossaryBaseCatalog {
   return useSyncExternalStore(subscribe, readCatalog, readCatalog);
@@ -93,8 +72,6 @@ export function LessonGlossaryCard({
   readOnly,
   onConnect,
   hrefFor = lessonGlossaryHref,
-  notes = '',
-  off,
 }: {
   techId: string;
   title: string;
@@ -103,10 +80,6 @@ export function LessonGlossaryCard({
   onConnect: (glossaryCardId: string | undefined) => void;
   /** Builds the glossary link (lets the page carry its hub query). */
   hrefFor?: (cardId?: string | null) => string;
-  /** The drill's notes, so terms in the explanation count too. */
-  notes?: string;
-  /** Glossary cards the coach removed from this lesson. */
-  off?: readonly string[];
 }) {
   const catalog = useLessonGlossaryCatalog();
   const match = lessonGlossaryMatch({ title, glossaryCardId }, catalog);
@@ -158,40 +131,6 @@ export function LessonGlossaryCard({
               ) : null}
             </div>
           </div>
-        ) : null}
-      </div>
-    );
-  }
-
-  const inside = techniqueGlossaryTerms({ title, notes, glossaryCardId }, catalog, off);
-
-  if (inside.length && !adding) {
-    return (
-      <div className="lesson-glossary lesson-glossary--inside" data-testid="lesson-glossary-inside">
-        <span className="lesson-glossary__here">
-          <span className="lesson-glossary__kicker">Glossary</span> Glossary terms here:{' '}
-          {inside.map((term, index) => (
-            <span key={term.id}>
-              {index ? ', ' : ''}
-              <Link className="lesson-glossary__here-link" to={hrefFor(term.id)} data-testid="lesson-glossary-inside-link">
-                {term.title}
-              </Link>
-            </span>
-          ))}
-        </span>
-        {!readOnly && canOfferAddToGlossary({ title, glossaryCardId }, catalog) ? (
-          <button
-            type="button"
-            className="lesson-glossary__add-whole"
-            data-testid="lesson-glossary-add-whole"
-            onClick={() => {
-              setName(title.trim());
-              setNote('');
-              setAdding(true);
-            }}
-          >
-            Add the whole title “{title.trim()}” as its own term
-          </button>
         ) : null}
       </div>
     );
