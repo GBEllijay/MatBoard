@@ -126,7 +126,7 @@ test('buy page copy names both prices and only the cancel path that exists', () 
   assert.equal(STOREFRONT_MANAGE_OR_CANCEL, 'Manage or cancel');
   // Dec 14 2026: Managed Payments (Stripe is seller of record, sold through Link) covers both plans,
   // so the small print matches the Monthly disclosure and no longer says "billed by card through Stripe".
-  assert.match(STOREFRONT_PLAN_BILLING, /Both are Sold through Link \(Stripe\)\./);
+  assert.match(STOREFRONT_PLAN_BILLING, /Both are sold through Link \(Stripe\)\./);
   assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /billed by card/i);
   assert.match(STOREFRONT_PLAN_BILLING, /auto-renews each month until you cancel/);
   assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /OneDrive|Google Drive|Apple ID|customer portal|Account page/i);
@@ -538,7 +538,7 @@ test('renewal consent copy: exact text, Advantage naming, no cream, website only
 
 test('Buy page small print says "Sold through Link (Stripe)"; other languages show the English line until translated', async () => {
   const NEW_SMALL_PRINT =
-    'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are Sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
+    'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
   assert.equal(STOREFRONT_PLAN_BILLING, NEW_SMALL_PRINT);
   const en = JSON.parse(read('src/locales/site-en.json')) as Record<string, string>;
   assert.equal(en.plansBilling, NEW_SMALL_PRINT);

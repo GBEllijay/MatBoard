@@ -48,7 +48,7 @@ export const STOREFRONT_PLAN_CONTINUE = 'Continue to checkout';
  * for the White monthly subscription stored on this device. Email is the fallback.
  */
 export const STOREFRONT_PLAN_BILLING =
-  'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are Sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
+  'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
 export const STOREFRONT_MANAGE_OR_CANCEL = 'Manage or cancel';
 /**
  * Auto-renewal consent for the website Monthly button (Dec 14 2026). Stripe Managed Payments
