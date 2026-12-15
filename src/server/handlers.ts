@@ -36,7 +36,6 @@ import {
   EXPECTED_CLOUD_MONTHLY_CENTS,
   expectedOneTimeCents,
   checkoutFormFields,
-  renewalConsentEnabled,
   checkoutReturnUrls,
   createAcademyPromotionCode,
   createCheckoutSession,
@@ -155,7 +154,6 @@ async function startWhiteMonthlyCheckout(
       successUrl: urls.successUrl,
       cancelUrl: urls.cancelUrl,
       edition: WHITE_MONTHLY_EDITION,
-      renewalConsent: renewalConsentEnabled(env),
     });
     const session = await createCheckoutSession(config.secret, fields, fetchImpl);
     return json(200, { url: session.url, id: session.id });
@@ -347,7 +345,6 @@ export async function handleCheckout(
       couponId,
       customerEmail: couponId && email ? email : undefined,
       cloud: cloudFlag,
-      renewalConsent: renewalConsentEnabled(env),
     });
     const session = await createCheckoutSession(config.secret, fields, fetchImpl);
     return json(200, { url: session.url, id: session.id });

@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AccountLink } from '../components/AccountLink';
 import { AccountReference } from '../components/AccountReference';
 import { AlphaCodeEntry, redeemAlphaCode } from '../components/AlphaCodeEntry';
 import { HalfOffCheckoutNote } from '../components/HalfOffCheckoutNote';
+import { MonthlyConsent } from '../components/MonthlyConsent';
 import { SiteFooter } from '../components/SiteFooter';
 import { HigherTierList, ProCloudBuyCard } from '../components/TierBuyParts';
 import { useHalfOffArrival } from '../hooks/useHalfOffArrival';
@@ -28,6 +29,7 @@ import { buyCheckoutBody } from '../lib/halfOff';
 import {
   STOREFRONT_HERO,
   STOREFRONT_MONTHLY_CANCEL_NOTE,
+  STOREFRONT_MONTHLY_CARD_ID,
   STOREFRONT_MONTHLY_EDITION,
   STOREFRONT_MONTHLY_NOTE,
   STOREFRONT_MONTHLY_PRICE_LABEL,
@@ -101,6 +103,10 @@ export function BuyWhitePage() {
   const monthlyOffer = useWhiteMonthlyAvailable();
   const monthlyReady = monthlyOffer === 'ready';
   const [monthlyPending, setMonthlyPending] = useState(false);
+  // Auto-renewal consent. Always starts unticked. The Monthly button stays off until it is ticked.
+  const [monthlyAgreed, setMonthlyAgreed] = useState(false);
+  const consentBox = useRef<HTMLInputElement | null>(null);
+  const { hash } = useLocation();
   const [monthlyError, setMonthlyError] = useState<string | null>(null);
   const [portalPending, setPortalPending] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
@@ -171,6 +177,16 @@ export function BuyWhitePage() {
     };
   }, [code, setParams]);
 
+  // The homepage Monthly pill sends buyers to /buy#monthly-plan so they pass the agree box.
+  // Scroll the Monthly card into view and put the cursor on the (still unticked) box.
+  useEffect(() => {
+    if (hash !== `#${STOREFRONT_MONTHLY_CARD_ID}`) return;
+    const card = document.getElementById(STOREFRONT_MONTHLY_CARD_ID);
+    if (!card) return;
+    card.scrollIntoView({ block: 'start' });
+    consentBox.current?.focus({ preventScroll: true });
+  }, [hash, monthlyOffer]);
+
   async function onStudentSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (studentPending || !studentOpen) return;
@@ -217,7 +233,7 @@ export function BuyWhitePage() {
   }
 
   async function startMonthly() {
-    if (!monthlyReady || monthlyPending) return;
+    if (!monthlyReady || monthlyPending || !monthlyAgreed) return;
     setMonthlyError(null);
     setMonthlyPending(true);
     try {
@@ -448,6 +464,7 @@ export function BuyWhitePage() {
                   <span>{siteT(STOREFRONT_OR)}</span>
                 </p>
                 <section
+                  id={STOREFRONT_MONTHLY_CARD_ID}
                   className="bv2-plan bv2-plan--monthly"
                   data-plan="monthly"
                   data-current={onMonthlyPlan ? 'true' : 'false'}
@@ -468,13 +485,26 @@ export function BuyWhitePage() {
                       {monthlyError}
                     </p>
                   ) : null}
+                  {onMonthlyPlan || monthlyOffer === 'soon' ? null : (
+                    <MonthlyConsent
+                      checked={monthlyAgreed}
+                      onChange={setMonthlyAgreed}
+                      disclosureId="monthly-disclosure"
+                      inputRef={(element) => {
+                        consentBox.current = element;
+                      }}
+                    />
+                  )}
                   {onMonthlyPlan ? null : (
                     <button
                       className="sfh-monthly"
                       type="button"
                       data-testid="buy-monthly"
                       data-monthly={monthlyReady ? 'ready' : monthlyOffer === 'soon' ? 'soon' : 'loading'}
-                      disabled={!monthlyReady || monthlyPending}
+                      data-agreed={monthlyAgreed ? 'true' : 'false'}
+                      disabled={!monthlyReady || monthlyPending || !monthlyAgreed}
+                      aria-disabled={!monthlyReady || monthlyPending || !monthlyAgreed ? true : undefined}
+                      aria-describedby={monthlyOffer === 'soon' ? undefined : 'monthly-disclosure'}
                       aria-busy={monthlyOffer === 'loading' || monthlyPending ? true : undefined}
                       onClick={() => void startMonthly()}
                     >
