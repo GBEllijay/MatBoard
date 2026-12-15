@@ -58,17 +58,19 @@ export function MonthlyConsent({ checked, onChange, disclosureId, inputRef }: Pr
           aria-describedby={disclosureId}
         />
         <label className="bv2-consent-label" htmlFor={inputId} data-testid="monthly-consent-label">
-          {at >= 0 ? (
-            <>
-              {label.slice(0, at)}
-              {link}
-              {label.slice(at + STOREFRONT_MONTHLY_AGREE_LINK_TEXT.length)}
-            </>
-          ) : (
-            <>
-              {label} ({link})
-            </>
-          )}
+          <span>
+            {at >= 0 ? (
+              <>
+                {label.slice(0, at)}
+                {link}
+                {label.slice(at + STOREFRONT_MONTHLY_AGREE_LINK_TEXT.length)}
+              </>
+            ) : (
+              <>
+                {label} ({link})
+              </>
+            )}
+          </span>
         </label>
       </div>
     </div>
