@@ -78,6 +78,9 @@ export function isStripeWebhookPath(pathname: string): boolean {
   return pathname === '/api/stripe/webhook' || pathname === '/api/stripe/webhook/';
 }
 
+/** The built app shell file. The offline service worker precaches it. */
+export const APP_SHELL_FILE_PATH = '/index.html';
+
 function normalizePath(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith('/')) return pathname.slice(0, -1);
   return pathname || '/';
@@ -98,6 +101,10 @@ export function isPublicAllowedPath(pathname: string): boolean {
     '/version.json',
     '/manifest.webmanifest',
     '/sw.js',
+    // The service worker downloads this file to save the app shell for offline use.
+    // Cloudflare Pages answers it with a redirect to "/". Only this exact file is
+    // opened; every other .html address is still a 404 on the public host.
+    APP_SHELL_FILE_PATH,
     '/favicon.ico',
     '/favicon.png',
     '/favicon.svg',
@@ -212,7 +219,12 @@ async function fetchStaticOrNotFound(request: Request, env: HostGateEnv, next: H
 async function withUnknownPath404(request: Request, response: Response): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') return response;
   if (response.status !== 200 || !isHtmlResponse(response)) return response;
-  if (isKnownAppRoute(new URL(request.url).pathname)) return response;
+  const pathname = new URL(request.url).pathname;
+  if (isKnownAppRoute(pathname)) return response;
+  // The shell file itself is not a made-up address (the offline worker asks for it).
+  // Pages normally redirects it to "/"; if a host serves it directly, let it through.
+  // On alpha, an unsigned visitor never gets this far: the login page answers first.
+  if (pathname === APP_SHELL_FILE_PATH) return response;
   return notFoundPageResponse();
 }
 
