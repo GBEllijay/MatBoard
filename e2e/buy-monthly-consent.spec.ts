@@ -177,7 +177,7 @@ test('Buy page small print under the plans says "Sold through Link (Stripe)", no
   await page.goto('/buy');
   const small = page.locator('p.bv2-stripe');
   await expect(small).toHaveText(
-    'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are Sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.',
+    'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.',
   );
   await expect(page.getByText('billed by card through Stripe')).toHaveCount(0);
 });
