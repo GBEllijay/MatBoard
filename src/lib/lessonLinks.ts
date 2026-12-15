@@ -310,3 +310,26 @@ export function matchLessonTree(
   if (exact.length === 1) return exact[0];
   return null;
 }
+
+/**
+ * Presenter view (Daily Lesson Plan opened with from=coach) to the full editor for the
+ * same day and class plan. Drops from=coach, so /notes opens the editor. Keeps the day
+ * (date), the class plan (class) and the unlimited plan (plan=unlimited) when in use.
+ */
+export function lessonEditorPath(input: {
+  search: string;
+  date: string;
+  today: string;
+  classId?: string | null;
+}): string {
+  const current = new URLSearchParams(input.search.startsWith('?') ? input.search.slice(1) : input.search);
+  const params = new URLSearchParams();
+  if (current.get('plan') === UNLIMITED_LESSON_VALUE || current.get('from') === UNLIMITED_FROM) {
+    params.set('plan', UNLIMITED_LESSON_VALUE);
+  }
+  if (DATE_KEY.test(input.date) && input.date !== input.today) params.set('date', input.date);
+  const classId = (input.classId ?? current.get('class') ?? '').trim();
+  if (classId) params.set('class', classId);
+  const qs = params.toString();
+  return qs ? '/notes?' + qs : '/notes';
+}
