@@ -9,6 +9,8 @@ import { Window } from 'happy-dom';
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import i18n from '../i18n/index.ts';
+import { siteT } from '../i18n/site.ts';
 import { HeaderAccount } from '../components/HeaderAccount.tsx';
 import { setEntitlementConfigForTests } from '../lib/entitlement.ts';
 import {
@@ -122,7 +124,10 @@ test('buy page copy names both prices and only the cancel path that exists', () 
   assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /advantageappllc@gmail\.com/);
   assert.match(STOREFRONT_BILLING_TROUBLE, new RegExp(SITE_FEEDBACK_EMAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.equal(STOREFRONT_MANAGE_OR_CANCEL, 'Manage or cancel');
-  assert.match(STOREFRONT_PLAN_BILLING, /card through Stripe/);
+  // Dec 14 2026: Managed Payments (Stripe is seller of record, sold through Link) covers both plans,
+  // so the small print matches the Monthly disclosure and no longer says "billed by card through Stripe".
+  assert.match(STOREFRONT_PLAN_BILLING, /Both are Sold through Link \(Stripe\)\./);
+  assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /billed by card/i);
   assert.match(STOREFRONT_PLAN_BILLING, /auto-renews each month until you cancel/);
   assert.doesNotMatch(STOREFRONT_PLAN_BILLING, /OneDrive|Google Drive|Apple ID|customer portal|Account page/i);
   const page = read('src/pages/BuyWhite.tsx');
@@ -140,20 +145,23 @@ test('buy page copy names both prices and only the cancel path that exists', () 
   for (const name of locales) {
     for (const key of ['planOneTime', 'planMonthly', 'planCurrent', 'continueCheckout', 'plansBilling', 'manageOrCancel', 'billingTrouble']) {
       assert.equal(typeof bags[name][key], 'string', `${name} ${key}`);
+      // plansBilling is an empty TODO outside English until a translation of the new wording is approved.
+      if (key === 'plansBilling' && name !== 'site-en') continue;
       assert.ok(bags[name][key].trim().length > 0, `${name} ${key}`);
     }
-    assert.match(bags[name].plansBilling, /\$19\.99/);
-    assert.match(bags[name].plansBilling, /\$1\.99/);
-    assert.doesNotMatch(bags[name].plansBilling, /advantageappllc@gmail\.com/);
+    if (name === 'site-en') {
+      assert.match(bags[name].plansBilling, /\$19\.99/);
+      assert.match(bags[name].plansBilling, /\$1\.99/);
+      assert.doesNotMatch(bags[name].plansBilling, /advantageappllc@gmail\.com/);
+    } else {
+      assert.equal(bags[name].plansBilling, '', `${name} plansBilling shows English until approved`);
+    }
     assert.match(bags[name].billingTrouble, /advantageappllc@gmail\.com/);
     assert.doesNotMatch(bags[name].plansBilling, /OneDrive|Google Drive|Apple ID|customer portal|Account page|\balpha\b/i);
     assert.doesNotMatch(bags[name].manageOrCancel, /\balpha\b/i);
     assert.notEqual(bags[name].planOneTime, bags[name].planMonthly);
   }
-  assert.notEqual(bags['site-es-ES'].plansBilling, bags['site-es-419'].plansBilling);
   assert.notEqual(bags['site-es-ES'].manageOrCancel, bags['site-es-419'].manageOrCancel);
-  assert.match(bags['site-es-ES'].plansBilling, /se introducen/);
-  assert.match(bags['site-es-419'].plansBilling, /se escriben/);
   assert.equal(bags['site-pt-BR'].planOneTime, 'Pagamento único');
   assert.equal(bags['site-pt-BR'].manageOrCancel, 'Gerenciar ou cancelar');
   assert.equal(bags['site-ja'].planCurrent, '現在のプラン');
@@ -526,6 +534,28 @@ test('renewal consent copy: exact text, Advantage naming, no cream, website only
     assert.doesNotMatch(text, /MonthlyConsent|BuyWhite|STOREFRONT_MONTHLY_(DISCLOSURE|AGREE)/, name);
   }
   assert.match(read('src/components/MonthlyConsent.tsx'), /if \(IOS_WHITE_BUNDLE\) return null/);
+});
+
+test('Buy page small print says "Sold through Link (Stripe)"; other languages show the English line until translated', async () => {
+  const NEW_SMALL_PRINT =
+    'One-time is $19.99, yours to keep. Advantage Monthly is $1.99 per month. One month. The monthly plan auto-renews each month until you cancel. Both are Sold through Link (Stripe). Card details are entered on Stripe, not on this page. Canceling stops future charges. You keep access through the end of the period you already paid for.';
+  assert.equal(STOREFRONT_PLAN_BILLING, NEW_SMALL_PRINT);
+  const en = JSON.parse(read('src/locales/site-en.json')) as Record<string, string>;
+  assert.equal(en.plansBilling, NEW_SMALL_PRINT);
+  for (const name of ['site-en', 'site-pt-BR', 'site-es-419', 'site-es-ES', 'site-ja']) {
+    assert.doesNotMatch(read(`src/locales/${name}.json`), /billed by card through Stripe|cobrados no cartão|cobran a tu tarjeta|cobran en tu tarjeta|カード決済/i, name);
+  }
+  const before = i18n.language;
+  try {
+    for (const lng of ['en', 'pt-BR', 'es-419', 'es-ES', 'ja']) {
+      await i18n.changeLanguage(lng);
+      assert.equal(siteT(STOREFRONT_PLAN_BILLING), NEW_SMALL_PRINT, lng);
+    }
+  } finally {
+    await i18n.changeLanguage(before);
+  }
+  // The web storefront Buy page renders this line.
+  assert.match(read('src/pages/BuyWhite.tsx'), /className="bv2-stripe">\{siteT\(STOREFRONT_PLAN_BILLING\)\}</);
 });
 
 test('Stripe checkout code has no consent checkbox; the Monthly request body is only the edition and the nonce', () => {
