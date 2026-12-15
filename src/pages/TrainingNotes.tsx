@@ -16,8 +16,6 @@ import { CollaborationGate, useCurrentSeat } from '../components/SeatSessionBar'
 import { AdvantageCloudPanel } from '../components/AdvantageCloudMedia';
 import { ClassTimeField } from '../components/ClassTimeField';
 import { LessonGlossaryCard, LessonGlossaryLink } from '../components/LessonGlossaryCard';
-import { LessonGlossaryTags } from '../components/LessonGlossaryTags';
-import { LessonHighlightInput, LessonHighlightTextarea } from '../components/LessonGlossaryHighlight';
 import { lessonGlossaryHref } from '../lib/lessonGlossary';
 import { ExpectedDurationField } from '../components/ExpectedDurationField';
 import { LessonSectionVideo } from '../components/LessonSectionVideo';
@@ -1004,7 +1002,6 @@ export function TrainingNotesPage() {
             onChange={(patch) => patchTechnique(tech.id, patch)}
             media={sectionMedia({ role: 'technique', index: techniqueOrdinal - 1 }, heading, tech, { treeOnly: true })}
             glossaryHref={glossaryHref}
-                      glossaryTagsOff={plan.glossaryTagsOff}
           />
           {tools}
         </>
@@ -1023,7 +1020,6 @@ export function TrainingNotesPage() {
                 games: (plan.games ?? []).map((item) => (item.id === game.id ? { ...item, ...patch } : item)),
               })
             }
-                      glossaryTagsOff={plan.glossaryTagsOff}
           />
           {tools}
         </>
@@ -1063,7 +1059,6 @@ export function TrainingNotesPage() {
             readOnly={!editingToday}
             onChange={field.onChange}
             onExpected={field.onExpected}
-                      glossaryTagsOff={plan.glossaryTagsOff}
           />
           {tools}
         </>
@@ -1075,10 +1070,9 @@ export function TrainingNotesPage() {
         <section className="notes__card" data-lesson-block={heading}>
           <label className="notes__field" htmlFor={intro ? 'notes-intro' : 'notes-closing'}>
             {heading}
-            <LessonHighlightTextarea
-            off={plan.glossaryTagsOff}
+            <textarea
               id={intro ? 'notes-intro' : 'notes-closing'}
-              text={intro ? plan.intro : plan.closing}
+              value={intro ? plan.intro : plan.closing}
               rows={4}
               maxLength={intro ? INTRO_MAX : CLOSING_MAX}
               readOnly={!editingToday}
@@ -1272,12 +1266,6 @@ export function TrainingNotesPage() {
                 );
               })}
             </ol>
-            <LessonGlossaryTags
-              plan={plan}
-              readOnly={!editingToday}
-              hrefFor={glossaryHref}
-              onChange={(fields) => commit({ ...plan, ...fields })}
-            />
           </>
         )}
       </>
@@ -1361,8 +1349,6 @@ export function TrainingNotesPage() {
                 techId={`summary-${summaryTech.id}`}
                 title={summaryTech.title}
                 glossaryCardId={summaryTech.glossaryCardId}
-                notes={summaryTech.notes}
-                off={plan.glossaryTagsOff}
                 readOnly
                 hrefFor={glossaryHref}
                 onConnect={() => undefined}
@@ -1991,10 +1977,9 @@ export function TrainingNotesPage() {
                         </div>
                       </div>
                     </div>
-                    <LessonHighlightTextarea
-            off={plan.glossaryTagsOff}
+                    <textarea
                       id="notes-intro"
-                      text={plan.intro}
+                      value={plan.intro}
                       rows={4}
                       maxLength={INTRO_MAX}
                       readOnly={!editingToday}
@@ -2015,7 +2000,6 @@ export function TrainingNotesPage() {
                   onChange={(warmupNote) => commit({ ...plan, warmupNote })}
                   onExpected={(warmupExpected) => commit({ ...plan, warmupExpected })}
                   media={sectionMedia({ role: 'warmup' }, 'Warm-up')}
-                                  glossaryTagsOff={plan.glossaryTagsOff}
                 />
               ) : null}
               {block.kind === 'technique' && tech ? (
@@ -2026,7 +2010,6 @@ export function TrainingNotesPage() {
                   onChange={(patch) => patchTechnique(tech.id, patch)}
                   media={sectionMedia({ role: 'technique', index: techniqueOrdinal - 1 }, heading, tech)}
                   glossaryHref={glossaryHref}
-                                  glossaryTagsOff={plan.glossaryTagsOff}
                 />
               ) : null}
               {block.kind === 'game' && game ? (
@@ -2040,7 +2023,6 @@ export function TrainingNotesPage() {
                       games: (plan.games ?? []).map((item) => (item.id === game.id ? { ...item, ...patch } : item)),
                     })
                   }
-                                  glossaryTagsOff={plan.glossaryTagsOff}
                 />
               ) : null}
               {block.kind === 'replay' && replay ? (
@@ -2064,7 +2046,6 @@ export function TrainingNotesPage() {
                   readOnly={!editingToday}
                   onChange={(specificNote) => commit({ ...plan, specificNote })}
                   onExpected={(specificExpected) => commit({ ...plan, specificExpected })}
-                                  glossaryTagsOff={plan.glossaryTagsOff}
                 />
               ) : null}
               {block.kind === 'cooldown' ? (
@@ -2079,7 +2060,6 @@ export function TrainingNotesPage() {
                   onChange={(cooldownNote) => commit({ ...plan, cooldownNote })}
                   onExpected={(cooldownExpected) => commit({ ...plan, cooldownExpected })}
                   media={sectionMedia({ role: 'cooldown' }, 'Cool down')}
-                                  glossaryTagsOff={plan.glossaryTagsOff}
                 />
               ) : null}
               {block.kind === 'closing' ? (
@@ -2093,10 +2073,9 @@ export function TrainingNotesPage() {
                         </div>
                       </div>
                     </div>
-                    <LessonHighlightTextarea
-            off={plan.glossaryTagsOff}
+                    <textarea
                       id="notes-closing"
-                      text={plan.closing}
+                      value={plan.closing}
                       rows={4}
                       maxLength={CLOSING_MAX}
                       readOnly={!editingToday}
@@ -2218,12 +2197,6 @@ export function TrainingNotesPage() {
             />
           </aside>
         ) : null}
-        <LessonGlossaryTags
-          plan={plan}
-          readOnly={!editingToday}
-          hrefFor={glossaryHref}
-          onChange={(fields) => commit({ ...plan, ...fields })}
-        />
         <LessonVersionHistory versions={listPlanVersions(viewKey, plan.id)} />
         {!unlimitedPlan && editingToday ? <CoachPlanExport dateKey={todayKey} plan={plan} /> : null}
         {showDistribute && editingToday ? (
@@ -2281,7 +2254,6 @@ function NoteSection({
   onChange,
   onExpected,
   media,
-  glossaryTagsOff,
 }: {
   id: string;
   title: string;
@@ -2293,8 +2265,6 @@ function NoteSection({
   onChange: (value: string) => void;
   onExpected: (value: string) => void;
   media?: ReactNode;
-  /** Glossary cards the coach removed from this lesson, so they are not highlighted. */
-  glossaryTagsOff?: readonly string[];
 }) {
   return (
     <section className="notes__card" id={`${id}-card`} data-lesson-block={title} aria-labelledby={`${id}-title`}>
@@ -2318,11 +2288,10 @@ function NoteSection({
           onChange={onExpected}
         />
       </div>
-      <LessonHighlightTextarea
-            off={glossaryTagsOff}
+      <textarea
         id={id}
         className="notes__area"
-        text={value}
+        value={value}
         rows={3}
         maxLength={maxLength}
         readOnly={readOnly}
@@ -2339,7 +2308,6 @@ function TechniqueBlockView({
   onChange,
   media,
   glossaryHref,
-  glossaryTagsOff,
 }: {
   index: number;
   tech: TechniqueBlock;
@@ -2348,8 +2316,6 @@ function TechniqueBlockView({
   media?: ReactNode;
   /** Builds a link into the glossary (keeps the page's hub query). */
   glossaryHref?: (cardId?: string | null) => string;
-  /** Glossary cards the coach removed from this lesson, so they are not highlighted. */
-  glossaryTagsOff?: readonly string[];
 }) {
   const number = index + 1;
   const titleId = `notes-tech-${tech.id}`;
@@ -2373,10 +2339,9 @@ function TechniqueBlockView({
         </div>
         <label className="notes__field" htmlFor={titleId}>
           Title
-          <LessonHighlightInput
+          <input
             id={titleId}
-            off={glossaryTagsOff}
-            text={tech.title}
+            value={tech.title}
             maxLength={TECHNIQUE_TITLE_MAX}
             readOnly={readOnly}
             autoComplete="off"
@@ -2387,8 +2352,6 @@ function TechniqueBlockView({
           techId={tech.id}
           title={tech.title}
           glossaryCardId={tech.glossaryCardId}
-          notes={tech.notes}
-          off={glossaryTagsOff}
           readOnly={readOnly}
           hrefFor={glossaryHref}
           onConnect={(glossaryCardId) => onChange({ glossaryCardId })}
@@ -2403,10 +2366,9 @@ function TechniqueBlockView({
               onChange={(expected) => onChange({ expected })}
             />
           </div>
-          <LessonHighlightTextarea
+          <textarea
             id={notesId}
-            off={glossaryTagsOff}
-            text={tech.notes}
+            value={tech.notes}
             rows={4}
             maxLength={TECHNIQUE_NOTES_MAX}
             readOnly={readOnly}
@@ -2439,14 +2401,11 @@ function GameBlockView({
   game,
   readOnly,
   onChange,
-  glossaryTagsOff,
 }: {
   heading: string;
   game: GameBlock;
   readOnly: boolean;
   onChange: (patch: Partial<GameBlock>) => void;
-  /** Glossary cards the coach removed from this lesson, so they are not highlighted. */
-  glossaryTagsOff?: readonly string[];
 }) {
   const titleId = `notes-game-${game.id}`;
   const notesId = `notes-game-notes-${game.id}`;
@@ -2468,10 +2427,9 @@ function GameBlockView({
         </div>
         <label className="notes__field" htmlFor={titleId}>
           Title
-          <LessonHighlightInput
+          <input
             id={titleId}
-            off={glossaryTagsOff}
-            text={game.title}
+            value={game.title}
             maxLength={TECHNIQUE_TITLE_MAX}
             readOnly={readOnly}
             autoComplete="off"
@@ -2488,10 +2446,9 @@ function GameBlockView({
               onChange={(expected) => onChange({ expected })}
             />
           </div>
-          <LessonHighlightTextarea
+          <textarea
             id={notesId}
-            off={glossaryTagsOff}
-            text={game.notes}
+            value={game.notes}
             rows={4}
             maxLength={TECHNIQUE_NOTES_MAX}
             readOnly={readOnly}
