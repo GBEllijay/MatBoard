@@ -381,7 +381,7 @@ Notice address: Advantage App, LLC, 81 Ward Lane, STE 7, Ellijay, GA 30540
 
 ## What you can buy
 
-Paid access on the website is sold in two ways, billed by card through Stripe:
+Paid access on the website is sold in two ways, sold through Link (Stripe):
 
 - Advantage Unlock: a one-time purchase of US $19.99, yours to keep; or
 - Advantage Monthly: US $1.99 per month, which renews automatically each month until you cancel.
