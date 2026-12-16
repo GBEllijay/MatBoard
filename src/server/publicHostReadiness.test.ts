@@ -47,6 +47,7 @@ test('with the gate on, the public host keeps the buy, restore and billing calls
     ['POST', '/api/devices/revoke-others'],
     ['PUT', '/api/profile-backup'],
     ['POST', '/api/codes/redeem'],
+    ['POST', '/api/session/redeem'],
     ['POST', '/api/checkout'],
     ['POST', '/api/restore/request'],
     ['POST', '/api/login/signin'],
@@ -56,7 +57,7 @@ test('with the gate on, the public host keeps the buy, restore and billing calls
     const res = await handleHostGate(new Request(`https://www.advantagebjjtimer.com${path}`, { method, body: method === 'GET' ? undefined : '{}' }), settings, shell(), NOW);
     assert.equal(res.status, 200, path);
   }
-  for (const path of ['/products', '/preview/ancestry-instructor', '/preview/white-hub', '/coming-soon', '/editions/student', '/api/gym/roster', '/api/seats/issue', '/api/owner-test', '/api/session/redeem']) {
+  for (const path of ['/products', '/preview/ancestry-instructor', '/preview/white-hub', '/coming-soon', '/editions/student', '/api/gym/roster', '/api/seats/issue', '/api/owner-test']) {
     const res = await handleHostGate(new Request(`https://advantagebjjtimer.com${path}`, { method: path.startsWith('/api') ? 'POST' : 'GET', body: path.startsWith('/api') ? '{}' : undefined }), settings, shell(), NOW);
     assert.equal(res.status, 404, path);
   }

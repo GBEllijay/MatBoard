@@ -132,6 +132,7 @@ export function isPublicAllowedPath(pathname: string): boolean {
     '/workbox-',
     '/api/checkout',
     '/api/checkout-confirm',
+    '/api/session/redeem',
     '/api/restore/',
     '/api/billing/portal',
     '/api/devices/revoke-others',
