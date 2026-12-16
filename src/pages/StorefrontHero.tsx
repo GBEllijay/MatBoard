@@ -198,15 +198,23 @@ function MonthlyButton() {
 /** Yellow one-time button, monthly subscription, then the app-store row. */
 export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) {
   const billing = useWhiteBilling();
-  const ownsUnlock = billing === 'monthly' || billing === 'onetime';
-  // Same unlocked check as the buy page: useWhiteUnlocked() -> isWhiteUnlocked() -> doorOpen('white').
-  // Wait until a saved pass has been checked, so a returning browser does not flash Buy Advantage.
+  // Same checks as the buy page: unlocked is useWhiteUnlocked(), and an active
+  // monthly plan is useWhiteBilling() === 'monthly'. Unlocked and not monthly
+  // is the one-time purchase, including a restore that never saved billing.
   const unlocked = useWhiteUnlocked();
   const settled = useEntitlementSettled();
   const showUnlocked = settled && unlocked;
+  const onMonthlyPlan = billing === 'monthly';
+  const monthlyActive = showUnlocked && onMonthlyPlan;
+  const ownsOneTime = showUnlocked && !onMonthlyPlan;
   return (
     <div className={`sfh-cta sf-offer sf-offer--${placement}`}>
-      {showUnlocked ? (
+      {monthlyActive ? (
+        <Link className="sf-buy sfh-buy" to={STOREFRONT_BUY_PATH}>
+          <span className="sfh-buy-label">{siteT(STOREFRONT_HERO.fine)}</span>
+          <span className="sfh-buy-price">{STOREFRONT_PRICE_LABEL}</span>
+        </Link>
+      ) : ownsOneTime ? (
         <Link className="sf-buy sfh-buy" to={STOREFRONT_SCOREBOARD_HREF}>
           <span className="sfh-buy-label">{siteT('Unlocked on this device')}</span>
         </Link>
@@ -218,8 +226,14 @@ export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) 
           {siteT(STOREFRONT_MONTHLY_CANCEL_NOTE)}
         </p>
       ) : null}
-      <p className="sfh-fine">{siteT(STOREFRONT_HERO.fine)}</p>
-      {ownsUnlock ? null : (
+      {ownsOneTime || monthlyActive ? null : (
+        <p className="sfh-fine">{siteT(STOREFRONT_HERO.fine)}</p>
+      )}
+      {ownsOneTime ? null : monthlyActive ? (
+        <p className="sfh-monthly" role="status" data-testid="monthly-active">
+          <span className="sfh-monthly-label">{siteT('Subscription is active')}</span>
+        </p>
+      ) : (
         <>
           <p className="sfh-or">
             <span>{siteT(STOREFRONT_OR)}</span>
