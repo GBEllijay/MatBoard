@@ -51,7 +51,16 @@ function voiceBoard(command: string): string {
   throw new Error('no spoken form for ' + command);
 }
 
+// These tests cover the full scoring set, which now lives on the alpha tester host only.
+function useAlphaHost(): void {
+  Object.defineProperty(globalThis, 'window', {
+    value: { location: { hostname: 'alpha.advantagebjjtimer.com' } },
+    configurable: true,
+  });
+}
+
 function freshBoard(): void {
+  useAlphaHost();
   Object.defineProperty(globalThis, 'localStorage', {
     value: memoryStorage(),
     configurable: true,

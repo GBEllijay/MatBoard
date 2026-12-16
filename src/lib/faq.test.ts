@@ -76,7 +76,7 @@ const SKIP_REST_ANSWER =
   'During a rest period, Skip rest appears on the round timer and on the controller. It is hidden during a work round and when the session is over. Tap it to go straight into the next work round. The round count and the timer settings stay, and the start cue plays.';
 
 const VOICE_ANSWER =
-  'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Voice commands on the round timer are off until you turn them on. Turn on Voice commands in the controller. Then say Advantage before each command: "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, reset", or "Advantage, next round". Start starts the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 test('skip rest and voice commands are separate Scoreboard questions', () => {
   const rest = FAQ_ENTRIES.find((entry) => entry.id === 'round-timer-rest');
@@ -99,17 +99,18 @@ test('skip rest and voice commands are separate Scoreboard questions', () => {
   );
   assert.deepEqual(
     filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id),
-    ['round-timer-voice', 'scoreboard-voice'],
+    ['round-timer-voice', 'scoreboard-voice', 'built-for-safari'],
   );
   const boardVoice = FAQ_ENTRIES.find((entry) => entry.id === 'scoreboard-voice');
   assert.ok(boardVoice);
   assert.equal(FAQ_ENTRIES[restAt + 2]?.id, 'scoreboard-voice');
   assert.equal(boardVoice.category, 'Scoreboard');
   assert.equal(boardVoice.question, 'How do I use voice commands on the scoreboard?');
-  assert.match(boardVoice.paragraphs.join('\n'), /do not say Advantage first/);
-  assert.match(boardVoice.paragraphs.join('\n'), /blue three/);
-  assert.match(boardVoice.paragraphs.join('\n'), /Scratch that/);
-  assert.match(boardVoice.paragraphs.join('\n'), /Next match loads the next unplayed/);
+  // Owner decision (Dec 15 2026): public scoreboard voice is start and stop only.
+  assert.match(boardVoice.paragraphs.join('\n'), /you do not need to say Advantage first/i);
+  assert.match(boardVoice.paragraphs.join('\n'), /Say "start" or "start timer", "stop" or "stop timer", "pause", or "reset timer"/);
+  assert.doesNotMatch(boardVoice.paragraphs.join('\n'), /blue|white|points|advantage,|penalty|scratch|reset score|reset match|next match|\bDQ\b|combate|parou/i);
+  assert.doesNotMatch(boardVoice.keywords ?? '', /blue|white|points|penalty|scratch/i);
   assert.equal(/alpha|Student|Coach|Instructor|\bPro\b/i.test([boardVoice.question, ...boardVoice.paragraphs].join('\n')), false);
 });
 
@@ -119,7 +120,11 @@ test('phone and browser answers: Safari on iPhone, Home Screen, private browsing
     assert.equal(byId.get(id)?.category, 'Phone and browser', id);
   }
   const publicText = FAQ_ENTRIES.map((entry) => [entry.question, ...entry.paragraphs, ...(entry.steps ?? [])].join('\n')).join('\n');
-  assert.match(publicText, /built for Safari on iPhone/);
+  // Owner decision (Dec 15 2026): browser answers are no longer Safari-first.
+  assert.doesNotMatch(publicText, /built for Safari|in Safari/i);
+  assert.match(publicText, /Advantage works in any modern browser, including Chrome, Safari, Edge, Firefox and Samsung Internet/);
+  assert.doesNotMatch(publicText, /App Store|iPhone app/i);
+  assert.doesNotMatch(publicText, /combate|parou/i);
   assert.match(publicText, /Tap the Share button/);
   assert.match(publicText, /tap Add to Home Screen/);
   assert.match(publicText, /Private browsing .* throws away everything/);
@@ -128,7 +133,7 @@ test('phone and browser answers: Safari on iPhone, Home Screen, private browsing
   assert.equal(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL)[0]?.id, 'private-browsing');
 });
 
-const EXISTING_PUBLIC_FAQ_FINGERPRINT = 'e4a8e6e425eb035a1b3cafdeaf8316f4dd0b8c12cf49e14b385808e0f4d81908';
+const EXISTING_PUBLIC_FAQ_FINGERPRINT = 'f4eb935dfbe7d47052a1c44dd62484156715f5f90fd9a76f7873f95717f330ed';
 
 const EXISTING_PUBLIC_FAQ_LINKS = [
   ['scoreboard-opens', ['/buy']],
@@ -172,7 +177,7 @@ test('the other public FAQ entries, their links, and their search results are un
   );
   assert.deepEqual(faqCategories(), ['Purchases and access', 'Scoreboard', 'Phone and browser']);
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'skip rest', FAQ_ALL).map((entry) => entry.id), ['round-timer-rest']);
-  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id), ['round-timer-voice', 'scoreboard-voice']);
+  assert.deepEqual(filterFaq(FAQ_ENTRIES, 'voice', FAQ_ALL).map((entry) => entry.id), ['round-timer-voice', 'scoreboard-voice', 'built-for-safari']);
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'incognito', FAQ_ALL).map((entry) => entry.id), ['private-browsing']);
   assert.deepEqual(filterFaq(FAQ_ENTRIES, 'restore', FAQ_ALL).map((entry) => entry.id), ['restore-a-purchase', 'round-timer-voice']);
   assert.deepEqual(
