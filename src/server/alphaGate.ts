@@ -27,7 +27,7 @@ import {
   siteFaceFromRequest,
   type SiteFace,
 } from '../lib/siteHosts.ts';
-import { PUBLIC_PAGE_PATHS, isPublicInviteRedirectPath } from '../lib/publicHostPaths.ts';
+import { PUBLIC_PAGE_PATHS, isPublicInviteRedirectPath, publicAccountLinkGoesToAlpha } from '../lib/publicHostPaths.ts';
 import { isKnownAppRoute } from './knownRoutes.ts';
 import { alphaLoginPageResponse, safeNextPath } from './alphaLoginPage.ts';
 import { notFoundPageResponse } from './notFoundPage.ts';
@@ -328,6 +328,11 @@ export async function handleHostGate(
       response = await fetchStaticOrNotFound(request, env, next);
     } else if (!enabled) {
       response = await withUnknownPath404(request, await next());
+    } else if (publicAccountLinkGoesToAlpha(path, url.search)) {
+      response = new Response(null, {
+        status: 302,
+        headers: { location: publicBlockedRedirectLocation(request), 'cache-control': 'no-store' },
+      });
     } else if (isPublicAllowedPath(path)) {
       response = await withUnknownPath404(request, await next());
     } else if (isPublicInviteRedirectPath(path)) {
