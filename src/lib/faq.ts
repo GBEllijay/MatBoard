@@ -97,7 +97,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Scoreboard',
     question: 'How do I use voice commands on the round timer?',
     paragraphs: [
-      'Voice commands on the round timer are off until you turn them on. Turn on Voice commands in the controller. Then say Advantage before each command: "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, reset", or "Advantage, next round". Start starts the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
+      'Voice commands on the round timer are off until you turn them on. Turn on Voice commands in the controller. Then say Advantage before each command: "Advantage, start", "Advantage, resume", "Advantage, stop", "Advantage, pause", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
     ],
     keywords: 'voice advantage start stop pause resume reset',
   },
