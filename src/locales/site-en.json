@@ -169,5 +169,6 @@
   "faqandroid-installS0": "Tap the three-dot menu at the top right.",
   "faqandroid-installS1": "Tap Install app (on some phones it says Add to Home screen).",
   "faqandroid-installS2": "Tap Install. Advantage shows up with your other apps.",
-  "unlockedOnThisDevice": "Unlocked on this device"
+  "unlockedOnThisDevice": "Unlocked on this device",
+  "subscriptionIsActive": "Subscription is active"
 }
