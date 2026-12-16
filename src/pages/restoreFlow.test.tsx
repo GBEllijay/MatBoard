@@ -535,3 +535,29 @@ test('signed-in /restore with a stored purchase email prefills the password-step
   assert.ok(host.textContent?.includes('Your password is saved.'));
   unmount(mounted);
 });
+
+test('public website restore asks for the checkout email and code, and hides the alpha password step', async () => {
+  const previous = window.location.href;
+  window.location.href = 'https://advantagebjjtimer.com/restore';
+  try {
+    saveRestoreChallenge('public-challenge');
+    const mounted = await mount(
+      <RestoreAccessPage
+        deps={{
+          fetchConfig: async () => ({ ok: true, siteKey: null, restoreAvailable: false }),
+          loadTurnstile: async () => null,
+        }}
+      />,
+      '/restore',
+    );
+    const { host } = mounted;
+    assert.ok(button(host, 'Confirm'));
+    assert.equal(host.textContent?.includes('Signing in to the alpha site?'), false);
+    assert.equal(host.textContent?.includes('Set password'), false);
+    assert.equal(host.textContent?.includes('Go to the alpha sign-in'), false);
+    assert.equal(host.querySelector('input[name="new-password"]'), null);
+    unmount(mounted);
+  } finally {
+    window.location.href = previous;
+  }
+});

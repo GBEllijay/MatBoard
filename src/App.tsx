@@ -130,7 +130,7 @@ import { paidChunkMenuAgrees, type PaidChunkId } from './lib/paidChunkAccess';
 import { proPlusCloudStripePro } from './lib/proPlusCloud';
 import { ACCOUNT_PATH, accountInvitePath } from './lib/emailLogin';
 import { ALPHA_SITE_ORIGIN, isPublicHostGateInBrowser } from './lib/siteHosts';
-import { isPublicInviteRedirectPath, isPublicPagePath } from './lib/publicHostPaths';
+import { isPublicInviteRedirectPath, isPublicPagePath, publicAccountLinkGoesToAlpha } from './lib/publicHostPaths';
 import { studentJoinRedirectPath } from './lib/studentLicensePool';
 import { isSignedSeatInvite } from './lib/seatSunset';
 import { shortInviteCodeFromPath } from './lib/seatShortInvite';
@@ -146,7 +146,7 @@ import { MediaEditionGate } from './components/MediaEditionGate';
 import { GuardRedirect } from './components/GuardRedirect';
 import { MEDIA_EDITION_OLD_PATH, MEDIA_EDITION_PATH } from './lib/mediaEdition';
 import { RestoreAccessPage } from './pages/RestoreAccess';
-import { AccountPage } from './pages/Account';
+import { AccountRoute } from './pages/PublicPurchaseAccount';
 import { LoginQrPage } from './pages/LoginQr';
 import { InAppBrowserHint } from './components/InAppBrowserHint';
 import { PrivateBrowsingBanner } from './components/PrivateBrowsingBanner';
@@ -496,8 +496,9 @@ function EditionsRedirect() {
 function PublicHostGate({ children }: { children: ReactNode }) {
   const { pathname, search, hash } = useLocation();
   const gated = isPublicHostGateInBrowser();
-  const allowed = !gated || isPublicPagePath(pathname);
-  const toAlpha = gated && !allowed && isPublicInviteRedirectPath(pathname);
+  const accountInvite = gated && publicAccountLinkGoesToAlpha(pathname, search);
+  const allowed = !gated || (isPublicPagePath(pathname) && !accountInvite);
+  const toAlpha = gated && !allowed && (accountInvite || isPublicInviteRedirectPath(pathname));
   useEffect(() => {
     if (toAlpha) window.location.replace(`${ALPHA_SITE_ORIGIN}${pathname}${search}${hash}`);
   }, [toAlpha, pathname, search, hash]);
@@ -558,7 +559,7 @@ export default function App() {
       <Route path={MEDIA_EDITION_PATH} element={<MediaEditionRoute />} />
       <Route path={MEDIA_EDITION_OLD_PATH} element={<Navigate to={MEDIA_EDITION_PATH} replace />} />
       <Route path="/restore" element={<RestoreAccessPage />} />
-      <Route path="/account" element={<AccountPage />} />
+      <Route path="/account" element={<AccountRoute />} />
       <Route path="/q/:token" element={<LoginQrPage />} />
       <Route path="/join/student" element={<StudentJoinPage />} />
       {/* Public tier buy pages (display + alpha line). The gated /buy/student, /buy/coach and /buy/pro checkouts are unchanged. */}
