@@ -339,3 +339,41 @@ test('the monthly note uses the same dark pill class as the one-time fine print'
     installGlobal('fetch', previous);
   }
 });
+
+test('an unlocked browser sees Unlocked on this device links instead of Buy Advantage', () => {
+  localStorage.clear();
+  localStorage.setItem('advantage.whiteUnlocked', '1');
+  const page = mount(<StorefrontPage />);
+  try {
+    const host = page.host;
+    // Hero headline and layout stay. Only the two Buy Advantage buttons change.
+    assert.equal(host.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
+    assert.equal(host.querySelector('.sf-win-buy-product')?.textContent, 'Buy Advantage.');
+    const buys = [...host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) {
+      assert.equal(link.getAttribute('href'), '/white');
+      assert.equal(link.textContent, 'Unlocked on this device');
+      assert.doesNotMatch(link.textContent ?? '', /Buy Advantage/);
+    }
+    assert.equal(host.querySelectorAll('a.sfh-buy[href="/buy"]').length, 0);
+  } finally {
+    page.done();
+    localStorage.clear();
+  }
+});
+
+test('a locked browser still sees both Buy Advantage buttons', () => {
+  localStorage.clear();
+  const page = mount(<StorefrontPage />);
+  try {
+    const buys = [...page.host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) {
+      assert.equal(link.getAttribute('href'), STOREFRONT_BUY_PATH);
+      assert.match(link.textContent ?? '', /Buy Advantage/);
+    }
+  } finally {
+    page.done();
+  }
+});
