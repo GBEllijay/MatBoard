@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEntitlementSettled } from '../hooks/useEntitlementSettled';
 import { useWhiteBilling } from '../hooks/useWhiteBilling';
+import { useWhiteUnlocked } from '../hooks/useWhiteUnlocked';
 import { useWhiteMonthlyAvailable } from '../hooks/useWhiteMonthlyAvailable';
 import {
   STOREFRONT_BUY_PATH,
@@ -197,9 +199,20 @@ function MonthlyButton() {
 export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) {
   const billing = useWhiteBilling();
   const ownsUnlock = billing === 'monthly' || billing === 'onetime';
+  // Same unlocked check as the buy page: useWhiteUnlocked() -> isWhiteUnlocked() -> doorOpen('white').
+  // Wait until a saved pass has been checked, so a returning browser does not flash Buy Advantage.
+  const unlocked = useWhiteUnlocked();
+  const settled = useEntitlementSettled();
+  const showUnlocked = settled && unlocked;
   return (
     <div className={`sfh-cta sf-offer sf-offer--${placement}`}>
-      <StorefrontBuyButton />
+      {showUnlocked ? (
+        <Link className="sf-buy sfh-buy" to={STOREFRONT_SCOREBOARD_HREF}>
+          <span className="sfh-buy-label">{siteT('Unlocked on this device')}</span>
+        </Link>
+      ) : (
+        <StorefrontBuyButton />
+      )}
       {billing === 'monthly' ? (
         <p className="sfh-switch-note" role="note" data-testid="monthly-switch-note">
           {siteT(STOREFRONT_MONTHLY_CANCEL_NOTE)}
