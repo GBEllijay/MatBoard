@@ -329,3 +329,44 @@
     min-height: min(48vh, 28rem);
   }
 }
+
+/* Presenter view: Edit plan button near the top, full notes, and the block label. */
+.focus-shell__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-left: 3.1rem;
+}
+
+.focus-shell__edit-plan {
+  min-height: 48px;
+  min-width: 8.5rem;
+  padding-inline: 1.1rem;
+  font-weight: 800;
+}
+
+.focus-shell__summary-kind,
+.focus-row__kind {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.focus-row__kind {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+.focus-shell__summary-text--full {
+  display: block;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.focus-row__notes--full {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

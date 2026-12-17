@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  lessonEditorPath,
   lessonFocusStatus,
   lessonPlanReturnPath,
   lessonSlotOffersVideo,
@@ -136,4 +137,20 @@ test('title forms pick one tree and a saved id wins', () => {
   assert.equal(matchLessonTree('Triangle (Closed guard)', 'a', twins)?.id, 'a');
   assert.equal(matchLessonTree('Closed guard', 'missing', trees)?.id, 'tree-closed');
   assert.equal(matchLessonTree('', 'tree-empty', trees)?.id, 'tree-empty');
+});
+
+test('presenter Edit plan opens the editor for the same day and class plan', () => {
+  assert.equal(lessonEditorPath({ search: 'from=coach', date: '2026-12-01', today: '2026-12-01' }), '/notes');
+  assert.equal(
+    lessonEditorPath({ search: '?from=coach&class=plan-b', date: '2026-12-01', today: '2026-12-01', classId: 'plan-b' }),
+    '/notes?class=plan-b',
+  );
+  assert.equal(
+    lessonEditorPath({ search: 'from=coach&date=2026-11-30&class=plan-a', date: '2026-11-30', today: '2026-12-01', classId: 'plan-a' }),
+    '/notes?date=2026-11-30&class=plan-a',
+  );
+  assert.equal(
+    lessonEditorPath({ search: 'plan=unlimited&from=unlimited', date: '2026-12-01', today: '2026-12-01', classId: 'plan-a' }),
+    '/notes?plan=unlimited&class=plan-a',
+  );
 });
