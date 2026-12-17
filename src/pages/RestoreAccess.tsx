@@ -17,7 +17,7 @@ import { setPasswordWithEmailCode } from '../lib/emailLogin';
 import { requestRestoreCode, readSessionToken, sessionEmailHint } from '../lib/restorePurchase';
 import { readRestoreSessionEmail, rememberRestoreSessionEmail } from '../lib/restoreSessionEmail';
 import { isWhiteRestoreEmail } from '../lib/whiteUnlock';
-import { isPublicSiteInBrowser } from '../lib/siteHosts';
+import { isAlphaSiteInBrowser } from '../lib/siteHosts';
 
 /** Same minimum as the Account page. */
 const RESTORE_MIN_PASSWORD = 8;
@@ -398,7 +398,7 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               <button className="btn btn--white" type="submit" disabled={pending}>
                 Confirm
               </button>
-              {isPublicSiteInBrowser() ? null : (
+              {isAlphaSiteInBrowser() ? (
                 <>
                 <h3>Signing in to the alpha site?</h3>
                 <p>
@@ -435,7 +435,7 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
                   Set password
                 </button>
                 </>
-              )}
+              ) : null}
             </form>
           ) : null}
           {error ? (
@@ -443,7 +443,7 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               {error}
             </p>
           ) : null}
-          {seatOnly && !isPublicSiteInBrowser() ? (
+          {seatOnly && isAlphaSiteInBrowser() ? (
             <p>
               <Link className="btn btn--white" to="/account?tab=code">
                 Open Account
@@ -455,7 +455,7 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               {note}
             </p>
           ) : null}
-          {passwordSaved && !isPublicSiteInBrowser() ? (
+          {passwordSaved && isAlphaSiteInBrowser() ? (
             <p>
               <a className="btn btn--white" href={ALPHA_SIGN_IN_URL}>
                 Go to the alpha sign-in

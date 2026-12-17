@@ -68,7 +68,7 @@ export const MARKETING_FEATURES: readonly MarketingFeature[] = [
   {
     id: 'timer',
     title: 'Round Timer',
-    body: 'A fully customizable round timer: round length, rest, number of rounds, a get-ready countdown, and a warning time. The round timer is voice-activated with Siri: start, pause, resume, reset, stop, next round, and skip rest. Keep a music app playing while you train.',
+    body: 'A fully customizable round timer: round length, rest, number of rounds, and the 10-second warning. The round timer is voice-activated with Siri: start, pause, resume, reset, stop, next round, and skip rest. Keep a music app playing while you train.',
   },
   {
     id: 'brackets',

@@ -198,7 +198,7 @@ Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software
 
 Apple App Store iPhone and iPad app, listed as Advantage BJJ Scoreboard. Advantage App, LLC.
 
-Last updated: December 8, 2026
+Last updated: December 16, 2026
 
 ## 1. Who this Policy covers
 
@@ -216,7 +216,7 @@ The App is built so that your data stays on the iPhone or iPad where you use it.
 - Check-in and weigh-in marks you set on roster entries;
 - Mock tournament brackets and bout results you run;
 - Scoreboard names, scores, and the match-clock length;
-- Round-timer settings (including round length, rest, number of rounds, a get-ready countdown, and a warning time), sound choices, and screen choices; and
+- Round-timer settings (including round length, rest, number of rounds, and the 10-second warning), sound choices, and screen choices; and
 - Pictures you choose to use as a timer or scoreboard background. These pictures are saved on this device only.
 
 Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.
