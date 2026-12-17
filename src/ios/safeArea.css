@@ -3,17 +3,56 @@
  *
  * The Home / Skins / Fullscreen / Controller row is position:absolute and already
  * adds --safe-t. Polished scoreboards fill the screen with position:absolute;
- * inset:0, and their header clearance is a fixed rem. On a phone the inset
- * drops the toolbar onto the Advantage logo. Move the whole skin down by that
- * same inset and let it end at the bottom of the screen, so the logo, the
- * names, and the score rows keep the website's spacing and still fit.
+ * inset:0. Since Build 28 the skin itself stays full-bleed (art reaches every edge)
+ * and only its content keeps the safe area (see skin-root.css and the Build 28
+ * notes below).
  *
  * The round timer and the bracket already add --safe-t to the back mark, the
  * phase line, and the bracket bar. Shifting those pages again would stack the
  * inset twice.
  */
 
-html.ios-white .display--polished:not(.play--fs) > .skin-root[data-skin] {
-  top: var(--safe-t, 0px);
-  height: auto;
+/* Build 28: the polished skin itself stays full-bleed (its background reaches the top of the
+   screen, under the status bar). The scoreboard's own portrait top padding already clears
+   the status bar / Dynamic Island (skin-root.css, .sb padding-top with --safe-t), so moving
+   the whole skin down as well left a plain band of the page colour above the art and
+   pushed the score rows down by the inset twice. */
+
+/*
+ * Build 28: WKWebView can keep the previous orientation's safe-area insets after the phone
+ * turns. Justin's portrait photos show both at once: blue side strips the width of the
+ * landscape Dynamic Island inset, and the Back button and phase pill under the Dynamic Island
+ * (top inset read as 0). So the app never trusts a stale value:
+ * - Portrait: no iPhone or iPad has a side inset, so left/right are 0, and the top is never
+ *   less than 50px (the Dynamic Island / notch / status bar height), whatever WebKit reports.
+ * - Phone landscape: the top is 0 (no status bar), and both sides clear the larger of the two
+ *   reported side insets, never less than 44px, so the Dynamic Island side is always clear.
+ * A correct inset larger than the floor still wins, so a working device is unchanged.
+ */
+@media (orientation: portrait) {
+  html.ios-white {
+    --safe-t: max(env(safe-area-inset-top, 0px), 50px);
+    --safe-l: 0px;
+    --safe-r: 0px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  html.ios-white {
+    --safe-t: 0px;
+    --safe-l: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px), 44px);
+    --safe-r: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px), 44px);
+  }
+}
+
+/* Build 28: in the app the scoreboard's bottom room (home indicator, plus the docked
+   free-preview pill when it shows) is padding on the board itself, so both score rows share
+   the loss equally and keep their digits whole, while the skin background (an absolute layer
+   inside the board) still runs to the bottom edge under the pill. */
+html.ios-white .display--polished > .skin-root[data-skin] .sb {
+  padding-bottom: calc(1.2vh + var(--safe-b, 0px) + var(--preview-band, 0px));
+}
+
+html.ios-white .display--polished > .skin-root[data-skin] .sb > :not(.skin-deco):last-child {
+  margin-bottom: 0;
 }

@@ -32,7 +32,8 @@ test('Build 27: shared scoreboard and timer display rules keep the iPhone safe a
   assert.match(tail, /\.training \{[\s\S]*?var\(--safe-t[\s\S]*?max\(1rem, var\(--safe-l, 0px\)\)[\s\S]*?max\(1rem, var\(--safe-r, 0px\)\)/);
 
   const root = read('src/skins/polished/skin-root.css');
-  assert.match(root, /\.skin-root\.skin-root\[data-skin\] \{\s*box-sizing: border-box;\s*padding: 0 var\(--safe-r, 0px\) var\(--safe-b, 0px\) var\(--safe-l, 0px\);/);
+  // Build 28: the root is full-bleed; the safe area moved inside the skin (see build28SafeArea.test.ts).
+  assert.match(root, /\.skin-root\.skin-root\[data-skin\] \{\s*box-sizing: border-box;\s*padding: 0;/);
   assert.match(root, /@media \(orientation: portrait\) \{\s*\.skin-root\.skin-root\.skin-root\[data-skin\] \.sb \{\s*padding-top: max\(1\.8vh, calc\(var\(--safe-t, 0px\) \+ 0\.4rem\)\);/);
   assert.match(root, /\.skin-root\.skin-root\.skin-root\[data-skin\] \.tm > :not\(\.skin-deco\) \{\s*translate: 0 var\(--safe-t, 0px\);/);
   assert.match(root, /\.tm > \.skin-deco > :is\(\.crest, \.tseal\) \{\s*translate: 0 var\(--safe-t, 0px\);/);

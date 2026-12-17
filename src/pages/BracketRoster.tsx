@@ -75,6 +75,8 @@ function sortLabel(mode: BracketRosterSort): string {
       return t('brackets:rosterSortWeight');
     case 'age':
       return t('brackets:rosterSortAge');
+    case 'tournament':
+      return t('brackets:rosterSortTournament');
     default:
       return t('brackets:rosterSortFirst');
   }
@@ -469,6 +471,9 @@ export function BracketRosterPage() {
       {roster.entries.length ? (
         <fieldset className="bracket-roster__sortfilter" aria-label={t('brackets:rosterSortFilter')}>
           <legend>{t('brackets:rosterSortFilter')}</legend>
+          <p className="bracket-roster__sort-hint" data-roster-sort-hint>
+            {t('brackets:rosterSortHint')}
+          </p>
           <label className="bracket-roster__pick">
             <span>{t('brackets:rosterSortBy')}</span>
             <select
