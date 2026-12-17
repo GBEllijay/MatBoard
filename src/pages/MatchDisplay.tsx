@@ -248,6 +248,10 @@ export function MatchDisplayPage() {
       {polished ? (
         <PolishedScoreboard
           slug={polished.slug}
+          home={{
+            to: board.originPath(controllerPath(linkedId)),
+            onOpen: () => openController(),
+          }}
           mat={
             roundLine ? (
               <ControllerFocusLink focus="round" label={t('scoreboard:editRoundOnController')} onOpen={openController}>

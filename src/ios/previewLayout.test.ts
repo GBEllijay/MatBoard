@@ -44,7 +44,12 @@ test('the preview pill clears the live bout top bar and hides in fullscreen', ()
   assert.match(css, /\.display:not\(\.play--fs\):has\(\.ios-preview-note--overlay\) \{\s*padding-bottom:/s);
   assert.match(
     css,
-    /html\.ios-white \.display--polished:not\(\.play--fs\):has\(\.ios-preview-note--overlay\) > \.skin-root\[data-skin\] \{\s*bottom:/s,
+    /html\.ios-white \.display--polished:not\(\.play--fs\):has\(\.ios-preview-note--overlay\) > \.skin-root\[data-skin\] \{\s*--preview-band: 3\.2rem;/s,
+  );
+  // Build 28: the skin background stays full-bleed under the pill; only the score rows keep clear.
+  assert.doesNotMatch(
+    css,
+    /html\.ios-white \.display--polished:not\(\.play--fs\):has\(\.ios-preview-note--overlay\) > \.skin-root\[data-skin\] \{[^}]*bottom:/s,
   );
   // Controllers: the page scrolls ABOVE a docked chip band, so the chip never sits on a control.
   assert.match(css, /\.controller:has\(\.ios-preview-note--overlay\) \{\s*--preview-band: calc\(3\.9rem \+ var\(--safe-b, 0px\)\);\s*position: fixed;\s*inset: 0 0 var\(--preview-band\) 0;/s);

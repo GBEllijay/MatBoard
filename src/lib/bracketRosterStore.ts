@@ -569,8 +569,8 @@ export function shuffleNames<T>(rows: readonly T[], random: () => number = Math.
   return out;
 }
 
-export type BracketRosterSort = 'first' | 'last' | 'rank' | 'division' | 'weight' | 'age';
-export const BRACKET_ROSTER_SORTS: readonly BracketRosterSort[] = ['first', 'last', 'rank', 'division', 'weight', 'age'];
+export type BracketRosterSort = 'first' | 'last' | 'rank' | 'division' | 'weight' | 'age' | 'tournament';
+export const BRACKET_ROSTER_SORTS: readonly BracketRosterSort[] = ['first', 'last', 'rank', 'division', 'weight', 'age', 'tournament'];
 
 export type BracketRosterFilter = {
   /** Exact division text, or '' for every division. */
@@ -640,6 +640,24 @@ export function sortBracketRoster(
       }
       case 'division':
         return textCompare(a.division, b.division) || byFirst(a, b);
+      case 'tournament': {
+        // Division, then belt order, then lightest to heaviest, then first name. Blanks go last at each step.
+        const division = textCompare(a.division, b.division);
+        if (division !== 0) return division;
+        const ra = rankIndex(a.rank);
+        const rb = rankIndex(b.rank);
+        if (ra !== rb) return ra === Number.POSITIVE_INFINITY ? 1 : rb === Number.POSITIVE_INFINITY ? -1 : ra - rb;
+        const rank = textCompare(a.rank, b.rank);
+        if (rank !== 0) return rank;
+        const wa = numberOf(a.weight);
+        const wb = numberOf(b.weight);
+        if (wa !== wb) {
+          if (wa === Number.POSITIVE_INFINITY) return 1;
+          if (wb === Number.POSITIVE_INFINITY) return -1;
+          return wa - wb;
+        }
+        return byFirst(a, b);
+      }
       case 'weight':
       case 'age': {
         const av = numberOf(sort === 'weight' ? a.weight : a.age);

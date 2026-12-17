@@ -23237,6 +23237,13 @@ body:has(main.home--buy) .header-account {
   margin: 0;
   font-weight: 700;
 }
+.bracket-roster__sort-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  opacity: 0.9;
+}
 
 /* Bracket Roster is a long document page: Back rides at the top of the page and scrolls away
    with the header, instead of floating over "Sort by" and the first dropdown (Build 24 QA, 390x844). */

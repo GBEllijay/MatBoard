@@ -1,4 +1,5 @@
-import { cloneElement, isValidElement, useEffect, useRef, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useHoldPress } from '../hooks/useHoldPress';
 import { usePolishedSkinModule } from '../hooks/usePolishedSkins';
 import { dispatchMatch, type ScoreKind, type Side } from '../lib/matchStore';
@@ -177,6 +178,7 @@ export function PolishedScoreboard({
   clock,
   status,
   rows,
+  home,
 }: {
   slug: PolishedSkinSlug;
   mat: ReactNode;
@@ -185,6 +187,11 @@ export function PolishedScoreboard({
   clock: ReactNode;
   status: ReactNode;
   rows: readonly [PolishedRow, PolishedRow];
+  /**
+   * Top-left Advantage logo opens the Controller, in portrait and in landscape alike.
+   * Landscape / fullscreen empty board taps deliberately do nothing, so the logo is a real link.
+   */
+  home?: { to: string; onOpen: () => void };
 }) {
   const mod = usePolishedSkinModule(slug);
   const extra = mod?.ROW_EXTRA ?? ['', ''];
@@ -218,6 +225,24 @@ export function PolishedScoreboard({
   }, [poster, mod, slug, nameKey]);
   const round = poster && spec?.splitNums ? splitNums(mat, true) : mat;
   const divisionLine = poster && spec?.splitNums ? splitNums(division, true) : division;
+  const logo = <img className="logo" src="/card-logo.png" alt={t('common:advantage')} />;
+  const homeLogo = home ? (
+    <Link
+      to={home.to}
+      className="logo-home"
+      data-logo-home
+      aria-label={t('timer:controller')}
+      onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        home.onOpen();
+      }}
+    >
+      {logo}
+    </Link>
+  ) : (
+    logo
+  );
   return (
     <div
       ref={rootRef}
@@ -229,13 +254,13 @@ export function PolishedScoreboard({
         <header className="hdr">
           {metal || poster ? (
             <div className="lead">
-              <img className="logo" src="/card-logo.png" alt={t('common:advantage')} />
+              {homeLogo}
               <span className="wm">
                 {t('scoreboard:advantage')}{poster && spec?.wordmarkExtra ? <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: spec.wordmarkExtra }} /> : null}
               </span>
             </div>
           ) : (
-            <img className="logo" src="/card-logo.png" alt={t('common:advantage')} />
+            homeLogo
           )}
           {metal ? <i className="crest" aria-hidden="true" /> : null}
           {poster ? (
