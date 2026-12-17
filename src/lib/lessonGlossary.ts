@@ -44,7 +44,7 @@ function builtCards(): GlossaryBaseCard[] {
   return builtCache;
 }
 
-function cardById(catalog: GlossaryBaseCatalog, id: string): GlossaryBaseCard | null {
+export function cardById(catalog: GlossaryBaseCatalog, id: string): GlossaryBaseCard | null {
   return findBaseCard(catalog, id) ?? findBaseCard({ ...emptyGlossaryBaseCatalog(), cards: builtCards() }, id);
 }
 

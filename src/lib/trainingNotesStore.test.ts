@@ -833,3 +833,45 @@ test('remove detaches a video only from this plan, and a copied plan stays indep
   );
   assert.equal(lessonPlansReferencingClip('clip-sweep', TODAY), true);
 });
+
+test('chosen and skipped glossary terms are stored on the plan, copied, and survive a reload', () => {
+  storage.clear();
+  const plan = emptyPlan();
+  plan.techniques[0].title = 'Armbar from the mount';
+  plan.glossaryTaught = ['gbase.armbar', 'gbase.mount'];
+  plan.glossaryDismissed = ['gbase.grips'];
+  const saved = saveDay(TODAY, plan, TODAY);
+  assert.deepEqual(saved.plan.glossaryTaught, ['gbase.armbar', 'gbase.mount']);
+  assert.deepEqual(saved.plan.glossaryDismissed, ['gbase.grips']);
+  const raw = JSON.parse(localStorage.getItem(TRAINING_NOTES_STORAGE_KEY) ?? '');
+  assert.deepEqual(raw.days[TODAY].plans[0].glossaryTaught, ['gbase.armbar', 'gbase.mount']);
+  assert.deepEqual(raw.days[TODAY].plans[0].glossaryDismissed, ['gbase.grips']);
+  const again = loadTrainingNotes(TODAY);
+  assert.deepEqual(again.glossaryTaught, ['gbase.armbar', 'gbase.mount']);
+  assert.equal(again.techniques[0].title, 'Armbar from the mount', 'the text is never changed');
+  const copied = copyPlan(again);
+  assert.deepEqual(copied.glossaryTaught, ['gbase.armbar', 'gbase.mount']);
+  assert.deepEqual(copied.glossaryDismissed, ['gbase.grips']);
+});
+
+test('junk in the stored glossary lists is dropped without flagging the plan, and plans without them load unchanged', () => {
+  storage.clear();
+  const old = emptyPlan();
+  old.intro = 'Old class.';
+  const legacy: Record<string, unknown> = { ...old, glossaryTaught: ['gbase.armbar', 'nope', 3, 'gbase.armbar'], glossaryDismissed: 'bad' };
+  localStorage.setItem(TRAINING_NOTES_STORAGE_KEY, JSON.stringify({ version: 3, days: { [TODAY]: { plans: [legacy] } } }));
+  const loaded = loadTrainingNotes(TODAY);
+  assert.deepEqual(loaded.glossaryTaught, ['gbase.armbar']);
+  assert.equal(loaded.glossaryDismissed, undefined);
+  assert.equal(loaded.intro, 'Old class.');
+
+  storage.clear();
+  const plain: Record<string, unknown> = { ...old };
+  delete plain.glossaryTaught;
+  delete plain.glossaryDismissed;
+  localStorage.setItem(TRAINING_NOTES_STORAGE_KEY, JSON.stringify({ version: 3, days: { [TODAY]: { plans: [plain] } } }));
+  const unchanged = loadTrainingNotes(TODAY);
+  assert.equal(unchanged.intro, 'Old class.');
+  assert.equal(unchanged.glossaryTaught, undefined);
+  assert.equal(unchanged.glossaryDismissed, undefined);
+});

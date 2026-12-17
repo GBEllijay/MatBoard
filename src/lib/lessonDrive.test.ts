@@ -522,3 +522,15 @@ test('Cloud gyms get short Sunday review copy; other gyms keep the Drive wording
   assert.doesNotMatch(OWNER_CLOUD_QUEUE, /Google Drive|Drive file ids/);
   assert.match(OWNER_CLOUD_BODY, /approve, request changes, or reject/);
 });
+
+test('the Drive copy carries the chosen and skipped glossary terms, and omits them when there are none', () => {
+  const plan = emptyPlan();
+  plan.glossaryTaught = ['gbase.armbar'];
+  plan.glossaryDismissed = ['gbase.grips'];
+  const copy = lessonPlanForDrive(plan);
+  assert.deepEqual(copy.glossaryTaught, ['gbase.armbar']);
+  assert.deepEqual(copy.glossaryDismissed, ['gbase.grips']);
+  const bare = lessonPlanForDrive(emptyPlan());
+  assert.equal('glossaryTaught' in bare, false);
+  assert.equal('glossaryDismissed' in bare, false);
+});
