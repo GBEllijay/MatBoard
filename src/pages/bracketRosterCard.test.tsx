@@ -225,7 +225,7 @@ test('Check In toggles a few cards and Fill bracket places only those people', (
   assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in · 0 ready');
   assert.equal(page.host.querySelectorAll('.roster-card__checkin').length, 4);
   clickLabeled(page.host, 'Fill bracket');
-  assert.match(page.host.textContent ?? '', /Check in at least two people to fill the bracket\./);
+  assert.match(page.host.textContent ?? '', /Nobody is checked in yet\./);
   assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/bracket-roster');
   assert.equal(seedSlots(getTournament()).map((id) => slotName(getTournament(), id)).filter(Boolean).length, 0);
 
@@ -398,7 +398,7 @@ test('Ready all and Clear ready sit with the other roster controls and skip a mi
   clickLabeled(page.host, 'Clear check-ins');
   assert.equal(page.host.querySelector('.bracket-roster__checked')?.textContent, '0 checked in · 0 ready');
   clickLabeled(page.host, 'Fill bracket');
-  assert.match(page.host.textContent ?? '', /Check in at least two people to fill the bracket\./);
+  assert.match(page.host.textContent ?? '', /Nobody is checked in yet\./);
   assert.equal(page.host.querySelector('[data-testid="where"]')?.textContent, '/white/bracket-roster');
   clickLabeled(page.host, 'Check in Mat Burns');
   clickLabeled(page.host, 'Check in Kip E. Skape');
@@ -458,6 +458,32 @@ test('Load sample list, import, and Share/Export still move the Bracket Roster',
       input.dispatchEvent(new Event('change', { bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
+    assert.ok(page.host.querySelector('[data-testid="import-preview"]'), 'a picked CSV opens the import preview');
+    assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 15);
+    assert.equal(page.host.textContent?.includes('Mat Burns'), true);
+    const chooseReplace = page.host.querySelector('[data-testid="import-mode-replace"]') as HTMLButtonElement;
+    assert.ok(chooseReplace);
+    await act(async () => {
+      chooseReplace.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 15, 'choosing Replace does not wipe yet');
+    const applyReplace = page.host.querySelector('[data-testid="import-apply"]') as HTMLButtonElement;
+    assert.match(applyReplace?.textContent ?? '', /Replace 15 with 2/);
+    await act(async () => {
+      applyReplace.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 15, 'the first tap only opens the confirm');
+    const dialog = document.querySelector('[data-testid="replace-dialog"]');
+    assert.ok(dialog);
+    assert.match(dialog.textContent ?? '', /Replace 15 competitors with 2\?/);
+    assert.match(dialog.textContent ?? '', /Your current roster will be wiped from this device/);
+    const confirmReplace = dialog.querySelector('[data-testid="replace-confirm"]') as HTMLButtonElement;
+    await act(async () => {
+      confirmReplace.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     assert.equal(page.host.querySelectorAll('[data-testid="bracket-roster-card"]').length, 2);
     assert.match(page.host.textContent ?? '', /Loaded 2 competitors\./);
     assert.equal(page.host.textContent?.includes('Ada Lovelace'), true);
@@ -467,6 +493,9 @@ test('Load sample list, import, and Share/Export still move the Bracket Roster',
     const menu = document.getElementById('bracket-roster-export-menu');
     assert.ok(menu);
     await flushClick(menu, 'Save file');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
     assert.equal(blobs.length, 1);
     const csv = (await blobs[0].text()).replace(/^\uFEFF/, '');
     assert.match(csv, /name,gym,weight,division,age,rank/);
