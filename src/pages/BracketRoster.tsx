@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent 
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { BeltPill } from '../components/BeltPill';
+import { RosterExchange, VisitorCleanup } from '../components/RosterExchange';
 import { WeighInMark } from '../components/BracketBullpenMarks';
 import { RosterIndex } from '../components/rosterCard/RosterIndex';
 import { SubmenuMarks } from '../components/TierHomeMark';
@@ -29,8 +30,10 @@ import {
   emptyEntry,
   formatBracketRosterCsv,
   parseBracketRosterCsv,
+  previewVisitingLineup,
   removeBracketRosterEntry,
   replaceBracketRoster,
+  type VisitingLineupPreview,
   seedWhiteBracketFromRoster,
   sortBracketRoster,
   filterBracketRoster,
@@ -75,6 +78,8 @@ function sortLabel(mode: BracketRosterSort): string {
       return t('brackets:rosterSortWeight');
     case 'age':
       return t('brackets:rosterSortAge');
+    case 'tournament':
+      return t('brackets:rosterSortTournament');
     default:
       return t('brackets:rosterSortFirst');
   }
@@ -87,6 +92,7 @@ export function BracketRosterPage() {
   const [draft, setDraft] = useState<Draft>(blankDraft);
   const [addError, setAddError] = useState('');
   const [fileNote, setFileNote] = useState('');
+  const [preview, setPreview] = useState<VisitingLineupPreview | null>(null);
   const [fillNote, setFillNote] = useState('');
   const fillNoteRef = useRef<HTMLParagraphElement>(null);
   const [readyNote, setReadyNote] = useState('');
@@ -222,21 +228,19 @@ export function BracketRosterPage() {
   const importFile = async (file: File | undefined) => {
     if (!file) return;
     const raw = await file.text();
-    const result = parseBracketRosterCsv(raw);
+    const result = previewVisitingLineup(raw, roster.entries, file.name);
     if (result.error) {
+      setPreview(null);
       setFileNote(result.error);
       return;
     }
     if (!result.entries.length) {
+      setPreview(null);
       setFileNote(t('brackets:noNamedRowsWereInThatFile'));
       return;
     }
-    replaceBracketRoster(result.entries);
-    setReadyNote('');
-    const bits = [t('roster:loadedCompetitors', { count: result.entries.length })];
-    if (result.skipped) bits.push(t('roster:skippedRows', { count: result.skipped }));
-    if (result.truncated) bits.push(t('roster:keptFirst', { count: result.entries.length }));
-    setFileNote(bits.join(' '));
+    setPreview(result);
+    setFileNote('');
     setAddError('');
   };
 
@@ -265,6 +269,7 @@ export function BracketRosterPage() {
       return;
     }
     replaceBracketRoster(result.entries);
+    setPreview(null);
     setReadyNote('');
     setFileNote(t('roster:loadedSample', { count: result.entries.length }));
   };
@@ -337,6 +342,7 @@ export function BracketRosterPage() {
   };
 
   const checkedCount = roster.entries.filter((entry) => entry.checkedIn).length;
+  const visitorsOnRoster = roster.entries.some((entry) => entry.visitor);
   useEffect(() => {
     if (checkedCount >= 2) setFillNote('');
   }, [checkedCount]);
@@ -371,6 +377,21 @@ export function BracketRosterPage() {
       </header>
       <p className="white-roster__lead">
         {t('brackets:namesForAMockTournamentSavedOnThis')}</p>
+
+      <RosterExchange
+        entries={roster.entries}
+        canSend={canSend}
+        preview={preview}
+        onPickFile={() => fileRef.current?.click()}
+        onDismissPreview={() => setPreview(null)}
+        onNote={setFileNote}
+        onApplied={() => {
+          setPreview(null);
+          setRosterSort('tournament');
+          setReadyNote('');
+          setAddError('');
+        }}
+      />
 
       <div className="names-sheet bracket-roster__sheet">
         <div className="names-sheet__chrome">
@@ -469,6 +490,9 @@ export function BracketRosterPage() {
       {roster.entries.length ? (
         <fieldset className="bracket-roster__sortfilter" aria-label={t('brackets:rosterSortFilter')}>
           <legend>{t('brackets:rosterSortFilter')}</legend>
+          <p className="bracket-roster__sort-hint" data-roster-sort-hint>
+            {t('brackets:rosterSortHint')}
+          </p>
           <label className="bracket-roster__pick">
             <span>{t('brackets:rosterSortBy')}</span>
             <select
@@ -786,7 +810,19 @@ export function BracketRosterPage() {
                       </span>
                     ) : null}
                     {entry.division ? <span className="bracket-roster__division">{entry.division}</span> : null}
-                    {entry.gym ? <span className="bracket-roster__team">{entry.gym}</span> : null}
+                    {entry.gym ? (
+                      visitorsOnRoster ? (
+                        <span
+                          className={`bracket-roster__team bracket-roster__gym-chip${entry.visitor ? ' bracket-roster__gym-chip--visitor' : ' bracket-roster__gym-chip--home'}`}
+                          data-testid="gym-chip"
+                          data-visitor={entry.visitor ? 'true' : 'false'}
+                        >
+                          {entry.gym}
+                        </span>
+                      ) : (
+                        <span className="bracket-roster__team">{entry.gym}</span>
+                      )
+                    ) : null}
                     {missedWeight(entry, weighIns) ? (
                       <span className="bracket-roster__missed">
                         <WeighInMark made={false} />
@@ -860,6 +896,7 @@ export function BracketRosterPage() {
             : t('brackets:noCompetitorsYetAddANameOrUpload')}
         </p>
       )}
+      <VisitorCleanup entries={roster.entries} />
       {exportOpen
         ? createPortal(
             <div

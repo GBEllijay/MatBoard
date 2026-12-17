@@ -50,7 +50,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Purchases and access',
     question: 'How much does it cost?',
     paragraphs: [
-      'There are two choices on the purchase page, both billed by card through Stripe: Advantage Unlock, a one-time purchase of US $19.99 that is yours to keep, or Advantage Monthly, US $1.99 per month, which renews automatically each month until you cancel. Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Tax may be added at checkout where the law requires it.',
+      'There are two choices on the purchase page, both sold through Link (Stripe): Advantage Unlock, a one-time purchase of US $19.99 that is yours to keep, or Advantage Monthly, US $1.99 per month, which renews automatically each month until you cancel. Both open the scoreboard, round timer, mock tournament brackets, and Bracket Roster. Tax may be added at checkout where the law requires it.',
     ],
     links: [{ label: 'Buy Advantage', to: '/buy' }],
     keywords: 'price cost buy monthly subscription one-time unlock stripe',
@@ -97,7 +97,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Scoreboard',
     question: 'How do I use voice commands on the round timer?',
     paragraphs: [
-      'Voice commands on the round timer are off until you turn them on. If you turn them on, say "Advantage, start", "Advantage, stop", "Advantage, pause", "Advantage, resume", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
+      'Voice commands on the round timer are off until you turn them on. Turn on Voice commands in the controller. Then say Advantage before each command: "Advantage, start", "Advantage, resume", "Advantage, stop", "Advantage, pause", "Advantage, reset", or "Advantage, next round". Start and resume start the clock when it is paused. Stop and pause pause it when it is running. Reset restores the period on screen. Next round ends the period on screen: a work round goes on to rest, and rest goes straight into the next work round. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
     ],
     keywords: 'voice advantage start stop pause resume reset',
   },
@@ -106,10 +106,10 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Scoreboard',
     question: 'How do I use voice commands on the scoreboard?',
     paragraphs: [
-      'Voice commands on the scoreboard use the same listening switch as the round timer. They are off until you turn them on. On the scoreboard, do not say Advantage first, because advantage is a score. Start with blue or white. Blue is the top name on a bracket card. White is the bottom name.',
-      'Say blue three or white two for points, blue minus two to take points away, blue advantage, blue penalty, blue DQ medical, blue DQ technical, blue win by submission, blue wins by submission, blue submission, or blue wins by sub. Referee decision and points work the same way. The clock does not need a color: timer start, start timer, start, timer stop, stop, time, pause, resume, and timer reset. Time means stop. Say "Combate, fight!" to start the clock and "Parou, stop!" to stop it. The words are matched by how they sound, not only by spelling. A lone fight, combate, or parou does nothing. Timer plus 5 seconds and timer minus 5 seconds change the clock. Scratch that undoes the last change. Reset score clears the scores. Reset match clears the scores and the clock. Next match loads the next unplayed bracket match and leaves the clock stopped. A phrase that names both colors is ignored. The controller shows the last words the phone heard, and whether they were accepted. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
+      'Voice commands on the scoreboard use the same listening switch as the round timer. They are off until you turn them on. Turn on Voice commands in the controller. On the scoreboard, you do not need to say Advantage first. Voice starts, pauses, stops, and resets the match clock.',
+      'Say "start" or "start timer", "stop" or "stop timer", "pause", or "reset timer". Reset timer resets the clock only. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.',
     ],
-    keywords: 'voice blue white points penalty timer scratch scoreboard',
+    keywords: 'voice start stop timer clock scoreboard',
   },
   {
     id: 'do-not-disturb',
@@ -135,9 +135,8 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Phone and browser',
     question: 'Which browser should I use on my phone?',
     paragraphs: [
-      'Advantage is built for Safari on iPhone. That is where we test it first, and that is where it works best.',
+      'Advantage works in any modern browser, including Chrome, Safari, Edge, Firefox and Samsung Internet. Voice commands need a browser with speech recognition, such as Chrome, Edge or Safari.',
       'Add it to your Home Screen once and open it from that icon after that. It opens full screen, like an app, and the scoreboard and timer stay on this phone.',
-      'Other browsers work too. On Android, Chrome is the best fit.',
     ],
     links: [{ label: 'How to add it to your Home Screen', to: '/faq#add-to-home-screen' }],
     keywords: 'iphone ipad ios safari chrome brave firefox best browser which',
@@ -147,7 +146,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
     category: 'Phone and browser',
     question: 'How do I add Advantage to my Home Screen on iPhone?',
     paragraphs: [
-      'Open advantagebjjtimer.com in Safari, in a normal tab (not private). Then follow these steps. After that, open Advantage from the icon instead of a browser tab.',
+      'Open advantagebjjtimer.com in a normal tab (not private). Then follow these steps. After that, open Advantage from the icon instead of a browser tab.',
     ],
     steps: [
       'Tap the Share button (the square with the arrow pointing up).',

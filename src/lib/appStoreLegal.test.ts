@@ -380,7 +380,7 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   const faq = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_FAQ_PATH);
   assert.ok(terms && privacy && faq);
   assert.equal(terms.updated, 'December 8, 2026');
-  assert.equal(privacy.updated, 'December 8, 2026');
+  assert.equal(privacy.updated, 'December 16, 2026');
   assert.equal(faq.updated, undefined);
   assert.equal(faq.sections[0]?.heading, '1. What is this app?');
   assert.deepEqual(terms.sections.map((section) => section.heading), APPLE_TERMS_HEADINGS);
@@ -395,11 +395,11 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   assert.doesNotMatch(fresh, /pages\.dev|\balpha\b|TBD|TODO|\[/i);
 });
 
-const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = 'df825fc1dd481e36cbce3ca0e5e29d2ff98e5b16222e1f00736a1c96a8b53bee';
+const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = 'd9998a71c924b1872e72d08d6055d98b245d79de49ae5812870389d9be3752dd';
 const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
   '/app-store/terms': '0da9f2a4e889db12a89132d1fb6fdd11e37c7aa1bc673deaa4a6763ec90b461c',
-  '/app-store/privacy': '5178e5829c073cc9cfd3d33e732225de9140630821b3cb71c5b1558bf48a30cb',
-  '/app-store/support': '2485c923a9cde2d6d44e1be38c630ffd1bae5aaa33a6eb3bbe4f351e5d44988f',
+  '/app-store/privacy': '74e95941021706fdf1266c4522e1e10c46328c8813c4ff4d0212ca960bfdf0d1',
+  '/app-store/support': '9bc209afb7cef1570b0d6b50ad371947c53374c2b03d4ca24e3dc71093d6d95f',
 };
 
 function sha(value: unknown): string {

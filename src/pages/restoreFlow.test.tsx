@@ -392,6 +392,8 @@ test('signed-in /restore sends the session token without an email field or Turns
 });
 
 test('Set password uses the same emailed code on /restore and points to the alpha sign-in', async () => {
+  // The alpha password step is alpha-site only.
+  window.location.href = 'https://alpha.advantagebjjtimer.com/restore';
   saveRestoreChallenge('pw-challenge');
   respond = (url) =>
     url.includes('/api/login/code')
@@ -437,10 +439,13 @@ test('Set password uses the same emailed code on /restore and points to the alph
   assert.ok(link);
   assert.equal(link.getAttribute('href'), 'https://alpha.advantagebjjtimer.com/');
   unmount(mounted);
+  window.location.href = 'http://localhost/restore';
 });
 
 
 test('signed-in /restore with no stored email shows a Purchase email box in the password step, and Set password works with the same code', async () => {
+  // The alpha password step is alpha-site only.
+  window.location.href = 'https://alpha.advantagebjjtimer.com/restore';
   const token = await sessionPass();
   assert.equal(localStorage.getItem('advantage.restore.sessionEmail.v1'), null, 'no stored purchase email');
   respond = (url) => {
@@ -502,9 +507,12 @@ test('signed-in /restore with no stored email shows a Purchase email box in the 
   assert.ok(host.textContent?.includes('Your password is saved.'));
   assert.equal(localStorage.getItem('advantage.restore.sessionEmail.v1'), 'owner@yahoo.com', 'email remembered for next time');
   unmount(mounted);
+  window.location.href = 'http://localhost/restore';
 });
 
 test('signed-in /restore with a stored purchase email prefills the password-step email box', async () => {
+  // The alpha password step is alpha-site only.
+  window.location.href = 'https://alpha.advantagebjjtimer.com/restore';
   await sessionPass();
   localStorage.setItem('advantage.restore.sessionEmail.v1', 'stored@yahoo.com');
   saveRestoreChallenge('stored-email-challenge');
@@ -534,4 +542,67 @@ test('signed-in /restore with a stored purchase email prefills the password-step
   assert.equal(calls.find((call) => call.url.includes('/api/login/code'))?.body?.email, 'stored@yahoo.com');
   assert.ok(host.textContent?.includes('Your password is saved.'));
   unmount(mounted);
+  window.location.href = 'http://localhost/restore';
+});
+
+test('public website restore asks for the checkout email and code, and hides the alpha password step', async () => {
+  const previous = window.location.href;
+  window.location.href = 'https://advantagebjjtimer.com/restore';
+  try {
+    saveRestoreChallenge('public-challenge');
+    const mounted = await mount(
+      <RestoreAccessPage
+        deps={{
+          fetchConfig: async () => ({ ok: true, siteKey: null, restoreAvailable: false }),
+          loadTurnstile: async () => null,
+        }}
+      />,
+      '/restore',
+    );
+    const { host } = mounted;
+    assert.ok(button(host, 'Confirm'));
+    assert.equal(host.textContent?.includes('Signing in to the alpha site?'), false);
+    assert.equal(host.textContent?.includes('Set password'), false);
+    assert.equal(host.textContent?.includes('Go to the alpha sign-in'), false);
+    assert.equal(host.querySelector('input[name="new-password"]'), null);
+    unmount(mounted);
+  } finally {
+    window.location.href = previous;
+  }
+});
+
+test('/restore shows no alpha wording on the public site, previews, or localhost, and keeps it on the alpha site', async () => {
+  const previous = window.location.href;
+  const deps = {
+    fetchConfig: async () => ({ ok: true, siteKey: null, restoreAvailable: false }),
+    loadTurnstile: async () => null,
+  };
+  const alphaWords = ['Signing in to the alpha site?', 'Set password', 'alpha', 'Open Account'];
+  try {
+    for (const href of [
+      'https://advantagebjjtimer.com/restore',
+      'https://www.advantagebjjtimer.com/restore',
+      'https://matboard.pages.dev/restore',
+      'https://fix-public-copy.matboard.pages.dev/restore',
+      'http://localhost/restore',
+    ]) {
+      window.location.href = href;
+      saveRestoreChallenge('host-challenge');
+      const mounted = await mount(<RestoreAccessPage deps={deps} />, '/restore');
+      const { host } = mounted;
+      assert.ok(button(host, 'Confirm'), href);
+      const text = (host.textContent ?? '').toLowerCase();
+      for (const word of alphaWords) assert.equal(text.includes(word.toLowerCase()), false, `${href}: ${word}`);
+      assert.equal(host.querySelector('input[name="new-password"]'), null, href);
+      unmount(mounted);
+    }
+    window.location.href = 'https://alpha.advantagebjjtimer.com/restore';
+    saveRestoreChallenge('host-challenge');
+    const mounted = await mount(<RestoreAccessPage deps={deps} />, '/restore');
+    assert.ok(mounted.host.textContent?.includes('Signing in to the alpha site?'));
+    assert.ok(button(mounted.host, 'Set password'));
+    unmount(mounted);
+  } finally {
+    window.location.href = previous;
+  }
 });

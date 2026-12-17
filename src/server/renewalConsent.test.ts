@@ -1,20 +1,17 @@
 import { checkoutTestUrl } from './checkoutTestHost.ts';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { handleCheckout, openEditionCheckoutForTests } from './handlers.ts';
 
 // Editions are not sold (owner 2026-12-13); these tests keep the old Stripe wiring covered.
 openEditionCheckoutForTests();
-import {
-  RENEWAL_CONSENT_MONTHLY,
-  WEBSITE_TERMS_OF_USE_URL,
-  checkoutFormFields,
-  createCheckoutSession,
-  isMissingTermsUrlError,
-  renewalConsentCloud,
-  renewalConsentEnabled,
-  type StripeRuntimeEnv,
-} from './stripeCheckout.ts';
+import { checkoutFormFields, createCheckoutSession, type StripeRuntimeEnv } from './stripeCheckout.ts';
+
+// Auto-renewal consent lives on the website Buy page (src/pages/BuyWhite.tsx), not in Stripe
+// Checkout. Stripe Managed Payments is on for the live account and rejects custom_text and
+// consent_collection with HTTP 400, which broke monthly checkout from Dec 13 4:10 PM EST
+// (PR #801). These tests make sure no subscription session ever sends those fields again.
 
 const env: StripeRuntimeEnv = {
   STRIPE_SECRET_KEY: 'sk_test_123',
@@ -76,125 +73,106 @@ function stripeMock(onCreate?: (attempt: number, fields: URLSearchParams) => Res
   return { fetchImpl, posts };
 }
 
-const MISSING_TERMS = () =>
-  new Response(
-    JSON.stringify({
-      error: {
-        message:
-          'You must provide a terms of service URL in your public business details to use `consent_collection.terms_of_service`.',
-      },
-    }),
-    { status: 400 },
+function sessionKeys(fields: URLSearchParams): string[] {
+  return [...fields.keys()];
+}
+
+function assertNoStripeConsent(fields: URLSearchParams) {
+  const bad = sessionKeys(fields).filter(
+    (key) => key.startsWith('custom_text') || key.startsWith('consent_collection') || key.startsWith('managed_payments'),
   );
-
-function assertConsent(fields: URLSearchParams, expected: string) {
-  assert.equal(fields.get('mode'), 'subscription');
-  assert.equal(fields.get('consent_collection[terms_of_service]'), 'required');
-  const message = fields.get('custom_text[terms_of_service_acceptance][message]') ?? '';
-  assert.equal(message, expected);
-  assert.match(message, /renews automatically/);
-  assert.match(message, /cancel/i);
-  assert.match(message, /\[Terms of Use\]\(https:\/\/advantagebjjtimer\.com\/terms\)/);
-  assert.doesNotMatch(message, /Terms of Service|White|Master Carlos|alpha|Gracie/i);
+  assert.deepEqual(bad, [], 'checkout session must not send consent, custom text or Managed Payments fields');
 }
 
-function assertNoConsent(fields: URLSearchParams) {
-  assert.equal(fields.get('mode'), 'payment');
-  assert.equal(fields.get('consent_collection[terms_of_service]'), null);
-  assert.equal(fields.get('custom_text[terms_of_service_acceptance][message]'), null);
-}
-
-test('Advantage Monthly checkout requires the auto-renewal consent checkbox', async () => {
+test('Advantage Monthly checkout body has no custom_text and no consent_collection', async () => {
   const mock = stripeMock();
   const response = await handleCheckout(jsonRequest({ edition: 'white-monthly' }), env, mock.fetchImpl);
   assert.equal(response.status, 200);
   assert.equal(mock.posts.length, 1);
-  assertConsent(mock.posts[0], RENEWAL_CONSENT_MONTHLY);
-  assert.match(RENEWAL_CONSENT_MONTHLY, /\$1\.99 each month/);
-  assert.match(RENEWAL_CONSENT_MONTHLY, /Manage or cancel/);
-  assert.match(RENEWAL_CONSENT_MONTHLY, /advantagebjjtimer\.com\/buy/);
+  const fields = mock.posts[0];
+  assert.equal(fields.get('mode'), 'subscription');
+  assert.equal(fields.get('line_items[0][price]'), 'price_white_monthly');
+  assert.equal(fields.get('metadata[edition]'), 'white-monthly');
+  assert.equal(fields.get('allow_promotion_codes'), 'true');
+  assertNoStripeConsent(fields);
 });
 
-for (const [product, monthly] of [
-  ['media', '$2.99'],
-  ['coach', '$5.99'],
-  ['pro', '$5.99'],
+for (const [product, price] of [
+  ['media', 'price_media_cloud'],
+  ['coach', 'price_instructor_cloud'],
+  ['pro', 'price_pro_cloud'],
 ] as const) {
-  test(`${product} checkout with Advantage Cloud requires the auto-renewal consent checkbox`, async () => {
+  test(`${product} checkout with Advantage Cloud (subscription) has no custom_text and no consent_collection`, async () => {
     const mock = stripeMock();
     const response = await handleCheckout(jsonRequest({ product, cloud: true }), env, mock.fetchImpl);
     assert.equal(response.status, 200, await response.clone().text());
     assert.equal(mock.posts.length, 1);
-    const cents = monthly === '$2.99' ? 299 : 599;
-    assertConsent(mock.posts[0], renewalConsentCloud(cents));
-    assert.ok(renewalConsentCloud(cents).includes(`Advantage Cloud then renews automatically at ${monthly} each month until I cancel.`));
-    assert.match(renewalConsentCloud(cents), /advantageappllc@gmail\.com/);
+    assert.equal(mock.posts[0].get('mode'), 'subscription');
+    assert.ok(mock.posts[0].getAll('line_items[1][price]').includes(price) || mock.posts[0].get('line_items[0][price]') === price);
+    assert.equal(mock.posts[0].get('metadata[cloud]'), '1');
+    assertNoStripeConsent(mock.posts[0]);
   });
 }
 
 for (const product of ['white', 'student', 'coach', 'media', 'pro'] as const) {
-  test(`${product} one-time checkout has no consent checkbox`, async () => {
+  test(`${product} one-time checkout has no consent or custom text`, async () => {
     const mock = stripeMock();
     const response = await handleCheckout(jsonRequest({ product }), env, mock.fetchImpl);
     assert.equal(response.status, 200, await response.clone().text());
     assert.equal(mock.posts.length, 1);
-    assertNoConsent(mock.posts[0]);
+    assert.equal(mock.posts[0].get('mode'), 'payment');
+    assertNoStripeConsent(mock.posts[0]);
   });
 }
 
-test('extra profile one-time checkout has no consent checkbox', async () => {
+test('one-time Advantage checkout body is unchanged (exact fields)', async () => {
   const mock = stripeMock();
-  const response = await handleCheckout(
-    jsonRequest({ product: 'extra-profile' }, '/api/checkout'),
-    env,
-    mock.fetchImpl,
-  );
-  assert.equal(response.status, 200, await response.clone().text());
-  assertNoConsent(mock.posts[0]);
+  const response = await handleCheckout(jsonRequest({ product: 'white' }), env, mock.fetchImpl);
+  assert.equal(response.status, 200);
+  assert.equal(mock.posts.length, 1);
+  const body = Object.fromEntries(mock.posts[0].entries());
+  // clientReferenceId and the return URLs depend on the request; pin everything else.
+  assert.deepEqual(Object.keys(body).sort(), [
+    'allow_promotion_codes',
+    'cancel_url',
+    'customer_creation',
+    'line_items[0][price]',
+    'line_items[0][quantity]',
+    'metadata[product]',
+    'mode',
+    'payment_intent_data[metadata][product]',
+    'success_url',
+  ]);
+  assert.equal(body.mode, 'payment');
+  assert.equal(body['line_items[0][price]'], 'price_white');
+  assert.equal(body['line_items[0][quantity]'], '1');
+  assert.equal(body.customer_creation, 'always');
+  assert.equal(body.allow_promotion_codes, 'true');
 });
 
-test('checkoutFormFields never adds consent to a one-time payment even if asked', () => {
+test('extra profile one-time checkout has no consent or custom text', async () => {
+  const mock = stripeMock();
+  const response = await handleCheckout(jsonRequest({ product: 'extra-profile' }), env, mock.fetchImpl);
+  assert.equal(response.status, 200, await response.clone().text());
+  assert.equal(mock.posts[0].get('mode'), 'payment');
+  assertNoStripeConsent(mock.posts[0]);
+});
+
+test('checkoutFormFields subscription fields have no consent, even if an old caller passes renewalConsent', () => {
   const fields = checkoutFormFields({
-    priceIds: ['price_white'],
-    mode: 'payment',
+    priceIds: ['price_white_monthly'],
+    mode: 'subscription',
     productId: 'advantage-white',
+    edition: 'white-monthly',
     successUrl: 'https://advantagebjjtimer.com/buy?checkout=success',
     cancelUrl: 'https://advantagebjjtimer.com/buy?checkout=cancel',
-    renewalConsent: true,
+    ...({ renewalConsent: true } as object),
   });
-  assertNoConsent(fields);
+  assert.equal(fields.get('mode'), 'subscription');
+  assertNoStripeConsent(fields);
 });
 
-test('STRIPE_RENEWAL_CONSENT=off turns the checkbox off; unset keeps it on', async () => {
-  assert.equal(renewalConsentEnabled({}), true);
-  assert.equal(renewalConsentEnabled({ STRIPE_RENEWAL_CONSENT: 'on' }), true);
-  assert.equal(renewalConsentEnabled({ STRIPE_RENEWAL_CONSENT: ' OFF ' }), false);
-  const mock = stripeMock();
-  const response = await handleCheckout(
-    jsonRequest({ edition: 'white-monthly' }),
-    { ...env, STRIPE_RENEWAL_CONSENT: 'off' },
-    mock.fetchImpl,
-  );
-  assert.equal(response.status, 200);
-  assert.equal(mock.posts[0].get('mode'), 'subscription');
-  assert.equal(mock.posts[0].get('consent_collection[terms_of_service]'), null);
-});
-
-test('if Stripe has no Terms of service URL, subscription checkout retries once without the checkbox', async () => {
-  const mock = stripeMock((attempt, fields) =>
-    attempt === 1 && fields.has('consent_collection[terms_of_service]') ? MISSING_TERMS() : null,
-  );
-  const response = await handleCheckout(jsonRequest({ product: 'pro', cloud: true }), env, mock.fetchImpl);
-  assert.equal(response.status, 200, await response.clone().text());
-  assert.equal(mock.posts.length, 2);
-  assert.equal(mock.posts[0].get('consent_collection[terms_of_service]'), 'required');
-  assert.equal(mock.posts[1].get('consent_collection[terms_of_service]'), null);
-  assert.equal(mock.posts[1].get('custom_text[terms_of_service_acceptance][message]'), null);
-  assert.equal(mock.posts[1].get('mode'), 'subscription');
-  assert.equal(mock.posts[1].get('metadata[cloud]'), '1');
-});
-
-test('other Stripe errors are not retried', async () => {
+test('Stripe errors are passed through and not retried', async () => {
   const mock = stripeMock(() => new Response(JSON.stringify({ error: { message: 'No such price' } }), { status: 400 }));
   const fields = checkoutFormFields({
     priceIds: ['price_white_monthly'],
@@ -206,10 +184,14 @@ test('other Stripe errors are not retried', async () => {
   });
   await assert.rejects(() => createCheckoutSession('sk_test_123', fields, mock.fetchImpl), /No such price/);
   assert.equal(mock.posts.length, 1);
-  const err = Object.assign(new Error('Your card was declined'), { status: 402 });
-  assert.equal(isMissingTermsUrlError(err), false);
 });
 
-test('Terms of Use URL is the website terms page', () => {
-  assert.equal(WEBSITE_TERMS_OF_USE_URL, 'https://advantagebjjtimer.com/terms');
+test('the Stripe checkout code never re-adds consent_collection, custom_text or a Managed Payments opt-out', () => {
+  for (const file of ['./stripeCheckout.ts', './handlers.ts']) {
+    const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /consent_collection/, file);
+    assert.doesNotMatch(source, /custom_text/, file);
+    assert.doesNotMatch(source, /managed_payments/, file);
+    assert.doesNotMatch(source, /STRIPE_RENEWAL_CONSENT/, file);
+  }
 });

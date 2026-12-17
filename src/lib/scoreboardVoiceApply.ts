@@ -12,6 +12,7 @@ import {
   type ScoreboardVoiceMemory,
 } from './scoreboardVoice.ts';
 import { getTournament, nextUnplayedMatchId, type BracketMatchId } from './tournamentStore.ts';
+import { scoreboardVoiceCommandAllowed } from './scoreboardVoiceScope.ts';
 
 /** Last phrase shared across two open scoreboards so one call-out is applied once. */
 export const SCOREBOARD_VOICE_HEARD_KEY = 'matboard.scoreboardVoice.heard.v1';
@@ -135,6 +136,8 @@ export function handleScoreboardTranscript(
   }
   const command = parseScoreboardVoice(transcript);
   if (!command) return heard('Ignored: not a command');
+  // Public build: scoreboard voice only starts, pauses, stops, and resets the clock.
+  if (!scoreboardVoiceCommandAllowed(command.kind)) return heard('Ignored: not a command');
   if (memory && memory.phrase === phrase && now - memory.at < SCOREBOARD_VOICE_DEBOUNCE_MS) {
     return heard('Ignored: repeated');
   }

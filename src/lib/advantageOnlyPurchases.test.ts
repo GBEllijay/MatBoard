@@ -93,9 +93,11 @@ test('matboard.pages.dev is the public face, not the full alpha app', async () =
   const gate = { PUBLIC_HOST_GATE: 'on' };
   const blocked = await handleHostGate(new Request('https://matboard.pages.dev/student'), gate, next);
   assert.equal(blocked.status, 404);
-  const invite = await handleHostGate(new Request('https://matboard.pages.dev/account'), gate, next);
+  const purchaseAccount = await handleHostGate(new Request('https://matboard.pages.dev/account'), gate, next);
+  assert.equal(purchaseAccount.status, 200);
+  const invite = await handleHostGate(new Request('https://matboard.pages.dev/account?invite=abc'), gate, next);
   assert.equal(invite.status, 302);
-  assert.equal(invite.headers.get('location'), 'https://alpha.advantagebjjtimer.com/account');
+  assert.equal(invite.headers.get('location'), 'https://alpha.advantagebjjtimer.com/account?invite=abc');
   for (const path of ['/', '/buy', '/backup', '/support', '/terms', '/privacy', '/restore']) {
     const ok = await handleHostGate(new Request(`https://matboard.pages.dev${path}`), gate, next);
     assert.equal(ok.status, 200, path);

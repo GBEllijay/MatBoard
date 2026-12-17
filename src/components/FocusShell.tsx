@@ -27,6 +27,9 @@ export function FocusShell({
   summaryTitle,
   summaryText,
   summaryExtra,
+  summaryFull = false,
+  summaryKind,
+  actions,
   hide,
   tabs,
   initialTab,
@@ -44,6 +47,12 @@ export function FocusShell({
   summaryText: string;
   /** Optional line under the step notes, such as the step's glossary card. */
   summaryExtra?: ReactNode;
+  /** Show the whole note with no cut and no Show more button. */
+  summaryFull?: boolean;
+  /** Small label above the note title, such as "Technique / Drill 1". */
+  summaryKind?: string;
+  /** Optional row under the header, such as an Edit plan button. */
+  actions?: ReactNode;
   hide: ReactNode;
   tabs: readonly FocusTab[];
   initialTab?: string;
@@ -61,7 +70,8 @@ export function FocusShell({
   const active = tabs.some((item) => item.id === tab) ? tab : first;
   const panel = tabs.find((item) => item.id === active)?.panel ?? null;
   const preview = notesPreview(summaryText);
-  const body = summaryOpen || !preview.clipped ? summaryText.trim() : preview.text;
+  const clipped = preview.clipped && !summaryFull;
+  const body = summaryOpen || !clipped ? summaryText.trim() : preview.text;
 
   return (
     <div className="focus-shell" data-focus-shell="">
@@ -84,6 +94,7 @@ export function FocusShell({
           </div>
         ) : null}
       </header>
+      {actions ? <div className="focus-shell__actions" data-focus-actions="">{actions}</div> : null}
       <div className="focus-shell__body">
         <div className="focus-shell__player">{player}</div>
         <div className="focus-shell__step" role="group" aria-label="Class order">
@@ -113,9 +124,10 @@ export function FocusShell({
             {hide}
           </div>
           <div className="focus-shell__summary">
+            {summaryKind ? <p className="focus-shell__summary-kind" data-focus-summary-kind="">{summaryKind}</p> : null}
             <h2 className="focus-shell__summary-title">{summaryTitle}</h2>
-            {body ? <p className="focus-shell__summary-text">{body}</p> : <p className="focus-shell__summary-text">No notes yet.</p>}
-            {preview.clipped ? (
+            {body ? <p className={summaryFull ? 'focus-shell__summary-text focus-shell__summary-text--full' : 'focus-shell__summary-text'}>{body}</p> : <p className="focus-shell__summary-text">No notes yet.</p>}
+            {clipped ? (
               <button type="button" className="btn btn--ghost focus-shell__more-notes" onClick={() => setSummaryOpen((open) => !open)}>
                 {summaryOpen ? 'Show less' : 'Show more'}
               </button>

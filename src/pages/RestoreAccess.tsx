@@ -17,6 +17,7 @@ import { setPasswordWithEmailCode } from '../lib/emailLogin';
 import { requestRestoreCode, readSessionToken, sessionEmailHint } from '../lib/restorePurchase';
 import { readRestoreSessionEmail, rememberRestoreSessionEmail } from '../lib/restoreSessionEmail';
 import { isWhiteRestoreEmail } from '../lib/whiteUnlock';
+import { isAlphaSiteInBrowser } from '../lib/siteHosts';
 
 /** Same minimum as the Account page. */
 const RESTORE_MIN_PASSWORD = 8;
@@ -397,40 +398,44 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               <button className="btn btn--white" type="submit" disabled={pending}>
                 Confirm
               </button>
-              <h3>Signing in to the alpha site?</h3>
-              <p>
-                Use this same code to choose a password. Type the code above, choose a password here, then press Set password.
-              </p>
-              {showPasswordEmailField ? (
-                <label className="buy__field">
-                  <span>Purchase email</span>
-                  <input
-                    type="email"
-                    name="password-email"
-                    autoComplete="email"
-                    inputMode="email"
-                    value={email || readRestoreSessionEmail()}
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                </label>
+              {isAlphaSiteInBrowser() ? (
+                <>
+                <h3>Signing in to the alpha site?</h3>
+                <p>
+                  Use this same code to choose a password. Type the code above, choose a password here, then press Set password.
+                </p>
+                {showPasswordEmailField ? (
+                  <label className="buy__field">
+                    <span>Purchase email</span>
+                    <input
+                      type="email"
+                      name="password-email"
+                      autoComplete="email"
+                      inputMode="email"
+                      value={email || readRestoreSessionEmail()}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  </label>
+                ) : null}
+                <SecretField
+                  label="New password (8 or more characters)"
+                  name="new-password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={setNewPassword}
+                />
+                <SecretField
+                  label="New password again"
+                  name="confirm-password"
+                  autoComplete="new-password"
+                  value={newPasswordAgain}
+                  onChange={setNewPasswordAgain}
+                />
+                <button className="btn btn--white" type="button" disabled={pending} onClick={() => void onSetPassword()}>
+                  Set password
+                </button>
+                </>
               ) : null}
-              <SecretField
-                label="New password (8 or more characters)"
-                name="new-password"
-                autoComplete="new-password"
-                value={newPassword}
-                onChange={setNewPassword}
-              />
-              <SecretField
-                label="New password again"
-                name="confirm-password"
-                autoComplete="new-password"
-                value={newPasswordAgain}
-                onChange={setNewPasswordAgain}
-              />
-              <button className="btn btn--white" type="button" disabled={pending} onClick={() => void onSetPassword()}>
-                Set password
-              </button>
             </form>
           ) : null}
           {error ? (
@@ -438,7 +443,7 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               {error}
             </p>
           ) : null}
-          {seatOnly ? (
+          {seatOnly && isAlphaSiteInBrowser() ? (
             <p>
               <Link className="btn btn--white" to="/account?tab=code">
                 Open Account
@@ -450,7 +455,7 @@ export function RestoreAccessPage({ deps = {} }: { deps?: RestoreDeps } = {}) {
               {note}
             </p>
           ) : null}
-          {passwordSaved ? (
+          {passwordSaved && isAlphaSiteInBrowser() ? (
             <p>
               <a className="btn btn--white" href={ALPHA_SIGN_IN_URL}>
                 Go to the alpha sign-in

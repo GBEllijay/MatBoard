@@ -195,7 +195,7 @@ Advantage BJJ Scoreboard, Round Timer, and Mock Tournament Software
 
 Website at https://advantagebjjtimer.com. Advantage App, LLC.
 
-Last updated: December 8, 2026
+Last updated: December 16, 2026
 
 ## 1. Who this Policy covers
 
@@ -213,7 +213,7 @@ The Website is built so that your data stays in the browser where you use it. It
 - Check-in and weigh-in marks you set on roster entries;
 - Mock tournament brackets and bout results you run;
 - Scoreboard names, scores, and the match-clock length;
-- Round-timer settings (including round length, rest, number of rounds, a get-ready countdown, and a warning time), sound choices, and screen choices; and
+- Round-timer settings (including round length, rest, number of rounds, and the 10-second warning), sound choices, and screen choices; and
 - Pictures you choose to use as a timer or scoreboard background. These pictures are saved in this browser on this device only.
 
 Any belt you enter in Bracket Roster is self-reported and is there only to help you organize your roster and brackets. It is not a rank, a certification, or a verification of anyone’s level.
@@ -228,7 +228,7 @@ If you share a file with someone else, or copy it off the device, that share is 
 
 ## 4. Purchases, Restore Purchases, and promotional codes
 
-Paid access is sold on the Website as Advantage Monthly, a US $1.99 monthly auto-renewing subscription, or Advantage Unlock, a US $19.99 one-time purchase. When you buy, Stripe collects your payment details on Stripe’s own checkout. We do not receive or store your full payment-card number. We receive limited purchase information from Stripe so that we can unlock your purchase, restore it later, and provide support. We store a Stripe customer id and a hashed form of your email address; subscription details such as status, price, period end, and cancel flags; and a purchase record with your email address, the Stripe session id, the product, the amount, the currency, and the date. If you create a sign-in account, we also store the account email. We do not store card data.
+Paid access is sold on the Website as Advantage Monthly, a US $1.99 monthly auto-renewing subscription, or Advantage Unlock, a US $19.99 one-time purchase. When you buy, Stripe collects your payment details on Stripe’s own checkout. We do not receive or store your full payment-card number. We receive limited purchase information from Stripe so that we can unlock your purchase, restore it later, and provide support. We store a Stripe customer id and a hashed form of your email address; subscription details such as status, price, period end, and cancel flags; and a purchase record with your email address, the Stripe session id, the product, the amount, the currency, and the date. We do not store card data.
 
 A one-time purchase does not set a cookie.
 
@@ -240,7 +240,7 @@ If you open the display on a second screen, cast, or mirror the scoreboard or ti
 
 ## 6. Permissions and device features
 
-Your browser asks for a permission only when you use the feature that needs it. If you turn on voice commands on the round timer, your browser asks for microphone access. Voice commands are off until you turn them on. If you turn them on, you can say “Advantage, start,” “Advantage, stop,” “Advantage, pause,” “Advantage, resume,” “Advantage, reset,” or “Advantage, next round.” In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio. If you choose a picture for a timer or scoreboard background, your browser asks to read that file, and the picture stays in your browser on your device.
+Your browser asks for a permission only when you use the feature that needs it. If you turn on voice commands on the round timer or the scoreboard, your browser asks for microphone access. Voice commands are off until you turn them on. On the round timer, if you turn them on, you can say “Advantage, start,” “Advantage, stop,” “Advantage, pause,” “Advantage, resume,” “Advantage, reset,” or “Advantage, next round.” On the scoreboard, voice starts, pauses, stops, and resets the match clock. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio. If you choose a picture for a timer or scoreboard background, your browser asks to read that file, and the picture stays in your browser on your device.
 
 ## 7. Our website and the services we use
 
@@ -249,9 +249,9 @@ Our Website is hosted by Cloudflare. Cloudflare hosting may process technical da
 - Cloudflare: hosting, security, and the human check on the restore page (Cloudflare Turnstile).
 - Cloudflare Web Analytics: counts page visits to the Website. It uses no cookies and collects no personal information.
 - Stripe: payments on the Website. Stripe Checkout is hosted by Stripe, so any cookies Stripe uses are on Stripe’s site, not ours.
-- Resend: the email delivery service for the Advantage restore and invite code emails. When you ask to restore a purchase, Resend delivers the one-time code email to the address you entered. Resend processes that email address and the message to deliver it. A restore code expires after 15 minutes.
+- Resend: the email delivery service for the Advantage restore code emails. When you ask to restore a purchase, Resend delivers the one-time code email to the address you entered. Resend processes that email address and the message to deliver it. A restore code expires after 15 minutes.
 
-Local storage and cookies: the Website uses your browser’s local storage for the information in section 2. We use only first-party essential cookies. If you sign in with an email and password, we set a sign-in session cookie, which lasts up to 180 days, and a companion sign-in hint cookie. We also use small cookies that remember access settings for certain pages. A one-time purchase does not set a cookie. We do not use advertising or analytics cookies. You can clear cookies and site data in your browser at any time; if you do, you may need to sign in or restore your purchase again.
+Local storage and cookies: the Website uses your browser’s local storage for the information in section 2. We use only first-party essential cookies. We also use small cookies that remember access settings for certain pages. A one-time purchase does not set a cookie. We do not use advertising or analytics cookies. You can clear cookies and site data in your browser at any time; if you do, you may need to restore your purchase again.
 
 ## 8. How we use and share information
 
@@ -330,6 +330,14 @@ function Flow({ blocks }: { blocks: LegalFlowBlock[] }) {
   });
 }
 
+/**
+ * Anchor ids for sections other pages link to. /terms#auto-renewal is the "I agree to the Terms
+ * of Use" link on the Buy page Monthly card (TERMS_AUTO_RENEWAL_PATH in src/lib/storefront.ts).
+ */
+const SECTION_ANCHORS: Record<string, string | undefined> = {
+  '6. Auto-renewing subscription': 'auto-renewal',
+};
+
 function LegalBody({ markdown }: { markdown: string }) {
   const doc = parseLegalDocument(markdown);
   return (
@@ -339,7 +347,7 @@ function LegalBody({ markdown }: { markdown: string }) {
       ))}
       {doc.sections.map((section) => (
         <section key={section.heading}>
-          <h3>{section.heading}</h3>
+          <h3 id={SECTION_ANCHORS[section.heading]}>{section.heading}</h3>
           <Flow blocks={section.blocks} />
         </section>
       ))}
@@ -373,7 +381,7 @@ Notice address: Advantage App, LLC, 81 Ward Lane, STE 7, Ellijay, GA 30540
 
 ## What you can buy
 
-Paid access on the website is sold in two ways, billed by card through Stripe:
+Paid access on the website is sold in two ways through Link (Stripe):
 
 - Advantage Unlock: a one-time purchase of US $19.99, yours to keep; or
 - Advantage Monthly: US $1.99 per month, which renews automatically each month until you cancel.

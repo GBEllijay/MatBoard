@@ -334,6 +334,26 @@ export const APP_STORE_FAQ: LegalDoc = {
           type: 'p',
           text: 'Skip rest: “Skip rest on Advantage”, “Skip rest in Advantage”, “Skip the rest on Advantage”, “Skip the rest in Advantage”. During rest, Skip rest starts the next work round. During a work round, Skip rest leaves the clock.',
         },
+        {
+          type: 'p',
+          text: 'Siri also runs the scoreboard match clock. These phrases control only the match clock, never scoring.',
+        },
+        {
+          type: 'p',
+          text: 'Start the match clock: “Start the scoreboard clock on Advantage”, “Start the scoreboard clock in Advantage”, “Start the match on Advantage”, “Start the match in Advantage”, “Resume the scoreboard clock on Advantage”, “Resume the scoreboard clock in Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Pause or stop the match clock: “Pause the scoreboard clock on Advantage”, “Pause the scoreboard clock in Advantage”, “Stop the scoreboard clock on Advantage”, “Stop the scoreboard clock in Advantage”, “Pause the match on Advantage”, “Pause the match in Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Reset the match clock: “Reset the scoreboard clock on Advantage”, “Reset the scoreboard clock in Advantage”.',
+        },
+        {
+          type: 'p',
+          text: 'Add or remove time: “Add one second on Advantage”, “Add five seconds on Advantage”, “Add ten seconds on Advantage”, “Remove one second on Advantage”, “Remove five seconds on Advantage”, “Remove ten seconds on Advantage”, and the same with “in Advantage”. “Add one”, “Add five”, “Add ten”, “Remove one”, “Remove five”, and “Remove ten” on or in Advantage work too.',
+        },
       ],
     },
     {
@@ -406,7 +426,7 @@ export const APP_STORE_SUPPORT: LegalDoc = {
         },
         {
           type: 'p',
-          text: 'The App requires an iPhone running iOS 17 or later, or an iPad running iPadOS 17 or later. During a rest period, Skip rest on the round timer and on the controller starts the next work round. Siri phrases for Start, Pause, Resume, Reset, Stop, and Next round are in the FAQ. They register after the app is opened once following install or an update.',
+          text: 'The App requires an iPhone running iOS 17 or later, or an iPad running iPadOS 17 or later. During a rest period, Skip rest on the round timer and on the controller starts the next work round. Siri controls the timers: the round timer (Start, Pause, Resume, Reset, Stop, Next round, and Skip rest) and the scoreboard match clock (start, pause, resume, stop, reset, and add or remove one, five, or ten seconds). Siri never scores points, advantages, or penalties. The Siri phrases for both timers are in the FAQ. They register after the app is opened once following install or an update.',
         },
         {
           type: 'p',

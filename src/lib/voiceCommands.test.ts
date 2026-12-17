@@ -609,7 +609,7 @@ test('the preference is in the Pro backup, and the timer pages mount the session
   assert.match(read('./trainingStore.ts'), /export function advanceTrainingPeriod/);
   assert.doesNotMatch(listen, /localStorage|fetch\(|sendBeacon|XMLHttpRequest/);
   const privacyCopy = read('../pages/websiteLegalCopy.tsx');
-  assert.match(privacyCopy, /If you turn on voice commands on the round timer, your browser asks for microphone access/);
+  assert.match(privacyCopy, /If you turn on voice commands on the round timer or the scoreboard, your browser asks for microphone access/);
   assert.match(privacyCopy, /Advantage never records or stores audio/);
   assert.match(read('../pages/privacyOnMain.tsx'), /WebsitePrivacyBody/);
   assert.match(read('../pages/Privacy.tsx'), /PrivacyPageOnMain/);

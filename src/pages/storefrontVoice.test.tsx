@@ -339,3 +339,114 @@ test('the monthly note uses the same dark pill class as the one-time fine print'
     installGlobal('fetch', previous);
   }
 });
+
+test('an unlocked browser sees Unlocked on this device links instead of Buy Advantage', () => {
+  localStorage.clear();
+  localStorage.setItem('advantage.whiteUnlocked', '1');
+  const page = mount(<StorefrontPage />);
+  try {
+    const host = page.host;
+    // Hero headline and layout stay. Only the two Buy Advantage buttons change.
+    assert.equal(host.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
+    assert.equal(host.querySelector('.sf-win-buy-product')?.textContent, 'Buy Advantage.');
+    const buys = [...host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) {
+      assert.equal(link.getAttribute('href'), '/white');
+      assert.equal(link.textContent, 'Unlocked on this device');
+      assert.doesNotMatch(link.textContent ?? '', /Buy Advantage/);
+    }
+    assert.equal(host.querySelectorAll('a.sfh-buy[href="/buy"]').length, 0);
+  } finally {
+    page.done();
+    localStorage.clear();
+  }
+});
+
+test('a locked browser still sees both Buy Advantage buttons', () => {
+  localStorage.clear();
+  const page = mount(<StorefrontPage />);
+  try {
+    const buys = [...page.host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) {
+      assert.equal(link.getAttribute('href'), STOREFRONT_BUY_PATH);
+      assert.match(link.textContent ?? '', /Buy Advantage/);
+    }
+  } finally {
+    page.done();
+  }
+});
+
+test('a one-time unlocked browser hides the monthly subscription and the one-time line', () => {
+  localStorage.clear();
+  localStorage.setItem('advantage.whiteUnlocked', '1');
+  localStorage.setItem('advantage.whiteBilling', 'onetime');
+  const page = mount(<StorefrontPage />);
+  try {
+    const host = page.host;
+    const buys = [...host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) {
+      assert.equal(link.getAttribute('href'), '/white');
+      assert.equal(link.textContent, 'Unlocked on this device');
+    }
+    assert.equal(host.querySelectorAll('[data-testid="monthly-subscribe"]').length, 0);
+    assert.equal(host.querySelectorAll('.sfh-or').length, 0);
+    assert.equal(
+      [...host.querySelectorAll('p.sfh-fine')].filter((el) => el.textContent === 'One-time purchase. Yours to keep.').length,
+      0,
+    );
+    assert.equal(host.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
+    assert.equal(host.querySelector('.sf-win-buy-product')?.textContent, 'Buy Advantage.');
+  } finally {
+    page.done();
+    localStorage.clear();
+  }
+});
+
+test('an unlocked browser with no saved billing is treated as the one-time purchase', () => {
+  localStorage.clear();
+  localStorage.setItem('advantage.whiteUnlocked', '1');
+  const page = mount(<StorefrontPage />);
+  try {
+    const host = page.host;
+    assert.equal(host.querySelectorAll('[data-testid="monthly-subscribe"]').length, 0);
+    assert.equal(host.querySelectorAll('.sfh-or').length, 0);
+    const buys = [...host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) assert.equal(link.textContent, 'Unlocked on this device');
+  } finally {
+    page.done();
+    localStorage.clear();
+  }
+});
+
+test('an active monthly subscription shows subscription is active and offers the one-time purchase', () => {
+  localStorage.clear();
+  localStorage.setItem('advantage.whiteUnlocked', '1');
+  localStorage.setItem('advantage.whiteBilling', 'monthly');
+  const page = mount(<StorefrontPage />);
+  try {
+    const host = page.host;
+    const buys = [...host.querySelectorAll('a.sfh-buy')];
+    assert.equal(buys.length, 2);
+    for (const link of buys) {
+      assert.equal(link.getAttribute('href'), '/buy');
+      assert.match(link.textContent ?? '', /One-time purchase\. Yours to keep\./);
+      assert.match(link.textContent ?? '', /\$19\.99/);
+      assert.doesNotMatch(link.textContent ?? '', /Unlocked on this device/);
+    }
+    const active = [...host.querySelectorAll('[data-testid="monthly-active"]')];
+    assert.equal(active.length, 2);
+    for (const bar of active) {
+      assert.equal(bar.textContent, 'Subscription is active');
+      assert.equal(bar.classList.contains('sfh-monthly'), true);
+    }
+    assert.equal(host.querySelectorAll('[data-testid="monthly-subscribe"]').length, 0);
+    assert.equal(host.querySelectorAll('.sfh-or').length, 0);
+  } finally {
+    page.done();
+    localStorage.clear();
+  }
+});

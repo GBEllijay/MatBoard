@@ -62,3 +62,11 @@ test('the website footer links Support, and hides Account once the public gate i
   assert.match(footer, /isPublicHostGateInBrowser\(\) \? null : <Link to="\/account">/);
   assert.match(footer, /IOS_WHITE_BUNDLE \? null : <Link to="\/support">/);
 });
+
+test('website Support says paid access is sold through Link (Stripe), not billed by card through Stripe', () => {
+  const text = markdown('WEB_SUPPORT_MARKDOWN');
+  assert.ok(text.includes('Paid access on the website is sold in two ways through Link (Stripe):'));
+  assert.doesNotMatch(text, /billed by card through Stripe/i);
+  assert.doesNotMatch(markdown('WEB_TERMS_MARKDOWN'), /billed by card through Stripe/i);
+  assert.doesNotMatch(markdown('WEB_PRIVACY_MARKDOWN'), /billed by card through Stripe/i);
+});

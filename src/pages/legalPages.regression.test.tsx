@@ -127,11 +127,11 @@ const WEB_PRIVACY_HEADINGS = [
 const APPLE_TERMS_HEADINGS = WEB_TERMS_HEADINGS.map((heading) => heading.replace('Website', 'App'));
 const APPLE_PRIVACY_HEADINGS = WEB_PRIVACY_HEADINGS.map((heading) => heading.replace('Website', 'App'));
 
-function assertLegalPage(host: HTMLElement, markdown: string, expectedHeadings: string[], mode: 'all' | 'sections') {
+function assertLegalPage(host: HTMLElement, markdown: string, expectedHeadings: string[], mode: 'all' | 'sections', updated = 'December 8, 2026') {
   assert.deepEqual(headings(host), expectedHeadings);
   assert.equal(letters(articleBody(host)), letters(legalPlain(markdown, mode)));
   assert.doesNotMatch(host.querySelector('.legal')?.textContent ?? '', BANNED);
-  assert.match(host.textContent ?? '', /Last updated: December 8, 2026/);
+  assert.ok((host.textContent ?? '').includes(`Last updated: ${updated}`), `Last updated: ${updated}`);
   assert.doesNotMatch(host.querySelector('.legal')?.textContent ?? '', /no free trial/i);
   assert.doesNotMatch(host.querySelector('.legal')?.textContent ?? '', /name, belt, team, note/);
 }
@@ -147,7 +147,7 @@ test('website terms and privacy render the approved text, and the footer links s
   for (const item of cases) {
     setWindowUrl(item.url);
     const page = mount(item.node);
-    assertLegalPage(page.host, item.markdown, [...item.headings], 'all');
+    assertLegalPage(page.host, item.markdown, [...item.headings], 'all', item.name === 'privacy-main' ? 'December 16, 2026' : 'December 8, 2026');
     assert.doesNotMatch(page.host.textContent ?? '', BANNED, item.name);
     const links = hrefs(page.host);
     assert.ok(links.includes('/terms'), item.name);
@@ -184,7 +184,7 @@ test('the App Store terms and privacy pages render the Apple text, and the iPhon
   unmount(terms);
 
   const privacy = mount(<AppStorePrivacyPage />);
-  assertLegalPage(privacy.host, APPLE_PRIVACY_MARKDOWN, APPLE_PRIVACY_HEADINGS, 'sections');
+  assertLegalPage(privacy.host, APPLE_PRIVACY_MARKDOWN, APPLE_PRIVACY_HEADINGS, 'sections', 'December 16, 2026');
   assert.doesNotMatch(privacy.host.textContent ?? '', BANNED);
   const privacyLinks = hrefs(privacy.host);
   assert.ok(privacyLinks.includes('/app-store/terms'));

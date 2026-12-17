@@ -13,6 +13,14 @@ export const SCOREBOARD_VOICE_DEBOUNCE_MS = 1200;
 export const SCOREBOARD_VOICE_SWITCH_COPY =
   'Tap the checkbox once. Wait for the blue Listening label, then say the color and the call, such as "blue three" or "white advantage". The clock does not need a color: say timer start, start, time, or pause. Say "Combate, fight!" to start the clock and "Parou, stop!" to stop it. The words are matched by how they sound, not only by spelling. Do not say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
+/**
+ * Public build hint under the scoreboard Voice commands switch. Clock only:
+ * timer start, timer pause, timer stop, timer reset, with no Advantage first.
+ * The alpha tester host keeps SCOREBOARD_VOICE_SWITCH_COPY.
+ */
+export const SCOREBOARD_VOICE_SWITCH_CLOCK_COPY =
+  'Tap the checkbox once. Wait for the blue Listening label, then say start or start timer, stop or stop timer, pause, or reset timer. You do not need to say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+
 export const SCOREBOARD_VOICE_HELP_TITLE = 'Scoreboard';
 
 export const SCOREBOARD_VOICE_HELP_INTRO =
@@ -82,6 +90,18 @@ export const SCOREBOARD_VOICE_HELP: readonly ScoreboardVoiceHelpGroup[] = [
     title: 'Brackets',
     lines: ['next match'],
     note: 'This loads the next unplayed bracket match and leaves the clock stopped.',
+  },
+];
+
+/** Public build instructions: scoreboard voice runs the match clock only. */
+export const SCOREBOARD_VOICE_HELP_CLOCK_INTRO =
+  'On the scoreboard, you do not need to say Advantage first. Voice starts, pauses, stops, and resets the match clock.';
+
+export const SCOREBOARD_VOICE_HELP_CLOCK: readonly ScoreboardVoiceHelpGroup[] = [
+  {
+    title: 'Timer',
+    lines: ['start', 'start timer', 'stop', 'stop timer', 'pause', 'reset timer'],
+    note: 'Reset timer resets the clock only.',
   },
 ];
 

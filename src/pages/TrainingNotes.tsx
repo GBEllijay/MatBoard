@@ -62,6 +62,7 @@ import {
   parallelVideoSlot,
   techniqueTreeLaunchPath,
   lessonVideoHref,
+  lessonEditorPath,
   type LessonSlotRef,
   type LessonTreeCandidate,
 } from '../lib/lessonLinks';
@@ -72,7 +73,6 @@ import {
   focusStepRef,
   focusVideoSteps,
   lessonBlockCopy,
-  notesPreview,
 } from '../lib/focusLayout';
 import {
   OPEN_DRIVE_CLASS_LABEL,
@@ -1263,11 +1263,12 @@ export function TrainingNotesPage() {
                         else setFocusAsideKey(key);
                       }}
                     >
+                      {heading !== rowTitle ? <span className="focus-row__kind" data-focus-row-kind="">{heading}</span> : null}
                       <span className="focus-row__title">{rowTitle}</span>
                       {copy.expected ? <span className="focus-row__time">{copy.expected}</span> : null}
                       {now ? <span className="focus-row__now">Now</span> : null}
                       {copy.water ? <span className="focus-row__chip">Water break</span> : null}
-                      {copy.notes ? <span className="focus-row__notes">{notesPreview(copy.notes).text}</span> : null}
+                      {copy.notes ? <span className="focus-row__notes focus-row__notes--full">{copy.notes.trim()}</span> : null}
                     </button>
                   </li>
                 );
@@ -1351,6 +1352,20 @@ export function TrainingNotesPage() {
             nextDisabled={!resolvedStep || stepCursor >= videoSteps.length - 1}
             summaryTitle={summaryTitle}
             summaryText={summaryCopy.notes}
+            summaryFull
+            summaryKind={summaryBlock && summaryHeading !== summaryTitle ? summaryHeading : undefined}
+            actions={
+              <button
+                type="button"
+                className="btn focus-shell__edit-plan"
+                data-focus-edit-plan=""
+                onClick={() =>
+                  navigate(lessonEditorPath({ search: searchParams.toString(), date: viewKey, today: todayKey, classId: plan.id }))
+                }
+              >
+                Edit plan
+              </button>
+            }
             summaryExtra={summaryTech ? (
               <LessonGlossaryCard
                 techId={`summary-${summaryTech.id}`}

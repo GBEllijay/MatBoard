@@ -51,9 +51,10 @@
   padding-bottom: calc(3.4rem + var(--safe-b, 0px));
 }
 
+/* The skin background stays full-bleed under the docked pill (Build 28); only the bottom
+   score row keeps clear of the pill band (see skin-root.css, --preview-band). */
 html.ios-white .display--polished:not(.play--fs):has(.ios-preview-note--overlay) > .skin-root[data-skin] {
-  bottom: calc(3.2rem + var(--safe-b, 0px));
-  height: auto;
+  --preview-band: 3.2rem;
 }
 
 

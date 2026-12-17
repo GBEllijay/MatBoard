@@ -497,9 +497,29 @@
    and its padding keeps the skin's content below the status bar / Dynamic Island
    (--safe-t) and out of the landscape side Dynamic Island zones (--safe-l / --safe-r).
    Every skin's .sb / .tm is width/height 100%, which is the padded content box. */
+/* Build 28: the root no longer pads for the safe area. That padding shrank every skin's
+   .sb / .tm and left a plain strip of the root colour along the sides and bottom (Brasil's
+   blue line, Woodblock's pale edge, Monster Trackers' purple sides). The root and each skin's
+   background now reach every screen edge. The safe-area room moves inside the skin:
+   scoreboards pad their own .sb (absolute background layers still reach the padding edge of
+   .sb, which is now the screen edge), and round timers keep their portrait translate. */
 .skin-root.skin-root[data-skin] {
   box-sizing: border-box;
-  padding: 0 var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px);
+  padding: 0;
+}
+
+
+/* Build 28: scoreboard content keeps out of the landscape Dynamic Island side zones and the
+   bottom home-indicator zone. Margins on the in-flow rows (not padding on .sb) leave each
+   skin's own padding alone, and the absolute background layers still reach the screen edges.
+   Desktop and TV (--safe-*: 0) are unchanged. */
+.skin-root.skin-root[data-skin] .sb > :not(.skin-deco) {
+  margin-left: var(--safe-l, 0px);
+  margin-right: var(--safe-r, 0px);
+}
+
+.skin-root.skin-root[data-skin] .sb > :not(.skin-deco):last-child {
+  margin-bottom: var(--safe-b, 0px);
 }
 
 /* Phone portrait: the polished scoreboards start their header at their own small top
@@ -528,5 +548,84 @@
 @media (orientation: portrait) {
   .skin-root.skin-root.skin-root[data-skin] .tm > .skin-deco > :is(.crest, .tseal) {
     translate: 0 var(--safe-t, 0px);
+  }
+}
+
+/* Scoreboard top-left Advantage logo is a link to the Controller (portrait and landscape).
+   display: contents keeps the logo itself as the header's flex/grid item, so every skin's
+   logo size, order, and placement stay exactly as before. */
+.skin-root[data-skin] .hdr a.logo-home {
+  display: contents;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iPhone portrait scoreboard digits (Build 28).
+   The score digits were sized from the full screen height (vh), but on an iPhone the top and
+   bottom safe areas (status bar / Dynamic Island, home indicator) and the iOS preview pill
+   make the board shorter, so the digit stayed big inside a shorter score box and its bottom
+   was cut off (Reggae, Kids Arcade, Kids Sticker, Stage, Brasil, Woodblock, Psychedelic,
+   Visionary, and the poster skins Monster Trackers, Dungeon Quest, Creature Anime, Shinobi Anime,
+   Mech Battle). In portrait the number area now takes the space left under the label and the
+   digit is sized from that area (cqh) and the box width (cqi), so it always fits.
+   Landscape, desktop, and TV are unchanged. Heavy Metal and Arcade Fighter already size their
+   digits to their box. */
+@media (orientation: portrait) {
+  .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-height: 0;
+    width: 100%;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+  .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num .digit {
+    font-size: min(84cqh, 78cqi);
+    line-height: 1;
+  }
+  .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num .digit--pair {
+    font-size: min(84cqh, 46cqi);
+  }
+}
+
+/* Monster Trackers (idol-hunters; and Creature Anime, Mech Battle, Shinobi Anime) round timer, phone portrait (Build 28).
+   With the board now full-bleed, the two girls stand on the real screen bottom, and the
+   portrait safe-area move pushes the clock, progress bar, and NEXT line down by the status
+   bar / Dynamic Island inset. On an iPhone the progress bar then crossed the girls' faces and
+   NEXT sat on their torsos (Creature Anime, Mech Battle, and Shinobi Anime had their heads
+   touching NEXT). In portrait the characters are a little shorter (same art, same
+   proportions, same spots), so their heads stay below NEXT. Landscape is unchanged. */
+@media (orientation: portrait) {
+  .skin-root.skin-root.skin-root--poster:is([data-skin='idol-hunters'], [data-skin='creature-anime'], [data-skin='mech-battle'], [data-skin='shinobi-anime']) .tm .mascot {
+    height: 28vh;
+    width: 20vh;
+  }
+}
+
+/* Phone landscape scoreboard digits (Build 28): on a 390px-tall phone a two-digit score (10+)
+   overflowed the bottom of its score box. Same fit as portrait: the number area takes the
+   room under the label and the digit is sized from that area, so it always fits. Tablets,
+   desktop, and TV (taller than 500px) are unchanged. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-height: 0;
+    width: 100%;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+  .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num .digit {
+    font-size: min(84cqh, 78cqi);
+    line-height: 1;
+  }
+  .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num .digit--pair {
+    font-size: min(84cqh, 46cqi);
   }
 }

@@ -9,6 +9,7 @@ import {
 } from '../lib/scoreboardVoiceBanner';
 import { setScoreboardVoiceBoutNavigator } from '../lib/scoreboardVoiceApply';
 import { voiceCommandsOffered, voiceErrorI18nKey, voiceSwitchChecked } from '../lib/voiceCommands';
+import { scoreboardVoiceScoringAllowed } from '../lib/scoreboardVoiceScope.ts';
 import {
   applyVoiceSwitchTap,
   getVoiceUi,
@@ -88,7 +89,9 @@ export function VoiceCommandsField({
         />
         {t('help:voiceCommands')}</label>
       <p id="voice-commands-hint" className="cue-preview-hint">
-        {surface === 'scoreboard' ? t('timer:scoreboardVoiceSwitch') : t('timer:voiceSwitch')}
+        {surface === 'scoreboard'
+          ? t(scoreboardVoiceScoringAllowed() ? 'timer:scoreboardVoiceSwitch' : 'timer:scoreboardVoiceSwitchClock')
+          : t('timer:voiceSwitch')}
       </p>
       {blocked ? (
         <p className="cue-preview-hint" role="status">

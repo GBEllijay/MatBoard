@@ -21,6 +21,7 @@ export const PUBLIC_PAGE_PATHS: readonly string[] = [
   '/training/control',
   '/lite',
   '/restore',
+  '/account',
   '/terms',
   '/privacy',
   '/faq',
@@ -58,4 +59,14 @@ export function isPublicInviteRedirectPath(pathname: string): boolean {
   if (path === '/join/student') return true;
   if (path === '/account') return true;
   return false;
+}
+
+/**
+ * Printed or emailed alpha account links carry a query (invite, tab=code, tab=invite).
+ * A bare /account on the public host is the website purchaser's purchase page.
+ */
+export function publicAccountLinkGoesToAlpha(pathname: string, search: string): boolean {
+  if (normalizePublicPath(pathname) !== '/account') return false;
+  const query = search.startsWith('?') ? search.slice(1) : search;
+  return query.length > 0;
 }
