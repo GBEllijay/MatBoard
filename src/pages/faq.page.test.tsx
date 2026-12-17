@@ -354,7 +354,7 @@ test('signed-out Privacy keeps roster data in the browser and describes the voic
   assert.doesNotMatch(text, /local media choices/);
   assert.doesNotMatch(text, /Apple App Store or Google Play/);
   assert.match(text, /4\. Purchases, Restore Purchases, and promotional codes/);
-  assert.match(text, /If you turn on voice commands on the round timer, your browser asks for microphone access/);
+  assert.match(text, /If you turn on voice commands on the round timer or the scoreboard, your browser asks for microphone access/);
   assert.match(text, /Advantage never records or stores audio/);
   assert.doesNotMatch(text, /Payments and Alpha Requests/);
   assert.doesNotMatch(text, /alpha code|alpha-access|request an alpha/i);

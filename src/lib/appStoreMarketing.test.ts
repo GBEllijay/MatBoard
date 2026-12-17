@@ -49,7 +49,7 @@ const PROOF: Record<string, { file: string; marker: string | RegExp }[]> = {
   timer: [
     { file: 'src/ios/IosBuyPage.tsx', marker: 'Fully Customizable Round Timer' },
     { file: 'src/ios/IosBuyPage.tsx', marker: 'Keep a music app playing while you train.' },
-    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'a get-ready countdown, and a warning time' },
+    { file: 'src/lib/appStoreLegalCopy.ts', marker: 'round length, rest, number of rounds, and the 10-second warning' },
     { file: 'src/lib/appStoreLegal.ts', marker: 'Skip rest appears on the round timer' },
   ],
   brackets: [

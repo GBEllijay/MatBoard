@@ -6,7 +6,7 @@ export function PrivacyPageOnMain() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="December 8, 2026"
+      updated="December 16, 2026"
       related={{ to: '/terms', label: 'Terms of Use' }}
     >
       <WebsitePrivacyBody />
