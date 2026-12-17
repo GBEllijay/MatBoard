@@ -55,6 +55,11 @@ export type BracketRosterEntry = BracketRosterInput & {
   ready: boolean;
   /** Made the recorded weigh-in weight. Missing on older saves. */
   madeWeight: boolean;
+  /**
+   * Merged in from a visiting lineup. Missing or false on older saves, which stay the home roster.
+   * Omitted from storage when false so a roster saved before Roster Exchange still loads.
+   */
+  visitor?: boolean;
 };
 
 export type BracketRosterState = {
@@ -117,7 +122,7 @@ export function normalizeBracketRoster(raw: unknown): BracketRosterState {
     if (seen.has(key)) continue;
     seen.add(key);
     const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : createId();
-    entries.push({
+    const entry: BracketRosterEntry = {
       id,
       name,
       gym: clipField(typeof item.gym === 'string' ? item.gym : ''),
@@ -126,7 +131,10 @@ export function normalizeBracketRoster(raw: unknown): BracketRosterState {
       age: clipField(typeof item.age === 'string' ? item.age : '', 8),
       rank: clipField(typeof item.rank === 'string' ? item.rank : '', 24),
       ...withBullpenFlags(item, readFlag(item.checkedIn)),
-    });
+    };
+    // Older saves have no visitor flag. Missing means home, and we only persist `true`.
+    if (readFlag(item.visitor)) entry.visitor = true;
+    entries.push(entry);
     if (entries.length >= BRACKET_ROSTER_MAX) break;
   }
   return { version: 1, entries };
@@ -231,6 +239,7 @@ export function updateBracketRosterEntry(id: string, input: BracketRosterInput):
     checkedIn: current.checkedIn,
     ready: current.ready && current.checkedIn,
     madeWeight: current.madeWeight,
+    ...(current.visitor ? { visitor: true as const } : {}),
   };
   write({
     version: 1,
@@ -360,6 +369,222 @@ export function replaceBracketRoster(entries: BracketRosterEntry[]): BracketRost
 
 export function clearBracketRoster(): void {
   write({ version: 1, entries: [] });
+}
+
+export type GymCount = { name: string; count: number };
+
+function groupCounts(values: readonly string[]): GymCount[] {
+  const map = new Map<string, GymCount>();
+  for (const value of values) {
+    const name = value.trim();
+    const key = name.toLowerCase();
+    const row = map.get(key);
+    if (row) row.count += 1;
+    else map.set(key, { name, count: 1 });
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en'));
+}
+
+/** Most common non-blank gym, keeping the spelling that appears on the file. */
+export function mostCommonGym(entries: readonly { gym: string }[]): string {
+  return groupCounts(entries.map((entry) => entry.gym)).find((group) => group.name)?.name ?? '';
+}
+
+/** Two letters for the challenge seal. One word uses its first two letters. */
+export function gymInitials(gym: string): string {
+  const words = gym
+    .trim()
+    .split(/\s+/)
+    .filter((word) => /[A-Za-z0-9]/.test(word));
+  if (!words.length) return '';
+  const letter = (word: string) => (word.match(/[A-Za-z0-9]/) ?? [''])[0];
+  if (words.length === 1) {
+    const chars = words[0].match(/[A-Za-z0-9]/g) ?? [];
+    return chars.slice(0, 2).join('').toUpperCase();
+  }
+  return `${letter(words[0])}${letter(words[words.length - 1])}`.toUpperCase();
+}
+
+/** Home gym for the seal: the most common gym among people who are not visitors. */
+export function homeGymName(entries: readonly BracketRosterEntry[]): string {
+  return mostCommonGym(entries.filter((entry) => !entry.visitor));
+}
+
+export type VisitingSummary = {
+  visitors: number;
+  home: number;
+  /** One row per visiting gym. A blank gym is its own row so unnamed visitors still clean up. */
+  gyms: GymCount[];
+};
+
+export function visitingSummary(entries: readonly BracketRosterEntry[]): VisitingSummary {
+  const visitors = entries.filter((entry) => entry.visitor);
+  return {
+    visitors: visitors.length,
+    home: entries.length - visitors.length,
+    gyms: groupCounts(visitors.map((entry) => entry.gym)),
+  };
+}
+
+/**
+ * Checked fighters when anyone is checked in. Otherwise the full roster, which is the backup.
+ * Check-in is not a CSV column. The file stays name,gym,weight,division,age,rank.
+ */
+export function lineupExportPlan(entries: readonly BracketRosterEntry[]): {
+  rows: BracketRosterEntry[];
+  scope: 'checked' | 'full';
+} {
+  const checked = entries.filter((entry) => entry.checkedIn);
+  if (checked.length > 0) return { rows: checked, scope: 'checked' };
+  return { rows: [...entries], scope: 'full' };
+}
+
+export type LineupDuplicate = { name: string; rosterName: string };
+
+export function findLineupDuplicates(
+  incoming: readonly { name: string }[],
+  existing: readonly { name: string }[],
+): LineupDuplicate[] {
+  const have = new Map<string, string>();
+  for (const entry of existing) {
+    const key = nameKey(entry.name);
+    if (key && !have.has(key)) have.set(key, clipName(entry.name));
+  }
+  const found: LineupDuplicate[] = [];
+  const seen = new Set<string>();
+  for (const entry of incoming) {
+    const key = nameKey(entry.name);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const rosterName = have.get(key);
+    if (rosterName) found.push({ name: clipName(entry.name), rosterName });
+  }
+  return found;
+}
+
+export type VisitingLineupPreview = {
+  filename: string;
+  /** Most common gym in the file. Empty when every gym cell is blank. */
+  gym: string;
+  entries: BracketRosterEntry[];
+  skipped: number;
+  truncated: number;
+  error?: string;
+  divisions: GymCount[];
+  belts: GymCount[];
+  duplicates: LineupDuplicate[];
+};
+
+/** Read a visiting CSV without writing the roster. The page confirms add or replace. */
+export function previewVisitingLineup(
+  raw: string,
+  existing: readonly BracketRosterEntry[],
+  filename: string,
+): VisitingLineupPreview {
+  const parsed = parseBracketRosterCsv(raw);
+  const entries = parsed.entries;
+  return {
+    filename,
+    gym: mostCommonGym(entries),
+    entries,
+    skipped: parsed.skipped,
+    truncated: parsed.truncated,
+    error: parsed.error,
+    divisions: groupCounts(entries.map((entry) => entry.division)).filter((group) => group.name),
+    belts: groupCounts(entries.map((entry) => entry.rank)).filter((group) => group.name),
+    duplicates: parsed.error ? [] : findLineupDuplicates(entries, existing),
+  };
+}
+
+function withVisitingGym(gym: string, visitingGym: string): string {
+  return clipField(gym) || clipField(visitingGym);
+}
+
+export type MergeLineupResult = {
+  added: number;
+  duplicates: number;
+  kept: number;
+  total: number;
+};
+
+/**
+ * Keep the home roster. Add names that are not already on it, tagged visitor.
+ * A blank gym cell is filled from the file's visiting gym. Names already here stay home.
+ */
+export function mergeVisitingLineup(
+  incoming: readonly BracketRosterEntry[],
+  visitingGym: string,
+): MergeLineupResult {
+  const have = new Set(state.entries.map((entry) => nameKey(entry.name)));
+  const added: BracketRosterEntry[] = [];
+  let duplicates = 0;
+  for (const entry of incoming) {
+    const name = clipName(entry.name);
+    const key = nameKey(name);
+    if (!key || have.has(key)) {
+      if (key && have.has(key)) duplicates += 1;
+      continue;
+    }
+    if (state.entries.length + added.length >= BRACKET_ROSTER_MAX) break;
+    have.add(key);
+    added.push({
+      id: createId(),
+      name,
+      gym: withVisitingGym(entry.gym, visitingGym),
+      weight: clipField(entry.weight, 24),
+      division: clipField(entry.division, 40),
+      age: clipField(entry.age, 8),
+      rank: clipField(entry.rank, 24),
+      checkedIn: false,
+      ready: false,
+      madeWeight: false,
+      visitor: true,
+    });
+  }
+  const kept = state.entries.length;
+  if (added.length) write({ version: 1, entries: [...state.entries, ...added] });
+  return { added: added.length, duplicates, kept, total: kept + added.length };
+}
+
+/**
+ * Wipe the roster and load the file. Imported people are the new roster, not visitors.
+ * Blank gym cells still fill from the file's visiting gym.
+ */
+export function replaceBracketRosterWithLineup(
+  incoming: readonly BracketRosterEntry[],
+  visitingGym: string,
+): BracketRosterState {
+  const entries: BracketRosterEntry[] = [];
+  const seen = new Set<string>();
+  for (const entry of incoming) {
+    const name = clipName(entry.name);
+    const key = nameKey(name);
+    if (!key || seen.has(key)) continue;
+    if (entries.length >= BRACKET_ROSTER_MAX) break;
+    seen.add(key);
+    entries.push({
+      id: createId(),
+      name,
+      gym: withVisitingGym(entry.gym, visitingGym),
+      weight: clipField(entry.weight, 24),
+      division: clipField(entry.division, 40),
+      age: clipField(entry.age, 8),
+      rank: clipField(entry.rank, 24),
+      checkedIn: false,
+      ready: false,
+      madeWeight: false,
+      visitor: false,
+    });
+  }
+  return replaceBracketRoster(entries);
+}
+
+/** Drop visiting competitors only. The home roster stays, including check-in and belts. */
+export function removeVisitingCompetitors(): { removed: number; kept: number } {
+  const keptEntries = state.entries.filter((entry) => !entry.visitor);
+  const removed = state.entries.length - keptEntries.length;
+  if (removed > 0) write({ version: 1, entries: keptEntries });
+  return { removed, kept: keptEntries.length };
 }
 
 /** RFC-style CSV cell. Quotes only when needed. */

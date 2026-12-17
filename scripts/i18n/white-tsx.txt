@@ -38,6 +38,7 @@ src/components/PlayExitMark.tsx
 src/components/PolishedScoreboard.tsx
 src/components/PolishedTimer.tsx
 src/components/RankChip.tsx
+src/components/RosterExchange.tsx
 src/components/RosterNameField.tsx
 src/components/RoundStartOnlyToggle.tsx
 src/components/RoundTimerInstructions.tsx
