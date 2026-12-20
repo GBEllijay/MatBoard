@@ -141,6 +141,7 @@ export function isPublicAllowedPath(pathname: string): boolean {
     '/api/config',
     '/api/token/refresh',
     '/api/entitlement',
+    '/api/feedback',
     '/api/login/',
     '/api/stripe/webhook',
   ];

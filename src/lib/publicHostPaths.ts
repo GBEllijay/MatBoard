@@ -26,6 +26,7 @@ export const PUBLIC_PAGE_PATHS: readonly string[] = [
   '/privacy',
   '/faq',
   '/support',
+  '/feedback',
   '/backup',
   '/half-off',
   '/editions/white',

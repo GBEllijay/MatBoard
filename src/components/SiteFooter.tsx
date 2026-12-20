@@ -30,6 +30,7 @@ export function SiteFooter({
         <Link to="/privacy">{t('ios:privacyPolicy')}</Link>
         <Link to="/terms">{t('common:termsOfService')}</Link>
         {IOS_WHITE_BUNDLE ? null : <Link to="/support">{tx('Support')}</Link>}
+        {IOS_WHITE_BUNDLE ? null : <Link to="/feedback">{tx('Feature Requests')}</Link>}
       </nav>
       {/* TEMPORARY UPDATE BUTTON — delete this line with src/components/UpdateToLatestButton.tsx */}
       <UpdateToLatestButton />

@@ -123,6 +123,7 @@ export const KNOWN_ROUTE_PATHS: readonly string[] = [
   '/half-off',
   '/faq',
   '/support',
+  '/feedback',
   '/backup',
   '/privacy',
   '/terms',
