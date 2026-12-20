@@ -4887,6 +4887,14 @@ main.tree:has(> .tier-home) > .tree__bar {
   color: var(--white-ink);
 }
 
+/* iOS 1.0.1: the white competitor card showed the browser's default grey placeholder
+   (#757575), which read faint on white. Same dark placeholder as the roster picker. */
+.pad--white input::placeholder {
+  color: #2a3140;
+  -webkit-text-fill-color: #2a3140;
+  opacity: 1;
+}
+
 .pad input:focus {
   outline: 2px solid var(--gold-2);
   border-color: var(--gold);
@@ -7344,6 +7352,31 @@ input[type='file'] {
   }
 }
 
+/* iOS 1.0.1: tablet portrait wider than 820px (iPad 11-inch 834px, iPad Pro 13-inch 1032px)
+   kept the square score tiles, which left large empty bands above and below them inside each
+   competitor panel. Stretch the tiles to fill the panel, the same way phones up to 820px do. */
+@media (min-width: 821px) and (orientation: portrait) and (min-height: 521px) {
+  .display > .bout {
+    min-height: 0;
+    align-self: stretch;
+    align-items: stretch;
+    box-sizing: border-box;
+  }
+
+  .display .bout__scores {
+    min-height: 0;
+    height: 100%;
+    align-items: stretch;
+  }
+
+  .display .score {
+    aspect-ratio: auto;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+}
+
 /* Phone landscape, in-app browsers, and any short viewport: both athletes + timer on screen. */
 @media (orientation: landscape), (max-height: 520px) {
   .display {
@@ -7433,6 +7466,11 @@ input[type='file'] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    /* iOS 1.0.1: the 0.95 line-height above is shorter than the letters, and overflow
+       hidden here cut the tails off g, j, p, q and y. A taller line box holds them.
+       Long names still end in an ellipsis. */
+    line-height: 1.2;
+    padding-bottom: 0.06em;
   }
 
   .bout__who p {
@@ -7447,6 +7485,9 @@ input[type='file'] {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    /* iOS 1.0.1: the name link clips on its own too; give descenders the same room. */
+    padding-top: 0.04em;
+    padding-bottom: 0.14em;
   }
 
   .bout__scores {
