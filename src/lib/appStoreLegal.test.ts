@@ -26,6 +26,8 @@ import {
   ROSTER_QUESTION,
 } from './appStoreFaqAbout.testdata.ts';
 import { bracketRosterExportFilename } from './bracketRosterStore.ts';
+import { APPLE_TERMS_MARKDOWN } from './appStoreLegalCopy.ts';
+import { MOBILE_APP_TERMS_MARKDOWN } from './mobileAppTermsCopy.ts';
 import {
   APP_STORE_DOCS,
   APP_STORE_FAQ,
@@ -128,9 +130,9 @@ test('app-store legal copy does not use banned product or billing names', () => 
   }
 });
 
-test('app-store legal pages only link to other app-store pages, mailto, or Apple', () => {
+test('app-store legal pages only link to other app-store pages, mailto, Apple, or Google Play', () => {
   const allowed = new RegExp(
-    String.raw`^(mailto:${APP_STORE_SUPPORT_EMAIL.replaceAll('.', '\\.')}|https://apps\.apple\.com/|https://reportaproblem\.apple\.com/?|https://support\.apple\.com/?|https://www\.apple\.com/legal/|https://advantagebjjtimer\.com/app-store/|/app-store/)`,
+    String.raw`^(mailto:${APP_STORE_SUPPORT_EMAIL.replaceAll('.', '\\.')}|https://apps\.apple\.com/|https://reportaproblem\.apple\.com/?|https://support\.apple\.com/?|https://www\.apple\.com/legal/|https://play\.google\.com/store/account/subscriptions$|https://support\.google\.com/googleplay$|https://advantagebjjtimer\.com/app-store/|/app-store/)`,
   );
   const hrefs = new Set<string>();
   const plain = allAppStoreLegalText();
@@ -153,6 +155,8 @@ test('the rest of the site does not link to /app-store pages', () => {
     'src/lib/appStoreLegal.ts',
     'src/lib/appStoreLegal.test.ts',
     'src/lib/appStoreLegalCopy.ts',
+    // The website Terms text for the App Store and Google Play apps names the /app-store/support page.
+    'src/lib/mobileAppTermsCopy.ts',
     'src/pages/AppStoreLegal.tsx',
     'src/pages/appStoreLegal.css',
     'src/pages/legalPages.regression.test.tsx',
@@ -379,7 +383,8 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
   const privacy = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_PRIVACY_PATH);
   const faq = APP_STORE_DOCS.find((doc) => doc.path === APP_STORE_FAQ_PATH);
   assert.ok(terms && privacy && faq);
-  assert.equal(terms.updated, 'December 8, 2026');
+  // The website /app-store/terms now covers the App Store and Google Play apps (December 19, 2026).
+  assert.equal(terms.updated, 'December 19, 2026');
   assert.equal(privacy.updated, 'December 16, 2026');
   assert.equal(faq.updated, undefined);
   assert.equal(faq.sections[0]?.heading, '1. What is this app?');
@@ -397,7 +402,8 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
 
 const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = 'd9998a71c924b1872e72d08d6055d98b245d79de49ae5812870389d9be3752dd';
 const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
-  '/app-store/terms': '0da9f2a4e889db12a89132d1fb6fdd11e37c7aa1bc673deaa4a6763ec90b461c',
+  // Website /app-store/terms: App Store + Google Play text, updated December 19, 2026.
+  '/app-store/terms': '9034ab2b1af3b255f66b23a8e6e6508527d29d85a22a46810e28069d58a0e6f1',
   '/app-store/privacy': '74e95941021706fdf1266c4522e1e10c46328c8813c4ff4d0212ca960bfdf0d1',
   '/app-store/support': '9bc209afb7cef1570b0d6b50ad371947c53374c2b03d4ca24e3dc71093d6d95f',
 };
@@ -591,5 +597,44 @@ test('App Store FAQ 19 is the optional penalty ladder, after Do Not Disturb', ()
     assert.equal(q in bags['es-ES'], false);
     assert.equal(a0 in bags['es-ES'], false);
     assert.equal(a1 in bags['es-ES'], false);
+  }
+});
+
+/**
+ * The iPhone and Android app bundles keep the approved Apple-only Terms text
+ * (December 8, 2026). Only the website /app-store/terms uses the combined text.
+ */
+test('the app bundles keep the approved Apple-only Terms, and the website Terms add Google Play', () => {
+  assert.equal(
+    createHash('sha256').update(APPLE_TERMS_MARKDOWN).digest('hex'),
+    '09ebe51a3360ed3221b4154cd68ee7c6c3338182d82f50621a191e31b58bd714',
+    'Apple-only Terms text changed',
+  );
+  assert.match(APPLE_TERMS_MARKDOWN, /Last updated: December 8, 2026/);
+  assert.doesNotMatch(APPLE_TERMS_MARKDOWN, /Google Play|Android/);
+
+  const legal = readFileSync(join(root, 'src/lib/appStoreLegal.ts'), 'utf8');
+  assert.match(legal, /const APP_STORE_TERMS_MARKDOWN = IOS_WHITE_BUNDLE \? APPLE_TERMS_MARKDOWN : MOBILE_APP_TERMS_MARKDOWN;/);
+  assert.match(legal, /appleLegalDoc\(\s*APP_STORE_TERMS_MARKDOWN,/);
+
+  // The website text keeps the approved Apple sentences and adds the Google Play coverage.
+  assert.match(MOBILE_APP_TERMS_MARKDOWN, /Last updated: December 19, 2026/);
+  for (const sentence of [
+    'The App is the iPhone and iPad application offered on the Apple App Store.',
+    'Purchases are for the Apple ID that bought them and are not shared with a Family Sharing group.',
+    'Paid access to the App is sold only as Apple in-app purchases, in two ways:',
+    'Email: advantageappllc@gmail.com',
+    'Address: 81 Ward Lane, Suite 7, Ellijay, GA 30540',
+  ]) {
+    assert.ok(MOBILE_APP_TERMS_MARKDOWN.includes(sentence), sentence);
+  }
+  for (const sentence of [
+    'The App is also the Android phone and tablet application offered on Google Play.',
+    'In the Google Play app, paid access is sold only as Google Play in-app purchases',
+    'https://play.google.com/store/account/subscriptions',
+    'Refunds for purchases made through Google Play are handled by Google Play',
+    'In the Android app, if you reinstall the App or use it on another Android device signed in with the same Google account, use Restore Purchases',
+  ]) {
+    assert.ok(MOBILE_APP_TERMS_MARKDOWN.includes(sentence), sentence);
   }
 });

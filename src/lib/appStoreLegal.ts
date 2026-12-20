@@ -2,6 +2,15 @@
 
 import { legalUpdated, parseLegalDocument } from './legalMarkdown.ts';
 import { APPLE_PRIVACY_MARKDOWN, APPLE_TERMS_MARKDOWN } from './appStoreLegalCopy.ts';
+import { MOBILE_APP_TERMS_MARKDOWN } from './mobileAppTermsCopy.ts';
+import { IOS_WHITE_BUNDLE } from './iosBundleFlag.ts';
+
+/**
+ * The website at /app-store/terms shows the Terms that cover both the Apple App Store app
+ * and the Google Play app. The iPhone and Android app bundles keep the approved Apple-only
+ * text (the Android build then swaps Apple wording for Google Play wording).
+ */
+const APP_STORE_TERMS_MARKDOWN = IOS_WHITE_BUNDLE ? APPLE_TERMS_MARKDOWN : MOBILE_APP_TERMS_MARKDOWN;
 
 export const APP_STORE_TERMS_PATH = '/app-store/terms';
 export const APP_STORE_PRIVACY_PATH = '/app-store/privacy';
@@ -116,7 +125,7 @@ function appleLegalDoc(
 }
 
 export const APP_STORE_TERMS: LegalDoc = appleLegalDoc(
-  APPLE_TERMS_MARKDOWN,
+  APP_STORE_TERMS_MARKDOWN,
   APP_STORE_TERMS_PATH,
   'Terms of Use',
   [
