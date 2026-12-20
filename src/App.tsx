@@ -1,6 +1,7 @@
 import { CAMERA_HREF, CAMERA_PATH, cameraWindowOpen } from './lib/pdCamera';
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { CanonicalLink } from './components/CanonicalLink';
 import { HeaderAccount } from './components/HeaderAccount';
 import { PreviewWhiteBadge } from './components/PreviewWhiteBadge';
 import { InviteHandoffAccept } from './components/InviteHandoffAccept';
@@ -522,6 +523,7 @@ export default function App() {
 
   return (
     <IndexCardProvider>
+    <CanonicalLink />
     {appStoreLegal ? null : (
       <>
         <HeaderAccount />
