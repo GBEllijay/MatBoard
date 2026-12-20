@@ -121,10 +121,12 @@ test('the rest of the hero card is unchanged', () => {
   assert.ok(text);
   assert.deepEqual(
     [...text.children].map((el) => el.className.split(' ')[0]),
-    ['sfh-brand', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
+    ['sfh-brand', 'sfh-appstore', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
   );
-  // Owner (Dec 13 2026): the Coming soon App Store line is off until Apple approves.
-  assert.equal(text.querySelector('.sfh-appstore'), null);
+  // Dec 19 2026: Advantage 1.0 is released, so the top spot shows the live App Store badge.
+  const topBadge = text.querySelector('.sfh-appstore');
+  assert.equal(topBadge?.getAttribute('data-appstore-spot'), 'live');
+  assert.equal(topBadge?.getAttribute('href'), 'https://apps.apple.com/app/id6838547390');
   assert.equal(text.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');
   assert.equal(
     text.querySelector('.sfh-lead')?.textContent,
@@ -149,7 +151,7 @@ test('every Coming soon text on the homepage is unchanged', async () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
   assert.equal(STOREFRONT_MONTHLY_SOON, 'Coming soon');
-  assert.equal(page.host.querySelector('.sfh-appstore'), null);
+  assert.equal(page.host.querySelector('.sfh-appstore')?.getAttribute('data-appstore-spot'), 'live');
   const soon = [...page.host.querySelectorAll('.sfh-store-soon')];
   assert.equal(soon.length, 0);
   for (const el of soon) assert.equal(el.textContent, 'Coming soon');
@@ -183,10 +185,11 @@ test('every existing homepage control still renders and points where it did', ()
     assert.match(link.textContent ?? '', /Buy Advantage/);
   }
   assert.ok(host.querySelector('[data-testid="monthly-subscribe"]'));
-  // Store badges are off until APP_STORE_LISTING_URL is set; the buy buttons stay.
+  // Dec 19 2026: APP_STORE_LISTING_URL is live, so each store row shows the live App Store badge.
   const stores = [...host.querySelectorAll('a.sfh-store')];
-  assert.equal(stores.length, 0);
-  assert.equal(host.querySelectorAll('.sfh-stores').length, 0);
+  assert.equal(stores.length, 2);
+  for (const store of stores) assert.equal(store.getAttribute('href'), 'https://apps.apple.com/app/id6838547390');
+  assert.equal(host.querySelectorAll('.sfh-stores').length, 2);
 
   const nav = [...host.querySelectorAll('.sf-nav-links a')];
   assert.deepEqual(

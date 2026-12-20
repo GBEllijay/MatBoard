@@ -389,6 +389,16 @@
   height: 54.95px;
 }
 
+/* Plain note beside the live App Store badge while Google Play is still in review.
+   Text only: no badge artwork, no card, no background. */
+.home.home--store .sfh-store-row > .sfh-play-soon {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
 .home.home--store .sfh-store-soon {
   margin-top: 0;
   font-size: 12px;

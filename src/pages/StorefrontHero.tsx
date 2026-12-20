@@ -134,6 +134,9 @@ function badgeCode(): BadgeCode {
   return 'en';
 }
 
+/** Shown beside the App Store badge on the public site until Google Play releases the app. */
+export const GOOGLE_PLAY_SOON_NOTE = 'Coming soon to Google Play';
+
 const APP_STORE_BADGE: Record<BadgeCode, string> = {
   en: '/badges/app-store-en.svg',
   pt: '/badges/app-store-pt-BR.svg',
@@ -160,6 +163,9 @@ export function StoreBadges({ url = APP_STORE_LISTING_URL }: { url?: string | nu
             <img className="sfh-badge sfh-badge--apple" data-badge={code} src={APP_STORE_BADGE[code]} alt="" draggable={false} />
           </span>
         </a>
+        {/* Google Play is still in review: a plain text note, not the Google Play badge,
+            until there is a Google Play listing. Web only, so it never ships in the iPhone app. */}
+        {IOS_WHITE_BUNDLE ? null : <span className="sfh-play-soon">{siteT(GOOGLE_PLAY_SOON_NOTE)}</span>}
       </div>
     </div>
   );

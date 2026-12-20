@@ -301,8 +301,11 @@ test('every homepage card links to a route that opens the tool or sends a locked
     assert.notEqual(href, '');
   }
   const stores = [...page.host.querySelectorAll('a.sfh-store')];
-  // Owner (Dec 13 2026): the Coming soon store badges are off /buy until Apple approves.
-  assert.equal(stores.length, 0);
+  // Dec 19 2026: Advantage 1.0 is released, so the homepage hero and closing store rows show the live App Store badge.
+  assert.equal(stores.length, 2);
+  for (const store of stores) assert.equal(store.getAttribute('href'), 'https://apps.apple.com/app/id6838547390');
+  assert.equal(page.host.querySelectorAll('.sfh-play-soon').length, 2);
+  for (const note of page.host.querySelectorAll('.sfh-play-soon')) assert.equal(note.textContent, 'Coming soon to Google Play');
   page.done();
 
   assert.equal(whiteHubAllowed(false), false);
