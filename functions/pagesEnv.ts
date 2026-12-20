@@ -10,6 +10,8 @@ export type PagesEnv = StripeRuntimeEnv & {
   CODE_HASH_PEPPER?: string;
   CODE_CATALOG?: string;
   OWNER_TEST_SECRET?: string;
+  /** Optional. Admin secret for the /feedback board. Falls back to OWNER_TEST_SECRET. */
+  FEEDBACK_ADMIN_SECRET?: string;
   CODE_REDEMPTIONS?: DoNamespace;
   ENTITLEMENTS_DB?: D1Database;
   ENTITLEMENT_SIGNING_KEY?: string;

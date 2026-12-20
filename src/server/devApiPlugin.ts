@@ -1,4 +1,5 @@
 import { loadEnv, type Connect, type Plugin } from 'vite';
+import { handleFeedback } from './feedbackBoard.ts';
 import { fileEntitlementStore } from './fileEntitlements.ts';
 import { handleCheckoutConfirm } from './checkoutConfirm.ts';
 import { handleCodeRedeem } from './codeRedeem.ts';
@@ -253,6 +254,11 @@ function attach(
     if (path === API_SEATS_QR_PATH) {
       const request = await toWebRequest(req as NodeRequest);
       await writeResponse(res as NodeResponse, await handleSeatLoginQr(request, env, devDb));
+      return;
+    }
+    if (path === '/api/feedback' || path.startsWith('/api/feedback/')) {
+      const request = await toWebRequest(req as NodeRequest);
+      await writeResponse(res as NodeResponse, await handleFeedback(request, env as never, devDb));
       return;
     }
     if (path.startsWith('/api/login/')) {
