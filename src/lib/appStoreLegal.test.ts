@@ -403,7 +403,7 @@ test('December 8 App Store terms and privacy use the approved headings and drop 
 const APP_STORE_FAQ_UNCHANGED_FINGERPRINT = 'd9998a71c924b1872e72d08d6055d98b245d79de49ae5812870389d9be3752dd';
 const OTHER_APP_STORE_DOC_FINGERPRINTS: Record<string, string> = {
   // Website /app-store/terms: App Store + Google Play text, updated December 19, 2026.
-  '/app-store/terms': '65cf66195ae8d710ee1dd87b7949bda4531774322a11287386af6e149c954d58',
+  '/app-store/terms': '9034ab2b1af3b255f66b23a8e6e6508527d29d85a22a46810e28069d58a0e6f1',
   '/app-store/privacy': '74e95941021706fdf1266c4522e1e10c46328c8813c4ff4d0212ca960bfdf0d1',
   '/app-store/support': '9bc209afb7cef1570b0d6b50ad371947c53374c2b03d4ca24e3dc71093d6d95f',
 };

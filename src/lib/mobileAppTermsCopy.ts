@@ -63,7 +63,7 @@ You may not copy, modify, distribute, sell, sublicense, reverse engineer, or cre
 
 Purchases are for the Apple ID that bought them and are not shared with a Family Sharing group. Family Sharing is not enabled for this App.
 
-Purchases made on Google Play are for the Google account that bought them. A purchase is tied to the store account used to buy it: your Apple Account (Apple ID) for an App Store purchase, or your Google account for a Google Play purchase. A purchase made on the website at advantagebjjtimer.com is tied to the email address used at checkout.
+Purchases made on Google Play are for the Google account that bought them. A purchase is tied to the store account used to buy it: your Apple Account (Apple ID) for an App Store purchase, or your Google account for a Google Play purchase.
 
 ## 5. Purchases and pricing
 
