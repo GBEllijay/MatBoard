@@ -10,6 +10,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { legalPlain } from '../lib/legalMarkdown.ts';
 import { APPLE_PRIVACY_MARKDOWN, APPLE_TERMS_MARKDOWN } from '../lib/appStoreLegalCopy.ts';
+import { MOBILE_APP_TERMS_MARKDOWN } from '../lib/mobileAppTermsCopy.ts';
 import { clearEntitlementToken, setEntitlementConfigForTests, setEntitlementReadyForTests } from '../lib/entitlement.ts';
 import { setStudentEditionUnlocked } from '../lib/studentUnlock.ts';
 import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreTermsPage } from './AppStoreLegal.tsx';
@@ -172,7 +173,9 @@ test('website terms and privacy render the approved text, and the footer links s
 test('the App Store terms and privacy pages render the Apple text, and the iPhone bundle uses those pages', () => {
   setWindowUrl('https://advantagebjjtimer.com/app-store/terms');
   const terms = mount(<AppStoreTermsPage />);
-  assertLegalPage(terms.host, APPLE_TERMS_MARKDOWN, APPLE_TERMS_HEADINGS, 'sections');
+  // The website /app-store/terms shows the Terms for both the App Store app and the Google Play app.
+  assertLegalPage(terms.host, MOBILE_APP_TERMS_MARKDOWN, APPLE_TERMS_HEADINGS, 'sections', 'December 19, 2026');
+  assert.match(terms.host.textContent ?? '', /Google Play/);
   assert.doesNotMatch(terms.host.textContent ?? '', BANNED);
   const termLinks = hrefs(terms.host);
   assert.ok(termLinks.includes('/app-store/privacy'));
@@ -180,7 +183,11 @@ test('the App Store terms and privacy pages render the Apple text, and the iPhon
   assert.ok(termLinks.includes('/app-store/support'));
   assert.ok(termLinks.includes('https://advantagebjjtimer.com/app-store/privacy'));
   assert.ok(termLinks.includes('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'));
-  assert.match(terms.host.querySelector('.home__mark p')?.textContent ?? '', /Apple App Store iPhone app, listed as Advantage BJJ Scoreboard/);
+  const termsMark = terms.host.querySelector('.home__mark p')?.textContent ?? '';
+  assert.match(termsMark, /Apple App Store iPhone and iPad app, listed as Advantage BJJ Scoreboard/);
+  assert.match(termsMark, /Google Play Android phone and tablet app, listed as Advantage BJJ Scoreboard/);
+  assert.ok(termLinks.includes('https://play.google.com/store/account/subscriptions'));
+  assert.ok(termLinks.includes('https://support.google.com/googleplay'));
   unmount(terms);
 
   const privacy = mount(<AppStorePrivacyPage />);
@@ -208,6 +215,12 @@ test('the App Store terms and privacy pages render the Apple text, and the iPhon
   assert.match(footer, /to="\/app-store\/privacy"/);
   assert.match(buy, /to="\/app-store\/terms"/);
   assert.match(buy, /to="\/app-store\/privacy"/);
+
+  // The iPhone (and Android) app bundles keep the approved Apple-only Terms text.
+  const legal = readFileSync('src/lib/appStoreLegal.ts', 'utf8');
+  assert.match(legal, /const APP_STORE_TERMS_MARKDOWN = IOS_WHITE_BUNDLE \? APPLE_TERMS_MARKDOWN : MOBILE_APP_TERMS_MARKDOWN;/);
+  assert.match(APPLE_TERMS_MARKDOWN, /Last updated: December 8, 2026/);
+  assert.doesNotMatch(APPLE_TERMS_MARKDOWN, /Google Play|Android/);
 });
 
 test('an alpha tester still gets the tester footer, and the legal article stays the public text', () => {
