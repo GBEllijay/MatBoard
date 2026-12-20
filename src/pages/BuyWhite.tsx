@@ -19,7 +19,7 @@ import { useRestoreSession } from '../hooks/useRestoreSession';
 import { useWhitePublicPricing } from '../hooks/useWhitePublicPricing';
 import { settleDemoCarryover } from '../lib/demoCarryover';
 import { ENTITLEMENT_TOKEN_KEY } from '../lib/entitlement';
-import { confirmCheckoutSession, withCheckoutNonce } from '../lib/codeRedeemClient';
+import { confirmCheckoutSession, looksLikeUnlockCode, withCheckoutNonce } from '../lib/codeRedeemClient';
 import type { WhiteEntitlementStatus } from '../lib/whiteEntitlementClient';
 import { STUDENT_LIST_PRICE_CENTS } from '../lib/productPrices';
 import { PRODUCTS_PATH } from '../lib/productNames';
@@ -152,6 +152,21 @@ export function BuyWhitePage() {
 
   useEffect(() => {
     if (!code) return;
+    // A promo code from a link (for example /buy?code=OSSBJJ from /offer) only fills the
+    // promo box. It is not sent to the unlock-code check, so no error shows. Unlock codes
+    // (18 characters) keep redeeming from the link as before.
+    if (!looksLikeUnlockCode(code)) {
+      setPromoInput(code.trim());
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete('code');
+          return next;
+        },
+        { replace: true },
+      );
+      return;
+    }
     let active = true;
     void redeemAlphaCode({ tier: 'white', code, email: accessEmail, navigate }).then((result) => {
       if (!active) return;

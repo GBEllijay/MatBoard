@@ -90,6 +90,7 @@ import { StorefrontPage } from './pages/Storefront';
 import { FaqPage } from './pages/Faq';
 import { SupportPage } from './pages/Support';
 import { FeedbackPage } from './pages/Feedback';
+import { HolidayOfferPage } from './pages/HolidayOffer';
 import { AppStoreFaqPage, AppStorePrivacyPage, AppStoreSupportPage, AppStoreTermsPage } from './pages/AppStoreLegal';
 import { AppStoreMarketingPage } from './pages/AppStoreMarketing';
 import { CompactLineageCard, ExpandedLineageLine } from './preview/ownerLineage/OwnerLineageViews';
@@ -962,6 +963,7 @@ export default function App() {
       <Route path="/coming-soon" element={<ComingSoonPage />} />
       <Route path="/card" element={<Navigate to="/" replace />} />
       <Route path="/half-off" element={<HalfOffPage />} />
+      <Route path="/offer" element={<HolidayOfferPage />} />
       <Route path="/faq" element={<FaqPage />} />
       <Route path="/support" element={<SupportPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />

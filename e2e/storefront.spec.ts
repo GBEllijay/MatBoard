@@ -53,9 +53,8 @@ test('hero scoreboard and round timer previews open the same routes as the other
     };
   });
   expect(stack.board).toBeLessThan(stack.timer);
-  // Store badges are off while APP_STORE_LISTING_URL is unset (owner, Dec 13 2026).
-  expect(stack.stores).toBe(-1);
-  expect(stack.stores).toBeLessThan(stack.caption);
+  // Dec 19 2026: APP_STORE_LISTING_URL is live, so the store row shows under the buy buttons.
+  expect(stack.stores).toBeGreaterThan(0);
 
   await boardPreview.click();
   await expect(page).toHaveURL(/\/buy$/, { timeout: 8000 });
@@ -139,7 +138,9 @@ test('public homepage sells Advantage White and links coming soon to the edition
   await expect(page.locator('.sf-step')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Request to join alpha' })).toHaveCount(0);
   await expect(page.getByText('Coming soon to the App Store', { exact: true })).toHaveCount(0);
-  await expect(page.locator('.sfh-appstore')).toHaveCount(0);
+  // Dec 19 2026: the top spot shows the live App Store badge, never the old Coming soon line.
+  await expect(page.locator('.sfh-appstore')).toHaveCount(1);
+  await expect(page.locator('.sfh-appstore')).toHaveAttribute('href', 'https://apps.apple.com/app/id6838547390');
   await expect(page.getByRole('link', { name: 'Open my apps' })).toHaveCount(0);
   const testers = page.getByRole('contentinfo').getByRole('link', { name: 'Alpha test login' });
   await expect(testers).toHaveAttribute('href', '/account');
@@ -396,10 +397,13 @@ test('buy page shows an unlock or promo code field without printing launch codes
   await expect(page.getByRole('button', { name: 'Continue to checkout — $19.99' })).toBeVisible();
   const appStore = page.getByRole('link', { name: 'App Store, coming soon' });
   const play = page.getByRole('link', { name: 'Google Play, coming soon' });
-  // Coming soon store badges are off /buy until Apple approves (owner, Dec 13 2026).
+  // Dec 19 2026: /buy shows the live App Store badge and a plain Coming soon to Google Play note.
   await expect(appStore).toHaveCount(0);
   await expect(play).toHaveCount(0);
-  await expect(page.locator('.sfh-stores')).toHaveCount(0);
+  await expect(page.locator('.sfh-stores')).toHaveCount(1);
+  await expect(page.locator('.sfh-stores a.sfh-store')).toHaveAttribute('href', 'https://apps.apple.com/app/id6838547390');
+  await expect(page.locator('.sfh-stores .sfh-play-soon')).toHaveText('Coming soon to Google Play');
+  await expect(page.locator('img[src*="google-play"]')).toHaveCount(0);
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(/WHITE499|WHITE099/i);
   expect(body).not.toMatch(/apps\.apple\.com|play\.google\.com/i);
@@ -795,7 +799,11 @@ test('store badges stay apart and buy-page text does not sit under the account c
         };
       });
       expect(home.overflow, `${lang} home ${viewport.width}`).toBeLessThanOrEqual(1);
-      expect(home.rows.length).toBe(0);
+      // Dec 19 2026: one App Store badge row under the hero buy buttons and one under the bottom buy buttons.
+      expect(home.rows.length).toBe(2);
+      for (const note of await page.locator('.sfh-stores .sfh-play-soon').allTextContents()) {
+        expect(note.length).toBeGreaterThan(0);
+      }
       for (const row of home.rows) {
         expect(row.gap, `${lang} home gap ${viewport.width}`).toBeGreaterThanOrEqual(12);
         expect(row.captionsOverlap, `${lang} home captions ${viewport.width}`).toBe(false);
@@ -874,14 +882,15 @@ test('homepage voice card keeps its tagline, drops the points line, and every Co
       expect(box.barWidth).toBe('3px');
       expect(box.barColor).toBe('rgb(246, 192, 0)');
     } else {
-      expect(box.stores).toBeNull();
+      expect(box.stores).not.toBeNull();
       expect(box.card!.top).toBeGreaterThanOrEqual(box.buy!.bottom);
       expect(box.barImage).toContain('rgb(246, 192, 0)');
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
 
-    await expect(page.locator('.sfh-appstore')).toHaveCount(0);
+    await expect(page.locator('.sfh-appstore')).toHaveCount(1);
+    await expect(page.locator('.sfh-appstore')).toHaveAttribute('href', 'https://apps.apple.com/app/id6838547390');
     const soon = page.locator('.sfh-store-soon');
     await expect(soon).toHaveCount(0);
     for (const text of await soon.allTextContents()) expect(text).toBe('Coming soon');

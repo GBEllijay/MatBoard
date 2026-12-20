@@ -4,6 +4,11 @@
  * hero buy buttons, under the bottom buy buttons, and on /buy, are off until Apple
  * approves the app. They come back as the real Apple badge when APP_STORE_LISTING_URL
  * (src/lib/appStoreMarketing.ts) is set. The hero card wording stays exactly as it was.
+ *
+ * Dec 19 2026: Advantage 1.0 is released, so APP_STORE_LISTING_URL holds the live
+ * App Store link. The top spot under the wordmark and the store rows now show the
+ * official Apple badge linked to it, with a plain "Coming soon to Google Play" note
+ * beside the badge in the store rows. No "Coming soon" store badge or dead link returns.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -68,22 +73,43 @@ function mount(node: ReactNode, entry = '/') {
 
 const STORE_SOON = /coming soon to the app store|app store,? coming soon|google play,? coming soon|prefer an app store|em breve|muy pronto|近日公開/i;
 
-test('the App Store listing link is unset, so the store spots stay off', () => {
-  assert.equal(APP_STORE_LISTING_URL, null);
-  assert.equal(appStoreBadgeState(), 'hidden');
+const LIVE_APP_STORE_URL = 'https://apps.apple.com/app/id6838547390';
+const PLAY_NOTE = 'Coming soon to Google Play';
+
+test('the App Store listing link is the live Advantage listing, so the store spots are live', () => {
+  assert.equal(APP_STORE_LISTING_URL, LIVE_APP_STORE_URL);
+  assert.equal(appStoreBadgeState(), 'live');
 });
 
-test('public home page shows no Coming soon App Store text or store badges at the top or bottom', async () => {
+function assertLiveAppleBadge(link: Element | null, label: string) {
+  assert.ok(link, `${label}: Apple badge link exists`);
+  assert.equal(link!.getAttribute('href'), LIVE_APP_STORE_URL, `${label}: links to the live App Store listing`);
+  assert.notEqual(link!.getAttribute('aria-disabled'), 'true', `${label}: not disabled`);
+  const img = link!.querySelector('img[src^="/badges/app-store-"]');
+  assert.ok(img, `${label}: official App Store badge artwork`);
+}
+
+test('public home page shows the live App Store badge at the top and in the store rows, with the Google Play note', async () => {
   localStorage.clear();
   const page = mount(<StorefrontPage />);
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
   const host = page.host;
-  assert.equal(host.querySelector('.sfh-appstore'), null, 'top: no Coming soon to the App Store line');
-  assert.equal(host.querySelectorAll('.sfh-stores').length, 0, 'no store badge block');
-  assert.equal(host.querySelectorAll('.sfh-store, .sfh-store-soon, .sfh-stores-lead').length, 0, 'no store badges');
-  assert.equal(host.querySelectorAll('img[src*="/badges/"]').length, 0, 'no store badge artwork');
+  const top = host.querySelector('.sfh-appstore');
+  assert.equal(top?.getAttribute('data-appstore-spot'), 'live', 'top: live App Store badge under the wordmark');
+  assertLiveAppleBadge(top, 'top');
+  assert.equal(host.querySelectorAll('.sfh-stores').length, 2, 'store badge block under the hero and the bottom buy buttons');
+  for (const block of host.querySelectorAll('.sfh-stores')) {
+    assert.equal(block.getAttribute('data-stores'), 'live');
+    const links = block.querySelectorAll('a.sfh-store');
+    assert.equal(links.length, 1, 'one App Store badge per store row');
+    assertLiveAppleBadge(links[0], 'store row');
+    assert.equal(block.querySelector('.sfh-play-soon')?.textContent, PLAY_NOTE, 'Google Play note beside the badge');
+  }
+  assert.equal(host.querySelectorAll('.sfh-store-soon, .sfh-stores-lead').length, 0, 'no Coming soon badge captions');
+  assert.equal(host.querySelectorAll('img[src*="google-play"]').length, 0, 'no Google Play badge artwork yet');
+  assert.equal(host.querySelectorAll('a[href="#"]').length, 0, 'no dead store links');
   assert.doesNotMatch(host.textContent ?? '', STORE_SOON, 'no Coming soon store text');
   for (const el of host.querySelectorAll('[aria-label], [alt], [title]')) {
     const label = [el.getAttribute('aria-label'), el.getAttribute('alt'), el.getAttribute('title')].join(' ');
@@ -92,14 +118,20 @@ test('public home page shows no Coming soon App Store text or store badges at th
   page.done();
 });
 
-test('public /buy page shows no Coming soon store badges', async () => {
+test('public /buy page shows the live App Store badge with the Google Play note', async () => {
   localStorage.clear();
   const page = mount(<BuyWhitePage />, STOREFRONT_BUY_PATH);
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
   });
   const host = page.host;
-  assert.equal(host.querySelectorAll('.sfh-stores, .sfh-store, .sfh-store-soon').length, 0);
+  assert.equal(host.querySelectorAll('.sfh-stores').length, 1);
+  const links = host.querySelectorAll('a.sfh-store');
+  assert.equal(links.length, 1);
+  assertLiveAppleBadge(links[0], '/buy');
+  assert.equal(host.querySelectorAll('.sfh-store-soon').length, 0);
+  assert.equal(host.querySelector('.sfh-play-soon')?.textContent, PLAY_NOTE);
+  assert.equal(host.querySelectorAll('img[src*="google-play"]').length, 0);
   assert.doesNotMatch(host.textContent ?? '', /prefer an app store|coming soon to the app store/i);
   page.done();
 });
@@ -111,8 +143,9 @@ test('the home hero card wording and order are unchanged apart from the removed 
   assert.ok(text, 'hero text card exists');
   assert.deepEqual(
     [...text.children].map((el) => el.className.split(' ')[0]),
-    ['sfh-brand', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
+    ['sfh-brand', 'sfh-appstore', 'sfh-title', 'sfh-lead', 'sfh-subcard', 'sfh-cta'],
   );
+  assert.equal(text.querySelector('.sfh-appstore')?.getAttribute('data-appstore-spot'), 'live');
   assert.equal(text.querySelector('.sfh-brand')?.textContent, 'Advantage');
   assert.equal(STOREFRONT_HERO.title, 'Win by Advantage.');
   assert.equal(text.querySelector('h1.sfh-title')?.textContent, 'Win by Advantage.');

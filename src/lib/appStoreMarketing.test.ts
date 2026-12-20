@@ -172,9 +172,9 @@ test('free sessions and the two purchase choices match the App Store copy', () =
   assert.match(access, /in-app purchases through Apple/);
 });
 
-test('the App Store badge stays hidden until a real Apple link is set', () => {
-  assert.equal(APP_STORE_LISTING_URL, null, 'do not invent an App Store address');
-  assert.equal(appStoreBadgeState(), 'hidden');
+test('the App Store badge is live and links to the real Advantage listing', () => {
+  assert.equal(APP_STORE_LISTING_URL, 'https://apps.apple.com/app/id6838547390', 'the live Advantage App Store listing');
+  assert.equal(appStoreBadgeState(), 'live');
   assert.equal(appStoreBadgeState(null), 'hidden');
   assert.equal(appStoreBadgeState(''), 'hidden');
   assert.equal(appStoreBadgeState('https://advantagebjjtimer.com/buy'), 'hidden');

@@ -25,17 +25,17 @@ function plainText(markup: string): string {
   return markup.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 }
 
-test('the page renders the Advantage name and iPhone and iPad, with no store button and no Coming soon while there is no App Store link', () => {
+test('the page renders the Advantage name and iPhone and iPad, with the live App Store badge and no Coming soon', () => {
   const markup = html();
   const text = plainText(markup);
   assert.match(text, /Advantage/);
   assert.match(text, /iPhone and iPad/);
   assert.doesNotMatch(text, /coming soon/i);
-  assert.doesNotMatch(markup, /mkt-badge/);
-  assert.equal((markup.match(/<AppStoreButton/g) ?? []).length, 0);
-  assert.doesNotMatch(markup, /data-badge-state="live"/);
-  assert.doesNotMatch(markup, /apps\.apple\.com/);
-  assert.doesNotMatch(markup, /badges\/app-store/, 'the Apple badge picture only appears once there is a real link');
+  // Dec 19 2026: Advantage 1.0 is released, so the official Apple badge links to the live listing.
+  assert.equal((markup.match(/data-badge-state="live"/g) ?? []).length, 2, 'hero and device sections');
+  assert.equal((markup.match(/href="https:\/\/apps\.apple\.com\/app\/id6838547390"/g) ?? []).length, 2);
+  assert.equal((markup.match(/src="\/badges\/app-store-en\.svg"/g) ?? []).length, 2);
+  assert.doesNotMatch(markup, /google-play|play-soon/i, 'no Google Play note on the Apple-side page');
   assert.match(text, /3 free sessions of the Live Bout Scoreboard or Round Timer/);
 });
 
@@ -54,7 +54,15 @@ test('the page links only to Support, Terms, Privacy, and the support email', ()
   const hrefs = [...markup.matchAll(/<a [^>]*href="([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(
     hrefs.sort(),
-    ['/app-store/privacy', '/app-store/support', '/app-store/terms', `mailto:${APP_STORE_SUPPORT_EMAIL}`].sort(),
+    [
+      '/app-store/privacy',
+      '/app-store/support',
+      '/app-store/terms',
+      `mailto:${APP_STORE_SUPPORT_EMAIL}`,
+      // The live App Store badge (hero and device sections) since Advantage 1.0 released on Dec 19 2026.
+      'https://apps.apple.com/app/id6838547390',
+      'https://apps.apple.com/app/id6838547390',
+    ].sort(),
   );
   assert.doesNotMatch(markup, /<form|<input|<button|<script/i, 'no code box, no checkout form');
 });

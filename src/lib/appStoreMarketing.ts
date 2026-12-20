@@ -22,12 +22,11 @@ import {
 export const APP_STORE_MARKETING_PATH = '/app-store';
 
 /**
- * ONE CONSTANT TO FLIP. Leave it null until Apple approves the app. Then paste the
- * real App Store link (https://apps.apple.com/...) here and the official Download on
- * the App Store badge appears. Until then the page shows no store button or link at
- * all. Never invent this address.
+ * The real App Store link. Advantage 1.0 was released on Dec 19 2026, so the official
+ * Download on the App Store badge appears on the public site and links here.
+ * Set it back to null to hide every store badge again. Never invent this address.
  */
-export const APP_STORE_LISTING_URL: string | null = null;
+export const APP_STORE_LISTING_URL: string | null = 'https://apps.apple.com/app/id6838547390';
 
 /** Official Apple badge file, already in public/badges and never shipped inside the iPhone app. */
 export const APP_STORE_BADGE_SRC = '/badges/app-store-en.svg';
