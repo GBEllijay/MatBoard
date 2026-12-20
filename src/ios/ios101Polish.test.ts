@@ -62,6 +62,9 @@ test('3. iPhone controller covers the status bar / Dynamic Island strip with the
   assert.match(strip, /background-color:\s*var\(--mat-fill\)/);
   const z = /z-index:\s*(\d+)/.exec(strip);
   assert.ok(z && Number(z[1]) > 3 && Number(z[1]) < 40, 'strip sits above page chrome and below sheets');
+  const back = block(safeArea, 'html.ios-white main.controller > .play-exit {');
+  const backZ = /z-index:\s*(\d+)/.exec(back);
+  assert.ok(backZ && Number(backZ[1]) > 3 && Number(backZ[1]) < Number(z![1]), 'scrolling Back mark sits above chrome and below the mat strip');
   // The iOS-only file is never loaded by the website build.
   assert.doesNotMatch(read('src/main.tsx'), /safeArea\.css/);
 });
