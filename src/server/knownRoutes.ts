@@ -124,6 +124,7 @@ export const KNOWN_ROUTE_PATHS: readonly string[] = [
   '/faq',
   '/support',
   '/feedback',
+  '/offer',
   '/backup',
   '/privacy',
   '/terms',

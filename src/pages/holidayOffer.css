@@ -1,0 +1,173 @@
+/* Holiday Launch · 50% Off hub (/offer). Dark navy cards over the mats. */
+
+.offer-page {
+  --of-card: #0c1f35;
+  --of-card-2: #102a47;
+  --of-ink: #e7f4ff;
+  --of-muted: #9fd0e4;
+  --of-line: rgba(255, 255, 255, 0.12);
+  min-height: 100dvh;
+  background-color: var(--mat-fill);
+  background-image: var(--mat-image);
+  background-size: var(--mat-tile) calc(var(--mat-tile) * 4 / 3);
+  background-repeat: repeat;
+  background-position: center top;
+  color: var(--of-ink);
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.offer {
+  width: min(60rem, calc(100% - 24px));
+  margin: 0 auto;
+  padding: calc(0.5rem + var(--safe-t, 0px)) 0 calc(32px + var(--safe-b, 0px));
+}
+
+.offer__head {
+  text-align: center;
+}
+
+.offer__kicker {
+  margin: 0;
+  color: #ffd84d;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.offer__title {
+  margin: 4px 0 0;
+  color: #f4fbff;
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.offer__lead {
+  max-width: 38rem;
+  margin: 10px auto 0;
+  color: var(--of-muted);
+}
+
+.offer__shots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 22px auto 0;
+}
+
+.offer__shots img {
+  display: block;
+  width: min(46%, 380px);
+  height: auto;
+  border: 1px solid var(--of-line);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.75);
+}
+
+.offer__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.offer__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 20px 18px;
+  border: 1px solid var(--of-line);
+  border-radius: 16px;
+  background: var(--of-card);
+  box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.8);
+  text-align: center;
+}
+
+.offer__card h2 {
+  margin: 0;
+  color: #f4fbff;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.offer__note {
+  margin: 8px 0 16px;
+  color: var(--of-muted);
+  font-size: 0.95rem;
+}
+
+.offer__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.offer__btn--gold {
+  background: #f6c000;
+  color: #0e1726;
+  box-shadow: 0 12px 28px -10px rgba(246, 192, 0, 0.45);
+}
+
+.offer__btn--blue {
+  margin-top: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: var(--of-card-2);
+  color: #f4fbff;
+}
+
+.offer__fine {
+  margin: 6px 0 12px;
+  color: rgba(231, 244, 255, 0.72);
+  font-size: 0.85rem;
+}
+
+.offer__fine strong {
+  color: #ffd84d;
+  letter-spacing: 0.04em;
+}
+
+.offer__fine--soon {
+  margin: 6px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--of-line);
+}
+
+.offer__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: auto;
+  color: #9fd0e4;
+  font-weight: 700;
+}
+
+.offer__home {
+  margin: 22px 0 0;
+  text-align: center;
+}
+
+.offer__home a {
+  color: #9fd0e4;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .offer__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

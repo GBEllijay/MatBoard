@@ -389,14 +389,57 @@
   height: 54.95px;
 }
 
-/* Plain note beside the live App Store badge while Google Play is still in review.
-   Text only: no badge artwork, no card, no background. */
-.home.home--store .sfh-store-row > .sfh-play-soon {
+/* "Coming soon to Google Play" badge beside the live App Store badge while Google Play
+   is still in review. Text only on a dark navy badge: no Google Play badge artwork. */
+.home.home--store .sfh-store-row > .sfh-play-soon,
+.buy-v2 .sfh-store-row > .sfh-play-soon {
   align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  background: #0c1f35;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.01em;
-  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.2;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Holiday Offer button under the store badges on the homepage (hero and closing rows). */
+.home.home--store .sfh-holiday {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  box-sizing: border-box;
+  width: fit-content;
+  min-height: 46px;
+  margin: 14px auto 0;
+  padding: 8px 20px;
+  border: 1.5px solid #f6c000;
+  border-radius: 999px;
+  background: #0c1f35;
+  color: #ffd84d;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home.home--store .sf-offer--close .sfh-holiday {
+  width: 100%;
+}
+
+.home.home--store .sfh-holiday:hover,
+.home.home--store .sfh-holiday:focus-visible {
+  background: #102a47;
 }
 
 .home.home--store .sfh-store-soon {

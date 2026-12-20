@@ -29,6 +29,7 @@ export const PUBLIC_PAGE_PATHS: readonly string[] = [
   '/feedback',
   '/backup',
   '/half-off',
+  '/offer',
   '/editions/white',
   '/app-store',
   '/app-store/terms',

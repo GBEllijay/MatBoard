@@ -137,6 +137,10 @@ function badgeCode(): BadgeCode {
 /** Shown beside the App Store badge on the public site until Google Play releases the app. */
 export const GOOGLE_PLAY_SOON_NOTE = 'Coming soon to Google Play';
 
+/** Holiday Launch · 50% Off hub page and the homepage button that opens it. */
+export const HOLIDAY_OFFER_PATH = '/offer';
+export const HOLIDAY_OFFER_LABEL = 'Holiday Offer · 50% Off';
+
 const APP_STORE_BADGE: Record<BadgeCode, string> = {
   en: '/badges/app-store-en.svg',
   pt: '/badges/app-store-pt-BR.svg',
@@ -248,6 +252,12 @@ export function StorefrontOffer({ placement }: { placement: 'hero' | 'close' }) 
         </>
       )}
       <StoreBadges />
+      {/* Holiday Launch offer hub: every way to get 50% off, on the App Store and on the web. */}
+      {IOS_WHITE_BUNDLE ? null : (
+        <Link className="sfh-holiday" to={HOLIDAY_OFFER_PATH} data-testid="holiday-offer">
+          <span aria-hidden="true">🎄</span> {siteT(HOLIDAY_OFFER_LABEL)}
+        </Link>
+      )}
     </div>
   );
 }
