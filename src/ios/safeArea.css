@@ -56,3 +56,24 @@ html.ios-white .display--polished > .skin-root[data-skin] .sb {
 html.ios-white .display--polished > .skin-root[data-skin] .sb > :not(.skin-deco):last-child {
   margin-bottom: 0;
 }
+
+/* iOS 1.0.1: the scoreboard controller scrolls as a whole page, so its text slid up under
+   the status bar / Dynamic Island and showed faintly beside it. An opaque strip of the same
+   mat covers the top safe area, so scrolled content can never show there. It sits above the
+   page (chrome is z-index 3) and below sheets (z-index 40) and the fixed Back mark (45).
+   Landscape phones have --safe-t: 0, so the strip has no height there. */
+html.ios-white main.controller::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-t, 0px);
+  z-index: 30;
+  pointer-events: none;
+  background-color: var(--mat-fill);
+  background-image: var(--mat-image);
+  background-size: var(--mat-tile) calc(var(--mat-tile) * 4 / 3);
+  background-position: center top;
+  background-repeat: repeat;
+}
