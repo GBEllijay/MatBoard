@@ -37,6 +37,15 @@ import {
   EVENTS_CAST_MODE_OPTIONS,
   type EventsCastMode,
 } from '../lib/eventSlides';
+import {
+  isTallEventPhoto,
+  preloadDecodedImage,
+  pruneStalePhotoLayers,
+  pushReadyPhotoLayer,
+  SAVER_CROSSFADE_MS,
+  settlePhotoLayers,
+  type SaverPhotoLayer,
+} from '../lib/saverTransition';
 import { mediaConsoleDriveActions, mediaConsoleGalleryLead } from '../lib/gymHome';
 import { readGymLogo, subscribeGymLogo } from '../lib/gymLogo';
 import { isProgramDirectorSeat, seatPermissionAllows } from '../lib/instructorSeats';
@@ -420,6 +429,7 @@ export function ScreensaverPage() {
   );
   const current = currentPhoto ? srcById[currentPhoto.id] : undefined;
   const currentIsVideo = Boolean(currentPhoto && isVideoItem(currentPhoto));
+  const currentIsPhotoSlide = Boolean(currentPhoto && !currentIsVideo && !showEventCast);
 
   const advance = useCallback(() => {
     setIndex((n) => (order.length === 0 ? 0 : (n + 1) % order.length));
@@ -1367,6 +1377,13 @@ export function ScreensaverPage() {
           mode={eventsCastMode}
           logoUrl={gymLogoUrl}
         />
+      ) : currentIsPhotoSlide && currentPhoto ? (
+        <SaverPhotoStage
+          item={currentPhoto}
+          src={current}
+          altFrame={index % 2 === 1}
+          srcById={srcById}
+        />
       ) : currentPhoto?.cloudPath && !current ? (
         <div className="saver__frame" role="status" aria-label="Opening from Advantage Cloud">
           <p className="saver-caption">Opening from Advantage Cloud…</p>
@@ -1921,6 +1938,133 @@ function ClassScheduleEntry({ open, onToggle, bare, onBack }: { open: boolean; o
         </p>
       </div>
     </details>
+  );
+}
+
+function SaverPhotoStage({
+  item,
+  src,
+  altFrame,
+  srcById,
+}: {
+  item: StoredPhoto;
+  src: string | undefined;
+  altFrame: boolean;
+  srcById: Readonly<Record<string, string>>;
+}) {
+  const [layers, setLayers] = useState<SaverPhotoLayer[]>([]);
+  const seqRef = useRef(0);
+
+  // Drop layers whose blob URL was revoked or replaced (for example, after deleting a photo).
+  useEffect(() => {
+    setLayers((prev) => pruneStalePhotoLayers(prev, srcById));
+  }, [srcById]);
+
+  // Preload and decode the incoming photo off-DOM before mounting it on top of the outgoing photo.
+  useEffect(() => {
+    if (!src) return;
+    const job = preloadDecodedImage(src);
+    let active = true;
+    void job.promise.then((info) => {
+      if (!active) return;
+      const tall = isTallEventPhoto(item.folderId, info.naturalWidth, info.naturalHeight);
+      seqRef.current += 1;
+      setLayers((prev) =>
+        pushReadyPhotoLayer(
+          prev,
+          {
+            id: item.id,
+            folderId: item.folderId,
+            src,
+            altFrame,
+            caption: item.caption,
+            tall,
+          },
+          seqRef.current,
+        ),
+      );
+    });
+    return () => {
+      active = false;
+      job.cancel();
+    };
+  }, [item.id, item.folderId, item.caption, src, altFrame]);
+
+  const entering = layers.length > 1 ? layers[layers.length - 1] : null;
+  const enteringKey = entering?.role === 'entering' ? entering.instanceKey : null;
+
+  const handleEntered = useCallback((instanceKey: string) => {
+    setLayers((prev) => settlePhotoLayers(prev, instanceKey));
+  }, []);
+
+  // Fallback timer in case animationend does not fire (e.g. prefers-reduced-motion or background tab).
+  useEffect(() => {
+    if (!enteringKey) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const id = window.setTimeout(() => handleEntered(enteringKey), reduced ? 0 : SAVER_CROSSFADE_MS + 100);
+    return () => window.clearTimeout(id);
+  }, [enteringKey, handleEntered]);
+
+  if (layers.length === 0) {
+    if (item.cloudPath && !src) {
+      return (
+        <div className="saver__frame" role="status" aria-label="Opening from Advantage Cloud">
+          <p className="saver-caption">Opening from Advantage Cloud…</p>
+        </div>
+      );
+    }
+    return <div className="saver__stage" />;
+  }
+
+  return (
+    <div className="saver__stage">
+      {layers.map((layer) => (
+        <SaverPhotoFrame key={layer.instanceKey} item={layer} onEntered={handleEntered} />
+      ))}
+    </div>
+  );
+}
+
+function SaverPhotoFrame({
+  item,
+  onEntered,
+}: {
+  item: SaverPhotoLayer;
+  onEntered: (instanceKey: string) => void;
+}) {
+  const [tall, setTall] = useState(item.tall);
+
+  useEffect(() => {
+    setTall(item.tall);
+  }, [item.tall]);
+
+  return (
+    <div
+      className={`saver__frame saver__frame--${item.role}${item.altFrame ? ' saver__frame--alt' : ''}${tall ? ' saver__frame--still' : ''}`}
+      onAnimationEnd={(event) => {
+        if (item.role === 'entering' && event.target === event.currentTarget && event.animationName === 'saver-fade-in') {
+          onEntered(item.instanceKey);
+        }
+      }}
+    >
+      <img className="saver__fill" src={item.src} alt="" aria-hidden="true" decoding="sync" />
+      <img
+        className="saver__img"
+        src={item.src}
+        alt=""
+        decoding="sync"
+        onLoad={(event) => {
+          // Event flyers and PDF pages are often portrait and fill the screen's full height.
+          // The slow zoom would crop their title and footer, so those hold still.
+          const img = event.currentTarget;
+          setTall(folderUsesEventSlides(item.folderId) && img.naturalHeight > img.naturalWidth);
+        }}
+      />
+      {item.caption ? <p className="saver-caption">{item.caption}</p> : null}
+    </div>
   );
 }
 

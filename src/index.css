@@ -6410,12 +6410,54 @@ fieldset {
   overflow: hidden;
 }
 
+/* Lock root and playback container to opaque black so the mat tile background
+   behind the page can never bleed through during Android compositor transitions. */
+html:has(main.saver--play),
+body:has(main.saver--play),
+#root:has(main.saver--play),
+.saver.saver--play {
+  background: #000;
+  background-image: none;
+}
+
+.saver__stage {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+  contain: strict;
+}
+
 .saver__frame {
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #000;
   isolation: isolate;
+  contain: paint;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+.saver__frame--base {
+  z-index: 1;
+  opacity: 1;
+}
+
+.saver__frame--entering {
+  z-index: 2;
+  opacity: 0;
+  will-change: opacity;
+  animation: saver-fade-in 450ms ease-in-out forwards;
+}
+
+@keyframes saver-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .saver__fill {
@@ -6426,7 +6468,8 @@ fieldset {
   object-fit: cover;
   object-position: center;
   filter: blur(36px) saturate(1.12) brightness(0.52);
-  transform: scale(1.08);
+  transform: translateZ(0) scale(1.08);
+  backface-visibility: hidden;
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -7912,6 +7955,11 @@ body:has(.sheet) .preview-white-badge {
   .display-splash__card {
     animation: none;
     transform: none;
+  }
+
+  .saver__frame--entering {
+    animation: none;
+    opacity: 1;
   }
 }
 
