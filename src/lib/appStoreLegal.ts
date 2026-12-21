@@ -24,7 +24,7 @@ export const APP_STORE_LEGAL_PATHS = [
   APP_STORE_SUPPORT_PATH,
 ] as const;
 
-export const APP_STORE_SITE_ORIGIN = 'https://advantagebjjtimer.com';
+export const APP_STORE_SITE_ORIGIN = 'https://www.advantagebjjtimer.com';
 
 /** Public App Store legal pages that should be indexable. */
 export const APP_STORE_PUBLISHED_TITLES = {

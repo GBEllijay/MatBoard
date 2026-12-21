@@ -92,7 +92,7 @@ test('/terms, /privacy and /faq do not send a public noindex header and are not 
   const sitemap = readFileSync(new URL('../../public/sitemap.xml', import.meta.url), 'utf8');
   for (const path of ['/app-store/terms', '/app-store/privacy', '/app-store/faq']) {
     assert.match(robots, new RegExp(`Allow: ${path}$`, 'm'), path);
-    assert.match(sitemap, new RegExp(`<loc>https://advantagebjjtimer.com${path}</loc>`), path);
+    assert.match(sitemap, new RegExp(`<loc>https://www.advantagebjjtimer.com${path}</loc>`), path);
   }
   assert.doesNotMatch(robots, /^(Allow|Disallow): \/(terms|privacy|faq)\s*$/m);
   assert.doesNotMatch(sitemap, /<loc>https:\/\/advantagebjjtimer\.com\/(terms|privacy|faq)<\/loc>/);

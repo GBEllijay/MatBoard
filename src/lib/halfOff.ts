@@ -25,7 +25,7 @@ export const HALF_OFF_TITLE = 'Advantage - half off';
 export const HALF_OFF_DESCRIPTION =
   'Advantage: the BJJ scoreboard, round timer, and mock tournament software. Half off with code MEIA.';
 
-export const HALF_OFF_PAGE_URL = 'https://advantagebjjtimer.com/half-off';
+export const HALF_OFF_PAGE_URL = 'https://www.advantagebjjtimer.com/half-off';
 
 export const HALF_OFF_OG_IMAGE_PATH = '/half-off-card.png';
 

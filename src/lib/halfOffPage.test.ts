@@ -22,12 +22,12 @@ test('the half-off document is a share card with preview tags', () => {
   assert.match(html, new RegExp(`<title>${HALF_OFF_TITLE}</title>`));
   assert.match(html, /property="og:title" content="Advantage - half off"/);
   assert.match(html, new RegExp(`property="og:description" content="${HALF_OFF_DESCRIPTION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
-  assert.match(html, /property="og:url" content="https:\/\/advantagebjjtimer\.com\/half-off"/);
+  assert.match(html, /property="og:url" content="https:\/\/www\.advantagebjjtimer\.com\/half-off"/);
   assert.match(html, new RegExp(`property="og:image" content="${HALF_OFF_OG_IMAGE_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:title" content="Advantage - half off"/);
   assert.match(html, /name="twitter:image" content="https:\/\/advantagebjjtimer\.com\/half-off-card\.png"/);
-  assert.equal(HALF_OFF_PAGE_URL, 'https://advantagebjjtimer.com/half-off');
+  assert.equal(HALF_OFF_PAGE_URL, 'https://www.advantagebjjtimer.com/half-off');
   assert.doesNotMatch(html, /property="og:image" content="\/half-off-card\.png"/);
   assert.match(html, /ADVANTAGE/);
   assert.match(html, /Jiu-Jitsu Scoreboard, Round Timer &amp;/);

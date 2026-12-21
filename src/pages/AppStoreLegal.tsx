@@ -38,11 +38,15 @@ function useAppStoreLegalMeta(doc: LegalDoc) {
 
     const owned: HTMLElement[] = [];
     if (isPublishedAppStoreLegalPath(path)) {
-      const link = document.createElement('link');
-      link.setAttribute('rel', 'canonical');
+      // Reuse the page's one canonical tag (from index.html) instead of adding a second.
+      let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.setAttribute('rel', 'canonical');
+        document.head.appendChild(link);
+        owned.push(link);
+      }
       link.setAttribute('href', appStoreLegalCanonical(path));
-      document.head.appendChild(link);
-      owned.push(link);
     } else {
       const meta = document.createElement('meta');
       meta.setAttribute('name', 'robots');

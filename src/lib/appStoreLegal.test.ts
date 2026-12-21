@@ -252,7 +252,7 @@ test('sitemap lists the published App Store legal pages and robots.txt allows th
   assert.doesNotMatch(sitemap, /https:\/\/advantagebjjtimer\.com\/faq(?:<|\s|$)/);
 
   const robots = readFileSync(join(root, 'public/robots.txt'), 'utf8');
-  assert.match(robots, /Sitemap:\s*https:\/\/advantagebjjtimer\.com\/sitemap\.xml/);
+  assert.match(robots, /Sitemap:\s*https:\/\/www\.advantagebjjtimer\.com\/sitemap\.xml/);
   assert.match(robots, /Allow:\s*\/app-store\/terms/);
   assert.match(robots, /Allow:\s*\/app-store\/privacy/);
   assert.match(robots, /Allow:\s*\/app-store\/faq/);
@@ -299,7 +299,7 @@ test('rev4 Terms and FAQ are in place, Privacy uses the belt and 4+ wording, and
   assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_TERMS_PATH], 'Advantage BJJ Scoreboard: Terms of Use');
   assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_PRIVACY_PATH], 'Advantage BJJ Scoreboard: Privacy Policy');
   assert.equal(APP_STORE_PUBLISHED_TITLES[APP_STORE_FAQ_PATH], 'Advantage BJJ Scoreboard: FAQ');
-  assert.equal(appStoreLegalCanonical(APP_STORE_TERMS_PATH), 'https://advantagebjjtimer.com/app-store/terms');
+  assert.equal(appStoreLegalCanonical(APP_STORE_TERMS_PATH), 'https://www.advantagebjjtimer.com/app-store/terms');
   const copy = allAppStoreLegalText();
   assert.doesNotMatch(copy, /Draft, pending attorney review/);
   assert.doesNotMatch(copy, /This wording is not final and is not legal advice/);

@@ -114,12 +114,16 @@ export function installHalfOffMeta(): () => void {
     document.head.appendChild(el);
     nodes.push(el);
   }
-  const canonical = document.createElement('link');
-  canonical.rel = 'canonical';
+  // Reuse the page's one canonical tag (from index.html) so /half-off never names two.
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    canonical.setAttribute('data-half-off-meta', '');
+    document.head.appendChild(canonical);
+    nodes.push(canonical);
+  }
   canonical.href = HALF_OFF_PAGE_URL;
-  canonical.setAttribute('data-half-off-meta', '');
-  document.head.appendChild(canonical);
-  nodes.push(canonical);
   return () => {
     document.title = previousTitle;
     for (const node of nodes) node.remove();
