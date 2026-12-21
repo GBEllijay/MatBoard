@@ -56,10 +56,10 @@ export async function handleGymMedia(request: Request, env: Env, now: () => Date
     status: 200,
     headers: {
       'content-type': object.httpMetadata?.contentType || 'application/octet-stream',
-      // The browser still sends Authorization. Cloudflare may cache the image
-      // on advantagebjjtimer.com so the CSAM Scanning Tool can see it.
+      // Signed-in gallery bytes stay in the browser only. A public CDN copy
+      // would outlive the Authorization check.
       'cache-control': 'private, no-store',
-      'cloudflare-cdn-cache-control': 'public, max-age=86400',
+      'x-content-type-options': 'nosniff',
       vary: 'authorization',
     },
   });

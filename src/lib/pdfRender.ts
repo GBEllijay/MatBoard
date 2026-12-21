@@ -41,6 +41,9 @@ export async function renderPdfPages(source: Blob, options?: { maxPages?: number
   const edge = options?.edge ?? PDF_RENDER_EDGE;
   const pdfjs = await loadPdfJs();
   const data = new Uint8Array(await source.arrayBuffer());
+  // pdf.js 6 dropped isEvalSupported (the eval path is gone) and no longer
+  // runs PDF JavaScript unless the viewer turns scripting on. Canvas render
+  // here never enables that viewer path.
   const task = pdfjs.getDocument({ data, enableXfa: false, useWorkerFetch: false });
   const doc = await task.promise;
   try {
@@ -68,6 +71,7 @@ export async function renderPdfPages(source: Blob, options?: { maxPages?: number
     }
     return { pages, total };
   } finally {
-    void doc.destroy();
+    // pdf.js 6 removed PDFDocumentProxy.destroy(); tear down through the loading task.
+    void task.destroy();
   }
 }

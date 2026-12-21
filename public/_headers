@@ -1,10 +1,25 @@
-# Cloudflare Pages header overrides. More specific rules are listed first
-# (first matching Cache-Control wins).
+# Cloudflare Pages header overrides. Cache-Control rules stay path-specific.
+# The site-wide /* block only adds security headers, so those Cache-Control
+# values are unchanged. /paid/* detaches X-Content-Type-Options first so the
+# later nosniff is not joined with the /* value.
 #
 # Live check on 2026-10-24: `/` HTML was `max-age=0, must-revalidate`, but
 # `/sw.js` and `/assets/*.js` were `public, max-age=14400` (4 hours).
 # The service worker precached index.html, so a returning browser kept the
 # old shell while a new profile (no worker) got the new HTML.
+#
+# Browser security headers. Path-only, so advantagebjjtimer.com, www, and
+# alpha.advantagebjjtimer.com all receive them. Pages Functions do not inherit
+# this file; functions/_middleware.ts copies the same values onto HTML and API
+# answers. X-Frame-Options is SAMEORIGIN because /preview/bracket-skins embeds
+# same-origin sample pages. CSP is Report-Only. No Permissions-Policy, so the
+# microphone stays available. These names do not collide with Cache-Control.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com https://accounts.google.com https://login.microsoftonline.com; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://challenges.cloudflare.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: blob: https:; media-src 'self' blob: data: https:; font-src 'self' data:; connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://*.googleapis.com https://*.googleusercontent.com https://photos.google.com https://login.microsoftonline.com https://*.microsoftonline.com https://login.microsoft.com https://graph.microsoft.com https://*.sharepoint.com https://*.1drv.com https://challenges.cloudflare.com https://api.stripe.com https://checkout.stripe.com https://billing.stripe.com; worker-src 'self' blob:; frame-src 'self' blob: https://accounts.google.com https://docs.google.com https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://billing.stripe.com https://login.microsoftonline.com https://*.microsoftonline.com; child-src 'self' blob:; manifest-src 'self'
 
 # Paid screen code. The Function sets the real response headers after the
 # token check. This stops a shared public cache from keeping a copy.
@@ -29,6 +44,7 @@
 
 /paid/*
   Cache-Control: private, no-store
+  ! X-Content-Type-Options
   X-Content-Type-Options: nosniff
 
 # Fingerprinted Vite output. Safe to keep for a year.

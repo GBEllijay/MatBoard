@@ -107,7 +107,8 @@ test('gym media: valid same-license pass reads approved bytes; others are refuse
   assert.equal(await ok.text(), 'jpeg');
   assert.equal(ok.headers.get('content-type'), 'image/jpeg');
   assert.equal(ok.headers.get('cache-control'), 'private, no-store');
-  assert.equal(ok.headers.get('cloudflare-cdn-cache-control'), 'public, max-age=86400');
+  assert.equal(ok.headers.get('cloudflare-cdn-cache-control'), null);
+  assert.equal(ok.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(ok.headers.get('vary'), 'authorization');
 
   // Coach, instructors, and assistant-coach seats of the same license still read.
