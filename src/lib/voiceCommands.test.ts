@@ -177,34 +177,36 @@ test('recognition stops on hide, restarts after silence only while still listeni
   assert.deepEqual(commands, ['start', 'next round']);
 
   made[0].fireEnd();
-  assert.equal(made.length, 2, 'silence restarts while the switch is on and the page is visible');
+  assert.equal(made[0].started, 2, 'silence restarts while the switch is on and the page is visible');
+  assert.equal(made.length, 1, 'a normal end restarts the same recognition');
   assert.equal(controller.isListening(), true);
 
   visible = false;
   controller.sync();
   assert.equal(controller.isListening(), false);
-  assert.equal(made[1].stopped, 1);
-  made[1].fireEnd();
-  assert.equal(made.length, 2, 'hidden does not restart');
+  assert.equal(made[0].stopped, 1);
+  made[0].fireEnd();
+  assert.equal(made[0].started, 2, 'hidden does not restart');
 
   visible = true;
   controller.sync();
-  assert.equal(made.length, 3);
+  assert.equal(made.length, 2, 'coming back after our own stop starts a fresh recognition');
   assert.equal(controller.isListening(), true);
 
   now += VOICE_AUTO_OFF_MS;
   controller.sync();
   assert.equal(controller.isListening(), false);
-  assert.equal(made[2].stopped, 1);
-  made[2].fireEnd();
-  assert.equal(made.length, 3, 'auto-off does not restart');
+  assert.equal(made[1].stopped, 1);
+  made[1].fireEnd();
+  assert.equal(made.length, 2, 'auto-off does not restart');
 
   controller.arm(now);
-  assert.equal(made.length, 4);
-  made[3].fireError('not-allowed');
-  made[3].fireEnd();
+  assert.equal(made.length, 3);
+  made[2].fireError('not-allowed');
+  made[2].fireEnd();
   assert.equal(blocked, 1);
-  assert.equal(made.length, 4, 'a denied microphone does not restart');
+  assert.equal(made.length, 3, 'a denied microphone does not restart');
+  assert.equal(made[2].started, 1, 'a denied microphone does not restart');
   assert.equal(controller.isListening(), false);
 
   controller.disarm();
@@ -282,8 +284,9 @@ test('a final phrase at index 0 is not dropped, and the same delivery does not r
   assert.deepEqual(heard, ['Advantage, start', 'Advantage, pause']);
 
   made[0].fireEnd();
-  made[1].fireResult('Advantage, start', 0);
-  assert.deepEqual(commands, ['start', 'pause', 'start'], 'a new session can hear the same phrase');
+  assert.equal(made[0].started, 2);
+  made[0].fireResult('Advantage, start', 0);
+  assert.deepEqual(commands, ['start', 'pause', 'start'], 'a restarted session can hear the same phrase');
 
   controller.disarm();
   controller.arm(now);
@@ -401,7 +404,7 @@ test('a referee pair in any alternative is accepted, and the Heard line uses the
   assert.deepEqual(timerCommands, ['stop', 'start']);
 });
 
-test('continuous mode that ends with no results falls back to one-shot sessions', () => {
+test('continuous listening stays continuous across silent ends and reuses the same recognition', () => {
   let now = 8_000;
   let failStart = false;
   const made: FakeRecognition[] = [];
@@ -430,23 +433,42 @@ test('continuous mode that ends with no results falls back to one-shot sessions'
   });
 
   controller.arm(now);
+  assert.equal(made.length, 1);
   assert.equal(made[0].continuous, true);
   made[0].fireError('no-speech');
   made[0].fireEnd();
+  assert.equal(made.length, 2, 'an end after an error starts a fresh recognition');
   assert.equal(made[1].continuous, true, 'one empty end still tries continuous');
   now += 5_000;
   made[1].fireEnd();
-  assert.equal(made[2].continuous, true, 'an empty end outside the window does not flip');
+  assert.equal(made[1].started, 2, 'a normal end restarts the same recognition');
+  assert.equal(made[1].continuous, true, 'an empty end outside the window stays continuous');
 
   now += 1_000;
-  made[2].fireEnd();
-  assert.equal(made[3].continuous, false, 'two quick empty ends fall back');
-  made[3].fireResult('Advantage, reset', 0);
-  made[3].fireEnd();
-  assert.equal(made[4].continuous, false, 'the fallback restarts after each result');
-  made[4].fireResult('Advantage, next round', 0);
+  made[1].fireEnd();
+  now += 1_000;
+  made[1].fireEnd();
+  now += 1_000;
+  made[1].fireEnd();
+  assert.equal(made.length, 2, 'quick silent ends keep reusing the same recognition');
+  assert.equal(made[1].started, 5);
+  assert.equal(made[1].continuous, true, 'quick silent ends never drop into one-shot sessions');
+  made[1].fireResult('Advantage, reset', 0);
+  made[1].fireEnd();
+  assert.equal(made[1].continuous, true, 'the restart after a result stays continuous');
+  assert.equal(made[1].started, 6);
+  made[1].fireResult('Advantage, next round', 0);
   assert.deepEqual(commands, ['reset', 'next round']);
   assert.equal(errors.includes('no-speech'), false, 'a quiet Chrome end is not shown as a failure');
+
+  controller.disarm();
+  assert.equal(made[1].stopped, 1);
+  made[1].fireEnd();
+  assert.equal(made[1].started, 6, 'switch off does not restart');
+  assert.equal(made.length, 2, 'switch off does not restart');
+  controller.arm(now);
+  assert.equal(made.length, 3, 'turning the switch back on starts a fresh recognition');
+  assert.equal(made[2].continuous, true, 'turning the switch back on is still continuous');
 
   const before = made.length;
   made[made.length - 1].fireError('service-not-allowed');
@@ -454,6 +476,7 @@ test('continuous mode that ends with no results falls back to one-shot sessions'
   assert.equal(blocked, 0, 'a missing speech service is not the microphone-blocked message');
   assert.ok(errors.includes('service-not-allowed'));
   assert.equal(made.length, before, 'service-not-allowed does not restart');
+  assert.equal(made[before - 1].started, 1, 'service-not-allowed does not restart');
   assert.equal(controller.isListening(), false);
 
   failStart = true;
@@ -462,6 +485,118 @@ test('continuous mode that ends with no results falls back to one-shot sessions'
   assert.equal(controller.isListening(), false);
   assert.ok(errors.includes('start-failed'));
   assert.equal(made.length, failing + 1, 'a failed start does not loop');
+});
+
+class ReusableFake extends FakeRecognition {
+  running = false;
+  refuseNextStart = false;
+  override start(): void {
+    if (this.refuseNextStart) {
+      this.refuseNextStart = false;
+      const error = new Error('recognition has already started');
+      error.name = 'InvalidStateError';
+      throw error;
+    }
+    if (this.running) {
+      const error = new Error('recognition has already started');
+      error.name = 'InvalidStateError';
+      throw error;
+    }
+    this.running = true;
+    super.start();
+  }
+  override stop(): void {
+    this.running = false;
+    super.stop();
+  }
+  override fireEnd(): void {
+    this.running = false;
+    super.fireEnd();
+  }
+}
+
+test('a reused recognition that refuses to start again falls back to a fresh recognition', () => {
+  const now = 3_000;
+  const made: ReusableFake[] = [];
+  const errors: string[] = [];
+  const controller = createVoiceListenController({
+    now: () => now,
+    visible: () => true,
+    createRecognition: () => {
+      const fake = new ReusableFake();
+      made.push(fake);
+      return fake;
+    },
+    onCommand: () => undefined,
+    onListening: () => undefined,
+    onError: (error) => errors.push(error),
+  });
+  controller.arm(now);
+  made[0].fireEnd();
+  assert.equal(made.length, 1);
+  assert.equal(made[0].started, 2, 'normal end reuses');
+
+  made[0].refuseNextStart = true;
+  made[0].fireEnd();
+  assert.equal(made.length, 2, 'a refused reuse starts a fresh recognition');
+  assert.equal(made[1].started, 1);
+  assert.equal(made[1].continuous, true);
+  assert.equal(controller.isListening(), true);
+  assert.deepEqual(errors, [], 'a refused reuse is not a start failure');
+
+  made[1].fireResult('Advantage, start', 0);
+  made[1].fireEnd();
+  assert.equal(made[1].started, 2, 'the fresh recognition is reused from then on');
+  assert.equal(made.length, 2);
+
+  controller.disarm();
+  made[1].fireEnd();
+  controller.sync();
+  assert.equal(made[1].started, 2, 'no stray restart after the switch is off');
+  assert.equal(made.length, 2);
+});
+
+test('repeated transient errors back off and each retry uses a fresh recognition', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const now = 4_000;
+  const made: FakeRecognition[] = [];
+  const controller = createVoiceListenController({
+    now: () => now,
+    visible: () => true,
+    createRecognition: () => {
+      const fake = new FakeRecognition();
+      made.push(fake);
+      return fake;
+    },
+    onCommand: () => undefined,
+    onListening: () => undefined,
+  });
+  controller.arm(now);
+  made[0].fireError('network');
+  made[0].fireEnd();
+  assert.equal(made.length, 2, 'the first transient error restarts at once');
+
+  made[1].fireError('network');
+  made[1].fireEnd();
+  assert.equal(made.length, 2, 'the next transient error waits');
+  t.mock.timers.tick(399);
+  assert.equal(made.length, 2);
+  t.mock.timers.tick(1);
+  assert.equal(made.length, 3, 'the retry after the backoff is a fresh recognition');
+
+  made[2].fireError('aborted');
+  made[2].fireEnd();
+  t.mock.timers.tick(799);
+  assert.equal(made.length, 3, 'later errors wait longer');
+  t.mock.timers.tick(1);
+  assert.equal(made.length, 4);
+
+  controller.disarm();
+  made[3].fireError('network');
+  made[3].fireEnd();
+  t.mock.timers.tick(10_000);
+  assert.equal(made.length, 4, 'switch off leaves no backoff restart');
+  assert.equal(made[3].started, 1);
 });
 
 test('one tap turns listening on or off, and a saved preference does not look on', () => {
