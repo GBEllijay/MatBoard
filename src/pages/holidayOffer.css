@@ -19,6 +19,22 @@
   line-height: 1.45;
 }
 
+/* The Advantage mark stays centered above the title on every screen.
+   The shared wide/landscape rule left-aligns .home__mark for the two-column
+   Home grid; /offer is not that grid, so it would otherwise sit in the corner. */
+.offer-page > .home__mark {
+  padding-top: calc(0.75rem + var(--safe-t, 0px));
+  padding-left: max(12px, var(--safe-l, 0px));
+  padding-right: max(12px, var(--safe-r, 0px));
+  margin-bottom: 1.6rem;
+  text-align: center;
+}
+
+.offer-page > .home__mark .home__logo {
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .offer {
   width: min(60rem, calc(100% - 24px));
   margin: 0 auto;
