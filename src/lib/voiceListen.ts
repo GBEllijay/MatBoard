@@ -95,10 +95,6 @@ export function voiceTranscriptConfidence(event: VoiceResultEvent, transcript: s
   return null;
 }
 
-/** Consecutive empty continuous sessions inside this window fall back to one-shot recognition. */
-const CONTINUOUS_EMPTY_ENDS = 2;
-const CONTINUOUS_EMPTY_WINDOW_MS = 4_000;
-
 export type VoiceFinalMemory = {
   /** index + normalized transcript already taken from a growing result list. */
   seen: Set<string>;
@@ -174,8 +170,14 @@ export function createVoiceListenController(deps: {
   let transientCount = 0;
   let deferRestart = false;
   let restartTimer: ReturnType<typeof setTimeout> | null = null;
-  let continuousMode = true;
-  let emptyEnds: number[] = [];
+  /** The session is running (between start() and its onend). */
+  let active = false;
+  /**
+   * A normal onend hands the same recognition back for the next start(), so Android does not
+   * build a new recognizer (and chime) on every restart. Dropped after an error or our own stop.
+   */
+  let reusable: VoiceRecognition | null = null;
+  let sawError = false;
   let audioLive = false;
   const finals: VoiceFinalMemory = { seen: new Set(), lastKey: '' };
 
@@ -200,12 +202,18 @@ export function createVoiceListenController(deps: {
     deps.onListening(false);
   }
 
-  function noteEmptyEnd(): void {
-    if (!continuousMode) return;
-    const now = deps.now();
-    emptyEnds = emptyEnds.filter((at) => now - at <= CONTINUOUS_EMPTY_WINDOW_MS);
-    emptyEnds.push(now);
-    if (emptyEnds.length >= CONTINUOUS_EMPTY_ENDS) continuousMode = false;
+  function detach(target: VoiceRecognition): void {
+    target.onresult = null;
+    target.onend = null;
+    target.onerror = null;
+    target.onaudiostart = null;
+    target.onstart = null;
+  }
+
+  function dropReusable(): void {
+    if (!reusable) return;
+    detach(reusable);
+    reusable = null;
   }
 
   function clearRestartTimer(): void {
@@ -222,10 +230,12 @@ export function createVoiceListenController(deps: {
   }
 
   function stop(): void {
+    dropReusable();
     const current = rec;
     if (!current) return;
     expectEnd = true;
     rec = null;
+    active = false;
     try {
       current.stop();
     } catch {
@@ -235,6 +245,8 @@ export function createVoiceListenController(deps: {
 
   function failStart(): void {
     rec = null;
+    active = false;
+    dropReusable();
     enabled = false;
     armedAt = null;
     pendingRestart = false;
@@ -243,7 +255,7 @@ export function createVoiceListenController(deps: {
   }
 
   function start(): void {
-    if (rec || starting || !listening()) return;
+    if (active || starting || !listening()) return;
     // A recognition that ends inside start() restarts from this function.
     // Cap the chain so a browser that ends every session synchronously cannot spin.
     if (burst >= 8) {
@@ -254,94 +266,25 @@ export function createVoiceListenController(deps: {
     }
     burst += 1;
     starting = true;
-    let created: VoiceRecognition;
+    const reused = reusable;
+    reusable = null;
     try {
-      created = deps.createRecognition();
-      // English only. Chrome allows one microphone session, so a second
-      // recognizer in Portuguese would abort this one. Android Chrome also
-      // has no phrase list and no on-device language pack for this API.
-      created.lang = 'en-US';
-      created.continuous = continuousMode;
-      created.interimResults = false;
-      created.maxAlternatives = 5;
-      finals.seen.clear();
-      finals.lastKey = '';
-      let sessionHadFinal = false;
-      created.onresult = (event) => {
-        const transcripts = acceptVoiceFinals(event, finals);
-        if (transcripts.length === 0) return;
-        sessionHadFinal = true;
-        emptyEnds = [];
-        transientCount = 0;
-        for (const row of transcripts) {
-          const chosen = chooseVoiceTranscript(row.alternatives);
-          if (!chosen) continue;
-          deps.onHeard?.(refereeHeardLine(chosen.transcript) ?? chosen.transcript);
-          if (deps.interpret) {
-            deps.interpret(chosen.transcript, chosen.confidence);
-            continue;
-          }
-          const command = parseVoiceCommand(chosen.transcript);
-          if (command) deps.onCommand(command);
+      let fresh = reused == null;
+      let created: VoiceRecognition = reused ?? deps.createRecognition();
+      while (true) {
+        try {
+          created = launch(created);
+          break;
+        } catch (error) {
+          // A reused recognition can refuse to start again. Try once more with a new one.
+          if (fresh) throw error;
+          detach(created);
+          if (rec === created) rec = null;
+          active = false;
+          fresh = true;
+          created = deps.createRecognition();
         }
-      };
-      created.onerror = (event) => {
-        const error = event.error ?? '';
-        if (!error) return;
-        if (error === 'not-allowed') {
-          enabled = false;
-          armedAt = null;
-          pendingRestart = false;
-          silence();
-          deps.onBlocked?.();
-          return;
-        }
-        if (error === 'service-not-allowed' || error === 'language-not-supported') {
-          enabled = false;
-          armedAt = null;
-          pendingRestart = false;
-          silence();
-        }
-        if (voiceErrorIsTransient(error)) {
-          deferRestart = true;
-          return;
-        }
-        deps.onError?.(error);
-      };
-      // The blue label waits for the browser. onaudiostart means audio capture
-      // started. onstart covers browsers that never fire audiostart. Neither
-      // runs just because start() was called.
-      created.onaudiostart = () => markAudioLive();
-      created.onstart = () => markAudioLive();
-      created.onend = () => {
-        const endedByUs = expectEnd;
-        expectEnd = false;
-        if (rec === created) rec = null;
-        const still = !endedByUs && voiceShouldRestart(listening());
-        if (!endedByUs && !sessionHadFinal && listening()) noteEmptyEnd();
-        if (!still) silence();
-        if (!still) {
-          deferRestart = false;
-          return;
-        }
-        if (deferRestart) {
-          deferRestart = false;
-          const delay = transientDelay();
-          if (delay > 0) {
-            clearRestartTimer();
-            restartTimer = setTimeout(() => {
-              restartTimer = null;
-              if (listening()) start();
-            }, delay);
-            return;
-          }
-        }
-        // An end that fires inside start() cannot call start() yet: starting is true.
-        if (starting) pendingRestart = true;
-        else start();
-      };
-      rec = created;
-      created.start();
+      }
     } catch {
       failStart();
     } finally {
@@ -353,6 +296,103 @@ export function createVoiceListenController(deps: {
         burst = 0;
       }
     }
+  }
+
+  /** Configures and starts one recognition. Throws if start() throws. */
+  function launch(created: VoiceRecognition): VoiceRecognition {
+    expectEnd = false;
+    // English only. Chrome allows one microphone session, so a second
+    // recognizer in Portuguese would abort this one. Android Chrome also
+    // has no phrase list and no on-device language pack for this API.
+    created.lang = 'en-US';
+    // Always continuous. Android ends a continuous session after silence too, but a
+    // one-shot session ends after every short pause and chimes on each restart.
+    created.continuous = true;
+    created.interimResults = false;
+    created.maxAlternatives = 5;
+    finals.seen.clear();
+    finals.lastKey = '';
+    sawError = false;
+    created.onresult = (event) => {
+      const transcripts = acceptVoiceFinals(event, finals);
+      if (transcripts.length === 0) return;
+      transientCount = 0;
+      for (const row of transcripts) {
+        const chosen = chooseVoiceTranscript(row.alternatives);
+        if (!chosen) continue;
+        deps.onHeard?.(refereeHeardLine(chosen.transcript) ?? chosen.transcript);
+        if (deps.interpret) {
+          deps.interpret(chosen.transcript, chosen.confidence);
+          continue;
+        }
+        const command = parseVoiceCommand(chosen.transcript);
+        if (command) deps.onCommand(command);
+      }
+    };
+    created.onerror = (event) => {
+      const error = event.error ?? '';
+      if (!error) return;
+      sawError = true;
+      if (error === 'not-allowed') {
+        enabled = false;
+        armedAt = null;
+        pendingRestart = false;
+        silence();
+        deps.onBlocked?.();
+        return;
+      }
+      if (error === 'service-not-allowed' || error === 'language-not-supported') {
+        enabled = false;
+        armedAt = null;
+        pendingRestart = false;
+        silence();
+      }
+      if (voiceErrorIsTransient(error)) {
+        deferRestart = true;
+        return;
+      }
+      deps.onError?.(error);
+    };
+    // The blue label waits for the browser. onaudiostart means audio capture
+    // started. onstart covers browsers that never fire audiostart. Neither
+    // runs just because start() was called.
+    created.onaudiostart = () => markAudioLive();
+    created.onstart = () => markAudioLive();
+    created.onend = () => {
+      if (rec !== created) return;
+      const endedByUs = expectEnd;
+      expectEnd = false;
+      rec = null;
+      active = false;
+      const still = !endedByUs && voiceShouldRestart(listening());
+      if (still && !sawError) reusable = created;
+      else detach(created);
+      sawError = false;
+      if (!still) silence();
+      if (!still) {
+        deferRestart = false;
+        return;
+      }
+      if (deferRestart) {
+        deferRestart = false;
+        const delay = transientDelay();
+        if (delay > 0) {
+          clearRestartTimer();
+          restartTimer = setTimeout(() => {
+            restartTimer = null;
+            if (listening()) start();
+          }, delay);
+          return;
+        }
+      }
+      // An end that fires inside start() cannot call start() yet: starting is true.
+      if (starting) pendingRestart = true;
+      else start();
+    };
+    rec = created;
+    active = true;
+    created.start();
+    return created;
   }
 
   function sync(): void {
