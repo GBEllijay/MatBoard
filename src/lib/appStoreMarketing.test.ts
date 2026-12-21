@@ -372,9 +372,11 @@ test('the Cloudflare Web Analytics beacon cannot load on /app-store or any /app-
   }
   // The policy does not name the beacon host, and default rules do not loosen script-src elsewhere on these paths.
   assert.doesNotMatch(csp, /cloudflareinsights|\*/);
-  // No other header rule sets a Content-Security-Policy that these pages could inherit instead.
-  const cspLines = headers.split('\n').filter((l) => /Content-Security-Policy/.test(l));
+  // No other header rule sets an enforcing Content-Security-Policy that these pages could inherit instead.
+  // The site-wide Report-Only policy is a different header and does not replace this one.
+  const cspLines = headers.split('\n').filter((l) => /^\s*Content-Security-Policy:/.test(l));
   assert.equal(cspLines.length, 3);
+  assert.match(headers, /Content-Security-Policy-Report-Only:/);
 });
 
 

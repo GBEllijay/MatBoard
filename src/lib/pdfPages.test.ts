@@ -18,11 +18,12 @@ function pdfFile(name = 'Directory.pdf'): File {
 
 test('the fictional fixture PDF really has 3 portrait pages (read with pdf.js)', async () => {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(readFileSync(FIXTURE)), useWorkerFetch: false }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(readFileSync(FIXTURE)), useWorkerFetch: false });
+  const doc = await task.promise;
   assert.equal(doc.numPages, 3);
   const view = (await doc.getPage(1)).getViewport({ scale: 1 });
   assert.ok(view.height > view.width, 'portrait');
-  await doc.destroy();
+  await task.destroy();
 });
 
 test('PDF → N slides: a 3-page PDF becomes 3 JPEG files named "<file> pN", in page order', async () => {
