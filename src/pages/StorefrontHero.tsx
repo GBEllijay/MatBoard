@@ -185,7 +185,7 @@ export function StoreBadges({ url = APP_STORE_LISTING_URL }: { url?: string | nu
             rel="noopener noreferrer"
             aria-label={siteT(GOOGLE_PLAY_BADGE_ALT)}
           >
-            <span className="sfh-badge-pad">
+            <span className="sfh-badge-pad sfh-badge-pad--play">
               <img className="sfh-badge sfh-badge--play" data-badge={code} src={PLAY_STORE_BADGE[code]} alt="" draggable={false} />
             </span>
           </a>

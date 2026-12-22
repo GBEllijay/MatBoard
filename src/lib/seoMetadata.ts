@@ -46,7 +46,7 @@ export const SEO_PAGES: readonly SeoPageMeta[] = [
     path: '/offer',
     title: 'Holiday Launch · 50% Off | Advantage',
     description:
-      'Advantage is half off for the holiday launch on the App Store and the web: a live, tournament-style BJJ scoreboard, round timer, and mock tournament brackets.',
+      'Advantage is half off for the holiday launch on the App Store, Google Play, and the web: a live, tournament-style BJJ scoreboard, round timer, and mock tournament brackets.',
     structuredData: false,
   },
   {
