@@ -187,8 +187,12 @@ test('every existing homepage control still renders and points where it did', ()
   assert.ok(host.querySelector('[data-testid="monthly-subscribe"]'));
   // Dec 19 2026: APP_STORE_LISTING_URL is live, so each store row shows the live App Store badge.
   const stores = [...host.querySelectorAll('a.sfh-store')];
-  assert.equal(stores.length, 2);
-  for (const store of stores) assert.equal(store.getAttribute('href'), 'https://apps.apple.com/app/id6838547390');
+  // Dec 22 2026: Google Play is live, so each store row also shows the live Google Play badge.
+  const apple = stores.filter((store) => store.getAttribute('href') === 'https://apps.apple.com/app/id6838547390');
+  const playLinks = stores.filter((store) => store.getAttribute('href') === 'https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app');
+  assert.equal(apple.length, 2);
+  assert.equal(playLinks.length, 2);
+  assert.equal(stores.length, 4);
   assert.equal(host.querySelectorAll('.sfh-stores').length, 2);
 
   const nav = [...host.querySelectorAll('.sf-nav-links a')];

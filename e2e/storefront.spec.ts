@@ -397,13 +397,14 @@ test('buy page shows an unlock or promo code field without printing launch codes
   await expect(page.getByRole('button', { name: 'Continue to checkout — $19.99' })).toBeVisible();
   const appStore = page.getByRole('link', { name: 'App Store, coming soon' });
   const play = page.getByRole('link', { name: 'Google Play, coming soon' });
-  // Dec 19 2026: /buy shows the live App Store badge and a plain Coming soon to Google Play note.
+  // Dec 22 2026: /buy shows the live App Store badge and the live Google Play badge.
   await expect(appStore).toHaveCount(0);
   await expect(play).toHaveCount(0);
   await expect(page.locator('.sfh-stores')).toHaveCount(1);
   await expect(page.locator('.sfh-stores a.sfh-store')).toHaveAttribute('href', 'https://apps.apple.com/app/id6838547390');
-  await expect(page.locator('.sfh-stores .sfh-play-soon')).toHaveText('Coming soon to Google Play');
-  await expect(page.locator('img[src*="google-play"]')).toHaveCount(0);
+  await expect(page.locator('.sfh-stores .sfh-play-soon')).toHaveCount(0);
+  await expect(page.locator('.sfh-stores a.sfh-store[href="https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app"]')).toHaveCount(1);
+  await expect(page.locator('img[src*="google-play"]')).toHaveCount(1);
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(/WHITE499|WHITE099/i);
   expect(body).not.toMatch(/apps\.apple\.com|play\.google\.com/i);
@@ -801,9 +802,10 @@ test('store badges stay apart and buy-page text does not sit under the account c
       expect(home.overflow, `${lang} home ${viewport.width}`).toBeLessThanOrEqual(1);
       // Dec 19 2026: one App Store badge row under the hero buy buttons and one under the bottom buy buttons.
       expect(home.rows.length).toBe(2);
-      for (const note of await page.locator('.sfh-stores .sfh-play-soon').allTextContents()) {
-        expect(note.length).toBeGreaterThan(0);
-      }
+      await expect(page.locator('.sfh-stores .sfh-play-soon')).toHaveCount(0);
+      await expect(
+        page.locator('.sfh-stores a.sfh-store[href="https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app"]'),
+      ).toHaveCount(2);
       for (const row of home.rows) {
         expect(row.gap, `${lang} home gap ${viewport.width}`).toBeGreaterThanOrEqual(12);
         expect(row.captionsOverlap, `${lang} home captions ${viewport.width}`).toBe(false);

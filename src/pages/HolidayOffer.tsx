@@ -9,6 +9,7 @@ import './holidayOffer.css';
 export const OFFER_APP_STORE_LISTING = 'https://apps.apple.com/us/app/advantage-bjj-scoreboard/id6838547390';
 export const OFFER_APP_STORE_UNLOCK = 'https://apps.apple.com/redeem?ctx=offercodes&id=6838547390&code=OSSBJJ';
 export const OFFER_APP_STORE_MONTHLY = 'https://apps.apple.com/redeem?ctx=offercodes&id=6838547390&code=OSSMONTHLY';
+export const OFFER_GOOGLE_PLAY_LISTING = 'https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app';
 export const OFFER_WEB_UNLOCK = '/buy?code=OSSBJJ';
 export const OFFER_WEB_MONTHLY = '/buy?code=OSSMONTHLY';
 
@@ -73,7 +74,11 @@ export function HolidayOfferPage() {
               Code <strong>OSSMONTHLY</strong>. Enter it in the promo code box on the Stripe checkout page.
             </p>
             <p className="offer__fine offer__fine--soon">
-              Google Play app coming soon. Advantage works on Android, desktop, and tablets right now in the browser.
+              Advantage is also on Google Play for Android phones and tablets.{' '}
+              <a className="offer__play" href={OFFER_GOOGLE_PLAY_LISTING} rel="noopener noreferrer">
+                Get it on Google Play
+              </a>
+              . Advantage also works on Android, desktop, and tablets in the browser.
             </p>
           </section>
         </div>

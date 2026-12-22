@@ -234,7 +234,9 @@ test('the homepage hero has no Coming soon to the App Store line while the App S
   const hero = readFileSync(new URL('../pages/StorefrontHero.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(hero, /Coming soon to the App Store'\)\}/);
   assert.match(hero, /<HeroAppStoreSpot \/>/);
-  assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
+  // Dec 22 2026: the hero holds the live Google Play listing link; the App Store link stays in appStoreMarketing.ts.
+  assert.doesNotMatch(hero, /apps\.apple\.com/i);
+  assert.match(hero, /play\.google\.com\/store\/apps\/details\?id=com\.advantagebjjtimer\.app/);
   const around = hero.slice(hero.indexOf('sfh-appstore') - 80, hero.indexOf('sfh-appstore') + 120);
   assert.doesNotMatch(around, /<Link[^>]*>Coming soon to the App Store/);
   assert.doesNotMatch(around, /Download on the App Store/);
@@ -289,12 +291,15 @@ test('monthly Advantage and store badges sit under both buy buttons', () => {
   assert.match(css, /\.sfh-monthly \{[^}]*background:\s*var\(--logo-blue, #004eba\)/s);
   assert.match(css, /\.sfh-monthly-price \{[^}]*background:\s*#fff/s);
   assert.match(hero, /\/badges\/app-store-/);
-  // Google Play coming-soon badge removed with the App Store one (owner, Dec 13 2026).
-  assert.doesNotMatch(hero, /\/badges\/google-play-/);
+  // Dec 22 2026: Google Play is live, so the official Google Play badge links to the listing.
+  assert.match(hero, /\/badges\/google-play-/);
+  assert.match(hero, /https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.advantagebjjtimer\.app/);
+  assert.doesNotMatch(hero, /Coming soon to Google Play|sfh-play-soon/);
   assert.match(css, /\.sfh-badge--apple \{\s*height:\s*40px/s);
   assert.match(css, /\.sfh-badge-pad \{[^}]*padding:\s*10px/s);
   assert.doesNotMatch(css, /\.sfh-store \{[^}]*background:\s*#000/s);
-  assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
+  // The App Store link lives in src/lib/appStoreMarketing.ts, not in the hero source.
+  assert.doesNotMatch(hero, /apps\.apple\.com/i);
 });
 
 test('the homepage hero has no Open my apps button, and no Open the app band under the hero', () => {
@@ -558,6 +563,8 @@ test('the White buy page has clearly marked App Store and Google Play placeholde
   assert.match(hero, /appStoreBadgeState\(url\) !== 'live'/);
   assert.match(hero, /STOREFRONT_MONTHLY_SOON/);
   assert.doesNotMatch(page, /apps\.apple\.com|play\.google\.com/i);
-  assert.doesNotMatch(hero, /apps\.apple\.com|play\.google\.com/i);
+  // Dec 22 2026: the hero holds the live Google Play listing link; the App Store link stays in appStoreMarketing.ts.
+  assert.doesNotMatch(hero, /apps\.apple\.com/i);
+  assert.match(hero, /play\.google\.com\/store\/apps\/details\?id=com\.advantagebjjtimer\.app/);
 });
 

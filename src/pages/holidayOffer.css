@@ -156,6 +156,11 @@
   letter-spacing: 0.04em;
 }
 
+.offer__fine--soon .offer__play {
+  color: #9fd0e4;
+  font-weight: 700;
+}
+
 .offer__fine--soon {
   margin: 6px 0 0;
   padding-top: 12px;
