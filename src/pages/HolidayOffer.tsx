@@ -37,7 +37,7 @@ export function HolidayOfferPage() {
 
         <div className="offer__shots" aria-hidden="true">
           <img src="/storefront/scoreboard.png" alt="" width={1280} height={720} draggable={false} />
-          <img src="/storefront/round-timer-live.png" alt="" width={1280} height={720} draggable={false} loading="lazy" />
+          <img src="/storefront/round-timer-calcadao.png" alt="" width={1280} height={720} draggable={false} loading="lazy" />
         </div>
 
         <div className="offer__grid">

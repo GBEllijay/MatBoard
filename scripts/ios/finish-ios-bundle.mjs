@@ -32,6 +32,7 @@ const dropPaths = [
   'storefront/404.html',
   'storefront/brackets-live.png',
   'storefront/journal-live.png',
+  'storefront/round-timer-calcadao.png',
   'storefront/round-timer-live.png',
   'storefront/round-timer.png',
   'storefront/scoreboard.png',
