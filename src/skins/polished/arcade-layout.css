@@ -210,10 +210,11 @@
   .skin-root.skin-root--poster.skin-root--arcade .row .tile {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     height: 100%;
     min-height: 12vh;
+    padding: 0.65vh 0.8vw 0.85vh;
     overflow: hidden;
   }
 
@@ -221,9 +222,17 @@
     width: 100%;
   }
 
-  .skin-root.skin-root--arcade .row .tile .num {
-    font-size: min(4.8vh, 7vw);
-    line-height: 0.9;
+  .skin-root.skin-root--poster.skin-root--arcade .row .tile .num {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 0.35vh;
+    font-size: min(6.2vh, 10vw);
+    line-height: 1;
   }
 }
 

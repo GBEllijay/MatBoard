@@ -219,22 +219,52 @@
   height: 16vh;
   width: 14vh;
   transform: translateY(-50%);
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
   mask-image: linear-gradient(180deg, #000 72%, transparent);
 }
 
 .skin-root[data-skin='idol-hunters'] .band .m-l {
-  left: 0;
+  left: 0.6vh;
   background-image: url(./assets/idol-hunters/hero-ribbon.webp);
-  background-position: center top;
-  background-size: auto 64vh;
+  background-position: 60% 16%;
+  background-size: auto 62vh;
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 72%, transparent),
+    linear-gradient(90deg, transparent 0%, #000 18%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, #000 72%, transparent),
+    linear-gradient(90deg, transparent 0%, #000 18%);
+  mask-composite: intersect;
 }
 
 .skin-root[data-skin='idol-hunters'] .band .m-r {
-  right: 0;
+  right: 0.6vh;
   background-image: url(./assets/idol-hunters/hero-blade.webp);
-  background-position: center top;
-  background-size: auto 64vh;
+  background-position: 52% 2%;
+  background-size: auto 58vh;
+}
+
+@media (orientation: portrait) {
+  .skin-root.skin-root--poster[data-skin='idol-hunters'] .band .bust {
+    top: 0;
+    transform: none;
+    height: 8.4vh;
+    width: 8.4vh;
+  }
+
+  .skin-root.skin-root--poster[data-skin='idol-hunters'] .band .m-l {
+    left: 0.4vh;
+    background-position: 60% 16%;
+    background-size: auto 37vh;
+  }
+
+  .skin-root.skin-root--poster[data-skin='idol-hunters'] .band .m-r {
+    right: 0.4vh;
+    background-position: 52% 2%;
+    background-size: auto 34vh;
+  }
 }
 
 .skin-root[data-skin='idol-hunters'] .tm .phase {

@@ -4,6 +4,7 @@ import { base64ToArrayBuffer, decodeCueData, loadCueBytes } from './cueFile.ts';
 import { readIosWhiteBuild } from './iosWhiteBuild.ts';
 import { setPlaybackAudioSession } from './offlineShell.ts';
 import { parseStartSoundWhen, startSoundKind, type StartSoundWhen } from './startSoundPolicy.ts';
+import { suppressVoiceForSpokenCue } from './voiceSelfAudio.ts';
 
 const STORAGE_KEY = 'matboard.audio.v1';
 
@@ -1206,6 +1207,8 @@ function startRecorded(buffer: AudioBuffer, gain: number): void {
   src.connect(amp);
   amp.connect(limiter);
   limiter.connect(audio.destination);
+  const durationMs = Number.isFinite(buffer.duration) && buffer.duration > 0 ? buffer.duration * 1000 : undefined;
+  suppressVoiceForSpokenCue(durationMs);
   src.start();
 }
 

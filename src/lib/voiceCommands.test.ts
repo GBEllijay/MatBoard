@@ -13,6 +13,13 @@ import {
   type VoiceResultEvent,
 } from './voiceListen.ts';
 import {
+  SPOKEN_CUE_DEFAULT_DURATION_MS,
+  SPOKEN_CUE_TAIL_MS,
+  isVoiceSuppressedBySelfAudio,
+  resetVoiceSelfAudioForTests,
+  suppressVoiceForSpokenCue,
+} from './voiceSelfAudio.ts';
+import {
   VOICE_AUTO_OFF_MS,
   VOICE_COMMANDS_KEY,
   VOICE_COMMANDS_PRIVACY,
@@ -929,3 +936,121 @@ test('a saved switch does not start listening, and commands drive the clock', as
 function flush(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
+
+test('self-audio suppression ignores spoken referee cues without stopping continuous recognition', () => {
+  resetVoiceSelfAudioForTests();
+  let now = 10_000;
+  const instances: VoiceRecognition[] = [];
+  const commands: string[] = [];
+  const heard: string[] = [];
+  let stops = 0;
+
+  const makeRow = (transcript: string) => ({
+    isFinal: true,
+    length: 1,
+    0: { transcript, confidence: 0.95 },
+  });
+
+  const controller = createVoiceListenController({
+    now: () => now,
+    visible: () => true,
+    createRecognition: () => {
+      const rec: VoiceRecognition = {
+        lang: 'en-US',
+        continuous: false,
+        interimResults: false,
+        maxAlternatives: 1,
+        onresult: null,
+        onend: null,
+        onerror: null,
+        onaudiostart: null,
+        onstart: null,
+        start() {
+          rec.onaudiostart?.();
+        },
+        stop() {
+          stops += 1;
+          rec.onend?.();
+        },
+      };
+      instances.push(rec);
+      return rec;
+    },
+    onCommand: (cmd) => commands.push(cmd),
+    onHeard: (phrase) => heard.push(phrase),
+    onListening: () => {},
+  });
+
+  controller.arm(now);
+  assert.equal(instances.length, 1);
+  const rec = instances[0];
+
+  // User says "Advantage, next round" -> triggers app's "Parou, stop!" cue (~1.65s).
+  rec.onresult?.({
+    resultIndex: 0,
+    results: [makeRow('Advantage, next round')],
+  });
+  assert.deepEqual(commands, ['next round']);
+  assert.deepEqual(heard, ['Advantage, next round']);
+
+  const until = suppressVoiceForSpokenCue(1650, now);
+  assert.equal(until, now + 1650 + SPOKEN_CUE_TAIL_MS);
+  assert.equal(isVoiceSuppressedBySelfAudio(now), true);
+  assert.equal(isVoiceSuppressedBySelfAudio(now + 1650), true);
+  assert.equal(isVoiceSuppressedBySelfAudio(until - 1), true);
+  assert.equal(isVoiceSuppressedBySelfAudio(until), false);
+
+  // Mic hears our own "Parou, stop!" and "Combate, fight!" during playback + endpointing tail.
+  now += 2100;
+  rec.onresult?.({
+    resultIndex: 1,
+    results: [makeRow('Advantage, next round'), makeRow('Parou, stop')],
+  });
+  now += 400;
+  rec.onresult?.({
+    resultIndex: 2,
+    results: [makeRow('Advantage, next round'), makeRow('Parou, stop'), makeRow('Combate, fight')],
+  });
+  assert.deepEqual(commands, ['next round'], 'spoken referee cues during self-audio window must not trigger commands');
+  assert.deepEqual(heard, ['Advantage, next round'], 'suppressed self-audio must not flash in Heard');
+  assert.equal(stops, 0, 'continuous recognizer must stay running with zero stop/restart');
+  assert.equal(instances.length, 1);
+
+  // Right after the suppression window clears, normal commands work and earlier suppressed rows are not replayed.
+  now = until;
+  rec.onresult?.({
+    resultIndex: 3,
+    results: [
+      makeRow('Advantage, next round'),
+      makeRow('Parou, stop'),
+      makeRow('Combate, fight'),
+      makeRow('Advantage, pause'),
+    ],
+  });
+  assert.deepEqual(commands, ['next round', 'pause']);
+  assert.deepEqual(heard, ['Advantage, next round', 'Advantage, pause']);
+
+  // Direct referee calls also work again once the window clears.
+  now += 500;
+  rec.onresult?.({
+    resultIndex: 4,
+    results: [
+      makeRow('Advantage, next round'),
+      makeRow('Parou, stop'),
+      makeRow('Combate, fight'),
+      makeRow('Advantage, pause'),
+      makeRow('Combate, fight'),
+    ],
+  });
+  assert.deepEqual(commands, ['next round', 'pause', 'start']);
+
+  // Overlapping cues extend monotonically and fallback duration is applied when invalid.
+  const first = suppressVoiceForSpokenCue(2000, now);
+  const shorter = suppressVoiceForSpokenCue(500, now + 100);
+  assert.equal(shorter, first);
+  const fallback = suppressVoiceForSpokenCue(0, first + 10);
+  assert.equal(fallback, first + 10 + SPOKEN_CUE_DEFAULT_DURATION_MS + SPOKEN_CUE_TAIL_MS);
+
+  controller.disarm();
+  resetVoiceSelfAudioForTests();
+});
