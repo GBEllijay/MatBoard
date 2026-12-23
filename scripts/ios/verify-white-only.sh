@@ -104,8 +104,12 @@ voice_markers = (
     'blue minus',
 )
 voice_text = '\n'.join(text_parts)
+# The Android (Google Play) bundle deliberately ships the website voice commands
+# (owner, Dec 19 2026). scripts/android/build-android.mjs sets this flag; the iOS
+# build never does, so the iPhone bundle is still checked for scoreboard voice copy.
+android_voice = os.environ.get('ADVANTAGE_ANDROID_VOICE_BUNDLE') == '1'
 for marker in voice_markers:
-    if marker in voice_text:
+    if not android_voice and marker in voice_text:
         hits.append(f'scoreboard voice copy in iOS bundle: {marker}')
 
 print(f'bundle files: {files}')

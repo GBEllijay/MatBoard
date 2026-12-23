@@ -3,6 +3,8 @@
 
 /** True only in the Capacitor White iOS bundle. Folded to a boolean by Vite. */
 declare const __IOS_WHITE_BUNDLE__: boolean | undefined;
+/** True only in the Android (Google Play) bundle. */
+declare const __ANDROID_BUNDLE__: boolean | undefined;
 
 interface ImportMetaEnv {
   /**
@@ -16,7 +18,7 @@ interface ImportMetaEnv {
    */
   readonly VITE_MICROSOFT_CLIENT_ID?: string;
   /**
-   * `ios-white` only in the Capacitor White iOS bundle.
+   * `ios-white` only in the Capacitor White iOS bundle. `android-white` in the Android bundle.
    * The website and Cloudflare Pages leave this unset.
    */
   readonly VITE_APP_TARGET?: string;

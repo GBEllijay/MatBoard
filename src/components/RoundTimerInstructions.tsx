@@ -1,4 +1,4 @@
-import { IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
+import { ANDROID_BUNDLE, IOS_WHITE_BUNDLE } from '../lib/iosBundleFlag';
 import { t } from '../i18n/t.ts';
 import { ScoreboardVoiceHelp } from './ScoreboardVoiceHelp';
 
@@ -25,7 +25,25 @@ export function RoundTimerInstructions() {
         <ul>
           <li>{t('help:duringRestSkipRestStartsTheNextWork')}</li>
         </ul>
-        <p>{t('help:siriPhrasesAreOnEachController')}</p>
+        {ANDROID_BUNDLE ? (
+          <>
+            {/* Android uses the website voice commands, with the website wording. */}
+            <h4>{t('help:voiceCommands')}</h4>
+            <p>{t('help:turnOnVoiceCommandsThenSay')}</p>
+            <ul>
+              <li>{t('help:advantageStart')}</li>
+              <li>{t('help:advantageStop')}</li>
+              <li>{t('help:advantagePause')}</li>
+              <li>{t('help:advantageResume')}</li>
+              <li>{t('help:advantageReset')}</li>
+              <li>{t('help:advantageNextRound')}</li>
+            </ul>
+            <p>{t('help:startAndResumeStartTheClockWhenIt')}</p>
+            <ScoreboardVoiceHelp />
+          </>
+        ) : (
+          <p>{t('help:siriPhrasesAreOnEachController')}</p>
+        )}
       </section>
     );
   }
