@@ -19,7 +19,7 @@ export const SCOREBOARD_VOICE_SWITCH_COPY =
  * The alpha tester host keeps SCOREBOARD_VOICE_SWITCH_COPY.
  */
 export const SCOREBOARD_VOICE_SWITCH_CLOCK_COPY =
-  'Tap the checkbox once. Wait for the blue Listening label, then say start or start timer, stop or stop timer, pause, or reset timer. You do not need to say Advantage first. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
+  'Tap the checkbox once. Wait for the blue Listening label, then say start or start timer, stop or stop timer, pause, or reset timer. You do not need to say Advantage when using the voice-activated scoreboard timer. In Chrome and Edge, your browser sends speech to Google or Microsoft to recognize it. Advantage never records or stores audio.';
 
 export const SCOREBOARD_VOICE_HELP_TITLE = 'Scoreboard';
 

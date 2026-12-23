@@ -1,4 +1,4 @@
-import { readIosWhiteBuild } from './iosWhiteBuild.ts';
+import { readAndroidBuild, readIosWhiteBuild } from './iosWhiteBuild.ts';
 import { refereeClockCommand } from './refereeClock.ts';
 
 /**
@@ -166,12 +166,16 @@ export function defaultSpeechHost(): SpeechHost | null {
   return window as SpeechHost;
 }
 
-/** Hidden in Firefox (no SpeechRecognition) and in the iOS White build. */
+/**
+ * Hidden in Firefox (no SpeechRecognition) and in the iOS White build.
+ * The Android build keeps the website voice switch (owner, Dec 19 2026).
+ */
 export function voiceCommandsOffered(
   host: SpeechHost | null | undefined = defaultSpeechHost(),
   iosWhite = readIosWhiteBuild(),
+  android = readAndroidBuild(),
 ): boolean {
-  return speechRecognitionSupported(host) && !iosWhite;
+  return speechRecognitionSupported(host) && (!iosWhite || android);
 }
 
 type StorageLike = {

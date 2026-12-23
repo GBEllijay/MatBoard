@@ -11,6 +11,13 @@ import { iosDormantStubPlugin } from './scripts/ios/dormantStubPlugin.ts';
 
 /** White iOS bundle only. The website build leaves this unset. */
 const iosWhiteBuild = process.env.VITE_APP_TARGET === 'ios-white';
+/**
+ * Android (Google Play) bundle. Same store app as the iPhone bundle, except it keeps
+ * the website voice-activation switch and web voice copy (owner, Dec 19 2026).
+ */
+const androidWhiteBuild = process.env.VITE_APP_TARGET === 'android-white';
+/** Either native store bundle: the iPhone rules apply to both. */
+const nativeWhiteBuild = iosWhiteBuild || androidWhiteBuild;
 
 const appShellNavigation = createAppShellNavigation();
 const appShellHandler = createAppShellHandler();
@@ -76,6 +83,22 @@ function iosVoiceStub(): Plugin {
   };
 }
 
+/** Android bundle: the White-safe iPhone catalog plus the website voice-command strings. */
+function androidI18nCatalog(): Plugin {
+  const androidCatalog = fileURLToPath(new URL('./src/i18n/catalog.android.ts', import.meta.url));
+  return {
+    name: 'android-i18n-catalog',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!androidWhiteBuild || !importer) return undefined;
+      const normalized = source.replaceAll('\\', '/');
+      if (!importer.replaceAll('\\', '/').includes('/src/i18n/')) return undefined;
+      if (normalized === './catalog.web' || normalized === './catalog.web.ts') return androidCatalog;
+      return undefined;
+    },
+  };
+}
+
 /** iOS bundle loads the White-safe catalog, not website strings that fail the edition grep. */
 function iosI18nCatalog(): Plugin {
   const iosCatalog = fileURLToPath(new URL('./src/i18n/catalog.ios.ts', import.meta.url));
@@ -83,7 +106,7 @@ function iosI18nCatalog(): Plugin {
     name: 'ios-i18n-catalog',
     enforce: 'pre',
     resolveId(source, importer) {
-      if (!iosWhiteBuild || !importer) return undefined;
+      if (!iosWhiteBuild || androidWhiteBuild || !importer) return undefined;
       const normalized = source.replaceAll('\\', '/');
       if (!importer.replaceAll('\\', '/').includes('/src/i18n/')) return undefined;
       if (normalized === './catalog.web' || normalized === './catalog.web.ts') return iosCatalog;
@@ -105,16 +128,19 @@ function iosIndexHtml(): Plugin {
 
 export default defineConfig({
   define: {
-    __IOS_WHITE_BUNDLE__: iosWhiteBuild ? 'true' : 'false',
+    __IOS_WHITE_BUNDLE__: nativeWhiteBuild ? 'true' : 'false',
+    __ANDROID_BUNDLE__: androidWhiteBuild ? 'true' : 'false',
   },
   plugins: [
     matboardBuildStamp(),
-    ...(iosWhiteBuild ? [] : [whitePurchaseApiPlugin(), halfOffPagePlugin(), paidChunkPlugin()]),
+    ...(nativeWhiteBuild ? [] : [whitePurchaseApiPlugin(), halfOffPagePlugin(), paidChunkPlugin()]),
     react(),
-    ...(iosWhiteBuild ? [iosI18nCatalog(), iosDormantStubPlugin(), iosPaidChunkStub(), iosVoiceStub(), iosIndexHtml()] : []),
+    ...(nativeWhiteBuild ? [iosI18nCatalog(), androidI18nCatalog(), iosDormantStubPlugin(), iosPaidChunkStub()] : []),
+    ...(iosWhiteBuild ? [iosVoiceStub()] : []),
+    ...(nativeWhiteBuild ? [iosIndexHtml()] : []),
     VitePWA({
       // The service worker fights Capacitor's local web view. Website builds keep it.
-      disable: iosWhiteBuild,
+      disable: nativeWhiteBuild,
       registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['favicon.png', 'favicon.svg', 'advantage-icon.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'home-mat-tatami.png', 'sounds/parou-stop-gaming-mic.mp3', 'sounds/parou-stop.mp3', 'sounds/parou.mp3', 'sounds/combate.mp3'],
@@ -237,7 +263,7 @@ export default defineConfig({
       },
     }),
   ],
-  ...(iosWhiteBuild
+  ...(nativeWhiteBuild
     ? {
         build: {
           outDir: 'dist-ios',
