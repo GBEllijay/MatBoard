@@ -1,5 +1,6 @@
 import { matchRefereeClock, refereeHeardLine } from './refereeClock.ts';
 import { parseScoreboardVoice } from './scoreboardVoice.ts';
+import { isVoiceSuppressedBySelfAudio } from './voiceSelfAudio.ts';
 import {
   normalizeVoiceTranscript,
   parseVoiceCommand,
@@ -159,6 +160,8 @@ export function createVoiceListenController(deps: {
   onBlocked?: () => void;
   onError?: (error: string) => void;
   onHeard?: (transcript: string) => void;
+  /** True while our own spoken referee cue is playing (or within its recognition tail). */
+  isSuppressed?: () => boolean;
 }): VoiceListenController {
   let enabled = false;
   let armedAt: number | null = null;
@@ -313,10 +316,12 @@ export function createVoiceListenController(deps: {
     finals.seen.clear();
     finals.lastKey = '';
     sawError = false;
+    const isSuppressed = () => (deps.isSuppressed ? deps.isSuppressed() : isVoiceSuppressedBySelfAudio(deps.now()));
     created.onresult = (event) => {
       const transcripts = acceptVoiceFinals(event, finals);
       if (transcripts.length === 0) return;
       transientCount = 0;
+      if (isSuppressed()) return;
       for (const row of transcripts) {
         const chosen = chooseVoiceTranscript(row.alternatives);
         if (!chosen) continue;

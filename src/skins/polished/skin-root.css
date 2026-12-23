@@ -589,6 +589,17 @@
   .skin-root.skin-root[data-skin]:not(.skin-root--arcade):not([data-skin='heavy-metal']) .sb .row .tile .num .digit--pair {
     font-size: min(84cqh, 46cqi);
   }
+  .skin-root.skin-root[data-skin='dungeon-quest'] .sb .row .tile .num {
+    padding-bottom: 0.6vh;
+    box-sizing: border-box;
+  }
+  .skin-root.skin-root[data-skin='dungeon-quest'] .sb .row .tile .num .digit {
+    font-size: min(72cqh, 72cqi);
+    line-height: 1;
+  }
+  .skin-root.skin-root[data-skin='dungeon-quest'] .sb .row .tile .num .digit--pair {
+    font-size: min(72cqh, 44cqi);
+  }
 }
 
 /* Monster Trackers (idol-hunters; and Creature Anime, Mech Battle, Shinobi Anime) round timer, phone portrait (Build 28).
