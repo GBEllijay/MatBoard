@@ -302,10 +302,17 @@ test('every homepage card links to a route that opens the tool or sends a locked
   }
   const stores = [...page.host.querySelectorAll('a.sfh-store')];
   // Dec 19 2026: Advantage 1.0 is released, so the homepage hero and closing store rows show the live App Store badge.
-  assert.equal(stores.length, 2);
-  for (const store of stores) assert.equal(store.getAttribute('href'), 'https://apps.apple.com/app/id6838547390');
-  assert.equal(page.host.querySelectorAll('.sfh-play-soon').length, 2);
-  for (const note of page.host.querySelectorAll('.sfh-play-soon')) assert.equal(note.textContent, 'Coming soon to Google Play');
+  // Dec 22 2026: Google Play is live, so each store row also shows the live Google Play badge.
+  const apple = stores.filter((store) => store.getAttribute('href') === 'https://apps.apple.com/app/id6838547390');
+  const playLinks = stores.filter((store) => store.getAttribute('href') === 'https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app');
+  assert.equal(apple.length, 2);
+  assert.equal(playLinks.length, 2);
+  assert.equal(stores.length, 4);
+  // Dec 22 2026: Google Play is live, so each store row links the official Google Play badge to the listing.
+  assert.equal(page.host.querySelectorAll('.sfh-play-soon').length, 0);
+  const play = [...page.host.querySelectorAll('a.sfh-store[href="https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app"]')];
+  assert.equal(play.length, 2);
+  for (const link of play) assert.ok(link.querySelector('img[src^="/badges/google-play-"]'));
   page.done();
 
   assert.equal(whiteHubAllowed(false), false);

@@ -134,8 +134,16 @@ function badgeCode(): BadgeCode {
   return 'en';
 }
 
-/** Shown beside the App Store badge on the public site until Google Play releases the app. */
-export const GOOGLE_PLAY_SOON_NOTE = 'Coming soon to Google Play';
+/** Live Google Play listing (released December 2026). Shown beside the App Store badge on the public site. */
+export const GOOGLE_PLAY_LISTING_URL = 'https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app';
+export const GOOGLE_PLAY_BADGE_ALT = 'Get it on Google Play';
+
+const PLAY_STORE_BADGE: Record<BadgeCode, string> = {
+  en: '/badges/google-play-en.png',
+  pt: '/badges/google-play-pt-BR.png',
+  es: '/badges/google-play-es.png',
+  ja: '/badges/google-play-ja.png',
+};
 
 /** Holiday Launch · 50% Off hub page and the homepage button that opens it. */
 export const HOLIDAY_OFFER_PATH = '/offer';
@@ -153,7 +161,8 @@ const APP_STORE_BADGE: Record<BadgeCode, string> = {
  * Owner (Dec 13 2026): the App Store and Google Play "Coming soon" badges are off the
  * public site until Apple approves. Nothing renders while APP_STORE_LISTING_URL is unset.
  * Once it holds the real App Store link, the official Apple badge shows here, linked to it.
- * The Google Play badge stays off until there is a Google Play listing.
+ * The Google Play listing is live, so the official Google Play badge shows beside it,
+ * linked to the listing (web only, never in the iPhone app).
  */
 export function StoreBadges({ url = APP_STORE_LISTING_URL }: { url?: string | null } = {}) {
   useTranslation();
@@ -167,9 +176,20 @@ export function StoreBadges({ url = APP_STORE_LISTING_URL }: { url?: string | nu
             <img className="sfh-badge sfh-badge--apple" data-badge={code} src={APP_STORE_BADGE[code]} alt="" draggable={false} />
           </span>
         </a>
-        {/* Google Play is still in review: a plain text note, not the Google Play badge,
-            until there is a Google Play listing. Web only, so it never ships in the iPhone app. */}
-        {IOS_WHITE_BUNDLE ? null : <span className="sfh-play-soon">{siteT(GOOGLE_PLAY_SOON_NOTE)}</span>}
+        {/* Google Play is live: the official Google Play badge, linked to the listing.
+            Web only, so it never ships in the iPhone app. */}
+        {IOS_WHITE_BUNDLE ? null : (
+          <a
+            className="sfh-store sfh-store--live"
+            href={GOOGLE_PLAY_LISTING_URL}
+            rel="noopener noreferrer"
+            aria-label={siteT(GOOGLE_PLAY_BADGE_ALT)}
+          >
+            <span className="sfh-badge-pad sfh-badge-pad--play">
+              <img className="sfh-badge sfh-badge--play" data-badge={code} src={PLAY_STORE_BADGE[code]} alt="" draggable={false} />
+            </span>
+          </a>
+        )}
       </div>
     </div>
   );

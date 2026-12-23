@@ -74,7 +74,16 @@ function mount(node: ReactNode, entry = '/') {
 const STORE_SOON = /coming soon to the app store|app store,? coming soon|google play,? coming soon|prefer an app store|em breve|muy pronto|近日公開/i;
 
 const LIVE_APP_STORE_URL = 'https://apps.apple.com/app/id6838547390';
-const PLAY_NOTE = 'Coming soon to Google Play';
+const LIVE_GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.advantagebjjtimer.app';
+
+function assertLivePlayBadge(block: Element, label: string) {
+  const link = block.querySelector('a.sfh-store[href="' + LIVE_GOOGLE_PLAY_URL + '"]');
+  assert.ok(link, `${label}: Google Play badge links to the live listing`);
+  assert.notEqual(link!.getAttribute('aria-disabled'), 'true', `${label}: not disabled`);
+  assert.equal(link!.getAttribute('aria-label'), 'Get it on Google Play', `${label}: Google Play label`);
+  assert.ok(link!.querySelector('img[src^="/badges/google-play-"]'), `${label}: official Google Play badge artwork`);
+  assert.equal(block.querySelectorAll('.sfh-play-soon').length, 0, `${label}: no Coming soon to Google Play note`);
+}
 
 test('the App Store listing link is the live Advantage listing, so the store spots are live', () => {
   assert.equal(APP_STORE_LISTING_URL, LIVE_APP_STORE_URL);
@@ -89,7 +98,7 @@ function assertLiveAppleBadge(link: Element | null, label: string) {
   assert.ok(img, `${label}: official App Store badge artwork`);
 }
 
-test('public home page shows the live App Store badge at the top and in the store rows, with the Google Play note', async () => {
+test('public home page shows the live App Store badge at the top and in the store rows, with the live Google Play badge', async () => {
   localStorage.clear();
   const page = mount(<StorefrontPage />);
   await act(async () => {
@@ -103,12 +112,12 @@ test('public home page shows the live App Store badge at the top and in the stor
   for (const block of host.querySelectorAll('.sfh-stores')) {
     assert.equal(block.getAttribute('data-stores'), 'live');
     const links = block.querySelectorAll('a.sfh-store');
-    assert.equal(links.length, 1, 'one App Store badge per store row');
+    assert.equal(links.length, 2, 'App Store and Google Play badges per store row');
     assertLiveAppleBadge(links[0], 'store row');
-    assert.equal(block.querySelector('.sfh-play-soon')?.textContent, PLAY_NOTE, 'Google Play note beside the badge');
+    assertLivePlayBadge(block, 'store row');
   }
   assert.equal(host.querySelectorAll('.sfh-store-soon, .sfh-stores-lead').length, 0, 'no Coming soon badge captions');
-  assert.equal(host.querySelectorAll('img[src*="google-play"]').length, 0, 'no Google Play badge artwork yet');
+  assert.equal(host.querySelectorAll('img[src*="google-play"]').length, 2, 'Google Play badge in both store rows');
   assert.equal(host.querySelectorAll('a[href="#"]').length, 0, 'no dead store links');
   assert.doesNotMatch(host.textContent ?? '', STORE_SOON, 'no Coming soon store text');
   for (const el of host.querySelectorAll('[aria-label], [alt], [title]')) {
@@ -118,7 +127,7 @@ test('public home page shows the live App Store badge at the top and in the stor
   page.done();
 });
 
-test('public /buy page shows the live App Store badge with the Google Play note', async () => {
+test('public /buy page shows the live App Store badge with the live Google Play badge', async () => {
   localStorage.clear();
   const page = mount(<BuyWhitePage />, STOREFRONT_BUY_PATH);
   await act(async () => {
@@ -127,11 +136,11 @@ test('public /buy page shows the live App Store badge with the Google Play note'
   const host = page.host;
   assert.equal(host.querySelectorAll('.sfh-stores').length, 1);
   const links = host.querySelectorAll('a.sfh-store');
-  assert.equal(links.length, 1);
+  assert.equal(links.length, 2);
   assertLiveAppleBadge(links[0], '/buy');
   assert.equal(host.querySelectorAll('.sfh-store-soon').length, 0);
-  assert.equal(host.querySelector('.sfh-play-soon')?.textContent, PLAY_NOTE);
-  assert.equal(host.querySelectorAll('img[src*="google-play"]').length, 0);
+  assertLivePlayBadge(host.querySelector('.sfh-stores')!, '/buy');
+  assert.equal(host.querySelectorAll('img[src*="google-play"]').length, 1);
   assert.doesNotMatch(host.textContent ?? '', /prefer an app store|coming soon to the app store/i);
   page.done();
 });
@@ -188,6 +197,8 @@ test('the store spots come back as the real Apple badge once APP_STORE_LISTING_U
   assert.match(hero, /data-appstore-spot="live"/);
   assert.match(hero, /data-stores="live"/);
   assert.doesNotMatch(hero, /Coming soon to the App Store'\)/);
-  assert.doesNotMatch(hero, /google-play-/);
+  // Dec 22 2026: Google Play is live, so the official Google Play badge is back, linked to the listing.
+  assert.match(hero, /\/badges\/google-play-/);
+  assert.match(hero, /href=\{GOOGLE_PLAY_LISTING_URL\}/);
   assert.doesNotMatch(hero, /href="#"/);
 });

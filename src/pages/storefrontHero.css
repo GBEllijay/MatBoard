@@ -343,7 +343,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
 }
 
@@ -378,15 +378,21 @@
   height: 40px;
 }
 
-/* Google's PNG includes its own padding. Scale so the black badge is 40px tall. */
+/* Google's PNG includes its own symmetric transparent padding (41px/250px on EN,
+   29px/250px on PT/ES/JA). Scale so the visible black badge is exactly 40px tall
+   and remove duplicate vertical padding so both store badges sit dead level. */
+.home.home--store .sfh-badge-pad--play {
+  padding: 0;
+}
+
 .home.home--store .sfh-badge--play[data-badge='en'] {
-  height: 62.5px;
+  height: 59.5px;
 }
 
 .home.home--store .sfh-badge--play[data-badge='pt'],
 .home.home--store .sfh-badge--play[data-badge='es'],
 .home.home--store .sfh-badge--play[data-badge='ja'] {
-  height: 54.95px;
+  height: 52.1px;
 }
 
 /* "Coming soon to Google Play" badge beside the live App Store badge while Google Play
