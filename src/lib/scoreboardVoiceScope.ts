@@ -1,3 +1,4 @@
+import { ANDROID_BUNDLE } from './iosBundleFlag.ts';
 import { siteFaceInBrowser } from './siteHosts.ts';
 
 /**
@@ -7,8 +8,14 @@ import { siteFaceInBrowser } from './siteHosts.ts';
  * with ?advantage-host=alpha). Every other face, including the public host,
  * the production pages.dev alias, previews, and localhost, is clock only.
  */
-export function scoreboardVoiceScoringAllowed(face: string = siteFaceInBrowser()): boolean {
-  return face === 'alpha';
+export function scoreboardVoiceScoringAllowed(
+  face?: string,
+): boolean {
+  // Android (Google Play) ships the public website voice: the scoreboard clock only,
+  // never scoring. Returning false here lets the bundler drop the website host check
+  // and its alpha host names from the Android bundle.
+  if (ANDROID_BUNDLE) return false;
+  return (face ?? siteFaceInBrowser()) === 'alpha';
 }
 
 const CLOCK_KINDS: ReadonlySet<string> = new Set(['timer-start', 'timer-stop', 'timer-reset']);

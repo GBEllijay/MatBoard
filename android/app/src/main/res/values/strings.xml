@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Advantage BJJ Scoreboard</string>
+    <string name="title_activity_main">Advantage BJJ Scoreboard</string>
+    <string name="package_name">com.advantagebjjtimer.app</string>
+    <string name="custom_url_scheme">com.advantagebjjtimer.app</string>
+</resources>

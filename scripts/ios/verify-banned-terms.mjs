@@ -36,6 +36,9 @@ export async function scanBundle(dir) {
     }
     if (!textExt.has(path.extname(file).toLowerCase())) continue;
     let text = await readFile(file, 'utf8');
+    // The Android (Google Play) bundle names its own build target, "android-white".
+    // Only scripts/android/build-android.mjs sets this flag; the iPhone check is unchanged.
+    if (process.env.ADVANTAGE_ANDROID_VOICE_BUNDLE === '1') text = text.split('android-white').join('');
     for (const fragment of allowedFragments) {
       text = typeof fragment === 'string' ? text.split(fragment).join('') : text.replace(fragment, '');
     }

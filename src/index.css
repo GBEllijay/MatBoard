@@ -5367,6 +5367,8 @@ label {
   align-items: center;
   gap: 0.75rem;
   margin: 0.55rem 0;
+  /* The round timer centers its own text. Keep checkbox labels beside the box. */
+  text-align: left;
 }
 
 .toggle:has(input[type='range']) {
@@ -6175,6 +6177,9 @@ button.tm-phase {
   overflow: hidden;
   padding-left: max(1rem, var(--safe-l));
   padding-right: max(1rem, var(--safe-r));
+  /* Bottom padding belongs on the scrolling body, otherwise the panel clips
+     the last buttons above a dead band at the bottom edge. */
+  padding-bottom: 0;
 }
 
 .sheet.sheet--pin-close .sheet__head,
@@ -6188,6 +6193,7 @@ button.tm-phase {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(1.5rem + var(--safe-b));
 }
 
 .sheet.sheet--clipboard .sheet__panel {
@@ -24029,5 +24035,21 @@ main.controller > .play-exit {
   .rex-toggle,
   .rex-choice {
     min-height: 48px;
+  }
+}
+
+
+/* Android / phone landscape: the plain and custom-skin round clock was sized
+   by width only (28vw, up to 12rem), so 44:06 filled more than half the
+   screen height. Cap it by height as well, the way built-in skins do. */
+@media (orientation: landscape) {
+  .training__clock {
+    font-size: clamp(4.5rem, min(28vw, 42dvh), 12rem);
+  }
+
+  /* 16:9 uploaded skins were contained on wide 20:9 phones, leaving dark
+     side bars. Cover the landscape viewport. Portrait stays contained. */
+  .training__backdrop[data-custom-skin-bg] .photo-fit__photo {
+    object-fit: cover;
   }
 }
