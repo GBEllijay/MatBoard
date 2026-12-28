@@ -94,7 +94,7 @@ test('alpha Home and Back marks on the inside pages use the alpha home path, and
   const legal = source('../components/LegalPage.tsx');
   assert.match(legal, /<Link className="btn btn--ghost" to=\{homeTo\}>/);
   const account = source('../pages/Account.tsx');
-  assert.match(account, /accountEditionDoors\(payload\)/);
+  assert.match(account, /accountEditionsForDisplay\(payload\)/);
   assert.match(account, /All editions/);
   assert.match(account, /to=\{PRODUCTS_PATH\}>All editions/);
 

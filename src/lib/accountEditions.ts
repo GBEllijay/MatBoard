@@ -1,4 +1,5 @@
 import type { LoginPayload } from './emailLogin.ts';
+import { normalizeInstructorPermissions, normalizeInstructorPresetId } from './instructorSeats.ts';
 
 const SEAT_DOORS = new Set(['white', 'student', 'coach', 'media', 'pro']);
 
@@ -28,4 +29,21 @@ export function accountEditionDoors(payload: LoginPayload): string[] {
   const fromInvite = cleanDoors(invite?.editions);
   if (fromInvite.length) return fromInvite;
   return payload.profile.editions;
+}
+
+/**
+ * Media Edition for an instructor seat: Gallery, Events, or Pro Shop on the seat's switches,
+ * the same rule as seatGrantsMediaConsole (which opens the Media card and /media for a live seat).
+ * Switches are read the way the device stores them (preset defaults, then the owner's edits).
+ */
+function seatOpensMediaEdition(seat: NonNullable<LoginPayload['seat']>): boolean {
+  const permissions = normalizeInstructorPermissions(seat.permissions, normalizeInstructorPresetId(seat.preset));
+  return Boolean(permissions.galleryUpload || permissions.eventsAccess || permissions.proShopAccess);
+}
+
+/** Account page "Your editions": the account's doors, plus Media Edition when the seat's switches open it. */
+export function accountEditionsForDisplay(payload: LoginPayload): string[] {
+  const doors = accountEditionDoors(payload);
+  if (!payload.seat || doors.includes('media') || !seatOpensMediaEdition(payload.seat)) return doors;
+  return [...doors, 'media'];
 }
