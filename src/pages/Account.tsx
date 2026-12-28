@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { HomeMark } from '../components/HomeMark';
 import { useAlphaHomePath } from '../hooks/useAlphaHomePath';
 import { useAlphaTesterAccess } from '../hooks/useAlphaTesterAccess';
-import { accountEditionDoors } from '../lib/accountEditions';
+import { accountEditionsForDisplay } from '../lib/accountEditions';
 import { PRODUCTS_PATH } from '../lib/productNames';
 import { SecretField } from '../components/SecretField';
 import { SignOutButton } from '../components/SignOutButton';
@@ -217,7 +217,7 @@ function AccountLicenseAndSync() {
 function Profile({ payload, onRefresh, busy }: { payload: LoginPayload; onRefresh: () => void; busy: boolean }) {
   const profile: AccountProfile = payload.profile;
   const grants = profile.license?.grants ?? [];
-  const doors = accountEditionDoors(payload);
+  const doors = accountEditionsForDisplay(payload);
   const alpha = useAlphaTesterAccess();
   return (
     <>

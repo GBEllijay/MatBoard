@@ -16,6 +16,7 @@ import { joinCloudAcademy } from './academyMembership.ts';
 import { saveCoachVia } from './instructorAssessmentClient.ts';
 import { installAcceptedSeat, normalizeInstructorPresetId, type InstructorPermissions } from './instructorSeats.ts';
 import { ownerPassOutranksSeat } from './ownerPassRank.ts';
+import { isSignedSeatInvite } from './seatSunset.ts';
 import { acceptRestoredToken } from './restoreAccept.ts';
 import { applyClaimedStudentLicense } from './studentLicenseClient.ts';
 import { writeExtraProfileSlots } from './studentProfiles.ts';
@@ -332,7 +333,10 @@ export async function applyLoginPayload(payload: LoginPayload, store: Storage | 
       id: seat.seatId,
       email: seat.email || 'instructor',
       presetId: normalizeInstructorPresetId(seat.preset),
-      inviteToken: `login:${seat.seatId}`,
+      // Keep the server-signed seat pass as the seat's token. The old `login:<seatId>`
+      // placeholder is unsigned, so the legacy-seat sunset blocked it (Media Edition shut).
+      // An unsigned value is never stored as if it were signed: the sunset stays strict.
+      inviteToken: isSignedSeatInvite(seat.token) ? seat.token : `login:${seat.seatId}`,
       permissions: seat.permissions,
     });
     // Same rule as accepting an invite link: a seat never replaces an owner or Pro pass.
