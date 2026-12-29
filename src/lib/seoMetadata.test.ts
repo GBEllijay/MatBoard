@@ -3,7 +3,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import test from 'node:test';
 import {
   SEO_OG_IMAGE_PATH,
+  SEO_MARKER_ATTR,
   SEO_PAGES,
+  applyCanonicalHead,
   applySeoHead,
   seoPageForPath,
   softwareApplicationJsonLd,
@@ -127,4 +129,123 @@ test('withSeoHead rewrites HTML responses and keeps status and security headers'
 
   const image = new Response('png', { status: 200, headers: { 'content-type': 'image/png' } });
   assert.equal(await (await withSeoHead(new Request('https://www.advantagebjjtimer.com/'), image)).text(), 'png');
+});
+
+test('every other app-shell page gets its own canonical in the raw HTML, and nothing else changes', () => {
+  const pages = [
+    '/white',
+    '/white/roster',
+    '/white/bracket-roster',
+    '/white/brackets',
+    '/lite',
+    '/match',
+    '/match/control',
+    '/training',
+    '/training/control',
+    '/restore',
+    '/account',
+    '/backup',
+    '/terms',
+    '/privacy',
+    '/support',
+    '/feedback',
+    '/editions/white',
+    '/app-store/terms',
+    '/app-store/privacy',
+    '/app-store/faq',
+    '/app-store/support',
+  ];
+  for (const path of pages) {
+    const out = applyCanonicalHead(shell, path);
+    const h = head(out);
+    assert.deepEqual(
+      Array.from(h.matchAll(/<link rel="canonical" href="([^"]*)"/g)).map((m) => m[1]),
+      [`https://www.advantagebjjtimer.com${path}`],
+      path,
+    );
+    assert.equal((out.match(/rel="canonical"/g) ?? []).length, 1, path);
+    // Title, description and body are byte-for-byte what index.html had.
+    assert.equal(h.match(/<title>[\s\S]*?<\/title>/)![0], shell.match(/<title>[\s\S]*?<\/title>/)![0], path);
+    assert.equal(out.slice(out.search(/<body/i)), shell.slice(shell.search(/<body/i)), path);
+    assert.equal(out.includes(SEO_MARKER_ATTR), false, path);
+    // The only difference from the shell is the canonical href.
+    assert.equal(out.replace(/<link rel="canonical" href="[^"]*" \/>/, ''), shell.replace(/<link rel="canonical" href="[^"]*" \/>/, ''), path);
+  }
+});
+
+test('slash and query variants name the clean page address', () => {
+  for (const [variant, clean] of [
+    ['/app-store/terms/', '/app-store/terms'],
+    ['/app-store/faq?from=app', '/app-store/faq'],
+    ['/training/', '/training'],
+    ['/restore?student=1', '/restore'],
+    ['/white/', '/white'],
+    ['/match?displayFs=1', '/match'],
+    ['/terms///', '/terms'],
+  ] as const) {
+    const out = applyCanonicalHead(shell, variant);
+    assert.deepEqual(
+      Array.from(out.matchAll(/<link rel="canonical" href="([^"]*)"/g)).map((m) => m[1]),
+      [`https://www.advantagebjjtimer.com${clean}`],
+      variant,
+    );
+  }
+});
+
+test('the home page, the shell file, and documents that are not the app shell keep their HTML', () => {
+  assert.equal(applyCanonicalHead(shell, '/'), shell);
+  assert.equal(applyCanonicalHead(shell, '/?utm_source=x'), shell);
+  assert.equal(applyCanonicalHead(shell, '/index.html'), shell);
+  const halfOff = '<html><head><link rel="canonical" href="https://www.advantagebjjtimer.com/half-off"></head><body>half off</body></html>';
+  assert.equal(applyCanonicalHead(halfOff, '/half-off'), halfOff);
+  const notFound = '<html><head><meta name="robots" content="noindex"></head><body>Page not found</body></html>';
+  assert.equal(applyCanonicalHead(notFound, '/student'), notFound);
+});
+
+test('a page never ends up with two canonical tags', () => {
+  const doubled = shell.replace(
+    '<link rel="canonical" href="https://www.advantagebjjtimer.com/" />',
+    '<link rel="canonical" href="https://www.advantagebjjtimer.com/" />\n    <link rel="canonical" href="https://example.com/x" />',
+  );
+  const out = applyCanonicalHead(doubled, '/privacy');
+  assert.deepEqual(
+    Array.from(out.matchAll(/<link rel="canonical" href="([^"]*)"/g)).map((m) => m[1]),
+    ['https://www.advantagebjjtimer.com/privacy'],
+  );
+  const none = shell.replace(/\s*<link rel="canonical"[^>]*>/, '');
+  assert.equal((applyCanonicalHead(none, '/privacy').match(/rel="canonical"/g) ?? []).length, 1);
+});
+
+test('withSeoHead writes the canonical for non-SEO pages and leaves 404s, files and other methods alone', async () => {
+  const htmlRes = () =>
+    new Response(shell, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'SAMEORIGIN' } });
+  const terms = await withSeoHead(new Request('https://www.advantagebjjtimer.com/app-store/terms?x=1'), htmlRes());
+  assert.equal(terms.status, 200);
+  assert.equal(terms.headers.get('x-frame-options'), 'SAMEORIGIN');
+  const termsHtml = await terms.text();
+  assert.match(termsHtml, /<link rel="canonical" href="https:\/\/www\.advantagebjjtimer\.com\/app-store\/terms" \/>/);
+  assert.equal((termsHtml.match(/rel="canonical"/g) ?? []).length, 1);
+  assert.match(termsHtml, /<title>Advantage BJJ Scoreboard<\/title>/);
+
+  const headReq = await withSeoHead(new Request('https://www.advantagebjjtimer.com/training', { method: 'HEAD' }), htmlRes());
+  assert.equal(await headReq.text(), '');
+
+  const missing = new Response('<html><head><meta name="robots" content="noindex"></head><body>Page not found</body></html>', {
+    status: 404,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
+  const missingOut = await withSeoHead(new Request('https://www.advantagebjjtimer.com/student'), missing);
+  assert.equal(missingOut.status, 404);
+  assert.doesNotMatch(await missingOut.text(), /canonical/);
+
+  const post = await withSeoHead(new Request('https://www.advantagebjjtimer.com/restore', { method: 'POST' }), htmlRes());
+  assert.equal(await post.text(), shell);
+
+  const halfOff = '<html><head><link rel="canonical" href="https://www.advantagebjjtimer.com/half-off"></head><body>half off</body></html>';
+  const halfOffOut = await withSeoHead(
+    new Request('https://www.advantagebjjtimer.com/half-off'),
+    new Response(halfOff, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', etag: '"abc"' } }),
+  );
+  assert.equal(await halfOffOut.text(), halfOff);
+  assert.equal(halfOffOut.headers.get('etag'), '"abc"');
 });

@@ -152,6 +152,48 @@ function escapeHtml(value: string): string {
 
 export const SEO_MARKER_ATTR = 'data-advantage-seo';
 
+/**
+ * Addresses left exactly as they are: the app shell file itself, which
+ * Cloudflare Pages answers with a 308 to "/".
+ */
+const CANONICAL_SKIP_PATHS = new Set(['/index.html']);
+
+/**
+ * Give an app-shell page that is not one of the SEO pages its own canonical
+ * URL in the raw HTML. index.html hardcodes the home canonical, so before this
+ * every other page (for example /app-store/terms, /training, /restore) told
+ * crawlers that do not run JavaScript that it was a copy of the home page.
+ * Only the canonical tag changes: title, description, and the body stay as
+ * they were. The URL is the clean https://www.advantagebjjtimer.com address,
+ * with query strings and trailing slashes removed, the same rule the
+ * client-side CanonicalLink uses.
+ */
+export function applyCanonicalHead(html: string, pathname: string): string {
+  const path = canonicalPath(pathname);
+  if (CANONICAL_SKIP_PATHS.has(path.toLowerCase())) return html;
+  const headEnd = html.search(/<\/head>/i);
+  if (headEnd < 0) return html;
+  if (!/<div id="root"><\/div>/.test(html)) return html;
+
+  const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonicalUrlForPath(path))}" />`;
+  let head = html.slice(0, headEnd);
+  const rest = html.slice(headEnd);
+  const canonRe = /<link\s+[^>]*rel="canonical"[^>]*>/gi;
+  const found = head.match(canonRe) ?? [];
+  if (found.length === 1 && found[0] === canonicalTag) return html;
+  if (found.length > 0) {
+    let replaced = false;
+    head = head.replace(canonRe, () => {
+      if (replaced) return '';
+      replaced = true;
+      return canonicalTag;
+    });
+  } else {
+    head = `${head.trimEnd()}\n    ${canonicalTag}\n`;
+  }
+  return `${head}${rest}`;
+}
+
 type MetaTag = { attr: 'name' | 'property'; key: string; content: string };
 
 export function seoMetaTags(page: SeoPageMeta): MetaTag[] {
@@ -230,9 +272,20 @@ export function shouldApplySeoHead(request: Request, response: Response): boolea
 
 /** Apply the page metadata to an HTML response, keeping its status and headers. */
 export async function withSeoHead(request: Request, response: Response): Promise<Response> {
-  if (!shouldApplySeoHead(request, response)) return response;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return response;
+  if (response.status !== 200) return response;
+  if (!/text\/html/i.test(response.headers.get('content-type') ?? '')) return response;
+  const pathname = new URL(request.url).pathname;
   const html = await response.text();
-  const next = applySeoHead(html, new URL(request.url).pathname);
+  const next = seoPageForPath(pathname) !== null ? applySeoHead(html, pathname) : applyCanonicalHead(html, pathname);
+  // Nothing to change (for example the separate /half-off page): send the same HTML and headers back.
+  if (next === html) {
+    return new Response(request.method === 'HEAD' ? null : html, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
+  }
   const headers = new Headers(response.headers);
   headers.delete('content-length');
   headers.delete('etag');
